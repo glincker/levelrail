@@ -7,6 +7,7 @@ import {
   LoaderCircleGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { TONE } from '@/components/kit/tone'
 import type { DeployStage, DeployStageStatus } from '../lib/deployStages'
 import { formatDurationMs } from '../lib/deployDuration'
@@ -30,11 +31,12 @@ export function DeployStageTimeline({
   appName?: string
   deployId?: string
 }) {
+  const { t } = useTranslation('deploys')
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-sm font-semibold text-foreground">
-          Deploy stages
+          {t('stages.title')}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -71,16 +73,26 @@ const STATUS_ICON_CLASS: Record<DeployStageStatus, string> = {
   unknown: 'text-muted-foreground/60',
 }
 
-const STATUS_LABEL: Record<DeployStageStatus, string> = {
-  pending: 'Pending',
-  running: 'Running',
-  done: 'Done',
-  failed: 'Failed',
-  skipped: 'Skipped',
-  unknown: 'Unknown',
+function statusLabelKey(status: DeployStageStatus) {
+  switch (status) {
+    case 'pending':
+      return 'stages.status.pending' as const
+    case 'running':
+      return 'stages.status.running' as const
+    case 'done':
+      return 'stages.status.done' as const
+    case 'failed':
+      return 'stages.status.failed' as const
+    case 'skipped':
+      return 'stages.status.skipped' as const
+    case 'unknown':
+      return 'stages.status.unknown' as const
+  }
 }
 
 function DeployStageRow({ stage }: { stage: DeployStage }) {
+  useTranslation('buildAdvice', { useSuspense: false })
+  const { t } = useTranslation('deploys')
   const StatusIcon = STATUS_ICON[stage.status]
   const elapsed = useStageElapsed(stage)
 
@@ -97,7 +109,7 @@ function DeployStageRow({ stage }: { stage: DeployStage }) {
             {stage.label}
           </span>
           <span className="text-xs text-muted-foreground">
-            {STATUS_LABEL[stage.status]}
+            {t(statusLabelKey(stage.status))}
           </span>
           {elapsed ? (
             <span className="text-xs text-muted-foreground/70">{elapsed}</span>

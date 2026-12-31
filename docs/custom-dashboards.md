@@ -127,6 +127,8 @@ Four more fleet types take no target and need the read ability. They only show w
 | `backup_runs` | `GET /api/v1/backups/fleet?limit=` | The newest backup runs (1 to 50) and a restore test rollup |
 | `cloud_resources` | `GET /api/v1/cloud/resources` | Per connected account the count of volumes, snapshots, database clusters, cache clusters and idle suggestions, summed over the regions read and broken down per region in `regions`. By default only the account default region is read; set `dashboards.cloud_resources_regions` to `allowed` to read the account's allowed regions list, capped by `dashboards.cloud_resources_max_regions`. A region that cannot be read shows a fixed error on its own entry. An account that cannot be read shows an error on its own row. Azure and Google Cloud accounts report resource groups (Azure only), machines, disks and database servers, each capped by `cloud_inventory.max_items`. Providers without a resource endpoint yet are listed as unsupported |
 
+Two more fleet types take no target. `quiet_apps` reads `GET /api/v1/apps-quiet` and lists apps with no deploy and no web traffic in the last `apps.quiet_days` days; an app whose traffic cannot be observed (no domain, or no traffic data) is labelled unknown. `up_next` reads `GET /api/v1/schedules` and shows the next scheduled runs.
+
 ## Pack requirements
 
 A pack or document can list integrations it needs. `requires` lists integrations that must all be connected. `requires_any` lists integrations of which at least one must be connected. A pack that names neither is always offered. The security and backups packs name neither.

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { BanGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -23,6 +24,7 @@ export function CancelDeployDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useTranslation('deploys')
   const cancelDeploy = useCancelDeploy(appName)
 
   function handleOpenChange(next: boolean) {
@@ -43,14 +45,10 @@ export function CancelDeployDialog({
             className="size-6 text-tone-warning"
             aria-hidden="true"
           />
-          Cancel this deploy?
+          {t('cancelDialog.title')}
         </span>
       }
-      subtitle={
-        running
-          ? 'Stops the build in progress. The release currently serving traffic is untouched.'
-          : 'Removes this deploy from the queue.'
-      }
+      subtitle={running ? t('cancelDialog.running') : t('cancelDialog.queued')}
       focusBody
     >
       <div className="grid gap-4">
@@ -71,7 +69,7 @@ export function CancelDeployDialog({
               handleOpenChange(false)
             }}
           >
-            Keep it running
+            {t('cancelDialog.keep')}
           </Button>
           <Button
             type="button"
@@ -81,13 +79,15 @@ export function CancelDeployDialog({
               cancelDeploy.mutate(deployId, {
                 onSuccess: () => {
                   handleOpenChange(false)
-                  toast.add({ title: 'Deploy canceled.', type: 'success' })
+                  toast.add({ title: t('cancelDialog.toast'), type: 'success' })
                 },
               })
             }}
           >
             <BanGlassIcon className="size-5" aria-hidden="true" />
-            {cancelDeploy.isPending ? 'Canceling...' : 'Cancel deploy'}
+            {cancelDeploy.isPending
+              ? t('cancelDialog.pending')
+              : t('cancelDialog.confirm')}
           </Button>
         </ModalFooter>
       </div>

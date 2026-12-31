@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import {
   useMemo,
   useRef,
@@ -70,7 +71,7 @@ export default function PipelineDesigner({
   })
   const [doomed, setDoomed] = useState('')
   const [drag, setDrag] = useState<{ from: string; x: number; y: number }>()
-  const { data, error } = usePipelineDefinitionGraph(
+  const { data, error, refetch } = usePipelineDefinitionGraph(
     source === edits.result ? source : yaml,
   )
   // The last readable graph stays up while the YAML is mid edit.
@@ -192,9 +193,13 @@ export default function PipelineDesigner({
         </p>
       ) : null}
       {!layout || layout.nodes.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {error ? error.message : t('definitionGraph.empty')}
-        </p>
+        error ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {t('definitionGraph.empty')}
+          </p>
+        )
       ) : (
         <div className="flex flex-col gap-2">
           <div className="max-h-[24rem] min-w-0 overflow-auto rounded-md bg-muted/20">

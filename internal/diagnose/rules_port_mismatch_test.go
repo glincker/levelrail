@@ -28,3 +28,17 @@ func TestConfirmedPortMismatchSurvivesTheStoppedContainer(t *testing.T) {
 		})
 	}
 }
+
+func TestPortMismatchOutranksCrashLineWithoutExit(t *testing.T) {
+	in := Input{RecentLogLines: []string{"listening on port 8080", "uncaught exception in request handler", "readiness probe failed: connection refused"}}
+	in.Facts.Port = 3000
+	causes := Analyze(in)
+	if len(causes) == 0 || causes[0].Code != CauseWrongPort {
+		t.Fatalf("causes = %+v, want %s first", causes, CauseWrongPort)
+	}
+	for _, c := range causes {
+		if c.Code == CauseCrashloopGeneric {
+			t.Fatalf("crash claimed without an exit: %+v", c)
+		}
+	}
+}

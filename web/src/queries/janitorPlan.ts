@@ -37,13 +37,17 @@ export interface PlanRunInput {
   items?: JanitorItemSelection[]
 }
 
-async function runPlan(input: PlanRunInput): Promise<JanitorPlanReport> {
+async function runPlan(
+  input: PlanRunInput,
+  signal?: AbortSignal,
+): Promise<JanitorPlanReport> {
   const res = await fetch(
     `/api/v1/system/janitor/run?dry_run=${input.dryRun ? 'true' : 'false'}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: input.items ? JSON.stringify({ items: input.items }) : undefined,
+      signal,
     },
   )
   if (!res.ok) {
@@ -59,7 +63,7 @@ async function runPlan(input: PlanRunInput): Promise<JanitorPlanReport> {
 export function useJanitorPlan(enabled: boolean) {
   return useQuery({
     queryKey: janitorPlanKeys.plan,
-    queryFn: () => runPlan({ dryRun: true }),
+    queryFn: ({ signal }) => runPlan({ dryRun: true }, signal),
     enabled,
     staleTime: 0,
     gcTime: 0,
@@ -72,7 +76,7 @@ export function useJanitorPlan(enabled: boolean) {
 export function useJanitorPlanRun() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: runPlan,
+    mutationFn: (input: PlanRunInput) => runPlan(input),
     onSuccess: (_report, input) => {
       if (!input.dryRun) {
         void queryClient.invalidateQueries({ queryKey: ['janitor'] })

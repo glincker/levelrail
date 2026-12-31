@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -73,7 +74,8 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
   const up = isMailUp(status)
   const canWrite = useCanWriteSensitive()
   const isRoot = useIsRoot()
-  const domains = useMailDomains(up).data ?? []
+  const domainsQ = useMailDomains(up)
+  const domains = domainsQ.data ?? []
   const teams = useQuery(teamListQueryOptions()).data
   const queueQ = useMailQueue(up)
   const queued =
@@ -156,6 +158,18 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
         {status?.maintenance_hold ? (
           <MailHoldBanner hold={status.maintenance_hold} />
         ) : null}
+        {statusQ.isError && !status ? (
+          <LoadError
+            error={statusQ.error}
+            onRetry={() => void statusQ.refetch()}
+          />
+        ) : null}
+        {domainsQ.isError && !domainsQ.data ? (
+          <LoadError
+            error={domainsQ.error}
+            onRetry={() => void domainsQ.refetch()}
+          />
+        ) : null}
         <div
           role="status"
           aria-label={t('shell.statusLabel')}
@@ -198,7 +212,7 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
                 </Button>
               ) : null}
             </>
-          ) : (
+          ) : statusQ.isError ? null : (
             <Skeleton aria-label={t('shell.skeleton')} className="h-6 w-48" />
           )}
         </div>

@@ -8,9 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
-	"regexp"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Setting keys in the fixit settings table.
@@ -68,7 +69,7 @@ type History struct {
 }
 
 // Underscores are common in private DNS zones and a certificate check accepts them.
-var hostName = regexp.MustCompile(`^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*$`)
+var hostName = lazyre.New(`^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*$`)
 
 // Canonical returns the comparable form of a host, or false when it may not enter the certificate.
 func Canonical(host string) (string, bool) {

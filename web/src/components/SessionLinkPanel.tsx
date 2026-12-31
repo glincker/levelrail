@@ -22,7 +22,7 @@ export function SessionLinkPanel({
   const { t: ts } = useTranslation('signIn')
   const preview = useQuery({
     queryKey: ['auth', 'session-link-preview', token],
-    queryFn: () => previewSessionLink(token),
+    queryFn: ({ signal }) => previewSessionLink(token, signal),
     retry: false,
     staleTime: Infinity,
     gcTime: 0,

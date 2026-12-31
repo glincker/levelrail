@@ -80,6 +80,7 @@
     "domain_traffic_policies": "国別ルールを含むトラフィックルール",
     "domain_limits": "リクエスト制限",
     "domain_tuning": "プロキシ調整",
+    "domain_key_gates": "API キーの確認",
     "domain_reach": "到達モード",
     "domain_acme_challenge": "証明書の検証方式"
   },

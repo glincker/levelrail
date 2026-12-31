@@ -148,15 +148,19 @@ func RedactText(s string) string {
 	return redactAssignments(s)
 }
 
-// A plain word after "/path/secrets: " is an OS error ("permission denied"), not a value.
-var pathErrorWord = regexp.MustCompile(`^[a-z][a-z-]*:?$`)
+// The first word of an OS error after "/path/secrets: " ("permission denied"). Any other word may be a value.
+var pathErrorWords = map[string]bool{
+	"permission": true, "operation": true, "denied": true, "no": true, "not": true, "is": true,
+	"read-only": true, "file": true, "too": true, "device": true, "directory": true,
+	"invalid": true, "input/output": true, "stale": true, "structure": true,
+}
 
 func redactAssignments(s string) string {
 	var b strings.Builder
 	last := 0
 	for _, m := range secretAssign.FindAllStringSubmatchIndex(s, -1) {
 		isPath := m[2] > 0 && s[m[2]-1] == '/' && strings.HasSuffix(s[m[2]:m[3]], "secrets") &&
-			strings.HasPrefix(s[m[4]:m[5]], ": ") && pathErrorWord.MatchString(s[m[6]:m[7]])
+			strings.HasPrefix(s[m[4]:m[5]], ": ") && pathErrorWords[strings.TrimSuffix(s[m[6]:m[7]], ":")]
 		if isPath {
 			continue
 		}

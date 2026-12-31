@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -38,7 +39,7 @@ export function DebugCopySheet({
   const start = useStartDebugCopy(appName)
   const remove = useRemoveDebugCopy(appName)
   const running = (copies.data ?? []).filter((c) => c.running)
-  const error = start.error ?? remove.error ?? copies.error
+  const error = start.error ?? remove.error
 
   return (
     <Sheet
@@ -83,6 +84,12 @@ export function DebugCopySheet({
               >
                 {start.isPending ? t('starting') : t('start')}
               </Button>
+              {copies.isError ? (
+                <LoadError
+                  error={copies.error}
+                  onRetry={() => void copies.refetch()}
+                />
+              ) : null}
               {running.length > 0 ? (
                 <section aria-label={t('existing')} className="space-y-2">
                   <h3 className="text-sm font-medium text-foreground">

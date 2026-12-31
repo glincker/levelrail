@@ -136,7 +136,7 @@
     "replicas_other": "{{count}}個のレプリカ",
     "saves": "約{{value}}の節約",
     "total": "{{replicas}}個のレプリカが停止し、残り{{days}}日間で約{{value}}を節約できます。",
-    "noChanges": "実際の一時停止はまだ利用できません。このプレビューでは何も変更されません。",
+    "noChanges": "一時停止したアプリはメンテナンスページを返します。コンテナが停止するのは、設定「Spend cap pause stops containers」(spend.pause_stops_apps、既定はオフ)がオンの場合だけです。このプレビューでは何も変更されません。",
     "close": "閉じる"
   },
   "alertRule": {

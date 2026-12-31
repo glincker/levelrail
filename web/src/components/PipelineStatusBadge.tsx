@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   BanGlassIcon,
   CircleCheckGlassIcon,
@@ -8,7 +9,7 @@ import {
   LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import type { PipelineStatus } from '../types/pipelines'
-import { STATUS_LABEL, STATUS_VARIANT } from '../lib/pipelineStatus'
+import { STATUS_VARIANT } from '../lib/pipelineStatus'
 import { Badge } from '@/components/ui/badge'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
 
@@ -79,10 +80,11 @@ export function PipelineStatusIcon({
 }
 
 export function PipelineStatusBadge({ status }: { status: PipelineStatus }) {
+  const { t } = useTranslation('pipelines')
   return (
     <Badge variant={STATUS_VARIANT[status]}>
       <PipelineStatusIcon status={status} />
-      {STATUS_LABEL[status]}
+      {t(`status.${status}`)}
     </Badge>
   )
 }

@@ -26,14 +26,15 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/plugin/pluginpb"
 )
 
 // Patterns mirror what the host accepts, so a plugin that passes them is never refused later.
 var (
-	idPattern    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$`)
+	idPattern    = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$`)
 	fieldPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`)
-	slugPattern  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
+	slugPattern  = lazyre.New(`^[a-z0-9][a-z0-9-]{0,63}$`)
 	curPattern   = regexp.MustCompile(`^[A-Z]{3}$`)
 )
 

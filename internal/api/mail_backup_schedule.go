@@ -167,10 +167,10 @@ func (rt *Router) handlePutMailBackupSchedule(w http.ResponseWriter, r *http.Req
 	writeJSON(w, http.StatusOK, rt.mailScheduleResource(cfg, saved, now))
 }
 
-// RunMailBackupScheduler takes the scheduled mail backups until ctx ends.
-func (rt *Router) RunMailBackupScheduler(ctx context.Context) error {
+// RunMailBackupScheduler takes the scheduled mail backups until ctx ends. It returns at once.
+func (rt *Router) RunMailBackupScheduler(ctx context.Context) {
 	interval := envMinutes("APP_MAIL_BACKUP_SCHEDULE_TICK_MINUTES", 1)
-	return footprint.Every(ctx, "mail backup scheduler", interval, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "mail backup scheduler", interval, rt.logger, func(ctx context.Context) error {
 		return rt.runDueMailBackups(ctx, time.Now())
 	})
 }

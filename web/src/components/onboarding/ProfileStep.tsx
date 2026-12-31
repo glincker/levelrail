@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Suspense, useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -167,6 +168,9 @@ function ProfileFields() {
         </div>
       </div>
       {prefs.data ? <GravatarRow saved={prefs.data} /> : null}
+      {prefs.isError && !prefs.data ? (
+        <LoadError error={prefs.error} onRetry={() => void prefs.refetch()} />
+      ) : null}
     </div>
   )
 }

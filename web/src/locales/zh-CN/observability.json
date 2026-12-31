@@ -183,7 +183,11 @@
     "addFilter": "添加筛选",
     "removeFilter": "移除筛选 {{filter}}",
     "copyPermalink": "复制固定链接",
-    "copied": "已复制"
+    "copied": "已复制",
+    "matching": "匹配“{{query}}”",
+    "output": "日志输出",
+    "exitFullscreen": "退出全屏",
+    "viewFullscreen": "全屏查看"
   },
   "live": {
     "pause": "暂停实时跟踪",
@@ -479,7 +483,26 @@
     "firing": "触发中",
     "budgetRemaining": "剩余错误预算",
     "tierWindow": "{{name}}({{long}} 和 {{short}})",
-    "burnRate": "{{rate}} 倍消耗"
+    "burnRate": "{{rate}} 倍消耗",
+    "burnRateTip": "燃烧率表示错误预算的消耗速度是可持续速度的多少倍：1x 在 30 天内恰好用完预算，14.4x 约两天就会耗尽。",
+    "aboutBudget": "关于错误预算",
+    "budgetTip": "30 天窗口内尚未用掉的允许失败份额。目标为 99.9% 时，允许 0.1% 的请求失败；预算归零即表示 SLO 被违反。",
+    "loadingPreview": "正在加载预览...",
+    "previewUnavailable": "目标有效且开始采集请求指标后才能预览。",
+    "noRequestTraffic": "此应用尚未记录到请求流量，因此预算未消耗。请求到达后规则即开始评估。",
+    "currentBurn": "当前燃烧率",
+    "aboutBurn": "关于燃烧率",
+    "page": "紧急",
+    "ticket": "工单",
+    "windowLine": "{{severity}}：{{long}} 和 {{short}} 内达到 {{factor}}x",
+    "intro": "当应用过快消耗 30 天错误预算时告警。同时依据两个时间窗口判断，短暂抖动不会打扰任何人，真正的故障才会。",
+    "objective": "目标类型",
+    "availability": "可用性（无 5xx 的请求）",
+    "latency": "延迟（在时间限制内的请求）",
+    "target": "目标值（正常请求百分比）",
+    "targetHint": "例如 99.9 表示每一千个请求允许一个失败。",
+    "latencyLimit": "延迟上限 (ms)",
+    "latencyHint": "向下取整到最近的直方图边界（5、10、25、50、100、250、500 ms、1、2.5、5、10 s）。"
   },
   "appScrape": {
     "title": "应用指标",
@@ -602,5 +625,57 @@
     "byline": "{{author}}，{{time}}",
     "delete": "删除",
     "deleteNote": "删除备注：{{text}}"
+  },
+  "levelChips": {
+    "filter": "按日志级别筛选",
+    "noLevel": "无级别"
+  },
+  "fleetSummary": {
+    "title": "集群利用率",
+    "cpu": "CPU（容器总和）",
+    "noData": "暂无数据",
+    "memory": "内存",
+    "disk": "磁盘",
+    "noCapacity": "无容量数据",
+    "reporting": "（{{reporting}}/{{total}} 个节点上报）",
+    "nodes_other": "{{count}} 个节点",
+    "across_other": "共 {{count}} 个节点"
+  },
+  "alertHistory": {
+    "hideChanged": "隐藏 {{rule}} 触发前的变更",
+    "showChanged": "显示 {{rule}} 触发前的变更",
+    "onNode": "位于 {{node}}",
+    "allOutcomes": "所有结果",
+    "allEvents": "所有事件",
+    "time": "时间",
+    "rule": "规则",
+    "app": "应用",
+    "event": "事件",
+    "outcome": "结果",
+    "detail": "详情"
+  },
+  "fleetResources": {
+    "title": "整体资源使用情况",
+    "across_one": "共 {{count}} 个应用",
+    "across_other": "共 {{count}} 个应用",
+    "totalCpu": "CPU 总量",
+    "totalMemory": "内存总量",
+    "noData": "暂无数据。",
+    "collecting": "正在收集数据..."
+  },
+  "settingsCard": {
+    "remoteRead": "远程读取 (Prometheus)",
+    "remoteReadDescription": "此控制平面已支持 Prometheus 远程读取查询，因此你运行的任何 Grafana 实例（云端或自有网络）都可将其添加为 Prometheus 数据源。",
+    "remoteReadUrl": "远程读取 URL",
+    "copied": "已复制",
+    "copy": "复制",
+    "remoteReadHint": "在 Grafana 中添加 Prometheus 数据源，URL 填此地址，查询类型选 \"remote read\"。",
+    "tokenNotice": "此端点需要至少具有 <code>read</code> 权限范围的 API 令牌。请在<tokens>令牌</tokens>页面创建，并设置为 Grafana 数据源的授权请求头 (Bearer)。除此之外此版本没有其他访问控制：请勿在没有令牌的情况下暴露到不受信任的网络。",
+    "urlInvalid": "必须是以 http:// 或 https:// 开头的绝对 URL",
+    "saved": "可观测性设置已保存。",
+    "dashboardTitle": "外部仪表板",
+    "dashboardDescription": "你自己的 Grafana（或其他仪表板）的地址。设置后，应用和节点详情页的指标图表旁会出现 \"View in Grafana\" 链接。这只是普通链接，此处不嵌入任何内容。",
+    "dashboardUrl": "仪表板 URL",
+    "dashboardHint": "留空则隐藏链接。指向你自己运行的实例：Grafana Cloud 或自有网络中的自托管实例。"
   }
 }

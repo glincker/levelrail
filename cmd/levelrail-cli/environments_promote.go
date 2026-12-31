@@ -28,7 +28,7 @@ Flags:
   --at TIME              promote the current releases at this time instead of now, RFC 3339 or a duration
                          like "in 2h"; every check runs again then
   --approve-batch BATCH  approve every promotion in a batch
-  --idempotency-key KEY  a retried run with the same key is applied once (default: from project, envs and CI run id)
+  --idempotency-key KEY  a retried run with the same key is applied once (default: from project, envs and CI run id, none outside CI)
   --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out,
                          7 when an app was blocked or is held for approval, so it was not promoted
   --timeout string       with --wait, give up and exit 6 after this long (default 5m)
@@ -113,7 +113,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		keyed := req
 		keyed.RunAt = at
 		parts := []string{project, requestDigest(keyed)}
-		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-promote", parts...)
+		idemKey = idempotencyKey(lookupEnv, "environments-promote", parts...)
 	}
 	var replayed bool
 	sentAt := time.Now()

@@ -13,7 +13,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { setStoredUsername } from '../lib/authStore'
 import type { Ability } from '../types/token'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface InviteResource {
   id: string
@@ -87,18 +87,11 @@ export function useInvites() {
 export async function createInvite(
   req: CreateInviteRequest,
 ): Promise<CreateInviteResponse> {
-  const res = await fetch('/api/v1/invites', {
+  return apiRequest<CreateInviteResponse>('/api/v1/invites', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create invite failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create invite failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as CreateInviteResponse
 }
 
 export function useCreateInvite() {
@@ -183,18 +176,11 @@ export interface InvitePreview {
 
 // POST /api/v1/invites/preview: public, the token goes in the body so no log sees it.
 export async function previewInvite(token: string): Promise<InvitePreview> {
-  const res = await fetch('/api/v1/invites/preview', {
+  return apiRequest<InvitePreview>('/api/v1/invites/preview', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
+    body: { token },
+    fallbackMessage: 'preview invite failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `preview invite failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as InvitePreview
 }
 
 export function useInvitePreview(token: string) {
@@ -225,18 +211,11 @@ export interface AcceptInviteResult {
 export async function acceptInvite(
   req: AcceptInviteRequest,
 ): Promise<AcceptInviteResult> {
-  const res = await fetch('/api/v1/invites/accept', {
+  return apiRequest<AcceptInviteResult>('/api/v1/invites/accept', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token: req.token, password: req.password }),
+    body: { token: req.token, password: req.password },
+    fallbackMessage: 'accept invite failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `accept invite failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AcceptInviteResult
 }
 
 // Same "record the username, navigate to /" success shape useRegister

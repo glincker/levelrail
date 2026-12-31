@@ -1,20 +1,9 @@
-import i18next from 'i18next'
-import { initReactI18next } from 'react-i18next'
-import backupsEn from '../../locales/en/backups.json'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 import { CronScheduleFields } from '../CronScheduleFields'
 import type { CronFieldsValues } from '../../lib/cronSchedule'
-
-void i18next.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['backups'],
-  defaultNS: 'backups',
-  resources: { en: { backups: backupsEn } },
-  interpolation: { escapeValue: false },
-})
+import '../../test/allI18n'
 
 function Harness() {
   const { control, register, formState } = useForm<CronFieldsValues>({

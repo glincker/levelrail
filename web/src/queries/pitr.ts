@@ -20,6 +20,7 @@ import type {
 } from '../types/pitr'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const pitrKeys = {
   status: (databaseName: string) =>
@@ -240,24 +241,34 @@ export async function triggerPITRRestore(
   databaseName: string,
   req: TriggerPITRRestoreRequest,
 ): Promise<PITRRestoreHistoryRecord> {
-  const res = await fetch(pitrURL(databaseName, '/pitr-restore'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'Restores require a master key to be configured on this control plane.',
-    )
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `trigger pitr restore failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PITRRestoreHistoryRecord
+  const path = pitrURL(databaseName, '/pitr-restore')
+  return withKeyedInit(
+    path,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    },
+    async (init) => {
+      const res = await fetch(path, init)
+      if (res.status === 501) {
+        throw new ApiError(
+          501,
+          'Restores require a master key to be configured on this control plane.',
+        )
+      }
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `trigger pitr restore failed: ${res.status}`,
+          ),
+        )
+      }
+      return (await res.json()) as PITRRestoreHistoryRecord
+    },
+  )
 }
 
 export function useTriggerPITRRestore(databaseName: string) {

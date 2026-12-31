@@ -123,5 +123,42 @@
       "auto_promote_production_source": "La promotion automatique ne fonctionne que pour les applications hors production.",
       "auto_promote_credential": "Cette connexion ne peut pas promouvoir seule. Utilisez un compte utilisateur ou un jeton autorisé à déployer les deux applications."
     }
+  },
+  "paste": {
+    "trigger": "Coller .env",
+    "description": "Collez du texte au format .env ou chargez un fichier .env. Les commentaires, le préfixe export, les guillemets et les valeurs multilignes sont pris en charge. Vérifiez l’aperçu, puis importez les lignes. Cliquez ensuite sur Enregistrer les variables pour les appliquer.",
+    "drop": "Glissez un fichier .env ici, ou",
+    "browse": "Parcourir",
+    "upload": "Importer un fichier .env",
+    "content": "Coller le contenu .env",
+    "noPairs": "Aucune paire clé=valeur trouvée dans {{name}}.",
+    "readError": "Impossible de lire {{name}}.",
+    "preview": "Aperçu de l’import",
+    "key": "Clé",
+    "value": "Valeur",
+    "result": "Résultat",
+    "status": {
+      "new": "Nouveau",
+      "changed": "Modifié",
+      "unchanged": "Inchangé",
+      "kept": "Valeur existante conservée"
+    },
+    "countNew_one": "{{count}} nouveau",
+    "countNew_other": "{{count}} nouveaux",
+    "countChanged_one": "{{count}} modifié",
+    "countChanged_other": "{{count}} modifiés",
+    "countUnchanged_one": "{{count}} inchangé",
+    "countUnchanged_other": "{{count}} inchangés",
+    "conflict": "Gestion des conflits",
+    "overwrite": "Écraser les valeurs modifiées",
+    "keep": "Conserver les valeurs existantes",
+    "cancel": "Annuler",
+    "import": "Importer"
+  },
+  "activity": {
+    "title": "Activité récente",
+    "description": "Modifications de configuration de cette app, les plus récentes d’abord. Voir <auditLink>Paramètres &gt; Journal d’audit</auditLink> pour l’historique complet de toutes les ressources.",
+    "updated": "Configuration mise à jour",
+    "empty": "Aucune modification de configuration enregistrée."
   }
 }

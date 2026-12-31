@@ -135,3 +135,87 @@ func TestJobRoutes_ReadTierNeverSeesHTTPBodyOrComposeCommand(t *testing.T) {
 		}
 	}
 }
+
+func TestIdempotency_RunNowWithholdsSensitiveFields(t *testing.T) {
+	for name, runner := range map[string]ScheduledTaskRunner{"runner": newFakeScheduledTaskRunner(), "starter": &fakeJobStarter{}} {
+		t.Run(name, func(t *testing.T) {
+			rt, db := newTestRouterWithScheduledTaskRunner(t, runner)
+			seedJobWithOutput(t, db)
+			// The route gate is skipped: only the handler decides what the body and the stored copy carry.
+			run := func(tok string) *httptest.ResponseRecorder {
+				req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/web/jobs/sct_job/run", nil)
+				req.SetPathValue("name", "web")
+				req.SetPathValue("id", "sct_job")
+				req.Header.Set(headerIdempotencyKey, "run-1")
+				bearer(tok)(req)
+				rec := httptest.NewRecorder()
+				rt.idempotent(rt.handleRunScheduledTaskNow)(rec, req)
+				return rec
+			}
+
+			writer := seedMatrixToken(t, db, "writer", []string{AbilityWrite})
+			first := run(writer)
+			assertReplayed(t, first, run(writer), http.StatusAccepted)
+			body := first.Body.String()
+			if strings.Contains(body, "printed-value") || strings.Contains(body, `"command":["env"]`) || !strings.Contains(body, `"command_withheld":true`) {
+				t.Errorf("run-now must withhold the command and output and say so: %s", body)
+			}
+
+			sensitive := run(seedMatrixToken(t, db, "sensitive", []string{AbilityWrite, AbilityReadSensitive}))
+			body = sensitive.Body.String()
+			if sensitive.Code != http.StatusAccepted || !strings.Contains(body, "printed-value") || strings.Contains(body, "_withheld") {
+				t.Errorf("read_sensitive run-now = %d, must carry the output: %s", sensitive.Code, body)
+			}
+		})
+	}
+}
+
+func TestJobWrites_WithholdSensitiveFields(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedJobWithOutput(t, db)
+	// The route gate is skipped: only the handler decides what the reply carries.
+	send := func(h http.HandlerFunc, method, path, tok, body string, want int) string {
+		t.Helper()
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.SetPathValue("name", "web")
+		req.SetPathValue("id", "sct_job")
+		bearer(tok)(req)
+		rec := httptest.NewRecorder()
+		h(rec, req)
+		if rec.Code != want {
+			t.Fatalf("%s %s = %d, want %d: %s", method, path, rec.Code, want, rec.Body.String())
+		}
+		return rec.Body.String()
+	}
+	replies := func(caller, tok string) (created, updated string) {
+		created = send(rt.handleCreateScheduledTask, http.MethodPost, "/api/v1/apps/web/jobs", tok,
+			`{"name":"by-`+caller+`","command":["env"],"schedule":"0 3 * * *"}`, http.StatusCreated)
+		updated = send(rt.handleUpdateScheduledTask, http.MethodPut, "/api/v1/apps/web/jobs/sct_job", tok,
+			`{"schedule":"0 4 * * *"}`, http.StatusOK)
+		return created, updated
+	}
+
+	created, updated := replies("writer", seedMatrixToken(t, db, "writer", []string{AbilityWrite}))
+	for _, body := range []string{created, updated} {
+		if strings.Contains(body, "printed-value") || strings.Contains(body, `"command":["env"]`) || !strings.Contains(body, `"command_withheld":true`) {
+			t.Errorf("reply must withhold the command and output and say so: %s", body)
+		}
+	}
+	stored, err := db.GetScheduledTask(t.Context(), "sct_job")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stored.Command) != 1 || stored.Command[0] != "env" || stored.Schedule != "0 4 * * *" {
+		t.Errorf("a withheld update must keep the stored command: %+v", stored)
+	}
+
+	created, updated = replies("sensitive", seedMatrixToken(t, db, "sensitive", []string{AbilityWrite, AbilityReadSensitive}))
+	for _, body := range []string{created, updated} {
+		if !strings.Contains(body, `"command":["env"]`) || strings.Contains(body, "_withheld") {
+			t.Errorf("read_sensitive reply must carry the command: %s", body)
+		}
+	}
+	if !strings.Contains(updated, "printed-value") {
+		t.Errorf("read_sensitive update must carry the output: %s", updated)
+	}
+}

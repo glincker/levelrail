@@ -164,6 +164,7 @@ export function CreateResourceWizard({
    *  deploy" button. Ignored otherwise. */
   initialTemplateId?: string
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation('databases')
   const { t: ti } = useTranslation('integrations')
   const navigate = useNavigate()
@@ -213,9 +214,11 @@ export function CreateResourceWizard({
   const filteredApplications =
     activeCategory === 'databases'
       ? []
-      : FIXED_OPTIONS.filter((option) =>
-          matchesSearch(option, normalizedSearch),
-        )
+      : FIXED_OPTIONS.map((option) => ({
+          ...option,
+          label: tp(`more.create.${option.value}.label`),
+          description: tp(`more.create.${option.value}.description`),
+        })).filter((option) => matchesSearch(option, normalizedSearch))
   const showDatabases = activeCategory !== 'applications'
 
   function handleOpenChange(next: boolean) {
@@ -536,7 +539,7 @@ export function CreateResourceWizard({
             {activeCategory === 'applications' &&
             filteredApplications.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No resources match &ldquo;{search}&rdquo;.
+                {tp('more.noResources', { search })}
               </p>
             ) : null}
           </div>

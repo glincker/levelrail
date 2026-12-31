@@ -32,6 +32,7 @@ import type {
   VolumeRestoreToResponse,
 } from '../types/backupProtection'
 import { readSignal } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const backupProtectionKeys = {
   all: ['backup-protection'] as const,
@@ -86,6 +87,7 @@ export interface DrillFilter {
 
 export async function fetchBackupDrills(
   filter: DrillFilter,
+  signal?: AbortSignal,
 ): Promise<BackupDrill[]> {
   const params = new URLSearchParams()
   if (filter.service) params.set('service', filter.service)
@@ -93,7 +95,9 @@ export async function fetchBackupDrills(
   if (filter.database) params.set('database', filter.database)
   if (filter.limit) params.set('limit', String(filter.limit))
   const query = params.toString()
-  const res = await fetch(`/api/v1/backups/drills${query ? `?${query}` : ''}`)
+  const res = await fetch(`/api/v1/backups/drills${query ? `?${query}` : ''}`, {
+    signal,
+  })
   if (!res.ok) return failure(res, 'fetch restore drills')
   return ((await res.json()) as BackupDrill[] | null) ?? []
 }
@@ -101,7 +105,7 @@ export async function fetchBackupDrills(
 export function useBackupDrills(filter: DrillFilter = {}) {
   return useQuery({
     queryKey: backupProtectionKeys.drills(JSON.stringify(filter)),
-    queryFn: () => fetchBackupDrills(filter),
+    queryFn: ({ signal }) => fetchBackupDrills(filter, signal),
     refetchInterval: (query) =>
       query.state.data?.some((d) => d.status === 'running')
         ? RUNNING_POLL_INTERVAL_MS
@@ -199,16 +203,20 @@ export function useRestoreVolumeTo(app: string, volume: string) {
   return useMutation<VolumeRestoreToResponse, ApiError, VolumeRestoreToRequest>(
     {
       mutationFn: async (req) => {
-        const res = await fetch(
-          `/api/v1/apps/${encodeURIComponent(app)}/volumes/${encodeURIComponent(volume)}/restore-to`,
+        const path = `/api/v1/apps/${encodeURIComponent(app)}/volumes/${encodeURIComponent(volume)}/restore-to`
+        return withKeyedInit(
+          path,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req),
           },
+          async (init) => {
+            const res = await fetch(path, init)
+            if (!res.ok) return failure(res, 'restore volume')
+            return (await res.json()) as VolumeRestoreToResponse
+          },
         )
-        if (!res.ok) return failure(res, 'restore volume')
-        return (await res.json()) as VolumeRestoreToResponse
       },
       onSuccess: () => {
         void queryClient.invalidateQueries({
@@ -228,16 +236,20 @@ export function useRestoreAppToNode(app: string) {
     AppRestoreToNodeRequest
   >({
     mutationFn: async (req) => {
-      const res = await fetch(
-        `/api/v1/apps/${encodeURIComponent(app)}/restore-to-node`,
+      const path = `/api/v1/apps/${encodeURIComponent(app)}/restore-to-node`
+      return withKeyedInit(
+        path,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(req),
         },
+        async (init) => {
+          const res = await fetch(path, init)
+          if (!res.ok) return failure(res, 'restore app to node')
+          return (await res.json()) as AppRestoreToNodeResponse
+        },
       )
-      if (!res.ok) return failure(res, 'restore app to node')
-      return (await res.json()) as AppRestoreToNodeResponse
     },
   })
 }

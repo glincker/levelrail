@@ -49,7 +49,10 @@ describe('RunScheduledTaskButton', () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
         '/api/v1/apps/demo/jobs/sct_1/run',
-        { method: 'POST' },
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': expect.any(String) as string },
+        },
       )
     })
     await waitFor(() => {

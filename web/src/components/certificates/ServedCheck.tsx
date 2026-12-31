@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -105,16 +106,20 @@ export function ServedCheckCard({
                 : t('served.allOk')}
           </Badge>
         ) : null}
+        {report.isError ? (
+          <LoadError
+            error={report.error}
+            onRetry={() => void report.refetch()}
+          />
+        ) : null}
         <p className="text-xs text-muted-foreground">
-          {report.isError
-            ? report.error.message
-            : data?.checked_at
-              ? t('served.checkedAt', {
-                  when: formatDateTime(data.checked_at),
-                })
-              : data
-                ? t('served.never')
-                : t('served.loading')}
+          {data?.checked_at
+            ? t('served.checkedAt', {
+                when: formatDateTime(data.checked_at),
+              })
+            : data
+              ? t('served.never')
+              : t('served.loading')}
           {data
             ? ` ${
                 data.interval_minutes > 0
@@ -217,6 +222,15 @@ export function ServedHostRow({ domain }: { domain: string }) {
   const { t } = useTranslation('https')
   const report = useQuery(servedQueryOptions())
   const host = report.data?.hosts?.find((h) => h.host === domain.toLowerCase())
+  if (report.isError && !report.data) {
+    return (
+      <LoadError
+        title={t('served.title')}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+      />
+    )
+  }
   if (!report.data) return null
   return (
     <section aria-label={t('served.title')} className="space-y-1.5">

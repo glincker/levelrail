@@ -115,7 +115,7 @@ Cancelling a window in the dashboard asks first. A cancelled window cannot be re
 | `POST /api/v1/scheduled-maintenance/{id}/end` | write:sensitive, and write on the target | End a running window now. `notify: true` sends a notice. |
 | `DELETE /api/v1/scheduled-maintenance/{id}` | write:sensitive | Cancel a window. A freeze and quiet alerts end with it. |
 
-Send an `Idempotency-Key` header when you create a window from a script, so a retry does not make a second one. The CLI and the dashboard do.
+Send an `Idempotency-Key` header when you create a window from a script, so a retry does not make a second one. The dashboard does, and so does the CLI in a CI job.
 
 ## Limits
 

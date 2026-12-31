@@ -15,5 +15,14 @@
   "tryAgain": "Tentar novamente",
   "dismiss": "Dispensar",
   "remove": "Remover",
-  "loadError": "Não foi possível carregar as instalações por SSH: {{message}}"
+  "loadError": "Não foi possível carregar as instalações por SSH: {{message}}",
+  "hostKey": {
+    "title": "A chave de host do servidor mudou",
+    "body": "O servidor apresentou uma chave diferente da salva. Verifique a nova impressão digital no servidor antes de aceitá-la.",
+    "pinned": "Salva",
+    "offered": "Apresentada",
+    "confirm": "Verifiquei a nova impressão digital",
+    "accept": "Aceitar a nova chave",
+    "stepUp": "Confirme sua identidade para aceitar a nova chave de host."
+  }
 }

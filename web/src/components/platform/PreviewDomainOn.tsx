@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -212,6 +213,12 @@ export function PreviewDomainOn({
           </span>
         </p>
       </div>
+      {settings.isError && !settings.data ? (
+        <LoadError
+          error={settings.error}
+          onRetry={() => void settings.refetch()}
+        />
+      ) : null}
       {setSetting.isError ? (
         <p className="text-sm text-tone-danger" role="alert">
           {setSetting.error.message}

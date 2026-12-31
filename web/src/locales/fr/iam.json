@@ -338,9 +338,25 @@
     "title": "Supprimer {{name}} ?",
     "description": "Toutes les personnes auxquelles elle est associée perdent ses règles. Cette action est irréversible.",
     "confirm": "Supprimer la politique",
-    "deleted": "Politique {{name}} supprimée"
+    "deleted": "Politique {{name}} supprimée",
+    "deleting": "Suppression..."
   },
   "errors": {
     "generic": "La requête a échoué. Réessayez."
+  },
+  "createUser": {
+    "title": "Créer un utilisateur",
+    "subtitle": "Un compte à mot de passe local avec les permissions choisies ci-dessous.",
+    "email": "E-mail",
+    "emailPlaceholder": "ex. teammate@example.com",
+    "displayName": "Nom affiché",
+    "displayNamePlaceholder": "Par défaut, l’e-mail",
+    "password": "Mot de passe",
+    "emailRequired": "L’e-mail est obligatoire",
+    "passwordShort": "Le mot de passe doit comporter au moins 8 caractères",
+    "abilitiesRequired": "Sélectionnez au moins une permission",
+    "submit": "Créer l’utilisateur",
+    "creating": "Création...",
+    "created": "{{email}} créé."
   }
 }

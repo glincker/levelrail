@@ -6,6 +6,7 @@ import {
   type BetaFeaturesSearch,
   type ExperimentalFeature,
 } from './experimental'
+import { translateShared } from './activeLocale'
 
 export const CHORD_TIMEOUT_MS = 1500
 
@@ -23,25 +24,99 @@ export const GO_TARGETS: Record<
     requiresRoute?: boolean
   }
 > = {
-  a: { to: '/apps', label: 'Apps' },
-  n: { to: '/nodes', label: 'Nodes' },
-  s: { to: '/status', label: 'Status' },
-  d: { to: '/domains', label: 'Domains' },
-  r: { to: '/dns', label: 'DNS', requiresRoute: true },
-  x: { to: '/network/proxy', label: 'Proxy' },
-  b: { to: '/backups', label: 'Backups' },
+  a: {
+    to: '/apps',
+    get label() {
+      return translateShared('palette:goTargets.a', 'Apps')
+    },
+  },
+  n: {
+    to: '/nodes',
+    get label() {
+      return translateShared('palette:goTargets.n', 'Nodes')
+    },
+  },
+  s: {
+    to: '/status',
+    get label() {
+      return translateShared('palette:goTargets.s', 'Status')
+    },
+  },
+  d: {
+    to: '/domains',
+    get label() {
+      return translateShared('palette:goTargets.d', 'Domains')
+    },
+  },
+  r: {
+    to: '/dns',
+    get label() {
+      return translateShared('palette:goTargets.r', 'DNS')
+    },
+    requiresRoute: true,
+  },
+  x: {
+    to: '/network/proxy',
+    get label() {
+      return translateShared('palette:goTargets.x', 'Proxy')
+    },
+  },
+  b: {
+    to: '/backups',
+    get label() {
+      return translateShared('palette:goTargets.b', 'Backups')
+    },
+  },
   l: {
     to: '/loadbalancers',
-    label: 'Load balancers',
+    get label() {
+      return translateShared('palette:goTargets.l', 'Load balancers')
+    },
     feature: 'load-balancer',
   },
-  p: { to: '/pipelines', label: 'Pipelines' },
-  m: { to: '/models', label: 'AI models', feature: 'ai-models' },
-  h: { to: '/', label: 'Home' },
-  j: { to: '/projects', label: 'Projects' },
-  y: { to: '/deployments', label: 'Deployments' },
-  i: { to: '/inbox', label: 'Inbox' },
-  t: { to: '/settings', label: 'Settings' },
+  p: {
+    to: '/pipelines',
+    get label() {
+      return translateShared('palette:goTargets.p', 'Pipelines')
+    },
+  },
+  m: {
+    to: '/models',
+    get label() {
+      return translateShared('palette:goTargets.m', 'AI models')
+    },
+    feature: 'ai-models',
+  },
+  h: {
+    to: '/',
+    get label() {
+      return translateShared('palette:goTargets.h', 'Home')
+    },
+  },
+  j: {
+    to: '/projects',
+    get label() {
+      return translateShared('palette:goTargets.j', 'Projects')
+    },
+  },
+  y: {
+    to: '/deployments',
+    get label() {
+      return translateShared('palette:goTargets.y', 'Deployments')
+    },
+  },
+  i: {
+    to: '/inbox',
+    get label() {
+      return translateShared('palette:goTargets.i', 'Inbox')
+    },
+  },
+  t: {
+    to: '/settings',
+    get label() {
+      return translateShared('palette:goTargets.t', 'Settings')
+    },
+  },
 }
 
 // Second key of the g-then-c chord; kept out of GO_TARGETS since it opens a
@@ -56,15 +131,84 @@ export interface ShortcutDoc {
 // Shortcuts that aren't a "go to" tile, shown as a small reference strip
 // inside StageOverlay.tsx alongside the GO_TARGETS tiles.
 export const BASE_DOCS: ShortcutDoc[] = [
-  { keys: ['Ctrl/Cmd', 'K'], description: 'Open the command palette' },
-  { keys: ['Hold', 'L'], description: 'Open quick navigation' },
-  { keys: ['g', 'c'], description: 'Open CLI setup' },
-  { keys: ['/'], description: 'Focus the search field on this page' },
-  { keys: ['Esc'], description: 'Close a dialog, or leave the search field' },
-  { keys: ['j', 'k'], description: 'Move through list rows' },
-  { keys: ['x'], description: 'Select the focused list row' },
-  { keys: ['Enter'], description: 'Open the focused list row' },
-  { keys: ['?'], description: 'Show every keyboard shortcut' },
+  {
+    keys: ['Ctrl/Cmd', 'K'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.palette',
+        'Open the command palette',
+      )
+    },
+  },
+  {
+    keys: ['Hold', 'L'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.quickNav',
+        'Open quick navigation',
+      )
+    },
+  },
+  {
+    keys: ['g', 'c'],
+    get description() {
+      return translateShared('palette:baseDocs.openCli', 'Open CLI setup')
+    },
+  },
+  {
+    keys: ['/'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.search',
+        'Focus the search field on this page',
+      )
+    },
+  },
+  {
+    keys: ['Esc'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.close',
+        'Close a dialog, or leave the search field',
+      )
+    },
+  },
+  {
+    keys: ['j', 'k'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.moveRows',
+        'Move through list rows',
+      )
+    },
+  },
+  {
+    keys: ['x'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.selectRow',
+        'Select the focused list row',
+      )
+    },
+  },
+  {
+    keys: ['Enter'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.openRow',
+        'Open the focused list row',
+      )
+    },
+  },
+  {
+    keys: ['?'],
+    get description() {
+      return translateShared(
+        'palette:baseDocs.show',
+        'Show every keyboard shortcut',
+      )
+    },
+  },
 ]
 
 // Canvas map keys (InfraCanvas.tsx, InfraCanvasNode.tsx), data only so the

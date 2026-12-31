@@ -51,9 +51,9 @@ The Claude Desktop bridge form, the Linux Claude Desktop path and how Claude Cod
 | Mode | Tools at session start | All tools |
 | --- | --- | --- |
 | `agent-core` | 15 | 15 |
-| `read-only` | 15 | 291 |
-| `standard` | 19 | 369 |
-| `full` | 21 | 399 |
+| `read-only` | 15 | 299 |
+| `standard` | 19 | 377 |
+| `full` | 21 | 407 |
 | `coding` | 19 | 19 |
 | `incident` | 20 | 20 |
 | `review` | 18 | 18 |

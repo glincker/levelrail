@@ -74,6 +74,16 @@ func TestDiskFindings(t *testing.T) {
 	}
 }
 
+func TestCapacityUnknownTextAllowsRemoteReports(t *testing.T) {
+	got := hostFindings(Node{ID: "n2"}, nil, DefaultThresholds(), testNow)
+	if len(got) != 1 || got[0].Kind != KindCapacityUnknown {
+		t.Fatalf("got %v", got)
+	}
+	if text := got[0].Action.Instructions; strings.Contains(text, "do not report") || !strings.Contains(text, "agent") {
+		t.Fatalf("instructions = %q", text)
+	}
+}
+
 func TestHostFindings(t *testing.T) {
 	th := DefaultThresholds()
 	consumers := []Resource{

@@ -577,7 +577,12 @@
       "tunnel_run": "Tunnel-Start-Snippets abgerufen",
       "cert_issue": "Origin-Zertifikat ausgestellt",
       "cert_revoke": "Origin-Zertifikat widerrufen",
-      "ssl_mode_set": "SSL-Modus geändert"
+      "ssl_mode_set": "SSL-Modus geändert",
+      "sync_run": "Synchronisierung",
+      "request_dns": "DNS-Änderung",
+      "request_tunnels": "Tunnel-Änderung",
+      "request_protect": "Schutzänderung",
+      "request_cloudflare": "Cloudflare-Änderung"
     },
     "filters": {
       "any": "Beliebig: {{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "Verschlüsselte Dumps",
       "connection": "Verbindungstest",
       "notTested": "Wird nach dem Anlegen getestet"
-    }
+    },
+    "storageBtn": "Zum Speicher hinzufügen",
+    "storageTitle": "Zum Speicher hinzufügen",
+    "storageBody": "{{name}} als Speicherziel sichern. Die Schlüssel werden für dich erstellt.",
+    "storageName": "Name des Ziels",
+    "storagePlan": "Bereit, das Ziel {{name}} hinzuzufügen.",
+    "storageApply": "Ziel hinzufügen",
+    "storageSaved": "Ziel {{name}} hinzugefügt.",
+    "storageTestFailed": "Der Verbindungstest ist fehlgeschlagen: {{message}}",
+    "storageLink": "Speichereinstellungen öffnen",
+    "storageUnsupported": "Speicherziele sind auf diesem Server nicht verfügbar."
   },
   "access": {
     "summary": "Anwendungen: {{count}}",
@@ -1370,7 +1385,8 @@
     "save": "Speichern",
     "saving": "Wird gespeichert...",
     "removeTitle": "{{name}} entfernen?",
-    "removeConsequence": "Levelrail vergisst dieses Token und verwaltet die Domains dieses Kontos nicht mehr."
+    "removeConsequence": "Levelrail vergisst dieses Token und verwaltet die Domains dieses Kontos nicht mehr.",
+    "zonesUnlisted": "Zonen nicht aufgelistet"
   },
   "next": {
     "title": "Nächste Schritte",

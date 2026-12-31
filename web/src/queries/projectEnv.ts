@@ -9,7 +9,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { apiRequest } from '../lib/apiRequest'
+import { getPlainEnv, offerEnvReload, putPlainEnv } from './sharedEnvRevision'
 import { projectKeys } from './projects'
 
 export function projectEnvQueryKey(id: string) {
@@ -20,9 +20,10 @@ export async function fetchProjectEnv(
   id: string,
   signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  return apiRequest<Record<string, string>>(
+  return getPlainEnv(
     `/api/v1/projects/${encodeURIComponent(id)}/env`,
-    { fallbackMessage: 'fetch project env failed', signal },
+    'fetch project env failed',
+    signal,
   )
 }
 
@@ -41,9 +42,10 @@ export async function setProjectEnv(
   id: string,
   vars: Record<string, string>,
 ): Promise<Record<string, string>> {
-  return apiRequest<Record<string, string>>(
+  return putPlainEnv(
     `/api/v1/projects/${encodeURIComponent(id)}/env`,
-    { method: 'PUT', body: vars, fallbackMessage: 'set project env failed' },
+    vars,
+    'set project env failed',
   )
 }
 
@@ -54,6 +56,9 @@ export function useSetProjectEnv(id: string) {
     mutationFn: (vars: Record<string, string>) => setProjectEnv(id, vars),
     onSuccess: (updated) => {
       queryClient.setQueryData(projectEnvQueryKey(id), updated)
+    },
+    onError: (error) => {
+      offerEnvReload(error, queryClient, projectEnvQueryKey(id))
     },
   })
 }

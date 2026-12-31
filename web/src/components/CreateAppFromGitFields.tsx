@@ -160,6 +160,7 @@ export function CreateAppFromGitFields({
    *  submit button retries rather than dead-ending. */
   onCreated: () => void
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { base } = useServerBase()
   const formId = useId()
   const navigate = useNavigate()
@@ -335,8 +336,8 @@ export function CreateAppFromGitFields({
             return
           }
           toast.add({
-            title: `App "${name}" created, build triggered.`,
-            description: 'Watching the build log now.',
+            title: tp('more.git.created', { name }),
+            description: tp('more.git.watching'),
             type: 'success',
           })
           // result.id is the deploy attempt id (queries/builds.ts's own
@@ -537,7 +538,7 @@ export function CreateAppFromGitFields({
       ) : null}
 
       <div className="space-y-4">
-        <FieldSectionLabel>Source</FieldSectionLabel>
+        <FieldSectionLabel>{tp('more.git.source')}</FieldSectionLabel>
         {watch('buildType') !== 'image' ? (
           <GitRepoSourcePicker
             disabled={buildFieldsLocked}
@@ -556,10 +557,10 @@ export function CreateAppFromGitFields({
         ) : null}
 
         <Field>
-          <FieldLabel htmlFor="git-app-name">Name</FieldLabel>
+          <FieldLabel htmlFor="git-app-name">{tp('more.git.name')}</FieldLabel>
           <Input
             id="git-app-name"
-            placeholder="e.g. marketing-site"
+            placeholder={tp('more.git.namePlaceholder')}
             disabled={locked}
             {...register('name')}
           />
@@ -582,7 +583,7 @@ export function CreateAppFromGitFields({
       </div>
 
       <div className="space-y-4">
-        <FieldSectionLabel>Build</FieldSectionLabel>
+        <FieldSectionLabel>{tp('more.git.build')}</FieldSectionLabel>
         <GitBuildSourceFields
           control={control}
           register={register}
@@ -757,14 +758,14 @@ export function CreateAppFromGitFields({
           }
         >
           {createApp.isPending || addDatabase.pending
-            ? 'Creating...'
+            ? tp('more.git.creating')
             : connectSourceMutation.isPending
-              ? 'Connecting...'
+              ? tp('more.git.connecting')
               : buildMutation.isPending
-                ? 'Building...'
+                ? tp('more.git.building')
                 : locked
-                  ? 'Retry build'
-                  : 'Build and deploy'}
+                  ? tp('more.git.retry')
+                  : tp('more.git.submit')}
         </Button>
       </ModalFooter>
     </form>

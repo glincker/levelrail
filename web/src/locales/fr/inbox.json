@@ -272,5 +272,12 @@
       "outcome": "Résultat",
       "detail": "Détail"
     }
+  },
+  "pageUi": {
+    "title": "Alertes",
+    "description": "Historique de chaque déclenchement, avec les silences et fenêtres de maintenance récurrentes. Les alertes coupées restent évaluées et conservées dans l'historique.",
+    "history": "Historique",
+    "silences": "Silences",
+    "maintenance": "Maintenance"
   }
 }

@@ -259,6 +259,8 @@ Flags:
 func runAppsPreviewsTeardown(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps previews teardown", "print {} to stdout on success instead of a plain confirmation", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsTeardownUsage(prog)) }
+	allP := fs.Bool("all", false, "tear down every preview of the app")
+	yesP := fs.Bool("yes", false, "with --all, do it; without it only the list is shown")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -266,7 +268,11 @@ func runAppsPreviewsTeardown(prog string, args []string, stdout, stderr io.Write
 	}
 
 	positional := fs.Args()
-	if len(positional) != 2 {
+	if *allP && len(positional) == 1 {
+		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+		return runAppsPreviewsTeardownAll(context.Background(), client, positional[0], *yesP, jsonOut, of, stdout, stderr)
+	}
+	if *allP || len(positional) != 2 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps previews teardown requires an app name and a pr number\n\n", prog)
 		_, _ = fmt.Fprint(stderr, appsPreviewsTeardownUsage(prog))
 		return exitUsage
@@ -295,6 +301,7 @@ func runAppsPreviewsTeardown(prog string, args []string, stdout, stderr io.Write
 func appsPreviewsTeardownUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps previews teardown <app-name> <pr-number> [flags]
+  %[1]s apps previews teardown --all [--yes] <app-name>   every preview; without --yes only lists them
 
 Tears down one pull request's preview environment right now: its
 service(s), its databases, routes, mail inbox and variables, and its own

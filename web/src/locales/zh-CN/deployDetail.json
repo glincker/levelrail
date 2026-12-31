@@ -105,7 +105,9 @@
     "polling": "实时流不可用。每 3 秒刷新一次。",
     "closed": "部署已完成。实时流已关闭。",
     "connecting": "正在连接",
-    "logComplete": "构建日志已完成。正在等待应用恢复正常。"
+    "logComplete": "构建日志已完成。正在等待应用恢复正常。",
+    "running": "已运行 {{elapsed}}",
+    "runningUsual": "已运行 {{elapsed}}，通常约 {{usual}}"
   },
   "build": {
     "source": "来源",
@@ -682,5 +684,12 @@
       "database_unreachable": "无法连接数据库。",
       "unknown": "无法进行比较。"
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "已触发回滚。",
+    "redeploying": "正在重新部署 {{image}}。",
+    "causeTitle": "可能原因及修复方法",
+    "viewLogs": "查看完整日志",
+    "rollbackLastGood": "回滚到最近的正常版本"
   }
 }

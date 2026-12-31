@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -93,9 +94,11 @@ export function SourcesHub() {
       {providers.isPending ? (
         <p className="text-sm text-muted-foreground">{t('loading')}</p>
       ) : providers.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t('error')}
-        </p>
+        <LoadError
+          title={t('error')}
+          error={providers.error}
+          onRetry={() => void providers.refetch()}
+        />
       ) : all.length === 0 ? (
         <EmptyState
           icon={<PlugGlassIcon className="size-6" />}

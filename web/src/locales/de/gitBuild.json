@@ -319,5 +319,15 @@
     "settings": "GitHub-Einstellungen",
     "search": "Ordner suchen",
     "empty": "Keine Ordner vorhanden."
+  },
+  "failureView": {
+    "loading": "Fehlerdetails werden geladen",
+    "none": "Für dieses Deployment wurde kein Fehler erfasst.",
+    "title": "Deployment-Fehler",
+    "failedAt": "(fehlgeschlagen bei {{step}})",
+    "retryable": "Ein erneuter Versuch kann gelingen.",
+    "notRetryable": "Ein erneuter Versuch hilft erst, wenn dies behoben ist.",
+    "docs": "Dokumentation lesen",
+    "logExcerpt": "Log-Auszug"
   }
 }

@@ -19,6 +19,7 @@ import {
   actionKey,
   detailRows,
   diffOf,
+  isRequestCode,
   STATUS_VARIANT,
   type OpenArea,
   tabForArea,
@@ -44,7 +45,11 @@ export function ActivitySheet({
     [t('activity.col.actor'), item.actor.name],
     [t('activity.sheet.source'), t(`activity.source.${item.source}`)],
     [t('activity.col.target'), item.target],
-    [t('activity.sheet.summary'), item.summary],
+    // A request summary only repeats the method, path and target.
+    [
+      t('activity.sheet.summary'),
+      isRequestCode(item.action) ? '' : item.summary,
+    ],
     ...detailRows(detail),
   ]
   return (

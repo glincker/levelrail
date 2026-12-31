@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -66,6 +67,26 @@ func (db *DB) queryRollbackPins(ctx context.Context, what, where string, args ..
 // ListRollbackPins returns serviceName's pins, newest first.
 func (db *DB) ListRollbackPins(ctx context.Context, serviceName string) ([]RollbackPin, error) {
 	return db.queryRollbackPins(ctx, "list rollback pins", "service_name = ? ORDER BY created_at DESC, deploy_attempt_id DESC", serviceName)
+}
+
+// ListRollbackPinsForServices is ListRollbackPins for many services in one query; services without pins are absent.
+func (db *DB) ListRollbackPinsForServices(ctx context.Context, names []string) (map[string][]RollbackPin, error) {
+	out := make(map[string][]RollbackPin, len(names))
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode service names: %w", err)
+	}
+	pins, err := db.queryRollbackPins(ctx, "list rollback pins of services", "service_name IN (SELECT value FROM json_each(?)) ORDER BY created_at DESC, deploy_attempt_id DESC", string(raw))
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range pins {
+		out[p.ServiceName] = append(out[p.ServiceName], p)
+	}
+	return out, nil
 }
 
 // GetRollbackPin returns the pin for attemptID, or nil when it has none.

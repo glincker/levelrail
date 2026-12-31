@@ -22,6 +22,10 @@ type deploysWaitResult struct {
 	Deploy   apiclient.DeployAttemptResource `json:"deploy"`
 	// CrashLoop is the plain-language crash loop line, set when the failure is a container crash.
 	CrashLoop string `json:"crash_loop,omitempty"`
+	// URL is the app's public address, set for a healthy deploy.
+	URL string `json:"url,omitempty"`
+	// Smoke is the deploy's smoke result, absent when the app has no checks.
+	Smoke *apiclient.DeploySmokeResource `json:"smoke,omitempty"`
 }
 
 // runAppsDeploysWait implements "apps deploys wait <name> [deploy-id]".
@@ -90,6 +94,7 @@ func waitAndReport(prog string, client *Client, t deployWaitTarget, stdout, stde
 // resolveDeployWait blocks on one deploy and returns its result and exit code without printing the result.
 func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr io.Writer, lookupEnv func(string) (string, bool)) (deploysWaitResult, int, error) {
 	name, timeout := t.name, t.timeout
+	start := time.Now()
 	res, err := client.WaitForDeploy(context.Background(), name, t.deployID, apiclient.WaitOptions{Interval: t.poll, Window: timeout, Progress: deployProgress(stderr, name, lookupEnv)})
 	if err != nil && !errors.Is(err, context.Canceled) {
 		return deploysWaitResult{}, exitCodeForError(err), err
@@ -115,10 +120,29 @@ func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr i
 	case !res.Done:
 		return out, exitDeployTimeout, nil
 	case out.Status == apiclient.DeployOutcomeHealthy:
+		ctx := context.Background()
+		if a, aerr := client.GetApp(ctx, name); aerr == nil {
+			out.URL = publicURL(ctx, client, a)
+		}
+		out.Smoke = deploySmokeResult(ctx, client, name, out.DeployID, timeout-time.Since(start))
 		return out, exitOK, nil
 	default:
 		return out, exitDeployNotHealthy, nil
 	}
+}
+
+// deploySmokeResult waits up to window for the deploy's smoke result. It is
+// nil when there is nothing to report or the lookup fails.
+func deploySmokeResult(ctx context.Context, client *Client, app, deployID string, window time.Duration) *apiclient.DeploySmokeResource {
+	res, err := waitDeploySmoke(ctx, client, app, deployID, window)
+	if err != nil {
+		return nil
+	}
+	switch res.State {
+	case "passed", "failed", "skipped", "pending":
+		return &res
+	}
+	return nil
 }
 
 const (
@@ -197,7 +221,7 @@ func (w *deployWaiter) awaitNewer(priorID string) (string, time.Duration, bool) 
 	defer cancel()
 	start := time.Now()
 	for {
-		attempts, err := w.client.ListDeployAttempts(ctx, w.name)
+		attempts, _, err := w.client.ListDeployAttemptsPage(ctx, w.name, apiclient.DeployAttemptFilter{Limit: 1})
 		if err == nil && len(attempts) > 0 && attempts[0].ID != priorID {
 			return attempts[0].ID, max(w.timeout-time.Since(start), time.Second), true
 		}
@@ -251,6 +275,26 @@ func printDeploysWaitHuman(w io.Writer, r deploysWaitResult, timeout string) {
 	if r.CrashLoop != "" {
 		_, _ = fmt.Fprintln(w, r.CrashLoop)
 	}
+	if r.Smoke != nil {
+		printWaitSmoke(w, r.App, *r.Smoke)
+	}
+	if r.URL != "" {
+		_, _ = fmt.Fprintf(w, "url: %s\n", r.URL)
+	}
+}
+
+func printWaitSmoke(w io.Writer, app string, s apiclient.DeploySmokeResource) {
+	if s.State == "pending" {
+		_, _ = fmt.Fprintf(w, "smoke checks: still running, see apps smoke result %s\n", app)
+		return
+	}
+	_, _ = fmt.Fprintf(w, "smoke checks: %s\n", s.State)
+	if s.State == "passed" {
+		return
+	}
+	for _, run := range s.Runs {
+		printSmokeRun(w, run)
+	}
 }
 
 func appsDeploysWaitUsage(prog string) string {
@@ -268,6 +312,10 @@ deploy; pass the deploy id to wait on that deploy regardless.
 
 Exit codes: 0 healthy, %[5]d failed, canceled, superseded or blocked, %[6]d
 timeout.
+
+A healthy deploy also prints the app's URL and, when the app has smoke checks,
+their result, waiting for it within --timeout. The exit code stays 0 whatever
+the checks found; "apps smoke result --wait" exits non-zero for a failed one.
 
 Progress goes to stderr: a line per status change, plus one every
 APP_DEPLOY_WAIT_PROGRESS_INTERVAL (default 30s) while nothing changes.

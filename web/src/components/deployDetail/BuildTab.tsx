@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EffectiveConfigPanel } from '../EffectiveConfigPanel'
 import { BuildLogHints } from '../BuildLogHints'
+import { ContextSizeHint } from './ContextSizeHint'
 import { LogTerminal } from '../LogTerminal'
 import type { LogLine } from '../../hooks/useLogStream'
 import type { DeployAttempt } from '../../types/deployAttempt'
@@ -159,6 +160,7 @@ export function BuildTab({
               : t('cache.unknown')}
           </p>
           <BuildLogHints lines={lines} />
+          <ContextSizeHint lines={lines} />
           <BuildPhaseChips
             analysis={analysis}
             active={phase}

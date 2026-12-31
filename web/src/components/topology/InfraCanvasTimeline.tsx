@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import {
   useEffect,
   useLayoutEffect,
@@ -210,9 +211,11 @@ function Panel({
         className="w-full accent-primary"
       />
       {query.isError ? (
-        <p role="alert" className="text-destructive">
-          {t('error')}
-        </p>
+        <LoadError
+          title={t('error')}
+          error={query.error}
+          onRetry={() => void query.refetch()}
+        />
       ) : query.isPending ? (
         <p className="text-muted-foreground">{t('loading')}</p>
       ) : (

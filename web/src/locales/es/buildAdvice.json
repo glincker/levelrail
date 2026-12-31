@@ -1,0 +1,78 @@
+{
+  "stage": {
+    "build": "Compilación",
+    "rollout": "Publicación",
+    "readiness": "Disponibilidad",
+    "healthCheck": "Comprobación de estado",
+    "cutover": "Conmutación",
+    "cleanup": "Limpieza"
+  },
+  "detail": {
+    "prebuilt": "Se usa una imagen ya compilada; no se ejecutó ninguna compilación.",
+    "buildFailed": "La compilación falló antes de que pudiera empezar la publicación.",
+    "notTracked": "No se registra para intentos anteriores: el estado de reconciliación solo refleja el estado actual de la aplicación.",
+    "neverHealthy": "El contenedor nuevo nunca superó la comprobación de estado."
+  },
+  "hints": {
+    "npm-registry-auth": {
+      "title": "El registro de paquetes rechazó las credenciales",
+      "hint": "Añade o actualiza el inicio de sesión en Registros de paquetes, en los ajustes de credenciales de registro, y vuelve a desplegar."
+    },
+    "npm-dependency-not-found": {
+      "title": "No se pudo resolver una dependencia",
+      "hint": "Comprueba el nombre y la versión del paquete en package.json y que el registro privado sea accesible."
+    },
+    "pip-dependency-not-found": {
+      "title": "No se pudo resolver una dependencia de Python",
+      "hint": "Comprueba el nombre y la versión fijada del paquete y que la URL del índice sea accesible."
+    },
+    "node-heap-oom": {
+      "title": "La compilación se quedó sin memoria",
+      "hint": "El proceso de compilación agotó la memoria disponible. Aumenta la memoria del nodo de compilación o aligera un paso que consuma mucha."
+    },
+    "go-runtime-oom": {
+      "title": "La compilación se quedó sin memoria",
+      "hint": "La compilación de Go agotó la memoria disponible. Aumenta la memoria del nodo de compilación."
+    },
+    "disk-space": {
+      "title": "El nodo de compilación se quedó sin espacio en disco",
+      "hint": "Libera espacio en el nodo de compilación o reduce el tamaño de la caché o el contexto."
+    },
+    "registry-auth": {
+      "title": "El registro de contenedores rechazó las credenciales",
+      "hint": "Revisa la credencial de registro de esta aplicación y que su token tenga acceso de lectura (y de escritura para subir)."
+    },
+    "image-not-found": {
+      "title": "Imagen o etiqueta no encontrada",
+      "hint": "Comprueba que el nombre y la etiqueta de la imagen existen en el registro (errata en una línea FROM o etiqueta nunca subida)."
+    },
+    "dockerfile-path": {
+      "title": "No se encontró el Dockerfile o el contexto de compilación",
+      "hint": "Revisa la ruta del Dockerfile y el directorio de contexto en app.yaml (rutas relativas a la raíz del repositorio)."
+    },
+    "oom-killed": {
+      "title": "El contenedor se cerró por quedarse sin memoria",
+      "hint": "Sube el límite de memoria en app.yaml (resources.memory) o reduce el consumo del proceso al arrancar."
+    },
+    "missing-env-var": {
+      "title": "Falta una variable de entorno obligatoria",
+      "hint": "Añade la variable en la página Environment (o márcala como obligatoria en app.yaml) y vuelve a desplegar."
+    },
+    "port-mismatch": {
+      "title": "El puerto no coincide",
+      "hint": "Asegúrate de que la aplicación escucha en el puerto declarado en app.yaml (en 0.0.0.0, no en 127.0.0.1) y que nada más lo ocupa."
+    },
+    "health-check-timeout": {
+      "title": "La comprobación de estado nunca pasó",
+      "hint": "Comprueba que la ruta de disponibilidad devuelve 2xx pronto tras arrancar y sube el tiempo de espera si arranca despacio."
+    },
+    "dependency-install": {
+      "title": "Falló la instalación de dependencias",
+      "hint": "Revisa el lockfile y las versiones y que el nodo de compilación llegue al registro de paquetes."
+    },
+    "permission-denied": {
+      "title": "Un paso de compilación tuvo un error de permisos",
+      "hint": "Revisa el propietario y los permisos de los archivos y las instrucciones USER del Dockerfile."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { diffEnv } from '../lib/envParse'
 import { Badge } from '@/components/ui/badge'
 
@@ -46,6 +47,7 @@ export function EnvPendingDiff({
   saved: Record<string, string>
   vars: { key: string; value: string }[]
 }) {
+  const { t } = useTranslation('uiShared')
   const pending: Record<string, string> = {}
   for (const v of vars) {
     const key = v.key.trim()
@@ -60,11 +62,11 @@ export function EnvPendingDiff({
       data-testid="env-pending-diff"
     >
       <p className="text-xs font-medium text-muted-foreground">
-        Unsaved changes
+        {t('envDiff.unsaved')}
       </p>
-      <KeyList label="Added" keys={added} sign="+" />
-      <KeyList label="Changed" keys={changed} sign="~" />
-      <KeyList label="Removed" keys={removed} sign="-" />
+      <KeyList label={t('envDiff.added')} keys={added} sign="+" />
+      <KeyList label={t('envDiff.changed')} keys={changed} sign="~" />
+      <KeyList label={t('envDiff.removed')} keys={removed} sign="-" />
     </div>
   )
 }

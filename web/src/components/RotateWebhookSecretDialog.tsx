@@ -76,7 +76,7 @@ export function RotateWebhookSecretDialog({
             render={<Button type="button" variant="outline" size="sm" />}
           >
             <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-            Rotate secret
+            {t('rotate.button')}
           </DialogTrigger>
         )
       }
@@ -91,11 +91,10 @@ export function RotateWebhookSecretDialog({
                   className="size-5 text-emerald-600"
                   aria-hidden="true"
                 />
-                New webhook secret
+                {t('rotate.newTitle')}
               </DialogTitle>
               <DialogDescription>
-                Copy this now and update the secret on the repository&apos;s
-                webhook settings. It will not be shown again.
+                {t('rotate.copyNow')}
                 {graceUntil
                   ? ` ${t('connected.rotateGrace', { time: formatDateTime(new Date(graceUntil)) })}`
                   : ` ${t('connected.rotateNoGrace')}`}
@@ -116,7 +115,7 @@ export function RotateWebhookSecretDialog({
                 ) : (
                   <CopyGlassIcon size="1.4em" />
                 )}
-                {copied ? 'Copied' : 'Copy'}
+                {copied ? t('rotate.copied') : t('rotate.copy')}
               </Button>
             </div>
             <ModalFooter>
@@ -126,7 +125,7 @@ export function RotateWebhookSecretDialog({
                   handleOpenChange(false)
                 }}
               >
-                Done
+                {t('rotate.done')}
               </Button>
             </ModalFooter>
           </>
@@ -138,7 +137,7 @@ export function RotateWebhookSecretDialog({
                   className="size-6 text-amber-600"
                   aria-hidden="true"
                 />
-                Rotate webhook secret?
+                {t('rotate.confirmTitle')}
               </DialogTitle>
               <DialogDescription>
                 {t('connected.rotateDescription')}
@@ -166,7 +165,7 @@ export function RotateWebhookSecretDialog({
                   handleOpenChange(false)
                 }}
               >
-                Cancel
+                {t('rotate.cancel')}
               </Button>
               <Button
                 type="button"
@@ -180,14 +179,14 @@ export function RotateWebhookSecretDialog({
                       }
                       setGraceUntil(resource.webhook_secret_grace_until ?? null)
                       toast.add({
-                        title: 'Webhook secret rotated.',
+                        title: t('rotate.rotated'),
                         type: 'success',
                       })
                     },
                   })
                 }}
               >
-                {rotate.isPending ? 'Rotating...' : 'Rotate secret'}
+                {rotate.isPending ? t('rotate.rotating') : t('rotate.button')}
               </Button>
             </ModalFooter>
           </>

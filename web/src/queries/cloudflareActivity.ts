@@ -267,9 +267,10 @@ export function useSavedFilters() {
   return useQuery({
     ...cfCache('slow'),
     queryKey: savedFiltersKey,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const body = await cfRequest<{ items?: SavedFilter[] }>(FILTERS, {
         fallbackMessage: 'Could not load saved filters',
+        signal,
       })
       return body.items ?? []
     },

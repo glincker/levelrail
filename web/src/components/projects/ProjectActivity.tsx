@@ -66,7 +66,7 @@ export function ProjectActivity({ apps }: Readonly<{ apps: string[] }>) {
   const results = useQueries({
     queries: apps.map((app) => ({
       queryKey: appChangesKeys.one(app, '', WINDOW),
-      queryFn: () => fetchAppChanges(app, '', WINDOW),
+      queryFn: ({ signal }) => fetchAppChanges(app, '', WINDOW, signal),
       retry: false,
       staleTime: pollMs('steady'),
     })),

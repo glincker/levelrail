@@ -77,29 +77,26 @@ export function CloneRestoreDialog({
         }}
       >
         <CopyGlassIcon className="size-5" aria-hidden="true" />
-        Restore as new
+        {t('cloneDialog.button')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
         size="sm"
-        title="Restore as a new database"
-        subtitle={
-          <>
-            Creates a brand-new database and restores this backup into it.
-            &ldquo;{databaseName}&rdquo;&apos;s own live data is never touched.
-          </>
-        }
+        title={t('cloneDialog.title')}
+        subtitle={t('cloneDialog.subtitle', { name: databaseName })}
         focusBody
       >
         <div className="grid gap-4">
           <Field>
             <FieldLabel htmlFor="clone-restore-new-name">
-              New database name
+              {t('cloneDialog.nameLabel')}
             </FieldLabel>
             <Input
               id="clone-restore-new-name"
-              placeholder={`e.g. ${databaseName}-staging`}
+              placeholder={t('cloneDialog.namePlaceholder', {
+                name: databaseName,
+              })}
               autoComplete="off"
               spellCheck={false}
               value={newName}
@@ -127,7 +124,7 @@ export function CloneRestoreDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('cloneDialog.cancel')}
             </Button>
             <Button
               type="button"
@@ -146,9 +143,10 @@ export function CloneRestoreDialog({
                       setNewName(null)
                       setProject(NO_PROJECT_VALUE)
                       toast.add({
-                        title: `Restoring backup into "${created.new_database_name}".`,
-                        description:
-                          'This creates and starts the new database, then restores this backup into it once it is up.',
+                        title: t('cloneDialog.started', {
+                          name: created.new_database_name,
+                        }),
+                        description: t('cloneDialog.startedDescription'),
                         type: 'success',
                         actionProps: toastAction(
                           t('cloneRestore.openDatabase'),
@@ -163,7 +161,7 @@ export function CloneRestoreDialog({
                     },
                     onError: (error) => {
                       toast.add({
-                        title: 'Could not start restore.',
+                        title: t('cloneDialog.failed'),
                         description: error.message,
                         type: 'error',
                       })
@@ -173,8 +171,8 @@ export function CloneRestoreDialog({
               }}
             >
               {triggerCloneRestore.isPending
-                ? 'Starting...'
-                : 'Restore as new database'}
+                ? t('cloneDialog.starting')
+                : t('cloneDialog.submit')}
             </Button>
           </ModalFooter>
         </div>

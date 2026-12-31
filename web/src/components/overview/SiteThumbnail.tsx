@@ -58,6 +58,7 @@ export function SiteThumbnail({
             alt=""
             width={40}
             height={40}
+            loading="lazy"
             className="size-10 rounded-lg border border-border bg-card object-contain p-1"
             onError={() => setIconFailed(true)}
           />

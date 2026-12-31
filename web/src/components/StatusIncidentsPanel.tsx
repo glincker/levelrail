@@ -35,6 +35,7 @@ import {
   useSilences,
 } from '../queries/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from './LoadError'
 import { StatusNotifyNote } from './StatusNotifyNote'
 import { StatusTemplateBar } from './StatusTemplateBar'
 
@@ -462,7 +463,7 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
 
 export function StatusIncidentsPanel() {
   const { t } = useTranslation('statusPage')
-  const { data, isLoading, error } = useStatusIncidents()
+  const { data, isLoading, error, refetch } = useStatusIncidents()
   const open = (data ?? []).filter((i) => !isClosed(i))
   const past = (data ?? []).filter(isClosed)
   return (
@@ -471,7 +472,12 @@ export function StatusIncidentsPanel() {
       {isLoading ? (
         <ListSkeleton rows={3} />
       ) : error ? (
-        <p className="text-sm text-destructive">{error.message}</p>
+        <LoadError
+          error={error}
+          onRetry={() => {
+            void refetch()
+          }}
+        />
       ) : (data ?? []).length === 0 ? (
         <EmptyState
           compact

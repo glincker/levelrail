@@ -17,6 +17,8 @@ import { providerWebhooksUrl } from '../lib/webhookOutcome'
 import type { WebhookDelivery } from '../types/webhookDelivery'
 import type { AppDetail } from '../types/appDetail'
 import { WebhookDeliveryRow } from './WebhookDeliveryRow'
+import { DeliveryStrip } from './DeliveryStrip'
+import { LoadError } from './LoadError'
 
 function isFailedDelivery(d: WebhookDelivery): boolean {
   return !d.signature_valid || d.status_code >= 400 || Boolean(d.error)
@@ -93,12 +95,20 @@ export function WebhookDeliveriesPanel({ app }: { app: AppDetail }) {
           ) : null}
         </div>
 
+        <DeliveryStrip
+          deliveries={deliveries.data ?? []}
+          isFailed={isFailedDelivery}
+        />
+
         {deliveries.isLoading ? (
           <p className="text-sm text-muted-foreground">
             {t('deliveries.loading')}
           </p>
         ) : deliveries.error ? (
-          <p className="text-sm text-destructive">{deliveries.error.message}</p>
+          <LoadError
+            error={deliveries.error}
+            onRetry={() => void deliveries.refetch()}
+          />
         ) : deliveries.data && deliveries.data.length > 0 ? (
           <ul className="space-y-2">
             {rows.map((delivery) => (

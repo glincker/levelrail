@@ -25,6 +25,7 @@ import { RolloutPill } from './RolloutPill'
 import { isAsleepStatus } from '../../lib/appStatus'
 import { LastDeployCell } from './AppMetricCells'
 import { useAppRowMetrics } from './useAppRowMetrics'
+import { statusText } from '../../lib/statusText'
 
 const CardShare = lazy(() => import('./CardShare'))
 
@@ -151,6 +152,7 @@ export function AppPreviewCard({
 }>) {
   const { t } = useTranslation('appRows')
   const { t: tc } = useTranslation('common')
+  useTranslation('statusText', { useSuspense: false })
   const metrics = useAppRowMetrics(app.name)
   const domain = app.domains?.[0]
   const autoHost = useQuery({
@@ -236,8 +238,8 @@ export function AppPreviewCard({
             <TruncatedText
               text={
                 isStatic
-                  ? `${app.status.label} · ${t('card.staticSite')}`
-                  : app.status.label
+                  ? `${statusText(app.status.label)} · ${t('card.staticSite')}`
+                  : statusText(app.status.label)
               }
               className="text-xs text-muted-foreground"
             />

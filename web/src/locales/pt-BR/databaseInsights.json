@@ -1,0 +1,24 @@
+{
+  "report": {
+    "download": "Baixar relatório"
+  },
+  "schema": {
+    "markdown": "Exportar Markdown",
+    "mermaid": "Exportar Mermaid"
+  },
+  "estimate": {
+    "unknown": "Tempo de restauração: desconhecido, não há restauração anterior deste banco de dados",
+    "seconds": "Restaurações anteriores levaram cerca de {{value}} s (mediana de {{samples}})",
+    "minutes": "Restaurações anteriores levaram cerca de {{value}} min (mediana de {{samples}})"
+  },
+  "days": {
+    "title": "Backups dos últimos 30 dias",
+    "state": {
+      "succeeded": "Concluído",
+      "mixed": "Algumas falhas",
+      "failed": "Somente falhas",
+      "running": "Em execução",
+      "none": "Sem execução"
+    }
+  }
+}

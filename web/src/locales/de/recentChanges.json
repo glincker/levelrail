@@ -1,0 +1,9 @@
+{
+  "title": "Letzte Änderungen",
+  "window_one": "Änderungen der letzten {{count}} Minute",
+  "window_other": "Änderungen der letzten {{count}} Minuten",
+  "about": "Über letzte Änderungen",
+  "aboutBody": "Deployments (mit Digest und Person), Rollbacks, Änderungen an Konfiguration, Domains, Skalierung und Load Balancer sowie Namen von Variablen oder Secrets. Werte werden nie angezeigt.",
+  "empty": "In diesem Zeitraum hat sich an der App nichts geändert.",
+  "more": "und {{count}} weitere"
+}

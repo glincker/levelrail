@@ -11,6 +11,9 @@ import (
 // /api/v1/backup-targets.
 func runBackupTargetsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets list", "print backup targets as a JSON array to stdout and nothing else", stderr)
+	var query string
+	fs.StringVar(&query, "q", "", "search target id, name, provider, bucket and region")
+	lo := registerSortLimitOpts(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupTargetsListUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -25,7 +28,20 @@ func runBackupTargetsList(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backup targets: %w", err))
 	}
 
-	return writeResult(stdout, stderr, of, targets, func() { printBackupTargetsTable(stdout, targets) })
+	if query != "" {
+		targets = filterRows(targets, func(t backupTargetResource) bool {
+			return matchesText(query, t.ID, t.Name, string(t.Provider), t.Bucket, t.Region)
+		})
+	}
+	targets = applyListOpts(targets, lo)
+
+	return writeResult(stdout, stderr, of, targets, func() {
+		if query != "" && len(targets) == 0 {
+			_, _ = fmt.Fprintln(stdout, "no backup targets match")
+			return
+		}
+		printBackupTargetsTable(stdout, targets)
+	})
 }
 
 func printBackupTargetsTable(out io.Writer, targets []backupTargetResource) {
@@ -52,6 +68,9 @@ func backupTargetsListUsage(prog string) string {
 Lists every connected backup target. Credentials are never included.
 
 Flags:
+  --q string                search target id, name, provider, bucket and region
+  --sort string             sort by a JSON field such as name or created; prefix with - for descending
+  --limit int               show at most this many rows; 0 means all
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

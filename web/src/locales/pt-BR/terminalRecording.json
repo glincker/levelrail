@@ -1,0 +1,23 @@
+{
+  "badge": "Gravando",
+  "notice": "Esta sessão é gravada. A saída é armazenada criptografada e os administradores do aplicativo podem reproduzi-la. O que você digita e o shell exibe também é incluído, e a ocultação de segredos não é garantida.",
+  "title": "Gravações do terminal",
+  "description": "Saída gravada das sessões de terminal deste aplicativo. O texto digitado que o shell exibe é incluído, e a ocultação de segredos não é garantida. Comandos avulsos executados sem terminal não são gravados.",
+  "empty": "Ainda não há gravações.",
+  "replay": "Reproduzir",
+  "close": "Fechar",
+  "delete": "Excluir",
+  "confirmDelete": "Confirmar exclusão",
+  "deleteFailed": "Não foi possível excluir a gravação.",
+  "loading": "Carregando gravação...",
+  "loadFailed": "Não foi possível carregar a gravação.",
+  "damaged": "Esta gravação está danificada. Há partes faltando.",
+  "region": "Saída de terminal gravada",
+  "size": "{{kb}} KB",
+  "state": {
+    "recording": "Gravando",
+    "complete": "Completa",
+    "truncated": "Truncada",
+    "interrupted": "Interrompida"
+  }
+}

@@ -63,7 +63,7 @@ var completeVerbKinds = buildVerbKinds(map[string][]string{
 	},
 	kindDatabases: {
 		"databases get", "databases delete", "databases status", "databases stop", "databases start", "databases sleep", "databases wake",
-		"databases logs", "databases metrics", "databases slow-queries", "databases growth", "databases resource-recommendation",
+		"databases logs", "databases metrics", "databases slow-queries", "databases growth", "databases schema-export", "databases restore-estimate", "databases backup-days", "databases report", "databases resource-recommendation",
 		"databases query", "databases schema", "databases tunnel", "databases connection-string", "databases rotate-password",
 		"databases set-project", "databases clear-project", "databases set-node", "databases clear-node",
 	},

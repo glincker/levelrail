@@ -47,6 +47,17 @@ describe('PreviewBudgetEditor', () => {
     })
   })
 
+  it('moves focus into the form and back', async () => {
+    const user = userEvent.setup()
+    renderWithQueryI18n(<PreviewBudgetEditor />)
+    await user.click(
+      await screen.findByRole('button', { name: 'Edit budgets' }),
+    )
+    expect(screen.getByLabelText('Memory budget (MiB)')).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('button', { name: 'Edit budgets' })).toHaveFocus()
+  })
+
   it('is hidden without root', () => {
     root = false
     renderWithQueryI18n(<PreviewBudgetEditor />)

@@ -613,7 +613,7 @@ func (rt *Router) stackSyncApply(ctx context.Context, rec store.StackSyncRecord,
 // is the idempotency key so a replayed tick never applies twice.
 func syncApplyRequest(rec store.StackSyncRecord, files []stacksync.File, commit string) stackRequest {
 	body := stackRequest{Files: make([]iacFile, len(files)), Prune: rec.Config.Prune, NoDeploy: !rec.Config.Deploy,
-		GitRepo: rec.Config.RepoURL, GitRef: rec.Config.Branch, GitSHA: commit, IdempotencyKey: "sync-" + commit}
+		GitRepo: maskRepoURL(rec.Config.RepoURL), GitRef: rec.Config.Branch, GitSHA: commit, IdempotencyKey: "sync-" + commit}
 	for i, f := range files {
 		body.Files[i] = iacFile{Name: f.Name, Content: f.Content}
 	}

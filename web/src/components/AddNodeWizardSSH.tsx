@@ -186,6 +186,7 @@ export function SSHEnrollFields({
               <FieldLabel htmlFor="ssh-host">{t('wizard.ssh.host')}</FieldLabel>
               <Input
                 id="ssh-host"
+                autoComplete="off"
                 value={host}
                 onChange={(e) => setHost(e.target.value)}
                 placeholder="192.0.2.10"
@@ -335,6 +336,7 @@ export function SSHEnrollFields({
           </FieldLabel>
           <Input
             id="ssh-username"
+            autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="root"
@@ -403,6 +405,7 @@ export function SSHEnrollFields({
               <Input
                 id="ssh-passphrase"
                 type="password"
+                autoComplete="off"
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
               />
@@ -416,6 +419,7 @@ export function SSHEnrollFields({
             <Input
               id="ssh-password"
               type="password"
+              autoComplete="off"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

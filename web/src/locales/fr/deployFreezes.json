@@ -89,5 +89,26 @@
     "cron": "Cron",
     "duration": "Durée",
     "reason": "Motif"
+  },
+  "app": {
+    "cron": "Cron",
+    "duration": "Durée",
+    "timezone": "Fuseau horaire",
+    "reason": "Motif",
+    "remove": "Supprimer la fenêtre de gel {{n}}",
+    "title": "Gel des déploiements",
+    "saved": "Gel des déploiements enregistré.",
+    "saveFailed": "Impossible d’enregistrer le gel des déploiements.",
+    "frozen": "Gelé",
+    "frozenUntil": "Gelé jusqu’au {{until}}",
+    "open": "Ouvert",
+    "guide": "Guide du gel des déploiements",
+    "intro": "Chaque fenêtre commence à chaque correspondance de son expression cron, dans son fuseau horaire, et dure le temps indiqué. Les déploiements automatiques (push git, étapes de déploiement des pipelines) sont retenus puis exécutés à la fin de la fenêtre. Les déploiements manuels exigent une dérogation motivée, consignée dans le déploiement.",
+    "empty": "Aucune fenêtre de gel pour cette application.",
+    "inherited": "Hérité du gel global",
+    "addWindow": "Ajouter une fenêtre",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer",
+    "discard": "Annuler les modifications"
   }
 }

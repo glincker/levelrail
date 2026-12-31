@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -195,7 +196,7 @@ func channelSecretName(channel, suffix string) string {
 	return "CHANNEL_" + strings.Trim(n, "_") + "_" + suffix
 }
 
-var channelNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+var channelNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
 // notificationChannels writes one document per channel, with references in place of its credentials.
 func (e *exporter) notificationChannels(ctx context.Context, l loader) error {

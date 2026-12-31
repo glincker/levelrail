@@ -73,7 +73,11 @@
     "emptyTitle": "Noch keine Alarmregeln",
     "emptyDescription": "Lassen Sie sich per Webhook, Slack oder Discord benachrichtigen, sobald eine Metrik einen Schwellenwert überschreitet oder ein Container in einen Crash-Loop gerät.",
     "noChannel": "Kein Kanal",
-    "addChannel": "Kanal hinzufügen"
+    "addChannel": "Kanal hinzufügen",
+    "duplicate": "Duplizieren",
+    "duplicateAria": "Regel {{name}} duplizieren",
+    "duplicateName": "{{name}} (Kopie)",
+    "duplicateWebhookLost": "Diese Regel sendet an einen in der Regel gespeicherten Webhook. Die geheime URL wird nicht kopiert: Wählen Sie unten einen Kanal."
   },
   "slo": {
     "title": "SLO für {{target}} % Verfügbarkeit verfolgen",

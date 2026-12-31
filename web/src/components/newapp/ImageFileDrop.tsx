@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { UploadStatus } from '../UploadStatus'
 import { ApiError } from '../../lib/apiError'
 import { useCreateApp } from '../../queries/apps'
 import { useImageUpload } from '../../queries/imageUpload'
@@ -19,11 +20,34 @@ export function ImageFileDrop() {
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState('')
   const [port, setPort] = useState(String(DEFAULT_PORT))
+  const [percent, setPercent] = useState(0)
+  const sending = useRef<AbortController | null>(null)
+  useEffect(() => () => sending.current?.abort(), [])
   const exists = upload.error instanceof ApiError && upload.error.status === 409
   const ref = upload.data?.refs[0]
 
   function send(overwrite: boolean) {
-    if (file) upload.mutate({ file, overwrite })
+    if (!file) return
+    sending.current?.abort()
+    const ctrl = new AbortController()
+    sending.current = ctrl
+    setPercent(0)
+    upload.mutate({
+      file,
+      overwrite,
+      signal: ctrl.signal,
+      onProgress: (fraction) => setPercent(Math.floor(fraction * 100)),
+    })
+  }
+
+  function cancel() {
+    sending.current?.abort()
+    upload.reset()
+  }
+
+  function pick(next: File | null) {
+    setFile(next)
+    cancel()
   }
 
   return (
@@ -35,8 +59,7 @@ export function ImageFileDrop() {
         }}
         onDrop={(e) => {
           e.preventDefault()
-          setFile(e.dataTransfer.files[0] ?? null)
-          upload.reset()
+          pick(e.dataTransfer.files[0] ?? null)
         }}
         className="rounded-lg border border-dashed border-border p-4"
       >
@@ -47,13 +70,19 @@ export function ImageFileDrop() {
             accept=".tar,.tgz,.tar.gz"
             className="block w-full"
             onChange={(e) => {
-              setFile(e.target.files?.[0] ?? null)
-              upload.reset()
+              pick(e.target.files?.[0] ?? null)
             }}
           />
         </label>
         {file ? <p className="mt-1 break-all">{file.name}</p> : null}
       </div>
+      {upload.isPending ? (
+        <UploadStatus
+          percent={percent}
+          sending={t('progress', { percent })}
+          processing={t('processing')}
+        />
+      ) : null}
       {upload.error ? <ApiErrorAlert error={upload.error} /> : null}
       <div className="flex flex-wrap gap-2">
         <Button
@@ -66,6 +95,11 @@ export function ImageFileDrop() {
         >
           {upload.isPending ? t('uploading') : t('upload')}
         </Button>
+        {upload.isPending ? (
+          <Button type="button" size="sm" variant="outline" onClick={cancel}>
+            {t('cancel')}
+          </Button>
+        ) : null}
         {exists ? (
           <Button
             type="button"

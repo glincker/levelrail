@@ -31,10 +31,12 @@ const (
 	SmokeTriggerManual = "manual"
 )
 
-// SmokeCheck is one path of the app and the status set it must answer with.
+// SmokeCheck is one path of the app, the status set it must answer with and,
+// when Contains is set, text the body must hold.
 type SmokeCheck struct {
-	Path   string `json:"path"`
-	Status string `json:"status"`
+	Path     string `json:"path"`
+	Status   string `json:"status"`
+	Contains string `json:"contains,omitempty"`
 }
 
 // SmokeResult is what one check found.

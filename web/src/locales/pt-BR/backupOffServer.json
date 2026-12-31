@@ -25,5 +25,12 @@
     "add": "Adicionar destino externo",
     "subtitle": "Os testes de restauração leem os backups de um armazenamento fora deste servidor.",
     "needed": "Requer destino externo"
+  },
+  "testAll": {
+    "button": "Testar todas as restaurações",
+    "progress": "{{done}} de {{total}} testadas",
+    "testing": "{{name}}: testando",
+    "passed": "{{name}}: aprovado",
+    "failed": "{{name}}: falhou, {{error}}"
   }
 }

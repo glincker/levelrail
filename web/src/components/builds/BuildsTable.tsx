@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/toast'
 import { RelativeTime, StatusPill } from '@/components/kit'
 import { DurationBar } from '@/components/kit/DurationBar'
 import { AppLogo } from '../apps/AppMetaChips'
+import { useAbilities } from '../../hooks/useAbilities'
 import { deployLogsPath } from '../../queries/deployments'
 import { ImageBloatNote } from './ImageBloatNote'
 import { BuildWhy } from './BuildWhy'
@@ -53,6 +54,7 @@ function BuildRowItem({
   const { t } = useTranslation('buildCenter')
   const cancel = useBuildAction('cancel')
   const retry = useBuildAction('retry')
+  const canDeploy = useAbilities().can('deploy')
   const stuck = isStuck(row, running, nowMs)
   const delta = deltaLabel(row.image_delta_bytes)
   const status = isWaiting(row)
@@ -169,7 +171,7 @@ function BuildRowItem({
           >
             {t('actions.logs')}
           </Button>
-          {row.can_cancel ? (
+          {canDeploy && row.can_cancel ? (
             <Button
               variant={stuck ? 'default' : 'outline'}
               size="sm"
@@ -181,7 +183,7 @@ function BuildRowItem({
               {stuck ? t('actions.cancelStuck') : t('actions.cancel')}
             </Button>
           ) : null}
-          {row.can_retry ? (
+          {canDeploy && row.can_retry ? (
             <Button
               variant="outline"
               size="sm"

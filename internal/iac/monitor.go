@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/monitor"
 )
 
@@ -40,7 +40,7 @@ var monitorKinds = map[string]bool{
 	monitor.KindTLS: true, monitor.KindDNS: true, monitor.KindPing: true, monitor.KindWebSocket: true,
 }
 
-var monitorHeaderRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+var monitorHeaderRe = lazyre.New(`^[A-Za-z0-9-]{1,64}$`)
 
 func buildMonitor(d *Document, r *Resource, s *issueSink) {
 	// ref: 1413c9e87a42

@@ -401,7 +401,11 @@
       "duplicate": "代码托管方将此投递发送了两次。",
       "buildOnly": "此仓库仅运行流水线，不会部署。",
       "ciGate": "必需的 CI 检查未通过。"
-    }
+    },
+    "stripLabel": "最近结果（从旧到新）",
+    "stripSummary": "失败：{{total}} 次中 {{failed}} 次（从旧到新）",
+    "stripOk": "成功，{{time}}",
+    "stripFailed": "失败，{{time}}"
   },
   "testGate": {
     "action": "部署前运行测试",
@@ -413,5 +417,37 @@
     "pullRequest": "创建包含该文件的合并请求",
     "gate": "测试通过前暂缓部署",
     "opened": "已创建合并请求 #{{number}}"
+  },
+  "deployFilters": {
+    "title": "部署过滤与状态上报",
+    "aboutLabel": "关于部署过滤",
+    "about": "跳过只改动不发布文件的推送部署，并选择 git 提供商能否看到此应用的部署。",
+    "description": "路径过滤作用于推送。推送不带文件列表时，会从 git 提供商读取改动文件；读取失败时仍照常部署。",
+    "pathsLabel": "仅在以下内容变更时部署",
+    "pathsAboutLabel": "关于部署路径",
+    "pathsAbout": "每行一个 glob，例如 src/** 或 Dockerfile。只有改动文件至少匹配一项时才部署。留空则每次推送都部署。",
+    "ignoreLabel": "仅这些内容变更时跳过",
+    "ignoreAboutLabel": "关于忽略路径",
+    "ignoreAbout": "每行一个 glob，例如 docs/** 或 **/*.md。当所有改动文件都匹配时跳过该推送。跳过原因显示在 webhook 投递记录中。",
+    "reportSwitch": "向 git 提供商上报部署和流水线运行",
+    "reportLabel": "向 git 提供商上报",
+    "reportAboutLabel": "关于状态上报",
+    "reportAbout": "将流水线运行状态作为提交状态发布，在 GitHub 上还会将部署发送到 Deployments API（production，拉取请求为 preview）。Azure DevOps 也会在打开的拉取请求上显示。发送失败绝不会导致部署或运行失败。服务器可用 APP_GIT_STATUS_ENABLED=false 为所有应用关闭此功能。",
+    "saved": "部署设置已保存。",
+    "saveError": "无法保存部署设置。",
+    "saving": "正在保存...",
+    "save": "保存"
+  },
+  "rotate": {
+    "button": "轮换密钥",
+    "newTitle": "新的 Webhook 密钥",
+    "copyNow": "请立即复制，并在仓库的 Webhook 设置中更新密钥。之后不会再次显示。",
+    "copy": "复制",
+    "copied": "已复制",
+    "done": "完成",
+    "confirmTitle": "要轮换 Webhook 密钥吗?",
+    "cancel": "取消",
+    "rotating": "正在轮换...",
+    "rotated": "已轮换 Webhook 密钥。"
   }
 }

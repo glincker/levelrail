@@ -253,4 +253,23 @@ describe('ActivityTab', () => {
     expect(await screen.findByText('No activity yet')).toBeInTheDocument()
     expect(screen.getByText(/own log is unavailable/)).toBeInTheDocument()
   })
+
+  it('labels request and sync rows instead of showing raw codes', async () => {
+    const raw = 'post /api/v1/cloudflare/zones/z1/dns'
+    stub([
+      { ...item, id: 'a_2', action: raw, summary: `${raw} app.example.com` },
+      {
+        ...item,
+        id: 's_1',
+        area: 'sync',
+        action: 'cloudflare.sync.zones',
+        target: 'zones',
+      },
+    ])
+    renderTab()
+    expect(await screen.findByText('DNS change')).toBeInTheDocument()
+    expect(screen.getByText('Sync run')).toBeInTheDocument()
+    expect(screen.queryByText(raw)).toBeNull()
+    expect(screen.queryByText('cloudflare.sync.zones')).toBeNull()
+  })
 })

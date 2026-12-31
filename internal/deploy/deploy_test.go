@@ -442,6 +442,37 @@ func (f *fakeImageSupplyChain) AfterImage(_ context.Context, _, _, image string)
 	return f.err
 }
 
+// listJudge refuses once the scan has stored a package list, like the refused license rule.
+type listJudge struct {
+	judgedReplicas
+	scan   *fakeImageSupplyChain
+	images []string
+}
+
+func (j *listJudge) AdmitDeployPolicy(_ context.Context, svc store.DesiredService, _ string) error {
+	j.images = append(j.images, svc.Image)
+	if len(j.scan.images) > 0 {
+		return errors.New("refused license")
+	}
+	return nil
+}
+
+func TestPipeline_Deploy_Image_PolicyJudgedAfterPackageList(t *testing.T) {
+	digest := "sha256:" + strings.Repeat("a", 64)
+	scan := &fakeImageSupplyChain{}
+	judge := &listJudge{scan: scan}
+	svcStore := &fakeServiceStore{}
+	p := New(&fakeBuilder{}, svcStore, WithImageResolver(&fakeResolver{res: docker.ResolvedImage{Digest: digest}}), WithSupplyChain(scan))
+	p.SetPolicyAdmitter(judge)
+	_, err := p.Deploy(context.Background(), Request{ServiceName: "web", Service: imageService()}, nil)
+	if err == nil || !strings.Contains(err.Error(), "refused license") {
+		t.Fatalf("Deploy() error = %v, want the policy refusal", err)
+	}
+	if n := len(judge.images); n == 0 || !strings.HasSuffix(judge.images[n-1], digest) {
+		t.Fatalf("judged images = %v, want the last one pinned by digest", judge.images)
+	}
+}
+
 func TestPipeline_Deploy_Image_RegistryCredential_MatchedByImageHost(t *testing.T) {
 	on := func(context.Context) bool { return true }
 	off := func(context.Context) bool { return false }

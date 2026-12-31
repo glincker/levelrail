@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useDeferredValue, useId, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +43,8 @@ export function LaunchPage() {
     data,
     isPending,
     isError,
+    error,
+    refetch,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -163,9 +166,11 @@ export function LaunchPage() {
       {isPending ? (
         <SkeletonList rows={4} />
       ) : isError && apps.length === 0 ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t('loadFailed')}
-        </p>
+        <LoadError
+          title={t('loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : apps.length === 0 && external.length === 0 ? (
         q === '' ? (
           <EmptyState
@@ -225,9 +230,11 @@ export function LaunchPage() {
             </span>
           </div>
           {layout.grouped && projects.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {t('groupFailed')}
-            </p>
+            <LoadError
+              title={t('groupFailed')}
+              error={projects.error}
+              onRetry={() => void projects.refetch()}
+            />
           ) : null}
           {shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('allHidden')}</p>

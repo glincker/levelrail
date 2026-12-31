@@ -165,6 +165,8 @@ describe('AttachDialog', () => {
     await fill()
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     await screen.findByText('Create this record at your DNS provider')
+    expect(screen.getByRole('switch')).toHaveAttribute('data-disabled')
+    expect(screen.getByText(/nothing to proxy/)).toBeVisible()
     expect(screen.getByRole('button', { name: 'Copy 1.2.3.4' })).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Add domain to app' }))
     expect(await screen.findByRole('button', { name: 'Done' })).toBeVisible()

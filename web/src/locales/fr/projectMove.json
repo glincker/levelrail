@@ -87,6 +87,8 @@
     "current": "(actuel)",
     "needProject": "Rattachez d'abord l'application à un projet : les environnements appartiennent à un projet.",
     "noEnvironments": "Ce projet n'a pas encore d'environnement. Créez-en un depuis la page du projet.",
+    "goProjects": "Aller aux projets",
+    "addEnvironment": "Ajouter un environnement",
     "protected": "Cet environnement est protégé. Enregistrer confirme le déplacement de {{name}} dedans.",
     "cancel": "Annuler",
     "save": "Enregistrer",

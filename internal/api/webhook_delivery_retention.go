@@ -39,11 +39,11 @@ func (rt *Router) PurgeOldWebhookDeliveries(ctx context.Context) (int64, error) 
 }
 
 // RunWebhookDeliverySweeper calls PurgeOldWebhookDeliveries on interval
-// until ctx is done, the same ticker shape RunAuditLogSweeper already
-// establishes: without it, webhook_deliveries would be the one inbound-
-// request history table in this codebase that only ever grows.
-func (rt *Router) RunWebhookDeliverySweeper(ctx context.Context, interval time.Duration) error {
-	return footprint.Every(ctx, "webhook delivery sweep", interval, rt.logger, func(ctx context.Context) error {
+// until ctx is done, the same shape as RunAuditLogSweeper: without it,
+// webhook_deliveries would be the one inbound-request history table that
+// only ever grows. It returns at once.
+func (rt *Router) RunWebhookDeliverySweeper(ctx context.Context, interval time.Duration) {
+	footprint.Schedule(ctx, "webhook delivery sweep", interval, rt.logger, func(ctx context.Context) error {
 		n, err := rt.PurgeOldWebhookDeliveries(ctx)
 		if err == nil && n > 0 {
 			rt.logger.Info("api: swept old webhook deliveries", slog.Int64("deleted", n))

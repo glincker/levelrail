@@ -521,6 +521,7 @@ Proxy a domain to a port or URL with no app behind it.
 
 - [Firewall](/firewall) and [host firewall](/host-firewall)
 - [Move a domain with no downtime](/move-a-domain-with-no-downtime)
+- [Require an API key on a domain](/app-api-keys)
 
 ## Sections that moved {#sections-that-moved}
 

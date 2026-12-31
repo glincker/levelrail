@@ -41,10 +41,10 @@ function useDeepDoctor(id: string) {
 function useCloudAccountDoctor(id: string) {
   return useQuery({
     queryKey: ['cloud-accounts', 'doctor', id],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<DoctorReport>(
         `/api/v1/cloud-accounts/${encodeURIComponent(id)}/doctor`,
-        { fallbackMessage: 'run readiness check failed' },
+        { fallbackMessage: 'run readiness check failed', signal },
       ),
     staleTime: 0,
     refetchOnWindowFocus: false,

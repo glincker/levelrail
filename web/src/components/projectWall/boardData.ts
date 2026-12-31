@@ -125,7 +125,7 @@ export function costOf(report: CostMonthly | undefined, projectId: string) {
 export function useBoardData() {
   const apps = useQuery({
     queryKey: appKeys.list(),
-    queryFn: () => fetchApps(),
+    queryFn: ({ signal }) => fetchApps('', '', signal),
     retry: false,
   })
   const databases = useQuery({

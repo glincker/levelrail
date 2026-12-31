@@ -9,7 +9,7 @@ import "net/http"
 func (rt *Router) registerJobRoutes(mux *http.ServeMux) {
 	rt.registerJobHealthRoutes(mux)
 
-	mux.HandleFunc("POST /api/v1/jobs/runs", rt.requireAbilityForResource(AbilityRoot, oneShotAppFromBody, rt.handleStartOneShotJob))
+	mux.HandleFunc("POST /api/v1/jobs/runs", rt.requireAbilityForResource(AbilityRoot, oneShotAppFromBody, rt.idempotent(rt.handleStartOneShotJob)))
 	mux.HandleFunc("GET /api/v1/jobs/runs/{id}", rt.requireAbilityForResource(AbilityRead, rt.oneShotAppFromID, rt.handleGetOneShotJob))
 	mux.HandleFunc("POST /api/v1/jobs/runs/{id}/cancel", rt.requireAbilityForResource(AbilityRoot, rt.oneShotAppFromID, rt.handleCancelOneShotJob))
 
@@ -19,25 +19,25 @@ func (rt *Router) registerJobRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTask))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/jobs/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleUpdateScheduledTask))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/jobs/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteScheduledTask))
-	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/run", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRunScheduledTaskNow))
+	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/run", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.idempotent(rt.handleRunScheduledTaskNow)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/cancel", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCancelScheduledTaskRun))
 	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/enable", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetScheduledTaskEnabled(true)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/disable", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetScheduledTaskEnabled(false)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs/{id}/runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTaskRuns))
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs/{id}/runs/{run}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTaskRun))
-	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRerunScheduledTaskRun))
+	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.idempotent(rt.handleRerunScheduledTaskRun)))
 
 	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateScheduledTask))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTasks))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTask))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/scheduled-tasks/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleUpdateScheduledTask))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/scheduled-tasks/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteScheduledTask))
-	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/run", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRunScheduledTaskNow))
+	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/run", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.idempotent(rt.handleRunScheduledTaskNow)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/enable", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetScheduledTaskEnabled(true)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/disable", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetScheduledTaskEnabled(false)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks/{id}/runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTaskRuns))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTaskRun))
-	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRerunScheduledTaskRun))
+	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.idempotent(rt.handleRerunScheduledTaskRun)))
 
 	mux.HandleFunc("GET /api/v1/apps/{name}/job-runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTaskRuns))
 }

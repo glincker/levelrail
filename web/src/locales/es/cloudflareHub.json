@@ -577,7 +577,12 @@
       "tunnel_run": "Fragmentos de ejecución del túnel obtenidos",
       "cert_issue": "Emitió un certificado de origen",
       "cert_revoke": "Revocó un certificado de origen",
-      "ssl_mode_set": "Cambió el modo SSL"
+      "ssl_mode_set": "Cambió el modo SSL",
+      "sync_run": "Sincronización",
+      "request_dns": "Cambio de DNS",
+      "request_tunnels": "Cambio de túnel",
+      "request_protect": "Cambio de protección",
+      "request_cloudflare": "Cambio en Cloudflare"
     },
     "filters": {
       "any": "Cualquiera: {{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "Volcados cifrados",
       "connection": "Prueba de conexión",
       "notTested": "Se prueba tras crearlo"
-    }
+    },
+    "storageBtn": "Añadir al almacenamiento",
+    "storageTitle": "Añadir al almacenamiento",
+    "storageBody": "Guardar {{name}} como destino de almacenamiento. Las claves se crean por ti.",
+    "storageName": "Nombre del destino",
+    "storagePlan": "Listo para añadir el destino {{name}}.",
+    "storageApply": "Añadir destino",
+    "storageSaved": "Destino {{name}} añadido.",
+    "storageTestFailed": "La prueba de conexión falló: {{message}}",
+    "storageLink": "Abrir ajustes de almacenamiento",
+    "storageUnsupported": "Los destinos de almacenamiento no están disponibles en este servidor."
   },
   "access": {
     "summary": "Aplicaciones: {{count}}",
@@ -1371,7 +1386,8 @@
     "save": "Guardar",
     "saving": "Guardando...",
     "removeTitle": "¿Quitar {{name}}?",
-    "removeConsequence": "Levelrail olvida este token y deja de gestionar los dominios de esta cuenta."
+    "removeConsequence": "Levelrail olvida este token y deja de gestionar los dominios de esta cuenta.",
+    "zonesUnlisted": "Zonas sin listar"
   },
   "next": {
     "title": "Qué hacer a continuación",

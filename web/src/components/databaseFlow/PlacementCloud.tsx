@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/lib/utils'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { Label } from '@/components/ui/label'
 import {
@@ -73,11 +72,7 @@ function ProviderChip({
   const label = t(`providers.${choice.id}`, {
     defaultValue: choice.id,
   })
-  const status = !choice.wired
-    ? t('comingSoon')
-    : choice.connected
-      ? t('connected')
-      : t('notConnected')
+  const status = choice.connected ? t('connected') : t('notConnected')
   const body = (
     <>
       <BrandTile
@@ -102,7 +97,7 @@ function ProviderChip({
   )
   const base =
     'glinr-lift flex min-w-0 items-center gap-2 p-2 text-left outline-none'
-  if (choice.wired && !choice.connected) {
+  if (!choice.connected) {
     return (
       <Link
         to="/integrations/cloud/$provider"
@@ -119,9 +114,8 @@ function ProviderChip({
       role="radio"
       aria-checked={selected}
       data-selected={selected}
-      disabled={!choice.wired}
       onClick={onSelect}
-      className={cn(base, 'disabled:cursor-not-allowed disabled:opacity-60')}
+      className={base}
     >
       {body}
       {selected ? <LiftCheck /> : null}

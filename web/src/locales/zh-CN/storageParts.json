@@ -15,6 +15,7 @@
   "pruneFailed": "清理失败。",
   "cli": "CLI：system db-space",
   "telemetry": {
+    "byApp": "按应用查看日志量",
     "title": "遥测磁盘预算",
     "description": "一个上限同时适用于指标、日志、链路追踪、错误和请求数据。",
     "loading": "正在测量",

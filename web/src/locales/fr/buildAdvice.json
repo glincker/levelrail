@@ -1,0 +1,78 @@
+{
+  "stage": {
+    "build": "Compilation",
+    "rollout": "Mise en service",
+    "readiness": "Disponibilité",
+    "healthCheck": "Vérification d'état",
+    "cutover": "Bascule",
+    "cleanup": "Nettoyage"
+  },
+  "detail": {
+    "prebuilt": "Image préconstruite utilisée, aucune compilation exécutée.",
+    "buildFailed": "La compilation a échoué avant le début de la mise en service.",
+    "notTracked": "Non suivi pour les tentatives passées : l'état de réconciliation reflète seulement l'état actuel de l'application.",
+    "neverHealthy": "Le nouveau conteneur n'a jamais réussi la vérification d'état."
+  },
+  "hints": {
+    "npm-registry-auth": {
+      "title": "Le registre de paquets a refusé les identifiants",
+      "hint": "Ajoutez ou mettez à jour la connexion sous Registres de paquets dans les identifiants de registre, puis redéployez."
+    },
+    "npm-dependency-not-found": {
+      "title": "Une dépendance est introuvable",
+      "hint": "Vérifiez le nom et la version du paquet dans package.json et que tout registre privé est accessible."
+    },
+    "pip-dependency-not-found": {
+      "title": "Une dépendance Python est introuvable",
+      "hint": "Vérifiez le nom et la version épinglée du paquet et que l'URL d'index configurée est accessible."
+    },
+    "node-heap-oom": {
+      "title": "La compilation a manqué de mémoire",
+      "hint": "Le processus a épuisé la mémoire disponible. Augmentez la mémoire du nœud de compilation ou allégez une étape gourmande."
+    },
+    "go-runtime-oom": {
+      "title": "La compilation a manqué de mémoire",
+      "hint": "La compilation Go a épuisé la mémoire disponible. Augmentez la mémoire du nœud de compilation."
+    },
+    "disk-space": {
+      "title": "Le nœud de compilation n'a plus d'espace disque",
+      "hint": "Libérez de l'espace sur le nœud de compilation ou réduisez le cache ou le contexte."
+    },
+    "registry-auth": {
+      "title": "Le registre de conteneurs a refusé les identifiants",
+      "hint": "Vérifiez l'identifiant de registre de cette application et que son jeton a l'accès en lecture (et en écriture pour les envois)."
+    },
+    "image-not-found": {
+      "title": "Image ou tag introuvable",
+      "hint": "Vérifiez que le nom et le tag existent dans le registre (faute dans une ligne FROM ou tag jamais envoyé)."
+    },
+    "dockerfile-path": {
+      "title": "Dockerfile ou contexte de compilation introuvable",
+      "hint": "Vérifiez le chemin du Dockerfile et le dossier de contexte dans app.yaml (chemins relatifs à la racine du dépôt)."
+    },
+    "oom-killed": {
+      "title": "Le conteneur a été arrêté faute de mémoire",
+      "hint": "Augmentez la limite de mémoire dans app.yaml (resources.memory) ou réduisez la consommation au démarrage."
+    },
+    "missing-env-var": {
+      "title": "Une variable d'environnement requise manque",
+      "hint": "Ajoutez la variable sur la page Environment (ou marquez-la comme requise dans app.yaml), puis redéployez."
+    },
+    "port-mismatch": {
+      "title": "Port incohérent",
+      "hint": "Vérifiez que l'application écoute sur le port déclaré dans app.yaml (sur 0.0.0.0, pas 127.0.0.1) et que rien d'autre ne l'occupe."
+    },
+    "health-check-timeout": {
+      "title": "La vérification d'état n'a jamais réussi",
+      "hint": "Vérifiez que le chemin de disponibilité renvoie vite 2xx après le démarrage et augmentez le délai si l'application démarre lentement."
+    },
+    "dependency-install": {
+      "title": "Échec de l'installation des dépendances",
+      "hint": "Vérifiez le lockfile, les versions des paquets et que le nœud de compilation atteint le registre."
+    },
+    "permission-denied": {
+      "title": "Une étape de compilation a rencontré une erreur de permission",
+      "hint": "Vérifiez la propriété et les droits des fichiers ainsi que les instructions USER du Dockerfile."
+    }
+  }
+}

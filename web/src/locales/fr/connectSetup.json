@@ -183,6 +183,10 @@
     "ratelimit": {
       "why": "Le registre limite les téléchargements d'images. Connectez-vous avec un jeton Docker Hub pour relever la limite.",
       "action": "Connecter Docker Hub et réessayer"
+    },
+    "license": {
+      "action": "Autoriser temporairement",
+      "why": "L’image contient une licence refusée par votre politique."
     }
   },
   "maintenanceDialog": {

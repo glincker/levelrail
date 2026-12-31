@@ -99,6 +99,17 @@ levelrail-cli apps secrets lock NAME KEY --locked=true
 - **Locks** guard against accidental overwrites: a locked secret cannot be changed from the dashboard or CLI until unlocked (`POST /api/v1/apps/{name}/secrets/{key}/lock` with `{ "locked": true }`). A lock does not change how the value is stored. The dashboard marks it with a **Locked** badge, and unlocking asks you to confirm (**Unlock secret**).
 - **Age.** Every secret records when it was last set, and is flagged stale at 90 days by default. `APP_SECRET_ROTATION_WARN_DAYS` changes the threshold cluster-wide. The dashboard shows "Set N days ago" and a **Needs rotation** badge, `apps secrets list` has `AGE` and `STALE` columns, and `levelrail-cli shared-env list --scope project|organization|environment --id ID` shows the same for shared variables. `GET /api/v1/system/doctor` includes a `stale_secrets` check across all apps and scopes.
 
+#### The commit at build time
+
+A build can stamp a version or a source map release with the commit being deployed. A Dockerfile opts in by declaring the argument:
+
+```dockerfile
+ARG LEVELRAIL_GIT_COMMIT
+RUN echo "$LEVELRAIL_GIT_COMMIT" > version.txt
+```
+
+A static build (`build.command`) gets `LEVELRAIL_GIT_COMMIT` in the environment of the command without declaring anything. The value is passed only when it is a git commit SHA and the `deploy.system_env` runtime setting is on. A value you set in `build.args` wins. A Dockerfile without the `ARG` gets the same build args as before. The branch is not available at build time.
+
 #### External secrets from HashiCorp Vault
 
 A variable can resolve live from Vault instead of being stored in Levelrail:

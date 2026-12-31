@@ -196,6 +196,12 @@ func TestProxyIntegrationSetupConflicts(t *testing.T) {
 		}, `{"confirm":true}`, proxyCodeIncomplete, "no certificate resolver"},
 		{"loopback ingress", func(e *proxyTestEnv) { e.rt.proxyIntegration.syncer.Ingress.Addr = "127.0.0.1:8088" }, `{}`, proxyroutes.UpstreamUnreachableCode, "cannot reach"},
 		{"directory missing", func(e *proxyTestEnv) { e.det.DynamicDir = filepath.Join(e.dir, "nope") }, `{}`, proxyCodeDirInvalid, "does not exist"},
+		{"a domain requires API keys", func(e *proxyTestEnv) {
+			seedAppWithDomains(t, e.db, "keyed.example.com")
+			if err := e.db.SetDomainKeyGate(t.Context(), store.DomainKeyGate{Domain: "keyed.example.com", Enabled: true, HeaderName: "X-API-Key"}); err != nil {
+				t.Fatal(err)
+			}
+		}, `{"confirm":true}`, proxyCodeKeyGate, "API keys"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

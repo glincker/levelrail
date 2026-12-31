@@ -11,6 +11,7 @@ export type NextActionKind =
   | 'fix'
   | 'retry'
   | 'port'
+  | 'license'
 
 export interface NextActionInput {
   stageKey: DeployStage['key']
@@ -21,6 +22,8 @@ export interface NextActionInput {
   hasFix?: boolean
   // The failure names the port the app really listens on.
   portMismatch?: boolean
+  // The deploy policy refused the image's package licenses.
+  licenseBlocked?: boolean
   // The caller may run a cleanup (root only).
   canFreeDisk?: boolean
   // The swap fix can be applied and the build ran on this server.
@@ -45,6 +48,7 @@ const RUNTIME_RULES = new Set([
 // shared history-row rule, with an unclassified failure falling back to retry.
 export function recommendNextAction(input: NextActionInput): NextActionKind {
   const id = input.causeId ?? ''
+  if (input.licenseBlocked) return 'license'
   if (input.portMismatch) return 'port'
   if (REGISTRY_CODES.has(id)) return 'registry'
   if (id === 'registry_rate_limited') return 'ratelimit'

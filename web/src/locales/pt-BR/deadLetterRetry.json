@@ -1,4 +1,10 @@
 {
   "all": "Tentar tudo novamente ({{count}})",
-  "result": "{{sent}} enviadas, {{failed}} com falha"
+  "result": "{{sent}} enviadas, {{failed}} com falha",
+  "discardAll": "Descartar tudo ({{count}})",
+  "discardTitle": "Descartar todas as invocações com falha ({{count}})?",
+  "discardConsequence": "Elas saem desta lista e não podem ser repetidas.",
+  "discardConfirm": "Descartar tudo",
+  "discardPending": "Descartando...",
+  "discardResult": "{{discarded}} descartadas, {{failed}} com falha"
 }

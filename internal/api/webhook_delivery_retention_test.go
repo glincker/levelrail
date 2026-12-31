@@ -86,46 +86,35 @@ func TestPurgeOldWebhookDeliveries_DefaultRetention(t *testing.T) {
 	}
 }
 
+type signalWebhookDeliveryStore struct {
+	*mockWebhookDeliveryStore
+	called chan struct{}
+}
+
+func (s signalWebhookDeliveryStore) DeleteWebhookDeliveriesOlderThan(context.Context, time.Time) (int64, error) {
+	select {
+	case s.called <- struct{}{}:
+	default:
+	}
+	return 0, s.returnedError
+}
+
 func TestRunWebhookDeliverySweeper(t *testing.T) {
-	mock := &mockWebhookDeliveryStore{returnedDeleted: 1}
-	rt := &Router{webhookDeliveries: mock, logger: discardLogger()}
+	st := signalWebhookDeliveryStore{&mockWebhookDeliveryStore{returnedDeleted: 1}, make(chan struct{}, 2)}
+	rt := &Router{webhookDeliveries: st, logger: discardLogger()}
 
 	ctx, cancel := context.WithCancel(context.Background())
-
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- rt.RunWebhookDeliverySweeper(ctx, 5*time.Millisecond)
-	}()
-
-	time.Sleep(20 * time.Millisecond)
-	cancel()
-
-	if err := <-errCh; !errors.Is(err, context.Canceled) {
-		t.Errorf("expected context.Canceled, got %v", err)
-	}
-	if mock.callCount == 0 {
-		t.Error("expected DeleteWebhookDeliveriesOlderThan to be called at least once")
-	}
+	defer cancel()
+	rt.RunWebhookDeliverySweeper(ctx, 5*time.Millisecond)
+	awaitSweeps(t, st.called)
 }
 
 func TestRunWebhookDeliverySweeper_Error(t *testing.T) {
-	mock := &mockWebhookDeliveryStore{returnedError: errors.New("mock error")}
-	rt := &Router{webhookDeliveries: mock, logger: discardLogger()}
+	st := signalWebhookDeliveryStore{&mockWebhookDeliveryStore{returnedError: errors.New("mock error")}, make(chan struct{}, 2)}
+	rt := &Router{webhookDeliveries: st, logger: discardLogger()}
 
 	ctx, cancel := context.WithCancel(context.Background())
-
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- rt.RunWebhookDeliverySweeper(ctx, 5*time.Millisecond)
-	}()
-
-	time.Sleep(20 * time.Millisecond)
-	cancel()
-
-	if err := <-errCh; !errors.Is(err, context.Canceled) {
-		t.Errorf("expected context.Canceled, got %v", err)
-	}
-	if mock.callCount == 0 {
-		t.Error("expected DeleteWebhookDeliveriesOlderThan to be called at least once")
-	}
+	defer cancel()
+	rt.RunWebhookDeliverySweeper(ctx, 5*time.Millisecond)
+	awaitSweeps(t, st.called)
 }

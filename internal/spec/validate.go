@@ -9,13 +9,14 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/startorder"
 )
 
 // egressHostLike restricts egress.allow hosts to a hostname or IPv4
 // literal, since the egress sidecar's shell script word-splits the list.
-var egressHostLike = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
+var egressHostLike = lazyre.New(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
 
 // nameLike matches the pattern service and database keys must follow:
 // lowercase alphanumeric and hyphens, since these become components of

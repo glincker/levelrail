@@ -138,7 +138,7 @@
     "replicas_other": "{{count}} réplicas",
     "saves": "economiza cerca de {{value}}",
     "total": "{{replicas}} réplicas seriam paradas, economizando cerca de {{value}} nos {{days}} dias restantes.",
-    "noChanges": "Uma pausa real ainda não está disponível. Esta pré-visualização não altera nada.",
+    "noChanges": "Um app pausado responde com uma página de manutenção. Os contêineres só param quando a configuração \"Spend cap pause stops containers\" (spend.pause_stops_apps, desativada por padrão) está ativada. Esta pré-visualização não altera nada.",
     "close": "Fechar"
   },
   "alertRule": {

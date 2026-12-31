@@ -6,12 +6,13 @@ package registrypin
 import (
 	"log/slog"
 	"os"
-	"regexp"
 	"strings"
 	"sync"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var digestRe = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+var digestRe = lazyre.New(`^sha256:[0-9a-f]{64}$`)
 
 // ValidDigest reports whether d is a full sha256 content digest.
 func ValidDigest(d string) bool { return digestRe.MatchString(d) }

@@ -151,19 +151,12 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		f.Apps = len(svcs)
 		for _, s := range svcs {
 			if src.Attempts != nil {
-				at, err := src.Attempts.ListDeployAttempts(ctx, s.Name)
+				total, failed, err := countDeploysSince(ctx, src, s.Name, f.Since)
 				if err != nil {
 					continue
 				}
-				for _, a := range at {
-					if a.StartedAt.Before(f.Since) {
-						break
-					}
-					f.Deploys++
-					if a.Status == store.DeployAttemptStatusFailed {
-						f.DeploysFailed++
-					}
-				}
+				f.Deploys += total
+				f.DeploysFailed += failed
 			}
 			if src.Tracker != nil {
 				if n := src.Tracker.CountSince(s.Name, f.Since); n > 0 {
@@ -239,6 +232,49 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		}
 	}
 	return f
+}
+
+// digestAttemptPage is the page size of countDeploysSince; it changes cost, never counts.
+const digestAttemptPage = 20
+
+// countDeploysSince counts an app's attempts from since on, reading pages when the store offers them.
+func countDeploysSince(ctx context.Context, src WeeklySources, name string, since time.Time) (total, failed int, err error) {
+	// count reports false at the first attempt older than the window.
+	count := func(attempts []store.DeployAttempt) bool {
+		for _, a := range attempts {
+			if a.StartedAt.Before(since) {
+				return false
+			}
+			total++
+			if a.Status == store.DeployAttemptStatusFailed {
+				failed++
+			}
+		}
+		return true
+	}
+	pager, ok := src.Attempts.(interface {
+		ListDeployAttemptsPage(ctx context.Context, serviceName string, after *store.DeployAttemptKey, limit int) ([]store.DeployAttempt, error)
+	})
+	if !ok {
+		all, err := src.Attempts.ListDeployAttempts(ctx, name)
+		if err != nil {
+			return 0, 0, err
+		}
+		count(all)
+		return total, failed, nil
+	}
+	var after *store.DeployAttemptKey
+	for {
+		page, err := pager.ListDeployAttemptsPage(ctx, name, after, digestAttemptPage)
+		if err != nil {
+			return 0, 0, err
+		}
+		if !count(page) || len(page) < digestAttemptPage {
+			return total, failed, nil
+		}
+		key := store.KeyOf(page[len(page)-1])
+		after = &key
+	}
 }
 
 func addDigestServers(ctx context.Context, f *WeeklyFacts, src WeeklySources, now time.Time, logger *slog.Logger) {

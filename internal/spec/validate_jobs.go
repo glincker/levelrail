@@ -2,15 +2,15 @@ package spec
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
 // jobNameLike mirrors the job-name rule the HTTP API applies.
-var jobNameLike = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
+var jobNameLike = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,62}$`)
 
 // ReservedJobNamePrefix starts the names of one-off run rows, so no declared
 // or API job may use it.
@@ -119,4 +119,4 @@ func validateJobHTTP(h *JobHTTP) error {
 	return nil
 }
 
-var headerNameLike = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+var headerNameLike = lazyre.New(`^[A-Za-z0-9-]{1,64}$`)

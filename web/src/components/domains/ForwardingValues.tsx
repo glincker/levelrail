@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -78,14 +79,10 @@ export function ForwardingValues({
 }) {
   const { t } = useTranslation('domainReach')
   const { t: tLift } = useTranslation('liftReach')
-  const { data, isLoading, error } = useQuery(forwardingQueryOptions())
+  const { data, isLoading, error, refetch } = useQuery(forwardingQueryOptions())
   if (isLoading) return <Skeleton className="h-20 w-full" />
   if (error || !data) {
-    return (
-      <p role="alert" className="text-sm text-tone-danger">
-        {error?.message}
-      </p>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
   return (
     <div className="space-y-3">

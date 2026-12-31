@@ -4,6 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DomainRedirectControl } from './DomainRedirectControl'
 import { createTestQueryClient } from '@/test/testQueryClient'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 // Enforcement is covered by DomainMaintenanceControl.test.tsx; here the
 // control's own states are under test, so the domain counts as enforced.

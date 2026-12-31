@@ -1,4 +1,10 @@
 {
   "all": "Повторить все ({{count}})",
-  "result": "Отправлено: {{sent}}, с ошибкой: {{failed}}"
+  "result": "Отправлено: {{sent}}, с ошибкой: {{failed}}",
+  "discardAll": "Отклонить все ({{count}})",
+  "discardTitle": "Отклонить все недоставленные вызовы ({{count}})?",
+  "discardConsequence": "Они будут убраны из списка, повторить их будет нельзя.",
+  "discardConfirm": "Отклонить все",
+  "discardPending": "Отклонение...",
+  "discardResult": "Отклонено: {{discarded}}, с ошибкой: {{failed}}"
 }

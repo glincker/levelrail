@@ -18,6 +18,7 @@ import { formatDateTime } from '@/lib/formatDate'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { PageTemplate } from '../components/shell/PageTemplate'
 import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
+import { fetchAllPages } from '../lib/fetchAllPages'
 import { randomId } from '../lib/randomId'
 
 export const Route = createFileRoute('/releases')({
@@ -75,7 +76,16 @@ function ReleasesPage() {
   const [creating, setCreating] = useState(false)
   const groups = useQuery({
     queryKey: ['release-groups'],
-    queryFn: () => request<Group[]>(BASE),
+    queryFn: async ({ signal }) => {
+      const pages = await fetchAllPages<Group[] | null>(
+        BASE,
+        (body) => body?.length ?? 0,
+        'release groups',
+        [],
+        signal,
+      )
+      return pages.flatMap((body) => body ?? [])
+    },
     refetchInterval: (q) =>
       q.state.data?.some((g) => isActiveRun(g.last_run)) ? POLL_MS : false,
   })

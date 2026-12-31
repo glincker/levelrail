@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Fragment, Suspense, lazy, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -89,7 +90,10 @@ function isPem(bundle: string): boolean {
 
 const createBackupTargetSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required'),
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('backups:createDialog.nameRequired') }),
     provider: z.enum([
       'aws',
       'r2',
@@ -116,15 +120,15 @@ const createBackupTargetSchema = z
     ca_bundle: z.string().optional(),
   })
   .refine((v) => v.provider === 'share' || v.bucket !== '', {
-    message: 'Bucket is required',
+    error: () => i18n.t('backups:createDialog.bucketRequired'),
     path: ['bucket'],
   })
   .refine((v) => v.provider !== 'share' || (v.share_id ?? '') !== '', {
-    message: 'Choose a network share',
+    error: () => i18n.t('backups:createDialog.shareRequired'),
     path: ['share_id'],
   })
   .refine((v) => needsNoTypedKey(v) || (v.access_key_id ?? '') !== '', {
-    message: 'Access key ID is required',
+    error: () => i18n.t('backups:createDialog.accessKeyRequired'),
     path: ['access_key_id'],
   })
   .refine(
@@ -133,7 +137,7 @@ const createBackupTargetSchema = z
       (v.provider === 'sftp' && v.auth === 'key') ||
       (v.secret_access_key ?? '') !== '',
     {
-      message: 'Secret access key is required',
+      error: () => i18n.t('backups:createDialog.secretKeyRequired'),
       path: ['secret_access_key'],
     },
   )
@@ -142,23 +146,26 @@ const createBackupTargetSchema = z
       v.provider !== 'sftp' ||
       v.auth !== 'key' ||
       (v.private_key ?? '').trim() !== '',
-    { message: 'Private key is required', path: ['private_key'] },
+    {
+      error: () => i18n.t('backups:createDialog.privateKeyRequired'),
+      path: ['private_key'],
+    },
   )
   .refine(
     (v) =>
       v.provider !== 'sftp' ||
       ((v.host_key ?? '') !== '' && v.host_key_confirmed),
     {
-      message: 'Fetch the host key and confirm its fingerprint',
+      error: () => i18n.t('backups:createDialog.hostKeyRequired'),
       path: ['host_key'],
     },
   )
   .refine((v) => v.provider !== 'sftp' || !v.bucket.split('/').includes('..'), {
-    message: 'Path must not contain ..',
+    error: () => i18n.t('backups:createDialog.pathDotDot'),
     path: ['bucket'],
   })
   .refine((v) => !keyless(v.provider) || !v.bucket.split('/').includes('..'), {
-    message: 'Path must stay inside the allowed root',
+    error: () => i18n.t('backups:createDialog.pathInsideRoot'),
     path: ['bucket'],
   })
   .refine(
@@ -168,7 +175,7 @@ const createBackupTargetSchema = z
       keyless(values.provider) ||
       (values.endpoint ?? '').length > 0,
     {
-      message: 'Endpoint is required for R2, custom and SFTP providers',
+      error: () => i18n.t('backups:createDialog.endpointRequired'),
       path: ['endpoint'],
     },
   )
@@ -255,10 +262,11 @@ export function CreateBackupTargetDialog({
   const { t: tb } = useTranslation(['backups', 'formChecks'])
   const tPreset = useUntypedNamespaceT('backups')
   const [showMore, setShowMore] = useState(false)
-  const { data: descriptorSet } = useQuery({
+  const fieldSet = useQuery({
     ...backupTargetFieldsQueryOptions(),
     retry: false,
   })
+  const descriptorSet = fieldSet.data
   const [open, setOpen] = useState(false)
   const [revealSecret, setRevealSecret] = useState(false)
   const createBackupTarget = useCreateBackupTarget()
@@ -508,7 +516,7 @@ export function CreateBackupTargetDialog({
         onSuccess: (created) => {
           handleOpenChange(false)
           toast.add({
-            title: `Backup target "${created.name}" connected.`,
+            title: tb('createDialog.connected', { name: created.name }),
             type: 'success',
           })
           testCreated(created, values.provider)
@@ -534,32 +542,24 @@ export function CreateBackupTargetDialog({
           handleOpenChange(true)
         }}
       >
-        Connect bucket
+        {tb('createDialog.connectBucket')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
         size="md"
         logo={<UploadGlassIcon className="size-5 text-muted-foreground" />}
-        title="Connect bucket"
-        subtitle={
-          notConfigured
-            ? undefined
-            : 'An S3-compatible bucket to use as a backup destination for managed databases.'
-        }
+        title={tb('createDialog.connectBucket')}
+        subtitle={notConfigured ? undefined : tb('createDialog.subtitle')}
       >
         {notConfigured ? (
           <>
             {/* A server configuration gap: no different submission fixes it,
                 so the form is replaced instead of inviting a retry. */}
             <Alert variant="destructive">
-              <AlertTitle>
-                Backup targets are not configured on this server
-              </AlertTitle>
+              <AlertTitle>{tb('createDialog.notConfiguredTitle')}</AlertTitle>
               <AlertDescription>
-                The control plane was started without APP_MASTER_KEY set, so it
-                cannot encrypt or store bucket credentials. Set APP_MASTER_KEY
-                and restart the control plane to enable this.
+                {tb('createDialog.notConfiguredBody')}
               </AlertDescription>
             </Alert>
             <ModalFooter>
@@ -569,7 +569,7 @@ export function CreateBackupTargetDialog({
                   handleOpenChange(false)
                 }}
               >
-                Close
+                {tb('createDialog.close')}
               </Button>
             </ModalFooter>
           </>
@@ -588,11 +588,15 @@ export function CreateBackupTargetDialog({
               parse={parseBucketUrl}
               fill={fillFromBucketUrl}
             />
-            {descriptors.length === 0 ? (
+            {fieldSet.isError && !descriptorSet ? (
+              <LoadError
+                error={fieldSet.error}
+                onRetry={() => void fieldSet.refetch()}
+              />
+            ) : descriptors.length === 0 ? (
               <Alert variant="destructive">
                 <AlertDescription>
-                  The form fields could not be loaded. Reload the page and try
-                  again.
+                  {tb('createDialog.fieldsFailed')}
                 </AlertDescription>
               </Alert>
             ) : (
@@ -600,7 +604,7 @@ export function CreateBackupTargetDialog({
                 fields={descriptors}
                 values={formValues}
                 idPrefix="backup-target"
-                optionalLabel="(optional)"
+                optionalLabel={tb('createDialog.optional')}
                 errors={errorMessages}
                 onChange={setField}
                 fieldExtra={(f) =>
@@ -834,7 +838,9 @@ export function CreateBackupTargetDialog({
                               setRevealSecret((v) => !v)
                             }}
                             aria-label={
-                              revealSecret ? 'Hide value' : 'Show value'
+                              revealSecret
+                                ? tb('createDialog.hideValue')
+                                : tb('createDialog.showValue')
                             }
                             aria-pressed={revealSecret}
                             className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
@@ -898,8 +904,8 @@ export function CreateBackupTargetDialog({
                 disabled={createBackupTarget.isPending}
               >
                 {createBackupTarget.isPending
-                  ? 'Connecting...'
-                  : 'Connect bucket'}
+                  ? tb('createDialog.connecting')
+                  : tb('createDialog.connectBucket')}
               </Button>
             </ModalFooter>
           </form>

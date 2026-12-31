@@ -754,36 +754,12 @@ func (s *bootState) startSchedulers() {
 			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
 		}
 	}()
-	go func() {
-		if err := apiRouter.RunProjectRestoreScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("restore point scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
-	go func() {
-		if err := apiRouter.RunDeployQuerySampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("deploy query sampler stopped", slog.String("error", err.Error()))
-		}
-	}()
-	go func() {
-		if err := apiRouter.RunDeployCheckSampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("deploy check sampler stopped", slog.String("error", err.Error()))
-		}
-	}()
-	go func() {
-		if err := apiRouter.RunQueueHistorySampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("queue history sampler stopped", slog.String("error", err.Error()))
-		}
-	}()
-	go func() {
-		if err := apiRouter.RunProjectDrillScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("recovery drill scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
-	go func() {
-		if err := apiRouter.RunMailBackupScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("mail backup scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.RunProjectRestoreScheduler(ctx)
+	apiRouter.RunDeployQuerySampler(ctx)
+	apiRouter.RunDeployCheckSampler(ctx)
+	apiRouter.RunQueueHistorySampler(ctx)
+	apiRouter.RunProjectDrillScheduler(ctx)
+	apiRouter.RunMailBackupScheduler(ctx)
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	apiRouter.StartCloudflareSync(ctx)
 	startLANDNS(ctx, logger, apiRouter)
@@ -798,11 +774,7 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	// Enforces the operator's audit retention window so audit_log does not grow forever.
-	go func() {
-		if err := apiRouter.RunAuditLogSweeper(ctx, auditLogSweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("audit log sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.RunAuditLogSweeper(ctx, auditLogSweepInterval(logger))
 
 	// Ends time-boxed role grants for users who send no request.
 	go func() {
@@ -814,11 +786,7 @@ func (s *bootState) startSchedulers() {
 	go func() { _ = apiRouter.RunVitalsWorker(ctx) }() // flushes buffered web vitals counters and prunes old rows
 
 	// Scrapes apps that configured their own metrics endpoint; idle when none did.
-	go func() {
-		if err := apiRouter.RunAppMetricsScraper(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("app metrics scraper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.RunAppMetricsScraper(ctx)
 
 	// Follows new domains until DNS and the certificate are ready; the set is persisted so a restart resumes it.
 	go func() {
@@ -828,11 +796,7 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	// Asks registries whether running outside images still exist; idle when images.upstream_check_interval is 0.
-	go func() {
-		if err := apiRouter.RunImageUpstreamChecker(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("image upstream checker stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.RunImageUpstreamChecker(ctx)
 
 	// Certificate Transparency look-ups for managed domains; idle until ct_watch.enabled is on.
 	startWhenUsed(ctx, logger, "ct watch", settingOn(rtSettings, runtimesettings.KeyCTWatchEnabled), func() {
@@ -859,7 +823,7 @@ func (s *bootState) startSchedulers() {
 	heartbeat := selfheartbeat.New(selfheartbeat.ConfigFromEnv(os.LookupEnv), rtSettings, logger)
 	startWhenUsed(ctx, logger, "self heartbeat", settingNonEmpty(rtSettings, runtimesettings.KeyAlertingSelfHeartbeatURL), func() { go heartbeat.Run(ctx) })
 
-	go apiRouter.RunSSHGuard(ctx)
+	apiRouter.RunSSHGuard(ctx)
 
 	// Moves cold audit, deploy and pipeline rows into archive bundles when the policy is on.
 	go func() {
@@ -882,11 +846,7 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartDeviceLoginExpirySweeper(ctx)
 
 	// Same reasoning as the audit log sweep, for the only inbound-webhook history table.
-	go func() {
-		if err := apiRouter.RunWebhookDeliverySweeper(ctx, webhookDeliverySweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("webhook delivery sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.RunWebhookDeliverySweeper(ctx, webhookDeliverySweepInterval(logger))
 
 	// Forgets parked domains older than domains.parked_retention_days; does nothing while that is 0.
 	apiRouter.StartParkedRetentionSweeper(ctx)
@@ -901,11 +861,7 @@ func (s *bootState) startSchedulers() {
 	go apiRouter.RecoverImageJobs(ctx)
 	apiRouter.RecoverReleaseGroupRuns(ctx)
 	s.later(startSQLSchedules(ctx, logger, db, apiRouter))
-	go func() {
-		if err := apiRouter.RunSchemaHistory(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("schema history stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.RunSchemaHistory(ctx)
 	s.later(startBranchRefreshes(ctx, logger, db, apiRouter))
 	startWhenUsed(ctx, logger, "release archive sources", func(c context.Context) (bool, error) {
 		list, err := db.ListReleaseArchiveSources(c)

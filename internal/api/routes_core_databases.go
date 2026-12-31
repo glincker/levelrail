@@ -14,7 +14,7 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/database-engines/{id}/latest", rt.requireAbility(AbilityRead, rt.handleLatestDatabaseVersion))
 
 	mux.HandleFunc("GET /api/v1/databases", rt.requireAbility(AbilityRead, rt.handleListDatabases))
-	mux.HandleFunc("POST /api/v1/databases", rt.requireAbility(AbilityWrite, rt.handleCreateDatabase))
+	mux.HandleFunc("POST /api/v1/databases", rt.requireAbility(AbilityWrite, rt.idempotent(rt.handleCreateDatabase)))
 	// Per-database authz and audit happen in the handler, at the single-item ability.
 	mux.HandleFunc("POST /api/v1/databases/bulk", rt.requireAbility(AbilityWriteSensitive, rt.handleBulkDatabases))
 	// Resource-scoped, same reasoning as the apps routes above.

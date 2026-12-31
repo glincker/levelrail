@@ -6,7 +6,7 @@ services:
       AUTH_AUTOVERIFY: "true"
       AUTH_SIGNUP: "true"
       COLONEL: ${COLONEL_EMAIL}
-      HOST: ${PUBLIC_HOST}
+      HOST: ${SERVICE_FQDN_ONETIMESECRET:-${PUBLIC_HOST}}
       REDIS_URL: redis://redis:6379/0
       SECRET: ${SECRET}
       SSL: "false"

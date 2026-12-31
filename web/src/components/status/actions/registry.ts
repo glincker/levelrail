@@ -18,6 +18,9 @@ import { ResumeQueueAction } from './ResumeQueueAction'
 import { ResumeSqlScheduleAction } from './ResumeSqlScheduleAction'
 import { ResumeStatusWebhookAction } from './ResumeStatusWebhookAction'
 import { RunDrillAgainAction } from './RunDrillAgainAction'
+import { RunScheduleAction } from './RunScheduleAction'
+import { RunSqlScheduleAction } from './RunSqlScheduleAction'
+import { VerifyBackupAction } from './VerifyBackupAction'
 import { RunOverdueBackupAction } from './RunOverdueBackupAction'
 import { RunServiceBackupAction } from './RunServiceBackupAction'
 import { RunTaskAction } from './RunTaskAction'
@@ -116,6 +119,9 @@ export const FIX_ACTIONS: Partial<
   log_budget_near: RaiseLogBudgetAction,
   host_pressure: AddSwapAction,
   log_drain_missed: SendMissedLogsAction,
+  backup_verify_failed: VerifyBackupAction,
+  sql_schedule_failing: RunSqlScheduleAction,
+  schedule_failing: RunScheduleAction,
 }
 
 // ref: cead6c4a7e89

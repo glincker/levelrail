@@ -57,7 +57,7 @@ func (rt *Router) handleSetAppNode(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set app node: load existing failed", err, slog.String("name", name))
 		return
 	}
-	if msg, err := rt.gpuPlacementError(r.Context(), existing, req.NodeID); err != nil {
+	if msg, err := rt.gpuPlacementError(r.Context(), existing, req.NodeID, rt.portHolderVisible(r)); err != nil {
 		rt.internalError(w, "api: set app node: gpu check failed", err, slog.String("name", name))
 		return
 	} else if msg != "" {

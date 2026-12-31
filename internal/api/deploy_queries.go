@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbadvisor"
 	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -235,22 +236,19 @@ func (rt *Router) databasesByName(ctx context.Context) (map[string]store.Desired
 }
 
 // RunDeployQuerySampler records the statement counters of linked databases when a deploy starts.
-func (rt *Router) RunDeployQuerySampler(ctx context.Context) error {
+func (rt *Router) RunDeployQuerySampler(ctx context.Context) {
 	ss, ok := rt.databases.(statementSnapshotStore)
 	if !ok || rt.apps == nil || rt.runtimeSettings == nil || rt.execRuntime == nil {
-		return nil
+		return
 	}
-	for {
-		tick := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyDeployQueriesSampleSec)) * time.Second
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(tick):
-			if err := rt.sampleDeployQueries(ctx, ss, time.Now()); err != nil {
-				rt.logger.Warn("api: deploy queries: sample failed", slog.String("error", err.Error()))
-			}
+	every := func(ctx context.Context) time.Duration {
+		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyDeployQueriesSampleSec)) * time.Second
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
+		if err := rt.sampleDeployQueries(ctx, ss, time.Now()); err != nil {
+			rt.logger.Warn("api: deploy queries: sample failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 func (rt *Router) sampleDeployQueries(ctx context.Context, ss statementSnapshotStore, now time.Time) error {

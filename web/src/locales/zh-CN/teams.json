@@ -167,6 +167,7 @@
     "cleared": "配额限制已移除",
     "readOnly": "只有团队管理员和所有者可以更改这些限制。",
     "live": "当前使用: 已预留 {{reserved}} 中的 {{live}} ({{total}} 个应用中有 {{sampled}} 个在上报)",
+    "liveOnly": "当前使用: {{live}} ({{total}} 个应用中有 {{sampled}} 个在上报)",
     "liveOfReserved": "占预留的 {{percent}}%",
     "liveLabel": "{{resource}} 当前使用量",
     "environmentHint": "对此环境下的所有内容设置限制，同时叠加项目和团队的限制。以最低的上限为准。"
@@ -218,5 +219,14 @@
     "deleteTitle": "删除团队 {{name}}？",
     "deleteBody": "成员将失去该团队授予的访问权限。请先移动或删除其项目。此操作无法撤销。",
     "deleted": "团队已删除"
+  },
+  "editAbilities": {
+    "saved": "已更新 {{email}} 的权限。",
+    "open": "编辑权限",
+    "title": "编辑 {{email}} 的权限",
+    "description": "此账户在该控制平面上可以执行的操作。",
+    "cancel": "取消",
+    "saving": "保存中...",
+    "save": "保存"
   }
 }

@@ -7,6 +7,7 @@ import { SidebarMenu, SidebarProvider } from '@/components/ui/sidebar'
 import type { AppListEntry } from '@/types/appDetail'
 import type { ProjectResource } from '@/types/projectDetail'
 import type { GlobalNavItem } from './navModel'
+import '../../test/allI18n'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()

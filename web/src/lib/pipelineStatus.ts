@@ -3,17 +3,6 @@ import type { PipelineStatus } from '../types/pipelines'
 export type BadgeVariant =
   'default' | 'outline' | 'destructive' | 'muted' | 'success' | 'warning'
 
-export const STATUS_LABEL: Record<PipelineStatus, string> = {
-  queued: 'Queued',
-  pending: 'Pending',
-  running: 'Running',
-  waiting_approval: 'Needs approval',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-  cancelled: 'Cancelled',
-  skipped: 'Skipped',
-}
-
 export const STATUS_VARIANT: Record<PipelineStatus, BadgeVariant> = {
   queued: 'muted',
   pending: 'muted',

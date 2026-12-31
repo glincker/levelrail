@@ -5,6 +5,8 @@ import { RegistryImagePicker } from './RegistryImagePicker'
 import type { RegistrySettings } from '../queries/registry'
 import type { RegistryCredential } from '../types/registryCredential'
 import { createTestQueryClient } from '@/test/testQueryClient'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input

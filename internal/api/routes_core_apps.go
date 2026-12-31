@@ -12,6 +12,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps", rt.requireAbility(AbilityRead, rt.handleListApps))
 	mux.HandleFunc("POST /api/v1/apps/bulk", rt.requireAbility(AbilityWrite, rt.handleBulkApps))
 	mux.HandleFunc("GET /api/v1/apps-summary", rt.requireAbility(AbilityRead, rt.handleAppsSummary))
+	mux.HandleFunc("GET /api/v1/apps-quiet", rt.requireAbility(AbilityRead, rt.handleQuietApps))
 	mux.HandleFunc("GET /api/v1/pending-changes", rt.requireAbility(AbilityRead, rt.handleFleetPendingChanges))
 	mux.HandleFunc("GET /api/v1/apps/git-sources", rt.requireAbility(AbilityRead, rt.handleListGitSources))
 	mux.HandleFunc("POST /api/v1/apps", rt.requireAbility(AbilityWrite, rt.idempotent(rt.handleCreateApp)))

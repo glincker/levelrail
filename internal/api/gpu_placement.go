@@ -137,8 +137,8 @@ func (p *gpuPlanner) spread(nodes []store.Node, counts map[string]int, exclude s
 
 // gpuPlacementError explains why svc cannot move to nodeID, or returns ""
 // when the move is fine. A node that has not reported a GPU snapshot yet
-// is given the benefit of the doubt.
-func (rt *Router) gpuPlacementError(ctx context.Context, svc *store.DesiredService, nodeID string) (string, error) {
+// is given the benefit of the doubt. visible, when given, limits which holders are named.
+func (rt *Router) gpuPlacementError(ctx context.Context, svc *store.DesiredService, nodeID string, visible ...func(portHolder) bool) (string, error) {
 	claim, ok := models.ServiceClaim(*svc)
 	if !ok || rt.models == nil {
 		return "", nil
@@ -153,6 +153,9 @@ func (rt *Router) gpuPlacementError(ctx context.Context, svc *store.DesiredServi
 	planner, err := rt.newGPUPlanner(ctx)
 	if err != nil {
 		return "", err
+	}
+	if len(visible) > 0 {
+		planner.redactHolders(ctx, visible[0])
 	}
 	err = planner.fit(nodeID, claim)
 	switch {

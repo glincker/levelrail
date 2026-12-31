@@ -141,7 +141,7 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 	if !ok {
 		return
 	}
-	if reason, overridable := rt.platformPreflightOn(r.Context(), tpl, target); reason != "" && (!overridable || !req.AllowPlatformMismatch) {
+	if reason, overridable := rt.platformPreflightOn(r.Context(), tpl, target, rt.portHolderVisible(r)); reason != "" && (!overridable || !req.AllowPlatformMismatch) {
 		writeError(w, http.StatusUnprocessableEntity, reason)
 		return
 	}

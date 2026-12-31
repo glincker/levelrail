@@ -70,6 +70,7 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
   const [detachTarget, setDetachTarget] = useState<AppIntegration | null>(null)
 
   const [needsRestart, setNeedsRestart] = useState(false)
+  const { t } = useTranslation('integrations')
 
   const attached = integrationsQuery.data ?? []
 
@@ -78,8 +79,11 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
     detach.mutate(detachTarget.id, {
       onSuccess: () => {
         toast.add({
-          title: 'Integration detached.',
-          description: `${detachTarget.name}'s env vars are removed at ${appName}'s next deploy.`,
+          title: t('appCard.detached'),
+          description: t('appCard.detachedDescription', {
+            name: detachTarget.name,
+            app: appName,
+          }),
           type: 'success',
         })
         setDetachTarget(null)
@@ -87,7 +91,7 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not detach integration.',
+          title: t('appCard.detachFailed'),
           description: error.message,
           type: 'error',
         })
@@ -98,12 +102,12 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
   return (
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between space-y-0">
-        <CardTitle>Third-party tools</CardTitle>
+        <CardTitle>{t('appCard.title')}</CardTitle>
         <Suspense
           fallback={
             <Button type="button" size="sm" disabled>
               <PlugGlassIcon className="size-5" aria-hidden="true" />
-              Attach integration
+              {t('appCard.attach')}
             </Button>
           }
         >
@@ -133,8 +137,8 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
         ) : attached.length === 0 ? (
           <EmptyState
             icon={<PlugGlassIcon className="size-6" />}
-            title="No integrations attached"
-            description="Attach PostHog, Sentry, and other curated tools to inject their env vars automatically at deploy time."
+            title={t('appCard.emptyTitle')}
+            description={t('appCard.emptyDescription')}
           />
         ) : (
           <ul className="divide-y divide-border">
@@ -163,17 +167,14 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
                   onOpenChange={(next) => {
                     setDetachTarget(next ? integration : null)
                   }}
-                  title="Detach integration?"
-                  description={
-                    <>
-                      {appName} stops receiving {integration.name}&apos;s env
-                      vars at its next container start. Nothing on{' '}
-                      {integration.name}&apos;s own side is changed.
-                    </>
-                  }
+                  title={t('appCard.detachTitle')}
+                  description={t('appCard.detachDescription', {
+                    app: appName,
+                    name: integration.name,
+                  })}
                   pending={detach.isPending}
-                  actionLabel="Detach"
-                  pendingLabel="Detaching..."
+                  actionLabel={t('appCard.detach')}
+                  pendingLabel={t('appCard.detaching')}
                   onConfirm={handleDetach}
                 />
               </li>

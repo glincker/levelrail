@@ -183,7 +183,11 @@
     "addFilter": "フィルターを追加",
     "removeFilter": "フィルター {{filter}} を削除",
     "copyPermalink": "パーマリンクをコピー",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "matching": "「{{query}}」に一致",
+    "output": "ログ出力",
+    "exitFullscreen": "全画面表示を終了",
+    "viewFullscreen": "全画面表示"
   },
   "live": {
     "pause": "ライブテールを一時停止",
@@ -479,7 +483,26 @@
     "firing": "発火中",
     "budgetRemaining": "残りのエラーバジェット",
     "tierWindow": "{{name}}({{long}}と{{short}})",
-    "burnRate": "{{rate}}倍の消費"
+    "burnRate": "{{rate}}倍の消費",
+    "burnRateTip": "バーンレートは、エラーバジェットが持続可能な速度の何倍で消費されているかを示します。1x は 30 日でちょうど使い切り、14.4x は約 2 日で使い切ります。",
+    "aboutBudget": "エラーバジェットについて",
+    "budgetTip": "30 日間のうち、まだ使っていない許容失敗の割合です。目標が 99.9% の場合、リクエストの 0.1% が失敗してもかまいません。バジェットがゼロになると SLO 違反です。",
+    "loadingPreview": "プレビューを読み込み中...",
+    "previewUnavailable": "目標が有効になり、リクエストメトリクスが収集されるまでプレビューは利用できません。",
+    "noRequestTraffic": "このアプリのリクエストはまだ記録されていないため、消費はありません。リクエストが届き次第、ルールの評価が始まります。",
+    "currentBurn": "現在のバーンレート",
+    "aboutBurn": "バーンレートについて",
+    "page": "呼び出し",
+    "ticket": "チケット",
+    "windowLine": "{{severity}}: {{long}} と {{short}} で {{factor}}x",
+    "intro": "アプリが 30 日間のエラーバジェットを速く消費しすぎると通知します。2 つの期間を同時に判定するため、一時的な乱れでは呼び出さず、実際の障害では呼び出します。",
+    "objective": "目標の種類",
+    "availability": "可用性（5xx のないリクエスト）",
+    "latency": "レイテンシー（制限時間内のリクエスト）",
+    "target": "目標（正常なリクエストの %）",
+    "targetHint": "たとえば 99.9 は、1000 件中 1 件の失敗を許容します。",
+    "latencyLimit": "レイテンシー上限 (ms)",
+    "latencyHint": "直近下位のヒストグラム境界に切り下げます（5、10、25、50、100、250、500 ms、1、2.5、5、10 s）。"
   },
   "appScrape": {
     "title": "アプリのメトリクス",
@@ -602,5 +625,57 @@
     "byline": "{{author}}、{{time}}",
     "delete": "削除",
     "deleteNote": "メモを削除: {{text}}"
+  },
+  "levelChips": {
+    "filter": "ログレベルで絞り込む",
+    "noLevel": "レベルなし"
+  },
+  "fleetSummary": {
+    "title": "フリート使用率",
+    "cpu": "CPU（コンテナの合計）",
+    "noData": "データはまだありません",
+    "memory": "メモリ",
+    "disk": "ディスク",
+    "noCapacity": "容量データなし",
+    "reporting": "（{{total}} ノード中 {{reporting}} ノードが報告）",
+    "nodes_other": "{{count}} ノード",
+    "across_other": "{{count}} ノード全体"
+  },
+  "alertHistory": {
+    "hideChanged": "{{rule}} の発火前の変更を隠す",
+    "showChanged": "{{rule}} の発火前の変更を表示",
+    "onNode": "{{node}} 上",
+    "allOutcomes": "すべての結果",
+    "allEvents": "すべてのイベント",
+    "time": "時刻",
+    "rule": "ルール",
+    "app": "アプリ",
+    "event": "イベント",
+    "outcome": "結果",
+    "detail": "詳細"
+  },
+  "fleetResources": {
+    "title": "フリートのリソース使用量",
+    "across_one": "{{count}} 個のアプリ全体",
+    "across_other": "{{count}} 個のアプリ全体",
+    "totalCpu": "合計 CPU",
+    "totalMemory": "合計メモリ",
+    "noData": "データはまだありません。",
+    "collecting": "データを収集中..."
+  },
+  "settingsCard": {
+    "remoteRead": "リモートリード (Prometheus)",
+    "remoteReadDescription": "このコントロールプレーンは Prometheus のリモートリードクエリに対応済みです。クラウドでも自社ネットワークでも、運用中の Grafana から Prometheus データソースとして追加できます。",
+    "remoteReadUrl": "リモートリード URL",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "remoteReadHint": "Grafana で、この URL を指定しクエリタイプを \"remote read\" にした Prometheus データソースを追加してください。",
+    "tokenNotice": "このエンドポイントには、少なくとも <code>read</code> スコープを持つ API トークンが必要です。<tokens>トークン</tokens>ページで作成し、Grafana のデータソースの認可ヘッダー (Bearer) に設定してください。このビルドにはそれ以外の認証機構がないため、トークンなしで信頼できないネットワークに公開しないでください。",
+    "urlInvalid": "http:// または https:// の絶対 URL を指定してください",
+    "saved": "オブザーバビリティ設定を保存しました。",
+    "dashboardTitle": "外部ダッシュボード",
+    "dashboardDescription": "ご自身の Grafana（または他のダッシュボード）の場所です。設定すると、アプリとノードの詳細ページのメトリクスグラフの横に \"View in Grafana\" リンクが表示されます。単なるリンクで、ここには何も埋め込みません。",
+    "dashboardUrl": "ダッシュボード URL",
+    "dashboardHint": "空欄にするとリンクを非表示にします。ご自身で運用するインスタンス（Grafana Cloud または自社ネットワーク内）を指定します。"
   }
 }

@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { FleetHealthWidget } from './FleetHealthWidget'
 import { renderWidget } from './testKit'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 vi.mock('@tanstack/react-router', async () =>
   (await import('./testKit')).routerMock(),
@@ -9,7 +11,11 @@ vi.mock('@tanstack/react-router', async () =>
 const state = vi.hoisted(() => ({
   apps: {},
 }))
-vi.mock('@tanstack/react-query', () => ({ useQuery: () => state.apps }))
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => state.apps,
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useMutation: () => ({ mutate: vi.fn(), isPending: false, reset: vi.fn() }),
+}))
 vi.mock('@/queries/appPages', () => ({ appsSummaryQueryOptions: () => ({}) }))
 vi.mock('@/queries/nodes', () => ({
   useNodeListOptional: () => ({

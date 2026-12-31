@@ -4,5 +4,27 @@
   "afterLabel": "未读超时时间（分钟）",
   "afterHint": "如果告警在规定时间内没有被收件箱中的人阅读，也会发送到此渠道。",
   "invalidAfter": "请输入大于零的整数分钟数。",
-  "needBoth": "请同时选择渠道和延迟时间，或同时清空。"
+  "needBoth": "请同时选择渠道和延迟时间，或同时清空。",
+  "noise": {
+    "countsInvalid": "次数必须为整数，或留空使用默认值。",
+    "windowInvalid": "抖动窗口格式应如 30m 或 1h。",
+    "saved": "“{{name}}”的降噪设置已保存。",
+    "openLabel": "{{name}} 的降噪设置",
+    "button": "降噪",
+    "title": "“{{name}}”的降噪设置",
+    "subtitle": "条件连续多次检查成立后规则才触发；若反复触发和恢复则自动静默。留空使用控制平面默认值。",
+    "severity": "严重级别",
+    "info": "提示",
+    "warning": "警告",
+    "critical": "严重",
+    "consecutive": "触发前连续失败的检查次数",
+    "defaultPlaceholder": "默认",
+    "flapping": "触发 N 次后视为抖动",
+    "within": "时间范围",
+    "windowPlaceholder": "默认，例如 30m",
+    "labels": "标签",
+    "cancel": "取消",
+    "saving": "保存中...",
+    "save": "保存"
+  }
 }

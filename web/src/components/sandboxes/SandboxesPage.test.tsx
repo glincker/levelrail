@@ -161,4 +161,45 @@ describe('SandboxesPage', () => {
     await screen.findAllByText('box-0')
     expect(hrefs('gone')).toEqual([])
   })
+
+  it('deletes only the failed and expired rows matching the search', async () => {
+    const deleted: string[] = []
+    const body = ['ready', 'failed', 'expired', 'failed'].map((status, i) => ({
+      id: `sb_${String(i)}`,
+      name: i === 3 ? 'other' : `box-${String(i)}`,
+      source_app: 'web',
+      ref: 'main',
+      apps: [],
+      urls: [],
+      expires_at: '2099-01-01T00:00:00Z',
+      status,
+    }))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method !== 'DELETE')
+          return Promise.resolve(new Response(JSON.stringify(body)))
+        deleted.push(url)
+        return Promise.resolve(
+          new Response(null, { status: url.endsWith('sb_1') ? 500 : 204 }),
+        )
+      }),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SandboxesPage />
+      </QueryClientProvider>,
+    )
+    const user = userEvent.setup()
+    await user.type(await screen.findByRole('searchbox'), 'box')
+    await user.click(screen.getByRole('button', { name: 'bulk.action' }))
+    expect(deleted).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'bulk.confirm' }))
+    await waitFor(() => {
+      expect(deleted).toEqual([
+        '/api/v1/sandboxes/sb_1',
+        '/api/v1/sandboxes/sb_2',
+      ])
+    })
+  })
 })

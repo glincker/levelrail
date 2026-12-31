@@ -3,6 +3,7 @@ import {
   useEnvironmentEnv,
   useSetEnvironmentEnv,
 } from '../queries/environmentEnv'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { SharedEnvVarsEditor } from './env/SharedEnvVarsEditor'
 
 // The tier between the owning project's own shared env vars and every
@@ -15,15 +16,16 @@ export function EnvironmentEnvEditor({
 }>) {
   const { data: env } = useEnvironmentEnv(environmentId)
   const setEnv = useSetEnvironmentEnv(environmentId)
+  const t = useUntypedNamespaceT('envEditor')
 
   return (
     <SharedEnvVarsEditor
       scope="environment"
       id={environmentId}
       queryKey={environmentEnvQueryKey(environmentId)}
-      title="Shared env vars"
-      description="Inherited by every app tagged with this environment, overriding the owning project's own shared env vars. An app declaring the same key overrides the value set here."
-      emptyMessage="No shared env vars set."
+      title={t('shared.title')}
+      description={t('shared.environment')}
+      emptyMessage={t('shared.empty')}
       pastePlaceholder="LOG_LEVEL=info"
       values={env}
       setEnv={setEnv}

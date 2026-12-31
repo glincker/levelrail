@@ -51,18 +51,18 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
     e.preventDefault()
     setFormError(null)
     if (enabled && !address.trim()) {
-      setFormError('A Vault address is required to enable Vault.')
+      setFormError(t('vaultCard.addressRequired'))
       return
     }
     if (authMethod === 'approle' && !roleID.trim()) {
-      setFormError('A role ID is required for AppRole auth.')
+      setFormError(t('vaultCard.roleRequired'))
       return
     }
     if (enabled && !settings.has_credential && !credential.trim()) {
       setFormError(
         authMethod === 'approle'
-          ? 'A secret ID is required the first time Vault is enabled with AppRole auth.'
-          : 'A Vault token is required the first time Vault is enabled.',
+          ? t('vaultCard.secretIdRequired')
+          : t('vaultCard.tokenRequired'),
       )
       return
     }
@@ -103,15 +103,17 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
             warnings={settings.warnings}
           />
           <SettingsEnabledRow
-            description="Resolve vault-backed app.yaml env vars at container-create time."
+            description={t('vaultCard.enableDescription')}
             checked={enabled}
             onCheckedChange={setEnabled}
             disabled={pending}
-            ariaLabel="Vault enabled"
+            ariaLabel={t('vaultCard.enabledLabel')}
           />
 
           <Field>
-            <FieldLabel htmlFor="vault-address">Vault address</FieldLabel>
+            <FieldLabel htmlFor="vault-address">
+              {t('vaultCard.address')}
+            </FieldLabel>
             <Input
               id="vault-address"
               placeholder="https://vault.internal:8200"
@@ -125,7 +127,9 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="vault-auth-method">Auth method</FieldLabel>
+            <FieldLabel htmlFor="vault-auth-method">
+              {t('vaultCard.authMethod')}
+            </FieldLabel>
             <Select
               value={authMethod}
               onValueChange={(v) => {
@@ -137,7 +141,7 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="token">Token</SelectItem>
+                <SelectItem value="token">{t('vaultCard.token')}</SelectItem>
                 <SelectItem value="approle">AppRole</SelectItem>
               </SelectContent>
             </Select>
@@ -145,7 +149,9 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
 
           {authMethod === 'approle' ? (
             <Field>
-              <FieldLabel htmlFor="vault-role-id">Role ID</FieldLabel>
+              <FieldLabel htmlFor="vault-role-id">
+                {t('vaultCard.roleId')}
+              </FieldLabel>
               <Input
                 id="vault-role-id"
                 autoComplete="off"
@@ -155,15 +161,15 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
                 }}
                 disabled={pending}
               />
-              <FieldDescription>
-                Not itself sensitive; shown here as plain text.
-              </FieldDescription>
+              <FieldDescription>{t('vaultCard.roleIdHelp')}</FieldDescription>
             </Field>
           ) : null}
 
           <Field>
             <FieldLabel htmlFor="vault-credential">
-              {authMethod === 'approle' ? 'Secret ID' : 'Vault token'}
+              {authMethod === 'approle'
+                ? t('vaultCard.secretId')
+                : t('vaultCard.vaultToken')}
             </FieldLabel>
             <Input
               id="vault-credential"
@@ -175,19 +181,19 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
               }}
               disabled={pending}
               placeholder={
-                settings.has_credential ? '••••••••••••' : 'Paste a credential'
+                settings.has_credential ? '••••••••••••' : t('vaultCard.paste')
               }
             />
             <FieldDescription>
               {settings.has_credential
-                ? 'A credential is already configured. Leave blank to keep it.'
-                : 'No credential set yet.'}
+                ? t('vaultCard.configured')
+                : t('vaultCard.none')}
             </FieldDescription>
           </Field>
 
           <Field>
             <FieldLabel htmlFor="vault-namespace">
-              Namespace (optional)
+              {t('vaultCard.namespace')}
             </FieldLabel>
             <Input
               id="vault-namespace"
@@ -197,12 +203,14 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
                 setNamespace(e.target.value)
               }}
               disabled={pending}
-              placeholder="Vault Enterprise namespace, if any"
+              placeholder={t('vaultCard.namespacePlaceholder')}
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="vault-mount-path">KV v2 mount path</FieldLabel>
+            <FieldLabel htmlFor="vault-mount-path">
+              {t('vaultCard.mountPath')}
+            </FieldLabel>
             <Input
               id="vault-mount-path"
               autoComplete="off"
@@ -232,8 +240,8 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
             savePending={updateSettings.isPending}
             showSecondary={settings.enabled || settings.has_credential}
             secondaryPending={disconnect.isPending}
-            secondaryLabel="Disconnect"
-            secondaryPendingLabel="Disconnecting..."
+            secondaryLabel={t('vaultCard.disconnect')}
+            secondaryPendingLabel={t('vaultCard.disconnecting')}
             onSecondaryClick={() => {
               setConfirming(true)
             }}

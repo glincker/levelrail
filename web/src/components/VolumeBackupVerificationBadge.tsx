@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
 import {
   useLatestVolumeBackupVerification,
@@ -20,6 +21,7 @@ export function VolumeBackupVerificationBadge({
   volumeName: string
   backup: BackupHistoryRecord
 }) {
+  const { t } = useTranslation('uiShared')
   const { data } = useLatestVolumeBackupVerification(
     appName,
     volumeName,
@@ -33,14 +35,14 @@ export function VolumeBackupVerificationBadge({
     verify.mutate(undefined, {
       onSuccess: () => {
         toast.add({
-          title: 'Verification started.',
-          description: 'The badge updates automatically once it finishes.',
+          title: t('volumeBackup.verifyStarted'),
+          description: t('volumeBackup.verifyStartedBody'),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not start verification.',
+          title: t('volumeBackup.verifyFailed'),
           description: error.message,
           type: 'error',
         })

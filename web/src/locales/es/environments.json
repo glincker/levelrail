@@ -301,5 +301,15 @@
     "remove": "Quitar horario",
     "empty": "Aún no hay nada que dormir.",
     "covers": "Incluye: {{names}}"
+  },
+  "sharedSecrets": {
+    "project": "Valores cifrados compartidos con todas las apps de este proyecto, resueltos en cada despliegue. Una vez guardado no se puede ver: solo se escribe, nunca se lee.",
+    "organization": "Valores cifrados compartidos con todas las apps de esta organización, resueltos en cada despliegue. Una vez guardado no se puede ver: solo se escribe, nunca se lee.",
+    "environment": "Valores cifrados compartidos con todas las apps de este entorno, resueltos en cada despliegue. Una vez guardado no se puede ver: solo se escribe, nunca se lee.",
+    "saved": "Variable secreta compartida guardada.",
+    "title": "Variables secretas compartidas",
+    "remove": "Quitar {{key}}",
+    "saving": "Guardando...",
+    "save": "Guardar variable secreta"
   }
 }

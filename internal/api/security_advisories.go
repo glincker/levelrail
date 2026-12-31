@@ -98,19 +98,20 @@ func (rt *Router) runningImages(ctx context.Context, canSee func(string) bool, w
 }
 
 func (rt *Router) servingDigest(ctx context.Context, s store.DesiredService) string {
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, s.Name)
+	digest := ""
+	err := rt.walkDeployAttempts(ctx, s.Name, func(a store.DeployAttempt) bool {
+		if a.Status != store.DeployAttemptStatusSucceeded || a.Image != s.Image {
+			return false
+		}
+		if a.DigestReason == store.DigestReasonResolved || a.DigestReason == store.DigestReasonPinned {
+			digest = a.ImageDigest
+		}
+		return true
+	})
 	if err != nil {
 		return ""
 	}
-	for _, a := range attempts {
-		if a.Status == store.DeployAttemptStatusSucceeded && a.Image == s.Image {
-			if a.DigestReason == store.DigestReasonResolved || a.DigestReason == store.DigestReasonPinned {
-				return a.ImageDigest
-			}
-			return ""
-		}
-	}
-	return ""
+	return digest
 }
 
 func (rt *Router) advisoryReport(r *http.Request) (advisoryResource, error) {

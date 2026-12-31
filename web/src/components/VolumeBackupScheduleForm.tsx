@@ -55,6 +55,7 @@ export function VolumeBackupScheduleForm({
   const schedule = scheduleQuery.data
   const scheduled = !!schedule?.schedule
   const { t } = useTranslation('backups')
+  const { t: tShared } = useTranslation('uiShared')
   const nextRun = useBackupCoverage(scheduled).data?.resources.find(
     (r) =>
       r.kind === 'volume' && r.app_name === appName && r.name === volumeName,
@@ -103,11 +104,14 @@ export function VolumeBackupScheduleForm({
       },
       {
         onSuccess: () => {
-          toast.add({ title: 'Backup schedule saved.', type: 'success' })
+          toast.add({
+            title: tShared('volumeBackup.scheduleSaved'),
+            type: 'success',
+          })
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not save backup schedule.',
+            title: tShared('volumeBackup.scheduleSaveFailed'),
             description: error.message,
             type: 'error',
           })
@@ -119,11 +123,14 @@ export function VolumeBackupScheduleForm({
   function handleClear() {
     clearSchedule.mutate(undefined, {
       onSuccess: () => {
-        toast.add({ title: 'Backup schedule removed.', type: 'success' })
+        toast.add({
+          title: tShared('volumeBackup.scheduleRemoved'),
+          type: 'success',
+        })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not remove backup schedule.',
+          title: tShared('volumeBackup.scheduleRemoveFailed'),
           description: error.message,
           type: 'error',
         })
@@ -136,8 +143,14 @@ export function VolumeBackupScheduleForm({
       ? ` ${t('volumeRestore.nextRun', { when: formatDateTime(new Date(nextRun)) })}`
       : ''
   const summary = scheduled
-    ? `Runs on schedule "${schedule?.schedule}", ${scheduleRetentionSummary(schedule?.retain, schedule?.retain_days)}.${upcoming}`
-    : 'No recurring backup configured for this volume.'
+    ? `${tShared('volumeBackup.runsOn', {
+        schedule: schedule?.schedule,
+        retention: scheduleRetentionSummary(
+          schedule?.retain,
+          schedule?.retain_days,
+        ),
+      })}${upcoming}`
+    : tShared('volumeBackup.none')
 
   return (
     <BackupScheduleFormView

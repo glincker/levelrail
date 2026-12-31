@@ -12,6 +12,8 @@ import (
 	"sync/atomic"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Limits are runtime settings (APP_RUNTIME_* only seeds them) so an operator
@@ -172,7 +174,7 @@ func rejectRefusedRuntime(doc any) error {
 
 var (
 	tmpfsOptPattern  = regexp.MustCompile(`^(size=[0-9]+[kKmMgG]?|mode=[0-7]{3,4}|uid=[0-9]+|gid=[0-9]+|noexec|nosuid|nodev|exec)$`)
-	hostnamePattern  = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
+	hostnamePattern  = lazyre.New(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
 	sysctlValPattern = regexp.MustCompile(`^[0-9]+( [0-9]+)*$`)
 )
 

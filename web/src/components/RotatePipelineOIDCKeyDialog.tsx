@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import { formatDateTime } from '@/lib/formatDate'
 // get wrong: an operator who assumes "rotated" means "the old key is
 // gone" could otherwise revoke it elsewhere too early.
 export function RotatePipelineOIDCKeyDialog() {
+  const { t } = useTranslation('pipelines')
   const [open, setOpen] = useState(false)
   const rotate = useRotatePipelineOIDCKey()
 
@@ -35,7 +37,7 @@ export function RotatePipelineOIDCKeyDialog() {
         }}
       >
         <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-        Rotate signing key
+        {t('oidcRotate.button')}
       </Button>
       <ModalShell
         open={open}
@@ -47,10 +49,10 @@ export function RotatePipelineOIDCKeyDialog() {
               className="size-6 text-amber-600"
               aria-hidden="true"
             />
-            Rotate the pipeline OIDC signing key?
+            {t('oidcRotate.title')}
           </span>
         }
-        subtitle="Generates a fresh signing key and uses it for every new token from now on. The previous key is not removed: it stays published in the JWKS for 24 hours so tokens it already signed, and any cloud provider still caching the old JWKS document, keep verifying. Only once that window passes does the old key actually disappear from the published set."
+        subtitle={t('oidcRotate.subtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -61,8 +63,11 @@ export function RotatePipelineOIDCKeyDialog() {
           ) : null}
           {rotate.isSuccess ? (
             <p className="text-sm text-muted-foreground">
-              New key {rotate.data.new_kid}. Previous key {rotate.data.old_kid}{' '}
-              retires at {formatDateTime(new Date(rotate.data.retire_at))}.
+              {t('oidcRotate.result', {
+                newKey: rotate.data.new_kid,
+                oldKey: rotate.data.old_kid,
+                time: formatDateTime(new Date(rotate.data.retire_at)),
+              })}
             </p>
           ) : null}
           <ModalFooter>
@@ -73,7 +78,7 @@ export function RotatePipelineOIDCKeyDialog() {
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('oidcRotate.cancel')}
             </Button>
             <Button
               type="button"
@@ -83,17 +88,19 @@ export function RotatePipelineOIDCKeyDialog() {
                 rotate.mutate(undefined, {
                   onSuccess: (result) => {
                     toast.add({
-                      title: 'Pipeline OIDC signing key rotated.',
-                      description: `Previous key stays published until ${formatDateTime(
-                        new Date(result.retire_at),
-                      )}.`,
+                      title: t('oidcRotate.toastTitle'),
+                      description: t('oidcRotate.toastDescription', {
+                        time: formatDateTime(new Date(result.retire_at)),
+                      }),
                       type: 'success',
                     })
                   },
                 })
               }}
             >
-              {rotate.isPending ? 'Rotating...' : 'Rotate key'}
+              {rotate.isPending
+                ? t('oidcRotate.rotating')
+                : t('oidcRotate.rotate')}
             </Button>
           </ModalFooter>
         </div>

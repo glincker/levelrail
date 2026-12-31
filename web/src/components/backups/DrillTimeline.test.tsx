@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { renderWithQueryI18n } from '../../test/renderWithQuery'
 import { downloadCsv } from '../../lib/csvExport'
 import { DrillTimeline } from './DrillTimeline'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 vi.mock('../../lib/csvExport', () => ({ downloadCsv: vi.fn() }))
 vi.mock('../../queries/fixit', async (importOriginal) => ({
@@ -39,7 +41,9 @@ describe('DrillTimeline', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Export CSV' }))
     await waitFor(() => expect(downloadCsv).toHaveBeenCalled())
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/backups/drills?limit=500')
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/backups/drills?limit=500', {
+      signal: undefined,
+    })
     const rows = vi.mocked(downloadCsv).mock.calls[0]?.[1]
     expect(rows?.[1]?.slice(0, 4)).toEqual([
       'main',

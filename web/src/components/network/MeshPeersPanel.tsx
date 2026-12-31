@@ -26,9 +26,9 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 const MESH_PEER_GRID =
   'grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_auto] items-center gap-3'
 
-function formatHandshake(iso?: string): string {
+function formatHandshake(never: string, iso?: string): string {
   if (!iso) {
-    return 'Never'
+    return never
   }
   return formatDateTime(new Date(iso))
 }
@@ -68,14 +68,14 @@ function PeerRow({
           {label}
           {isLocal ? (
             <span className="ml-1.5 text-xs text-muted-foreground">
-              (this control plane)
+              {t('mesh.thisControlPlane')}
             </span>
           ) : null}
         </div>
         <div className="flex min-w-0 items-center gap-1">
           <TruncatedText
             as="div"
-            text={peer.mesh_address || 'No mesh address yet'}
+            text={peer.mesh_address || t('mesh.noAddress')}
             className="truncate font-mono text-xs text-muted-foreground"
           />
           {peer.mesh_address ? (
@@ -91,17 +91,17 @@ function PeerRow({
         {!peer.live ? (
           <Badge variant="muted">
             <RestoreGlassIcon className="size-4.5" aria-hidden="true" />
-            Not peered yet
+            {t('mesh.notPeered')}
           </Badge>
         ) : peer.healthy ? (
           <Badge variant="success">
             <WifiHighGlassIcon className="size-4.5" aria-hidden="true" />
-            Healthy
+            {t('mesh.healthy')}
           </Badge>
         ) : (
           <Badge variant="destructive">
             <WifiOffGlassIcon className="size-4.5" aria-hidden="true" />
-            Stale
+            {t('mesh.stale')}
           </Badge>
         )}
         {peer.live && peer.healthy ? null : (
@@ -114,8 +114,8 @@ function PeerRow({
         as="div"
         text={
           peer.live
-            ? formatHandshake(peer.last_handshake_at)
-            : 'No live peer entry'
+            ? formatHandshake(t('mesh.never'), peer.last_handshake_at)
+            : t('mesh.noEntry')
         }
         className="truncate text-xs text-muted-foreground"
       />
@@ -132,13 +132,14 @@ function PeerRow({
 // topology.mesh_enabled, so this panel renders nothing for that case
 // rather than duplicating the message.
 export function MeshPeersPanel({ localNodeId }: { localNodeId?: string }) {
+  const { t } = useTranslation('statePlaceholders')
   const { data, isPending, error, refetch } = useMeshStatus()
 
   if (isPending) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Mesh peers</CardTitle>
+          <CardTitle>{t('mesh.peers')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Skeleton className="h-10 w-full" />
@@ -155,7 +156,7 @@ export function MeshPeersPanel({ localNodeId }: { localNodeId?: string }) {
   ) {
     return (
       <LoadError
-        title="Mesh peers"
+        title={t('mesh.peers')}
         error={error}
         onRetry={() => void refetch()}
       />
@@ -169,22 +170,20 @@ export function MeshPeersPanel({ localNodeId }: { localNodeId?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Mesh peers</CardTitle>
+        <CardTitle>{t('mesh.peers')}</CardTitle>
       </CardHeader>
       <CardContent>
         {data.peers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No peers configured yet.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('mesh.noPeers')}</p>
         ) : (
           <div className="overflow-hidden rounded-lg border border-border">
             <div
               className={`${MESH_PEER_GRID} border-b border-border bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground`}
             >
-              <span>Peer</span>
-              <span>Health</span>
-              <span>Last handshake</span>
-              <span className="text-right">Actions</span>
+              <span>{t('mesh.peer')}</span>
+              <span>{t('mesh.health')}</span>
+              <span>{t('mesh.lastHandshake')}</span>
+              <span className="text-right">{t('mesh.actions')}</span>
             </div>
             {data.peers.map((peer) => (
               <PeerRow

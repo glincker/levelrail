@@ -36,13 +36,14 @@ export function useLocalModelCatalog(nodeId = '') {
 export function useCpuFit(req: CpuFitRequest, enabled: boolean) {
   return useQuery({
     queryKey: modelCpuKeys.fit(req),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<CpuFitReport>(
         '/api/v1/models/fit',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(req),
+          signal,
         },
         'check cpu model fit',
       ),

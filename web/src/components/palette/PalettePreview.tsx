@@ -6,6 +6,7 @@ import type { PaletteItem, PreviewAction } from '../commandPaletteData'
 import { shortcutLabel } from '@/lib/platform'
 import { Kbd } from '../commandPaletteEntries'
 import { pageText } from './usePreviewHasContent'
+import { statusText } from '../../lib/statusText'
 
 export const PREVIEW_ID = 'command-palette-preview'
 const KEY_ENTER = 'Enter'
@@ -27,13 +28,14 @@ function appName(item: PaletteItem): string | null {
 function AppFacts({ name }: { name: string }) {
   const { t } = useTranslation('palette')
   const qc = useQueryClient()
+  useTranslation('statusText', { useSuspense: false })
   const app = qc
     .getQueryData(appListQueryOptions().queryKey)
     ?.find((a) => a.name === name)
   if (!app) return null
   const url = app.domains?.[0]
   const rows: [string, string][] = [
-    [t('preview.status'), app.status.label],
+    [t('preview.status'), statusText(app.status.label)],
     ...(url ? ([[t('preview.url'), url]] as [string, string][]) : []),
     [t('preview.image'), app.image],
   ]

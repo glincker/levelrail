@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os/exec"
 	"strings"
 	"time"
 
@@ -32,8 +31,8 @@ func printCaseWarnings(ctx context.Context, w io.Writer, plan sourceupload.Plan,
 	}
 	var found []casecheck.Finding
 	// Outside a Git work tree there are no tracked names to compare.
-	if out, err := exec.CommandContext(ctx, "git", "-C", plan.Root, "ls-files", "-z").Output(); err == nil { //nolint:gosec // the folder being uploaded
-		found = casecheck.Tracked(strings.Split(strings.TrimRight(string(out), "\x00"), "\x00"), files)
+	if out, err := pushGit(ctx, plan.Root, "ls-files", "-z"); err == nil {
+		found = casecheck.Tracked(strings.Split(strings.TrimRight(out, "\x00"), "\x00"), files)
 	}
 	found = append(found, casecheck.Imports(ctx, plan.Root, files, envInt(lookupEnv, envCaseCheckFiles, defCaseCheckFiles))...)
 	for i, f := range found {

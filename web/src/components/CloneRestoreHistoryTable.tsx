@@ -39,13 +39,13 @@ export function CloneRestoreHistoryTable({
     () => [
       {
         id: 'status',
-        header: 'Status',
+        header: t('restoreColumns.status'),
         primary: true,
         cell: (r) => <RestoreStatusCell status={r.status} error={r.error} />,
       },
       {
         id: 'new',
-        header: 'New database',
+        header: t('restoreColumns.newDatabase'),
         cell: (r) => (
           <Link
             to="/databases/$name"
@@ -58,7 +58,7 @@ export function CloneRestoreHistoryTable({
       },
       {
         id: 'backup',
-        header: 'From backup',
+        header: t('restoreColumns.fromBackup'),
         priority: 2,
         cell: (r) => (
           <BackupSourceRef id={r.backup_history_id} backups={backups} />
@@ -66,7 +66,7 @@ export function CloneRestoreHistoryTable({
       },
       {
         id: 'started',
-        header: 'Started',
+        header: t('restoreColumns.started'),
         priority: 2,
         cell: (r) => (
           <span className="text-muted-foreground">
@@ -76,7 +76,7 @@ export function CloneRestoreHistoryTable({
       },
       {
         id: 'finished',
-        header: 'Finished',
+        header: t('restoreColumns.finished'),
         priority: 3,
         cell: (r) => (
           <span className="text-muted-foreground">
@@ -102,7 +102,7 @@ export function CloneRestoreHistoryTable({
           ) : null,
       },
     ],
-    [backups, tDb],
+    [backups, tDb, t],
   )
 
   const failure = error ? (
@@ -123,7 +123,7 @@ export function CloneRestoreHistoryTable({
       <div className="flex flex-col gap-2">
         {failure}
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-          Restored as new database
+          {t('restoreColumns.asNewDatabase')}
         </h3>
         <ResponsiveTable
           rows={history}

@@ -306,7 +306,9 @@ func TestRun_AppsPromoteIdempotencyKeyFollowsFlags(t *testing.T) {
 	base := []string{"apps", "promote", "web", "--to", "env_production", "--api-url", srv.URL}
 	variants := [][]string{nil, {"--force"}, {"--include-env"}, {"--confirm"}, {"--override-soak"}, {"--release", "rel_1"}}
 	for _, extra := range variants {
-		runCLIExpectOK(t, append(append([]string{}, base...), extra...))
+		if code, out, errOut := runIaC(append(append([]string{}, base...), append(extra, "--token", "t")...), map[string]string{"CI_PIPELINE_ID": "7"}); code != exitOK {
+			t.Fatalf("exit = %d (%q %q)", code, out, errOut)
+		}
 	}
 	seen := map[string]bool{}
 	for _, k := range keys {
@@ -344,8 +346,10 @@ func TestRun_IdempotencyKeysFollowFlags(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			keys = nil
 			for _, extra := range tc.variants {
-				args := append(append(append([]string{}, tc.base...), "--api-url", srv.URL), extra...)
-				runCLIExpectOK(t, args)
+				args := append(append(append([]string{}, tc.base...), "--api-url", srv.URL, "--token", "t"), extra...)
+				if code, out, errOut := runIaC(args, map[string]string{"CI_PIPELINE_ID": "7"}); code != exitOK {
+					t.Fatalf("exit = %d (%q %q)", code, out, errOut)
+				}
 			}
 			seen := map[string]bool{}
 			for _, k := range keys {

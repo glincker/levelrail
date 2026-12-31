@@ -17,6 +17,8 @@
     "tunnelPage": "隧道状态和路由"
   },
   "proxied": "经由 Cloudflare 代理",
+  "proxiedTunnel": "隧道始终经由 Cloudflare。",
+  "proxiedManual": "此处不会写入 DNS 记录，因此无需代理。",
   "proxiedTag": "已代理",
   "noGrant": "需要 Cloudflare DNS 写入权限(使用隧道时还需隧道写入权限)。",
   "preview": "预览",

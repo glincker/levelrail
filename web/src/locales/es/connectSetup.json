@@ -183,6 +183,10 @@
     "ratelimit": {
       "why": "El registro limita las descargas de imágenes. Inicia sesión con un token de Docker Hub para subir el límite.",
       "action": "Conectar Docker Hub y reintentar"
+    },
+    "license": {
+      "action": "Permitir por tiempo limitado",
+      "why": "La imagen contiene una licencia que tu política rechaza."
     }
   },
   "maintenanceDialog": {

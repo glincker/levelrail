@@ -205,14 +205,15 @@ func (rt *Router) HeldDeployGate(ctx context.Context, a store.DeployAttempt, fro
 		return deploy.GateWait, ""
 	}
 	n, err := rt.offlineServerOf(ctx, a.ServiceName)
-	attempts, aerr := rt.deployAttempts.ListDeployAttempts(ctx, a.ServiceName)
 	if waits {
 		if errors.Is(err, store.ErrServiceNotFound) {
 			return deploy.GateSuperseded, waitAppGoneReason
 		}
-		if aerr == nil && newerDeployThan(a, attempts) {
+		newer, nerr := rt.hasNewerDeploy(ctx, a)
+		if nerr == nil && newer {
 			return deploy.GateSuperseded, store.DeployReasonSuperseded
 		}
+		err = errors.Join(err, nerr)
 		if time.Now().After(hr.NodeWait.ExpiresAt) {
 			return deploy.GateExpired, "Expired: server " + hr.NodeWait.NodeName + " did not come back in time, so this deploy was not run. Deploy again when it is online."
 		}
@@ -220,12 +221,13 @@ func (rt *Router) HeldDeployGate(ctx context.Context, a store.DeployAttempt, fro
 		// Nothing to wait for: the handler reports a missing app itself.
 		err = nil
 	}
+	running, aerr := rt.appHasRunningAttempt(ctx, a.ServiceName)
 	if err != nil || aerr != nil {
 		rt.logger.Warn("api: held deploy keeps waiting, its app could not be checked", slog.String("attempt_id", a.ID),
 			slog.String("name", a.ServiceName), slog.Any("error", errors.Join(err, aerr)))
 		return deploy.GateWait, ""
 	}
-	if frozen || deployRunning(attempts) || rt.composeMemberFreeze(ctx, a.ServiceName, deploy.FreezeStatus{}).Frozen || rt.heldAppProtected(ctx, a.ServiceName) {
+	if frozen || running || rt.composeMemberFreeze(ctx, a.ServiceName, deploy.FreezeStatus{}).Frozen || rt.heldAppProtected(ctx, a.ServiceName) {
 		return deploy.GateWait, ""
 	}
 	if n != nil {
@@ -242,8 +244,28 @@ func (rt *Router) HeldDeployGate(ctx context.Context, a store.DeployAttempt, fro
 	return deploy.GateOpen, ""
 }
 
-func deployRunning(attempts []store.DeployAttempt) bool {
-	return slices.ContainsFunc(attempts, func(o store.DeployAttempt) bool { return o.Status == store.DeployAttemptStatusRunning })
+// appHasRunningAttempt reads only the queued and running attempts when the store can.
+func (rt *Router) appHasRunningAttempt(ctx context.Context, name string) (bool, error) {
+	var attempts []store.DeployAttempt
+	var err error
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		attempts, err = p.ListWaitingDeployAttempts(ctx, name)
+	} else {
+		attempts, err = rt.deployAttempts.ListDeployAttempts(ctx, name)
+	}
+	return slices.ContainsFunc(attempts, func(o store.DeployAttempt) bool { return o.Status == store.DeployAttemptStatusRunning }), err
+}
+
+// hasNewerDeploy walks back only as far as a's own start. The margin of one second covers stored
+// timestamps that do not sort by time within the same second.
+func (rt *Router) hasNewerDeploy(ctx context.Context, a store.DeployAttempt) (bool, error) {
+	newer := false
+	floor := a.StartedAt.Truncate(time.Second)
+	err := rt.walkDeployAttempts(ctx, a.ServiceName, func(o store.DeployAttempt) bool {
+		newer = newerDeployThan(a, []store.DeployAttempt{o})
+		return newer || o.StartedAt.Before(floor)
+	})
+	return newer, err
 }
 
 // heldAppProtected reports whether the app, or a member of a compose app, is protected or cannot be checked.
@@ -464,11 +486,11 @@ func (rt *Router) releaseWaitingImage(ctx context.Context, a store.DeployAttempt
 // releaseWaitingBuild runs a queued build whose server is back, inside the attempt that waited. The queue
 // already applied the freeze, the build slots and the caps.
 func (rt *Router) releaseWaitingBuild(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, a.ServiceName)
+	newer, err := rt.hasNewerDeploy(ctx, a)
 	if err != nil {
 		return fmt.Errorf("%w: newer deploys could not be checked", deploy.ErrDeferred)
 	}
-	if newerDeployThan(a, attempts) {
+	if newer {
 		return deploy.ErrReleaseSuperseded
 	}
 	svc, err := rt.waitedDeployApp(ctx, a, req, diskguard.OpBuild)

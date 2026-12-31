@@ -42,6 +42,10 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 		rt.previewGuestCheck(w, r, req)
 		return
 	}
+	if r.Header.Get(ingress.GateHeaderMode) == ingress.GateModeAppKey {
+		rt.appKeyCheck(w, r, req)
+		return
+	}
 	ctx := r.Context()
 	protected, err := rt.resolveGateTarget(ctx, req.host)
 	if err != nil {

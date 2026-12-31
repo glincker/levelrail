@@ -67,3 +67,28 @@ func TestSupplyChainTools_NoDataYet(t *testing.T) {
 		t.Fatal("expected a tool error when no deploy has an SBOM")
 	}
 }
+
+func TestSupplyChainTools_DataOnOlderPage(t *testing.T) {
+	two := 2
+	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.URL.Path == "/api/v1/apps/web/deployments/da_sbom/sbom":
+			_ = json.NewEncoder(w).Encode(apiclient.SBOMSummary{DeploymentID: "da_sbom"})
+		case r.URL.Query().Get("cursor") == "":
+			w.Header().Set("X-Next-Cursor", "c1")
+			_ = json.NewEncoder(w).Encode([]apiclient.DeployAttemptResource{{ID: "da_plain"}})
+		default:
+			_ = json.NewEncoder(w).Encode([]apiclient.DeployAttemptResource{{ID: "da_sbom", SBOMPackages: &two}})
+		}
+	})
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "get_deploy_sbom", Arguments: map[string]any{"name": "web"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sbom apiclient.SBOMSummary
+	decodeStructured(t, result, &sbom)
+	if sbom.DeploymentID != "da_sbom" {
+		t.Errorf("sbom = %+v", sbom)
+	}
+}

@@ -12,9 +12,10 @@ import (
 	"io"
 	"os"
 	"path"
-	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Fixed names inside the tar. The shell installer reads the same names.
@@ -30,7 +31,7 @@ const (
 	SchemaVersion = 1
 )
 
-var digestRe = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+var digestRe = lazyre.New(`^sha256:[0-9a-f]{64}$`)
 
 // File is one payload file and its SHA-256, relative to the tar root.
 type File struct {
@@ -98,7 +99,7 @@ func (m *Manifest) Validate() error {
 	return nil
 }
 
-var hexRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var hexRe = lazyre.New(`^[0-9a-f]{64}$`)
 
 func binaryPath(m *Manifest, arch string) (string, error) {
 	want := path.Join(BinDir, BinaryAsset(arch))

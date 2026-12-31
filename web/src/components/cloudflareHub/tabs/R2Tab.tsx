@@ -14,6 +14,7 @@ import {
 } from '../../../queries/cloudflareR2'
 import type { CloudflareTabProps } from '../tabRegistry'
 import { BackupTargetSheet } from '../r2/BackupTargetSheet'
+import { StorageDestinationDialog } from '../r2/StorageDestinationDialog'
 import { BucketCard } from '../r2/BucketCard'
 import { CreateBucketSheet } from '../r2/CreateBucketSheet'
 import { DeleteBucketSheet } from '../r2/DeleteBucketSheet'
@@ -24,6 +25,7 @@ type Modal =
   | { kind: 'create' }
   | { kind: 'public'; bucket: R2Bucket }
   | { kind: 'backup'; bucket: R2Bucket }
+  | { kind: 'storage'; bucket: R2Bucket }
   | { kind: 'delete'; bucket: R2Bucket }
 
 const SOURCE_KEY = {
@@ -108,6 +110,7 @@ export default function R2Tab({ canWrite }: CloudflareTabProps) {
               writeReason={reason}
               onPublic={() => setModal({ kind: 'public', bucket: b })}
               onBackup={() => setModal({ kind: 'backup', bucket: b })}
+              onStorage={() => setModal({ kind: 'storage', bucket: b })}
               onDelete={() => setModal({ kind: 'delete', bucket: b })}
             />
           ))}
@@ -119,6 +122,13 @@ export default function R2Tab({ canWrite }: CloudflareTabProps) {
       ) : null}
       {modal.kind === 'backup' ? (
         <BackupTargetSheet
+          bucket={modal.bucket}
+          onClose={close}
+          onHidden={() => setBackupHidden(true)}
+        />
+      ) : null}
+      {modal.kind === 'storage' ? (
+        <StorageDestinationDialog
           bucket={modal.bucket}
           onClose={close}
           onHidden={() => setBackupHidden(true)}

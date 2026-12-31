@@ -18,6 +18,7 @@ import (
 	"syscall"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/contextsize"
 	"github.com/glincker/levelrail/internal/localbuild"
 )
 
@@ -31,6 +32,7 @@ type localDeployResult struct {
 	Pending  bool     `json:"pending_approval,omitempty"`
 
 	Findings []apiclient.DockerLintFinding `json:"dockerfile_findings,omitempty"`
+	Context  *contextsize.Report           `json:"build_context,omitempty"`
 }
 
 // lintLocalDockerfile checks a Dockerfile on this computer. It is advice only, so
@@ -128,6 +130,19 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 		}
 	}
 	res := localDeployResult{App: app, Platform: platform, Builder: build.Builder, Command: build.Args}
+	// The server's warning setting is not readable with a deploy token, so the CLI prints sizes only.
+	dockerfilePath := file
+	if dockerfilePath == "" {
+		dockerfilePath = filepath.Join(dir, "Dockerfile")
+	}
+	if report, err := contextsize.Measure(ctx, dir, dockerfilePath); err == nil {
+		res.Context = &report
+		if !c.jsonO {
+			for _, line := range report.Lines(0) {
+				_, _ = fmt.Fprintln(stderr, line)
+			}
+		}
+	}
 	if build.Builder == "docker" {
 		dockerfile := file
 		if dockerfile == "" {

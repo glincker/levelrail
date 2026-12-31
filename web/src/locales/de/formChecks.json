@@ -138,5 +138,11 @@
         "apexNs": "NS-Einträge auf der Zonenwurzel können nicht bearbeitet werden."
       }
     }
-  }
+  },
+  "cronFields": "Der Cron-Ausdruck braucht 5 Felder: Minute Stunde Monatstag Monat Wochentag",
+  "time": "Gib eine gültige Uhrzeit ein",
+  "backupTarget": "Wähle ein Sicherungsziel",
+  "retention": "Die Aufbewahrung muss eine ganze Zahl ab 0 sein",
+  "keyRequired": "Schlüssel ist erforderlich",
+  "duplicateKey": "Doppelter Schlüssel"
 }

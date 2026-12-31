@@ -4,7 +4,7 @@ services:
         ports: ["4430"]
         environment:
             DYNAMIC_CONFIG: "true"
-            HOSTNAME: localhost
+            HOSTNAME: ${SERVICE_FQDN_MESHCENTRAL:-localhost}
             PORT: "4430"
             TLS_OFFLOAD: "true"
             REVERSE_PROXY: localhost

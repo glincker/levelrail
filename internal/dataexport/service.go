@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -171,7 +172,7 @@ func isAuditStreamKind(k store.ExportKind) bool {
 	return k == store.ExportKindAuditSplunk || k == store.ExportKindAuditSyslog || k == store.ExportKindAuditOTLP
 }
 
-var hecText = regexp.MustCompile(`^[A-Za-z0-9_.:/-]{1,64}$`)
+var hecText = lazyre.New(`^[A-Za-z0-9_.:/-]{1,64}$`)
 
 func (s *Service) validateAuditStream(in Input) error {
 	o := in.Options

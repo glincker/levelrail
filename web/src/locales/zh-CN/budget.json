@@ -136,7 +136,7 @@
     "replicas_other": "{{count}} 个副本",
     "saves": "约节省 {{value}}",
     "total": "将停止 {{replicas}} 个副本,在剩余 {{days}} 天内约节省 {{value}}。",
-    "noChanges": "尚不支持真正的暂停。此预览不会更改任何内容。",
+    "noChanges": "暂停的应用会返回维护页面。仅当开启设置“Spend cap pause stops containers”（spend.pause_stops_apps，默认关闭）时，其容器才会停止。此预览不会更改任何内容。",
     "close": "关闭"
   },
   "alertRule": {

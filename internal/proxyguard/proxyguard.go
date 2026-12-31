@@ -10,6 +10,7 @@ import (
 type Facts struct {
 	Domains  []store.ServiceDomain
 	Gates    []store.DomainAuthGate
+	KeyGates []store.DomainKeyGate
 	Basic    []store.DomainBasicAuth
 	Policies []store.DomainTrafficPolicy
 }
@@ -33,7 +34,7 @@ func (f Facts) HasDomain(app string) bool {
 }
 
 // Restricted is true when any domain of the app has an enabled auth gate,
-// basic auth, or a geo, shield (rate limit) or forwarder policy.
+// an enabled API key gate, basic auth, or a geo, shield (rate limit) or forwarder policy.
 func (f Facts) Restricted(app string) bool {
 	mine := map[string]bool{}
 	for _, d := range f.Domains {
@@ -45,6 +46,11 @@ func (f Facts) Restricted(app string) bool {
 		return false
 	}
 	for _, g := range f.Gates {
+		if g.Enabled && mine[g.Domain] {
+			return true
+		}
+	}
+	for _, g := range f.KeyGates {
 		if g.Enabled && mine[g.Domain] {
 			return true
 		}

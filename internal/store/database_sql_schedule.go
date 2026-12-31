@@ -497,24 +497,32 @@ func (db *DB) ListDatabaseSQLRuns(ctx context.Context, scheduleID string, limit 
 	defer func() { _ = rows.Close() }()
 	out := []DatabaseSQLRun{}
 	for rows.Next() {
-		var r DatabaseSQLRun
-		var due int64
-		var count sql.NullInt64
-		var started, finished string
-		if err := rows.Scan(&r.ID, &r.ScheduleID, &due, &r.Status, &r.Reason, &count, &r.Truncated, &r.Sample, &r.DurationMs, &started, &finished); err != nil {
-			return nil, fmt.Errorf("store: scan sql run: %w", err)
+		r, err := scanSQLRun(rows.Scan)
+		if err != nil {
+			return nil, err
 		}
-		r.DueAt = time.Unix(due, 0).UTC()
-		if count.Valid {
-			n := int(count.Int64)
-			r.RowCount = &n
-		}
-		r.StartedAt, _ = time.Parse(time.RFC3339Nano, started)
-		r.FinishedAt, _ = time.Parse(time.RFC3339Nano, finished)
 		out = append(out, r)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: list sql runs of %q: %w", scheduleID, err)
 	}
 	return out, nil
+}
+
+func scanSQLRun(scan func(dest ...any) error) (DatabaseSQLRun, error) {
+	var r DatabaseSQLRun
+	var due int64
+	var count sql.NullInt64
+	var started, finished string
+	if err := scan(&r.ID, &r.ScheduleID, &due, &r.Status, &r.Reason, &count, &r.Truncated, &r.Sample, &r.DurationMs, &started, &finished); err != nil {
+		return r, fmt.Errorf("store: scan sql run: %w", err)
+	}
+	r.DueAt = time.Unix(due, 0).UTC()
+	if count.Valid {
+		n := int(count.Int64)
+		r.RowCount = &n
+	}
+	r.StartedAt, _ = time.Parse(time.RFC3339Nano, started)
+	r.FinishedAt, _ = time.Parse(time.RFC3339Nano, finished)
+	return r, nil
 }

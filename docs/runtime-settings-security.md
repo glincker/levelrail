@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 318 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 326 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -58,6 +58,17 @@ description: The 318 runtime settings in the Security area, with defaults, range
 | `agent.sign_in_start_per_ip_per_hour` | `10` | How many sign-in requests one network address (one /64 for IPv6) may start in an hour, from 1 to 100. Weakening it asks for confirmation. | int; value must be between 1 and 100; seed `APP_AGENT_SIGN_IN_START_PER_IP_PER_HOUR` |
 | `agent.write_projects` | empty | Project ids agents may write to when the write scope is projects. Empty means no writes at all in that scope. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_AGENT_WRITE_PROJECTS` |
 | `agent.write_scope` | `all` | all: agents write wherever their token and the AI control mode allow. projects: agents write only inside the listed projects; reads are unchanged. For read only access use the AI control mode observe. Weakening it asks for confirmation. | string; one of all, projects; seed `APP_AGENT_WRITE_SCOPE` |
+
+## ai
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `ai.database_ask.enabled` | `false` | Lets a database that has opted in turn a question into a read-only SQL statement. Table names, column names, column types and the question are sent to the AI provider; row values are not. Off by default. | bool; any valid bool |
+| `ai.database_ask.max_columns` | `2000` | Most columns described to the AI provider for one question. From 10 to 20000. | int; value must be between 10 and 20000 |
+| `ai.database_ask.max_question_chars` | `1000` | Longest question accepted, in characters. From 20 to 8000. | int; value must be between 20 and 8000 |
+| `ai.database_ask.max_tables` | `200` | Most tables described to the AI provider for one question; tables named like the question come first. From 1 to 2000. | int; value must be between 1 and 2000 |
+| `ai.database_ask.per_user_per_minute` | `10` | How many questions one user or token may send each minute. From 1 to 600. | int; value must be between 1 and 600 |
+| `ai.database_ask.timeout_seconds` | `30` | How long one question waits for the AI provider. From 2 to 120. | int; value must be between 2 and 120 |
 
 ## api
 
@@ -593,6 +604,13 @@ description: The 318 runtime settings in the Security area, with defaults, range
 | `templates.capability_net_admin_enabled` | `false` | Lets a template that declares the net_admin capability install and run with those two Linux capabilities. Off by default; turning it on needs root. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_TEMPLATE_CAP_NET_ADMIN` |
 | `templates.logs_grant_allow_multi_team` | `false` | The logs docker_api grant reads the logs of every app on the host, whatever team owns it. With more than one team, installs and upgrades that carry it are refused unless this is on. Off by default; turning it on needs root and exposes all teams' logs to whoever can reach the granted container. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_TEMPLATE_LOGS_GRANT_ALLOW_MULTI_TEAM` |
 | `templates.sources_enabled` | `false` | Lets root add git repositories of templates over https or ssh to public hosts. Their templates pass the same validator and capability checks as built-in ones and are namespaced source/name. Off by default. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_TEMPLATE_SOURCES_ENABLED` |
+
+## terminal
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `terminal.recording.enabled` | `false` | Record the output of web and CLI terminal sessions, encrypted, and show a notice in the terminal. Input the shell echoes back is part of the output. Masking of secrets is best effort. One-off commands run without a terminal are not recorded. | bool; any valid bool; seed `APP_TERMINAL_RECORDING_ENABLED` |
+| `terminal.recording.required` | `false` | Record every terminal session, even when recording is otherwise off. Refuse a session that cannot be recorded, and close one whose recording stops or reaches its size limit. | bool; any valid bool; seed `APP_TERMINAL_RECORDING_REQUIRED` |
 
 ## tls
 

@@ -40,5 +40,10 @@
     "legend": "指定 GPU",
     "hint": "全部不勾选则按数量分配。",
     "option": "GPU {{index}}，{{name}}，空闲 {{free}}"
+  },
+  "composer": {
+    "placeholder": "询问日志、指标、部署历史...",
+    "label": "消息",
+    "send": "发送"
   }
 }

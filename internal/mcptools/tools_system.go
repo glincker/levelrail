@@ -66,7 +66,7 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "prune_system",
-		Description: "Remove stopped containers, dangling images, unused volumes and build cache fleet-wide, never anything an app or database still desires. Needs confirm=true.",
+		Description: "Remove stopped containers, dangling images, unused volumes and build cache fleet-wide, never what an app or database desires. Needs confirm=true.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pruneSystemInput) (*mcp.CallToolResult, apiclient.SystemPruneResult, error) {
 		if !in.Confirm {
 			return nil, apiclient.SystemPruneResult{}, errors.New("prune_system needs confirm=true: it also removes anonymous volumes no app owns")

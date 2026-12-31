@@ -26,10 +26,16 @@ export const repoEnvHintKeys = {
 
 export async function fetchRepoEnvHints(
   req: RepoEnvHintRequest,
+  signal?: AbortSignal,
 ): Promise<RepoEnvHint[]> {
   const body = await apiRequest<{ env?: RepoEnvHint[] | null }>(
     '/api/v1/apps/repo-plan',
-    { method: 'POST', body: req, fallbackMessage: 'repo env scan failed' },
+    {
+      method: 'POST',
+      body: req,
+      fallbackMessage: 'repo env scan failed',
+      signal,
+    },
   )
   return body.env ?? []
 }
@@ -42,7 +48,7 @@ export function repoEnvHintOptions(req: RepoEnvHintRequest, enabled: boolean) {
       req.base_directory ?? '',
       Boolean(req.token),
     ),
-    queryFn: () => fetchRepoEnvHints(req),
+    queryFn: ({ signal }) => fetchRepoEnvHints(req, signal),
     enabled,
     staleTime: 60_000,
     retry: false,

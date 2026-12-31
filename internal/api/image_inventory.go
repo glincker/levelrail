@@ -129,6 +129,33 @@ func (rt *Router) imageAttempts(ctx context.Context, names []string) (map[string
 	return out, nil
 }
 
+type rollbackPinBatcher interface {
+	ListRollbackPinsForServices(ctx context.Context, names []string) (map[string][]store.RollbackPin, error)
+}
+
+// imageRollbackPins reads all named apps' rollback pins in one query where the store can.
+func (rt *Router) imageRollbackPins(ctx context.Context, names []string) (map[string][]store.RollbackPin, error) {
+	if rt.deployGate == nil {
+		return nil, nil
+	}
+	if b, ok := rt.deployGate.(rollbackPinBatcher); ok {
+		out, err := b.ListRollbackPinsForServices(ctx, names)
+		if err != nil {
+			return nil, fmt.Errorf("list rollback pins: %w", err)
+		}
+		return out, nil
+	}
+	out := make(map[string][]store.RollbackPin, len(names))
+	for _, name := range names {
+		pins, err := rt.deployGate.ListRollbackPins(ctx, name)
+		if err != nil {
+			return nil, fmt.Errorf("list rollback pins of %s: %w", name, err)
+		}
+		out[name] = pins
+	}
+	return out, nil
+}
+
 func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife.AppState, error) {
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -154,6 +181,10 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 	if err != nil {
 		return nil, err
 	}
+	pinsOf, err := rt.imageRollbackPins(ctx, names)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]imagelife.AppState, 0, len(names))
 	for _, svc := range services {
 		if svc.NodeID != nodeID {
@@ -171,14 +202,8 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 				Branch: a.Branch, Status: a.Status, StartedAt: a.StartedAt, Pinned: pinned[a.ID],
 			})
 		}
-		if rt.deployGate != nil {
-			pins, err := rt.deployGate.ListRollbackPins(ctx, svc.Name)
-			if err != nil {
-				return nil, fmt.Errorf("list rollback pins of %s: %w", svc.Name, err)
-			}
-			for _, p := range pins {
-				state.Pins = append(state.Pins, imagelife.Pin{DeployID: p.DeployAttemptID, Image: p.Image, ImageID: p.ImageID, PinRef: p.PinRef})
-			}
+		for _, p := range pinsOf[svc.Name] {
+			state.Pins = append(state.Pins, imagelife.Pin{DeployID: p.DeployAttemptID, Image: p.Image, ImageID: p.ImageID, PinRef: p.PinRef})
 		}
 		out = append(out, state)
 	}

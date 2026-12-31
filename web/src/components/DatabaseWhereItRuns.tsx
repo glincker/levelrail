@@ -10,8 +10,7 @@ import { ConnectHostedDialog } from './ConnectHostedDialog'
 const OPTION =
   'glinr-lift flex min-h-14 min-w-0 flex-1 flex-col items-start justify-center gap-0.5 px-3 py-2 text-left text-sm text-pretty disabled:cursor-not-allowed disabled:opacity-60'
 
-// First step of the create flow: where the database runs. Only real choices
-// are enabled; cloud stays disabled until a cloud connection can provision.
+// First step of the create flow: where the database runs.
 export function DatabaseWhereItRuns() {
   const { t } = useTranslation('databases')
   const nodesQuery = useNodeListOptional()
@@ -37,7 +36,7 @@ export function DatabaseWhereItRuns() {
       <div
         role="radiogroup"
         aria-labelledby={groupId}
-        className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
       >
         <button
           type="button"
@@ -78,21 +77,6 @@ export function DatabaseWhereItRuns() {
             {multiNode
               ? t('where.nodeHint', { count: nodes.length })
               : t('where.nodeNone')}
-          </span>
-        </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={false}
-          disabled
-          className={OPTION}
-        >
-          <span className="flex items-center gap-1.5 font-medium">
-            <CloudGlassIcon size="1.2em" aria-hidden="true" />
-            {t('where.cloud')}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t('where.cloudSoon')}
           </span>
         </button>
         <div className={OPTION}>

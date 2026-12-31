@@ -1,0 +1,37 @@
+{
+  "severity": {
+    "critical": "{{count}} críticas",
+    "high": "{{count}} altas",
+    "medium": "{{count}} médias",
+    "low": "{{count}} baixas",
+    "unknown": "{{count}} desconhecidas"
+  },
+  "clean": "Nenhuma vulnerabilidade conhecida",
+  "gate": {
+    "allow": "Permitido",
+    "warn": "Liberado com aviso",
+    "block": "Bloqueado, a versão anterior continuou no ar",
+    "override": "Liberado por substituição do operador"
+  },
+  "noLicense": "{{count}} sem licença",
+  "noLicenseData": "Sem dados de licença",
+  "scanFailed": "A última varredura falhou: {{error}}",
+  "unknownError": "erro desconhecido",
+  "notScanned": "Ainda não verificado.",
+  "fixedIn": "corrigido em {{version}}",
+  "noFix": "ainda sem correção",
+  "noSbom": "Nenhuma lista de materiais de software foi registrada para esta implantação. SBOMs são gerados em builds com Dockerfile quando o servidor define <code>APP_BUILD_ATTEST=true</code>.",
+  "loadError": "Não foi possível carregar a lista de materiais de software.",
+  "serverOff": "A varredura está desativada neste servidor.",
+  "appOff": "Ative a varredura nas configurações de implantação para verificar esta implantação.",
+  "deploySettings": "Configurações de implantação",
+  "scanFinished": "Varredura concluída.",
+  "scanFailedTitle": "A varredura falhou.",
+  "packages": "Pacotes",
+  "licenses": "Licenças",
+  "provenance": "proveniência registrada",
+  "scanning": "Verificando",
+  "scanNow": "Verificar agora",
+  "about": "Sobre a varredura",
+  "aboutBody": "Executa o verificador em um contêiner temporário sobre o SBOM desta implantação. A primeira varredura baixa a imagem do verificador e o banco de vulnerabilidades, o que pode levar alguns minutos."
+}

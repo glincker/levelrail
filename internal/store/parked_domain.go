@@ -177,6 +177,10 @@ func (db *DB) MoveServiceDomainBetween(ctx context.Context, domain, from, fromEn
 	if err != nil {
 		return err
 	}
+	// Before the row is re-pointed: it still names the team that handed out the keys.
+	if err := revokeKeysOfOtherTeamTx(ctx, tx, domain, toTeam); err != nil {
+		return err
+	}
 	res, err := tx.ExecContext(ctx, `UPDATE service_domains SET service_name = ?, team_id = ? WHERE domain = ? AND service_name = ?`, to, toTeam, domain, from)
 	if err != nil {
 		return fmt.Errorf("store: move domain %q: %w", domain, err)

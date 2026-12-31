@@ -122,7 +122,7 @@ type Definition struct {
 	EnvConvert func(raw string) (string, error)
 	// EnvLoose lets an int setting take any non-negative env value, not only the presets, so existing deployments keep working.
 	EnvLoose bool
-	// FailClosed makes StringChecked fail instead of falling back to the default when a saved or env value is invalid.
+	// FailClosed makes StringChecked and ValueChecked fail instead of falling back to the default when a saved or env value is invalid.
 	FailClosed bool
 	// HigherIsWeaker marks an int or duration limit where raising the value weakens a protection, so a raise asks for confirmation.
 	HigherIsWeaker bool
@@ -175,6 +175,13 @@ func registryLen() int {
 	regMu.RLock()
 	defer regMu.RUnlock()
 	return len(reg)
+}
+
+// registeredDefinitions is the registry itself, capped so an append cannot reach it; callers must not write to it.
+func registeredDefinitions() []Definition {
+	regMu.RLock()
+	defer regMu.RUnlock()
+	return reg[:len(reg):len(reg)]
 }
 
 // Definitions returns a copy of the registry in registration order.

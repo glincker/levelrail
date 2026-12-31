@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/hostpatch"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -153,16 +154,12 @@ func (rt *Router) StartPatchWindows(ctx context.Context) {
 	if !ok {
 		return
 	}
-	go func() {
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(rt.runtimeSettings.Duration(ctx, runtimesettings.KeyNodesPatchWindowCheck)):
-			}
-			rt.runDuePatchWindows(ctx, s, time.Now, rt.patchWindowRun)
-		}
-	}()
+	every := func(ctx context.Context) time.Duration {
+		return rt.runtimeSettings.Duration(ctx, runtimesettings.KeyNodesPatchWindowCheck)
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
+		rt.runDuePatchWindows(ctx, s, time.Now, rt.patchWindowRun)
+	})
 }
 
 // patchWindowKey names the occurrence of w that is open at now.

@@ -101,6 +101,18 @@ Adding a domain through the API or `apps domains add` returns a `hints` list wit
 Hints do not change the saved port. If the container listens on a different port than the one saved, requests fail until the port matches. Fix the port in the app's settings.
 </Warning>
 
+## Check TLS on every domain
+
+The TLS report is beta and has not been tested on a live server.
+
+The **TLS report** card on the certificates page, or `levelrail-cli domains tls-report`, connects to the domains your apps own and grades each one as fail, warn, unknown or ok, worst first. Each issue comes with a fix.
+
+- **Fail:** the certificate is expired or has under 7 days left, is self signed, or the domain accepts TLS 1.0 or 1.1.
+- **Warn:** the certificate has under 21 days left, the chain is incomplete, TLS 1.3 is missing, or a TLS version below the ingress minimum is accepted.
+- **Unknown:** the domain could not be reached.
+
+One report covers up to 100 domains and counts the rest as skipped. Wildcard domains are left out. The API is `GET /api/v1/domains/tls-report`. A result is reused for `APP_DOMAIN_TLS_REPORT_CACHE_TTL` (default `1m`), so wait that long before you check a fix.
+
 ## Delete a domain
 
 Deleting a domain from an app stops its traffic at once and drops its own settings (WAF and rate limit, own certificate, basic auth). If other hosts redirect to it, the confirmation lists them, because they will lead nowhere. It also says when that check could not run. Type the domain to confirm.

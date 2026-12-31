@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   DatabaseGlassIcon,
@@ -48,25 +48,26 @@ import { SetupLink } from '@/components/SetupLink'
 // distinction visible so nobody is surprised when a manual edit to the
 // same key gets silently overwritten at the next deploy.
 const fieldOptions = [
-  { value: 'url', label: 'Full connection URL' },
-  { value: 'host', label: 'Host' },
-  { value: 'port', label: 'Port' },
-  { value: 'username', label: 'Username' },
-  { value: 'password', label: 'Password' },
-  { value: 'database', label: 'Database name' },
+  { value: 'url', labelKey: 'fieldUrl' },
+  { value: 'host', labelKey: 'fieldHost' },
+  { value: 'port', labelKey: 'fieldPort' },
+  { value: 'username', labelKey: 'fieldUsername' },
+  { value: 'password', labelKey: 'fieldPassword' },
+  { value: 'database', labelKey: 'fieldDatabase' },
 ]
 
 function ConnectionReachabilityBadge({
   connection,
 }: Readonly<{ connection: AppConnection }>) {
+  const { t } = useTranslation('common')
   if (!connection.cross_node) {
-    return <Badge variant="outline">Same node</Badge>
+    return <Badge variant="outline">{t('databaseConnections.sameNode')}</Badge>
   }
   if (connection.mesh_dns) {
     return (
       <Badge variant="success">
         <Share2GlassIcon className="size-4.5" aria-hidden="true" />
-        Cross-node (mesh DNS)
+        {t('databaseConnections.crossMesh')}
       </Badge>
     )
   }
@@ -76,7 +77,7 @@ function ConnectionReachabilityBadge({
         className="size-6 text-tone-warning"
         aria-hidden="true"
       />
-      Cross-node, mesh disabled
+      {t('databaseConnections.crossNoMesh')}
     </Badge>
   )
 }
@@ -134,6 +135,7 @@ function ConnectionRow({
   onDisconnect: (envVar: string) => void
   pending: boolean
 }>) {
+  const { t } = useTranslation('common')
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
@@ -148,19 +150,28 @@ function ConnectionRow({
             <code className="break-all font-mono text-sm font-medium text-foreground">
               {connection.env_var}
             </code>
-            <Badge variant="muted">System-managed</Badge>
+            <Badge variant="muted">
+              {t('databaseConnections.systemManaged')}
+            </Badge>
             <ConnectionReachabilityBadge connection={connection} />
           </div>
           <p className="text-sm text-muted-foreground">
-            {connection.database_name} ({connection.field}) resolves to{' '}
-            <code className="break-all font-mono">{connection.host}</code>
+            <Trans
+              t={t}
+              i18nKey="databaseConnections.resolvesTo"
+              values={{
+                database: connection.database_name,
+                field: connection.field,
+                host: connection.host,
+              }}
+              components={{
+                code: <code className="break-all font-mono" />,
+              }}
+            />
           </p>
           {connection.cross_node && !connection.mesh_dns ? (
             <p className="text-sm text-destructive">
-              This database is on a different node and mesh networking
-              isn&apos;t configured on this control plane, so this connection
-              will not reach it. Enable mesh networking, or move one of them to
-              the same node.
+              {t('databaseConnections.unreachable')}
             </p>
           ) : null}
           <ConnectionTest appName={appName} envVar={connection.env_var} />
@@ -172,18 +183,18 @@ function ConnectionRow({
       <DisconnectConnectionDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Remove this connection?"
+        title={t('databaseConnections.removeTitle')}
         description={
-          <>
-            The app stops getting{' '}
-            <code className="break-all font-mono">{connection.env_var}</code>{' '}
-            injected at its next container start. The database itself is not
-            affected.
-          </>
+          <Trans
+            t={t}
+            i18nKey="databaseConnections.removeBody"
+            values={{ envVar: connection.env_var }}
+            components={{ code: <code className="break-all font-mono" /> }}
+          />
         }
         pending={pending}
-        actionLabel="Remove"
-        pendingLabel="Removing..."
+        actionLabel={t('databaseConnections.remove')}
+        pendingLabel={t('databaseConnections.removing')}
         onConfirm={() => {
           onDisconnect(connection.env_var)
           setConfirmOpen(false)
@@ -223,13 +234,17 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
           void offerRestart(
             queryClient,
             app.name,
-            'Database connected.',
-            `${app.name} gets ${result.database_name} as ${result.env_var}.`,
+            t('databaseConnections.connected'),
+            t('databaseConnections.gets', {
+              app: app.name,
+              database: result.database_name,
+              envVar: result.env_var,
+            }),
           )
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not connect database.',
+            title: t('databaseConnections.connectFailed'),
             description: error.message,
             type: 'error',
           })
@@ -244,13 +259,16 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
         void offerRestart(
           queryClient,
           app.name,
-          'Connection removed.',
-          `${app.name} drops ${targetEnvVar}.`,
+          t('databaseConnections.removed'),
+          t('databaseConnections.drops', {
+            app: app.name,
+            envVar: targetEnvVar,
+          }),
         )
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not remove connection.',
+          title: t('databaseConnections.removeFailed'),
           description: error.message,
           type: 'error',
         })
@@ -263,7 +281,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Connections</CardTitle>
+        <CardTitle>{t('databaseConnections.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {connectionsQuery.isError && !connectionsQuery.data ? (
@@ -288,10 +306,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No database connections yet. Connect a managed database below to
-            inject its connection value as an env var, no manual host/port/
-            password copy-paste needed. Unlike the legacy single-database
-            attachment, an app can have any number of these.
+            {t('databaseConnections.empty')}
           </p>
         )}
 
@@ -309,7 +324,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
           ) : (
             <Field>
               <FieldLabel htmlFor="connection-database-select">
-                Connect a database
+                {t('databaseConnections.connectLabel')}
               </FieldLabel>
               <div className="flex items-center gap-2">
                 <Select
@@ -324,7 +339,9 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
                     id="connection-database-select"
                     className="w-full"
                   >
-                    <SelectValue placeholder="Choose a managed database" />
+                    <SelectValue
+                      placeholder={t('databaseConnections.choose')}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {candidates.map((d) => (
@@ -349,14 +366,18 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
                   onClick={handleConnect}
                 >
                   <DatabaseGlassIcon className="size-5" aria-hidden="true" />
-                  {createConnection.isPending ? 'Connecting...' : 'Connect'}
+                  {createConnection.isPending
+                    ? t('databaseConnections.connecting')
+                    : t('databaseConnections.connect')}
                 </Button>
               </div>
               {suggestions.length > 0 && !selectedDatabase ? (
                 <FieldDescription>
-                  Suggested: {suggestions.map((d) => d.name).join(', ')}
+                  {t('databaseConnections.suggested', {
+                    names: suggestions.map((d) => d.name).join(', '),
+                  })}
                   {suggestions.some((d) => d.cross_node)
-                    ? ' (some are on a different node)'
+                    ? t('databaseConnections.differentNode')
                     : ''}
                 </FieldDescription>
               ) : null}
@@ -365,23 +386,27 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
                 className="text-left text-sm text-muted-foreground underline-offset-2 hover:underline"
                 onClick={() => setShowAdvanced((v) => !v)}
               >
-                {showAdvanced ? 'Hide options' : 'Env var / field options'}
+                {showAdvanced
+                  ? t('databaseConnections.hideOptions')
+                  : t('databaseConnections.showOptions')}
               </button>
               {showAdvanced ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor="connection-env-var">
-                      Env var name
+                      {t('databaseConnections.envVarName')}
                     </FieldLabel>
                     <Input
                       id="connection-env-var"
                       value={envVar}
                       onChange={(e) => setEnvVar(e.target.value)}
-                      placeholder="auto-generated if left blank"
+                      placeholder={t('databaseConnections.autoGenerated')}
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="connection-field">Field</FieldLabel>
+                    <FieldLabel htmlFor="connection-field">
+                      {t('databaseConnections.field')}
+                    </FieldLabel>
                     <Select
                       value={field}
                       onValueChange={(value) => {
@@ -396,7 +421,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
                       <SelectContent>
                         {fieldOptions.map((opt) => (
                           <SelectItem key={opt.value} value={opt.value}>
-                            {opt.label}
+                            {t(`databaseConnections.${opt.labelKey}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -405,9 +430,11 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
                 </div>
               ) : null}
               <FieldDescription>
-                Leaving the env var blank generates a collision-safe name from
-                the database and field, e.g.{' '}
-                <code className="font-mono">MAIN_DATABASE_URL</code>.
+                <Trans
+                  t={t}
+                  i18nKey="databaseConnections.blankHint"
+                  components={{ code: <code className="font-mono" /> }}
+                />
               </FieldDescription>
             </Field>
           )}

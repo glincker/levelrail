@@ -540,7 +540,19 @@
       "check_nameservers": "Confira se outro provedor de DNS não é o autoritativo: os servidores de nomes no seu registrador precisam ser os que guardam este registro."
     },
     "certPending": "Aguardando certificado",
-    "recheck": "Verificar DNS novamente"
+    "recheck": "Verificar DNS novamente",
+    "pill": {
+      "connected": "Conectado",
+      "propagating": "Propagando",
+      "notResolving": "Ainda não resolve",
+      "elsewhere": "Aponta para outro lugar",
+      "unconfigured": "Não foi possível verificar"
+    },
+    "addOne": "Adicione este registro no seu registrador:",
+    "addMany": "Adicione um destes registros no seu registrador:",
+    "resolvesElsewhere": "no momento ele resolve para outro lugar, confira o registro adicionado.",
+    "inferredConnected": "Este é um palpite com base em como você acessou este painel, não um endereço confirmado. Defina <code>APP_PUBLIC_HOST</code> no plano de controle para verificar com um endereço confirmado.",
+    "inferredOther": "Este é apenas um palpite com base em como você acessou este painel, não um endereço confirmado. Defina <code>APP_PUBLIC_HOST</code> no plano de controle para verificar com um endereço confirmado."
   },
   "goLive": {
     "loading": "Verificando o progresso...",
@@ -1879,5 +1891,65 @@
     "confirmTitle": "Exigir certificado de cliente em {{domain}}?",
     "confirmBody": "Isso ativa o SNI estrito para todos os domínios deste servidor. Uma requisição cujo nome de servidor TLS difira do cabeçalho Host, ou que não envie nenhum (alguns proxies externos e verificações de saúde), é recusada com 421.",
     "pending": "Salvo, mas a borda ainda não aplicou."
+  },
+  "checkAll": {
+    "button": "Verificar todos os domínios",
+    "description": "Executa o diagnóstico em cada domínio.",
+    "running": "{{done}} de {{total}} verificados",
+    "summary": "{{ready}} prontos, {{failing}} com falha",
+    "certificates": "Abrir o relatório TLS em Certificados",
+    "copyPending": "Copiar registros DNS pendentes ({{count}})",
+    "copied": "Copiado"
+  },
+  "errorPageControl": {
+    "customPages_one": "{{count}} página de erro personalizada",
+    "customPages_other": "{{count}} páginas de erro personalizadas",
+    "none": "Nenhuma página de erro personalizada",
+    "manage": "Gerenciar",
+    "add": "Adicionar página de erro",
+    "hide": "Ocultar",
+    "remove": "Remover",
+    "statusCode": "Código de status",
+    "chooseCode": "Escolha um código de status",
+    "html": "HTML personalizado",
+    "htmlHint": "Servido com o mesmo código de status, substituindo o que o backend (ou o próprio Caddy, se o contêiner estiver inacessível) retornaria.",
+    "saving": "Salvando...",
+    "save": "Salvar"
+  },
+  "redirectControl": {
+    "redirectingTo": "Redirecionando para {{url}}",
+    "none": "Sem redirecionamento",
+    "manage": "Gerenciar",
+    "add": "Adicionar redirecionamento",
+    "hide": "Ocultar",
+    "targetUrl": "URL de destino",
+    "targetHint": "Toda requisição para {{domain}} é redirecionada para cá em vez de chegar ao contêiner.",
+    "type": "Tipo de redirecionamento",
+    "permanent": "301 Permanente (recomendado)",
+    "temporary": "302 Temporário",
+    "permanentHint": "Navegadores e buscadores memorizam este redirecionamento e deixam de consultar o domínio original.",
+    "temporaryHint": "Os navegadores verificam o domínio original em visitas futuras, para um redirecionamento que você pretende desfazer.",
+    "saving": "Salvando...",
+    "save": "Salvar",
+    "removing": "Removendo...",
+    "remove": "Remover redirecionamento"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "É necessário um nome de usuário.",
+    "passwordRequired": "É necessária uma senha na primeira vez que este domínio é protegido.",
+    "on": "Basic auth ativo",
+    "off": "Não protegido",
+    "manage": "Gerenciar",
+    "protect": "Proteger com basic auth",
+    "hide": "Ocultar",
+    "username": "Usuário",
+    "password": "Senha",
+    "choosePassword": "Escolha uma senha",
+    "keepHelp": "Já existe uma senha. Deixe em branco para mantê-la.",
+    "newHelp": "Quem visitar este domínio terá de informar estas credenciais.",
+    "saving": "Salvando...",
+    "save": "Salvar",
+    "removing": "Removendo...",
+    "remove": "Remover proteção"
   }
 }

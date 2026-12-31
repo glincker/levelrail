@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/edgefw"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -132,18 +133,12 @@ func (rt *Router) RefreshEdgeFirewallHosts(ctx context.Context) error {
 
 // WatchEdgeFirewallHosts keeps app scopes current as domains change, until ctx ends.
 func (rt *Router) WatchEdgeFirewallHosts(ctx context.Context) {
-	t := time.NewTicker(rt.edgeFW.engine.Limits().HostRefresh)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			if err := rt.RefreshEdgeFirewallHosts(ctx); err != nil && ctx.Err() == nil {
-				rt.logger.Warn("firewall app hosts not refreshed", slog.String("error", err.Error()))
-			}
+	every := rt.edgeFW.engine.Limits().HostRefresh
+	footprint.After(ctx, every, every, func(ctx context.Context) {
+		if err := rt.RefreshEdgeFirewallHosts(ctx); err != nil && ctx.Err() == nil {
+			rt.logger.Warn("firewall app hosts not refreshed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 // limitedCallerRefused answers a caller limited to some apps: these views mix

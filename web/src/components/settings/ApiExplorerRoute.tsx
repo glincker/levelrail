@@ -4,6 +4,7 @@
 // fires a real fetch against this same origin using the browser's own
 // session cookie, exactly like every other settings page's own queries.
 
+import { useTranslation } from 'react-i18next'
 import { Summary } from '@/components/ui/summary'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
@@ -90,6 +91,7 @@ export function ApiExplorerRoute({
   initialOpen?: boolean
   onToggle?: (open: boolean) => void
 }) {
+  const { t } = useTranslation('panelCopy')
   const [open, setOpen] = useState(initialOpen)
   // A route opened by a link is scrolled to once.
   const [linked] = useState(initialOpen)
@@ -163,9 +165,7 @@ export function ApiExplorerRoute({
           <div className="space-y-4 border-t border-border px-3 py-3">
             <p className="text-sm text-muted-foreground">
               {route.description || (
-                <span className="italic">
-                  No description generated for this route yet.
-                </span>
+                <span className="italic">{t('api.noDescription')}</span>
               )}
             </p>
 
@@ -195,7 +195,7 @@ export function ApiExplorerRoute({
             {bodyMethods.has(route.method) && (
               <div className="space-y-1">
                 <Label htmlFor={`${route.method}-${route.path}-body`}>
-                  Request body (JSON)
+                  {t('api.requestBody')}
                 </Label>
                 <Textarea
                   id={`${route.method}-${route.path}-body`}
@@ -210,7 +210,9 @@ export function ApiExplorerRoute({
 
             {route.responseBody !== undefined && (
               <details className="text-xs text-muted-foreground">
-                <Summary className="select-none">Example response</Summary>
+                <Summary className="select-none">
+                  {t('api.exampleResponse')}
+                </Summary>
                 <CodeBlock
                   className="mt-1"
                   code={JSON.stringify(route.responseBody, null, 2)}
@@ -225,7 +227,7 @@ export function ApiExplorerRoute({
                 onClick={() => void handleTryIt()}
                 disabled={sending || missingParams}
               >
-                {sending ? 'Sending…' : 'Try it'}
+                {sending ? t('api.sending') : t('api.tryIt')}
               </Button>
               <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                 {route.method} {resolvedPath}
@@ -233,8 +235,7 @@ export function ApiExplorerRoute({
             </div>
             {isMutating && (
               <p className="text-xs text-tone-warning">
-                This sends a real {route.method} request to this instance, not a
-                simulation.
+                {t('api.mutating', { method: route.method })}
               </p>
             )}
 
@@ -257,7 +258,7 @@ export function ApiExplorerRoute({
             {result && (
               <div className="space-y-1">
                 <Badge variant={result.ok ? 'success' : 'destructive'}>
-                  {result.status || 'network error'} ·{' '}
+                  {result.status || t('api.networkError')} ·{' '}
                   {Math.round(result.durationMs)}ms
                 </Badge>
                 <CodeBlock

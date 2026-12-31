@@ -52,8 +52,6 @@
     "clear": "選択を解除"
   },
   "dialog": {
-    "addTitle": "{{count}}件のリソースにタグを追加",
-    "removeTitle": "{{count}}件のリソースからタグを削除",
     "description": "先に変更内容をプレビューしてください。適用するまで何も書き込まれません。",
     "tagLabel": "タグ",
     "tagPlaceholder": "team:shop",
@@ -67,7 +65,9 @@
     "summaryDry": "プレビュー: {{would}}件が変更され、{{skipped}}件はすでに指定どおりで、{{blocked}}件はブロックされます。",
     "summaryDone": "完了: {{done}}件を変更し、{{skipped}}件はすでに指定どおりで、{{blocked}}件はブロックされました。",
     "failed": "変更をプレビューまたは適用できませんでした。",
-    "doneToast": "{{count}}件のリソースでタグ{{tag}}を更新しました"
+    "addTitle_other": "{{count}}件のリソースにタグを追加",
+    "removeTitle_other": "{{count}}件のリソースからタグを削除",
+    "doneToast_other": "{{count}}件のリソースでタグ{{tag}}を更新しました"
   },
   "appAction": {
     "restart": "アプリを再起動",

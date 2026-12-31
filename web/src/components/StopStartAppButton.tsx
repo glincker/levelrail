@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { PauseGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -19,6 +20,7 @@ export function StopStartAppButton({
   suspended: boolean
   asleep?: boolean
 }) {
+  const { t } = useTranslation('uiShared')
   const stopApp = useStopApp()
   const startApp = useStartApp()
   const { wake } = useAppSleepActions(name)
@@ -32,7 +34,10 @@ export function StopStartAppButton({
         onClick={() => {
           wake.mutate(undefined, {
             onSuccess: () => {
-              toast.add({ title: `Waking "${name}".`, type: 'success' })
+              toast.add({
+                title: t('appPower.waking', { name }),
+                type: 'success',
+              })
             },
             onError: (error) => {
               toast.add({ title: error.message, type: 'error' })
@@ -41,7 +46,7 @@ export function StopStartAppButton({
         }}
       >
         <PlayGlassIcon className="size-5" aria-hidden="true" />
-        {wake.isPending ? 'Waking...' : 'Wake now'}
+        {wake.isPending ? t('appPower.wakingBusy') : t('appPower.wakeNow')}
       </Button>
     )
   }
@@ -55,7 +60,10 @@ export function StopStartAppButton({
         onClick={() => {
           startApp.mutate(name, {
             onSuccess: () => {
-              toast.add({ title: `Starting "${name}".`, type: 'success' })
+              toast.add({
+                title: t('appPower.starting', { name }),
+                type: 'success',
+              })
             },
             onError: (error) => {
               toast.add({ title: error.message, type: 'error' })
@@ -64,7 +72,7 @@ export function StopStartAppButton({
         }}
       >
         <PlayGlassIcon className="size-5" aria-hidden="true" />
-        {startApp.isPending ? 'Starting...' : 'Start'}
+        {startApp.isPending ? t('appPower.startingBusy') : t('appPower.start')}
       </Button>
     )
   }
@@ -77,7 +85,10 @@ export function StopStartAppButton({
       onClick={() => {
         stopApp.mutate(name, {
           onSuccess: () => {
-            toast.add({ title: `Stopping "${name}".`, type: 'success' })
+            toast.add({
+              title: t('appPower.stopping', { name }),
+              type: 'success',
+            })
           },
           onError: (error) => {
             toast.add({ title: error.message, type: 'error' })
@@ -86,7 +97,7 @@ export function StopStartAppButton({
       }}
     >
       <PauseGlassIcon className="size-5" aria-hidden="true" />
-      {stopApp.isPending ? 'Stopping...' : 'Stop'}
+      {stopApp.isPending ? t('appPower.stoppingBusy') : t('appPower.stop')}
     </Button>
   )
 }

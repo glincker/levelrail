@@ -1,0 +1,22 @@
+{
+  "connection": {
+    "title": "Can't reach the control plane. Retrying...",
+    "checking": "Checking the connection now.",
+    "attempts": "Reconnect attempts so far: {{attempt}}. Live updates are paused until it is back.",
+    "retry": "Retry now",
+    "dismiss": "Dismiss for now"
+  },
+  "tags": {
+    "button": "Tags",
+    "clear": "Clear filter"
+  },
+  "grafana": {
+    "view": "View in Grafana"
+  },
+  "projectsTree": {
+    "expandProjects": "Expand projects",
+    "collapseProjects": "Collapse projects",
+    "expandNamed": "Expand {{name}}",
+    "collapseNamed": "Collapse {{name}}"
+  }
+}

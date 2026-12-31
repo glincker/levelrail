@@ -1,0 +1,9 @@
+{
+  "title": "Alterações recentes",
+  "window_one": "O que mudou no último {{count}} minuto",
+  "window_other": "O que mudou nos últimos {{count}} minutos",
+  "about": "Sobre as alterações recentes",
+  "aboutBody": "Implantações (com digest e autor), reversões, mudanças de configuração, domínio, escala e balanceador de carga, e nomes de variáveis ou segredos. Os valores nunca são exibidos.",
+  "empty": "Nada mudou neste app nesse período.",
+  "more": "e mais {{count}}"
+}

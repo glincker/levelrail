@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import {
+  ArchiveGlassIcon,
   DatabaseGlassIcon,
   GlobeGlassIcon,
   TrashGlassIcon,
@@ -54,6 +55,7 @@ export function BucketCard({
   writeReason,
   onPublic,
   onBackup,
+  onStorage,
   onDelete,
 }: Readonly<{
   bucket: R2Bucket
@@ -64,6 +66,7 @@ export function BucketCard({
   writeReason: string
   onPublic: () => void
   onBackup: () => void
+  onStorage: () => void
   onDelete: () => void
 }>) {
   const { t } = useTranslation('cloudflareHub')
@@ -100,6 +103,18 @@ export function BucketCard({
             <GlobeGlassIcon />
             {t('r2.accessBtn')}
           </Button>
+          {canBackup ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={!canWrite}
+              onClick={onStorage}
+            >
+              <ArchiveGlassIcon />
+              {t('r2.storageBtn')}
+            </Button>
+          ) : null}
           {canBackup ? (
             <Button
               type="button"

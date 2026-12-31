@@ -69,5 +69,13 @@
   "filter": {
     "label": "Nach Name filtern",
     "noMatch": "Keine passenden Sandboxes."
+  },
+  "bulk": {
+    "action": "Beendete löschen ({{count}})",
+    "title": "Fehlgeschlagene und abgelaufene Sandboxes löschen ({{count}})?",
+    "consequence": "Ihre Apps, Umgebungen und URLs werden jetzt entfernt.",
+    "confirm": "Sandboxes löschen",
+    "pending": "Wird gelöscht...",
+    "result": "{{deleted}} gelöscht, {{failed}} fehlgeschlagen"
   }
 }

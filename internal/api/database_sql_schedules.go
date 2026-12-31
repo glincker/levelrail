@@ -186,17 +186,22 @@ func (rt *Router) handleListSQLSchedules(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: list sql schedules failed", err, slog.String("name", name))
 		return
 	}
-	out := make([]sqlScheduleResource, 0, len(rows))
+	visible := rows[:0:0]
+	var ids []string
 	for _, s := range rows {
-		if !admin && (s.PrincipalType != pt || s.PrincipalID != pid) {
-			continue
+		if admin || (s.PrincipalType == pt && s.PrincipalID == pid) {
+			visible = append(visible, s)
+			ids = append(ids, s.ID)
 		}
-		last, err := st.ListDatabaseSQLRuns(r.Context(), s.ID, 1)
-		if err != nil {
-			rt.internalError(w, "api: load last sql run failed", err, slog.String("name", name))
-			return
-		}
-		out = append(out, sqlScheduleView(s, last, time.Now()))
+	}
+	last, err := latestSQLRuns(r.Context(), st, ids)
+	if err != nil {
+		rt.internalError(w, "api: load last sql run failed", err, slog.String("name", name))
+		return
+	}
+	out := make([]sqlScheduleResource, 0, len(visible))
+	for _, s := range visible {
+		out = append(out, sqlScheduleView(s, last[s.ID], time.Now()))
 	}
 	writeJSON(w, http.StatusOK, out)
 }

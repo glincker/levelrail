@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -109,7 +110,13 @@ function BudgetForm({
 }
 
 export function AgentBudgetControl({ agentId }: Readonly<{ agentId: string }>) {
-  const { data } = useQuery(agentBudgetQueryOptions(agentId))
+  const query = useQuery(agentBudgetQueryOptions(agentId))
+  const { data } = query
+  if (query.isError && !data) {
+    return (
+      <LoadError error={query.error} onRetry={() => void query.refetch()} />
+    )
+  }
   if (!data) return null
   return (
     <BudgetForm

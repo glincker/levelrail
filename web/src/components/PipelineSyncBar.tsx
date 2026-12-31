@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { GitBranchGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,6 +25,7 @@ const OUTCOME_VARIANT: Record<PipelineSyncOutcome, BadgeVariant> = {
 // Where pipeline definitions come from: the repository's pipeline directory,
 // synced on every push to the tracked branch or on demand here.
 export function PipelineSyncBar({ appName }: { appName: string }) {
+  const { t } = useTranslation('pipelines')
   const { data: status } = usePipelineSync(appName)
   const sync = useRunPipelineSync(appName)
   const setTruth = useSetPipelineRepoTruth(appName)
@@ -34,8 +36,7 @@ export function PipelineSyncBar({ appName }: { appName: string }) {
     return (
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <GitBranchGlassIcon className="size-5" aria-hidden="true" />
-        Connect a git repository to keep pipelines in sync with your pipeline
-        directory.
+        {t('syncBar.connect')}
       </p>
     )
   }
@@ -46,10 +47,10 @@ export function PipelineSyncBar({ appName }: { appName: string }) {
           <GitBranchGlassIcon className="size-5" aria-hidden="true" />
           {status.last_sha ? (
             <Badge variant="outline" title={status.last_sha}>
-              synced from {status.last_sha.slice(0, 7)}
+              {t('syncBar.syncedFrom', { sha: status.last_sha.slice(0, 7) })}
             </Badge>
           ) : (
-            <span>Not synced yet</span>
+            <span>{t('syncBar.notSynced')}</span>
           )}
           {status.last_synced_at ? (
             <span>{formatDateTime(new Date(status.last_synced_at))}</span>
@@ -59,14 +60,14 @@ export function PipelineSyncBar({ appName }: { appName: string }) {
           <Switch
             checked={status.repo_is_truth}
             disabled={setTruth.isPending}
-            aria-label="Repository is source of truth"
+            aria-label={t('syncBar.truth')}
             onCheckedChange={(next) =>
               setTruth.mutate(next, {
                 onError: (e) => toast.add({ title: e.message, type: 'error' }),
               })
             }
-          />
-          Repository is source of truth
+          />{' '}
+          {t('syncBar.truth')}{' '}
         </div>
         <Button
           variant="outline"
@@ -79,18 +80,16 @@ export function PipelineSyncBar({ appName }: { appName: string }) {
           }
         >
           <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
-          {sync.isPending ? 'Syncing...' : 'Sync now'}
+          {sync.isPending ? t('syncBar.syncing') : t('syncBar.syncNow')}
         </Button>
       </div>
       {status.last_error ? (
         <p className="text-xs text-destructive">{status.last_error}</p>
       ) : null}
       {sync.data ? (
-        <ul className="space-y-1 text-xs" aria-label="Sync result">
+        <ul className="space-y-1 text-xs" aria-label={t('syncBar.result')}>
           {sync.data.items.length === 0 ? (
-            <li className="text-muted-foreground">
-              No pipeline files found in the repository.
-            </li>
+            <li className="text-muted-foreground">{t('syncBar.noFiles')}</li>
           ) : (
             sync.data.items.map((it) => (
               <li key={it.file} className="flex flex-wrap items-center gap-2">

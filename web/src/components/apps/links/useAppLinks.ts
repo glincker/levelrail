@@ -35,7 +35,8 @@ export function appLinksQueryOptions(name: string) {
   return queryOptions({
     queryKey: keyFor(name),
     retry: false,
-    queryFn: async () => parse(await fetch(linksUrl(name)), 'fetch links'),
+    queryFn: async ({ signal }) =>
+      parse(await fetch(linksUrl(name), { signal }), 'fetch links'),
   })
 }
 

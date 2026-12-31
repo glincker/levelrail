@@ -269,7 +269,7 @@
     },
     "cli": {
       "title": "Appliquer depuis la CLI",
-      "hint": "Écrit les fichiers dans un nouveau dossier, puis les applique comme une stack. L'application depuis le tableau de bord n'est pas encore disponible."
+      "hint": "Écrit les fichiers dans un nouveau dossier, puis les applique comme une stack."
     }
   },
   "unmanaged": {

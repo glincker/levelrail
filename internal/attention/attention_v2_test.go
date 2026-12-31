@@ -132,3 +132,13 @@ func TestCollect_FailsOnlyWhenNothingAnswers(t *testing.T) {
 		t.Errorf("err = %v, want one mentioning list apps", err)
 	}
 }
+
+func TestDeviceLoginResolvedUsesBrandedCommand(t *testing.T) {
+	old := ClientCommand
+	ClientCommand = "acme"
+	t.Cleanup(func() { ClientCommand = old })
+	items := deviceLoginResolvedItems([]apiclient.DeviceActivity{{ID: "r1", State: apiclient.DeviceLoginExpired}}, time.Now())
+	if len(items) != 1 || !strings.Contains(items[0].Detail, "Run acme auth login --device") {
+		t.Fatalf("items = %+v", items)
+	}
+}

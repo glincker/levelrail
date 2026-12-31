@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState, type ReactNode } from 'react'
 import { AgentContextButton } from '../apps/AgentContextButton'
 import { useQuery } from '@tanstack/react-query'
@@ -102,9 +103,7 @@ function FailureCard({ d }: { d: Deployment }) {
           />
         )}
         {tail.isError && (
-          <p className="text-xs text-muted-foreground">
-            {t('drawer.tailFailed')}
-          </p>
+          <LoadError error={tail.error} onRetry={() => void tail.refetch()} />
         )}
         {d.failure && (
           <DeployFailureActions

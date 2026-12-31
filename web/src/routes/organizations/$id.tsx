@@ -124,6 +124,7 @@ function OrganizationDetailPage() {
 // above RowSkeleton rows for the project list, mirroring
 // routes/apps/index.tsx's own pendingComponent shape.
 function OrganizationDetailPending() {
+  const { t } = useTranslation('settings')
   return (
     <div className="space-y-6">
       <div className="h-6 w-48 animate-pulse motion-reduce:animate-none rounded bg-muted" />
@@ -132,8 +133,8 @@ function OrganizationDetailPending() {
           className={`${PROJECT_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground`}
         >
           <span aria-hidden="true" />
-          <span>Name</span>
-          <span>Created</span>
+          <span>{t('orgPage.name')}</span>
+          <span>{t('orgPage.created')}</span>
           <span aria-hidden="true" />
         </div>
         {Array.from({ length: 6 }, (_, i) => (
@@ -145,6 +146,7 @@ function OrganizationDetailPending() {
 }
 
 function OrganizationDetailError({ error }: { error: unknown }) {
+  const { t } = useTranslation('settings')
   return (
     <Alert variant="destructive">
       <AlertDescription>
@@ -153,7 +155,7 @@ function OrganizationDetailError({ error }: { error: unknown }) {
           to="/settings/organizations"
           className="mt-2 inline-block underline"
         >
-          Back to organizations
+          {t('orgPage.back')}
         </Link>
       </AlertDescription>
     </Alert>

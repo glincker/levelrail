@@ -186,14 +186,9 @@ func (rt *Router) handleListFunctionVersions(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), svc.Name)
-	if err != nil {
-		rt.internalError(w, "api: list function versions failed", err, slog.String("function", svc.Name))
-		return
-	}
-	out := make([]functionVersion, 0, len(attempts))
+	out := []functionVersion{}
 	liveSeen := false
-	for _, a := range attempts {
+	err := rt.walkDeployAttempts(r.Context(), svc.Name, func(a store.DeployAttempt) bool {
 		done := a.Status == store.DeployAttemptStatusSucceeded && a.Image != ""
 		live := done && !liveSeen && a.Image == svc.Image
 		if live {
@@ -203,6 +198,11 @@ func (rt *Router) handleListFunctionVersions(w http.ResponseWriter, r *http.Requ
 			DeployID: a.ID, Image: a.Image, CommitSHA: a.CommitSHA, Status: a.Status, StartedAt: a.StartedAt,
 			Live: live, Rollbackable: done && !live,
 		})
+		return false
+	})
+	if err != nil {
+		rt.internalError(w, "api: list function versions failed", err, slog.String("function", svc.Name))
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"versions": out})
 }
@@ -216,16 +216,15 @@ func (rt *Router) handleFunctionRollback(w http.ResponseWriter, r *http.Request)
 	}
 	to := r.URL.Query().Get("to")
 	if to == "" {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), svc.Name)
+		err := rt.walkDeployAttempts(r.Context(), svc.Name, func(a store.DeployAttempt) bool {
+			if a.Status == store.DeployAttemptStatusSucceeded && a.Image != "" && a.Image != svc.Image {
+				to = a.ID
+			}
+			return to != ""
+		})
 		if err != nil {
 			rt.internalError(w, "api: function rollback: list versions failed", err, slog.String("function", svc.Name))
 			return
-		}
-		for _, a := range attempts {
-			if a.Status == store.DeployAttemptStatusSucceeded && a.Image != "" && a.Image != svc.Image {
-				to = a.ID
-				break
-			}
 		}
 		if to == "" {
 			writeError(w, http.StatusConflict, "no earlier version to roll back to")

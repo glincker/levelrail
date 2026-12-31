@@ -3,7 +3,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface SecretBindingStatus {
   total: number
@@ -61,14 +61,10 @@ export function useSecretBinding() {
 }
 
 async function rebindSecrets(): Promise<SecretRebindResult> {
-  const res = await fetch('/api/v1/system/secrets/rebind', { method: 'POST' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `rebind secrets failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SecretRebindResult
+  return apiRequest<SecretRebindResult>('/api/v1/system/secrets/rebind', {
+    method: 'POST',
+    fallbackMessage: 'rebind secrets failed',
+  })
 }
 
 export function useRebindSecrets() {

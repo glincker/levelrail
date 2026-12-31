@@ -341,6 +341,132 @@ func TestServer_Session_Success(t *testing.T) {
 	}
 }
 
+// changeOnTouchStore runs change after Session's first certificate check and before the session is tracked.
+type changeOnTouchStore struct {
+	*fakeEnrollStore
+	change func()
+}
+
+func (c *changeOnTouchStore) TouchNodeLastSeen(ctx context.Context, id string) error {
+	c.change()
+	return c.fakeEnrollStore.TouchNodeLastSeen(ctx, id)
+}
+
+func TestServer_Session_RefusesNodeChangedWhileConnecting(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(*fakeEnrollStore, *Server)
+		want   codes.Code
+	}{
+		{"revoked", func(st *fakeEnrollStore, srv *Server) {
+			now := time.Now()
+			st.nodes["node-1"].CertRevokedAt = &now
+			srv.Disconnect("node-1")
+		}, codes.PermissionDenied},
+		{"certificate replaced", func(st *fakeEnrollStore, _ *Server) { st.nodes["node-1"].CertFingerprint = "other" }, codes.Unauthenticated},
+		{"removed", func(st *fakeEnrollStore, _ *Server) { delete(st.nodes, "node-1") }, codes.Unauthenticated},
+		{"unreadable", func(st *fakeEnrollStore, _ *Server) { st.getNodeErr = errors.New("db down") }, codes.Internal},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ca, _ := GenerateCA()
+			certPEM, _, err := issueClientCert(ca, "node-1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			fp, err := certFingerprintFromPEM(certPEM)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fake := newFakeEnrollStore()
+			fake.nodes["node-1"] = &store.Node{ID: "node-1", Name: "worker-1", CertFingerprint: fp}
+			st := &changeOnTouchStore{fakeEnrollStore: fake}
+			registry := NewRegistry()
+			srv := NewServer(ca, st, registry, nil)
+			st.change = func() { tc.change(fake, srv) }
+
+			stream := &fakeAgentSessionServer{ctx: ctxWithPeerCert(certPEM), recv: make(chan *agentpb.AgentMessage), sent: make(chan *agentpb.ControlMessage, 4)}
+			done := make(chan error, 1)
+			go func() { done <- srv.Session(stream) }()
+			select {
+			case err := <-done:
+				if status.Code(err) != tc.want {
+					t.Fatalf("Session() error = %v, want %v", err, tc.want)
+				}
+			case <-time.After(2 * time.Second):
+				close(stream.recv)
+				t.Fatal("session stayed open")
+			}
+			if _, err := registry.Get("node-1"); err == nil {
+				t.Error("transport is registered")
+			}
+			if got := fake.updateStatusMu; got[len(got)-1] != store.NodeStatusOffline {
+				t.Errorf("statuses = %v, want offline last", got)
+			}
+		})
+	}
+}
+
+// changeOnRecheckStore runs change during Session's second node read, when the session is already tracked.
+type changeOnRecheckStore struct {
+	*fakeEnrollStore
+	reads  int
+	change func()
+}
+
+func (c *changeOnRecheckStore) GetNode(ctx context.Context, id string) (*store.Node, error) {
+	if c.reads++; c.reads == 2 {
+		c.change()
+	}
+	return c.fakeEnrollStore.GetNode(ctx, id)
+}
+
+func TestServer_Session_ReplacedWhileConnectingKeepsNewerTransport(t *testing.T) {
+	ca, _ := GenerateCA()
+	certPEM, _, err := issueClientCert(ca, "node-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp, err := certFingerprintFromPEM(certPEM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := newFakeEnrollStore()
+	fake.nodes["node-1"] = &store.Node{ID: "node-1", Name: "worker-1", CertFingerprint: fp}
+	st := &changeOnRecheckStore{fakeEnrollStore: fake}
+	registry := NewRegistry()
+	srv := NewServer(ca, st, registry, nil)
+	newerTransport := &fakeMeshTransport{}
+	var newer *liveSession
+	st.change = func() {
+		newer = srv.trackSession("node-1", nil)
+		if !srv.registerSession("node-1", newer, newerTransport) {
+			t.Error("the current session was not registered")
+		}
+	}
+
+	stream := &fakeAgentSessionServer{ctx: ctxWithPeerCert(certPEM), recv: make(chan *agentpb.AgentMessage), sent: make(chan *agentpb.ControlMessage, 4)}
+	done := make(chan error, 1)
+	go func() { done <- srv.Session(stream) }()
+	select {
+	case err := <-done:
+		if status.Code(err) != codes.Aborted {
+			t.Fatalf("Session() error = %v, want Aborted", err)
+		}
+	case <-time.After(2 * time.Second):
+		close(stream.recv)
+		t.Fatal("replaced session stayed open")
+	}
+	if got, err := registry.Get("node-1"); err != nil || got != Transport(newerTransport) {
+		t.Fatalf("registered transport = %v, %v, want the newer session's", got, err)
+	}
+	if !srv.untrackSession("node-1", newer) {
+		t.Fatal("the newer session is no longer current")
+	}
+	if _, err := registry.Get("node-1"); err == nil {
+		t.Error("transport still registered after its session was untracked")
+	}
+}
+
 // TestServer_NotifyShutdown_SendsGoAway checks NotifyShutdown reaches every live session, so agents close early.
 func TestServer_NotifyShutdown_SendsGoAway(t *testing.T) {
 	ca, _ := GenerateCA()

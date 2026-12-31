@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import hubsEn from '../locales/en/hubs.json'
 import nodesEn from '../locales/en/nodes.json'
 import nodePluginsEn from '../locales/en/nodePlugins.json'
+import panelCopyEn from '../locales/en/panelCopy.json'
 import settingsEn from '../locales/en/settings.json'
 import { AddNodeWizard } from './AddNodeWizard'
 import { ApiError } from '../lib/apiError'
@@ -26,7 +27,7 @@ import type {
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'settings', 'nodePlugins', 'hubs'],
+  ns: ['nodes', 'settings', 'nodePlugins', 'hubs', 'panelCopy'],
   defaultNS: 'nodes',
   resources: {
     en: {
@@ -34,6 +35,7 @@ void i18next.use(initReactI18next).init({
       settings: settingsEn,
       nodePlugins: nodePluginsEn,
       hubs: hubsEn,
+      panelCopy: panelCopyEn,
     },
   },
   interpolation: { escapeValue: false },

@@ -245,6 +245,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runIncidents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "analysis":
 		return runAnalysis(prog, args[1:], stdout, stderr, lookupEnv)
+	case "delivery-failures":
+		return runDeliveryFailures(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delivery-metrics":
 		return runDeliveryMetrics(prog, args[1:], stdout, stderr, lookupEnv)
 	case "announcements":
@@ -415,6 +417,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			return exitOK
 		}
 		return runHub(prog, args[1:], stdout, stderr, lookupEnv)
+	case "events":
+		return runEvents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "release-groups":
 		return runReleaseGroups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deployments", "deploys":
@@ -443,6 +447,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runDrift(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diff":
 		return runDiff(prog, args[1:], stdout, stderr, lookupEnv)
+	case "inventory":
+		return runInventory(prog, args[1:], stdout, stderr, lookupEnv)
 	case "export":
 		return runExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "releases":
@@ -762,6 +768,7 @@ Usage:
   %[1]s previews list|delete|extend|settings|approve [flags]   per pull request preview environments
   %[1]s release-groups list|set|deploy|history|rollback       ship several apps together, in order
   %[1]s deployments list|summary|watch [flags]   deploys across all apps, filterable, with live stream
+  %[1]s events tail [--app NAME] [--type PREFIX] [--json]   stream deploy and alert events
   %[1]s errors list|causes|resolve|ignore [flags]   errors of all apps, grouped by shared cause
   %[1]s environments list|create|update|delete [flags]   instance-wide dev, test, uat, production and custom environments
   %[1]s apps move-env <name> <environment-id> [--confirm]   move an app to another environment
@@ -822,6 +829,7 @@ Usage:
   %[1]s apply -f file|dir|- [--dry-run] [--prune --source S] [flags]   converge to YAML resource files: plan, diff, apply
   %[1]s diff -f dir [flags]                                    drift between the files and live state, exit 2 when they differ
   %[1]s drift [--app A] | drift fix <id> [flags]              saved changes not live yet and stale proxy routes
+  %[1]s inventory [--format csv|md] [flags]                   apps, sites and databases with image, domains, last deploy and backup
   %[1]s export [--project P] [--app A] [-o dir|-] [flags]      write live state as stable resource files
   %[1]s stack list|show|create|plan|apply|history|show-revision|diff|rollback|pin|unpin|unlock|delete|settings|drift|adopt-from-export <name> [flags]   stacks: named, versioned sets of resources with revisions and rollback
   %[1]s export destinations list|create|test|status|enable|disable|delete, export audit   send logs, audit events and metrics to your own tools

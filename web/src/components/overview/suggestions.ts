@@ -1,4 +1,5 @@
 import { HEALTH_CHECK_DEFAULT_PATH } from '../../lib/healthCheckDefaults'
+import { translateShared } from '../../lib/activeLocale'
 import type { DomainCheckStatus } from '../../queries/domainCheck'
 import type { PendingChanges } from '../../queries/appTimeline'
 import type { TrafficStats } from '../../queries/appTraffic'
@@ -70,8 +71,12 @@ export function isAttention(d: SuggestionDescriptor): boolean {
   )
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`
+function tr(
+  key: string,
+  defaultValue: string,
+  values?: Record<string, string | number>,
+): string {
+  return translateShared(`overviewSuggestions:${key}`, defaultValue, values)
 }
 
 function pendingCount(pending: PendingChanges): number {
@@ -91,11 +96,13 @@ export function computeSuggestions(
       priority: 100,
       tone: 'danger',
       title: input.topCauseTitle
-        ? `Last deploy failed: ${input.topCauseTitle}`
-        : 'Last deploy failed',
+        ? tr('failedDeployCause', 'Last deploy failed: {{cause}}', {
+            cause: input.topCauseTitle,
+          })
+        : tr('failedDeploy', 'Last deploy failed'),
       action: input.topCauseTitle
-        ? { kind: 'show_fix', label: 'See the fix' }
-        : { kind: 'open_deploy', label: 'View deploy' },
+        ? { kind: 'show_fix', label: tr('seeFix', 'See the fix') }
+        : { kind: 'open_deploy', label: tr('viewDeploy', 'View deploy') },
     })
   }
 
@@ -108,8 +115,10 @@ export function computeSuggestions(
       id: 'unhealthy',
       priority: 95,
       tone: 'danger',
-      title: `App is unhealthy: ${input.topCauseTitle}`,
-      action: { kind: 'show_fix', label: 'See the fix' },
+      title: tr('unhealthy', 'App is unhealthy: {{cause}}', {
+        cause: input.topCauseTitle,
+      }),
+      action: { kind: 'show_fix', label: tr('seeFix', 'See the fix') },
     })
   }
 
@@ -123,8 +132,10 @@ export function computeSuggestions(
       id: 'high_errors',
       priority: 90,
       tone: 'danger',
-      title: `${(errorRate * 100).toFixed(1)}% of requests are failing`,
-      action: { kind: 'open_logs', label: 'Open logs' },
+      title: tr('errorRate', '{{percent}}% of requests are failing', {
+        percent: (errorRate * 100).toFixed(1),
+      }),
+      action: { kind: 'open_logs', label: tr('openLogs', 'Open logs') },
     })
   }
 
@@ -134,10 +145,15 @@ export function computeSuggestions(
       id: 'pending_changes',
       priority: 80,
       tone: 'warning',
-      title: `${plural(pendingCount(input.pending), 'change')} not applied`,
+      title: tr('notApplied', '{{count}} changes not applied', {
+        count: pendingCount(input.pending),
+        defaultValue_one: '{{count}} change not applied',
+      }),
       action: {
         kind: 'apply_pending',
-        label: restart ? 'Restart to apply' : 'Redeploy to apply',
+        label: restart
+          ? tr('restartToApply', 'Restart to apply')
+          : tr('redeployToApply', 'Redeploy to apply'),
       },
     })
   } else if (app.env_dirty) {
@@ -145,8 +161,11 @@ export function computeSuggestions(
       id: 'pending_changes',
       priority: 80,
       tone: 'warning',
-      title: 'Env changes not applied',
-      action: { kind: 'restart', label: 'Restart to apply' },
+      title: tr('envNotApplied', 'Env changes not applied'),
+      action: {
+        kind: 'restart',
+        label: tr('restartToApply', 'Restart to apply'),
+      },
     })
   }
 
@@ -156,9 +175,14 @@ export function computeSuggestions(
       id: 'no_health_check',
       priority: 60,
       tone: 'warning',
-      title: 'No health check',
-      detail: `${HEALTH_CHECK_DEFAULT_PATH} is the usual path`,
-      action: { kind: 'open_health', label: 'Set up health check' },
+      title: tr('noHealthCheck', 'No health check'),
+      detail: tr('usualPath', '{{path}} is the usual path', {
+        path: HEALTH_CHECK_DEFAULT_PATH,
+      }),
+      action: {
+        kind: 'open_health',
+        label: tr('setUpHealthCheck', 'Set up health check'),
+      },
     })
   }
 
@@ -173,8 +197,10 @@ export function computeSuggestions(
       id: 'memory_no_limit',
       priority: 50,
       tone: 'warning',
-      title: `Memory at ${Math.round((input.memory.usage / input.memory.limit) * 100)}% with no limit`,
-      action: { kind: 'open_resources', label: 'Set a limit' },
+      title: tr('memoryNoLimit', 'Memory at {{percent}}% with no limit', {
+        percent: Math.round((input.memory.usage / input.memory.limit) * 100),
+      }),
+      action: { kind: 'open_resources', label: tr('setLimit', 'Set a limit') },
     })
   }
 
@@ -188,8 +214,10 @@ export function computeSuggestions(
       id: 'domain_not_serving',
       priority: 40,
       tone: 'warning',
-      title: `${primary} is not pointing here yet`,
-      action: { kind: 'open_domains', label: 'Check DNS' },
+      title: tr('notPointing', '{{domain}} is not pointing here yet', {
+        domain: primary,
+      }),
+      action: { kind: 'open_domains', label: tr('checkDns', 'Check DNS') },
     })
   }
 
@@ -198,9 +226,15 @@ export function computeSuggestions(
       id: `image_update_${input.imageUpdate.latest}`,
       priority: 35,
       tone: 'info',
-      title: 'A newer version of this image is available',
-      detail: `${input.imageUpdate.current} to ${input.imageUpdate.latest}`,
-      action: { kind: 'open_deploy', label: 'Review update' },
+      title: tr('newerImage', 'A newer version of this image is available'),
+      detail: tr('imageRange', '{{current}} to {{latest}}', {
+        current: input.imageUpdate.current,
+        latest: input.imageUpdate.latest,
+      }),
+      action: {
+        kind: 'open_deploy',
+        label: tr('reviewUpdate', 'Review update'),
+      },
     })
   }
 
@@ -209,9 +243,9 @@ export function computeSuggestions(
       id: 'no_git_source',
       priority: 10,
       tone: 'info',
-      title: 'Deploy on every push',
-      detail: 'No git source connected',
-      action: { kind: 'connect_git', label: 'Connect git' },
+      title: tr('deployOnPush', 'Deploy on every push'),
+      detail: tr('noGitSource', 'No git source connected'),
+      action: { kind: 'connect_git', label: tr('connectGit', 'Connect git') },
     })
   }
 
@@ -237,12 +271,12 @@ export function computeSetup(input: {
   const items: SetupItem[] = [
     {
       id: 'domain',
-      label: 'Connect a domain',
+      label: tr('setup.domain', 'Connect a domain'),
       done: (app.domains?.length ?? 0) > 0,
     },
     {
       id: 'health',
-      label: 'Add a health check',
+      label: tr('setup.health', 'Add a health check'),
       done: Boolean(app.health?.readiness || app.health?.liveness),
     },
     ...(input.imageDeployed
@@ -250,13 +284,13 @@ export function computeSetup(input: {
       : [
           {
             id: 'git' as const,
-            label: 'Connect a git source',
+            label: tr('setup.git', 'Connect a git source'),
             done: input.hasGitSource,
           },
         ]),
     {
       id: 'limits',
-      label: 'Set resource limits',
+      label: tr('setup.limits', 'Set resource limits'),
       done: Boolean(app.resources?.memory_bytes || app.resources?.nano_cpus),
     },
   ]

@@ -1,0 +1,9 @@
+{
+  "label": "Rechercher dans les journaux de déploiement",
+  "placeholder": "Rechercher dans tous les journaux de déploiement",
+  "search": "Rechercher",
+  "none": "Aucun résultat dans {{count}} déploiements.",
+  "found": "{{count}} lignes correspondantes.",
+  "truncated": "Les résultats ont été tronqués.",
+  "loadError": "Impossible de rechercher dans les journaux de déploiement."
+}

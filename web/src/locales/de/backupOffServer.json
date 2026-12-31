@@ -23,5 +23,12 @@
     "add": "Externes Ziel hinzufügen",
     "subtitle": "Wiederherstellungstests lesen Backups aus einem Speicher außerhalb dieses Servers zurück.",
     "needed": "Externes Ziel nötig"
+  },
+  "testAll": {
+    "button": "Jede Wiederherstellung testen",
+    "progress": "{{done}} von {{total}} getestet",
+    "testing": "{{name}}: wird getestet",
+    "passed": "{{name}}: bestanden",
+    "failed": "{{name}}: fehlgeschlagen, {{error}}"
   }
 }

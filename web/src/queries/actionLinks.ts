@@ -44,11 +44,12 @@ export function actionLinkQueryOptions(app: string, token: string) {
   return queryOptions({
     queryKey: [...appKeys.detail(app), 'action-link', token] as const,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       return apiRequest<ActionLink>(`${base(app)}/inspect`, {
         method: 'POST',
         body: { token },
         fallbackMessage: 'link check failed',
+        signal,
       })
     },
   })

@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CloneAppDialog } from './CloneAppDialog'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import '../test/allI18n'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
+import { formatNumber } from '@/lib/formatDate'
 import { useLogStream } from '../hooks/useLogStream'
 import { buildLiveDatabaseLogStreamUrl } from '../queries/liveDatabaseLogs'
 import type { ReconcileCondition } from '../types/deploy'
@@ -31,7 +32,7 @@ export function LiveDatabaseLogViewer({
   const { t } = useTranslation('observability')
   const url = buildLiveDatabaseLogStreamUrl(databaseName)
   const { lines, connectionState, isPaused, pause, resume, retry } =
-    useLogStream(url)
+    useLogStream(url, { pauseWhenHidden: true })
   const problem =
     lines.length === 0
       ? conditions?.find((c) => c.Status === 'False')
@@ -42,7 +43,7 @@ export function LiveDatabaseLogViewer({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {lines.length > 0
-            ? t('databaseLogs.lines', { total: lines.length.toLocaleString() })
+            ? t('databaseLogs.lines', { total: formatNumber(lines.length) })
             : t('databaseLogs.empty')}
         </p>
         <div className="flex items-center gap-2">

@@ -8,7 +8,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { apiRequest } from '../lib/apiRequest'
+import { getPlainEnv, offerEnvReload, putPlainEnv } from './sharedEnvRevision'
 import { environmentKeys } from './environments'
 
 export function environmentEnvQueryKey(id: string) {
@@ -19,9 +19,10 @@ export async function fetchEnvironmentEnv(
   id: string,
   signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  return apiRequest<Record<string, string>>(
+  return getPlainEnv(
     `/api/v1/environments/${encodeURIComponent(id)}/env`,
-    { fallbackMessage: 'fetch environment env failed', signal },
+    'fetch environment env failed',
+    signal,
   )
 }
 
@@ -40,13 +41,10 @@ export async function setEnvironmentEnv(
   id: string,
   vars: Record<string, string>,
 ): Promise<Record<string, string>> {
-  return apiRequest<Record<string, string>>(
+  return putPlainEnv(
     `/api/v1/environments/${encodeURIComponent(id)}/env`,
-    {
-      method: 'PUT',
-      body: vars,
-      fallbackMessage: 'set environment env failed',
-    },
+    vars,
+    'set environment env failed',
   )
 }
 
@@ -57,6 +55,9 @@ export function useSetEnvironmentEnv(id: string) {
     mutationFn: (vars: Record<string, string>) => setEnvironmentEnv(id, vars),
     onSuccess: (updated) => {
       queryClient.setQueryData(environmentEnvQueryKey(id), updated)
+    },
+    onError: (error) => {
+      offerEnvReload(error, queryClient, environmentEnvQueryKey(id))
     },
   })
 }

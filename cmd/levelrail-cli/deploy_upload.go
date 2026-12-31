@@ -104,7 +104,7 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	var notify bool
 	vars, buildEnv := newDeployEnv(), stringMapFlag{}
 	var include []string
-	fs.StringVar(&appName, "app", "", "app to deploy to (default: the directory name, created on the first deploy)")
+	fs.StringVar(&appName, "app", "", "app to deploy to (default: the linked app, then the directory name, created on the first deploy)")
 	fs.StringVar(&name, "name", "", "same as --app")
 	fs.IntVar(&port, "port", 0, "container port (default: the app spec, the Dockerfile or the detected framework)")
 	vars.bind(fs)
@@ -169,6 +169,13 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	}
 	if appName == "" {
 		appName = name
+	}
+	if appName == "" && !isZipPath(dir) {
+		if abs, err := filepath.Abs(dir); err == nil {
+			if linked, source := linkedAppNameIn(abs); source != "app.yaml" {
+				appName = linked
+			}
+		}
 	}
 	if err := vars.validate(); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
@@ -677,7 +684,7 @@ Examples:
   %[1]s deploy ./dist --static --preview --app my-site
 
 Flags:
-  --app string          app name (default: the directory name)
+  --app string          app name (default: the linked app, then the directory name)
   --name string         same as --app
   --port int            container port (default: Dockerfile EXPOSE or detected framework)
   --env KEY=VALUE       runtime env var, repeatable

@@ -25,6 +25,12 @@ func callerTeamScope(ctx context.Context) (scope *teamScope, ok bool) {
 // 403 for them, so a new route is closed to tenants until reviewed.
 var tenantRoutes = map[string]bool{
 	"GET /api/v1/apps": true,
+	// Rows are filtered by the caller's own app and database access.
+	"GET /api/v1/apps-quiet":         true,
+	"GET /api/v1/inventory/export":   true,
+	"GET /api/v1/domains/tls-report": true,
+	// Node, project and environment must be readable by the caller, and port or GPU holders are named only when visible.
+	"POST /api/v1/preflight": true,
 	// Reads show only groups and runs whose every app the caller can read; writes stay instance wide.
 	"GET /api/v1/release-groups":                  true,
 	"GET /api/v1/release-groups/{name}/runs":      true,

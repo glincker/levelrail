@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/nas/synology"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -73,18 +74,15 @@ func (rt *Router) handleNASHistory(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// RunNASHealthWatcher polls every monitored NAS until ctx ends; the interval is read before each wait.
+// RunNASHealthWatcher polls every monitored NAS until ctx ends and returns at once; the interval is read before each wait.
 func (rt *Router) RunNASHealthWatcher(ctx context.Context, notify func(context.Context, string) error) {
-	for {
+	wait := func(ctx context.Context) time.Duration {
+		return max(rt.runtimeSettings.Duration(ctx, runtimesettings.KeyNASHealthPollInterval), time.Minute)
+	}
+	footprint.AfterVar(ctx, 0, wait, func(ctx context.Context) {
 		rt.refreshApplianceItems(ctx, time.Now())
 		rt.pollNASHealth(ctx, notify)
-		wait := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyNASHealthPollInterval)
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(max(wait, time.Minute)):
-		}
-	}
+	})
 }
 
 func (rt *Router) pollNASHealth(ctx context.Context, notify func(context.Context, string) error) {

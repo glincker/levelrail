@@ -3,11 +3,11 @@ package api
 import (
 	"errors"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const (
@@ -15,7 +15,7 @@ const (
 	cloudflareRegistrarReason    = "turns off auto renew or unlocks the domain, so it can expire or be transferred away"
 )
 
-var cloudflareDomainRE = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$`)
+var cloudflareDomainRE = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$`)
 
 type cloudflareRegistrarView struct {
 	Name      string  `json:"name"`

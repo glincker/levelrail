@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
@@ -35,7 +36,7 @@ var aksLoginBase = aksLoginBaseURL
 var (
 	aksGUIDRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 	// A verified domain: dot separated DNS labels of letters, digits and hyphens, never empty or edged by a hyphen.
-	aksDomainRe = regexp.MustCompile(`^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$`)
+	aksDomainRe = lazyre.New(`^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$`)
 )
 
 // AKSCredentials is the Entra ID service principal Levelrail mints AKS tokens with.

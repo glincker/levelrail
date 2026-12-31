@@ -24,6 +24,9 @@ import (
 // count as an answer because they are never followed.
 const DefaultStatus = "200-399"
 
+// maxContainsBytes bounds the body text a check may ask for.
+const maxContainsBytes = 256
+
 // Normalize validates checks and fills in the default status.
 func Normalize(checks []store.SmokeCheck, limit int) ([]store.SmokeCheck, error) {
 	if len(checks) > limit {
@@ -47,9 +50,22 @@ func Normalize(checks []store.SmokeCheck, limit int) ([]store.SmokeCheck, error)
 		if _, err := probe.ParseStatusSet(status); err != nil {
 			return nil, fmt.Errorf("path %q: %w", path, err)
 		}
-		out = append(out, store.SmokeCheck{Path: path, Status: status})
+		if err := validateContains(c.Contains); err != nil {
+			return nil, fmt.Errorf("path %q: %w", path, err)
+		}
+		out = append(out, store.SmokeCheck{Path: path, Status: status, Contains: c.Contains})
 	}
 	return out, nil
+}
+
+func validateContains(text string) error {
+	if len(text) > maxContainsBytes {
+		return fmt.Errorf("contains must be at most %d bytes, got %d", maxContainsBytes, len(text))
+	}
+	if secretmask.Mask(text) != text {
+		return errors.New("contains looks like it holds a credential: everyone who can read the app can read its smoke checks")
+	}
+	return nil
 }
 
 // validatePath keeps a check on the app: no host, no scheme, no credential.
@@ -171,8 +187,12 @@ func checkOne(ctx context.Context, target probe.Target, c store.SmokeCheck, time
 		res.Code, res.LatencyMs = a.StatusCode, a.Latency.Milliseconds()
 	}))
 	follow := false
-	err := prober.Check(ctx, target, probe.Config{Path: c.Path, ExpectedStatus: c.Status, Timeout: timeout, FollowRedirects: &follow})
+	err := prober.Check(ctx, target, probe.Config{Path: c.Path, ExpectedStatus: c.Status, BodyContains: c.Contains, Timeout: timeout, FollowRedirects: &follow})
 	if err == nil {
+		// The node's agent answers with a status only, so a pass would claim too much.
+		if c.Contains != "" && target.Remote != nil {
+			res.Outcome, res.Error = store.SmokeSkipped, "the status matched, but the body text cannot be checked through the node's agent"
+		}
 		return res, ""
 	}
 	var failure *probe.Failure

@@ -64,20 +64,6 @@ export const DEPLOY_ATTEMPT_STATUS_ICON: Record<DeployAttemptStatus, UiIcon> = {
   pending: CountdownGlassIcon,
 }
 
-export const DEPLOY_ATTEMPT_STATUS_LABEL: Record<DeployAttemptStatus, string> =
-  {
-    succeeded: 'Succeeded',
-    failed: 'Failed',
-    running: 'Running',
-    held: 'Held (frozen)',
-    awaiting_approval: 'Awaiting approval',
-    superseded: 'Superseded',
-    queued: 'Queued',
-    canceled: 'Canceled',
-    refused: 'Refused',
-    pending: 'Queued until node returns',
-  }
-
 export const DEPLOY_ATTEMPT_SOURCE_LABEL: Record<DeployAttemptSource, string> =
   {
     webhook: 'Webhook',

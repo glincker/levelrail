@@ -43,7 +43,7 @@ func runFunctionsControls(prog, verb string, args []string, stdout, stderr io.Wr
 	switch verb {
 	case "settings":
 		if set["memory"] {
-			// The client would resend a PUT on 429 or 503.
+			// The client would resend a PUT on 429 or a 5xx gateway status.
 			apiclient.WithRetry(apiclient.RetryPolicy{})(client)
 			_, _ = fmt.Fprintln(stderr, fnMemoryNote)
 			if err := changeFunctionMemory(ctx, client, name, *memory); err != nil {

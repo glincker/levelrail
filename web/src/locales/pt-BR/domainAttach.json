@@ -17,6 +17,8 @@
     "tunnelPage": "Status e rotas do túnel"
   },
   "proxied": "Passar pela Cloudflare",
+  "proxiedTunnel": "Um túnel sempre passa pela Cloudflare.",
+  "proxiedManual": "Nenhum registro DNS é criado aqui, então não há o que passar pelo proxy.",
   "proxiedTag": "proxy",
   "noGrant": "Você precisa da permissão de escrita de DNS da Cloudflare (e de túneis, para um túnel).",
   "preview": "Prévia",

@@ -105,6 +105,11 @@
     "require_egress_policy": {
       "title": "送信ポリシーを必須にする",
       "hint": "アプリは許可リストで送信トラフィックを制限する必要があります。"
+    },
+    "refused_licenses": {
+      "title": "拒否するライセンス",
+      "hint": "SPDX ID をカンマ区切りで指定します。イメージの SBOM が必要で、SBOM のないイメージは通過します。",
+      "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
   "save": "ポリシーを保存",
@@ -251,5 +256,10 @@
     "submit": "許可",
     "days_one": "{{count}} 日",
     "days_other": "{{count}} 日"
+  },
+  "licenseFix": {
+    "allow": "期限付きで許可",
+    "hint": "パッケージを更新して再ビルドするか、",
+    "askAdmin": "管理者はこのルールを期限付きで許可できます。"
   }
 }

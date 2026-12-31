@@ -6,6 +6,8 @@ import (
 	"net/netip"
 	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Suffix is the parent of every MagicDNS certificate name.
@@ -16,8 +18,8 @@ var (
 	prefixV6 = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
 
 	keyPattern      = regexp.MustCompile(`^tskey-(auth|client)-[A-Za-z0-9-]{8,}$`)
-	tagPattern      = regexp.MustCompile(`^tag:[a-zA-Z][a-zA-Z0-9-]{0,62}$`)
-	hostnamePattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+	tagPattern      = lazyre.New(`^tag:[a-zA-Z][a-zA-Z0-9-]{0,62}$`)
+	hostnamePattern = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 )
 
 const oauthKeyStart = "tskey-client-"

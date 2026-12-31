@@ -113,10 +113,13 @@ export function useAdvisorSummary() {
   return useQuery({ ...advisorSummaryQueryOptions(), enabled })
 }
 
-export function fetchApplyPreview(id: string): Promise<AdvisorApplyResult> {
+export function fetchApplyPreview(
+  id: string,
+  signal?: AbortSignal,
+): Promise<AdvisorApplyResult> {
   return request<AdvisorApplyResult>(
     `/api/v1/resource-advisor/findings/${encodeURIComponent(id)}/apply`,
-    post({ confirm: false }),
+    { ...post({ confirm: false }), signal },
     'preview resource advice',
   )
 }
@@ -124,7 +127,7 @@ export function fetchApplyPreview(id: string): Promise<AdvisorApplyResult> {
 export function useApplyPreview(id: string, enabled: boolean) {
   return useQuery({
     queryKey: advisorKeys.preview(id),
-    queryFn: () => fetchApplyPreview(id),
+    queryFn: ({ signal }) => fetchApplyPreview(id, signal),
     enabled,
     staleTime: 0,
     gcTime: 0,

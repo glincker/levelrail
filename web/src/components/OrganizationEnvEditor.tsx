@@ -3,6 +3,7 @@ import {
   useOrganizationEnv,
   useSetOrganizationEnv,
 } from '../queries/organizationEnv'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { SharedEnvVarsEditor } from './env/SharedEnvVarsEditor'
 
 // The base layer every member project (and, once project_env_vars gets
@@ -17,6 +18,7 @@ export function OrganizationEnvEditor({
 }) {
   const { data: env } = useOrganizationEnv(organizationId)
   const setEnv = useSetOrganizationEnv(organizationId)
+  const t = useUntypedNamespaceT('envEditor')
 
   return (
     <SharedEnvVarsEditor
@@ -24,9 +26,9 @@ export function OrganizationEnvEditor({
       id={organizationId}
       queryKey={organizationEnvQueryKey(organizationId)}
       bare={bare}
-      title="Shared env vars"
-      description="Inherited by every project filed under this organization, and by extension every app in those projects. A project or app declaring the same key overrides the value set here."
-      emptyMessage="No shared env vars set."
+      title={t('shared.title')}
+      description={t('shared.organization')}
+      emptyMessage={t('shared.empty')}
       pastePlaceholder="LOG_LEVEL=info"
       values={env}
       setEnv={setEnv}

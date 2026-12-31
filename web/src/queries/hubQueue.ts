@@ -8,6 +8,7 @@ import { isPendingApproval, triggerDeploy } from './deploys'
 import { hubKeys, type HubRun } from './hub'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const HUB_QUEUE_TYPES = [
   'build',
@@ -140,16 +141,16 @@ async function retryHubRun({
   missingMessage,
 }: HubRetryInput): Promise<{ pendingApproval: boolean }> {
   if (run.kind === 'pipeline') {
-    const res = await fetch(
-      `/api/v1/apps/${encodeURIComponent(run.app)}/pipeline-runs/${encodeURIComponent(run.id)}/rerun`,
-      { method: 'POST' },
-    )
-    if (!res.ok) {
-      throw new ApiError(
-        res.status,
-        await readErrorMessage(res, `rerun failed: ${String(res.status)}`),
-      )
-    }
+    const path = `/api/v1/apps/${encodeURIComponent(run.app)}/pipeline-runs/${encodeURIComponent(run.id)}/rerun`
+    await withKeyedInit(path, { method: 'POST' }, async (init) => {
+      const res = await fetch(path, init)
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `rerun failed: ${String(res.status)}`),
+        )
+      }
+    })
     return { pendingApproval: false }
   }
   const { attempts } = await fetchDeployAttemptsPage(run.app)

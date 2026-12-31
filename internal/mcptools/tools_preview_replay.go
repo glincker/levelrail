@@ -17,7 +17,7 @@ func registerPreviewReplayTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: c35e918ea76f
 	addTool(server, &mcp.Tool{
 		Name:        "replay_requests_against_preview",
-		Description: "Send captured GET requests to the live app and a preview, without visitor credentials; lists status, latency and JSON shape differences.",
+		Description: "Replay captured GETs on the live app and a preview without visitor credentials; diffs status, latency and JSON shape.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in replayPreviewInput) (*mcp.CallToolResult, apiclient.PreviewReplay, error) {
 		out, err := client.ReplayAgainstPreview(ctx, in.Name, in.PR)
 		if err != nil {

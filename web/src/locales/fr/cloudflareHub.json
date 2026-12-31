@@ -577,7 +577,12 @@
       "tunnel_run": "Extraits de lancement du tunnel récupérés",
       "cert_issue": "Certificat d’origine émis",
       "cert_revoke": "Certificat d’origine révoqué",
-      "ssl_mode_set": "Mode SSL modifié"
+      "ssl_mode_set": "Mode SSL modifié",
+      "sync_run": "Synchronisation",
+      "request_dns": "Modification DNS",
+      "request_tunnels": "Modification de tunnel",
+      "request_protect": "Modification de protection",
+      "request_cloudflare": "Modification Cloudflare"
     },
     "filters": {
       "any": "Tous : {{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "Dumps chiffrés",
       "connection": "Test de connexion",
       "notTested": "Testé après la création"
-    }
+    },
+    "storageBtn": "Ajouter au stockage",
+    "storageTitle": "Ajouter au stockage",
+    "storageBody": "Enregistrer {{name}} comme destination de stockage. Les clés sont créées pour vous.",
+    "storageName": "Nom de la destination",
+    "storagePlan": "Prêt à ajouter la destination {{name}}.",
+    "storageApply": "Ajouter la destination",
+    "storageSaved": "Destination {{name}} ajoutée.",
+    "storageTestFailed": "Le test de connexion a échoué : {{message}}",
+    "storageLink": "Ouvrir les réglages de stockage",
+    "storageUnsupported": "Les destinations de stockage ne sont pas disponibles sur ce serveur."
   },
   "access": {
     "summary": "Applications : {{count}}",
@@ -1371,7 +1386,8 @@
     "save": "Enregistrer",
     "saving": "Enregistrement...",
     "removeTitle": "Retirer {{name}} ?",
-    "removeConsequence": "Levelrail oublie ce jeton et ne gère plus les domaines de ce compte."
+    "removeConsequence": "Levelrail oublie ce jeton et ne gère plus les domaines de ce compte.",
+    "zonesUnlisted": "Zones non répertoriées"
   },
   "next": {
     "title": "Prochaines étapes",

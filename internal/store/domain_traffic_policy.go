@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -37,6 +38,18 @@ func (db *DB) GetDomainTrafficPolicy(ctx context.Context, domain, kind string) (
 // ListDomainTrafficPoliciesFor returns every kind configured for domain.
 func (db *DB) ListDomainTrafficPoliciesFor(ctx context.Context, domain string) ([]DomainTrafficPolicy, error) {
 	return db.listDomainTrafficPolicies(ctx, `WHERE domain = ?`, domain)
+}
+
+// ListDomainTrafficPoliciesForDomains is ListDomainTrafficPoliciesFor for many domains in one query.
+func (db *DB) ListDomainTrafficPoliciesForDomains(ctx context.Context, domains []string) ([]DomainTrafficPolicy, error) {
+	if len(domains) == 0 {
+		return nil, nil
+	}
+	encoded, err := json.Marshal(domains)
+	if err != nil {
+		return nil, fmt.Errorf("store: list domain traffic policies: %w", err)
+	}
+	return db.listDomainTrafficPolicies(ctx, `WHERE domain IN (SELECT value FROM json_each(?))`, string(encoded))
 }
 
 // ListDomainTrafficPolicies returns every row, read by the ingress

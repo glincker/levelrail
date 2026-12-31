@@ -18,9 +18,10 @@ export function ExistingDatabasePicker({
   const options = useQuery({
     queryKey: ['existingDatabases', templateId],
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/service-templates/${encodeURIComponent(templateId)}/existing-databases`,
+        { signal },
       )
       if (!res.ok) {
         throw new ApiError(

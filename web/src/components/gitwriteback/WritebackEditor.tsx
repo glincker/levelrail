@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -97,13 +98,19 @@ export function WritebackEditor({
   if (file.isError) {
     const failed = classifyWritebackError(file.error)
     return (
-      <Alert variant="danger" data-testid="writeback-file-error">
-        {failed.kind === 'not-found'
-          ? t('file.notFound')
-          : failed.kind === 'refused'
-            ? t('file.loadFailed')
-            : failed.message}
-      </Alert>
+      <div data-testid="writeback-file-error">
+        <LoadError
+          title={
+            failed.kind === 'not-found'
+              ? t('file.notFound')
+              : failed.kind === 'refused'
+                ? t('file.loadFailed')
+                : undefined
+          }
+          error={file.error}
+          onRetry={() => void file.refetch()}
+        />
+      </div>
     )
   }
   if (result) return <ResultCard result={result} onAnother={onDone} />

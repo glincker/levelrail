@@ -1,0 +1,23 @@
+{
+  "healthy": "Saudável",
+  "attentionNeeded": "Requer atenção",
+  "reconciling": "Reconciliando",
+  "stopped": "Parado",
+  "notDeployed": "Não implantado",
+  "noStatus": "Ainda sem status",
+  "nodeOffline": "Nó offline",
+  "asleep": "Em repouso",
+  "startingUp": "Iniciando",
+  "waitingStatus": "Aguardando o primeiro status",
+  "restartToApply": "Reinicie para aplicar as alterações",
+  "lastDeployFailed": "Em execução, a última implantação falhou",
+  "deploying": "Implantando",
+  "deployingPhase": "Implantando: {{phase}}",
+  "phase": {
+    "build": "criando a imagem",
+    "rollout": "publicando",
+    "health": "verificando a saúde",
+    "cutover": "trocando o tráfego",
+    "cleanup": "limpando"
+  }
+}

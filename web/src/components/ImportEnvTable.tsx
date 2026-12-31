@@ -28,8 +28,10 @@ export function ImportEnvTable({
       >
         <thead>
           <tr className="text-left text-xs text-muted-foreground">
-            <th className="py-1 pr-2 font-medium">Variable</th>
-            <th className="py-1 pr-2 font-medium">Value</th>
+            <th className="py-1 pr-2 font-medium">
+              {tc('importEnv.variable')}
+            </th>
+            <th className="py-1 pr-2 font-medium">{tc('importEnv.value')}</th>
           </tr>
         </thead>
         <tbody>
@@ -39,11 +41,15 @@ export function ImportEnvTable({
                 <div className="font-mono text-xs">{e.key}</div>
                 <div className="mt-0.5 flex gap-1">
                   {e.required ? (
-                    <Badge variant="destructive">Required</Badge>
+                    <Badge variant="destructive">
+                      {tc('importEnv.required')}
+                    </Badge>
                   ) : null}
-                  {e.secret ? <Badge variant="warning">Secret</Badge> : null}
+                  {e.secret ? (
+                    <Badge variant="warning">{tc('importEnv.secret')}</Badge>
+                  ) : null}
                   {!e.required && e.has_default ? (
-                    <Badge variant="muted">Has default</Badge>
+                    <Badge variant="muted">{tc('importEnv.hasDefault')}</Badge>
                   ) : null}
                 </div>
               </td>
@@ -51,9 +57,12 @@ export function ImportEnvTable({
                 <Input
                   type={e.secret ? 'password' : 'text'}
                   autoComplete="off"
-                  aria-label={`Value for ${e.key}`}
+                  aria-label={tc('importEnv.valueFor', { key: e.key })}
                   value={values[e.key] ?? ''}
-                  placeholder={e.value ?? (e.has_default ? 'default' : '')}
+                  placeholder={
+                    e.value ??
+                    (e.has_default ? tc('importEnv.defaultPlaceholder') : '')
+                  }
                   onChange={(ev) => {
                     onChange(e.key, ev.target.value)
                   }}

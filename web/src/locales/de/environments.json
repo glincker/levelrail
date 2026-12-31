@@ -301,5 +301,15 @@
     "remove": "Zeitplan entfernen",
     "empty": "Noch nichts zum Schlafenlegen.",
     "covers": "Umfasst: {{names}}"
+  },
+  "sharedSecrets": {
+    "project": "Verschlüsselte Werte für alle Apps in diesem Projekt, bei jedem Deployment neu aufgelöst. Gespeicherte Werte lassen sich nicht mehr anzeigen: Sie werden nur geschrieben, nie zurückgelesen.",
+    "organization": "Verschlüsselte Werte für alle Apps in dieser Organisation, bei jedem Deployment neu aufgelöst. Gespeicherte Werte lassen sich nicht mehr anzeigen: Sie werden nur geschrieben, nie zurückgelesen.",
+    "environment": "Verschlüsselte Werte für alle Apps in dieser Umgebung, bei jedem Deployment neu aufgelöst. Gespeicherte Werte lassen sich nicht mehr anzeigen: Sie werden nur geschrieben, nie zurückgelesen.",
+    "saved": "Geheime gemeinsame Variable gespeichert.",
+    "title": "Geheime gemeinsame Variablen",
+    "remove": "{{key}} entfernen",
+    "saving": "Wird gespeichert...",
+    "save": "Geheime Variable speichern"
   }
 }

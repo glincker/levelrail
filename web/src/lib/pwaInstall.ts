@@ -14,7 +14,14 @@ function notify() {
   listeners.forEach((fn) => fn())
 }
 
+// The installed app needs the worker to say it is offline instead of showing a browser error.
+export function registerOfflineNotice(): void {
+  if (!('serviceWorker' in navigator) || !isStandalone()) return
+  void navigator.serviceWorker.register('/push-sw.js').catch(() => undefined)
+}
+
 if (typeof window !== 'undefined') {
+  registerOfflineNotice()
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
     deferred = e as InstallPromptEvent

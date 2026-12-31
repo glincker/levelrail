@@ -28,6 +28,7 @@ export function ProxyReachabilityTable({
 }: {
   domains: NetworkProxyDomain[]
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation('networkProxy')
   const appList = useAppListOptional()
   const unreachableCount = domains.filter((d) => !d.reachable).length
@@ -68,7 +69,7 @@ export function ProxyReachabilityTable({
         cell: (row) => (
           <span className="text-sm text-muted-foreground">
             {row.is_local_node
-              ? 'This control plane (local)'
+              ? tp('more.thisControlPlane')
               : row.node_name || row.node_id || '-'}
           </span>
         ),
@@ -174,6 +175,7 @@ function ReachableBadge({ row }: { row: NetworkProxyDomain }) {
 }
 
 function TlsCell({ row }: { row: NetworkProxyDomain }) {
+  useTranslation('certStatus', { useSuspense: false })
   const { t } = useTranslation('networkProxy')
   if (!row.tls_status) {
     return <span className="text-xs text-muted-foreground/60 italic">-</span>

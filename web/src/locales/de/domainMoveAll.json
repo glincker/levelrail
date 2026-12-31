@@ -80,6 +80,7 @@
     "domain_traffic_policies": "Verkehrsregeln einschließlich Länderregeln",
     "domain_limits": "Anfragelimits",
     "domain_tuning": "Proxy-Feineinstellungen",
+    "domain_key_gates": "API-Schlüsselprüfung",
     "domain_reach": "Erreichbarkeitsmodus",
     "domain_acme_challenge": "Art der Zertifikatsprüfung"
   },

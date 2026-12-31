@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -155,9 +156,7 @@ export function ImpactPreview({
       </h3>
       {query.isPending ? <Skeleton className="h-16 w-full" /> : null}
       {query.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{query.error.message}</AlertDescription>
-        </Alert>
+        <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
       {data?.guard.blocked ? (
         <Alert variant="destructive">

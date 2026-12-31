@@ -7,6 +7,9 @@ export const KIND_ICON_KINDS = [
   'token_grace_sweep_failing',
   'build_queue_paused',
   'log_drain_missed',
+  'standby_unhealthy',
+  'log_archive_failing',
+  'backup_external_failing',
 ] as const
 
 export type KindWithIcon = (typeof KIND_ICON_KINDS)[number]

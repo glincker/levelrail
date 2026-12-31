@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
+import { LoadError } from '../LoadError'
 import { BrandTile } from '../BrandLogoBadge'
 import { UrlDialog } from '../kit/UrlDialog'
 import { NamedTargetField } from '../kit/NamedTargetField'
@@ -457,13 +458,12 @@ export function PackageRegistriesCard() {
     >
       <div className="p-4">
         {list.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>{list.error.message}</AlertDescription>
-          </Alert>
+          <LoadError
+            error={list.error}
+            onRetry={() => {
+              void list.refetch()
+            }}
+          />
         ) : !list.data || list.data.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             {t('packageRegistries.empty')}

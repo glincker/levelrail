@@ -37,6 +37,7 @@ import { BELOW_LG_QUERY } from '../../lib/explorerTree'
 import { TableDataView } from './TableDataView'
 import type { RowEditState } from '../../queries/databaseRowEdit'
 import { Button } from '@/components/ui/button'
+import { DatabaseDownloadLink } from '../databases/DatabaseDownloadLink'
 import { cn } from '@/lib/utils'
 
 const RestoreTableDialog = lazy(() =>
@@ -85,6 +86,7 @@ function parseKey(
 export function SchemaExplorer({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('databases')
   const { t: tStrip } = useTranslation('dbExplorerStrip')
+  const { t: ti } = useTranslation('databaseInsights')
   // The table to prefill, '' to type one, null when closed.
   const [restoring, setRestoring] = useState<string | null>(null)
   const navigate = useNavigate()
@@ -262,7 +264,17 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {modeToggle}
-        {restoreAny}
+        <div className="flex flex-wrap gap-2">
+          {(['markdown', 'mermaid'] as const).map((format) => (
+            <DatabaseDownloadLink
+              key={format}
+              databaseName={databaseName}
+              path={`/schema/export?format=${format}`}
+              label={ti(`schema.${format}`)}
+            />
+          ))}
+          {restoreAny}
+        </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
         {compact && selected && table && !listOpen ? (

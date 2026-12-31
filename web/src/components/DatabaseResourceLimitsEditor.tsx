@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { CpuGlassIcon } from '@thesvg/ui-react'
 import type {
   DatabaseResource,
@@ -73,13 +74,13 @@ const resourcesSchema = z
       if (!Number.isFinite(n) || n <= 0) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Enter a positive whole number of MiB',
+          message: i18n.t('databases:limitsEditor.positiveMib'),
           path: ['memoryMib'],
         })
       } else if (!Number.isInteger(n)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Memory must be a whole number of MiB',
+          message: i18n.t('databases:limitsEditor.memoryWhole'),
           path: ['memoryMib'],
         })
       } else if (n < MIN_MEMORY_MIB) {
@@ -95,7 +96,7 @@ const resourcesSchema = z
       if (!Number.isFinite(n) || n <= 0) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Enter a positive number of CPU cores, e.g. 0.5',
+          message: i18n.t('databases:limitsEditor.positiveCpu'),
           path: ['cpuCores'],
         })
       }
@@ -104,7 +105,7 @@ const resourcesSchema = z
       if (!data.memoryEnabled) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Swap requires a memory limit to also be set',
+          message: i18n.t('databases:limitsEditor.swapNeedsMemory'),
           path: ['swapMib'],
         })
       }
@@ -112,13 +113,13 @@ const resourcesSchema = z
       if (!Number.isFinite(n) || n <= 0) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Enter a positive whole number of MiB',
+          message: i18n.t('databases:limitsEditor.positiveMib'),
           path: ['swapMib'],
         })
       } else if (!Number.isInteger(n)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Swap must be a whole number of MiB',
+          message: i18n.t('databases:limitsEditor.swapWhole'),
           path: ['swapMib'],
         })
       } else if (data.memoryEnabled) {
@@ -128,8 +129,7 @@ const resourcesSchema = z
         if (Number.isFinite(memoryN) && n < memoryN) {
           ctx.addIssue({
             code: 'custom',
-            message:
-              'Swap is memory+swap combined, so it must be at least the memory limit',
+            message: i18n.t('databases:limitsEditor.swapAtLeast'),
             path: ['swapMib'],
           })
         }
@@ -138,7 +138,7 @@ const resourcesSchema = z
     if (data.cpusetEnabled && !cpusetPattern.test(data.cpusetValue)) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Enter a CPU list/range, e.g. "0-3" or "0,2"',
+        message: i18n.t('databases:limitsEditor.cpuList'),
         path: ['cpusetValue'],
       })
     }
@@ -208,6 +208,7 @@ export function DatabaseResourceLimitsEditor({
 }: {
   database: DatabaseResource
 }) {
+  const { t } = useTranslation('databases')
   const { data: conditions } = useQuery(
     databaseStatusQueryOptions(database.name),
   )
@@ -237,8 +238,8 @@ export function DatabaseResourceLimitsEditor({
           // genuinely couldn't.
           toast.add({
             title: updated.resources_applied_live
-              ? 'Resource limits updated.'
-              : 'Resource limits saved. Will apply on next restart.',
+              ? t('limitsEditor.updated')
+              : t('limitsEditor.savedRestart'),
             type: 'success',
           })
         },
@@ -278,12 +279,9 @@ export function DatabaseResourceLimitsEditor({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CpuGlassIcon className="size-5" />
-          Resource limits
+          {t('limitsEditor.title')}
         </CardTitle>
-        <CardDescription>
-          Memory, CPU, swap, and CPU pinning limits applied to the container at
-          create time. Leave a limit off to run unbounded.
-        </CardDescription>
+        <CardDescription>{t('limitsEditor.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <CpuWeightNotice conditions={conditions} />
@@ -308,11 +306,13 @@ export function DatabaseResourceLimitsEditor({
                   )}
                 />
                 <FieldLabel htmlFor="db-memory-enabled">
-                  Memory limit
+                  {t('limitsEditor.memoryLimit')}
                 </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently: {formatBytes(database.resources?.memory_bytes)}
+                {t('limitsEditor.currently', {
+                  value: formatBytes(database.resources?.memory_bytes),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -322,7 +322,7 @@ export function DatabaseResourceLimitsEditor({
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="db-memory-mib">
-                          Limit (MiB)
+                          {t('limitsEditor.limitMib')}
                         </FieldLabel>
                         <Input
                           id="db-memory-mib"
@@ -353,7 +353,7 @@ export function DatabaseResourceLimitsEditor({
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No memory limit set.
+                      {t('limitsEditor.noMemory')}
                     </p>
                   )
                 }
@@ -373,10 +373,14 @@ export function DatabaseResourceLimitsEditor({
                     />
                   )}
                 />
-                <FieldLabel htmlFor="db-cpu-enabled">CPU limit</FieldLabel>
+                <FieldLabel htmlFor="db-cpu-enabled">
+                  {t('limitsEditor.cpuLimit')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently: {formatNanoCpus(database.resources?.nano_cpus)}
+                {t('limitsEditor.currently', {
+                  value: formatNanoCpus(database.resources?.nano_cpus),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -386,7 +390,7 @@ export function DatabaseResourceLimitsEditor({
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="db-cpu-cores">
-                          Limit (cores)
+                          {t('limitsEditor.limitCores')}
                         </FieldLabel>
                         <Input
                           id="db-cpu-cores"
@@ -417,7 +421,7 @@ export function DatabaseResourceLimitsEditor({
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No CPU limit set.
+                      {t('limitsEditor.noCpu')}
                     </p>
                   )
                 }
@@ -437,10 +441,14 @@ export function DatabaseResourceLimitsEditor({
                     />
                   )}
                 />
-                <FieldLabel htmlFor="db-swap-enabled">Swap limit</FieldLabel>
+                <FieldLabel htmlFor="db-swap-enabled">
+                  {t('limitsEditor.swapLimit')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently: {formatBytes(database.resources?.swap_memory_bytes)}
+                {t('limitsEditor.currently', {
+                  value: formatBytes(database.resources?.swap_memory_bytes),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -450,7 +458,7 @@ export function DatabaseResourceLimitsEditor({
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="db-swap-mib">
-                          Limit (MiB)
+                          {t('limitsEditor.limitMib')}
                         </FieldLabel>
                         <Input
                           id="db-swap-mib"
@@ -463,7 +471,7 @@ export function DatabaseResourceLimitsEditor({
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No swap limit set.
+                      {t('limitsEditor.noSwap')}
                     </p>
                   )
                 }
@@ -483,13 +491,16 @@ export function DatabaseResourceLimitsEditor({
                     />
                   )}
                 />
-                <FieldLabel htmlFor="db-cpuset-enabled">CPU pinning</FieldLabel>
+                <FieldLabel htmlFor="db-cpuset-enabled">
+                  {t('limitsEditor.pinning')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently:{' '}
-                {database.resources?.cpuset_cpus
-                  ? database.resources.cpuset_cpus
-                  : 'not set'}
+                {t('limitsEditor.currently', {
+                  value: database.resources?.cpuset_cpus
+                    ? database.resources.cpuset_cpus
+                    : t('limitsEditor.notSet'),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -499,7 +510,7 @@ export function DatabaseResourceLimitsEditor({
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="db-cpuset-value">
-                          CPUs (Docker cpuset-cpus format)
+                          {t('limitsEditor.cpusFormat')}
                         </FieldLabel>
                         <Input
                           id="db-cpuset-value"
@@ -511,7 +522,7 @@ export function DatabaseResourceLimitsEditor({
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No CPU pinning set.
+                      {t('limitsEditor.noPinning')}
                     </p>
                   )
                 }
@@ -520,7 +531,9 @@ export function DatabaseResourceLimitsEditor({
           </div>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={setResources.isPending}>
-              {setResources.isPending ? 'Saving...' : 'Save resource limits'}
+              {setResources.isPending
+                ? t('limitsEditor.saving')
+                : t('limitsEditor.save')}
             </Button>
           </div>
           {setResources.isError ? (

@@ -65,6 +65,14 @@ describe('AppPowerConfirm', () => {
     },
   )
 
+  it('says a restart rebuilds nothing', async () => {
+    await open('restart')
+    expect(
+      await screen.findByText(common.appPower.restartDescription),
+    ).toBeTruthy()
+    expect(common.appPower.restartDescription).toContain('nothing is rebuilt')
+  })
+
   it('makes the stop confirm a solid destructive button', async () => {
     await open('stop')
     const confirm = await screen.findByRole('button', {

@@ -106,7 +106,7 @@ func (w promotionWait) findReplayed(t promotionTarget, limit time.Time) (id stri
 	defer cancel()
 	oldest, newer := w.replay.window(t)
 	for {
-		if attempts, err := w.client.ListDeployAttempts(ctx, t.app); err == nil {
+		if attempts, _, err := w.client.ListDeployAttemptsPage(ctx, t.app, apiclient.DeployAttemptFilter{Limit: replayHistoryRows}); err == nil {
 			if id, superseded = matchReplayed(attempts, t.image, oldest, newer); id != "" || superseded {
 				return id, superseded
 			}

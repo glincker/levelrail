@@ -7,7 +7,7 @@ services:
             OCIS_INSECURE: true
             PROXY_TLS: false
             PROXY_HTTP_ADDR: 0.0.0.0:9200
-            OCIS_URL: https://localhost:9200
+            OCIS_URL: ${SERVICE_URL_OCIS:-https://localhost:9200}
             IDM_ADMIN_PASSWORD: ${SERVICE_PASSWORD_24_OCIS_ADMIN_PASSWORD}
         volumes:
             - config:/etc/ocis

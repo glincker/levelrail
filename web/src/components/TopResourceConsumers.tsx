@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Link } from '@tanstack/react-router'
 import { ChartColumnGlassIcon } from '@thesvg/ui-react'
 import type { AppListEntry } from '../types/appDetail'
@@ -18,11 +20,11 @@ const ROW_CAP = 5
 type RankMetric =
   'cpu_percent' | 'memory_usage_bytes' | 'network_rx_bytes' | 'disk_bytes'
 
-const RANK_OPTIONS: { key: RankMetric; label: string }[] = [
-  { key: 'cpu_percent', label: 'CPU' },
-  { key: 'memory_usage_bytes', label: 'Memory' },
-  { key: 'network_rx_bytes', label: 'Network' },
-  { key: 'disk_bytes', label: 'Disk' },
+const RANK_OPTIONS: { key: RankMetric; labelKey: string }[] = [
+  { key: 'cpu_percent', labelKey: 'top.cpu' },
+  { key: 'memory_usage_bytes', labelKey: 'top.memory' },
+  { key: 'network_rx_bytes', labelKey: 'top.network' },
+  { key: 'disk_bytes', labelKey: 'top.disk' },
 ]
 
 function valueOf(usage: AppResourceUsage, metric: RankMetric): number {
@@ -32,7 +34,11 @@ function valueOf(usage: AppResourceUsage, metric: RankMetric): number {
   return usage[metric] ?? 0
 }
 
-function formatValue(usage: AppResourceUsage, metric: RankMetric): string {
+function formatValue(
+  usage: AppResourceUsage,
+  metric: RankMetric,
+  t: TFunction,
+): string {
   switch (metric) {
     case 'cpu_percent':
       return usage.cpu_percent === undefined
@@ -47,12 +53,18 @@ function formatValue(usage: AppResourceUsage, metric: RankMetric): string {
     case 'network_rx_bytes':
       return usage.network_rx_bytes === undefined
         ? '-'
-        : `${formatBytes(usage.network_rx_bytes)} in / ${formatBytes(usage.network_tx_bytes)} out`
+        : t('top.inOut', {
+            rx: formatBytes(usage.network_rx_bytes),
+            tx: formatBytes(usage.network_tx_bytes),
+          })
     case 'disk_bytes':
       return usage.disk_read_bytes === undefined &&
         usage.disk_write_bytes === undefined
         ? '-'
-        : `${formatBytes(usage.disk_read_bytes ?? 0)} read / ${formatBytes(usage.disk_write_bytes ?? 0)} written`
+        : t('top.readWritten', {
+            read: formatBytes(usage.disk_read_bytes ?? 0),
+            written: formatBytes(usage.disk_write_bytes ?? 0),
+          })
   }
 }
 
@@ -63,6 +75,7 @@ function formatValue(usage: AppResourceUsage, metric: RankMetric): string {
 // 401/403/501 or when no app has reported a sample; any other load
 // failure is shown with Retry.
 export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
+  const { t } = useTranslation('panelCopy')
   const [rankBy, setRankBy] = useState<RankMetric>('cpu_percent')
   const { data, isPending, isError, error, refetch } = useAppResourceUsage()
 
@@ -73,7 +86,7 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
   ) {
     return (
       <LoadError
-        title="Top resource consumers"
+        title={t('top.title')}
         error={error}
         onRetry={() => void refetch()}
       />
@@ -102,7 +115,7 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
-          Top resource consumers
+          {t('top.title')}
         </CardTitle>
         <div className="flex gap-1">
           {RANK_OPTIONS.map((opt) => (
@@ -113,7 +126,7 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
               onClick={() => setRankBy(opt.key)}
               className="h-6 px-2 text-xs"
             >
-              {opt.label}
+              {t(opt.labelKey)}
             </Button>
           ))}
         </div>
@@ -133,7 +146,7 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
                 className="flex-1 font-medium text-foreground hover:underline"
               />
               <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                {formatValue(usage, rankBy)}
+                {formatValue(usage, rankBy, t)}
               </span>
               {app ? (
                 <StopStartAppButton

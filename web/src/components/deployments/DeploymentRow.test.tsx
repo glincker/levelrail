@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { makeDeployment } from '../../test/deploymentFixtures'
 import { DeploymentRow } from './DeploymentRow'
 import type { Deployment } from '../../types/deployment'
+import '../../test/allI18n'
 
 const NOW = new Date('2026-09-26T10:01:00Z').getTime()
 

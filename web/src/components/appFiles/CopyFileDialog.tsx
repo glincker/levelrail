@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useBlocker } from '@tanstack/react-router'
@@ -299,9 +300,11 @@ export function CopyFileDialog({
                   {t('copy.loading')}
                 </p>
               ) : list.isError ? (
-                <p role="alert" className="break-all text-destructive">
-                  {t('copy.listFailed', { message: list.error.message })}
-                </p>
+                <LoadError
+                  title={t('copy.listFailed', { message: list.error.message })}
+                  error={list.error}
+                  onRetry={() => void list.refetch()}
+                />
               ) : others.length === 0 ? (
                 <p>{t('copy.noApps')}</p>
               ) : (

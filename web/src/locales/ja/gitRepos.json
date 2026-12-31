@@ -197,5 +197,17 @@
     "save": "トークンを保存",
     "saving": "保存中...",
     "saved": "トークンを保存しました。"
+  },
+  "sourceRows": {
+    "connectPrompt": "リポジトリを選ぶには {{name}} を接続してください。",
+    "connect": "接続",
+    "project": "プロジェクト",
+    "branch": "ブランチ",
+    "selectBranch": "ブランチを選択",
+    "searchBranches": "ブランチを検索...",
+    "noBranchListing": "この GitLab 接続はブランチの一覧表示に対応していないため、プロジェクトのデフォルトブランチが入力されたテキスト欄になっています。",
+    "pasteUrl": "リポジトリ URL を貼り付け",
+    "deployToken": "デプロイトークン（任意、プライベートリポジトリ用）",
+    "pat": "個人アクセストークン"
   }
 }

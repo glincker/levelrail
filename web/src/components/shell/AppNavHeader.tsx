@@ -14,6 +14,7 @@ import { VERDICT_TONE } from '../health/verdictStyle'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function AppNavHeader({ name }: { name: string }) {
+  const { t: tp } = useTranslation('panelCopy')
   // A missing app is the route's own errorComponent to show; any other error still throws.
   const { data: app, error } = useQuery(appDetailQueryOptions(name))
   if (error && !(error instanceof ApiError && error.status === 404)) throw error
@@ -35,7 +36,7 @@ export function AppNavHeader({ name }: { name: string }) {
         className={NAV_ROW_CLASS}
       >
         <ArrowLeftGlassIcon size="1.4em" />
-        <span>All apps</span>
+        <span>{tp('more.allApps')}</span>
       </SidebarMenuButton>
       {rail ? null : (
         <div className="flex flex-col gap-1.5 rounded-xl border border-sidebar-border bg-sidebar-raised px-3 py-2">
@@ -57,7 +58,7 @@ export function AppNavHeader({ name }: { name: string }) {
               values={spark}
               width="fill"
               height={20}
-              ariaLabel="Request rate, last hour"
+              ariaLabel={tp('more.requestRate')}
             />
           ) : null}
         </div>

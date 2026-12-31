@@ -48,6 +48,7 @@ export const NAMESPACES = [
   'privateNetworks',
   'databases',
   'sqlSchedules',
+  'databaseAsk',
   'databaseSwitch',
   'redisExplorer',
   'dbRowEdit',
@@ -156,6 +157,7 @@ export const NAMESPACES = [
   'traffic',
   'dns',
   'domainPolicies',
+  'domainApiKeys',
   'observability',
   'previews',
   'delivery',
@@ -243,6 +245,7 @@ export const NAMESPACES = [
   'errors',
   'errorsFleet',
   'unsavedData',
+  'databaseInsights',
   'edgeAccess',
   'trafficDetail',
   'betaFeatures',
@@ -385,6 +388,8 @@ export const NAMESPACES = [
   'pagesSites',
   'appPages',
   'uiShared',
+  'chromeControls',
+  'terminalRecording',
   'relatedLinks',
   'gitSource',
   'gitConnect',
@@ -401,6 +406,7 @@ export const NAMESPACES = [
   'supplyProvenance',
   'projectHealth',
   'certBudget',
+  'tlsReport',
   'trustedCas',
   'ownCerts',
   'appRows',
@@ -543,6 +549,22 @@ export const NAMESPACES = [
   'previewBudget',
   'deadLetterRetry',
   'setupLinks',
+  'imageHistory',
+  'buildContext',
+  'deployLogSearch',
+  'deliveryFailures',
+  'verifyAgain',
+  'runNowFix',
+  'deployHooks',
+  'supplyChain',
+  'recentChanges',
+  'dashboardUrl',
+  'panelCopy',
+  'statusText',
+  'certStatus',
+  'buildAdvice',
+  'attentionList',
+  'overviewSuggestions',
 ] as const
 
 void i18n
@@ -574,8 +596,10 @@ setActiveLocale(i18n.language)
 if (typeof document !== 'undefined') syncDocumentLanguage(i18n)
 // The namespace union is too deep for the typed t(), so call it untyped.
 const untypedT = (
-  i18n.t as unknown as (k: string, o: { defaultValue: string }) => string
+  i18n.t as unknown as (k: string, o: Record<string, unknown>) => string
 ).bind(i18n)
-setTranslator((key, defaultValue) => untypedT(key, { defaultValue }))
+setTranslator((key, defaultValue, values) =>
+  untypedT(key, { ...values, defaultValue }),
+)
 
 export default i18n

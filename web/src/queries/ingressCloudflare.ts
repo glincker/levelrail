@@ -36,9 +36,9 @@ async function readJSON(
 export function ingressCloudflareQueryOptions() {
   return queryOptions({
     queryKey: ingressCloudflareKey,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON(
-        await fetch('/api/v1/settings/ingress/cloudflare'),
+        await fetch('/api/v1/settings/ingress/cloudflare', { signal }),
         'fetch cloudflare preset',
       ),
     staleTime: 30_000,

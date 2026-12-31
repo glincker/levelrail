@@ -1,0 +1,32 @@
+{
+  "title": "TLS-Bericht",
+  "description": "Protokollversionen, Kette und Resttage für jede Domain.",
+  "run": "Alle Domains prüfen",
+  "checking": "Wird geprüft...",
+  "attention_one": "{{count}} braucht Aufmerksamkeit",
+  "attention_other": "{{count}} brauchen Aufmerksamkeit",
+  "allGood": "Alles in Ordnung",
+  "empty": "Keine Domains zu prüfen.",
+  "skipped_one": "{{count}} weitere Domain wurde nicht geprüft.",
+  "skipped_other": "{{count}} weitere Domains wurden nicht geprüft.",
+  "chain_one": "{{count}} Zertifikat in der Kette",
+  "chain_other": "{{count}} Zertifikate in der Kette",
+  "daysLeft_one": "{{count}} Tag übrig",
+  "daysLeft_other": "{{count}} Tage übrig",
+  "status": {
+    "ok": "OK",
+    "warn": "Warnung",
+    "fail": "Jetzt beheben",
+    "unknown": "Keine Antwort"
+  },
+  "fix": {
+    "unreachable": "Richten Sie DNS auf Ihren Server, öffnen Sie Port 443 und diagnostizieren Sie dann die Domain.",
+    "expired": "Erneuern Sie das Zertifikat jetzt oder laden Sie ein neues hoch.",
+    "expires_soon": "Prüfen Sie, ob die Erneuerung funktioniert, oder laden Sie ein neues Zertifikat hoch.",
+    "legacy_protocol": "Deaktivieren Sie TLS 1.0 und 1.1 auf dem System, das für diese Domain antwortet, etwa CDN oder Proxy.",
+    "below_policy": "Der Ingress verlangt TLS 1.3, diese Domain akzeptiert jedoch 1.2. Setzen Sie dasselbe Minimum auf dem vorgeschalteten CDN oder Proxy.",
+    "no_tls13": "Aktivieren Sie TLS 1.3 auf dem System, das für diese Domain antwortet.",
+    "self_signed": "Ersetzen Sie das selbstsignierte Zertifikat durch eines einer öffentlichen Zertifizierungsstelle.",
+    "incomplete_chain": "Laden Sie die vollständige Kette samt Zwischenzertifikaten hoch."
+  }
+}

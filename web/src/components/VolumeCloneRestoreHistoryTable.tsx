@@ -36,13 +36,13 @@ export function VolumeCloneRestoreHistoryTable({
     () => [
       {
         id: 'status',
-        header: 'Status',
+        header: t('restoreColumns.status'),
         primary: true,
         cell: (r) => <RestoreStatusCell status={r.status} error={r.error} />,
       },
       {
         id: 'new',
-        header: 'New volume',
+        header: t('restoreColumns.newVolume'),
         cell: (r) => (
           <span className="font-mono text-xs text-foreground">
             {r.new_volume_name}
@@ -51,7 +51,7 @@ export function VolumeCloneRestoreHistoryTable({
       },
       {
         id: 'backup',
-        header: 'From backup',
+        header: t('restoreColumns.fromBackup'),
         priority: 2,
         cell: (r) => (
           <span className="text-muted-foreground">{r.backup_history_id}</span>
@@ -59,7 +59,7 @@ export function VolumeCloneRestoreHistoryTable({
       },
       {
         id: 'started',
-        header: 'Started',
+        header: t('restoreColumns.started'),
         priority: 2,
         cell: (r) => (
           <span className="text-muted-foreground">
@@ -69,7 +69,7 @@ export function VolumeCloneRestoreHistoryTable({
       },
       {
         id: 'finished',
-        header: 'Finished',
+        header: t('restoreColumns.finished'),
         priority: 3,
         cell: (r) => (
           <span className="text-muted-foreground">
@@ -145,7 +145,7 @@ export function VolumeCloneRestoreHistoryTable({
     <div className="flex flex-col gap-2">
       {failure}
       <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-        Restored as new volume
+        {t('restoreColumns.asNewVolume')}
       </h3>
       <ResponsiveTable
         rows={history}

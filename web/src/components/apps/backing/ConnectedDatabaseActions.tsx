@@ -9,6 +9,7 @@ import { engineHasBackups } from '@/lib/databaseCatalog'
 import { useBackupTargetsOptional } from '../../../queries/backupTargets'
 import { useTriggerBackup } from '../../../queries/backupHistory'
 import { databaseListQueryOptions } from '../../../queries/databases'
+import { statusText } from '../../../lib/statusText'
 import type { DatabaseListEntry } from '../../../types/databaseDetail'
 
 const PROVISION_POLL_MS = 3000
@@ -23,6 +24,7 @@ export function ConnectedDatabaseActions({
   databaseName,
 }: Readonly<{ databaseName: string }>) {
   const { t } = useTranslation('appServices')
+  useTranslation('statusText', { useSuspense: false })
   const { data } = useQuery({
     ...databaseListQueryOptions(),
     refetchInterval: (query) => {
@@ -65,7 +67,7 @@ export function ConnectedDatabaseActions({
     <div className="space-y-1">
       <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
         <Badge variant={failed ? 'destructive' : db.status.variant}>
-          {failed ? t('backing.failed') : db.status.label}
+          {failed ? t('backing.failed') : statusText(db.status.label)}
         </Badge>
         {starting ? (
           <span className="text-muted-foreground">

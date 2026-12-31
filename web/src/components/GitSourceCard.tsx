@@ -1,8 +1,8 @@
+import { LoadError } from '@/components/LoadError'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { lazy, Suspense, useState } from 'react'
-import { Alert } from '@/components/ui/alert'
 import { useTranslation } from 'react-i18next'
-import { GitBranchGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { GitBranchGlassIcon } from '@thesvg/ui-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
@@ -211,10 +211,7 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
         ) : null}
 
         {otherError ? (
-          <Alert variant="danger" className="flex items-start gap-2">
-            <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
-            <p className="text-sm">{otherError.message}</p>
-          </Alert>
+          <LoadError error={otherError} onRetry={() => void query.refetch()} />
         ) : null}
 
         {justConnected ? (

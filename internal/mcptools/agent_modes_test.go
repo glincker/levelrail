@@ -5,6 +5,8 @@ import (
 	goflag "flag"
 	"os"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/experimental"
 )
 
 var updateAgentModes = goflag.Bool("update-agent-modes", false, "rewrite web/src/lib/agentModes.gen.json")
@@ -14,6 +16,7 @@ const agentModesFile = "../../web/src/lib/agentModes.gen.json"
 // agentModeCount describes what the dashboard's config for one mode loads.
 type agentModeCount struct {
 	// Tools and Tokens are the listing at session start, All* after every toolset is on.
+	// Every experimental feature is on (see TestMain), so a default server lists fewer.
 	Tools     int `json:"tools"`
 	Tokens    int `json:"tokens"`
 	AllTools  int `json:"allTools"`
@@ -70,5 +73,31 @@ func TestAgentModeCountsFile(t *testing.T) {
 			t.Errorf("%s: %d/%d tools, %s says %d/%d: run go test ./internal/mcptools -run TestAgentModeCountsFile -update-agent-modes",
 				mode, g.Tools, g.AllTools, agentModesFile, w.Tools, w.AllTools)
 		}
+	}
+}
+
+func TestAgentModeCountsIncludeGatedTools(t *testing.T) {
+	b, err := os.ReadFile(agentModesFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorded := map[string]agentModeCount{}
+	if err := json.Unmarshal(b, &recorded); err != nil {
+		t.Fatal(err)
+	}
+	experimental.Set()
+	defer experimental.Set(experimental.All()...)
+	gated := 0
+	for name, m := range toolTable {
+		if f, ok := experimentalFeature(name, m); ok && !experimental.Enabled(f) && !m.WriteGated() {
+			gated++
+		}
+	}
+	if gated == 0 {
+		t.Fatal("no gated tools: drop the note that the recorded counts include them")
+	}
+	want := recorded[string(ModeFull)].AllTools - gated
+	if got := len(listAll(t, Options{Mode: ModeFull})); got != want {
+		t.Errorf("full mode with features off lists %d tools, want the recorded count minus %d gated = %d", got, gated, want)
 	}
 }

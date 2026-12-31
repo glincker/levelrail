@@ -209,6 +209,9 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerProxmoxTools(server, client)
 	registerReverseDNSTools(server, client)
 	registerDockerLintTools(server, client)
+	registerTriageTools(server, client)
+	registerDatabaseInsightTools(server, client)
+	registerAppQueueTools(server, client)
 
 	registerPrompts(server, opts)
 	registerResources(server, client)

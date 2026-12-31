@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { CheckGlassIcon, CopyGlassIcon, KeyGlassIcon } from '@thesvg/ui-react'
@@ -16,6 +17,7 @@ import { RotatePipelineOIDCKeyDialog } from './RotatePipelineOIDCKeyDialog'
 // need this for.
 export function PipelineOIDCCard() {
   const { data } = usePipelineOIDCInfo()
+  const { t } = useTranslation('pipelines')
   const [copied, setCopied] = useState(false)
 
   if (!data?.configured || !data.jwks_url) {
@@ -27,12 +29,10 @@ export function PipelineOIDCCard() {
       <KeyGlassIcon className="size-5" aria-hidden="true" />
       <AlertDescription className="space-y-2">
         <p>
-          Jobs can mint OIDC tokens for cloud provider federation (AWS IAM, GCP
-          workload identity, Vault). Wire this JWKS URL to the provider's trust
-          policy.{' '}
+          {t('oidc.body')}{' '}
           <HelpLink
             path="/pipelines-oidc"
-            label="Setup guide"
+            label={t('oidc.guide')}
             variant="inline"
           />
         </p>
@@ -55,7 +55,7 @@ export function PipelineOIDCCard() {
             ) : (
               <CopyGlassIcon size="1.4em" />
             )}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('oidc.copied') : t('oidc.copy')}
           </Button>
         </div>
         {data.rotation_supported ? (

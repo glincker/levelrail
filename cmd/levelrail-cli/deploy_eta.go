@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // previousBuildDuration returns how long the newest finished healthy build of the app took, so a
 // running build can show what to expect. Zero means no usable history; errors are not worth surfacing.
 func previousBuildDuration(ctx context.Context, client *Client, name, skipID string) time.Duration {
-	attempts, err := client.ListDeployAttempts(ctx, name)
+	attempts, _, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: deployPollPage})
 	if err != nil {
 		return 0
 	}

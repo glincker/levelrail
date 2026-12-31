@@ -278,10 +278,11 @@ export async function fetchNodeDrainPlan(
 // The drain plan plus what is on the server and which cloud server it is.
 export async function fetchNodeRetirePlan(
   nodeId: string,
+  signal?: AbortSignal,
 ): Promise<NodeDrainPlan> {
   return apiRequest<NodeDrainPlan>(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain-plan?retire=true`,
-    { fallbackMessage: 'plan retire failed' },
+    { fallbackMessage: 'plan retire failed', signal },
   )
 }
 

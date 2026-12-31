@@ -3,13 +3,13 @@ package models
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-var swapGroupRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var swapGroupRe = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // validateSwapGroup normalizes and validates a swap group name. Empty
 // means no group and is always valid.

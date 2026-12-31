@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -171,6 +172,9 @@ function History() {
           {t('automation.auditLink')}
         </Link>
       </div>
+      {runs.isError && !runs.data ? (
+        <LoadError error={runs.error} onRetry={() => void runs.refetch()} />
+      ) : null}
       {runs.data?.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           {t('automation.historyEmpty')}
@@ -292,8 +296,17 @@ function DnsWriter({ current }: Readonly<{ current: string }>) {
 // the history of recent runs.
 export function DomainAutomationCard() {
   const { t } = useTranslation('domains')
-  const { data } = useDomainAutomation()
+  const automation = useDomainAutomation()
+  const { data } = automation
   const update = useUpdateDomainAutomation()
+  if (automation.isError && !data) {
+    return (
+      <LoadError
+        error={automation.error}
+        onRetry={() => void automation.refetch()}
+      />
+    )
+  }
   if (!data) return null
 
   const policy: GoLivePolicy = {

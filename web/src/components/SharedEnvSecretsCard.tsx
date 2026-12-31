@@ -53,12 +53,6 @@ const SharedSecretRotation = lazy(() =>
 // A name filter only helps once the list no longer fits on a screen.
 const FILTER_AFTER = 8
 
-const scopeLabel: Record<SharedEnvScope, string> = {
-  project: 'project',
-  organization: 'organization',
-  environment: 'environment',
-}
-
 // Manages secret-marked shared env vars at a project/organization/
 // environment scope: encrypted the same way an app's own SecretsEditor
 // handles { secret: true } env vars (internal/secrets, reused unchanged
@@ -124,7 +118,7 @@ function ScopedCard({ scope, id, bare = false }: CardProps) {
           void offerRestart({ changed: [values.key.trim()], removed: [] }, [])
           reset({ key: '', value: '' })
           setRevealValue(false)
-          toast.add({ title: 'Secret shared variable saved.', type: 'success' })
+          toast.add({ title: t('sharedSecrets.saved'), type: 'success' })
         },
         onError: (error) => {
           if (error instanceof SecretsNotConfiguredError) {
@@ -136,7 +130,7 @@ function ScopedCard({ scope, id, bare = false }: CardProps) {
   })
 
   if (notConfigured) {
-    return <SecretNotConfiguredCard title="Secret shared variables" />
+    return <SecretNotConfiguredCard title={t('sharedSecrets.title')} />
   }
 
   const generalError =
@@ -157,14 +151,9 @@ function ScopedCard({ scope, id, bare = false }: CardProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LockGlassIcon className="size-5" />
-            Secret shared variables
+            {t('sharedSecrets.title')}
           </CardTitle>
-          <CardDescription>
-            Encrypted values shared with every app filed under this{' '}
-            {scopeLabel[scope]}, resolved fresh at deploy time. There is no way
-            to view a value once saved: this only writes a value, it never reads
-            one back.
-          </CardDescription>
+          <CardDescription>{t(`sharedSecrets.${scope}`)}</CardDescription>
         </CardHeader>
       )}
       <CardContent className={bare ? 'px-0' : undefined}>
@@ -227,7 +216,7 @@ function ScopedCard({ scope, id, bare = false }: CardProps) {
                     }
                     setConfirmKey(k.key)
                   }}
-                  aria-label={`Remove ${k.key}`}
+                  aria-label={t('sharedSecrets.remove', { key: k.key })}
                 >
                   <XGlassIcon className="size-5" />
                 </Button>
@@ -304,7 +293,9 @@ function ScopedCard({ scope, id, bare = false }: CardProps) {
           />
           <div className="mt-3">
             <Button type="submit" size="sm" disabled={setSecret.isPending}>
-              {setSecret.isPending ? 'Saving...' : 'Save secret variable'}
+              {setSecret.isPending
+                ? t('sharedSecrets.saving')
+                : t('sharedSecrets.save')}
             </Button>
           </div>
           {generalError ? (

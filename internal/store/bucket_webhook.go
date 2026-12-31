@@ -177,7 +177,7 @@ func (db *DB) AddBucketWebhookDelivery(ctx context.Context, d BucketWebhookDeliv
 		(id, webhook_id, event_id, event_type, payload, state, attempts, next_attempt_at, last_status, last_error, created_at, delivered_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		d.ID, d.WebhookID, d.EventID, d.EventType, d.Payload, d.State, d.Attempts, statusTime(d.NextAttemptAt),
-		d.LastStatus, secretmask.Mask(d.LastError), statusTime(d.CreatedAt), delivered)
+		d.LastStatus, secretmask.Mask(d.LastError), d.CreatedAt.UTC().Format(appEventTimeFormat), delivered)
 	if err != nil {
 		return false, fmt.Errorf("store: add bucket webhook delivery: %w", err)
 	}

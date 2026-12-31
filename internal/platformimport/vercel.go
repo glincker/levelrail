@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // DefaultVercelURL is the public Vercel REST API.
@@ -56,7 +57,7 @@ func (s *VercelSource) WithTeam(id string) *VercelSource {
 }
 
 // vercelTeamPattern accepts a team id (team_...) or a team slug.
-var vercelTeamPattern = regexp.MustCompile(`^(team_[A-Za-z0-9]{4,64}|[a-z0-9](?:[a-z0-9_-]{0,62}[a-z0-9])?)$`)
+var vercelTeamPattern = lazyre.New(`^(team_[A-Za-z0-9]{4,64}|[a-z0-9](?:[a-z0-9_-]{0,62}[a-z0-9])?)$`)
 
 // ValidateVercelTeam trims and checks a team id or slug before it reaches a query string.
 func ValidateVercelTeam(s string) (string, error) {

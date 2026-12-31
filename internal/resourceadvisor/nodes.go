@@ -119,7 +119,7 @@ func hostFindings(n Node, res []Resource, th Thresholds, now time.Time) []Findin
 		f := newFinding(KindCapacityUnknown, SeverityInfo, nodeRef(n))
 		f.Title = fmt.Sprintf("Memory capacity is not reported for %s", nodeLabel(n))
 		f.Why = "Without host memory the dashboard cannot compare reserved limits with capacity, and the advisor cannot tell how close the server is to running out."
-		f.Action = &Action{Type: ActionManual, Instructions: "Host memory is recorded per node only for the control plane's own node once it has a node identity (APP_MESH_ENABLED=1). Remote nodes do not report it yet."}
+		f.Action = &Action{Type: ActionManual, Instructions: "The control plane records its own host memory once it has a node identity (APP_MESH_ENABLED=1). A remote node reports it through its agent, so check that the agent is connected and up to date."}
 		if n.NoIdentity {
 			f.Why = "This server has no node record (mesh is off), so host memory is not recorded per node and the dashboard shows Capacity not reported. The advisor reads host memory directly for its own checks."
 		}

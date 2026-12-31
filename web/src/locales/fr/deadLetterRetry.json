@@ -1,4 +1,10 @@
 {
   "all": "Tout réessayer ({{count}})",
-  "result": "{{sent}} envoyés, {{failed}} en échec"
+  "result": "{{sent}} envoyés, {{failed}} en échec",
+  "discardAll": "Tout ignorer ({{count}})",
+  "discardTitle": "Ignorer tous les appels en échec ({{count}}) ?",
+  "discardConsequence": "Ils sont retirés de cette liste et ne pourront pas être réessayés.",
+  "discardConfirm": "Tout ignorer",
+  "discardPending": "Suppression...",
+  "discardResult": "{{discarded}} ignorés, {{failed}} en échec"
 }

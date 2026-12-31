@@ -191,5 +191,103 @@
   },
   "metricChart": {
     "downloadCsv": "Baixar dados de {{title}} em CSV"
+  },
+  "created": {
+    "app": "App \"{{name}}\" criado.",
+    "database": "Banco de dados \"{{name}}\" criado.",
+    "autoPlaced": "Alocado automaticamente no nó \"{{node}}\" (distribuição simples)."
+  },
+  "cron": {
+    "daily": "Diário",
+    "weekly": "Semanal",
+    "custom": "Expressão cron personalizada",
+    "weekday": "Dia da semana",
+    "time": "Horário",
+    "expression": "Expressão cron"
+  },
+  "attempt": {
+    "running": "Em execução",
+    "succeeded": "Concluído",
+    "failed": "Falhou"
+  },
+  "preflight": {
+    "pass": "Aprovado",
+    "warn": "Aviso",
+    "fail": "Falhou",
+    "empty": "Nada para verificar ainda. Preencha mais o formulário e execute novamente.",
+    "results": "Resultados da verificação prévia"
+  },
+  "volumeBackup": {
+    "scheduleSaved": "Agendamento de backup salvo.",
+    "scheduleSaveFailed": "Não foi possível salvar o agendamento de backup.",
+    "scheduleRemoved": "Agendamento de backup removido.",
+    "scheduleRemoveFailed": "Não foi possível remover o agendamento de backup.",
+    "runsOn": "Executa no agendamento \"{{schedule}}\", {{retention}}.",
+    "none": "Nenhum backup recorrente configurado para este volume.",
+    "verifyStarted": "Verificação iniciada.",
+    "verifyStartedBody": "O selo é atualizado automaticamente ao terminar.",
+    "verifyFailed": "Não foi possível iniciar a verificação."
+  },
+  "container": {
+    "actionsFor": "Ações para {{name}}",
+    "stopped": "\"{{name}}\" parado.",
+    "stop": "Parar",
+    "remove": "Remover",
+    "removeTitle": "Remover “{{name}}”?",
+    "removeBody": "Para e exclui este contêiner. Ele não é gerenciado pelo Levelrail, então nada o recria. Não é possível desfazer.",
+    "removed": "Contêiner \"{{name}}\" removido.",
+    "removing": "Removendo...",
+    "removeButton": "Remover contêiner"
+  },
+  "cancel": "Cancelar",
+  "appPower": {
+    "waking": "Despertando \"{{name}}\".",
+    "starting": "Iniciando \"{{name}}\".",
+    "stopping": "Parando \"{{name}}\".",
+    "wakingBusy": "Despertando...",
+    "wakeNow": "Despertar agora",
+    "startingBusy": "Iniciando...",
+    "start": "Iniciar",
+    "stoppingBusy": "Parando...",
+    "stop": "Parar"
+  },
+  "invite": {
+    "revoke": "Revogar",
+    "title": "Revogar o convite de {{email}}?",
+    "body": "O link do convite para de funcionar imediatamente. Não é possível desfazer.",
+    "revoked": "Convite de {{email}} revogado.",
+    "revoking": "Revogando...",
+    "button": "Revogar convite"
+  },
+  "mesh": {
+    "requested": "Ressincronização da malha solicitada para \"{{name}}\".",
+    "fleet": "Toda a frota é reconciliada imediatamente, não só este nó.",
+    "noNudger": "Não há gatilho de reconciliação neste plano de controle; a frota converge na próxima passagem agendada.",
+    "failed": "Não foi possível solicitar a reentrada na malha de \"{{name}}\".",
+    "requesting": "Solicitando...",
+    "rejoin": "Reentrar"
+  },
+  "environment": {
+    "protected": "Protegido",
+    "protect": "Proteger {{name}}",
+    "unprotect": "Desproteger {{name}}",
+    "nowProtected": "O ambiente \"{{name}}\" agora está protegido.",
+    "nowUnprotected": "O ambiente \"{{name}}\" agora está desprotegido.",
+    "updateFailed": "Não foi possível atualizar o ambiente."
+  },
+  "envDiff": {
+    "unsaved": "Alterações não salvas",
+    "added": "Adicionadas",
+    "changed": "Alteradas",
+    "removed": "Removidas",
+    "saved": "Variáveis salvas."
+  },
+  "org": {
+    "delete": "Excluir",
+    "title": "Excluir “{{name}}”?",
+    "body": "Apenas o rótulo da organização é removido. Os projetos continuam rodando, só ficam sem organização. Não é possível desfazer aqui.",
+    "deleted": "Organização \"{{name}}\" excluída.",
+    "deleting": "Excluindo...",
+    "button": "Excluir organização"
   }
 }

@@ -317,5 +317,24 @@
     "addPassword": "チェックにパスワードを追加",
     "accept401": "401 を稼働中とする",
     "accept401Note": "401 を稼働中とする場合、確認できるのはサーバーの応答だけで、アプリの動作ではありません。"
+  },
+  "duplicate": {
+    "action": "{{name}}を複製",
+    "name": "{{name}} (コピー)",
+    "title": "{{name}}の複製",
+    "secretsLost": "ヘッダーの値とリクエスト本文は再表示されないため、このコピーには含まれません。もう一度追加してください (APIとWebSocketはここで、HTTPはCLIの monitors edit --header で)。",
+    "newPingUrl": "コピーには独自のping URLが発行され、保存時に一度だけ表示されます。元のURLはそのまま使えます。"
+  },
+  "bulk": {
+    "pauseAll": "すべて一時停止",
+    "resumeAll": "すべて再開",
+    "pauseDescription": "一時停止するモニター: {{count}}。再開するまでチェックとアラートは停止します。",
+    "resumeRemembered": "再開するモニター: {{count}}。「すべて一時停止」で止めたものだけで、他は停止したままです。",
+    "resumeEvery": "再開するモニター: {{count}}。「すべて一時停止」の記録がないため、停止中のすべてを再開します。",
+    "pending": "処理中...",
+    "paused": "一時停止したモニター: {{count}}",
+    "resumed": "再開したモニター: {{count}}",
+    "failed": "失敗したモニター: {{count}}",
+    "failure": "{{name}}: {{message}}"
   }
 }

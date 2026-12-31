@@ -587,5 +587,35 @@
   "nodeFull": {
     "freeDisk": "Speicherplatz freigeben",
     "scope": "Die Bereinigung gilt nur für diesen Server."
+  },
+  "customDelete": {
+    "ariaLabel": "Vorlage \"{{name}}\" löschen",
+    "title": "„{{name}}“ löschen?",
+    "body": "Entfernt diese Vorlage aus dem Katalog. Die App, aus der sie gespeichert wurde, und alle Apps, die bereits daraus bereitgestellt wurden, bleiben unverändert. Dies kann nicht rückgängig gemacht werden.",
+    "toast": "Vorlage \"{{name}}\" gelöscht.",
+    "cancel": "Abbrechen",
+    "pending": "Wird gelöscht...",
+    "confirm": "Löschen"
+  },
+  "saveAs": {
+    "nameRequired": "Name ist erforderlich",
+    "savedBody": "„{{name}}“ ist gespeichert. Sie erscheint jetzt unter „Ihre Vorlagen“ im Vorlagenmarktplatz und kann erneut bereitgestellt werden.",
+    "noSecrets": "Es wurden keine geheimen Werte erfasst",
+    "secretHint": "Geheime, datenbank- und vault-gestützte Umgebungswerte werden nie in eine Vorlage kopiert, nur der Schlüsselname. Beim Bereitstellen dieser Vorlage wird vor dem Start ein echter Wert abgefragt, so wie bei einem integrierten Katalogeintrag, der Konfiguration benötigt.",
+    "savedToast": "„{{name}}“ als Vorlage gespeichert.",
+    "trigger": "Als Vorlage speichern",
+    "savedTitle": "Vorlage gespeichert",
+    "savedDesc": "Die aktuelle Konfiguration von „{{name}}“ ist jetzt eine wiederverwendbare Vorlage.",
+    "done": "Fertig",
+    "title": "„{{name}}“ als Vorlage speichern",
+    "desc": "Erfasst Image, Ports, Umgebungsvariablen, Volumes, Befehl, Health Check und Limits dieser App als Ein-Klick-Vorlage, die Sie oder ein Teammitglied erneut bereitstellen können. Geheime, datenbank- und vault-gestützte Werte werden nie erfasst, nur ihre Schlüsselnamen.",
+    "nameLabel": "Vorlagenname",
+    "descLabel": "Beschreibung (optional)",
+    "descPlaceholder": "Worum es sich bei diesem Stack handelt, damit Teammitglieder ihn wiedererkennen",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert...",
+    "save": "Vorlage speichern",
+    "needValue_one": "{{count}} Umgebungsvariable benötigt einen Wert",
+    "needValue_other": "{{count}} Umgebungsvariablen benötigen einen Wert"
   }
 }

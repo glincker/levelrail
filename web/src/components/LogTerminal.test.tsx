@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import observabilityEn from '../locales/en/observability.json'
+import commonEn from '../locales/en/common.json'
 import uiSharedEn from '../locales/en/uiShared.json'
 import { LogTerminal } from './LogTerminal'
 import type { LogLine } from '../hooks/useLogStream'
@@ -10,9 +12,15 @@ import type { LogLine } from '../hooks/useLogStream'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['uiShared'],
+  ns: ['uiShared', 'observability', 'common'],
   defaultNS: 'uiShared',
-  resources: { en: { uiShared: uiSharedEn } },
+  resources: {
+    en: {
+      uiShared: uiSharedEn,
+      observability: observabilityEn,
+      common: commonEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 

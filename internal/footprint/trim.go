@@ -18,9 +18,9 @@ const (
 	EnvTrimMinIdleMB   = "APP_MEM_TRIM_MIN_IDLE_MB"
 	EnvTrimBootDelay   = "APP_MEM_TRIM_BOOT_DELAY"
 	DefaultTrimBoot    = 12 * time.Second
-	DefaultGCPercent   = 50
-	DefaultTrimEvery   = 2 * time.Minute
-	DefaultTrimIdleMB  = 24
+	DefaultGCPercent   = 25
+	DefaultTrimEvery   = time.Minute
+	DefaultTrimIdleMB  = 4
 	trimLoopName       = "memory trim"
 	bytesPerMB         = 1 << 20
 	maxGCPercentAccept = 400
@@ -76,7 +76,7 @@ func RunTrim(ctx context.Context, logger *slog.Logger, getenv func(string) strin
 	}
 	go trimOnceAfterBoot(ctx, getenv)
 	if live == nil {
-		_ = Every(ctx, trimLoopName, every, logger, func(context.Context) error {
+		Schedule(ctx, trimLoopName, every, logger, func(context.Context) error {
 			trimIfIdle(minIdle)
 			return nil
 		})
@@ -84,7 +84,7 @@ func RunTrim(ctx context.Context, logger *slog.Logger, getenv func(string) strin
 	}
 	var lastTrim time.Time
 	var lastGC, lastPct, lastMB = -1, -1, -1
-	_ = Every(ctx, trimLoopName, DefaultSettingsPoll, logger, func(ctx context.Context) error {
+	Schedule(ctx, trimLoopName, DefaultSettingsPoll, logger, func(ctx context.Context) error {
 		if live.GCPercent != nil && getenv("GOGC") == "" {
 			if n := live.GCPercent(ctx); n > 0 && n != lastGC {
 				debug.SetGCPercent(n)

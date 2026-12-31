@@ -130,6 +130,16 @@ accepts one `SELECT`, `SHOW`, `DESCRIBE`, or `EXPLAIN` statement with row,
 time, size, and memory limits. Comments, `SETTINGS`, `FORMAT`, the `system`
 database, and functions that reach files or other servers are rejected.
 
+## Export the schema
+
+Schema export is beta and has not been tested on a live server.
+
+The schema browser can export tables, columns and foreign keys as markdown or as a mermaid diagram. It holds no rows, column defaults or index definitions. It needs `read:sensitive`. From the CLI:
+
+```bash
+levelrail-cli databases schema-export main --format mermaid --file schema.mmd
+```
+
 ## CLI
 
 ```bash
@@ -270,6 +280,7 @@ Defaults are tunable through environment variables on the control plane.
 | Route | Purpose |
 | --- | --- |
 | `GET /api/v1/databases/{name}/schema` | Schemas, tables, columns, indexes. |
+| `GET /api/v1/databases/{name}/schema/export?format=` | Tables, columns and foreign keys as `markdown` or `mermaid`. |
 | `GET /api/v1/databases/{name}/schema-compare?with={other}` | Differences between two PostgreSQL databases and the SQL that makes `{name}` match `{other}`. Needs read access to both. |
 | `GET /api/v1/databases/{name}/tables/{schema}/{table}/rows` | One page of rows (`limit`, `offset`, `sort`, `dir`, `filter_column`, `filter_op`, `filter_value`). |
 | `POST /api/v1/databases/{name}/query` | Read-only statement (`{"sql": "..."}`). |

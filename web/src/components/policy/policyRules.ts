@@ -10,6 +10,7 @@ export const VALUED_RULES: PolicyRuleId[] = [
   'allowed_registries',
   'forbid_host_mounts',
   'required_labels',
+  'refused_licenses',
 ]
 
 /** Rules whose limit is optional: empty falls back to the server setting. */

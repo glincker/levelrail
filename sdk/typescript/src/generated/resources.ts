@@ -241,6 +241,8 @@ export function createResources(op: Bind) {
       appChanges: op("handleAppChanges"),
       /** Read-only "what this would cost elsewhere" estimate (cost_estimate.go): compares the app's declared or obse... Requires `read`. GET /api/v1/apps/{name}/cost-estimate */
       appCostEstimate: op("handleAppCostEstimate"),
+      /** Lists the failed webhook and notification deliveries of one app. Requires `read`. GET /api/v1/apps/{name}/delivery-failures */
+      appDeliveryFailures: op("handleAppDeliveryFailures"),
       /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
       appDeliveryMetrics: op("handleAppDeliveryMetrics"),
       /** Returns the typed difference between the app at from and at to. Requires `read`. GET /api/v1/apps/{name}/diff */
@@ -255,6 +257,8 @@ export function createResources(op: Bind) {
       appEgressReport: op("handleAppEgressReport"),
       /** Exports one app as declarative documents, shows how the repository copy differs from live state, and commit... Requires `write:sensitive`. POST /api/v1/apps/{name}/iac/export */
       appIaCGitExport: op("handleAppIaCGitExport"),
+      /** Returns the image size of each past deploy of an app. Requires `read`. GET /api/v1/apps/{name}/image-history */
+      appImageHistory: op("handleAppImageHistory"),
       /** App Listening Ports Requires `read`. GET /api/v1/apps/{name}/listening-ports */
       appListeningPorts: op("handleAppListeningPorts"),
       /** Lists recent failed jobs of one queue. Requires `read`. GET /api/v1/apps/{name}/queues/{database}/{queue}/failed */
@@ -421,6 +425,8 @@ export function createResources(op: Bind) {
       clearDomainClientCert: op("handleClearDomainClientCert"),
       /** Clear Domain Error Pages Requires `deploy`. DELETE /api/v1/apps/{name}/domains/{domain}/error-pages */
       clearDomainErrorPages: op("handleClearDomainErrorPages"),
+      /** Handles DELETE .../domains/{domain}/key-gate. Requires `root`. DELETE /api/v1/apps/{name}/domains/{domain}/key-gate */
+      clearDomainKeyGate: op("handleClearDomainKeyGate"),
       /** Handles DELETE .../limits. Requires `deploy`. DELETE /api/v1/apps/{name}/domains/{domain}/limits */
       clearDomainLimits: op("handleClearDomainLimits"),
       /** Clear Domain Maintenance Requires `deploy`. DELETE /api/v1/apps/{name}/domains/{domain}/maintenance */
@@ -491,6 +497,8 @@ export function createResources(op: Bind) {
       createDebugCopy: op("handleCreateDebugCopy"),
       /** Deploy-outcome notifications (wave-2 roadmap item #5): a Slack/ Discord/Telegram/generic-webhook/email ping... Requires `write`. POST /api/v1/apps/{name}/deploy-notify-targets */
       createDeployNotifyTarget: op("handleCreateDeployNotifyTarget"),
+      /** Handles POST .../domains/{domain}/api-keys, returning the key once. Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/api-keys */
+      createDomainAPIKey: op("handleCreateDomainAPIKey"),
       /** Opens a repository issue from an error group, so it sends data out. Requires `write:sensitive`. POST /api/v1/apps/{name}/errors/{fingerprint}/issue */
       createErrorIssue: op("handleCreateErrorIssue"),
       /** Feature flags: CRUD at AbilityWrite/AbilityRead. Requires `write`. POST /api/v1/apps/{name}/flags */
@@ -643,6 +651,8 @@ export function createResources(op: Bind) {
       deployComposeSource: op("handleDeployComposeSource"),
       /** Deploys a compose project sent as a multipart zip or gzip tar, building its build: services. Requires `deploy`. POST /api/v1/apps/{name}/compose/upload */
       deployComposeUpload: op("handleDeployComposeUpload"),
+      /** Searches the persisted logs of one app's newest deploys. Requires `read`. GET /api/v1/apps/{name}/deploy-log-search */
+      deployLogSearch: op("handleDeployLogSearch"),
       /** Multi-service fan-out (handleDeploySpec's own doc comment, apps_multi.go): one app.yaml's services: map, bu... Requires `deploy`. POST /api/v1/apps/{name}/deploy-spec */
       deploySpec: op("handleDeploySpec"),
       /** Removes the provider; no credential was copied to the app. Requires `root`. DELETE /api/v1/apps/{name}/email */
@@ -677,6 +687,8 @@ export function createResources(op: Bind) {
       discoverAppHealth: op("handleDiscoverAppHealth"),
       /** Dismiss Secret Leak Requires `write:sensitive`. POST /api/v1/apps/{name}/secret-leaks/{id}/dismiss */
       dismissSecretLeak: op("handleDismissSecretLeak"),
+      /** Handles GET .../domains/{domain}/api-keys/{id}/usage?days=30. Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/api-keys/{id}/usage */
+      domainAPIKeyUsage: op("handleDomainAPIKeyUsage"),
       /** Domain doctor: ordered DNS, CAA, port, TLS, HTTP, redirect and HSTS checks with one fix each. Requires `read`. POST /api/v1/apps/{name}/domains/{domain}/doctor */
       domainDoctor: op("handleDomainDoctor"),
       /** Log export (a plain-text attachment of a bounded window, see logs_download.go): same AbilityRead boundary a... Requires `read`. GET /api/v1/apps/{name}/logs/download */
@@ -903,6 +915,8 @@ export function createResources(op: Bind) {
       getDomainClientCert: op("handleGetDomainClientCert"),
       /** Custom error pages (domain_error_pages.go): replaces Caddy's bare default error text, or whatever the backe... Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/error-pages */
       getDomainErrorPages: op("handleGetDomainErrorPages"),
+      /** Handles GET .../domains/{domain}/key-gate. Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/key-gate */
+      getDomainKeyGate: op("handleGetDomainKeyGate"),
       /** Get Domain Limits Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/limits */
       getDomainLimits: op("handleGetDomainLimits"),
       /** Get Domain Maintenance Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/maintenance */
@@ -1069,6 +1083,8 @@ export function createResources(op: Bind) {
       getTemplateUpgrade: op("handleGetTemplateUpgrade"),
       /** Get Template Upgrade Run Requires `read`. GET /api/v1/apps/{name}/template-upgrade/run */
       getTemplateUpgradeRun: op("handleGetTemplateUpgradeRun"),
+      /** Returns one recording with the output chunks after the given sequence. Requires `root`. GET /api/v1/apps/{name}/terminal-recordings/{id} */
+      getTerminalRecording: op("handleGetTerminalRecording"),
       /** The preview reads the repository; applying writes a pipeline or to the repository and holds deploys. Requires `read:sensitive`. GET /api/v1/apps/{name}/test-gate */
       getTestGate: op("handleGetTestGate"),
       /** Get Trace Requires `read`. GET /api/v1/apps/{name}/traces/{id} */
@@ -1187,6 +1203,8 @@ export function createResources(op: Bind) {
       listAppStreams: op("handleListAppStreams"),
       /** List App Tags Requires `read`. GET /api/v1/apps/{name}/tags */
       listAppTags: op("handleListAppTags"),
+      /** Lists one app's recorded terminal sessions, newest first. Requires `root`. GET /api/v1/apps/{name}/terminal-recordings */
+      listAppTerminalRecordings: op("handleListAppTerminalRecordings"),
       /** List App Volume Moves Requires `read`. GET /api/v1/apps/{name}/moves */
       listAppVolumeMoves: op("handleListAppVolumeMoves"),
       /** Apps CRUD. Requires `read`. GET /api/v1/apps */
@@ -1227,6 +1245,8 @@ export function createResources(op: Bind) {
       listDeployLogShares: op("handleListDeployLogShares"),
       /** Lists where an app sends deploy notifications. Requires `read`. GET /api/v1/apps/{name}/deploy-notify-targets */
       listDeployNotifyTargets: op("handleListDeployNotifyTargets"),
+      /** Handles GET .../domains/{domain}/api-keys. Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/api-keys */
+      listDomainAPIKeys: op("handleListDomainAPIKeys"),
       /** List Env History Requires `read`. GET /api/v1/apps/{name}/env/history */
       listEnvHistory: op("handleListEnvHistory"),
       /** Lists the short note on each variable, never a value. Requires `read`. GET /api/v1/apps/{name}/env/notes */
@@ -1599,6 +1619,8 @@ export function createResources(op: Bind) {
       revokeBuildHook: op("handleRevokeBuildHook"),
       /** Revokes one deploy log link of an app. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/deploy-log-shares/{shareId} */
       revokeDeployLogShare: op("handleRevokeDeployLogShare"),
+      /** Handles DELETE .../domains/{domain}/api-keys/{id}. Requires `root`. DELETE /api/v1/apps/{name}/domains/{domain}/api-keys/{id} */
+      revokeDomainAPIKey: op("handleRevokeDomainAPIKey"),
       /** Handles DELETE .../guest-links/{id}; its sessions end at once. Requires `root`. DELETE /api/v1/apps/{name}/guest-links/{id} */
       revokeGuestLink: op("handleRevokeGuestLink"),
       /** Handles DELETE .../pipeline-runs/{id}/status-link. Requires `deploy`. DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
@@ -1611,6 +1633,8 @@ export function createResources(op: Bind) {
       rollbackCompose: op("handleRollbackCompose"),
       /** Swaps the secret; the old URL stops working at once. Requires `write:sensitive`. POST /api/v1/apps/{name}/build-hooks/{id}/rotate */
       rotateBuildHook: op("handleRotateBuildHook"),
+      /** Handles POST .../domains/{domain}/api-keys/{id}/rotate. Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/api-keys/{id}/rotate */
+      rotateDomainAPIKey: op("handleRotateDomainAPIKey"),
       /** Rotate Git Source Webhook Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/git-source/rotate-webhook-secret */
       rotateGitSourceWebhookSecret: op("handleRotateGitSourceWebhookSecret"),
       /** Mints a fresh webhook token, shown once. Requires `write:sensitive`. POST /api/v1/apps/{name}/auto-update/webhook */
@@ -1769,6 +1793,8 @@ export function createResources(op: Bind) {
       setDomainClientCert: op("handleSetDomainClientCert"),
       /** Set Domain Error Page Requires `deploy`. PUT /api/v1/apps/{name}/domains/{domain}/error-pages */
       setDomainErrorPage: op("handleSetDomainErrorPage"),
+      /** Handles PUT .../domains/{domain}/key-gate. Requires `root`. PUT /api/v1/apps/{name}/domains/{domain}/key-gate */
+      setDomainKeyGate: op("handleSetDomainKeyGate"),
       /** Handles PUT .../limits; the ingress applies it on its next reconcile pass. Requires `deploy`. PUT /api/v1/apps/{name}/domains/{domain}/limits */
       setDomainLimits: op("handleSetDomainLimits"),
       /** Set Domain Maintenance Requires `deploy`. PUT /api/v1/apps/{name}/domains/{domain}/maintenance */
@@ -2411,8 +2437,10 @@ export function createResources(op: Bind) {
       domainFirewallPlan: op("handleDomainFirewallPlan"),
       /** Runs every common cause of broken HTTPS for one domain and returns findings, each with a fix the caller can... Requires `read`. GET /api/v1/domains/{domain}/https-check */
       domainHTTPSCheck: op("handleDomainHTTPSCheck"),
-      /** One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Requires `read`. GET /api/v1/domains/{domain}/tls-check */
+      /** Handshakes the served domain at each TLS version. Requires `read`. GET /api/v1/domains/{domain}/tls-check */
       domainTLSCheck: op("handleDomainTLSCheck"),
+      /** One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Requires `read`. GET /api/v1/domains/tls-report */
+      domainTLSReport: op("handleDomainTLSReport"),
       /** AbilityRead: one domain's watcher snapshot, 404 when it is not watched or not visible. Requires `read`. GET /api/v1/domains/{domain}/watch */
       domainWatchSnapshot: op("handleDomainWatchSnapshot"),
       /** Domains Batch Requires `write:sensitive`. POST /api/v1/domains/batch */

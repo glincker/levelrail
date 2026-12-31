@@ -54,8 +54,6 @@
     "clear": "Limpar seleção"
   },
   "dialog": {
-    "addTitle": "Adicionar uma tag a {{count}} recursos",
-    "removeTitle": "Remover uma tag de {{count}} recursos",
     "description": "Pré-visualize a alteração primeiro. Nada é gravado até você aplicar.",
     "tagLabel": "Tag",
     "tagPlaceholder": "team:shop",
@@ -69,7 +67,12 @@
     "summaryDry": "Prévia: {{would}} mudariam, {{skipped}} já estão como pedido, {{blocked}} bloqueados.",
     "summaryDone": "Concluído: {{done}} alterados, {{skipped}} já estavam como pedido, {{blocked}} bloqueados.",
     "failed": "Não foi possível pré-visualizar nem aplicar a alteração.",
-    "doneToast": "Tag {{tag}} atualizada em {{count}} recursos"
+    "addTitle_one": "Adicionar uma tag a {{count}} recurso",
+    "addTitle_other": "Adicionar uma tag a {{count}} recursos",
+    "removeTitle_one": "Remover uma tag de {{count}} recurso",
+    "removeTitle_other": "Remover uma tag de {{count}} recursos",
+    "doneToast_one": "Tag {{tag}} atualizada em {{count}} recurso",
+    "doneToast_other": "Tag {{tag}} atualizada em {{count}} recursos"
   },
   "appAction": {
     "restart": "Reiniciar apps",

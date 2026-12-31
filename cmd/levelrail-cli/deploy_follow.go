@@ -56,7 +56,7 @@ func followDeploy(client *apiclient.Client, prog, app, deployID string, timeout 
 }
 
 func deployAttemptIDs(ctx context.Context, client *apiclient.Client, app string) (map[string]bool, error) {
-	attempts, err := client.ListDeployAttempts(ctx, app)
+	attempts, _, err := client.ListDeployAttemptsPage(ctx, app, apiclient.DeployAttemptFilter{Limit: deployPollPage})
 	if err != nil {
 		return nil, fmt.Errorf("list deploys of app %q: %w", app, err)
 	}
@@ -74,7 +74,7 @@ func awaitNewAttempt(ctx context.Context, client *apiclient.Client, app string, 
 	defer cancel()
 	guard := newPollGuard()
 	for {
-		attempts, err := client.ListDeployAttempts(ctx, app)
+		attempts, _, err := client.ListDeployAttemptsPage(ctx, app, apiclient.DeployAttemptFilter{Limit: deployPollPage})
 		switch {
 		case err == nil:
 			guard.ok()

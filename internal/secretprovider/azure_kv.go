@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
@@ -23,9 +24,9 @@ const (
 
 var (
 	azureVaultPattern   = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]{1,22}[A-Za-z0-9]$`)
-	azureSecretPattern  = regexp.MustCompile(`^[A-Za-z0-9-]{1,127}$`)
-	azureVersionPattern = regexp.MustCompile(`^[A-Za-z0-9]{1,64}$`)
-	azureTenantPattern  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,62}(\.[A-Za-z0-9][A-Za-z0-9-]{0,62})*$`)
+	azureSecretPattern  = lazyre.New(`^[A-Za-z0-9-]{1,127}$`)
+	azureVersionPattern = lazyre.New(`^[A-Za-z0-9]{1,64}$`)
+	azureTenantPattern  = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9-]{0,62}(\.[A-Za-z0-9][A-Za-z0-9-]{0,62})*$`)
 )
 
 // AzureCredentials are the parts of a stored azure_key_vault token.

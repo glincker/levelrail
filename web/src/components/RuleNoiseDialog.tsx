@@ -87,11 +87,11 @@ export function RuleNoiseDialog({
       consecutiveN < 0 ||
       flapN < 0
     ) {
-      setFormError('Counts must be whole numbers, or blank for the default.')
+      setFormError(t('noise.countsInvalid'))
       return
     }
     if (flapWindow !== '' && !GO_DURATION.test(flapWindow)) {
-      setFormError('Flap window must look like 30m or 1h.')
+      setFormError(t('noise.windowInvalid'))
       return
     }
     const minutes = escMinutes === '' ? 0 : Number(escMinutes)
@@ -126,7 +126,7 @@ export function RuleNoiseDialog({
         onSuccess: () => {
           setOpen(false)
           toast.add({
-            title: `Noise settings for "${rule.name}" saved.`,
+            title: t('noise.saved', { name: rule.name }),
             type: 'success',
           })
         },
@@ -139,26 +139,28 @@ export function RuleNoiseDialog({
       <Button
         variant="outline"
         size="sm"
-        aria-label={`Noise settings for ${rule.name}`}
+        aria-label={t('noise.openLabel', { name: rule.name })}
         onClick={() => {
           setOpen(true)
         }}
       >
         <SlidersHorizontalGlassIcon className="size-5" aria-hidden="true" />
-        Noise
+        {t('noise.button')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={setOpen}
         size="sm"
-        title={<>Noise settings for &ldquo;{rule.name}&rdquo;</>}
-        subtitle="Hold a rule back until its condition has held for several checks in a row, and mute it automatically when it fires and resolves over and over. Blank counts use the control plane defaults."
+        title={t('noise.title', { name: rule.name })}
+        subtitle={t('noise.subtitle')}
         focusBody
       >
         <div className="grid gap-4">
           <div className="space-y-3">
             <Field>
-              <FieldLabel htmlFor="noise-severity">Severity</FieldLabel>
+              <FieldLabel htmlFor="noise-severity">
+                {t('noise.severity')}
+              </FieldLabel>
               <Select
                 value={severity}
                 onValueChange={(v) => {
@@ -171,7 +173,7 @@ export function RuleNoiseDialog({
                 <SelectContent>
                   {SEVERITIES.map((s) => (
                     <SelectItem key={s} value={s}>
-                      {s}
+                      {t(`noise.${s}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -179,12 +181,12 @@ export function RuleNoiseDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="noise-consecutive">
-                Consecutive failing checks before firing
+                {t('noise.consecutive')}
               </FieldLabel>
               <Input
                 id="noise-consecutive"
                 inputMode="numeric"
-                placeholder="default"
+                placeholder={t('noise.defaultPlaceholder')}
                 value={consecutive}
                 onChange={(e) => {
                   setConsecutive(e.target.value)
@@ -194,12 +196,12 @@ export function RuleNoiseDialog({
             <div className="grid grid-cols-2 gap-3">
               <Field>
                 <FieldLabel htmlFor="noise-flap">
-                  Flapping after N fires
+                  {t('noise.flapping')}
                 </FieldLabel>
                 <Input
                   id="noise-flap"
                   inputMode="numeric"
-                  placeholder="default"
+                  placeholder={t('noise.defaultPlaceholder')}
                   value={flapThreshold}
                   onChange={(e) => {
                     setFlapThreshold(e.target.value)
@@ -207,10 +209,12 @@ export function RuleNoiseDialog({
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="noise-flap-window">Within</FieldLabel>
+                <FieldLabel htmlFor="noise-flap-window">
+                  {t('noise.within')}
+                </FieldLabel>
                 <Input
                   id="noise-flap-window"
-                  placeholder="default, e.g. 30m"
+                  placeholder={t('noise.windowPlaceholder')}
                   value={flapWindow}
                   onChange={(e) => {
                     setFlapWindow(e.target.value)
@@ -219,7 +223,9 @@ export function RuleNoiseDialog({
               </Field>
             </div>
             <Field>
-              <FieldLabel htmlFor="noise-labels">Labels</FieldLabel>
+              <FieldLabel htmlFor="noise-labels">
+                {t('noise.labels')}
+              </FieldLabel>
               <Input
                 id="noise-labels"
                 placeholder="team=core, env=prod"
@@ -301,10 +307,10 @@ export function RuleNoiseDialog({
                 setOpen(false)
               }}
             >
-              Cancel
+              {t('noise.cancel')}
             </Button>
             <Button type="button" disabled={update.isPending} onClick={submit}>
-              {update.isPending ? 'Saving...' : 'Save'}
+              {update.isPending ? t('noise.saving') : t('noise.save')}
             </Button>
           </ModalFooter>
         </div>

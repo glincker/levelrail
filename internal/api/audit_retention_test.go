@@ -85,56 +85,47 @@ func TestPurgeOldAuditEntries_DefaultRetention(t *testing.T) {
 	}
 }
 
-func TestRunAuditLogSweeper(t *testing.T) {
-	mock := &mockAuditStore{returnedDeleted: 1}
-	rt := &Router{
-		auditLog: mock,
-		logger:   discardLogger(),
+type signalAuditStore struct {
+	*mockAuditStore
+	called chan struct{}
+}
+
+func (s signalAuditStore) DeleteAuditEntriesOlderThan(context.Context, time.Time) (int64, error) {
+	select {
+	case s.called <- struct{}{}:
+	default:
 	}
+	return 0, s.returnedError
+}
 
-	ctx, cancel := context.WithCancel(context.Background())
-
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- rt.RunAuditLogSweeper(ctx, 5*time.Millisecond)
-	}()
-
-	time.Sleep(20 * time.Millisecond)
-	cancel()
-
-	err := <-errCh
-	if !errors.Is(err, context.Canceled) {
-		t.Errorf("expected context.Canceled, got %v", err)
-	}
-
-	if mock.callCount == 0 {
-		t.Errorf("expected DeleteAuditEntriesOlderThan to be called at least once")
+// awaitSweeps waits for two runs, so a sweeper that stops after one (or after an error) fails.
+func awaitSweeps(t *testing.T, called <-chan struct{}) {
+	t.Helper()
+	for range 2 {
+		select {
+		case <-called:
+		case <-time.After(5 * time.Second):
+			t.Fatal("the sweeper did not run")
+		}
 	}
 }
 
-func TestRunAuditLogSweeper_Error(t *testing.T) {
-	mock := &mockAuditStore{returnedError: errors.New("mock error")}
-	rt := &Router{
-		auditLog: mock,
-		logger:   discardLogger(),
-	}
+func TestRunAuditLogSweeper(t *testing.T) {
+	st := signalAuditStore{&mockAuditStore{returnedDeleted: 1}, make(chan struct{}, 2)}
+	rt := &Router{auditLog: st, logger: discardLogger()}
 
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	rt.RunAuditLogSweeper(ctx, 5*time.Millisecond)
+	awaitSweeps(t, st.called)
+}
 
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- rt.RunAuditLogSweeper(ctx, 5*time.Millisecond)
-	}()
+func TestRunAuditLogSweeper_Error(t *testing.T) {
+	st := signalAuditStore{&mockAuditStore{returnedError: errors.New("mock error")}, make(chan struct{}, 2)}
+	rt := &Router{auditLog: st, logger: discardLogger()}
 
-	time.Sleep(20 * time.Millisecond)
-	cancel()
-
-	err := <-errCh
-	if !errors.Is(err, context.Canceled) {
-		t.Errorf("expected context.Canceled, got %v", err)
-	}
-
-	if mock.callCount == 0 {
-		t.Errorf("expected DeleteAuditEntriesOlderThan to be called at least once")
-	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	rt.RunAuditLogSweeper(ctx, 5*time.Millisecond)
+	awaitSweeps(t, st.called)
 }

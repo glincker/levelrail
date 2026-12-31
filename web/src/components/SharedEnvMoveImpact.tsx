@@ -28,7 +28,7 @@ export function SharedEnvMoveImpact({
   const results = useQueries({
     queries: [...unique.values()].map((layer) => ({
       queryKey: sharedEnvKeys.list(layer.scope, layer.id),
-      queryFn: () => fetchSharedEnvAll(layer.scope, layer.id),
+      queryFn: ({ signal }) => fetchSharedEnvAll(layer.scope, layer.id, signal),
     })),
   })
 

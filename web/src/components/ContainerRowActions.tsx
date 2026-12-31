@@ -27,6 +27,7 @@ export function ContainerRowActions({ name }: { name: string }) {
   const [claiming, setClaiming] = useState(false)
   const stopContainer = useStopOrphanedContainer()
   const { t } = useTranslation('externalClaim')
+  const { t: tShared } = useTranslation('uiShared')
 
   return (
     <div className="flex items-center justify-end gap-1">
@@ -49,7 +50,7 @@ export function ContainerRowActions({ name }: { name: string }) {
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={`Actions for ${name}`}
+              aria-label={tShared('container.actionsFor', { name })}
             />
           }
         >
@@ -61,7 +62,10 @@ export function ContainerRowActions({ name }: { name: string }) {
             onClick={() => {
               stopContainer.mutate(name, {
                 onSuccess: () => {
-                  toast.add({ title: `Stopped "${name}".`, type: 'success' })
+                  toast.add({
+                    title: tShared('container.stopped', { name }),
+                    type: 'success',
+                  })
                 },
                 onError: (error) => {
                   toast.add({ title: error.message, type: 'error' })
@@ -70,7 +74,7 @@ export function ContainerRowActions({ name }: { name: string }) {
             }}
           >
             <PauseGlassIcon size="1.4em" />
-            Stop
+            {tShared('container.stop')}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
@@ -78,7 +82,7 @@ export function ContainerRowActions({ name }: { name: string }) {
             }}
           >
             <TrashGlassIcon size="1.4em" />
-            Remove
+            {tShared('container.remove')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

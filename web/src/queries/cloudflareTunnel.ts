@@ -257,23 +257,33 @@ export interface TunnelCheck {
   this_server?: boolean
 }
 
-async function postJSON<T>(path: string, body: unknown): Promise<T> {
+async function postJSON<T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   return apiRequest<T>(path, {
     method: 'POST',
     body,
     fallbackMessage: 'request failed',
+    signal,
   })
 }
 
-export function checkHostname(hostname: string): Promise<TunnelCheck> {
-  return postJSON<TunnelCheck>('/api/v1/settings/cloudflare-tunnel/check', {
-    hostname,
-  })
+export function checkHostname(
+  hostname: string,
+  signal?: AbortSignal,
+): Promise<TunnelCheck> {
+  return postJSON<TunnelCheck>(
+    '/api/v1/settings/cloudflare-tunnel/check',
+    { hostname },
+    signal,
+  )
 }
 
 export function useCheckTunnelHostname() {
   return useMutation<TunnelCheck, ApiError, string>({
-    mutationFn: checkHostname,
+    mutationFn: (hostname) => checkHostname(hostname),
   })
 }
 
@@ -284,7 +294,7 @@ const ADDRESS_POLL_MS =
 export function useAddressAnswers(hostname: string, enabled: boolean) {
   return useQuery({
     queryKey: [...cloudflareTunnelKeys.all, 'answers', hostname],
-    queryFn: () => checkHostname(hostname),
+    queryFn: ({ signal }) => checkHostname(hostname, signal),
     enabled,
     retry: false,
     refetchInterval: ({ state }) =>

@@ -21,5 +21,12 @@
     "add": "添加异地目标",
     "subtitle": "恢复测试会从本服务器之外的存储读回备份。",
     "needed": "需要异地目标"
+  },
+  "testAll": {
+    "button": "测试所有恢复",
+    "progress": "已测试 {{done}}/{{total}}",
+    "testing": "{{name}}：测试中",
+    "passed": "{{name}}：通过",
+    "failed": "{{name}}：失败，{{error}}"
   }
 }

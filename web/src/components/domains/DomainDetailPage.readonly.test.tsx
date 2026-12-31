@@ -42,6 +42,9 @@ vi.mock('../domain-tuning/DomainTuningSection', () => ({
 vi.mock('./DomainTrafficLimitsControl', () => ({
   DomainTrafficLimitsControl: () => <button type="button">Save limits</button>,
 }))
+vi.mock('../DomainApiKeysControl', () => ({
+  DomainApiKeysControl: () => null,
+}))
 vi.mock('../DomainAuthGateControl', () => ({
   DomainAuthGateControl: () => null,
 }))

@@ -20,7 +20,8 @@ export function TargetHealthBadge({ targetId }: { targetId: string }) {
   const { t } = useTranslation('targetProbes')
   const probes = useQuery({
     queryKey: KEY,
-    queryFn: () => apiRequest<Probe[]>(URL, { fallbackMessage: t('failed') }),
+    queryFn: ({ signal }) =>
+      apiRequest<Probe[]>(URL, { fallbackMessage: t('failed'), signal }),
     retry: false,
   })
   const check = useApiMutation({

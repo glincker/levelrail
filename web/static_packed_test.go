@@ -9,27 +9,29 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/andybalholm/brotli"
 )
 
-func gzBytes(t *testing.T, raw []byte) []byte {
+func brBytes(t *testing.T, raw []byte) []byte {
 	t.Helper()
 	var buf bytes.Buffer
-	zw := gzip.NewWriter(&buf)
-	if _, err := zw.Write(raw); err != nil || zw.Close() != nil {
-		t.Fatal("gzip fixture failed")
+	bw := brotli.NewWriter(&buf)
+	if _, err := bw.Write(raw); err != nil || bw.Close() != nil {
+		t.Fatal("brotli fixture failed")
 	}
 	return buf.Bytes()
 }
 
-const packedJS = "console.log('packed dashboard bundle');"
+// Repeated so that on-demand gzip is smaller than the raw bytes.
+var packedJS = strings.Repeat("console.log('packed dashboard bundle');", 20)
+
 const packedIndex = "<!doctype html><html><head></head><body>shell</body></html>"
 
 func packedFS(t *testing.T) fstest.MapFS {
 	return fstest.MapFS{
-		"dist/index.html.gz":             &fstest.MapFile{Data: gzBytes(t, []byte(packedIndex))},
-		"dist/index.html.br":             &fstest.MapFile{Data: []byte("br-index")},
-		"dist/assets/app-AbCd1234.js.gz": &fstest.MapFile{Data: gzBytes(t, []byte(packedJS))},
-		"dist/assets/app-AbCd1234.js.br": &fstest.MapFile{Data: []byte("br-js")},
+		"dist/index.html.br":             &fstest.MapFile{Data: brBytes(t, []byte(packedIndex))},
+		"dist/assets/app-AbCd1234.js.br": &fstest.MapFile{Data: brBytes(t, []byte(packedJS))},
 		"dist/assets/logo-AbCd1234.png":  &fstest.MapFile{Data: []byte("png")},
 	}
 }
@@ -46,12 +48,13 @@ func doReq(h http.Handler, method, target, enc string) *httptest.ResponseRecorde
 
 func TestPacked_AssetEncodings(t *testing.T) {
 	h := handlerFromFS(packedFS(t), nil)
+	brJS := string(brBytes(t, []byte(packedJS)))
 	tests := []struct {
 		name, enc, wantBody, wantEnc string
 	}{
-		{"br", "br", "br-js", "br"},
+		{"br", "br", brJS, "br"},
 		{"gzip", "gzip", "", "gzip"},
-		{"br and gzip", "gzip, br", "br-js", "br"},
+		{"br and gzip", "gzip, br", brJS, "br"},
 		{"br refused", "br;q=0, gzip", "", "gzip"},
 		{"identity", "identity", packedJS, ""},
 		{"none", "", packedJS, ""},
@@ -135,7 +138,7 @@ func TestPacked_HeadAndMissing(t *testing.T) {
 	if rec := doReq(h, http.MethodGet, "/assets/gone-ZzZz9999.js", ""); rec.Code != 404 {
 		t.Errorf("missing asset status = %d", rec.Code)
 	}
-	for _, p := range []string{"/assets/app-AbCd1234.js.gz", "/assets/app-AbCd1234.js.br", "/index.html.gz"} {
+	for _, p := range []string{"/assets/app-AbCd1234.js.gz", "/assets/app-AbCd1234.js.br", "/index.html.br"} {
 		if rec := doReq(h, http.MethodGet, p, "gzip"); rec.Code == 200 && rec.Header().Get("Content-Encoding") == "" && !strings.Contains(rec.Body.String(), "shell") {
 			t.Errorf("%s routable as a file", p)
 		}
@@ -168,7 +171,7 @@ func TestPacked_RawPresentUnchanged(t *testing.T) {
 	fsys := staticTestFS()
 	h := handlerFromFS(fsys, nil)
 	rec := doReq(h, http.MethodGet, "/assets/app-AbCd1234.js", "")
-	if rec.Body.String() != "plain" || rec.Header().Get("Content-Encoding") != "" {
+	if rec.Body.String() != plainJS || rec.Header().Get("Content-Encoding") != "" {
 		t.Errorf("raw identity changed: %q", rec.Body.String())
 	}
 }

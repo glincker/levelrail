@@ -3,13 +3,9 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  ResponsiveTable,
+  type ResponsiveColumn,
+} from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
 import { RelativeTime } from './kit/RelativeTime'
 import { PlacementLabel } from './PlacementLabel'
@@ -78,87 +74,100 @@ export function AppReplicaTable({ appName }: { appName: string }) {
     )
   }
 
+  const columns: ResponsiveColumn<LiveUpstream>[] = [
+    {
+      id: 'replica',
+      header: t('replica'),
+      primary: true,
+      cell: (u) => t('replicaRow', { n: u.replica + 1 }),
+    },
+    {
+      id: 'server',
+      header: ta('server'),
+      cell: (u) => (
+        <PlacementLabel
+          nodeId={u.node_id}
+          // Without a node list (scoped token) show the id, not "Unassigned".
+          nodeName={nodes?.length ? undefined : u.node_id}
+          nodes={nodes}
+        />
+      ),
+    },
+    {
+      id: 'address',
+      header: t('address'),
+      cell: (u) => <span className="font-mono text-xs">{u.dial}</span>,
+    },
+    {
+      id: 'health',
+      header: t('health'),
+      cell: (u) => (
+        <Badge variant={STATE_VARIANT[u.state]}>{t(`state.${u.state}`)}</Badge>
+      ),
+    },
+    {
+      id: 'connections',
+      header: t('connections'),
+      align: 'end',
+      cell: (u) => u.active_connections,
+    },
+    {
+      id: 'weight',
+      header: t('weight'),
+      align: 'end',
+      cell: (u) => u.weight,
+    },
+    {
+      id: 'lastCheck',
+      header: t('lastCheck'),
+      cell: (u) =>
+        u.last_check ? <RelativeTime at={u.last_check} /> : t('never'),
+    },
+    {
+      id: 'drain',
+      header: t('drain'),
+      cell: (u) => (
+        <Switch
+          checked={u.admin_state === 'draining' || u.state === 'draining'}
+          disabled={setState.isPending || u.state === 'disabled'}
+          aria-label={t('drainReplica', { n: u.replica + 1 })}
+          onCheckedChange={(next) => {
+            toggle(u, next)
+          }}
+        />
+      ),
+    },
+    {
+      id: 'action',
+      header: <span className="sr-only">{tr('action')}</span>,
+      cardLabel: tr('action'),
+      cell: (u) => {
+        const instance = instanceAt(u.replica)
+        return instance ? (
+          <RestartInstanceButton
+            appName={appName}
+            containerId={instance.id}
+            containerName={instance.name}
+          />
+        ) : null
+      },
+    },
+  ]
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table aria-label={tc('a11y.tables.appReplicas')}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('replica')}</TableHead>
-              <TableHead>{ta('server')}</TableHead>
-              <TableHead>{t('address')}</TableHead>
-              <TableHead>{t('health')}</TableHead>
-              <TableHead className="text-right">{t('connections')}</TableHead>
-              <TableHead className="text-right">{t('weight')}</TableHead>
-              <TableHead>{t('lastCheck')}</TableHead>
-              <TableHead>{t('drain')}</TableHead>
-              <TableHead>
-                <span className="sr-only">{tr('action')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {upstreams.map((u) => {
-              const instance = instanceAt(u.replica)
-              const draining =
-                u.admin_state === 'draining' || u.state === 'draining'
-              return (
-                <TableRow key={u.id}>
-                  <TableCell>{t('replicaRow', { n: u.replica + 1 })}</TableCell>
-                  <TableCell>
-                    <PlacementLabel
-                      nodeId={u.node_id}
-                      // Without a node list (scoped token) show the id, not "Unassigned".
-                      nodeName={nodes?.length ? undefined : u.node_id}
-                      nodes={nodes}
-                    />
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">{u.dial}</TableCell>
-                  <TableCell>
-                    <Badge variant={STATE_VARIANT[u.state]}>
-                      {t(`state.${u.state}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {u.active_connections}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {u.weight}
-                  </TableCell>
-                  <TableCell>
-                    {u.last_check ? (
-                      <RelativeTime at={u.last_check} />
-                    ) : (
-                      t('never')
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Switch
-                      checked={draining}
-                      disabled={setState.isPending || u.state === 'disabled'}
-                      aria-label={t('drainReplica', { n: u.replica + 1 })}
-                      onCheckedChange={(next) => {
-                        toggle(u, next)
-                      }}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    {instance ? (
-                      <RestartInstanceButton
-                        appName={appName}
-                        containerId={instance.id}
-                        containerName={instance.name}
-                      />
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
+        <ResponsiveTable
+          rows={upstreams}
+          columns={columns}
+          getRowId={(u) => u.id}
+          ariaLabel={tc('a11y.tables.appReplicas')}
+          horizontalScroll
+          flush
+        />
       </CardContent>
     </Card>
   )

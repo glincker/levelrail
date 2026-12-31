@@ -25,7 +25,7 @@ func (rt *Router) platformPreflight(ctx context.Context, tpl catalog.Template) (
 
 // platformPreflightOn evaluates the same checks against a pinned target node's
 // reported arch and GPU inventory; a nil target means the control plane host.
-func (rt *Router) platformPreflightOn(ctx context.Context, tpl catalog.Template, target *nodeTarget) (reason string, overridable bool) {
+func (rt *Router) platformPreflightOn(ctx context.Context, tpl catalog.Template, target *nodeTarget, visible ...func(portHolder) bool) (reason string, overridable bool) {
 	host, where := rt.containerPlatform(ctx), "this host"
 	if target != nil && target.id != "" {
 		where = fmt.Sprintf("node %q", target.name)
@@ -34,7 +34,7 @@ func (rt *Router) platformPreflightOn(ctx context.Context, tpl catalog.Template,
 	if host != "" && len(tpl.Platforms) > 0 && !containsString(tpl.Platforms, host) {
 		return fmt.Sprintf("template %q has no %s build for %s (verified: %s). Pick a node with a matching architecture (--node), or pin another image tag in the template settings. To try it anyway under emulation, repeat with allow_platform_mismatch.", tpl.ID, host, where, strings.Join(tpl.Platforms, ", ")), true
 	}
-	if reason := rt.gpuTemplatePreflightOn(ctx, tpl, target); reason != "" {
+	if reason := rt.gpuTemplatePreflightOn(ctx, tpl, target, visible...); reason != "" {
 		return reason, false
 	}
 	if reason := kernelModulePreflight(tpl); reason != "" {
@@ -123,7 +123,7 @@ func (rt *Router) gpuTemplatePreflight(ctx context.Context, tpl catalog.Template
 }
 
 // gpuTemplatePreflightOn checks the pinned node's own GPU inventory; a nil target means local.
-func (rt *Router) gpuTemplatePreflightOn(ctx context.Context, tpl catalog.Template, target *nodeTarget) string {
+func (rt *Router) gpuTemplatePreflightOn(ctx context.Context, tpl catalog.Template, target *nodeTarget, visible ...func(portHolder) bool) string {
 	if !tpl.RequiresGPU || rt.models == nil {
 		return ""
 	}
@@ -146,6 +146,11 @@ func (rt *Router) gpuTemplatePreflightOn(ctx context.Context, tpl catalog.Templa
 	if err != nil || planner == nil {
 		return ""
 	}
+	var canName func(portHolder) bool
+	if len(visible) > 0 {
+		canName = visible[0]
+	}
+	planner.redactHolders(ctx, canName)
 	claim := gpu.Claim{Name: models.ServiceClaimName(tpl.ID), Count: 1}
 	localErr := planner.fit(nodeID, claim)
 	if localErr == nil {

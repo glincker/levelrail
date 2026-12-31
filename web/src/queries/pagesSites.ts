@@ -143,9 +143,12 @@ export async function removeSiteDomain(
 export async function fetchSiteDomainStatus(
   name: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<SiteDomainSetup> {
   return readSetup(
-    await fetch(`${siteBase(name)}/${encodeURIComponent(domain)}/status`),
+    await fetch(`${siteBase(name)}/${encodeURIComponent(domain)}/status`, {
+      signal,
+    }),
     'domain status',
   )
 }

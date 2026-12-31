@@ -81,6 +81,7 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	}
 	emitBrowserSecretWarnings(progress, req.Service.Env)
 	b.Args = staticBuildArgs(req.Service.Env, b.Args, StaticBuildEnvPrefixes())
+	b.Args = withCommitBuildArg(ctx, b.Args, req.CommitSHA)
 	buildRoot, err := resolveBuildRoot(req.SourceDir, b.BaseDirectory)
 	if err != nil {
 		return fail("%w", err)

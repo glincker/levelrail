@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { PipelineJob } from '../types/pipelines'
 import { PipelineRunGraph } from './PipelineRunGraph'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function job(
   key: string,

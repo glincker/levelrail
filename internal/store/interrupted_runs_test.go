@@ -31,6 +31,11 @@ func TestRecoverInterruptedRuns(t *testing.T) {
 	must(db.StartVolumeCloneRestore(ctx, VolumeCloneRestore{ID: "r1", SourceServiceName: "web", SourceVolumeName: "data", NewVolumeName: "copy", BackupHistoryID: "b", StartedAt: at}))
 	must(db.StartComposeServiceBackupRun(ctx, ComposeServiceBackupRun{ID: "r1", App: "shop", Service: "db", TargetID: "t", StartedAt: at}))
 
+	must(db.StartPITRRestoreHistory(ctx, PITRRestoreHistory{ID: "r1", DatabaseName: "main", BaseBackupHistoryID: "b", StartedAt: at}))
+	must(db.StartPITRRestoreHistory(ctx, PITRRestoreHistory{ID: "clone", DatabaseName: "main", BaseBackupHistoryID: "b", StartedAt: at, Error: PITRCloneNotePrefix + "copy: filling"}))
+	must(db.StartBaseBackupHistory(ctx, BaseBackupHistory{ID: "r1", DatabaseName: "main", TargetID: "t", StartedAt: at}))
+	must(db.StartBackupDrill(ctx, BackupDrill{ID: "r1", BackupHistoryID: "b", ResourceKind: "database", StartedAt: at}))
+
 	settled, err := db.RecoverInterruptedRuns(ctx, time.Now())
 	must(err)
 	for _, table := range interruptedRunTables {
@@ -47,5 +52,9 @@ func TestRecoverInterruptedRuns(t *testing.T) {
 	must(db.QueryRowContext(ctx, `SELECT status FROM restore_history WHERE id = 'done'`).Scan(&status))
 	if status != BackupStatusSucceeded {
 		t.Errorf("finished restore became %q", status)
+	}
+	must(db.QueryRowContext(ctx, `SELECT status FROM pitr_restore_history WHERE id = 'clone'`).Scan(&status))
+	if status != BackupStatusRunning {
+		t.Errorf("clone left to its own recovery became %q", status)
 	}
 }

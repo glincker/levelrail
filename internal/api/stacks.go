@@ -314,7 +314,7 @@ func fmtStackTime(t time.Time) string { return t.UTC().Format(time.RFC3339) }
 func (rt *Router) summarizeRevision(ctx context.Context, v store.StackRevisionRecord) stackRevisionSummary {
 	out := stackRevisionSummary{
 		Number: v.Number, Status: v.Status, PlanHash: v.PlanHash, RollbackOf: v.RollbackOf, IdempotencyKey: v.IdempotencyKey,
-		Actor: v.Actor, TokenID: v.TokenID, GitRepo: v.GitRepo, GitRef: v.GitRef, GitSHA: v.GitSHA, CIRunURL: v.CIRunURL,
+		Actor: v.Actor, TokenID: v.TokenID, GitRepo: maskRepoURL(v.GitRepo), GitRef: v.GitRef, GitSHA: v.GitSHA, CIRunURL: v.CIRunURL,
 		CreatedAt: fmtStackTime(v.CreatedAt),
 	}
 	if v.FinishedAt != nil {

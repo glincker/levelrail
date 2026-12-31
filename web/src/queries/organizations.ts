@@ -175,6 +175,7 @@ export interface ProjectMovePlan {
 export async function previewProjectMove(
   projectId: string,
   orgId: string,
+  signal?: AbortSignal,
 ): Promise<ProjectMovePlan> {
   return apiRequest<ProjectMovePlan>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/organization?dry_run=true`,
@@ -182,6 +183,7 @@ export async function previewProjectMove(
       method: 'PUT',
       body: { org_id: orgId },
       fallbackMessage: 'preview project move failed',
+      signal,
     },
   )
 }
@@ -193,7 +195,7 @@ export function useProjectMovePreview(
 ) {
   return useQuery({
     queryKey: [...organizationKeys.all, 'move-preview', projectId, orgId],
-    queryFn: () => previewProjectMove(projectId, orgId),
+    queryFn: ({ signal }) => previewProjectMove(projectId, orgId, signal),
     enabled,
     gcTime: 0,
     retry: false,

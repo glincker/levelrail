@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { messageOf } from '../../lib/cloudAwsServices'
 import { COPY_FEEDBACK_MS } from '../../lib/copyFeedback'
+import { LoadError } from '../LoadError'
 
 export function CopyButton({
   text,
@@ -103,7 +104,13 @@ export function StateLine({
   pending,
   error,
   empty,
-}: Readonly<{ pending: boolean; error: unknown; empty?: string }>) {
+  onRetry,
+}: Readonly<{
+  pending: boolean
+  error: unknown
+  empty?: string
+  onRetry?: () => void
+}>) {
   const { t } = useTranslation('cloudAccounts')
   if (pending) {
     return (
@@ -113,6 +120,7 @@ export function StateLine({
     )
   }
   if (error) {
+    if (onRetry) return <LoadError error={error} onRetry={onRetry} />
     return (
       <p role="alert" className="text-sm text-destructive">
         {messageOf(error)}

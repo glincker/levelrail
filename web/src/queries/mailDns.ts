@@ -84,16 +84,21 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
-function post<T>(path: string, body: unknown): Promise<T> {
+function post<T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   return send<T>(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   })
 }
 
-export const planMailDns = (spec: MailDnsSpec) =>
-  post<MailPlan>('/api/v1/mail/dns/plan', spec)
+export const planMailDns = (spec: MailDnsSpec, signal?: AbortSignal) =>
+  post<MailPlan>('/api/v1/mail/dns/plan', spec, signal)
 
 export const applyMailDns = (spec: MailDnsSpec, planHash: string) =>
   post<MailApplyResult>('/api/v1/mail/dns/apply', {

@@ -120,7 +120,10 @@
     "confirm": "导入",
     "plan_other": "创建 {{app}}，包含 {{count}} 个服务",
     "secrets": "导入后需要设置的密钥：{{names}}",
-    "done": "已导入 {{app}}。请设置其密钥，然后启动它。"
+    "done": "已导入 {{app}}。请设置其密钥，然后启动它。",
+    "progress": "正在上传：{{percent}}%",
+    "processing": "正在处理...",
+    "cancel": "取消"
   },
   "source": {
     "title": "从 git 部署",
@@ -388,5 +391,33 @@
       "reachable_over_mesh": "通过私有网络访问",
       "move_database": "请将此数据库也迁移到目标服务器"
     }
+  },
+  "fields": {
+    "nameRequired": "名称为必填项",
+    "bodyRequired": "必须填写 compose.yaml 内容",
+    "readFailed": "无法读取该文件。请直接粘贴 YAML。",
+    "replicas": "{{count}} 个副本",
+    "alwaysPulls": "始终拉取最新镜像",
+    "view": "查看",
+    "name": "名称",
+    "namePlaceholder": "例如 my-stack",
+    "nameHint": "将此 compose 文件中的所有服务归到一个应用名称下。",
+    "uploadFile": "上传文件",
+    "deploying": "正在部署...",
+    "deploy": "部署"
+  },
+  "bindMount": {
+    "needsRoot": "绑定挂载真实的主机目录（不同于上面由 Docker 管理的命名卷）需要 root 权限。如果此服务需要，请向管理员申请访问权限。",
+    "title": "添加绑定挂载",
+    "warning": "这会让容器直接访问其运行所在主机上的真实目录，而不是 Docker 管理的卷。切勿指向系统目录：/、/etc、/root、/boot、/sys、/proc、/var/lib/docker 和 /var/run（包括 Docker 套接字）等路径始终会被拒绝，即使是 root 调用者也一样。",
+    "hostPath": "主机路径",
+    "containerPath": "容器路径",
+    "readOnly": "只读",
+    "insert": "插入到 compose.yaml",
+    "absolute": "两个路径都必须是绝对路径（以“/”开头）。"
+  },
+  "pullPolicy": {
+    "before": "要在每次部署服务时强制重新拉取镜像（适用于 :latest 这类可变标签），请在下方 compose.yaml 中该服务下添加",
+    "after": "。"
   }
 }

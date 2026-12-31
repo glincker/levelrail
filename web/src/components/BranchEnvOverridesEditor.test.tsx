@@ -1,9 +1,18 @@
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import envEditor from '../locales/en/envEditor.json'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BranchEnvOverridesEditor } from './BranchEnvOverridesEditor'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+void i18next.use(initReactI18next).init({
+  lng: 'en',
+  resources: { en: { envEditor: envEditor } },
+  interpolation: { escapeValue: false },
+})
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -203,9 +212,7 @@ describe('BranchEnvOverridesEditor', () => {
     expect(
       fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE'),
     ).toBe(false)
-    await user.click(
-      screen.getByRole('button', { name: 'removeScoped.confirm' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Remove variable' }))
 
     await waitFor(() => {
       expect(

@@ -301,5 +301,15 @@
     "remove": "Remover agendamento",
     "empty": "Ainda não há nada para dormir.",
     "covers": "Inclui: {{names}}"
+  },
+  "sharedSecrets": {
+    "project": "Valores criptografados compartilhados com todos os apps deste projeto, resolvidos a cada deploy. Depois de salvo, não dá para ver o valor: ele só é gravado, nunca lido de volta.",
+    "organization": "Valores criptografados compartilhados com todos os apps desta organização, resolvidos a cada deploy. Depois de salvo, não dá para ver o valor: ele só é gravado, nunca lido de volta.",
+    "environment": "Valores criptografados compartilhados com todos os apps deste ambiente, resolvidos a cada deploy. Depois de salvo, não dá para ver o valor: ele só é gravado, nunca lido de volta.",
+    "saved": "Variável secreta compartilhada salva.",
+    "title": "Variáveis secretas compartilhadas",
+    "remove": "Remover {{key}}",
+    "saving": "Salvando...",
+    "save": "Salvar variável secreta"
   }
 }

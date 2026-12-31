@@ -32,6 +32,7 @@ export function UrlLine({
   reach?: UrlReachability
   shareUrl?: string | null
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { copied, copy } = useCopyToClipboard()
   const { t } = useTranslation('appOverview')
   const live =
@@ -44,13 +45,13 @@ export function UrlLine({
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <GlobeGlassIcon className="size-5" aria-hidden="true" />
-        No public URL yet.
+        {tp('more.noPublicUrl')}
         <Link
           to="/apps/$name/domains"
           params={{ name: appName }}
           className="text-primary underline underline-offset-2"
         >
-          Add a domain
+          {tp('more.addDomain')}
         </Link>
       </p>
     )
@@ -92,7 +93,7 @@ export function UrlLine({
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={copied ? 'URL copied' : 'Copy URL'}
+        aria-label={copied ? tp('more.urlCopied') : tp('more.copyUrl')}
         onClick={() => copy(url)}
       >
         {copied ? (

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -76,13 +77,70 @@ func (rt *Router) buildBaseline(ctx context.Context, attempts []store.DeployAtte
 	return b, true
 }
 
+// etaCacheMax bounds the app baseline cache; a full cache starts over.
+const etaCacheMax = 256
+
+type etaCacheKey struct {
+	rt      *Router
+	service string
+}
+
+type etaCacheEntry struct {
+	newest string
+	limit  int
+	b      phaseBaseline
+	ok     bool
+}
+
+var etaCache = struct {
+	sync.Mutex
+	m map[etaCacheKey]etaCacheEntry
+}{m: map[etaCacheKey]etaCacheEntry{}}
+
+// appBaseline is the app's own baseline for a, reused until a newer deploy succeeds.
+func (rt *Router) appBaseline(ctx context.Context, a store.DeployAttempt, limit int) (phaseBaseline, bool) {
+	key := etaCacheKey{rt, a.ServiceName}
+	newest, cacheable := "", false
+	// A succeeded attempt is left out of its own baseline, so its result is not shared.
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok && a.Status != store.DeployAttemptStatusSucceeded {
+		id, err := p.NewestSucceededDeployAttemptID(ctx, a.ServiceName)
+		newest, cacheable = id, err == nil
+	}
+	if cacheable {
+		etaCache.Lock()
+		e, hit := etaCache.m[key]
+		etaCache.Unlock()
+		if hit && e.newest == newest && e.limit == limit {
+			return e.b, e.ok
+		}
+	}
+	var attempts []store.DeployAttempt
+	err := rt.walkDeployAttempts(ctx, a.ServiceName, func(s store.DeployAttempt) bool {
+		if s.ID != a.ID && s.Status == store.DeployAttemptStatusSucceeded && s.FinishedAt != nil {
+			attempts = append(attempts, s)
+		}
+		return len(attempts) >= limit
+	})
+	if err != nil {
+		return phaseBaseline{}, false
+	}
+	b, ok := rt.buildBaseline(ctx, attempts, a.ID, limit)
+	if cacheable && ctx.Err() == nil {
+		etaCache.Lock()
+		if len(etaCache.m) >= etaCacheMax {
+			clear(etaCache.m)
+		}
+		etaCache.m[key] = etaCacheEntry{newest: newest, limit: limit, b: b, ok: ok}
+		etaCache.Unlock()
+	}
+	return b, ok
+}
+
 // pickBaseline prefers the app's own history and falls back to the platform's.
 func (rt *Router) pickBaseline(ctx context.Context, a store.DeployAttempt) (phaseBaseline, string) {
 	limit := rt.phaseSampleCount(ctx)
-	if attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, a.ServiceName); err == nil {
-		if b, ok := rt.buildBaseline(ctx, attempts, a.ID, limit); ok {
-			return b, etaBasisApp
-		}
+	if b, ok := rt.appBaseline(ctx, a, limit); ok {
+		return b, etaBasisApp
 	}
 	if rt.buildPerf != nil {
 		if attempts, err := rt.buildPerf.ListBuildAttempts(ctx, limit*platformWindowFactor); err == nil {

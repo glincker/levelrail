@@ -12,16 +12,16 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // Lowercase names accepted by both engines for an index or data stream.
-var openSearchIndex = regexp.MustCompile(`^[a-z0-9.][a-z0-9._-]{0,254}$`)
+var openSearchIndex = lazyre.New(`^[a-z0-9.][a-z0-9._-]{0,254}$`)
 
 // bulkResponseLimit bounds the filtered _bulk reply read into memory.
 const bulkResponseLimit = 8 << 20

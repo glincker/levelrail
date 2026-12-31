@@ -11,5 +11,8 @@
   "loaded": "{{ref}} chargée",
   "name": "Nom de l'application",
   "port": "Port du conteneur",
-  "create": "Créer l'application"
+  "create": "Créer l'application",
+  "progress": "Envoi : {{percent}} %",
+  "processing": "Traitement en cours...",
+  "cancel": "Annuler"
 }

@@ -125,7 +125,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 			return reportError(stdout, stderr, jsonOut, newValidationError("--at with --latest needs --branch NAME"))
 		}
 		if idemKey == "" {
-			idemKey = idempotencyKey(lookupEnv, time.Now(), "schedule", name, image+src.branch+at)
+			idemKey = idempotencyKey(lookupEnv, "schedule", name, image+src.branch+at)
 		}
 		return scheduleDeployAt(prog, client, name, at, image, src.branch, idemKey, stdout, stderr, jsonOut, of)
 	}
@@ -220,7 +220,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	}
 	if idemKey == "" {
 		body := withRelease(extra.request(image, confirm), releaseID)
-		idemKey = idempotencyKey(lookupEnv, time.Now(), cfg.errContext, name, requestDigest(body))
+		idemKey = idempotencyKey(lookupEnv, cfg.errContext, name, requestDigest(body))
 	}
 	ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
 	result, err := confirmProtectedEnvironment(confirm, stdin, stderr, func(confirm bool) (deployTriggerResult, error) {
@@ -398,7 +398,7 @@ Flags:
   --wait                     block until the deploy finishes; exit %[5]d failed, held for approval or waiting for an offline node,
                              %[6]d timeout (not with --at or --diff)
   --timeout string           with --wait, give up after this long (default 10m)
-  --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
+  --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id, none outside CI)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

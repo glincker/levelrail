@@ -586,6 +586,7 @@ export function EditNotificationChannelDialog({
                 <Input
                   id="edit-channel-interactive-secret"
                   type="password"
+                  autoComplete="new-password"
                   placeholder={
                     channel.has_interactive_secret
                       ? tUi('channelForm.keepSecret')

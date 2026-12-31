@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -159,9 +160,7 @@ export function ConnectAppDialog({
           </>
         )}
         {apps.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {apps.error.message}
-          </p>
+          <LoadError error={apps.error} onRetry={() => void apps.refetch()} />
         ) : null}
         {connect.isError ? (
           <p role="alert" className="text-sm wrap-anywhere text-destructive">

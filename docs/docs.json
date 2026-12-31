@@ -140,6 +140,7 @@
             "pages": [
               "go-live",
               "domains-and-ingress",
+              "app-api-keys",
               "domain-certificates",
               "domain-edge-controls",
               "domain-routing",
@@ -470,7 +471,8 @@
               "database-access",
               "private-networks",
               "database-explorer",
-              "database-viewer"
+              "database-viewer",
+              "database-ask"
             ],
             "icon": "/assets/icons/database.svg"
           },
@@ -558,6 +560,7 @@
               "rollback",
               "predeploy-snapshot",
               "migration-safety-check",
+              "rehearsed-releases",
               "resilience",
               "resilience-summary",
               "host-pressure",
@@ -654,6 +657,7 @@
               "mcp-recipes",
               "ai-assistant-chat",
               "ai-models",
+              "terminal-recording",
               "load-balancing",
               "leave-anytime",
               "cloud-connections",

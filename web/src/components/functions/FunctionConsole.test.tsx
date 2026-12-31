@@ -104,6 +104,11 @@ it('queues an async call, follows its attempts and offers a retry once dead', as
   await user.click(screen.getByRole('button', { name: 'Retry now' }))
   expect(fetchMock).toHaveBeenCalledWith(
     '/api/v1/function-invocations/inv1/retry',
-    { method: 'POST' },
+    {
+      method: 'POST',
+      headers: {
+        'Idempotency-Key': expect.stringMatching(/^[0-9a-f]{32}$/) as string,
+      },
+    },
   )
 })

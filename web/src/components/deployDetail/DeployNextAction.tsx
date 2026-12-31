@@ -13,6 +13,12 @@ import { PortFix, type PortFixProps } from './PortFix'
 import { FreeDiskFix, type FreeDiskFixProps } from './FreeDiskFix'
 import { SwapRetryFix, type SwapRetryFixProps } from './SwapRetryFix'
 
+const LicenseBlockFix = lazy(() =>
+  import('../policy/LicenseBlockFix').then((m) => ({
+    default: m.LicenseBlockFix,
+  })),
+)
+
 const RegistryLoginFix = lazy(() =>
   import('./RegistryLoginFix').then((m) => ({ default: m.RegistryLoginFix })),
 )
@@ -29,6 +35,7 @@ export function DeployNextAction({
   portFix,
   disk,
   swap,
+  license,
 }: {
   kind: NextActionKind
   pending: boolean
@@ -41,6 +48,7 @@ export function DeployNextAction({
   portFix?: PortFixProps
   disk?: FreeDiskFixProps
   swap?: SwapRetryFixProps
+  license?: { appName: string }
 }) {
   const t = useUntypedNamespaceT('connectSetup')
   const icon =
@@ -72,6 +80,12 @@ export function DeployNextAction({
       </div>
       {kind === 'retry' || kind === 'fix' ? (
         retryControl
+      ) : kind === 'license' ? (
+        license ? (
+          <Suspense fallback={null}>
+            <LicenseBlockFix {...license} />
+          </Suspense>
+        ) : null
       ) : kind === 'port' ? (
         portFix ? (
           <PortFix {...portFix} />

@@ -13,8 +13,10 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/andybalholm/brotli"
 	"github.com/klauspost/compress/gzip"
 )
 
@@ -22,6 +24,8 @@ const (
 	cacheImmutable  = "public, max-age=31536000, immutable"
 	cacheRevalidate = "no-cache"
 	assetsPrefix    = "assets/"
+	// Past this many cached gzip bytes, bodies are rebuilt per request.
+	maxGzipCacheBytes = 24 << 20
 )
 
 var (
@@ -34,19 +38,16 @@ var (
 	}
 )
 
-type encoding struct{ token, ext string }
-
-var encodings = []encoding{{"br", ".br"}, {"gzip", ".gz"}}
-
 // staticFiles serves the embedded build with long-lived caching for
 // content-hashed assets, strong ETags, and build-time precompressed
-// .br/.gz siblings (written by vite-plugins/precompress.ts).
+// .br siblings (written by vite-plugins/precompress.ts).
 type staticFiles struct {
 	dist  fs.FS
 	etags sync.Map
-	// gz caches gzip bodies built from raw files when no .gz sibling is
-	// embedded, so gzip-only clients (plain http) still get compressed bytes.
-	gz sync.Map
+	// gz caches gzip bodies built on demand, so gzip-only clients (plain
+	// http) get compressed bytes without embedding a second variant.
+	gz      sync.Map
+	gzBytes atomic.Int64
 }
 
 type gzBody struct {
@@ -58,7 +59,7 @@ func (s *staticFiles) gzipped(name string) (gzBody, bool) {
 	if v, ok := s.gz.Load(name); ok {
 		return v.(gzBody), true
 	}
-	raw, err := fs.ReadFile(s.dist, name)
+	raw, err := s.readFile(name)
 	if err != nil {
 		return gzBody{}, false
 	}
@@ -68,24 +69,24 @@ func (s *staticFiles) gzipped(name string) (gzBody, bool) {
 		return gzBody{}, false
 	}
 	b := gzBody{etag: bodyETag(buf.Bytes()), data: buf.Bytes()}
-	s.gz.Store(name, b)
+	size := int64(len(b.data))
+	if s.gzBytes.Add(size) > maxGzipCacheBytes {
+		s.gzBytes.Add(-size)
+	} else if _, loaded := s.gz.LoadOrStore(name, b); loaded {
+		s.gzBytes.Add(-size)
+	}
 	return b, true
 }
 
 // unpacked rebuilds the raw bytes of a file the release embed step packed
-// away (only name.gz is embedded, no brotli decoder ships), for clients that
-// accept no encoding. Only the ETag is cached, not the body, to bound memory.
+// away (only name.br is embedded), for clients that do not accept br. Only the ETag is cached, not the body, to bound memory.
 func (s *staticFiles) unpacked(name string) ([]byte, string, error) {
-	f, err := s.dist.Open(name + ".gz")
+	f, err := s.dist.Open(name + ".br")
 	if err != nil {
 		return nil, "", err
 	}
 	defer func() { _ = f.Close() }()
-	zr, err := gzip.NewReader(f)
-	if err != nil {
-		return nil, "", err
-	}
-	data, err := io.ReadAll(zr)
+	data, err := io.ReadAll(brotli.NewReader(f))
 	if err != nil {
 		return nil, "", err
 	}
@@ -98,7 +99,7 @@ func (s *staticFiles) unpacked(name string) ([]byte, string, error) {
 	return data, etag, nil
 }
 
-// readFile reads a dist file, falling back to the packed .gz sibling.
+// readFile reads a dist file, falling back to the packed .br sibling.
 func (s *staticFiles) readFile(name string) ([]byte, error) {
 	if s.isFile(name) {
 		return fs.ReadFile(s.dist, name)
@@ -114,7 +115,7 @@ func (s *staticFiles) isFile(name string) bool {
 
 // exists reports whether name is a servable file; precompressed siblings
 // are internal variants, not routable URLs. A file packed by the embed step
-// (raw removed, only .br/.gz left) still exists under its original name.
+// (raw removed, only .br left) still exists under its original name.
 func (s *staticFiles) exists(name string) bool {
 	ext := path.Ext(name)
 	if ext == ".br" || ext == ".gz" {
@@ -124,7 +125,7 @@ func (s *staticFiles) exists(name string) bool {
 	if s.isFile(name) {
 		return true
 	}
-	return compressibleExt[strings.ToLower(ext)] && (s.isFile(name+".gz") || s.isFile(name+".br"))
+	return compressibleExt[strings.ToLower(ext)] && s.isFile(name+".br")
 }
 
 func acceptedEncodings(header string) map[string]bool {
@@ -156,13 +157,10 @@ func (s *staticFiles) serve(w http.ResponseWriter, r *http.Request, name string)
 	if compressibleExt[ext] {
 		h.Add("Vary", "Accept-Encoding")
 		accepted := acceptedEncodings(r.Header.Get("Accept-Encoding"))
-		for _, e := range encodings {
-			if accepted[e.token] && s.isFile(name+e.ext) {
-				file, enc = name+e.ext, e.token
-				break
-			}
+		if accepted["br"] && s.isFile(name+".br") {
+			file, enc = name+".br", "br"
 		}
-		if enc == "" && accepted["gzip"] && s.isFile(name) {
+		if enc == "" && accepted["gzip"] {
 			if b, ok := s.gzipped(name); ok {
 				gzb, enc = &b, "gzip"
 			}

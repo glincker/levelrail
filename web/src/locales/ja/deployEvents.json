@@ -158,5 +158,12 @@
       "stability": "安定性の確認",
       "drain": "古いコンテナのドレイン"
     }
+  },
+  "drawerActions": {
+    "rollback": "この版にロールバック",
+    "cancel": "キャンセル",
+    "promote": "昇格",
+    "redeploy": "再デプロイ",
+    "compare": "比較"
   }
 }

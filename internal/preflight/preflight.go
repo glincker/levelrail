@@ -97,7 +97,9 @@ type Env struct {
 	GPUFit       func(ctx context.Context, nodeID string) error
 	// NodeBlocked is why the node refuses new builds and deploys, "" when it does not.
 	NodeBlocked func(ctx context.Context, nodeID string) string
-	Limits      Limits
+	// HideHostNumbers keeps each check's status but leaves the node's disk and memory figures out of its message.
+	HideHostNumbers bool
+	Limits          Limits
 	// Policy is the effective guardrail rule set; empty skips the check.
 	Policy policy.Set
 	// PolicyExceptions waive rules for the app under check.

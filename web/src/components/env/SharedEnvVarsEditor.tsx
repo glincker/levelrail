@@ -56,13 +56,14 @@ export function SharedEnvVarsEditor(props: Props) {
 function ScopedEditor({ scope, id, queryKey, values, setEnv, ...form }: Props) {
   const [pending, setPending] = useState<PendingSave | null>(null)
   const [checking, setChecking] = useState(false)
+  const { t } = useTranslation('uiShared')
   const { offerRestart, offers } = useSharedEnvRestartOffers(scope, id)
   const force = useForceSetSharedEnv(scope, id, queryKey)
 
   function saved(onSaved: () => void) {
     onSaved()
     setPending(null)
-    toast.add({ title: 'Variables saved.', type: 'success' })
+    toast.add({ title: t('envDiff.saved'), type: 'success' })
   }
 
   function save(vars: Record<string, string>, onSaved: () => void) {

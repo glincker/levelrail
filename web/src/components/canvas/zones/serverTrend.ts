@@ -18,13 +18,18 @@ const POINTS = envNumber(import.meta.env.VITE_SERVER_TREND_POINTS, 30)
 export function useServerTrend(nodeId: string, metric: NodeMetricName) {
   const query = useQuery({
     queryKey: [...nodeMetricKeys.all(nodeId), 'trend', metric, WINDOW_MINUTES],
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       const to = new Date()
-      return fetchNodeMetricSeries(nodeId, metric, {
-        from: new Date(to.getTime() - WINDOW_MINUTES * 60_000),
-        to,
-        step: `${Math.max(1, Math.round((WINDOW_MINUTES * 60) / POINTS))}s`,
-      })
+      return fetchNodeMetricSeries(
+        nodeId,
+        metric,
+        {
+          from: new Date(to.getTime() - WINDOW_MINUTES * 60_000),
+          to,
+          step: `${Math.max(1, Math.round((WINDOW_MINUTES * 60) / POINTS))}s`,
+        },
+        signal,
+      )
     },
     retry: false,
     refetchInterval: pollMs('idle'),

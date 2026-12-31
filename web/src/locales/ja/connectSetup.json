@@ -183,6 +183,10 @@
     "ratelimit": {
       "why": "レジストリがイメージの取得を制限しています。Docker Hubのトークンでログインすると上限が上がります。",
       "action": "Docker Hubを接続して再試行"
+    },
+    "license": {
+      "action": "期限付きで許可",
+      "why": "イメージにポリシーで拒否されたライセンスが含まれています。"
     }
   },
   "maintenanceDialog": {

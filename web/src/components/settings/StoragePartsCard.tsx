@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -100,7 +101,12 @@ export function StoragePartsCard() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {parts.length === 0 ? (
+          {space.isError && !space.data ? (
+            <LoadError
+              error={space.error}
+              onRetry={() => void space.refetch()}
+            />
+          ) : space.isPending ? null : parts.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('empty')}</p>
           ) : (
             parts.map((p) => (

@@ -40,8 +40,17 @@ func runBackupsDrillAll(prog string, args []string, stdout, stderr io.Writer, lo
 	all := drillAllResult{Passed: true}
 	drilled := 0
 	seen := map[string]bool{}
-	for _, a := range apps {
-		proof, err := c.client.GetAppRestoreProof(ctx, a.Name)
+	type proofRead struct {
+		proof apiclient.RestoreProof
+		err   error
+	}
+	// Only the first reads run together, drills stay one at a time.
+	proofs := parallelMap(apps, func(a apiclient.AppResource) (r proofRead) {
+		r.proof, r.err = c.client.GetAppRestoreProof(ctx, a.Name)
+		return r
+	})
+	for i, a := range apps {
+		proof, err := proofs[i].proof, proofs[i].err
 		if err != nil {
 			// An unreadable proof is not a pass: the app may hold the stale backup.
 			_, _ = fmt.Fprintf(stderr, "%s: could not read the restore proof: %v\n", a.Name, err)

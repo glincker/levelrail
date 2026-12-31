@@ -62,8 +62,8 @@ func EnvChangedSince(snapshot, fresh DesiredService) bool {
 
 // MergeEnvMap applies the changes mine made relative to base onto fresh, so keys
 // another writer added after base survive and only mine's own edits are re-applied.
-func MergeEnvMap(base, mine, fresh map[string]string) map[string]string {
-	out := make(map[string]string, len(fresh)+len(mine))
+func MergeEnvMap[V comparable](base, mine, fresh map[string]V) map[string]V {
+	out := make(map[string]V, len(fresh)+len(mine))
 	for k, v := range fresh {
 		out[k] = v
 	}
@@ -80,6 +80,28 @@ func MergeEnvMap(base, mine, fresh map[string]string) map[string]string {
 	return out
 }
 
+// mergeSecretEnv is MergeEnvMap for the secret list: fresh keeps its order, mine's additions follow.
+func mergeSecretEnv(base, mine, fresh []SecretEnvRef) []SecretEnvRef {
+	byName := func(refs []SecretEnvRef) map[string]SecretEnvRef {
+		m := make(map[string]SecretEnvRef, len(refs))
+		for _, r := range refs {
+			m[r.Name] = r
+		}
+		return m
+	}
+	merged := MergeEnvMap(byName(base), byName(mine), byName(fresh))
+	var out []SecretEnvRef
+	for _, refs := range [][]SecretEnvRef{fresh, mine} {
+		for _, r := range refs {
+			if ref, ok := merged[r.Name]; ok {
+				out = append(out, ref)
+				delete(merged, r.Name)
+			}
+		}
+	}
+	return out
+}
+
 // RebaseEnvColumns returns mine with its env edits (relative to base) layered onto
 // fresh's env columns and fresh's revision, for writers that own env but must not
 // drop what a concurrent env write added.
@@ -87,15 +109,9 @@ func RebaseEnvColumns(base, mine, fresh DesiredService) DesiredService {
 	out := mine
 	out.Rev = fresh.Rev
 	out.Env = MergeEnvMap(base.Env, mine.Env, fresh.Env)
-	if fmt.Sprint(mine.SecretEnv) == fmt.Sprint(base.SecretEnv) {
-		out.SecretEnv = fresh.SecretEnv
-	}
-	if fmt.Sprint(mine.DatabaseEnv) == fmt.Sprint(base.DatabaseEnv) {
-		out.DatabaseEnv = fresh.DatabaseEnv
-	}
-	if fmt.Sprint(mine.VaultEnv) == fmt.Sprint(base.VaultEnv) {
-		out.VaultEnv = fresh.VaultEnv
-	}
+	out.SecretEnv = mergeSecretEnv(base.SecretEnv, mine.SecretEnv, fresh.SecretEnv)
+	out.DatabaseEnv = MergeEnvMap(base.DatabaseEnv, mine.DatabaseEnv, fresh.DatabaseEnv)
+	out.VaultEnv = MergeEnvMap(base.VaultEnv, mine.VaultEnv, fresh.VaultEnv)
 	out.EnvDirty = mine.EnvDirty || fresh.EnvDirty || !EnvColumnsEqual(base, out)
 	return out
 }

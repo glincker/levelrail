@@ -21,7 +21,9 @@ describe('useCheckForUpdates', () => {
   it('asks the server to skip its release cache', async () => {
     const { fetchMock, check } = setup({ current_version: 'v1.0.0' })
     await expect(check()).resolves.toBe(true)
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/updates?refresh=true')
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/updates?refresh=true', {
+      signal: expect.any(AbortSignal) as AbortSignal,
+    })
   })
 
   it('reports a lookup the server could not complete', async () => {

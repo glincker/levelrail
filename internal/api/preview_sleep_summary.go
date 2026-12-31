@@ -51,27 +51,41 @@ func (rt *Router) handlePreviewIdleReport(w http.ResponseWriter, r *http.Request
 			settings[row.ServiceName] = row
 		}
 	}
+	listed := make([]store.PreviewEnvironment, 0, len(previews))
+	members := make([][]store.DesiredService, 0, len(previews))
+	var names []string
 	for _, p := range previews {
 		services, err := rt.previewServices(ctx, p.PreviewAppID)
 		if err != nil {
 			rt.logger.Warn("api: preview idle report: list services failed", slog.String("error", err.Error()), slog.String("preview_app", p.PreviewAppID))
 			continue
 		}
-		var states []prpreview.IdleService
+		listed, members = append(listed, p), append(members, services)
 		for _, s := range services {
+			if !isPreviewMail(s) && sleepReadable {
+				names = append(names, s.Name)
+			}
+		}
+	}
+	// An app whose stats read fails is absent, so it reports no memory.
+	stats := map[string]store.SleepStats{}
+	if events := rt.sleepEvents(); events != nil && len(names) > 0 {
+		stats = rt.overviewSleepStats(ctx, events, names, now)
+	}
+	for i, p := range listed {
+		var states []prpreview.IdleService
+		for _, s := range members[i] {
 			if isPreviewMail(s) || !sleepReadable {
 				continue
 			}
 			setting := settings[s.Name]
 			state := prpreview.IdleService{Sleeping: setting.Sleeping, IdleMinutes: setting.IdleMinutes}
-			if events := rt.sleepEvents(); events != nil {
-				if st, err := events.GetSleepStats(ctx, s.Name, now); err == nil {
-					if st.LastMemoryBytes != nil {
-						v := float64(*st.LastMemoryBytes)
-						state.MemoryBytes = &v
-					}
-					state.GiBHours7d = toSleepSavingsResource(st.Savings7d).MemoryGiBHours
+			if st, ok := stats[s.Name]; ok {
+				if st.LastMemoryBytes != nil {
+					v := float64(*st.LastMemoryBytes)
+					state.MemoryBytes = &v
 				}
+				state.GiBHours7d = toSleepSavingsResource(st.Savings7d).MemoryGiBHours
 			}
 			states = append(states, state)
 		}

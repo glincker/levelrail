@@ -69,5 +69,13 @@
   "filter": {
     "label": "Filtrar por nome",
     "noMatch": "Nenhum sandbox corresponde."
+  },
+  "bulk": {
+    "action": "Excluir encerrados ({{count}})",
+    "title": "Excluir os sandboxes com falha e expirados ({{count}})?",
+    "consequence": "Seus apps, ambientes e URLs são removidos agora.",
+    "confirm": "Excluir sandboxes",
+    "pending": "Excluindo...",
+    "result": "{{deleted}} excluídos, {{failed}} com falha"
   }
 }

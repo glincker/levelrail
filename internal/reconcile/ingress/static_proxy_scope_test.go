@@ -53,16 +53,21 @@ func (s restrictedStore) ListDomainTrafficPolicies(context.Context) ([]store.Dom
 	return []store.DomainTrafficPolicy{{Domain: "geo.example.com", Kind: "geo"}, {Domain: "hdr.example.com", Kind: "headers"}}, nil
 }
 
+func (s restrictedStore) ListDomainKeyGates(context.Context) ([]store.DomainKeyGate, error) {
+	return []store.DomainKeyGate{{Domain: "keyed.example.com", Enabled: true}}, nil
+}
+
 func TestProxyTargetRestrictedAtServeTime(t *testing.T) {
 	services := []store.DesiredService{
 		{Name: "plain", Domains: []string{"plain.example.com"}},
 		{Name: "locked", Domains: []string{"locked.example.com"}},
 		{Name: "geo", Domains: []string{"geo.example.com"}},
 		{Name: "hdr", Domains: []string{"hdr.example.com"}},
+		{Name: "keyed", Domains: []string{"keyed.example.com"}},
 		{Name: "internal"},
 	}
 	c := &Controller{store: restrictedStore{basic: []store.DomainBasicAuth{{Domain: "locked.example.com"}}}}
-	for app, want := range map[string]bool{"plain": false, "locked": true, "geo": true, "hdr": false, "internal": false} {
+	for app, want := range map[string]bool{"plain": false, "locked": true, "geo": true, "hdr": false, "keyed": true, "internal": false} {
 		if got := c.proxyTargetRestricted(context.Background(), app, services); got != want {
 			t.Errorf("%s: got %v want %v", app, got, want)
 		}

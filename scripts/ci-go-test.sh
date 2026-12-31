@@ -111,7 +111,7 @@ if [ -n "${SHARD:-}" ]; then
 	# Vet is off: the Lint job runs govet.
 	list_flags=(-vet=off)
 	for f in "${flags[@]}"; do
-		case "$f" in -race | -tags=*) list_flags+=("$f") ;; esac
+		case "$f" in -race | -tags=* | -gcflags=*) list_flags+=("$f") ;; esac
 	done
 	[ -n "${COVERPROFILE:-}" ] && list_flags+=(-cover -covermode=set)
 	flags+=("-vet=off")

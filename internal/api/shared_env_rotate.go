@@ -136,6 +136,8 @@ func (b rotationBackend) sharedSetValue(ctx context.Context, scope, key, value s
 		}
 		defer release()
 	}
+	sharedEnvWriteMu.Lock()
+	defer sharedEnvWriteMu.Unlock()
 	if err := b.rt.secrets.SetValueGuarded(ctx, s.sec.namespace(s.id), key, value, true); err != nil {
 		return err
 	}
@@ -155,10 +157,17 @@ func (b rotationBackend) sharedDeleteValue(ctx context.Context, scope, key strin
 	if !ok {
 		return errors.New("secret deletion is not supported by this store")
 	}
-	if err := s.sec.unmark(ctx, s.id, key); err != nil {
+	// The lock is released before the consumers are walked, which can take a while.
+	err = func() error {
+		sharedEnvWriteMu.Lock()
+		defer sharedEnvWriteMu.Unlock()
+		if err := s.sec.unmark(ctx, s.id, key); err != nil {
+			return err
+		}
+		_, err := deleter.DeleteSecretValue(ctx, s.sec.namespace(s.id), key)
 		return err
-	}
-	if _, err = deleter.DeleteSecretValue(ctx, s.sec.namespace(s.id), key); err != nil {
+	}()
+	if err != nil {
 		return err
 	}
 	apps, err := s.consumers(ctx)

@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
@@ -79,22 +80,19 @@ func (h attentionFailureHandler) WithGroup(name string) slog.Handler {
 }
 
 // RunAttentionSampler opens and clears warning episodes and sends their messages until ctx ends.
-func (rt *Router) RunAttentionSampler(ctx context.Context) error {
+func (rt *Router) RunAttentionSampler(ctx context.Context) {
 	if rt.runtimeSettings == nil {
-		return nil
+		return
 	}
-	for {
-		// Waiting first lets cached sources warm up after a restart before anything can look gone.
-		wait := time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyAttentionSampleSeconds)) * time.Second
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(wait):
-		}
+	every := func(ctx context.Context) time.Duration {
+		return time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyAttentionSampleSeconds)) * time.Second
+	}
+	// Waiting first lets cached sources warm up after a restart before anything can look gone.
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
 		if err := rt.sampleAttention(ctx, time.Now()); err != nil {
 			rt.logger.Warn("api: attention sampler failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 // attentionViewerKey carries the sampler's internal system identity. The type is unexported and

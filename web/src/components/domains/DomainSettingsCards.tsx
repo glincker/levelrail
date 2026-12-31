@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useDomainErrorPages } from '../../queries/domainErrorPages'
 import { useDomainMaintenance } from '../../queries/domainMaintenance'
 import { useDomainSearchVisibility } from '../../queries/domainSearchVisibility'
+import { DomainApiKeysControl } from '../DomainApiKeysControl'
 import { DomainAuthGateControl } from '../DomainAuthGateControl'
 import { DomainBasicAuthControl } from '../DomainBasicAuthControl'
 import { DomainClientCertControl } from '../DomainClientCertControl'
@@ -65,6 +66,7 @@ export function ProtectionCard({
   domain: string
 }) {
   const { t } = useTranslation('domains')
+  const { t: tKeys } = useTranslation('domainApiKeys')
   return (
     <CardShell title={t('detail.protection')}>
       <SettingRow label={t('moreOptions.chip.basicAuth')}>
@@ -72,6 +74,9 @@ export function ProtectionCard({
       </SettingRow>
       <SettingRow label={t('moreOptions.chip.authGate')}>
         <DomainAuthGateControl appName={appName} domain={domain} />
+      </SettingRow>
+      <SettingRow label={tKeys('row')}>
+        <DomainApiKeysControl appName={appName} domain={domain} />
       </SettingRow>
       <SettingRow label={t('moreOptions.chip.waf')}>
         <DomainWafControl appName={appName} domain={domain} />

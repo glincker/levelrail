@@ -32,7 +32,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/functions/{name}/triggers/webhook", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteFunctionWebhook))
 	mux.HandleFunc("POST /api/v1/functions/{name}/async", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleEnqueueFunctionInvocation))
 	mux.HandleFunc("GET /api/v1/function-invocations", rt.requireAbility(AbilityRead, rt.handleListQueuedFunctionCalls))
-	mux.HandleFunc("POST /api/v1/function-invocations/{id}/retry", rt.requireAbility(AbilityDeploy, rt.handleRetryFunctionInvocation))
+	mux.HandleFunc("POST /api/v1/function-invocations/{id}/retry", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleRetryFunctionInvocation)))
 	mux.HandleFunc("DELETE /api/v1/function-invocations/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteFunctionInvocation))
 	mux.HandleFunc("POST /api/v1/webhooks/functions/{name}", rt.handleFunctionWebhook)
 	mux.HandleFunc("GET /api/v1/functions/{name}/queue", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionQueue))
@@ -175,7 +175,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/notification-channels/test", rt.requireAbility(AbilityWrite, rt.handleTestNotificationChannel))
 	mux.HandleFunc("POST /api/v1/notification-channels/{id}/test", rt.requireAbility(AbilityWrite, rt.handleTestExistingNotificationChannel))
 	mux.HandleFunc("GET /api/v1/notification-channels/{id}/deliveries", rt.requireAbility(AbilityRead, rt.handleListNotificationDeliveries))
-	mux.HandleFunc("POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry", rt.requireAbility(AbilityWrite, rt.handleRetryNotificationDelivery))
+	mux.HandleFunc("POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry", rt.requireAbility(AbilityWrite, rt.idempotent(rt.handleRetryNotificationDelivery)))
 
 	// Prometheus remote read. Gated by requireAbility the
 	// same as every other read route, not left open: leaving a metrics

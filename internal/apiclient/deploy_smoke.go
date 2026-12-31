@@ -8,8 +8,9 @@ import (
 
 // SmokeCheck is one path of an app and the status set it must answer with.
 type SmokeCheck struct {
-	Path   string `json:"path"`
-	Status string `json:"status,omitempty"`
+	Path     string `json:"path"`
+	Status   string `json:"status,omitempty"`
+	Contains string `json:"contains,omitempty"`
 }
 
 // SmokeChecksRequest replaces an app's smoke checks; nil fields inherit.

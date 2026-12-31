@@ -12,7 +12,32 @@
   },
   "healthTimeline": {
     "loadError": "Could not load deploy history",
-    "loadErrorHint": "The timeline needs it. Try again in a moment."
+    "loadErrorHint": "The timeline needs it. Try again in a moment.",
+    "title": "Health timeline",
+    "sectionLabel": "App health timeline",
+    "range": "Timeline range",
+    "loading": "Loading timeline...",
+    "empty": "No deploys, restarts, or errors in this window.",
+    "now": "now",
+    "hint": "Hover or focus a marker for details. Enter opens it.",
+    "restartsUnavailable": "Restart data is unavailable (telemetry may not be configured), so only deploys are shown.",
+    "legend": {
+      "succeeded": "Deploy succeeded",
+      "failed": "Deploy failed",
+      "restarts": "Container restarts",
+      "window": "Error window (failed deploy or crashloop)"
+    },
+    "marker": {
+      "succeeded": "Deploy succeeded{{sha}} at {{time}}",
+      "failed": "Failed deploy{{sha}} at {{time}}",
+      "running": "Deploy running{{sha}} at {{time}}"
+    },
+    "restartAround_one": "{{count}} container restart around {{time}}",
+    "restartAround_other": "{{count}} container restarts around {{time}}",
+    "failedWindow": "Failed deploy {{id}} at {{time}}",
+    "crashloop": "Crashloop: {{restarts}} restarts from {{time}}",
+    "openLogs": "{{label}}. Open logs.",
+    "openDeployLogs": "{{label}}. Open deploy logs."
   },
   "mesh": {
     "title": "WireGuard mesh",
@@ -44,7 +69,12 @@
     "staleHint": "No recent handshake. Check that the mesh UDP port is open between the servers, then rejoin.",
     "notPeeredHint": "Not connected yet. Check that the server is online, then rejoin.",
     "peer": "Peer",
-    "health": "Health"
+    "health": "Health",
+    "thisControlPlane": "(this control plane)",
+    "noAddress": "No mesh address yet",
+    "noEntry": "No live peer entry",
+    "peers": "Mesh peers",
+    "actions": "Actions"
   },
   "lb": {
     "header": {
@@ -498,6 +528,21 @@
       "submitting": "Importing...",
       "cancel": "Cancel",
       "done": "Load balancer imported"
+    },
+    "state": {
+      "noUpstreams": "No upstreams",
+      "balancing": "Balancing",
+      "down": "Down",
+      "degraded": "Degraded",
+      "disabled": "Disabled",
+      "draining": "Draining",
+      "unknown": "Unknown",
+      "healthy": "Healthy",
+      "disabledByOperator": "disabled by operator",
+      "drainingNoConnections": "draining, no new connections",
+      "failingChecks": "Failing health checks",
+      "notChecked": "Not checked yet",
+      "passingChecks": "Passing health checks"
     }
   },
   "guided": {

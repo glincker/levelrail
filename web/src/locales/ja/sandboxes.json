@@ -69,5 +69,13 @@
   "filter": {
     "label": "名前で絞り込む",
     "noMatch": "一致するサンドボックスはありません。"
+  },
+  "bulk": {
+    "action": "終了分を削除 ({{count}})",
+    "title": "失敗または期限切れのサンドボックスを削除しますか？ ({{count}})",
+    "consequence": "それらのアプリ、環境、URL をすぐに削除します。",
+    "confirm": "サンドボックスを削除",
+    "pending": "削除中...",
+    "result": "削除 {{deleted}} 件、失敗 {{failed}} 件"
   }
 }

@@ -121,7 +121,10 @@
     "plan_one": "Creates {{app}} with {{count}} service",
     "plan_other": "Creates {{app}} with {{count}} services",
     "secrets": "Secrets to set after import: {{names}}",
-    "done": "Imported {{app}}. Set its secrets, then start it."
+    "done": "Imported {{app}}. Set its secrets, then start it.",
+    "progress": "Uploading: {{percent}}%",
+    "processing": "Processing...",
+    "cancel": "Cancel"
   },
   "source": {
     "title": "Deploy from git",
@@ -390,5 +393,33 @@
       "reachable_over_mesh": "reaches it over the private network",
       "move_database": "move this database to the target server too"
     }
+  },
+  "fields": {
+    "nameRequired": "Name is required",
+    "bodyRequired": "A compose.yaml body is required",
+    "readFailed": "Could not read that file. Paste the YAML directly instead.",
+    "replicas": "{{count}} replicas",
+    "alwaysPulls": "always pulls latest",
+    "view": "View",
+    "name": "Name",
+    "namePlaceholder": "e.g. my-stack",
+    "nameHint": "Groups every service in this compose file under one app name.",
+    "uploadFile": "Upload file",
+    "deploying": "Deploying...",
+    "deploy": "Deploy"
+  },
+  "bindMount": {
+    "needsRoot": "Bind-mounting a real host directory (unlike a Docker-managed named volume above) requires the root ability. Ask an admin for access if this service needs one.",
+    "title": "Add a bind mount",
+    "warning": "This gives the container direct access to a real directory on the host machine it runs on, not a Docker-managed volume. Never point this at a system directory: paths like /, /etc, /root, /boot, /sys, /proc, /var/lib/docker, and /var/run (including the Docker socket) are always rejected, even for a root caller.",
+    "hostPath": "Host path",
+    "containerPath": "Container path",
+    "readOnly": "Read-only",
+    "insert": "Insert into compose.yaml",
+    "absolute": "Both paths must be absolute (start with “/”)."
+  },
+  "pullPolicy": {
+    "before": "To force a fresh image pull on every deploy for a service (useful for a mutable tag like :latest), add",
+    "after": "under that service in the compose.yaml below."
   }
 }

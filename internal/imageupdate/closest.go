@@ -6,13 +6,15 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // maxSuggestedTags is how many tags fit one refusal sentence.
 const maxSuggestedTags = 3
 
 // printableTag also shortens: a registry controls these names and they reach a terminal.
-var printableTag = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$`)
+var printableTag = lazyre.New(`^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$`)
 
 var versionTag = regexp.MustCompile(`^v?(\d+(?:\.\d+)*)(.*)$`)
 

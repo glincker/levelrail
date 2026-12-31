@@ -5,5 +5,20 @@
   "images": "Images",
   "volumes": "Volumes",
   "none": "Keine",
-  "buildCache": "Ungenutzter Build-Cache: {{size}} (alle Builds auf dem Server, nicht nur die von Levelrail)"
+  "buildCache": "Ungenutzter Build-Cache: {{size}} (alle Builds auf dem Server, nicht nur die von Levelrail)",
+  "dialog": {
+    "trigger": "Jetzt aufräumen",
+    "title": "Docker-Speicher aufräumen?",
+    "removes": "Entfernt wird:",
+    "stopped": "Gestoppte Container, die keine App mehr braucht",
+    "dangling": "Verwaiste Images (ungetaggte, ungenutzte Build-Reste)",
+    "anonymous": "Anonyme Volumes ohne Container",
+    "buildkit": "Ungenutzter BuildKit-Build-Cache",
+    "never": "Laufende Container, getaggte Images (auch ältere Versionen für Rollbacks) und benannte Datenbank-Volumes werden nie entfernt. Das lässt sich nicht rückgängig machen.",
+    "cancel": "Abbrechen",
+    "cleaning": "Wird aufgeräumt...",
+    "issues": "Aufräumen mit {{total}} Problem(en) beendet. {{size}} freigegeben.",
+    "done": "Aufräumen abgeschlossen. {{size}} freigegeben.",
+    "nothing": "Aufräumen abgeschlossen. Nichts freizugeben."
+  }
 }

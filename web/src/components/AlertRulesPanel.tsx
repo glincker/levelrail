@@ -1,8 +1,8 @@
-import { lazy, Suspense, useMemo, type ComponentProps } from 'react'
+import { lazy, Suspense, useMemo, useState, type ComponentProps } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT, type UntypedT } from '@/i18n/untypedNamespaceT'
-import { BellRingGlassIcon } from '@thesvg/ui-react'
+import { BellRingGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
@@ -31,11 +31,12 @@ const CreateAlertRuleDialogLazy = lazy(() =>
 function CreateAlertRuleDialog(
   props: ComponentProps<typeof CreateAlertRuleDialogLazy>,
 ) {
+  const { t: tp } = useTranslation('panelCopy')
   return (
     <Suspense
       fallback={
         <Button size="sm" disabled>
-          Create rule
+          {tp('more.createRule')}
         </Button>
       }
     >
@@ -62,7 +63,8 @@ import { useAlertHistory } from '../queries/alertNoise'
 import { useAlertRoutePreview } from '../queries/alertRoutes'
 import { RuleSilenceEnd } from './RuleFiringExtras'
 import { lastFiredByRule } from './ruleFiring'
-import type { AlertRule } from '../types/alerts'
+import { alertRuleToFormValues } from '../lib/alertRuleForm'
+import type { AlertRule, CreateAlertRuleRequest } from '../types/alerts'
 import type { AppVolume } from '../types/appDetail'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -306,6 +308,23 @@ function StateSummary({ rules }: { rules: AlertRule[] }) {
   )
 }
 
+// Settings the create form has no input for. The legacy raw webhook is left out: it is a secret.
+function uneditedSettings(rule: AlertRule): Partial<CreateAlertRuleRequest> {
+  const labels = { ...rule.labels }
+  delete labels.disabled_reason
+  return {
+    severity: rule.severity,
+    labels,
+    consecutive_failures: rule.consecutive_failures,
+    flap_threshold: rule.flap_threshold,
+    flap_window: rule.flap_window,
+    escalate_channel_id: rule.escalate_channel_id,
+    escalate_after: rule.escalate_after,
+    runbook: rule.runbook,
+    action: rule.action,
+  }
+}
+
 export function AlertRulesPanel({
   appName,
   volumes,
@@ -317,6 +336,7 @@ export function AlertRulesPanel({
   const ta = useUntypedNamespaceT('alertSetup')
   const { data, isLoading, error } = useAlertRules(appName)
   const rules = data ?? []
+  const [duplicating, setDuplicating] = useState<AlertRule | null>(null)
   const history = useAlertHistory({
     app: appName,
     event: 'fired',
@@ -392,6 +412,19 @@ export function AlertRulesPanel({
                     ruleName={rule.name}
                   />
                   <RuleNoiseDialog appName={appName} rule={rule} />
+                  {rule.log_rule ? null : (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={ta('rules.duplicateAria', {
+                        name: rule.name,
+                      })}
+                      onClick={() => setDuplicating(rule)}
+                    >
+                      <CopyGlassIcon className="size-4" aria-hidden="true" />
+                      {ta('rules.duplicate')}
+                    </Button>
+                  )}
                   {rule.log_rule ? (
                     <EditLogRuleDialog appName={appName} rule={rule} />
                   ) : (
@@ -413,6 +446,28 @@ export function AlertRulesPanel({
           </>
         )}
       </div>
+
+      {duplicating ? (
+        <Suspense fallback={null}>
+          <CreateAlertRuleDialogLazy
+            key={duplicating.id}
+            appName={appName}
+            volumes={volumes}
+            prefill={{
+              ...alertRuleToFormValues(duplicating),
+              name: ta('rules.duplicateName', { name: duplicating.name }),
+              enabled: duplicating.own_enabled ?? duplicating.enabled,
+            }}
+            extra={uneditedSettings(duplicating)}
+            notice={
+              duplicating.notify_url && !duplicating.channel_id
+                ? ta('rules.duplicateWebhookLost')
+                : undefined
+            }
+            onClose={() => setDuplicating(null)}
+          />
+        </Suspense>
+      ) : null}
     </section>
   )
 }

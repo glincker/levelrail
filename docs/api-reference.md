@@ -1221,6 +1221,11 @@ Endpoints for:
 | POST | `/api/v1/apps/{name}/api-changes/capture` | AbilityDeploy | handleCaptureAPIContract |
 | POST | `/api/v1/apps/{name}/page-check/run` | AbilityDeploy | handleRunPageCheck |
 | GET | `/api/v1/apps/{name}/secret-files` | AbilityRead | handleListSecretFiles |
+| GET | `/api/v1/apps/{name}/image-history` | AbilityRead | handleAppImageHistory |
+| GET | `/api/v1/apps/{name}/delivery-failures` | AbilityRead | handleAppDeliveryFailures |
+| GET | `/api/v1/apps/{name}/deploy-log-search` | AbilityRead | handleDeployLogSearch |
+| GET | `/api/v1/apps/{name}/terminal-recordings` | AbilityRoot | handleListAppTerminalRecordings |
+| GET | `/api/v1/apps/{name}/terminal-recordings/{id}` | AbilityRoot | handleGetTerminalRecording |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1559,6 +1564,13 @@ Endpoints for:
 | GET | `/api/v1/databases/{name}/schema-history` | AbilityReadSensitive | handleGetSchemaHistory |
 | POST | `/api/v1/databases/{name}/app-logins` | AbilityRoot | handleCreateAppLogin |
 | DELETE | `/api/v1/databases/{name}/app-logins/{login}` | AbilityRoot | handleDeleteAppLogin |
+| GET | `/api/v1/databases/{name}/schema/export` | AbilityReadSensitive | handleExportDatabaseSchema |
+| GET | `/api/v1/databases/{name}/restore-estimate` | AbilityRead | handleDatabaseRestoreEstimate |
+| GET | `/api/v1/databases/{name}/backup-days` | AbilityRead | handleDatabaseBackupDays |
+| GET | `/api/v1/databases/{name}/report` | AbilityReadSensitive | handleDatabaseReport |
+| GET | `/api/v1/databases/{name}/ask` | AbilityReadSensitive | handleGetDatabaseAsk |
+| PUT | `/api/v1/databases/{name}/ask` | AbilityRoot | handlePutDatabaseAsk |
+| POST | `/api/v1/databases/{name}/ask` | AbilityReadSensitive | handleDatabaseAsk |
 | GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
 
@@ -2034,6 +2046,14 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/domains/{domain}/client-certificate` | AbilityRead | handleGetDomainClientCert |
 | PUT | `/api/v1/apps/{name}/domains/{domain}/client-certificate` | AbilityRoot | handleSetDomainClientCert |
 | DELETE | `/api/v1/apps/{name}/domains/{domain}/client-certificate` | AbilityRoot | handleClearDomainClientCert |
+| GET | `/api/v1/apps/{name}/domains/{domain}/key-gate` | AbilityRead | handleGetDomainKeyGate |
+| PUT | `/api/v1/apps/{name}/domains/{domain}/key-gate` | AbilityRoot | handleSetDomainKeyGate |
+| DELETE | `/api/v1/apps/{name}/domains/{domain}/key-gate` | AbilityRoot | handleClearDomainKeyGate |
+| GET | `/api/v1/apps/{name}/domains/{domain}/api-keys` | AbilityRead | handleListDomainAPIKeys |
+| POST | `/api/v1/apps/{name}/domains/{domain}/api-keys` | AbilityRoot | handleCreateDomainAPIKey |
+| DELETE | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}` | AbilityRoot | handleRevokeDomainAPIKey |
+| POST | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}/rotate` | AbilityRoot | handleRotateDomainAPIKey |
+| GET | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}/usage` | AbilityRead | handleDomainAPIKeyUsage |
 
 </Accordion>
 
@@ -2172,6 +2192,7 @@ Endpoints for:
 | GET | `/api/v1/domains/{domain}/firewall-fix` | AbilityRoot | handleDomainFirewallPlan |
 | POST | `/api/v1/domains/{domain}/firewall-fix` | AbilityRoot | handleDomainFirewallApply |
 | GET | `/api/v1/domains/{domain}/https-check` | AbilityRead | handleDomainHTTPSCheck |
+| GET | `/api/v1/domains/tls-report` | AbilityRead | handleDomainTLSReport |
 
 ## Built-in Container Registry
 
@@ -4067,6 +4088,11 @@ Routes that do not fit an existing group.
 | POST | `/api/v1/time-machine/{id}/plan` | AbilityRoot | handleTimeMachinePlan |
 | POST | `/api/v1/time-machine/{id}/restore` | AbilityRoot | handleTimeMachineRestore |
 | POST | `/api/v1/monitors/test` | AbilityWrite | handleTestMonitor |
+| GET | `/api/v1/apps-quiet` | AbilityRead | handleQuietApps |
+| GET | `/api/v1/delivery-failures` | AbilityRead | handleDeliveryFailures |
+| GET | `/api/v1/inventory/export` | AbilityRead | handleExportInventory |
+| GET | `/api/v1/terminal-recordings` | AbilityRoot | handleListTerminalRecordings |
+| DELETE | `/api/v1/terminal-recordings/{id}` | AbilityRoot | handleDeleteTerminalRecording |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

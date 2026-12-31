@@ -3,7 +3,7 @@ services:
     image: harness/harness:3.3.0
     ports: ["3000"]
     environment:
-      GITNESS_URL_BASE: ${URL_BASE}
+      GITNESS_URL_BASE: ${SERVICE_URL_GITNESS:-${URL_BASE}}
       GITNESS_USER_SIGNUP_ENABLED: "true"
     volumes:
       - data:/data

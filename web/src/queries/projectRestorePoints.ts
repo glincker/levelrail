@@ -4,6 +4,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export type RestorePointItem = {
   kind: 'app' | 'database' | 'volume'
@@ -90,8 +91,9 @@ export function useRestoreRestorePoint(project: string) {
   >({
     meta: { errorToast: false },
     fn: async (vars) => {
-      const res = await fetch(
-        `${base(project)}/${encodeURIComponent(vars.id)}/restore`,
+      const path = `${base(project)}/${encodeURIComponent(vars.id)}/restore`
+      return withKeyedInit(
+        path,
         {
           method: 'POST',
           headers: JSON_HEADERS,
@@ -100,8 +102,11 @@ export function useRestoreRestorePoint(project: string) {
             allow_partial: vars.allowPartial,
           }),
         },
+        async (init) => {
+          const res = await fetch(path, init)
+          if (!res.ok) return fail(res, 'restore')
+        },
       )
-      if (!res.ok) return fail(res, 'restore')
     },
     invalidate: [restorePointKeys.list(project)],
   })

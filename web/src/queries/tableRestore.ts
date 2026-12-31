@@ -7,6 +7,7 @@ import {
   type TableRestoreRun,
 } from '../lib/tableRestore'
 import { useApiMutation } from './useApiMutation'
+import { IDEMPOTENCY_HEADER, withIdempotencyKey } from '../lib/idempotencyKey'
 
 const RUNNING_POLL_INTERVAL_MS = 3_000
 
@@ -68,11 +69,15 @@ function postTableRestore<T>(
   databaseName: string,
   body: TableRestoreRequest,
 ): Promise<T> {
-  return apiRequest<T>(`${databasePath(databaseName)}/restore-table`, {
-    method: 'POST',
-    body,
-    fallbackMessage: 'restore table failed',
-  })
+  const path = `${databasePath(databaseName)}/restore-table`
+  return withIdempotencyKey(`${path} ${JSON.stringify(body)}`, (key) =>
+    apiRequest<T>(path, {
+      method: 'POST',
+      body,
+      headers: { [IDEMPOTENCY_HEADER]: key },
+      fallbackMessage: 'restore table failed',
+    }),
+  )
 }
 
 // Dry run: shows what would happen and changes nothing.

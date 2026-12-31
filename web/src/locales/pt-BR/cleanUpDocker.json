@@ -5,5 +5,20 @@
   "images": "Imagens",
   "volumes": "Volumes",
   "none": "Nenhum",
-  "buildCache": "Cache de build ocioso: {{size}} (de todos os builds do servidor, não só os do Levelrail)"
+  "buildCache": "Cache de build ocioso: {{size}} (de todos os builds do servidor, não só os do Levelrail)",
+  "dialog": {
+    "trigger": "Limpar agora",
+    "title": "Limpar o armazenamento do Docker?",
+    "removes": "Serão removidos:",
+    "stopped": "Contêineres parados que nenhum app precisa",
+    "dangling": "Imagens soltas (sobras de build sem tag e sem uso)",
+    "anonymous": "Volumes anônimos sem contêiner",
+    "buildkit": "Cache de build do BuildKit sem uso",
+    "never": "Nunca remove um contêiner em execução, uma imagem com tag (incluindo versões anteriores para reversão) nem um volume de banco de dados nomeado. Não é possível desfazer.",
+    "cancel": "Cancelar",
+    "cleaning": "Limpando...",
+    "issues": "Limpeza concluída com {{total}} problema(s). {{size}} liberados.",
+    "done": "Limpeza concluída. {{size}} liberados.",
+    "nothing": "Limpeza concluída. Nada a liberar."
+  }
 }

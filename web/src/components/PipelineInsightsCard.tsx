@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { LoadError } from './LoadError'
 import { formatCostMicros } from '../lib/pipelineStatus'
 import { usePipelineInsights } from '../queries/pipelineUx'
 import type { PipelineRunPoint } from '../queries/pipelineUx'
@@ -78,7 +79,7 @@ export function PipelineInsightsCard({
   const { t } = useTranslation('pipelines')
   const [picked, setPicked] = useState('')
   const name = picked || pipelines[0]?.name || ''
-  const { data, isLoading, error } = usePipelineInsights(appName, name)
+  const { data, isLoading, error, refetch } = usePipelineInsights(appName, name)
   if (pipelines.length === 0) {
     return null
   }
@@ -110,7 +111,13 @@ export function PipelineInsightsCard({
         {isLoading ? (
           <Skeleton className="h-16 w-full" />
         ) : error ? (
-          <p className="text-sm text-destructive">{t('insights.loadFailed')}</p>
+          <LoadError
+            title={t('insights.loadFailed')}
+            error={error}
+            onRetry={() => {
+              void refetch()
+            }}
+          />
         ) : !data || data.jobs.length === 0 ? (
           <EmptyState
             compact

@@ -204,7 +204,7 @@ export function DomainDnsSetup({
 
   const detect = useQuery({
     queryKey: ['dns-setup', 'detect', domain],
-    queryFn: () => detectDnsProvider(domain),
+    queryFn: ({ signal }) => detectDnsProvider(domain, signal),
     enabled: !!domain,
     staleTime: 60_000,
   })
@@ -222,8 +222,10 @@ export function DomainDnsSetup({
       app ?? '',
       JSON.stringify(spec),
     ],
-    queryFn: () =>
-      kind === 'mail' ? planMailDns(spec) : planDomainDns(domain, app),
+    queryFn: ({ signal }) =>
+      kind === 'mail'
+        ? planMailDns(spec, signal)
+        : planDomainDns(domain, app, signal),
     enabled: !!domain && (step === 'review' || step === 'verify'),
     staleTime: 0,
   })
@@ -239,7 +241,7 @@ export function DomainDnsSetup({
       spec.mail_host ?? '',
       spec.ipv4 ?? '',
     ],
-    queryFn: () => fetchDnsStatus(kind, domain, app, spec),
+    queryFn: ({ signal }) => fetchDnsStatus(kind, domain, app, spec, signal),
     enabled: !!domain && (step === 'review' || step === 'verify'),
     staleTime: 0,
   })

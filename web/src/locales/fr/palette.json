@@ -618,5 +618,33 @@
       "node": "nœud",
       "text": "mot"
     }
+  },
+  "goTargets": {
+    "a": "Applications",
+    "n": "Nœuds",
+    "s": "État",
+    "d": "Domaines",
+    "r": "DNS",
+    "x": "Proxy",
+    "b": "Sauvegardes",
+    "l": "Répartiteurs de charge",
+    "p": "Pipelines",
+    "m": "Modèles d'IA",
+    "h": "Accueil",
+    "j": "Projets",
+    "y": "Déploiements",
+    "i": "Boîte de réception",
+    "t": "Paramètres"
+  },
+  "baseDocs": {
+    "palette": "Ouvrir la palette de commandes",
+    "quickNav": "Ouvrir la navigation rapide",
+    "openCli": "Ouvrir la configuration de la CLI",
+    "search": "Aller au champ de recherche de cette page",
+    "close": "Fermer une boîte de dialogue ou quitter la recherche",
+    "moveRows": "Parcourir les lignes de la liste",
+    "selectRow": "Sélectionner la ligne active de la liste",
+    "openRow": "Ouvrir la ligne active de la liste",
+    "show": "Afficher tous les raccourcis clavier"
   }
 }

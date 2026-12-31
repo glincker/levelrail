@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { selfUpgradePlanQueryOptions } from '../../../queries/selfUpgrade'
@@ -13,8 +14,11 @@ export function SkippedNotes() {
       <p className="text-sm text-muted-foreground">{t('skipped.loading')}</p>
     )
   }
+  if (plan.isError && !plan.data) {
+    return <LoadError error={plan.error} onRetry={() => void plan.refetch()} />
+  }
   const skipped = plan.data?.skipped ?? []
-  if (plan.isError || skipped.length === 0) {
+  if (skipped.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('skipped.none')}</p>
   }
   return (

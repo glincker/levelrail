@@ -40,5 +40,10 @@
     "legend": "GPUを指定",
     "hint": "何も選ばなければ台数で割り当てます。",
     "option": "GPU {{index}}、{{name}}、空き {{free}}"
+  },
+  "composer": {
+    "placeholder": "ログ、メトリクス、デプロイ履歴について質問...",
+    "label": "メッセージ",
+    "send": "送信"
   }
 }

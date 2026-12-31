@@ -50,7 +50,9 @@ import {
   SecuritySummaryWidget,
   SloSummaryWidget,
 } from './widgets/FleetSummaryWidgets'
+import { QuietAppsWidget } from './widgets/QuietAppsWidget'
 import { TopAppsWidget } from './widgets/TopAppsWidget'
+import { UpNextWidget } from './widgets/UpNextWidget'
 import type { DashboardWidget } from '@/types/dashboards'
 import { QueryWidget } from './QueryWidget'
 import type { MetricName } from '@/types/metrics'
@@ -475,5 +477,9 @@ export function WidgetBody({
       return <BackupRunsWidget />
     case 'cloud_resources':
       return <CloudResourcesWidget />
+    case 'quiet_apps':
+      return <QuietAppsWidget />
+    case 'up_next':
+      return <UpNextWidget />
   }
 }

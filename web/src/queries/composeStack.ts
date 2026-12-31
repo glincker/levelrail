@@ -104,13 +104,14 @@ export function useComposePreview(body: string, profiles: string[]) {
   const joined = profiles.join(',')
   return useQuery({
     queryKey: composeKeys.preview(body, joined),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ComposePreview>(
         `/api/v1/compose/preview${joined ? `?profiles=${encodeURIComponent(joined)}` : ''}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'text/yaml' },
           body,
+          signal,
         },
         'preview compose failed',
       ),

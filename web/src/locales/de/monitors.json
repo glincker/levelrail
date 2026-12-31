@@ -317,5 +317,24 @@
     "addPassword": "Passwort zur Prüfung hinzufügen",
     "accept401": "401 als erreichbar werten",
     "accept401Note": "401 als erreichbar zu werten belegt nur, dass der Server antwortet, nicht dass die App funktioniert."
+  },
+  "duplicate": {
+    "action": "{{name}} duplizieren",
+    "name": "{{name}} (Kopie)",
+    "title": "Kopie von {{name}}",
+    "secretsLost": "Header-Werte und Anfragetexte werden nie wieder angezeigt, daher startet diese Kopie ohne sie. Füge sie erneut hinzu (API und WebSocket hier, HTTP über die CLI: monitors edit --header).",
+    "newPingUrl": "Die Kopie erhält eine eigene Ping-URL, die beim Speichern einmal angezeigt wird. Die ursprüngliche URL funktioniert weiter."
+  },
+  "bulk": {
+    "pauseAll": "Alle pausieren",
+    "resumeAll": "Alle fortsetzen",
+    "pauseDescription": "Zu pausierende Monitore: {{count}}. Prüfungen und Alarme ruhen, bis du sie fortsetzt.",
+    "resumeRemembered": "Fortzusetzende Monitore: {{count}}. Nur die mit Alle pausieren angehaltenen; die anderen bleiben pausiert.",
+    "resumeEvery": "Fortzusetzende Monitore: {{count}}. Es gibt keine Aufzeichnung von Alle pausieren, daher werden alle pausierten Monitore fortgesetzt.",
+    "pending": "Wird ausgeführt...",
+    "paused": "Pausierte Monitore: {{count}}",
+    "resumed": "Fortgesetzte Monitore: {{count}}",
+    "failed": "Fehlgeschlagene Monitore: {{count}}",
+    "failure": "{{name}}: {{message}}"
   }
 }

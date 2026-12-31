@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -22,12 +23,11 @@ export function DomainMoveProgress({
   const undo = useUndoDomainMove()
   const [confirming, setConfirming] = useState(false)
   const data = move.data
+  if (move.isError && !data) {
+    return <LoadError error={move.error} onRetry={() => void move.refetch()} />
+  }
   if (!data) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {move.error?.message ?? t('loading')}
-      </p>
-    )
+    return <p className="text-sm text-muted-foreground">{t('loading')}</p>
   }
   const hosts = data.hosts ?? []
   const apps = (data.apps ?? []).filter((a) => a.state !== 'unchanged')

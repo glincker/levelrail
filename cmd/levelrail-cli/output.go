@@ -589,7 +589,8 @@ func printDiagnosisHuman(out io.Writer, d diagnosisResource) {
 		}
 	}
 	printDiagnosisCauses(out, d)
-	if d.Failure != nil {
+	// An "unknown" failure beside a typed cause only contradicts it.
+	if d.Failure != nil && (d.Failure.Code != "unknown" || len(d.Causes) == 0) {
 		_, _ = fmt.Fprintln(out)
 		printDeployFailure(out, d.Failure)
 	}

@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 	ownerLabel = "io.levelrail.managed"
 )
 
-var imageIDRe = regexp.MustCompile(`^[0-9a-f]{12,64}$`)
+var imageIDRe = lazyre.New(`^[0-9a-f]{12,64}$`)
 
 type storedImage struct {
 	ID           string   `json:"id"`

@@ -228,6 +228,15 @@ func TestDemoHidesOffboardingAndEnable(t *testing.T) {
 	}
 }
 
+func TestDemoDeniesTerminalRecordings(t *testing.T) {
+	e := newDemoTestEnv(t)
+	for _, target := range []string{"/api/v1/apps/web/terminal-recordings", "/api/v1/apps/web/terminal-recordings/rec_1", "/api/v1/terminal-recordings"} {
+		if rec := e.do(http.MethodGet, target, nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+			t.Errorf("GET %s = %d %s, want 403 %s", target, rec.Code, rec.Body, demoCodeDisabled)
+		}
+	}
+}
+
 func TestDemoDeniesLogSearchExport(t *testing.T) {
 	e := newDemoTestEnv(t)
 	if rec := e.do(http.MethodGet, "/api/v1/logs/search/export?format=csv", nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {

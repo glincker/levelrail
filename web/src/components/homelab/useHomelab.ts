@@ -26,10 +26,10 @@ export function useHomelab() {
   const health = useQueries({
     queries: hosts.map((host) => ({
       queryKey: nasKeys.health(host),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         apiRequest<NasHealth>(
           `/api/v1/nas/snmp/health?host=${encodeURIComponent(host)}`,
-          { fallbackMessage: 'nas health' },
+          { fallbackMessage: 'nas health', signal },
         ),
       enabled: isMonitored(host),
       retry: false,

@@ -469,23 +469,42 @@ func TestGitPollerBacksOffAFailingHostAndRecordsTheError(t *testing.T) {
 	}
 }
 
+// countBranchLookups counts how often the poller asks a git host for a head.
+func countBranchLookups(rt *Router) *atomic.Int64 {
+	var n atomic.Int64
+	inner := rt.resolveBranchSHA
+	rt.resolveBranchSHA = func(ctx context.Context, repoURL, branch, token string) (string, error) {
+		n.Add(1)
+		return inner(ctx, repoURL, branch, token)
+	}
+	return &n
+}
+
+func awaitLookups(t *testing.T, n *atomic.Int64, want int64) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); n.Load() < want; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("lookups = %d, want %d", n.Load(), want)
+		}
+	}
+}
+
 func TestGitPollerStopsOnContextCancel(t *testing.T) {
 	var head atomic.Value
 	head.Store("sha1")
 	rt, _, _ := newPollRouter(t, &head)
 	t.Setenv("APP_GIT_POLL_INTERVAL", "50ms")
+	lookups := countBranchLookups(rt)
 	ctx, cancel := context.WithCancel(context.Background())
-	done := make(chan struct{})
-	go func() {
-		rt.RunGitPoller(ctx)
-		close(done)
-	}()
-	time.Sleep(120 * time.Millisecond)
+	defer cancel()
+	rt.RunGitPoller(ctx)
+	awaitLookups(t, lookups, 2)
 	cancel()
-	select {
-	case <-done:
-	case <-time.After(3 * time.Second):
-		t.Fatal("poller did not stop after the context was cancelled")
+	time.Sleep(200 * time.Millisecond)
+	stopped := lookups.Load()
+	time.Sleep(1500 * time.Millisecond)
+	if got := lookups.Load(); got != stopped {
+		t.Errorf("lookups after cancel went from %d to %d", stopped, got)
 	}
 }
 
@@ -494,21 +513,17 @@ func TestGitPollerDisabledByEnv(t *testing.T) {
 	head.Store("sha1")
 	rt, _, _ := newPollRouter(t, &head)
 	t.Setenv("APP_GIT_POLL_ENABLED", "false")
+	// The idle tick is a quarter of the interval, so the default would wait over a minute.
+	t.Setenv("APP_GIT_POLL_INTERVAL", "50ms")
+	lookups := countBranchLookups(rt)
 	ctx, cancel := context.WithCancel(context.Background())
-	done := make(chan struct{})
-	go func() {
-		rt.RunGitPoller(ctx)
-		close(done)
-	}()
-	select {
-	case <-done:
-		t.Fatal("a disabled poller keeps its cheap tick so it can be enabled live")
-	case <-time.After(100 * time.Millisecond):
+	defer cancel()
+	rt.RunGitPoller(ctx)
+	time.Sleep(100 * time.Millisecond)
+	if got := lookups.Load(); got != 0 {
+		t.Fatalf("a disabled poller looked up %d heads", got)
 	}
-	cancel()
-	select {
-	case <-done:
-	case <-time.After(2 * time.Second):
-		t.Fatal("a disabled poller must stop on cancel")
-	}
+	// Enabling it needs no restart.
+	t.Setenv("APP_GIT_POLL_ENABLED", "true")
+	awaitLookups(t, lookups, 1)
 }

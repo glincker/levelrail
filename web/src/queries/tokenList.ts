@@ -20,7 +20,7 @@ import type {
   TokenPage,
   TokenSort,
 } from '../types/tokenList'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 function params(
   filter: TokenFilter,
@@ -136,18 +136,11 @@ export interface BulkRevokeRequest {
 export async function bulkRevokeTokens(
   req: BulkRevokeRequest,
 ): Promise<BulkRevokeResult> {
-  const res = await fetch('/api/v1/tokens/bulk-revoke', {
+  return apiRequest<BulkRevokeResult>('/api/v1/tokens/bulk-revoke', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'bulk revoke failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `bulk revoke failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BulkRevokeResult
 }
 
 export function useBulkRevoke() {
@@ -162,18 +155,11 @@ export async function pruneTokens(
   olderThanDays: number,
   dryRun: boolean,
 ): Promise<PruneResult> {
-  const res = await fetch('/api/v1/tokens/prune', {
+  return apiRequest<PruneResult>('/api/v1/tokens/prune', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ older_than_days: olderThanDays, dry_run: dryRun }),
+    body: { older_than_days: olderThanDays, dry_run: dryRun },
+    fallbackMessage: 'prune tokens failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `prune tokens failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PruneResult
 }
 
 export function usePruneTokens() {
@@ -190,22 +176,15 @@ async function sweepTokens(
   dryRun: boolean,
   confirmCount?: number,
 ): Promise<SweepResult> {
-  const res = await fetch('/api/v1/tokens/sweep', {
+  return apiRequest<SweepResult>('/api/v1/tokens/sweep', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+    body: {
       unused_days: unusedDays,
       dry_run: dryRun,
       confirm_count: dryRun ? undefined : confirmCount,
-    }),
+    },
+    fallbackMessage: 'sweep tokens failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `sweep tokens failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SweepResult
 }
 
 export function useSweepTokens() {

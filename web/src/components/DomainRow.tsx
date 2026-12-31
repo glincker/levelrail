@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 // build: 1d1ad4741a05
 
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -199,13 +200,16 @@ function inlineWarning(
 
 function SearchVisibilityCell({ domain }: { domain: Domain }) {
   const { t } = useTranslation('domains')
-  const { data, isLoading } = useDomainSearchVisibility(
+  const { data, isLoading, error, refetch } = useDomainSearchVisibility(
     domainScope(domain),
     domain.domain,
   )
   const set = useSetDomainSearchVisibility(domainScope(domain), domain.domain)
   if (isLoading) return <Skeleton className="h-5 w-9" />
   // A failed read must not look like "visible to search engines".
+  if (error && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   if (!data) {
     return <span className="text-xs text-muted-foreground/60">-</span>
   }
@@ -240,6 +244,7 @@ function CertCell({
   domain: Domain
   cert?: CertificateStatus
 }) {
+  useTranslation('certStatus', { useSuspense: false })
   const { t } = useTranslation('domains')
   const { t: tp } = useTranslation('domainProxy')
   const { t: tr } = useTranslation('domainReach')
@@ -302,6 +307,7 @@ function ExpiryLine({
   cert?: CertificateStatus
   daysLeft?: number
 }) {
+  useTranslation('certStatus', { useSuspense: false })
   const { t } = useTranslation('domains')
   const days =
     daysLeft === undefined

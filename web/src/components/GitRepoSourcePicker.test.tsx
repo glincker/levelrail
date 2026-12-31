@@ -3,14 +3,12 @@ import type { ReactNode } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
-import i18next from 'i18next'
-import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GitRepoSourcePicker } from './GitRepoSourcePicker'
 import type { GitProviderStatus } from '../types/gitProviders'
-import commonEn from '../locales/en/common.json'
-import gitReposEn from '../locales/en/gitRepos.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
+import commonEn from '../locales/en/common.json'
 
 // Same rationale as CreateAppFromGitFields.test.tsx's identical mock:
 // only Link's `to` prop matters here (the "Connect" deep links), no real
@@ -82,16 +80,6 @@ function mockFetchRoutes(
 function jsonRoute(body: unknown, status = 200): () => Promise<Response> {
   return () => Promise.resolve(fakeJsonResponse(body, status))
 }
-
-const testI18n = i18next.createInstance()
-void testI18n.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['common', 'gitRepos'],
-  defaultNS: 'common',
-  resources: { en: { common: commonEn, gitRepos: gitReposEn } },
-  interpolation: { escapeValue: false },
-})
 
 const baseItem = {
   archived: false,
@@ -169,13 +157,13 @@ function renderPicker() {
   const queryClient = createTestQueryClient()
   const onSelect = vi.fn()
   const result = render(
-    <I18nextProvider i18n={testI18n}>
+    <AllI18n>
       <QueryClientProvider client={queryClient}>
         <Suspense fallback={<div>loading</div>}>
           <GitRepoSourcePicker onSelect={onSelect} />
         </Suspense>
       </QueryClientProvider>
-    </I18nextProvider>,
+    </AllI18n>,
   )
   return { onSelect, container: result.container }
 }

@@ -137,7 +137,7 @@
     "replicas_other": "{{count}} Replikate",
     "saves": "spart etwa {{value}}",
     "total": "{{replicas}} Replikate würden stoppen und über die verbleibenden {{days}} Tage etwa {{value}} sparen.",
-    "noChanges": "Eine echte Pause ist noch nicht verfügbar. Diese Vorschau ändert nichts.",
+    "noChanges": "Eine pausierte App antwortet mit einer Wartungsseite. Ihre Container werden nur angehalten, wenn die Einstellung \"Spend cap pause stops containers\" (spend.pause_stops_apps, standardmäßig aus) aktiviert ist. Diese Vorschau ändert nichts.",
     "close": "Schließen"
   },
   "alertRule": {

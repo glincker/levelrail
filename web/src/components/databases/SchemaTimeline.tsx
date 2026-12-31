@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -31,7 +32,12 @@ export function SchemaTimeline({ databaseName }: { databaseName: string }) {
       ),
     retry: false,
   })
-  if (history.error || !history.data) return null
+  if (history.error && !history.data) {
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    )
+  }
+  if (!history.data) return null
   const { changes, checked_at: checked } = history.data
 
   return (

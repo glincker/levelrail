@@ -318,9 +318,25 @@
     "title": "{{name}} を削除しますか?",
     "description": "アタッチされているすべてのユーザーが、このルールを失います。この操作は元に戻せません。",
     "confirm": "ポリシーを削除",
-    "deleted": "ポリシー {{name}} を削除しました"
+    "deleted": "ポリシー {{name}} を削除しました",
+    "deleting": "削除中..."
   },
   "errors": {
     "generic": "リクエストに失敗しました。もう一度お試しください。"
+  },
+  "createUser": {
+    "title": "ユーザーを作成",
+    "subtitle": "下で選んだ権限を持つ、ローカルパスワードのアカウントです。",
+    "email": "メールアドレス",
+    "emailPlaceholder": "例: teammate@example.com",
+    "displayName": "表示名",
+    "displayNamePlaceholder": "未入力ならメールアドレス",
+    "password": "パスワード",
+    "emailRequired": "メールアドレスは必須です",
+    "passwordShort": "パスワードは8文字以上にしてください",
+    "abilitiesRequired": "権限を1つ以上選択してください",
+    "submit": "ユーザーを作成",
+    "creating": "作成中...",
+    "created": "{{email}} を作成しました。"
   }
 }

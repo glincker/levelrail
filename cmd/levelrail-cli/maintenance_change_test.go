@@ -26,7 +26,9 @@ func TestMaintenanceCreate_SilenceSendsAKey(t *testing.T) {
 		{"maintenance", "start", "--for", "1h", "--silence-alerts"},
 	} {
 		key, body = "", ""
-		runCLIExpectOK(t, append(args, "--api-url", srv.URL))
+		if code, out, errOut := runIaC(append(args, "--api-url", srv.URL, "--token", "t"), map[string]string{"CI_PIPELINE_ID": "7"}); code != exitOK {
+			t.Fatalf("exit = %d (%q %q)", code, out, errOut)
+		}
 		if key == "" || !strings.Contains(body, `"silence_alerts":true`) {
 			t.Errorf("%v sent key %q and body %s", args, key, body)
 		}

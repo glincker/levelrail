@@ -159,5 +159,12 @@
       "stability": "Stability check",
       "drain": "Draining old containers"
     }
+  },
+  "drawerActions": {
+    "rollback": "Roll back to this",
+    "cancel": "Cancel",
+    "promote": "Promote",
+    "redeploy": "Redeploy",
+    "compare": "Compare"
   }
 }

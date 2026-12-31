@@ -1,0 +1,23 @@
+{
+  "badge": "Aufzeichnung",
+  "notice": "Diese Sitzung wird aufgezeichnet. Die Ausgabe wird verschlüsselt gespeichert und App-Admins können sie abspielen. Eingaben, die die Shell anzeigt, sind enthalten. Geheimnisse werden nur nach bestem Bemühen ausgeblendet.",
+  "title": "Terminalaufzeichnungen",
+  "description": "Aufgezeichnete Ausgabe der Terminalsitzungen dieser App. Eingaben, die die Shell anzeigt, sind enthalten. Geheimnisse werden nur nach bestem Bemühen ausgeblendet. Einzelne Befehle ohne Terminal werden nicht aufgezeichnet.",
+  "empty": "Noch keine Aufzeichnungen.",
+  "replay": "Abspielen",
+  "close": "Schließen",
+  "delete": "Löschen",
+  "confirmDelete": "Löschen bestätigen",
+  "deleteFailed": "Die Aufzeichnung konnte nicht gelöscht werden.",
+  "loading": "Aufzeichnung wird geladen...",
+  "loadFailed": "Die Aufzeichnung konnte nicht geladen werden.",
+  "damaged": "Diese Aufzeichnung ist beschädigt. Teile fehlen.",
+  "region": "Aufgezeichnete Terminalausgabe",
+  "size": "{{kb}} KB",
+  "state": {
+    "recording": "Läuft",
+    "complete": "Vollständig",
+    "truncated": "Gekürzt",
+    "interrupted": "Unterbrochen"
+  }
+}

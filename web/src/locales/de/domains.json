@@ -540,7 +540,19 @@
       "check_nameservers": "Prüfe, ob kein anderer DNS-Anbieter autoritativ ist: Die Nameserver bei deinem Registrar müssen diejenigen sein, die diesen Eintrag führen."
     },
     "certPending": "Wartet auf Zertifikat",
-    "recheck": "DNS erneut prüfen"
+    "recheck": "DNS erneut prüfen",
+    "pill": {
+      "connected": "Verbunden",
+      "propagating": "Wird verbreitet",
+      "notResolving": "Wird noch nicht aufgelöst",
+      "elsewhere": "Zeigt woandershin",
+      "unconfigured": "Prüfung nicht möglich"
+    },
+    "addOne": "Fügen Sie diesen Eintrag bei Ihrem Registrar hinzu:",
+    "addMany": "Fügen Sie einen dieser Einträge bei Ihrem Registrar hinzu:",
+    "resolvesElsewhere": "derzeit wird er woandershin aufgelöst, prüfen Sie den hinzugefügten Eintrag.",
+    "inferredConnected": "Dies ist eine Schätzung anhand der Art, wie Sie dieses Dashboard aufgerufen haben, keine bestätigte Adresse. Setzen Sie <code>APP_PUBLIC_HOST</code> auf der Steuerungsebene, um gegen eine bestätigte Adresse zu prüfen.",
+    "inferredOther": "Dies ist nur eine Schätzung anhand der Art, wie Sie dieses Dashboard aufgerufen haben, keine bestätigte Adresse. Setzen Sie <code>APP_PUBLIC_HOST</code> auf der Steuerungsebene, um gegen eine bestätigte Adresse zu prüfen."
   },
   "goLive": {
     "loading": "Fortschritt wird geprüft...",
@@ -1876,5 +1888,65 @@
     "confirmTitle": "Client-Zertifikat für {{domain}} verlangen?",
     "confirmBody": "Dadurch gilt striktes SNI für alle Domains auf diesem Server. Eine Anfrage, deren TLS-Servername vom Host-Header abweicht oder die keinen sendet (manche externe Proxys und Health-Checks), wird mit 421 abgewiesen.",
     "pending": "Gespeichert, aber am Edge noch nicht angewendet."
+  },
+  "checkAll": {
+    "button": "Alle Domains prüfen",
+    "description": "Führt die Diagnose für jede Domain aus.",
+    "running": "{{done}} von {{total}} geprüft",
+    "summary": "{{ready}} bereit, {{failing}} fehlerhaft",
+    "certificates": "TLS-Bericht unter Zertifikate öffnen",
+    "copyPending": "Ausstehende DNS-Einträge kopieren ({{count}})",
+    "copied": "Kopiert"
+  },
+  "errorPageControl": {
+    "customPages_one": "{{count}} eigene Fehlerseite",
+    "customPages_other": "{{count}} eigene Fehlerseiten",
+    "none": "Keine eigenen Fehlerseiten",
+    "manage": "Verwalten",
+    "add": "Fehlerseite hinzufügen",
+    "hide": "Ausblenden",
+    "remove": "Entfernen",
+    "statusCode": "Statuscode",
+    "chooseCode": "Statuscode wählen",
+    "html": "Eigenes HTML",
+    "htmlHint": "Wird mit demselben Statuscode ausgeliefert und ersetzt, was das Backend (oder Caddy selbst, wenn der Container nicht erreichbar ist) sonst zurückgeben würde.",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern"
+  },
+  "redirectControl": {
+    "redirectingTo": "Weiterleitung an {{url}}",
+    "none": "Keine Weiterleitung",
+    "manage": "Verwalten",
+    "add": "Weiterleitung hinzufügen",
+    "hide": "Ausblenden",
+    "targetUrl": "Ziel-URL",
+    "targetHint": "Jede Anfrage an {{domain}} wird hierher weitergeleitet, statt den Container zu erreichen.",
+    "type": "Weiterleitungstyp",
+    "permanent": "301 Permanent (empfohlen)",
+    "temporary": "302 Temporär",
+    "permanentHint": "Browser und Suchmaschinen merken sich diese Weiterleitung und prüfen die ursprüngliche Domain nicht mehr.",
+    "temporaryHint": "Browser prüfen die ursprüngliche Domain bei späteren Besuchen erneut, für Weiterleitungen, die Sie wieder aufheben wollen.",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern",
+    "removing": "Wird entfernt...",
+    "remove": "Weiterleitung entfernen"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "Ein Benutzername ist erforderlich.",
+    "passwordRequired": "Beim ersten Schutz dieser Domain ist ein Passwort erforderlich.",
+    "on": "Basic Auth aktiv",
+    "off": "Nicht geschützt",
+    "manage": "Verwalten",
+    "protect": "Mit Basic Auth schützen",
+    "hide": "Ausblenden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "choosePassword": "Passwort wählen",
+    "keepHelp": "Ein Passwort ist bereits gesetzt. Leer lassen, um es zu behalten.",
+    "newHelp": "Besucher dieser Domain werden nach diesen Zugangsdaten gefragt.",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern",
+    "removing": "Wird entfernt...",
+    "remove": "Schutz entfernen"
   }
 }

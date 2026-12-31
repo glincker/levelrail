@@ -18,6 +18,7 @@ import {
   DEFAULT_DELIVERY_WINDOW,
   type DeliveryWindow,
 } from '../../queries/deliveryMetrics'
+import { DeliveryFailuresCard } from './DeliveryFailuresCard'
 import { DeliveryFilters } from './DeliveryFilters'
 import { DeliveryHeader } from './DeliveryHeader'
 import { DeliveryTimeline } from './DeliveryTimeline'
@@ -114,6 +115,7 @@ export function DeliveryView({ app }: { app: string }) {
         window={metricsWindow}
         onWindowChange={setMetricsWindow}
       />
+      <DeliveryFailuresCard app={app} window={metricsWindow} />
       <DeliveryFilters value={filters} onChange={setFilters} />
       {body}
     </div>

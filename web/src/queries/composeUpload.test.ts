@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { uploadCompose } from './composeUpload'
+import { ComposeUploadInterrupted, uploadCompose } from './composeUpload'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -35,5 +35,15 @@ describe('uploadCompose', () => {
   it('does not report success when the stream ends early', async () => {
     respond([{ log: 'building' }])
     await expect(uploadCompose(input(() => {}))).rejects.toThrow()
+  })
+
+  it('reads a cut-off line as interrupted', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{"log":"buil'))),
+    )
+    await expect(uploadCompose(input(() => {}))).rejects.toBeInstanceOf(
+      ComposeUploadInterrupted,
+    )
   })
 })

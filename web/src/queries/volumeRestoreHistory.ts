@@ -18,6 +18,7 @@ import type {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import { volumeBackupHistoryKeys } from './volumeBackupHistory'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const volumeRestoreHistoryKeys = {
   all: (appName: string, volumeName: string) =>
@@ -94,34 +95,41 @@ export async function triggerVolumeRestore(
   volumeName: string,
   req: TriggerVolumeRestoreRequest,
 ): Promise<RestoreHistoryRecord> {
-  const res = await fetch(volumeRestoreTriggerPath(appName, volumeName), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'Restores require a master key to be configured on this control plane.',
-    )
-  }
-  if (!res.ok) {
-    const copy = res.clone()
-    const message = await readErrorMessage(
-      res,
-      `trigger volume restore failed: ${res.status}`,
-    )
-    if (res.status === 409) {
-      const body = (await copy.json().catch(() => null)) as {
-        excluded_paths?: string[]
-      } | null
-      if (body?.excluded_paths?.length) {
-        throw new ExcludedPathsError(message, body.excluded_paths)
+  const path = volumeRestoreTriggerPath(appName, volumeName)
+  return withKeyedInit(
+    path,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    },
+    async (init) => {
+      const res = await fetch(path, init)
+      if (res.status === 501) {
+        throw new ApiError(
+          501,
+          'Restores require a master key to be configured on this control plane.',
+        )
       }
-    }
-    throw new ApiError(res.status, message)
-  }
-  return (await res.json()) as RestoreHistoryRecord
+      if (!res.ok) {
+        const copy = res.clone()
+        const message = await readErrorMessage(
+          res,
+          `trigger volume restore failed: ${res.status}`,
+        )
+        if (res.status === 409) {
+          const body = (await copy.json().catch(() => null)) as {
+            excluded_paths?: string[]
+          } | null
+          if (body?.excluded_paths?.length) {
+            throw new ExcludedPathsError(message, body.excluded_paths)
+          }
+        }
+        throw new ApiError(res.status, message)
+      }
+      return (await res.json()) as RestoreHistoryRecord
+    },
+  )
 }
 
 // On success, invalidates this volume's own restore list and its backup

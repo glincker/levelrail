@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import {
   ActivityGlassIcon,
@@ -13,6 +14,7 @@ import { GoLiveCta } from './golive/GoLiveCta'
 // icons as AppScopedSidebar.tsx's Observe/Deploy groups), not a parallel
 // set of destinations invented for this page.
 export function DeployQuickLinks({ appName }: { appName: string }) {
+  const { t } = useTranslation('deploys')
   return (
     <div className="space-y-3">
       <GoLiveCta app={appName} />
@@ -24,8 +26,8 @@ export function DeployQuickLinks({ appName }: { appName: string }) {
         >
           <QuickLinkCard
             icon={ScrollGlassIcon}
-            label="Logs"
-            description="Live and historical container output"
+            label={t('quickLinks.logs')}
+            description={t('quickLinks.logsDesc')}
           />
         </Link>
         <Link
@@ -35,8 +37,8 @@ export function DeployQuickLinks({ appName }: { appName: string }) {
         >
           <QuickLinkCard
             icon={ActivityGlassIcon}
-            label="Metrics"
-            description="CPU, memory, and network usage"
+            label={t('quickLinks.metrics')}
+            description={t('quickLinks.metricsDesc')}
           />
         </Link>
         <Link
@@ -46,8 +48,8 @@ export function DeployQuickLinks({ appName }: { appName: string }) {
         >
           <QuickLinkCard
             icon={BellGlassIcon}
-            label="Alerts"
-            description="Notification rules for this app"
+            label={t('quickLinks.alerts')}
+            description={t('quickLinks.alertsDesc')}
           />
         </Link>
         <Link
@@ -57,8 +59,8 @@ export function DeployQuickLinks({ appName }: { appName: string }) {
         >
           <QuickLinkCard
             icon={RestoreGlassIcon}
-            label="Deploy history"
-            description="Every attempt for this app"
+            label={t('quickLinks.history')}
+            description={t('quickLinks.historyDesc')}
           />
         </Link>
       </div>

@@ -19,7 +19,7 @@ import (
 var waitPollInterval = 3 * time.Second
 
 func latestAttemptID(ctx context.Context, client deployAttemptFetcher, name string) string {
-	attempts, err := client.ListDeployAttempts(ctx, name)
+	attempts, _, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: 1})
 	if err != nil || len(attempts) == 0 {
 		return ""
 	}
@@ -29,7 +29,7 @@ func latestAttemptID(ctx context.Context, client deployAttemptFetcher, name stri
 // waitNewRollout waits for a deploy attempt newer than priorID, then for it to converge.
 func waitNewRollout(ctx context.Context, client deployAttemptFetcher, name, priorID string) (rolloutOutcome, error) {
 	for {
-		attempts, err := client.ListDeployAttempts(ctx, name)
+		attempts, _, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: 1})
 		if err != nil {
 			return rolloutOutcome{}, fmt.Errorf("list deploy attempts for app %q: %w", name, err)
 		}
@@ -431,7 +431,7 @@ Flags:
   --data-check               refuse a rollback that may break against a linked database, or that cannot be checked
   --accept-schema-risk       roll back anyway, whatever the database check says
   --diff                     show what this rollback would change against the last successful deploy, then exit without rolling back
-  --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
+  --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id, none outside CI)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

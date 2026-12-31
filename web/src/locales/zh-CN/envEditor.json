@@ -397,5 +397,54 @@
     "removeDescription": "重启或重新部署后,应用将不再获得此变量。Vault 中的内容不变。",
     "removeConfirm": "移除引用",
     "removing": "正在移除..."
+  },
+  "overrideForm": {
+    "envVar": "环境变量",
+    "value": "值",
+    "save": "保存",
+    "saving": "正在保存...",
+    "keyRequired": "键为必填项",
+    "valueRequired": "值为必填项"
+  },
+  "branchOverrides": {
+    "title": "分支环境变量覆盖",
+    "description": "仅当从匹配下列模式（精确分支名，或 <code>release/*</code> 这类 Shell 通配符）的分支创建预览时替换某个环境变量的值，优先于应用自身的变量和未限定范围的预览覆盖。不会影响应用正在运行的部署，不匹配的分支照常继承。",
+    "hidden": "已隐藏",
+    "removeAria": "删除 {{branch}} 的 {{key}}",
+    "pattern": "分支或模式",
+    "patternRequired": "分支模式为必填项",
+    "valuePlaceholder": "分支专用值",
+    "secret": "加密存储（密钥）；保存后不再显示",
+    "saved": "分支覆盖已保存。"
+  },
+  "previewOverrides": {
+    "title": "预览环境变量覆盖",
+    "description": "仅在为拉取请求创建预览环境时替换某个环境变量的值，不会影响应用正在运行的部署。其他环境变量照常继承。",
+    "removeAria": "删除 {{key}}",
+    "value": "仅预览使用的值",
+    "saved": "预览覆盖已保存。"
+  },
+  "sharedChanged": {
+    "message": "这些变量在您打开后已发生变化。请重新加载后再保存。",
+    "reload": "重新加载"
+  },
+  "form": {
+    "variableName": "变量名称",
+    "variableValue": "变量值",
+    "valuePlaceholder": "值",
+    "removeVariable": "删除变量",
+    "inherited": "继承自共享层级，不属于此应用自身的变量",
+    "addVariable": "添加变量",
+    "sharedAria": "引用共享变量",
+    "sharedPlaceholder": "引用共享变量...",
+    "sharedSecret": "，机密",
+    "save": "保存变量"
+  },
+  "shared": {
+    "title": "共享环境变量",
+    "empty": "未设置共享环境变量。",
+    "organization": "此组织下的每个项目以及这些项目中的每个应用都会继承。声明相同键的项目或应用会覆盖此处的值。",
+    "project": "此项目下的每个应用都会继承，并覆盖所属组织的共享环境变量。声明相同键的环境或应用会覆盖此处的值。",
+    "environment": "标记为此环境的每个应用都会继承，并覆盖所属项目的共享环境变量。声明相同键的应用会覆盖此处的值。"
   }
 }

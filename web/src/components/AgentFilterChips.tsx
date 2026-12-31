@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { BotGlassIcon } from '@thesvg/ui-react'
 import { Button } from './ui/button'
 
@@ -12,13 +13,14 @@ export function AgentFilterChips({
   active: string | undefined
   onChange: (agent: string | undefined) => void
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   if (agents.length === 0) {
     return null
   }
   return (
     <div
       role="group"
-      aria-label="Filter by agent"
+      aria-label={tp('more.filterByAgent')}
       className="flex flex-wrap items-center gap-1.5"
     >
       {agents.map((name) => {

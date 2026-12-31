@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { TagGlassIcon } from '@thesvg/ui-react'
 import { useTags } from '../queries/tags'
 import { Badge } from '@/components/ui/badge'
@@ -26,11 +27,12 @@ export function TagFilter({
   onChange: (next: string[]) => void
 }) {
   const { data: tags } = useTags()
+  const { t } = useTranslation('chromeControls')
 
   const toggle = (name: string) => {
     onChange(
       selected.includes(name)
-        ? selected.filter((t) => t !== name)
+        ? selected.filter((s) => s !== name)
         : [...selected, name],
     )
   }
@@ -45,7 +47,7 @@ export function TagFilter({
         render={<Button type="button" size="sm" variant="outline" />}
       >
         <TagGlassIcon size="1.4em" />
-        Tags
+        {t('tags.button')}
         {selected.length > 0 ? (
           <Badge variant="muted" className="ml-1 px-1.5 text-xs">
             {selected.length}
@@ -79,7 +81,7 @@ export function TagFilter({
               onChange([])
             }}
           >
-            Clear filter
+            {t('tags.clear')}
           </Button>
         ) : null}
       </PopoverContent>

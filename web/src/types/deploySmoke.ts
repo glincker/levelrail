@@ -1,6 +1,7 @@
 export interface SmokeCheck {
   path: string
   status: string
+  contains?: string
 }
 
 export type SmokeOutcome = 'passed' | 'failed' | 'skipped'

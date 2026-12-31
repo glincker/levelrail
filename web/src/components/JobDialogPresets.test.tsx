@@ -1,22 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
-import i18next from 'i18next'
-import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import jobsEn from '../locales/en/jobs.json'
 import { JobDialog } from './JobDialog'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { browserTimezone } from '@/lib/userPreferences'
-
-void i18next.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['jobs'],
-  defaultNS: 'jobs',
-  resources: { en: { jobs: jobsEn } },
-  interpolation: { escapeValue: false },
-})
+import '../test/allI18n'
 
 async function postedBody(fetchMock: { mock: { calls: unknown[][] } }) {
   let init: RequestInit | undefined

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -20,12 +21,12 @@ import {
 /** Named commands for one app, run on demand with their history. */
 export function SavedCommandsCard({ appName }: { appName: string }) {
   const { t } = useTranslation('savedCommands')
-  const { data, error } = useQuery(appCommandsQueryOptions(appName))
+  const { data, error, refetch } = useQuery(appCommandsQueryOptions(appName))
   const { save, remove, run } = useAppCommandActions(appName)
   const [adding, setAdding] = useState(false)
   const [asking, setAsking] = useState<AppCommand | null>(null)
   const [history, setHistory] = useState<string | null>(null)
-  const failure = error ?? run.error ?? remove.error
+  const failure = run.error ?? remove.error
 
   const start = (c: AppCommand) => {
     if (c.confirm) setAsking(c)
@@ -44,6 +45,9 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
         <Alert variant="destructive">
           <AlertDescription>{failure.message}</AlertDescription>
         </Alert>
+      ) : null}
+      {error ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
       {data && data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
@@ -118,7 +122,13 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
 
 function CommandHistory({ appName, name }: { appName: string; name: string }) {
   const { t, i18n } = useTranslation('savedCommands')
-  const { data } = useQuery(appCommandRunsQueryOptions(appName, name))
+  const query = useQuery(appCommandRunsQueryOptions(appName, name))
+  const { data } = query
+  if (query.isError && !data) {
+    return (
+      <LoadError error={query.error} onRetry={() => void query.refetch()} />
+    )
+  }
   if (!data) return null
   if (data.length === 0)
     return <p className="text-xs text-muted-foreground">{t('noRuns')}</p>

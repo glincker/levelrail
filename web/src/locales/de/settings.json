@@ -1464,7 +1464,24 @@
       "title": "Integrierte Registry deaktivieren?",
       "body": "Apps können nicht mehr in sie pushen oder aus ihr pullen. Beim erneuten Aktivieren entsteht ein neues Passwort, vorhandene Docker-Logins funktionieren dann nicht mehr.",
       "action": "Registry deaktivieren"
-    }
+    },
+    "running": "Läuft",
+    "error": "Fehler",
+    "stopped": "Gestoppt",
+    "hostRequired": "Zum Aktivieren der integrierten Registry ist ein Hostname erforderlich.",
+    "saved": "Registry-Einstellungen gespeichert.",
+    "disabledToast": "Registry deaktiviert.",
+    "intro": "Betreibt den Registry-Container und leitet ihn über den konfigurierten Host.",
+    "enabledLabel": "Container-Registry aktiviert",
+    "host": "Host",
+    "hostHint": "Bei einem einzelnen Node genügt jeder Hostname, der auf diese Maschine auflöst. Bei mehreren Nodes verwenden Sie einen im WireGuard-Mesh auflösbaren Namen, damit jeder Node ihn erreicht.",
+    "credentials": "Benutzername: <code>{{username}}</code>. Das Passwort wurde beim ersten Aktivieren der Registry einmalig angezeigt. Zum Erzeugen eines neuen deaktivieren und erneut aktivieren.",
+    "copyNow": "Kopieren Sie dieses Passwort jetzt.",
+    "notShownAgain": "Es wird nicht erneut angezeigt.",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "disable": "Deaktivieren",
+    "disabling": "Wird deaktiviert..."
   },
   "backupCopies": {
     "title": "Zweites Ziel",
@@ -1814,6 +1831,10 @@
     }
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "Mit einem Benutzerkonto anmelden",
+      "body": "Für Zwei-Faktor, Passkeys und Passwort ist ein Benutzerkonto erforderlich. Eine Sitzung über einen Anmeldelink kann sie nicht ändern."
+    },
     "title": "Konto",
     "profile": {
       "emailVerified": "Bestätigt",
@@ -2959,6 +2980,24 @@
     "empty": {
       "title": "Keine Speicherziele",
       "description": "Verbinden Sie AWS S3, Cloudflare R2, Backblaze B2, MinIO, Wasabi, einen beliebigen S3-kompatiblen Bucket oder einen angemeldeten Knoten, um Backups, Archive und Exporte zu speichern."
+    },
+    "testFailed": "\"{{name}}\" konnte nicht getestet werden.",
+    "testing": "Wird getestet...",
+    "testButton": "Testen",
+    "delete": "Löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteBody": "Dadurch wird die Verbindung entfernt. Bereits im Bucket liegende Objekte werden nicht gelöscht. Log-Archivrichtlinien, die sie nutzen, müssen vorher entfernt werden.",
+    "cancel": "Abbrechen",
+    "disconnected": "\"{{name}}\" getrennt.",
+    "deleting": "Wird gelöscht...",
+    "columnName": "Name",
+    "columnProvider": "Anbieter",
+    "columnBucket": "Bucket",
+    "columnRegion": "Region / Endpunkt",
+    "columnPolicies": "Archivrichtlinien",
+    "probe": {
+      "ok": "ok",
+      "failed": "fehlgeschlagen"
     }
   },
   "controlPlaneDrKeygen": {
@@ -4138,5 +4177,86 @@
     "failed": "Gespeichert, aber der Test von {{name}} ist fehlgeschlagen",
     "retry": "Erneut testen",
     "close": "Schließen"
+  },
+  "createStorage": {
+    "connected": "Speicherziel \"{{name}}\" verbunden.",
+    "addButton": "Ziel hinzufügen",
+    "title": "Speicherziel hinzufügen",
+    "subtitle": "Ein S3-kompatibler Bucket für Log-Archive und Sicherungen. Zugangsdaten werden verschlüsselt und nie wieder angezeigt.",
+    "name": "Name",
+    "namePlaceholder": "z. B. log-archive",
+    "bucket": "Bucket",
+    "endpointBecomes": "Der Endpunkt lautet dann https://<account-id>.r2.cloudflarestorage.com.",
+    "endpoint": "Endpunkt",
+    "privateEndpoints": "Endpunkte in privaten Netzwerken werden blockiert, sofern die Steuerungsebene nicht APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true setzt.",
+    "region": "Region",
+    "notConfiguredTitle": "Auf diesem Server ist kein Speicher konfiguriert",
+    "notConfiguredBody": "Setzen Sie APP_MASTER_KEY und starten Sie die Steuerungsebene neu, damit Zugangsdaten verschlüsselt werden können.",
+    "optional": "(optional)",
+    "virtualHosted": "Virtual-Hosted-Adressierung statt Pfadstil verwenden",
+    "testFirst": "Verbindung vor dem Speichern testen (schreibt und löscht ein Testobjekt)",
+    "connecting": "Verbindung wird hergestellt...",
+    "connect": "Verbinden",
+    "cancel": "Abbrechen"
+  },
+  "githubCard": {
+    "connected": "Verbunden",
+    "disconnectTitle": "GitHub App trennen?",
+    "disconnectBody": "Die Steuerungsebene verwendet die App dann nicht mehr, um Repositorys oder Branches aufzulisten. Die App wird auf GitHub weder gelöscht noch deinstalliert; entfernen Sie sie unter github.com/settings/apps, wenn sie ganz verschwinden soll.",
+    "disconnected": "GitHub App getrennt.",
+    "disconnectFailed": "Die GitHub App konnte nicht getrennt werden.",
+    "accounts": "Verbundene Konten",
+    "accountsFailed": "Verbundene Konten konnten nicht geladen werden.",
+    "noAccounts": "Noch keine Konten verbunden.",
+    "disconnectAccountTitle": "{{account}} trennen?",
+    "disconnectAccountBody": "Die Steuerungsebene kann dann keine Repositorys unter {{account}} mehr durchsuchen oder bereitstellen. Wird abgelehnt, solange eine Git-Quelle noch auf eines der Repositorys verweist.",
+    "accountDisconnected": "{{account}} getrennt.",
+    "accountDisconnectFailed": "{{account}} konnte nicht getrennt werden.",
+    "suspendedBadge": "auf GitHub gesperrt",
+    "notFoundBadge": "Installation nicht gefunden",
+    "asAccount": "als {{account}}",
+    "notInstalledBadge": "noch nicht installiert",
+    "suspendedHelp": "GitHub meldet diese Installation als gesperrt. Builds und das Durchsuchen von Repositorys schlagen fehl, bis ein Admin die Sperre auf der App-Seite bei GitHub aufhebt.",
+    "notFoundHelp": "GitHub führt diese Installation nicht mehr, wahrscheinlich weil sie dort deinstalliert wurde. Trennen und installieren Sie die App neu, um den Zugriff auf private Repositorys wiederherzustellen."
+  },
+  "appAlerts": {
+    "history": "Alarmverlauf",
+    "hint": "Jede Auslösung und Auflösung für diese App und ob die Benachrichtigung gesendet, stummgeschaltet, gruppiert, unterdrückt oder fehlgeschlagen ist."
+  },
+  "vaultCard": {
+    "addressRequired": "Zum Aktivieren von Vault ist eine Vault-Adresse erforderlich.",
+    "roleRequired": "Für AppRole-Authentifizierung ist eine Role ID erforderlich.",
+    "secretIdRequired": "Beim ersten Aktivieren von Vault mit AppRole ist eine Secret ID erforderlich.",
+    "tokenRequired": "Beim ersten Aktivieren von Vault ist ein Vault-Token erforderlich.",
+    "enableDescription": "Vault-gestützte Umgebungsvariablen aus app.yaml beim Erstellen des Containers auflösen.",
+    "enabledLabel": "Vault aktiviert",
+    "address": "Vault-Adresse",
+    "authMethod": "Authentifizierungsmethode",
+    "token": "Token",
+    "roleId": "Role ID",
+    "roleIdHelp": "Selbst nicht vertraulich; wird hier als Klartext angezeigt.",
+    "secretId": "Secret ID",
+    "vaultToken": "Vault-Token",
+    "paste": "Zugangsdaten einfügen",
+    "configured": "Zugangsdaten sind bereits hinterlegt. Leer lassen, um sie zu behalten.",
+    "none": "Noch keine Zugangsdaten hinterlegt.",
+    "namespace": "Namespace (optional)",
+    "namespacePlaceholder": "Vault-Enterprise-Namespace, falls vorhanden",
+    "mountPath": "KV-v2-Mount-Pfad",
+    "disconnect": "Trennen",
+    "disconnecting": "Wird getrennt..."
+  },
+  "orgPage": {
+    "name": "Name",
+    "created": "Erstellt",
+    "back": "Zurück zu den Organisationen"
+  },
+  "connectionCard": {
+    "configured": "Konfiguriert",
+    "authorized": "autorisiert",
+    "notAuthorized": "noch nicht autorisiert",
+    "disconnect": "Trennen",
+    "disconnecting": "Wird getrennt...",
+    "cancel": "Abbrechen"
   }
 }

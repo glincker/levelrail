@@ -12,7 +12,33 @@
   },
   "healthTimeline": {
     "loadError": "Impossible de charger l'historique des deploys",
-    "loadErrorHint": "La chronologie en a besoin. Réessayez dans un instant."
+    "loadErrorHint": "La chronologie en a besoin. Réessayez dans un instant.",
+    "title": "Chronologie de santé",
+    "sectionLabel": "Chronologie de santé de l’application",
+    "range": "Période de la chronologie",
+    "loading": "Chargement de la chronologie...",
+    "empty": "Aucun déploiement, redémarrage ni erreur sur cette période.",
+    "now": "maintenant",
+    "hint": "Survolez ou sélectionnez un repère pour les détails. Entrée l’ouvre.",
+    "restartsUnavailable": "Les données de redémarrage sont indisponibles (la télémétrie n’est peut-être pas configurée), seuls les déploiements sont affichés.",
+    "legend": {
+      "succeeded": "Déploiement réussi",
+      "failed": "Déploiement échoué",
+      "restarts": "Redémarrages du conteneur",
+      "window": "Fenêtre d’erreur (déploiement échoué ou crashloop)"
+    },
+    "marker": {
+      "succeeded": "Déploiement réussi{{sha}} le {{time}}",
+      "failed": "Déploiement échoué{{sha}} le {{time}}",
+      "running": "Déploiement en cours{{sha}} le {{time}}"
+    },
+    "restartAround_one": "{{count}} redémarrage du conteneur vers {{time}}",
+    "restartAround_other": "{{count}} redémarrages du conteneur vers {{time}}",
+    "restartAround_many": "{{count}} redémarrages du conteneur vers {{time}}",
+    "failedWindow": "Déploiement échoué {{id}} le {{time}}",
+    "crashloop": "Crashloop : {{restarts}} redémarrages à partir de {{time}}",
+    "openLogs": "{{label}}. Ouvrir les journaux.",
+    "openDeployLogs": "{{label}}. Ouvrir les journaux de déploiement."
   },
   "mesh": {
     "title": "Mesh WireGuard",
@@ -44,7 +70,12 @@
     "staleHint": "Aucun handshake récent. Vérifiez que le port UDP du mesh est ouvert entre les serveurs, puis rejoignez à nouveau.",
     "notPeeredHint": "Pas encore connecté. Vérifiez que le serveur est en ligne, puis rejoignez à nouveau.",
     "peer": "Pair",
-    "health": "Santé"
+    "health": "Santé",
+    "thisControlPlane": "(ce plan de contrôle)",
+    "noAddress": "Pas encore d’adresse mesh",
+    "noEntry": "Aucune entrée de pair active",
+    "peers": "Pairs du mesh",
+    "actions": "Actions"
   },
   "lb": {
     "header": {
@@ -498,6 +529,21 @@
       "submitting": "Importation...",
       "cancel": "Annuler",
       "done": "Répartiteur importé"
+    },
+    "state": {
+      "noUpstreams": "Aucun upstream",
+      "balancing": "Répartition active",
+      "down": "Hors service",
+      "degraded": "Dégradé",
+      "disabled": "Désactivé",
+      "draining": "En cours de drainage",
+      "unknown": "Inconnu",
+      "healthy": "Sain",
+      "disabledByOperator": "désactivé par l’opérateur",
+      "drainingNoConnections": "drainage en cours, aucune nouvelle connexion",
+      "failingChecks": "Contrôles de santé en échec",
+      "notChecked": "Pas encore vérifié",
+      "passingChecks": "Contrôles de santé réussis"
     }
   },
   "guided": {

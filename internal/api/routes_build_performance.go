@@ -41,7 +41,7 @@ func (rt *Router) registerBuildPerformanceRoutes(mux *http.ServeMux) {
 	// The record names an app's builder and digest, so it is hidden unless the caller can see the app's environment.
 	mux.HandleFunc("GET /api/v1/builds/{id}/record", rt.requireAbility(AbilityRead, rt.handleGetBuildRecord))
 	mux.HandleFunc("POST /api/v1/apps/{name}/builds/{id}/cancel", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCancelBuild))
-	mux.HandleFunc("POST /api/v1/apps/{name}/builds/{id}/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRetryBuild))
+	mux.HandleFunc("POST /api/v1/apps/{name}/builds/{id}/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleRetryBuild)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/builds/{id}/log-diff", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetBuildLogDiff))
 	// The preview reads the repository; applying writes a pipeline or to the repository and holds deploys.
 	mux.HandleFunc("GET /api/v1/apps/{name}/test-gate", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetTestGate))

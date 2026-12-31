@@ -388,7 +388,7 @@ func runLeakReplace(client *Client, prog, name string, o leakReplaceOpts, stdout
 // restartForLeak restarts the app and returns the deploy record of that restart, never an older one.
 func restartForLeak(ctx context.Context, client *Client, name string) (apiclient.DeployAttemptResource, error) {
 	var none apiclient.DeployAttemptResource
-	before, err := client.ListDeployAttempts(ctx, name)
+	before, _, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: deployPollPage})
 	if err != nil {
 		return none, fmt.Errorf("read its deploys: %w", err)
 	}
@@ -399,7 +399,7 @@ func restartForLeak(ctx context.Context, client *Client, name string) (apiclient
 	if _, err := client.RestartApp(ctx, name); err != nil {
 		return none, err
 	}
-	after, err := client.ListDeployAttempts(ctx, name)
+	after, _, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: deployPollPage})
 	if err != nil {
 		return none, fmt.Errorf("read the restart's deploy record: %w", err)
 	}

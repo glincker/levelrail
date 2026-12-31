@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   FlaskConicalGlassIcon,
   GlobeGlassIcon,
@@ -37,6 +38,7 @@ export function AppMetaChips({
   app: AppListEntry
   isStatic?: boolean
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const domain = app.domains?.[0]
   const extra = (app.domains?.length ?? 0) - 1
   return (
@@ -49,7 +51,7 @@ export function AppMetaChips({
             className="size-4.5 shrink-0"
             aria-hidden="true"
           />
-          Trial
+          {tp('more.trial')}
         </Badge>
       ) : null}
       {app.environment_name ? (

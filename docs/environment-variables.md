@@ -316,6 +316,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_TEMPLATE_CAP_NET_ADMIN` | [`templates.capability_net_admin_enabled`](/runtime-settings-security#templates) | `false` |
 | `APP_TEMPLATE_LOGS_GRANT_ALLOW_MULTI_TEAM` | [`templates.logs_grant_allow_multi_team`](/runtime-settings-security#templates) | `false` |
 | `APP_TEMPLATE_SOURCES_ENABLED` | [`templates.sources_enabled`](/runtime-settings-security#templates) | `false` |
+| `APP_TERMINAL_RECORDING_ENABLED` | [`terminal.recording.enabled`](/runtime-settings-security#terminal) | `false` |
+| `APP_TERMINAL_RECORDING_REQUIRED` | [`terminal.recording.required`](/runtime-settings-security#terminal) | `false` |
 | `APP_TOKENS_BULK_MAX` | [`tokens.bulk_max`](/runtime-settings-security#tokens) | `500` |
 | `APP_TOKENS_EMERGENCY_MAX_LIVE` | [`tokens.emergency_max_live`](/runtime-settings-security#tokens) | `3` |
 | `APP_ATTENTION_TOKEN_WINDOW` | [`tokens.expiry_warning_days`](/runtime-settings-security#tokens) | `7` |
@@ -438,6 +440,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_GAME_STATUS_CACHE` | [`games.status_cache`](/runtime-settings-networking#games) | `5s` |
 | `APP_GAME_STATUS_TIMEOUT` | [`games.status_timeout`](/runtime-settings-networking#games) | `3s` |
 | `APP_HETZNER_CACHE_TTL_SECS` | [`hetzner.cache_ttl_secs`](/runtime-settings-networking#hetzner) | `60` |
+| `APP_INGRESS_APP_KEYS_DEFAULT_RPM` | [`ingress.app_keys.default_rpm`](/runtime-settings-networking#ingress) | `60` |
+| `APP_INGRESS_APP_KEYS_FLUSH_SECONDS` | [`ingress.app_keys.flush_seconds`](/runtime-settings-networking#ingress) | `30` |
+| `APP_INGRESS_APP_KEYS_MAX_PER_DOMAIN` | [`ingress.app_keys.max_per_domain`](/runtime-settings-networking#ingress) | `100` |
+| `APP_INGRESS_APP_KEYS_ROTATE_GRACE_HOURS` | [`ingress.app_keys.rotate_grace_hours`](/runtime-settings-networking#ingress) | `24` |
 | `APP_DNS01_DELEGATION_BUDGET` | [`ingress.auto_dns01_delegation_budget`](/runtime-settings-networking#ingress) | `2s` |
 | `APP_DNS01_DELEGATION_RETRY` | [`ingress.auto_dns01_delegation_retry`](/runtime-settings-networking#ingress) | `1m` |
 | `APP_DNS01_DELEGATION_TTL` | [`ingress.auto_dns01_delegation_ttl`](/runtime-settings-networking#ingress) | `10m` |
@@ -676,6 +682,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_CACHE_PER_APP` | [`build.cache_per_app`](/runtime-settings-deploys#build) | `true` |
 | `APP_BUILD_CACHE_RECLAIM_MAX_RECORDS` | [`build.cache_reclaim_max_records`](/runtime-settings-deploys#build) | `50` |
 | `APP_BUILD_CACHE_RECLAIM_TIMEOUT` | [`build.cache_reclaim_timeout`](/runtime-settings-deploys#build) | `2m` |
+| `APP_BUILD_CONTEXT_WARN_MB` | [`build.context_warn_mb`](/runtime-settings-deploys#build) | `200` |
 | `APP_BUILD_CONTROL_PLANE_POLICY` | [`build.control_plane_policy`](/runtime-settings-deploys#build) | `last_resort` |
 | `APP_BUILD_CPU_PERCENT` | [`build.cpu_percent`](/runtime-settings-deploys#build) | `75` |
 | `APP_BUILD_DRIVER` | [`build.driver`](/runtime-settings-deploys#build) | `buildkit` |
@@ -851,6 +858,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INLINE_SOURCE_KEEP` | [`deploy.inline_source_keep`](/runtime-settings-deploys#deploy) | `10` |
 | `APP_INLINE_SOURCE_MAX_BYTES` | [`deploy.inline_source_max_bytes`](/runtime-settings-deploys#deploy) | `262144` |
 | `APP_INLINE_SOURCE_MAX_FILES` | [`deploy.inline_source_max_files`](/runtime-settings-deploys#deploy) | `20` |
+| `APP_DEPLOY_LOG_SEARCH_ATTEMPTS` | [`deploy.log_search_attempts`](/runtime-settings-deploys#deploy) | `50` |
+| `APP_DEPLOY_LOG_SEARCH_MATCHES` | [`deploy.log_search_matches`](/runtime-settings-deploys#deploy) | `100` |
+| `APP_DEPLOY_LOG_SEARCH_TIMEOUT` | [`deploy.log_search_timeout`](/runtime-settings-deploys#deploy) | `5s` |
 | `APP_DEPLOY_MAX_CONCURRENT` | [`deploy.max_concurrent`](/runtime-settings-deploys#deploy) | `0` |
 | `APP_DEPLOY_MAX_CONCURRENT_PER_PROJECT` | [`deploy.max_concurrent_per_project`](/runtime-settings-deploys#deploy) | `0` |
 | `APP_DEPLOY_NEXT_ASSET_GRACE_MAX_HELD` | [`deploy.next_asset_grace_max_held`](/runtime-settings-deploys#deploy) | `1` |
@@ -1492,11 +1502,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DOCKER_EVENTS_BUFFER` | [`events.docker_buffer`](/runtime-settings-observability#events) | `128` |
 | `APP_DOCKER_EVENTS_MAX_PER_SECOND` | [`events.docker_max_per_second`](/runtime-settings-observability#events) | `50` |
 | `APP_MAX_LIVE_STREAMS` | [`events.max_live_streams`](/runtime-settings-observability#events) | `500` |
-| `APP_GC_PERCENT` | [`footprint.gc_percent`](/runtime-settings-observability#footprint) | `50` |
+| `APP_GC_PERCENT` | [`footprint.gc_percent`](/runtime-settings-observability#footprint) | `25` |
 | `APP_GOMEMLIMIT_MB` | [`footprint.memlimit_mb`](/runtime-settings-observability#footprint) | `0` |
 | `APP_GOMEMLIMIT_PERCENT` | [`footprint.memlimit_percent`](/runtime-settings-observability#footprint) | `80` |
-| `APP_MEM_TRIM_INTERVAL` | [`footprint.trim_interval`](/runtime-settings-observability#footprint) | `2m0s` |
-| `APP_MEM_TRIM_MIN_IDLE_MB` | [`footprint.trim_min_idle_mb`](/runtime-settings-observability#footprint) | `24` |
+| `APP_MEM_TRIM_INTERVAL` | [`footprint.trim_interval`](/runtime-settings-observability#footprint) | `1m0s` |
+| `APP_MEM_TRIM_MIN_IDLE_MB` | [`footprint.trim_min_idle_mb`](/runtime-settings-observability#footprint) | `4` |
 | `APP_GPU_TEMP_WARN_CELSIUS` | [`gpu.temp_warn_celsius`](/runtime-settings-observability#gpu) | `85` |
 | `APP_GPU_VRAM_WARN_PERCENT` | [`gpu.vram_warn_percent`](/runtime-settings-observability#gpu) | `95` |
 | `APP_HEARTBEAT_JOB_BACKOFF_BASE` | [`heartbeat.job_backoff_base`](/runtime-settings-observability#heartbeat) | `2s` |
@@ -1876,6 +1886,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DOMAIN_MOVES_UNDO_WINDOW` | [`domain_moves.undo_window`](/runtime-settings-data-retention#domain_moves) | `720h` |
 | `APP_ENV_REVISIONS_KEEP` | [`env.revisions_keep`](/runtime-settings-data-retention#env) | `20` |
 | `APP_IMAGES_REMOVE_MAX_PER_REQUEST` | [`images.remove_max_per_request`](/runtime-settings-data-retention#images) | `200` |
+| `APP_INGRESS_APP_KEYS_USAGE_RETENTION_DAYS` | [`ingress.app_keys.usage_retention_days`](/runtime-settings-data-retention#ingress) | `90` |
 | `APP_NODES_PATCH_RUN_HISTORY` | [`nodes.patch_run_history`](/runtime-settings-data-retention#nodes) | `20` |
 | `APP_OFFLINE_DRIVE_ALLOW_UNENCRYPTED` | [`offline_drive.allow_unencrypted`](/runtime-settings-data-retention#offline_drive) | `false` |
 | `APP_OFFLINE_DRIVE_IDS` | [`offline_drive.drive_ids`](/runtime-settings-data-retention#offline_drive) | empty |
@@ -1914,6 +1925,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_JOBS_MAX_OUTPUT_BYTES` | [`scheduled_tasks.max_output_bytes`](/runtime-settings-data-retention#scheduled_tasks) | `65536` |
 | `LEVELRAIL_SPOOL_MAX_AGE_SECONDS` | [`spool.max_age_seconds`](/runtime-settings-data-retention#spool) | `0` |
 | `LEVELRAIL_SPOOL_QUOTA_BYTES` | [`spool.quota_bytes`](/runtime-settings-data-retention#spool) | `0` |
+| `APP_TERMINAL_RECORDING_MAX_APP_MB` | [`terminal.recording.max_app_mb`](/runtime-settings-data-retention#terminal) | `500` |
+| `APP_TERMINAL_RECORDING_MAX_SESSION_MB` | [`terminal.recording.max_session_mb`](/runtime-settings-data-retention#terminal) | `10` |
+| `APP_TERMINAL_RECORDING_MAX_TOTAL_MB` | [`terminal.recording.max_total_mb`](/runtime-settings-data-retention#terminal) | `5000` |
+| `APP_TERMINAL_RECORDING_QUEUE_CHUNKS` | [`terminal.recording.queue_chunks`](/runtime-settings-data-retention#terminal) | `256` |
+| `APP_TERMINAL_RECORDING_RETENTION_DAYS` | [`terminal.recording.retention_days`](/runtime-settings-data-retention#terminal) | `30` |
 | `APP_VITALS_RETENTION_DAYS` | [`vitals.retention_days`](/runtime-settings-data-retention#vitals) | `30` |
 | `APP_ADDONS_AUTO_UPDATE_DATA_PACKS` | [`addons.auto_update_data_packs`](/runtime-settings-experimental#addons) | `false` |
 | `APP_ADDONS_ENABLED` | [`addons.enabled`](/runtime-settings-experimental#addons) | `false` |
@@ -2484,8 +2500,8 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_CHANGELOG_FILE` | ``./CHANGELOG.md`` | Path to the changelog shown in the what's-new panel. A missing file is not an error, and the panel is empty. Control plane. |
 | `APP_CLI_BINARY` | computed | Path to the CLI binary the control plane console runs. Unset looks for it next to the control plane binary, never on PATH. Control plane. |
 | `APP_AUDIT_ANCHOR_DIR` | computed | Local directory where audit log anchors, which are checkpoints of the audit log, are written. Control plane. |
-| `APP_DB_CACHE_AUTO_PERCENT` | `2` | Share of container or host memory for the SQLite page cache across all connections, used while `store.cache_size_mb` is 0. 0 keeps the SQLite default. Integer, 0 to 25. Control plane. |
-| `APP_DB_MMAP_AUTO_PERCENT` | `6` | Share of container or host memory SQLite may memory map (at most 256 MB), used while `store.mmap_size_mb` is 0. 0 turns it off. Integer, 0 to 25. Control plane. |
+| `APP_DB_CACHE_AUTO_PERCENT` | `0` | Share of container or host memory for the SQLite page cache across all connections, used while `store.cache_size_mb` is 0. 0 keeps the SQLite default. Integer, 0 to 25. Control plane. |
+| `APP_DB_MMAP_AUTO_PERCENT` | `0` | Share of container or host memory SQLite may memory map (at most 256 MB), used while `store.mmap_size_mb` is 0. 0 turns it off. Integer, 0 to 25. Control plane. |
 | `APP_AUDIT_SAVE_TIMEOUT` | `15s` | Longest wait to save one audit log or database query history row. The save continues when the client disconnects. Duration. Control plane. |
 
 ## Startup and restarts

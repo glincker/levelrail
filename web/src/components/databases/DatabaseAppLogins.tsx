@@ -26,12 +26,13 @@ function AppLoginRow({ database, app }: { database: string; app: string }) {
   const key = ['database-link-login', database, app] as const
   const plan = useQuery({
     queryKey: key,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<LinkLogin>(
         `${path(database)}?app=${encodeURIComponent(app)}`,
         {
           method: 'GET',
           fallbackMessage: 'read database login failed',
+          signal,
         },
       ),
   })

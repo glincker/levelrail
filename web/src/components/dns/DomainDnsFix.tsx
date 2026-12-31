@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -135,9 +136,13 @@ export function DomainDnsFix({
     }
     return (
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          {plan?.method === 'exists' ? t('fix.exists') : why}
-        </p>
+        {planQ.isError ? (
+          <LoadError error={planQ.error} onRetry={() => void planQ.refetch()} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {plan?.method === 'exists' ? t('fix.exists') : why}
+          </p>
+        )}
         {fallback}
       </div>
     )

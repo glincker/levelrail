@@ -138,5 +138,11 @@
         "apexNs": "NS records on the zone root cannot be edited."
       }
     }
-  }
+  },
+  "cronFields": "Cron expression needs 5 fields: minute hour day-of-month month day-of-week",
+  "time": "Enter a valid time",
+  "backupTarget": "Choose a backup target",
+  "retention": "Retention must be a whole number, 0 or more",
+  "keyRequired": "Key is required",
+  "duplicateKey": "Duplicate key"
 }

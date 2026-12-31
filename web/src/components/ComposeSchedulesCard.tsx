@@ -129,9 +129,10 @@ function ScheduleHistory({
   const { t } = useTranslation('compose')
   const runs = useQuery({
     queryKey: [...schedulesKey(appId), schedule.id, 'runs'],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<ComposeScheduleRun[]>(
         `${schedulePath(appId, schedule)}/runs?limit=10`,
+        { signal },
       ),
   })
   if (runs.isPending) return null
@@ -171,9 +172,10 @@ export function ComposeSchedulesCard({ appId }: { appId: string }) {
   const [open, setOpen] = useState<string | null>(null)
   const list = useQuery({
     queryKey: schedulesKey(appId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<{ schedules: ComposeSchedule[] }>(
         `/api/v1/apps/${encodeURIComponent(appId)}/compose/schedules`,
+        { signal },
       ),
   })
   const runNow = useMutation({

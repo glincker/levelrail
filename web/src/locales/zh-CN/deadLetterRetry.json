@@ -1,4 +1,10 @@
 {
   "all": "全部重试 ({{count}})",
-  "result": "已发送 {{sent}} 个，失败 {{failed}} 个"
+  "result": "已发送 {{sent}} 个，失败 {{failed}} 个",
+  "discardAll": "全部丢弃 ({{count}})",
+  "discardTitle": "丢弃所有失败调用？({{count}})",
+  "discardConsequence": "它们将从此列表中移除，且无法重试。",
+  "discardConfirm": "全部丢弃",
+  "discardPending": "丢弃中...",
+  "discardResult": "已丢弃 {{discarded}} 个，失败 {{failed}} 个"
 }

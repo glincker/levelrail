@@ -221,10 +221,10 @@ export function useRunGoLive(app: string, domain: string) {
 export function useShownGoLivePlan(app: string, domain: string) {
   return useQuery({
     queryKey: [...goLiveKeys.status(app, domain), 'plan'] as const,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const out = await request<{ plans?: GoLiveResult[] }>(
         `/api/v1/apps/${encodeURIComponent(app)}/domains/go-live/plan`,
-        jsonInit('POST', { domain }),
+        { ...jsonInit('POST', { domain }), signal },
         'plan',
       )
       return out.plans?.[0] ?? null

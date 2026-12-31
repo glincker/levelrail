@@ -411,7 +411,11 @@
       "duplicate": "Le fournisseur a envoyé cette livraison deux fois.",
       "buildOnly": "Ce dépôt n'exécute que des pipelines, il ne déploie jamais.",
       "ciGate": "Les vérifications CI requises n'ont pas réussi."
-    }
+    },
+    "stripLabel": "Résultats récents, du plus ancien au plus récent",
+    "stripSummary": "Échecs : {{failed}} sur {{total}}, du plus ancien au plus récent",
+    "stripOk": "Réussie, {{time}}",
+    "stripFailed": "Échouée, {{time}}"
   },
   "testGate": {
     "action": "Lancer les tests avant les déploiements",
@@ -423,5 +427,37 @@
     "pullRequest": "Ouvrir une pull request avec le fichier",
     "gate": "Retenir les déploiements jusqu’au succès du test",
     "opened": "Pull request #{{number}} ouverte"
+  },
+  "deployFilters": {
+    "title": "Filtres de déploiement et rapports de statut",
+    "aboutLabel": "À propos des filtres de déploiement",
+    "about": "Ignorez les déploiements des pushes qui ne touchent que des fichiers non livrés, et choisissez si le fournisseur git voit les déploiements de cette application.",
+    "description": "Les filtres de chemin s'appliquent aux pushes. Sans liste de fichiers, les fichiers modifiés sont lus chez le fournisseur git ; en cas d'échec, le push est tout de même déployé.",
+    "pathsLabel": "Déployer uniquement pour les changements dans",
+    "pathsAboutLabel": "À propos des chemins de déploiement",
+    "pathsAbout": "Un glob par ligne, comme src/** ou Dockerfile. Un push n'est déployé que si un fichier modifié correspond à au moins un. Laissez vide pour déployer chaque push.",
+    "ignoreLabel": "Ignorer si seuls ceux-ci changent",
+    "ignoreAboutLabel": "À propos des chemins ignorés",
+    "ignoreAbout": "Un glob par ligne, comme docs/** ou **/*.md. Un push est ignoré quand tous les fichiers modifiés correspondent. La raison apparaît dans les livraisons du webhook.",
+    "reportSwitch": "Signaler les déploiements et exécutions de pipeline au fournisseur git",
+    "reportLabel": "Signaler au fournisseur git",
+    "reportAboutLabel": "À propos des rapports de statut",
+    "reportAbout": "Publie les états des exécutions de pipeline comme statuts de commit et, sur GitHub, les déploiements via la Deployments API (production, ou preview pour les pull requests). Azure DevOps les affiche aussi sur les pull requests ouvertes. Un envoi en échec ne fait jamais échouer un déploiement ni une exécution. Le serveur peut le désactiver pour toutes les applications avec APP_GIT_STATUS_ENABLED=false.",
+    "saved": "Réglages de déploiement enregistrés.",
+    "saveError": "Impossible d'enregistrer les réglages de déploiement.",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer"
+  },
+  "rotate": {
+    "button": "Renouveler le secret",
+    "newTitle": "Nouveau secret de webhook",
+    "copyNow": "Copiez-le maintenant et mettez à jour le secret dans les paramètres de webhook du dépôt. Il ne sera plus affiché.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "done": "Terminé",
+    "confirmTitle": "Renouveler le secret du webhook ?",
+    "cancel": "Annuler",
+    "rotating": "Renouvellement...",
+    "rotated": "Secret du webhook renouvelé."
   }
 }

@@ -15,6 +15,7 @@
   "pruneFailed": "整理に失敗しました。",
   "cli": "CLI: system db-space",
   "telemetry": {
+    "byApp": "アプリ別のログ量を見る",
     "title": "テレメトリのディスク予算",
     "description": "メトリクス、ログ、トレース、エラー、リクエストデータ全体の上限です。",
     "loading": "計測中",

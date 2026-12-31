@@ -191,14 +191,14 @@ func (rt *Router) handleStartDiskSelfTest(w http.ResponseWriter, r *http.Request
 	}
 }
 
-// RunDiskHealth records SMART history and starts scheduled self-tests until ctx ends.
+// RunDiskHealth records SMART history and starts scheduled self-tests until ctx ends. It returns at once.
 func (rt *Router) RunDiskHealth(ctx context.Context) {
 	st, ok := rt.nodes.(diskHealthStore)
 	if !ok {
 		return
 	}
 	var lastSample time.Time
-	err := footprint.Every(ctx, "disk health history", ticker.Safe(diskHealthTick, ticker.DefaultInterval), rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "disk health history", ticker.Safe(diskHealthTick, ticker.DefaultInterval), rt.logger, func(ctx context.Context) error {
 		if err := rt.scheduleScrubs(ctx, st, time.Now()); err != nil {
 			rt.logger.Warn("api: storage pools: schedule failed", slog.String("error", err.Error()))
 		}
@@ -209,9 +209,6 @@ func (rt *Router) RunDiskHealth(ctx context.Context) {
 		lastSample = time.Now()
 		return rt.sampleDiskHealth(ctx, st, lastSample)
 	})
-	if err != nil && !errors.Is(err, context.Canceled) {
-		rt.logger.Error("disk health history stopped", slog.String("error", err.Error()))
-	}
 }
 
 func (rt *Router) sampleDiskHealth(ctx context.Context, st diskHealthStore, now time.Time) error {

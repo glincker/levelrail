@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -47,12 +48,26 @@ interface Props {
 export function HealthProblems(props: Readonly<Props>) {
   const { t } = useTranslation('settingsKit')
   const problems = useProblems(props)
-  if (problems.length === 0) return null
+  // Same cache entries as useProblems, read here to report a failed load.
+  const attempts = useQuery(deployAttemptsQueryOptions(props.app.name))
+  const restarts = useQuery(appRestartsQueryOptions(props.app.name))
+  const failed = [attempts, restarts].find((q) => q.isError && !q.data)
+  const loadError = failed ? (
+    <LoadError
+      error={failed.error}
+      onRetry={() => {
+        void attempts.refetch()
+        void restarts.refetch()
+      }}
+    />
+  ) : null
+  if (problems.length === 0) return loadError
   return (
     <section aria-labelledby="health-problems" className="space-y-2">
       <h2 id="health-problems" className="text-sm font-semibold">
         {t('healthPage.problems.title')}
       </h2>
+      {loadError}
       <ul className="space-y-2">
         {problems.map((problem) => {
           const tone = TONE[problem.severity]

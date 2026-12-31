@@ -44,22 +44,25 @@ import type {
 
 const KEY_REGEX = /^[a-z0-9_-]+$/
 
-const featureFlagSchema = z.object({
-  key: z
-    .string()
-    .trim()
-    .min(1, 'Key is required')
-    .regex(
-      KEY_REGEX,
-      'Lowercase letters, digits, hyphens, and underscores only',
-    ),
-  name: z.string().trim().min(1, 'Name is required'),
-  description: z.string().trim(),
-  enabled: z.boolean(),
-  rolloutPercentage: z.number().min(0).max(100),
-})
+function featureFlagSchema(messages: {
+  keyRequired: string
+  keyFormat: string
+  nameRequired: string
+}) {
+  return z.object({
+    key: z
+      .string()
+      .trim()
+      .min(1, messages.keyRequired)
+      .regex(KEY_REGEX, messages.keyFormat),
+    name: z.string().trim().min(1, messages.nameRequired),
+    description: z.string().trim(),
+    enabled: z.boolean(),
+    rolloutPercentage: z.number().min(0).max(100),
+  })
+}
 
-type FeatureFlagFormValues = z.infer<typeof featureFlagSchema>
+type FeatureFlagFormValues = z.infer<ReturnType<typeof featureFlagSchema>>
 
 const DEFAULT_VALUES: FeatureFlagFormValues = {
   key: '',
@@ -367,6 +370,7 @@ export function FeatureFlagDialog({
   appName: string
   flag?: FeatureFlag
 }) {
+  const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   // null until edited, so a save leaves untouched targeting as the server has it.
   const [envEdits, setEnvRows] = useState<EnvRow[] | null>(null)
@@ -390,7 +394,13 @@ export function FeatureFlagDialog({
 
   const { control, register, handleSubmit, formState, reset } =
     useForm<FeatureFlagFormValues>({
-      resolver: zodResolver(featureFlagSchema),
+      resolver: zodResolver(
+        featureFlagSchema({
+          keyRequired: t('flagsUi.keyRequired'),
+          keyFormat: t('flagsUi.keyFormat'),
+          nameRequired: t('flagsUi.nameRequired'),
+        }),
+      ),
       defaultValues,
     })
 
@@ -419,7 +429,7 @@ export function FeatureFlagDialog({
     const onSuccess = () => {
       handleOpenChange(false)
       toast.add({
-        title: isEdit ? 'Feature flag updated.' : 'Feature flag created.',
+        title: isEdit ? t('flagsUi.updated') : t('flagsUi.created'),
         type: 'success',
       })
     }
@@ -441,12 +451,12 @@ export function FeatureFlagDialog({
             isEdit ? (
               <Button variant="outline" size="sm">
                 <PencilGlassIcon className="size-5" aria-hidden="true" />
-                Edit
+                {t('flagsUi.edit')}
               </Button>
             ) : (
               <Button size="sm">
                 <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
-                Create flag
+                {t('flagsUi.createFlag')}
               </Button>
             )
           }
@@ -468,12 +478,12 @@ export function FeatureFlagDialog({
                 aria-hidden="true"
               />
             )}
-            {isEdit ? 'Edit feature flag' : 'Create feature flag'}
+            {isEdit ? t('flagsUi.editTitle') : t('flagsUi.createTitle')}
           </DialogTitle>
           <DialogDescription>
-            Read live by your app&apos;s own code via{' '}
-            <code>GET /api/v1/flags/evaluate/{'{key}'}</code>. Changes take
-            effect immediately, no redeploy or restart needed.
+            {t('flagsUi.dialogIntro')}{' '}
+            <code>GET /api/v1/flags/evaluate/{'{key}'}</code>.{' '}
+            {t('flagsUi.dialogOutro')}
           </DialogDescription>
         </ModalHeader>
         <form
@@ -483,36 +493,36 @@ export function FeatureFlagDialog({
           className="space-y-4"
         >
           <Field>
-            <FieldLabel htmlFor="flag-key">Key</FieldLabel>
+            <FieldLabel htmlFor="flag-key">{t('flagsUi.key')}</FieldLabel>
             <Input
               id="flag-key"
-              placeholder="e.g. new-checkout"
+              placeholder={t('flagsUi.keyPlaceholder')}
               disabled={isEdit}
               {...register('key')}
             />
             <FieldDescription>
-              {isEdit
-                ? "Can't be changed after create."
-                : 'Globally unique across every app on this control plane. Your app looks this up by this exact string.'}
+              {isEdit ? t('flagsUi.keyLocked') : t('flagsUi.keyHelp')}
             </FieldDescription>
             <FieldError errors={[formState.errors.key]} />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="flag-name">Name</FieldLabel>
+            <FieldLabel htmlFor="flag-name">{t('flagsUi.name')}</FieldLabel>
             <Input
               id="flag-name"
-              placeholder="e.g. New checkout"
+              placeholder={t('flagsUi.namePlaceholder')}
               {...register('name')}
             />
             <FieldError errors={[formState.errors.name]} />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="flag-description">Description</FieldLabel>
+            <FieldLabel htmlFor="flag-description">
+              {t('flagsUi.description')}
+            </FieldLabel>
             <Textarea
               id="flag-description"
-              placeholder="Optional"
+              placeholder={t('flagsUi.optional')}
               rows={2}
               {...register('description')}
             />
@@ -530,11 +540,15 @@ export function FeatureFlagDialog({
                 />
               )}
             />
-            <FieldLabel htmlFor="flag-enabled">Enabled</FieldLabel>
+            <FieldLabel htmlFor="flag-enabled">
+              {t('flagsUi.enabled')}
+            </FieldLabel>
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="flag-rollout">Rollout percentage</FieldLabel>
+            <FieldLabel htmlFor="flag-rollout">
+              {t('flagsUi.percentage')}
+            </FieldLabel>
             <Controller
               control={control}
               name="rolloutPercentage"
@@ -550,11 +564,7 @@ export function FeatureFlagDialog({
                 />
               )}
             />
-            <FieldDescription>
-              Percent of callers this flag evaluates as on when enabled. Each
-              caller lands consistently on the same side of the split across
-              repeated calls.
-            </FieldDescription>
+            <FieldDescription>{t('flagsUi.percentageHelp')}</FieldDescription>
             <FieldError errors={[formState.errors.rolloutPercentage]} />
           </Field>
 
@@ -575,11 +585,11 @@ export function FeatureFlagDialog({
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending
                 ? isEdit
-                  ? 'Saving...'
-                  : 'Creating...'
+                  ? t('flagsUi.saving')
+                  : t('flagsUi.creating')
                 : isEdit
-                  ? 'Save changes'
-                  : 'Create flag'}
+                  ? t('flagsUi.saveChanges')
+                  : t('flagsUi.createFlag')}
             </Button>
           </ModalFooter>
         </form>

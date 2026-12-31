@@ -46,7 +46,7 @@ function CompareControl({
   const { t } = useTranslation('deployEvents')
   const attempts = useQuery({
     queryKey: deployAttemptKeys.list(app),
-    queryFn: () => fetchDeployAttempts(app),
+    queryFn: ({ signal }) => fetchDeployAttempts(app, signal),
     enabled: app !== '',
   })
   const choices = (attempts.data ?? []).filter((a) => a.id !== id)

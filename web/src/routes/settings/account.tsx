@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { sessionQueryOptions } from '../../queries/security'
-import { twoFactorStatusQueryOptions } from '../../queries/twoFactor'
-import { passkeysQueryOptions } from '../../queries/passkeys'
+import { loadSignInMethods } from '../../components/account/loadSignInMethods'
+import { UserAccountRequiredCard } from '../../components/account/UserAccountRequiredCard'
 import { AccountHero } from '../../components/account/AccountHero'
 import { SignInSecurityCard } from '../../components/account/SignInSecurityCard'
 import { LinkedAccountsCard } from '../../components/account/LinkedAccountsCard'
@@ -31,12 +31,10 @@ const RAIL =
 // ChangePasswordCard.tsx is its own file so autoCodeSplitting keeps zod out of
 // the always-loaded main bundle.
 export const Route = createFileRoute('/settings/account')({
-  loader: ({ context: { queryClient } }) =>
-    Promise.all([
-      queryClient.ensureQueryData(sessionQueryOptions()),
-      queryClient.ensureQueryData(twoFactorStatusQueryOptions()),
-      queryClient.ensureQueryData(passkeysQueryOptions()),
-    ]),
+  loader: async ({ context: { queryClient } }) => {
+    await queryClient.ensureQueryData(sessionQueryOptions())
+    return loadSignInMethods(queryClient)
+  },
   validateSearch: parseLinkSearch,
   component: AccountSettingsPage,
   pendingComponent: AccountSettingsSkeleton,
@@ -74,6 +72,7 @@ function AccountSettingsSkeleton() {
 function AccountSettingsPage() {
   const { t } = useTranslation('settings')
   const search = Route.useSearch()
+  const { userAccountRequired } = Route.useLoaderData()
   const navigate = useNavigate()
   return (
     <PageTemplate
@@ -83,7 +82,11 @@ function AccountSettingsPage() {
     >
       <div className={COLUMNS}>
         <div className={STACK}>
-          <SignInSecurityCard />
+          {userAccountRequired ? (
+            <UserAccountRequiredCard />
+          ) : (
+            <SignInSecurityCard />
+          )}
           <LinkedAccountsCard
             search={search}
             onResultSeen={() => {

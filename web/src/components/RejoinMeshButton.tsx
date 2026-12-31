@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -16,6 +17,7 @@ export function RejoinMeshButton({
   nodeId: string
   nodeName: string
 }) {
+  const { t } = useTranslation('uiShared')
   const rejoin = useRejoinNodeMesh()
 
   return (
@@ -28,16 +30,16 @@ export function RejoinMeshButton({
         rejoin.mutate(nodeId, {
           onSuccess: (result) => {
             toast.add({
-              title: `Mesh resync requested for "${nodeName}".`,
+              title: t('mesh.requested', { name: nodeName }),
               description: result.requested
-                ? 'The whole fleet reconciles right away, not just this node.'
-                : 'No reconcile nudger is configured on this control plane; the fleet converges on its next scheduled pass instead.',
+                ? t('mesh.fleet')
+                : t('mesh.noNudger'),
               type: 'success',
             })
           },
           onError: (error) => {
             toast.add({
-              title: `Could not request a mesh rejoin for "${nodeName}".`,
+              title: t('mesh.failed', { name: nodeName }),
               description: error.message,
               type: 'error',
             })
@@ -46,7 +48,7 @@ export function RejoinMeshButton({
       }}
     >
       <PlugGlassIcon className="size-5" aria-hidden="true" />
-      {rejoin.isPending ? 'Requesting...' : 'Rejoin'}
+      {rejoin.isPending ? t('mesh.requesting') : t('mesh.rejoin')}
     </Button>
   )
 }

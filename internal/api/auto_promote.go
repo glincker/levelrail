@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -434,31 +435,27 @@ func (rt *Router) sweepOneAutoPromote(ctx context.Context, st autoPromoteStore, 
 	return rt.runAutoPromote(ctx, st, s, ev)
 }
 
-// StartAutoPromoteSweep runs the sweep until ctx is done, rereading its settings each round.
+// StartAutoPromoteSweep arms the sweep until ctx is done, rereading its settings each round.
 func (rt *Router) StartAutoPromoteSweep(ctx context.Context) {
-	go func() {
-		// A paused sweep still wakes to notice the setting changed.
-		idle := time.Minute
-		for {
-			interval := rt.autoPromoteDuration(ctx, runtimesettings.KeyAutoPromoteInterval)
-			wait := interval
-			if wait < time.Second {
-				wait = idle
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(wait):
-			}
-			if interval < time.Second {
-				continue
-			}
-			tick, cancel := ctx, context.CancelFunc(func() {})
-			if d := rt.autoPromoteDuration(ctx, runtimesettings.KeyAutoPromoteTickTimeout); d > 0 {
-				tick, cancel = context.WithTimeout(ctx, d)
-			}
-			rt.sweepAutoPromote(tick)
-			cancel()
+	every := func(ctx context.Context) time.Duration {
+		return rt.autoPromoteDuration(ctx, runtimesettings.KeyAutoPromoteInterval)
+	}
+	// A paused sweep still wakes to notice the setting changed.
+	wait := func(ctx context.Context) time.Duration {
+		if d := every(ctx); d >= time.Second {
+			return d
 		}
-	}()
+		return time.Minute
+	}
+	footprint.AfterVar(ctx, wait(ctx), wait, func(ctx context.Context) {
+		if every(ctx) < time.Second {
+			return
+		}
+		tick, cancel := ctx, context.CancelFunc(func() {})
+		if d := rt.autoPromoteDuration(ctx, runtimesettings.KeyAutoPromoteTickTimeout); d > 0 {
+			tick, cancel = context.WithTimeout(ctx, d)
+		}
+		defer cancel()
+		rt.sweepAutoPromote(tick)
+	})
 }

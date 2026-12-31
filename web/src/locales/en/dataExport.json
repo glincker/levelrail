@@ -1,4 +1,8 @@
 {
+  "inventory": {
+    "csv": "Inventory (CSV)",
+    "md": "Inventory (Markdown)"
+  },
   "title": "Data export",
   "description": "Send logs, audit events and metrics to the tools you already run. Everything is opt-in, bounded in memory, and never slows a deploy.",
   "add": "Add destination",

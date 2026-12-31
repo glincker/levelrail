@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import {
   PlugGlassIcon,
@@ -82,13 +82,13 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
           void offerRestart(
             queryClient,
             app.name,
-            'Storage attached.',
-            `${app.name} gets its bucket credentials as env vars.`,
+            tSvc('storageAttachment.attached'),
+            tSvc('storageAttachment.attachedDescription', { app: app.name }),
           )
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not attach storage.',
+            title: tSvc('storageAttachment.attachFailed'),
             description: error.message,
             type: 'error',
           })
@@ -104,13 +104,13 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
         void offerRestart(
           queryClient,
           app.name,
-          'Storage detached.',
-          `${app.name} drops the bucket env vars.`,
+          tSvc('storageAttachment.detached'),
+          tSvc('storageAttachment.detachedDescription', { app: app.name }),
         )
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not detach storage.',
+          title: tSvc('storageAttachment.detachFailed'),
           description: error.message,
           type: 'error',
         })
@@ -121,7 +121,7 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Object storage</CardTitle>
+        <CardTitle>{tSvc('storageAttachment.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {app.storage_target_id ? (
@@ -137,8 +137,10 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {attachedTarget
-                    ? `Bucket "${attachedTarget.bucket}". Credentials are injected as S3_* env vars at container start.`
-                    : 'Credentials are injected as S3_* env vars at container start.'}
+                    ? tSvc('storageAttachment.injectedBucket', {
+                        bucket: attachedTarget.bucket,
+                      })
+                    : tSvc('storageAttachment.injected')}
                 </p>
                 <ul
                   aria-label={tSvc('backing.variables')}
@@ -157,25 +159,22 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
             <DisconnectConnectionDialog
               open={confirmOpen}
               onOpenChange={setConfirmOpen}
-              title="Detach storage?"
-              description={
-                <>
-                  {app.name} stops getting S3_* env vars from{' '}
-                  {attachedTarget?.name ?? 'this bucket'} at its next container
-                  start. Nothing in the bucket itself is deleted.
-                </>
-              }
+              title={tSvc('storageAttachment.detachTitle')}
+              description={tSvc('storageAttachment.detachBody', {
+                app: app.name,
+                name:
+                  attachedTarget?.name ?? tSvc('storageAttachment.thisBucket'),
+              })}
               pending={clearAppStorage.isPending}
-              actionLabel="Detach"
-              pendingLabel="Detaching..."
+              actionLabel={tSvc('storageAttachment.detach')}
+              pendingLabel={tSvc('storageAttachment.detaching')}
               onConfirm={handleDetach}
             />
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              No storage attached. Attach a connected bucket to inject its
-              credentials as env vars, no manual AWS SDK config needed.
+              {tSvc('storageAttachment.empty')}
             </p>
             {targetsQuery.isLoadingError ? (
               <LoadError
@@ -184,8 +183,7 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
               />
             ) : targets.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No buckets connected yet. Connect one from Settings &rarr;
-                Backup targets first.{' '}
+                {tSvc('storageAttachment.noBuckets')}{' '}
                 <Link
                   to="/settings/backup-targets"
                   className="underline underline-offset-2"
@@ -195,22 +193,25 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
               </p>
             ) : (
               <Field>
-                <FieldLabel htmlFor="storage-attach-target">Bucket</FieldLabel>
+                <FieldLabel htmlFor="storage-attach-target">
+                  {tSvc('storageAttachment.bucket')}
+                </FieldLabel>
                 {collidingEnvKeys.length > 0 ? (
                   <Alert variant="warning" className="flex items-start gap-2">
                     <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
                     <p className="text-sm">
-                      This app already has{' '}
-                      {collidingEnvKeys.length === 1
-                        ? 'an env var'
-                        : 'env vars'}{' '}
-                      named{' '}
-                      <code className="break-all font-mono">
-                        {collidingEnvKeys.join(', ')}
-                      </code>
-                      . Attaching storage will silently override{' '}
-                      {collidingEnvKeys.length === 1 ? 'it' : 'them'} at
-                      container start.
+                      <Trans
+                        t={tSvc}
+                        i18nKey={
+                          collidingEnvKeys.length === 1
+                            ? 'storageAttachment.overrideOne'
+                            : 'storageAttachment.overrideMany'
+                        }
+                        values={{ keys: collidingEnvKeys.join(', ') }}
+                        components={{
+                          code: <code className="break-all font-mono" />,
+                        }}
+                      />
                     </p>
                   </Alert>
                 ) : null}
@@ -227,7 +228,9 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
                       id="storage-attach-target"
                       className="w-full"
                     >
-                      <SelectValue placeholder="Choose a connected bucket" />
+                      <SelectValue
+                        placeholder={tSvc('storageAttachment.choose')}
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {targets.map((t) => (
@@ -244,13 +247,13 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
                     onClick={handleAttach}
                   >
                     <UploadGlassIcon className="size-5" aria-hidden="true" />
-                    {setAppStorage.isPending ? 'Attaching...' : 'Attach'}
+                    {setAppStorage.isPending
+                      ? tSvc('storageAttachment.attaching')
+                      : tSvc('storageAttachment.attach')}
                   </Button>
                 </div>
                 <FieldDescription>
-                  Reuses a bucket connection from Settings &rarr; Backup
-                  targets; the same connection can back a database&apos;s
-                  scheduled backups too.
+                  {tSvc('storageAttachment.reuses')}
                 </FieldDescription>
               </Field>
             )}

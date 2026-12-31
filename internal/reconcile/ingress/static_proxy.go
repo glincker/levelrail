@@ -124,6 +124,11 @@ func (c *Controller) proxyTargetRestricted(ctx context.Context, app string, serv
 			return true
 		}
 	}
+	if ks, ok := c.store.(KeyGateStore); ok {
+		if f.KeyGates, err = ks.ListDomainKeyGates(ctx); err != nil {
+			return true
+		}
+	}
 	if ps, ok := c.store.(TrafficPolicyStore); ok {
 		if f.Policies, err = ps.ListDomainTrafficPolicies(ctx); err != nil {
 			return true

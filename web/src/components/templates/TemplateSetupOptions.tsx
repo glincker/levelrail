@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -119,7 +120,10 @@ export function TemplateMailField({
     }
     if (providers.isError) {
       return (
-        <p className="text-sm text-destructive">{providers.error.message}</p>
+        <LoadError
+          error={providers.error}
+          onRetry={() => void providers.refetch()}
+        />
       )
     }
     const first = usable[0]

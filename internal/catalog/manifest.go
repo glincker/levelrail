@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Generate kinds an env prompt may ask for, mapped onto the compose
@@ -133,11 +135,13 @@ type InstallInput struct {
 }
 
 var (
-	placeholderPattern = regexp.MustCompile(`\$\{([A-Z][A-Z0-9_]*)\}`)
-	envKeyPattern      = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
-	idPattern          = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
-	tagPattern         = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	hostnamePattern    = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
+	// domainDefaultPattern is a prompt that follows the app's domain until the installer sets it.
+	domainDefaultPattern = regexp.MustCompile(`\$\{SERVICE_(?:URL|FQDN)_[A-Z0-9_]+:-(\$\{([A-Z][A-Z0-9_]*)\})\}`)
+	placeholderPattern   = regexp.MustCompile(`\$\{([A-Z][A-Z0-9_]*)\}`)
+	envKeyPattern        = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+	idPattern            = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+	tagPattern           = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	hostnamePattern      = lazyre.New(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 )
 
 // Render returns the manifest's compose file with every prompt filled in.
@@ -154,7 +158,7 @@ func (m Manifest) Render(in InstallInput, allowMissing bool) (string, error) {
 	if err := yaml.Unmarshal([]byte(m.Compose), &doc); err != nil {
 		return "", fmt.Errorf("template %s: parse compose: %w", m.ID, err)
 	}
-	substitute(&doc, values)
+	substitute(&doc, values, m.overridden(in.Env))
 	if err := m.addFiles(&doc, in.Env, values, allowMissing); err != nil {
 		return "", err
 	}
@@ -217,13 +221,32 @@ func (m Manifest) hasPrompt(key string) bool {
 	return false
 }
 
-func substitute(n *yaml.Node, values map[string]string) {
+// overridden names the prompts the installer set to something other than their default.
+func (m Manifest) overridden(supplied map[string]string) map[string]bool {
+	out := map[string]bool{}
+	for _, p := range m.Env {
+		if v := supplied[p.Key]; v != "" && v != p.Default {
+			out[p.Key] = true
+		}
+	}
+	return out
+}
+
+func substitute(n *yaml.Node, values map[string]string, overridden map[string]bool) {
 	if n.Kind == yaml.ScalarNode {
-		n.Value = expandPlaceholders(n.Value, values)
+		// An operator's own value must not give way to the app's domain.
+		v := domainDefaultPattern.ReplaceAllStringFunc(n.Value, func(tok string) string {
+			m := domainDefaultPattern.FindStringSubmatch(tok)
+			if overridden[m[2]] {
+				return m[1]
+			}
+			return tok
+		})
+		n.Value = expandPlaceholders(v, values)
 		return
 	}
 	for _, c := range n.Content {
-		substitute(c, values)
+		substitute(c, values, overridden)
 	}
 }
 

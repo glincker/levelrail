@@ -1,8 +1,8 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BotGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -99,9 +99,7 @@ export function AgentIdentitiesCard({
       ) : null}
       {list.isPending ? <ListSkeleton /> : null}
       {list.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{list.error.message}</AlertDescription>
-        </Alert>
+        <LoadError error={list.error} onRetry={() => void list.refetch()} />
       ) : null}
       {list.isSuccess && agents.length === 0 ? (
         <EmptyState

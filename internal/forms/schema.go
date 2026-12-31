@@ -6,10 +6,11 @@ import (
 	"fmt"
 	"net/mail"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Field input types a form can declare.
@@ -32,7 +33,7 @@ const (
 	maxOrigins       = 20
 )
 
-var fieldNameRE = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
+var fieldNameRE = lazyre.New(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
 
 // Field is one input of a form.
 type Field struct {

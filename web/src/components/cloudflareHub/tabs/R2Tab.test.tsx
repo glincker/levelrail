@@ -78,6 +78,58 @@ describe('R2Tab', () => {
     expect(screen.getByText('Private')).toBeTruthy()
   })
 
+  it('previews then adds a bucket as a storage destination without keys', async () => {
+    const calls = stub((url, init) => {
+      if (!url.endsWith('/storage-destination')) return undefined
+      const body = JSON.parse(init?.body as string) as { dry_run: boolean }
+      return body.dry_run
+        ? json({ plan: {} })
+        : json(
+            {
+              destination: { id: 'd1', name: 'r2-media' },
+              test: { ok: true },
+            },
+            201,
+          )
+    })
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add to storage' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Preview changes' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add destination' }),
+    )
+    expect(await screen.findByText('Destination r2-media added.')).toBeTruthy()
+    const sent = calls.filter((c) => c.url.endsWith('/storage-destination'))
+    expect(sent.map((c) => c.body)).toEqual([
+      { name: 'r2-media', dry_run: true },
+      { name: 'r2-media', dry_run: false },
+    ])
+  })
+
+  it('hides the backup buttons when targets are hidden', async () => {
+    stub((url) =>
+      url.endsWith('/storage-destination')
+        ? json({ error: 'not_found', message: 'no' }, 404)
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add to storage' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Preview changes' }),
+    )
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Add to storage' }),
+      ).toBeNull(),
+    )
+  })
+
   it('shows a quiet line when the grant is missing', async () => {
     stub((url) =>
       url.endsWith('/r2/buckets')

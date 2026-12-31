@@ -448,7 +448,6 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 	}
 	switch len(candidates) {
 	case 0:
-		skipIdempotencyRecord(r)
 		writePromoteRefusal(w, http.StatusNotFound, codePromoteNoTargetApp, env.Name, "no app tagged with environment "+env.Name+" found in this project; name a target app")
 		return promoteResolution{}, false
 	case 1:

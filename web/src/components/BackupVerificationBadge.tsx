@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ShieldAlertGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,6 +25,7 @@ export function BackupVerificationBadge({
   databaseName: string
   backup: BackupHistoryRecord
 }) {
+  const { t } = useTranslation('backups')
   const { data } = useLatestBackupVerification(
     databaseName,
     backup.id,
@@ -36,14 +38,14 @@ export function BackupVerificationBadge({
     verify.mutate(undefined, {
       onSuccess: () => {
         toast.add({
-          title: 'Verification started.',
-          description: 'The badge updates automatically once it finishes.',
+          title: t('verification.started'),
+          description: t('verification.startedDescription'),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not start verification.',
+          title: t('verification.failedToStart'),
           description: error.message,
           type: 'error',
         })
@@ -78,6 +80,7 @@ export function VerificationBadgeAction({
   disabled: boolean
   onVerify: () => void
 }) {
+  const { t } = useTranslation('backups')
   return (
     <div className="flex flex-wrap items-center gap-2">
       <VerificationStatusBadge
@@ -92,7 +95,7 @@ export function VerificationBadgeAction({
         disabled={disabled}
         onClick={onVerify}
       >
-        Verify
+        {t('verification.verify')}
       </Button>
     </div>
   )
@@ -111,12 +114,13 @@ function VerificationStatusBadge({
   error?: string
   checkedBy?: string
 }) {
+  const { t } = useTranslation('backups')
   const auto = checkedBy === AUTO_VERIFIED_CHECKED_BY
 
   if (!status) {
     return (
       <Badge variant="muted" className="rounded-full">
-        Not yet verified
+        {t('verification.notVerified')}
       </Badge>
     )
   }
@@ -124,7 +128,7 @@ function VerificationStatusBadge({
     return (
       <Badge variant="muted" className="rounded-full">
         <LevelrailLoader size="inline" decorative />
-        {auto ? 'Auto-verifying...' : 'Verifying...'}
+        {auto ? t('verification.autoVerifying') : t('verification.verifying')}
       </Badge>
     )
   }
@@ -135,7 +139,7 @@ function VerificationStatusBadge({
           className="size-4.5 text-tone-warning"
           aria-hidden="true"
         />
-        {auto ? 'Failed auto-verification' : 'Failed verification'}
+        {auto ? t('verification.failedAuto') : t('verification.failed')}
       </Badge>
     )
   }
@@ -143,15 +147,13 @@ function VerificationStatusBadge({
     <Badge
       variant="success"
       className="rounded-full"
-      title={
-        auto ? 'Verified automatically after the scheduled backup' : undefined
-      }
+      title={auto ? t('verification.autoTitle') : undefined}
     >
       <ShieldCheckGlassIcon
         className="size-4.5 text-tone-success"
         aria-hidden="true"
       />
-      {auto ? 'Auto-verified' : 'Verified'}
+      {auto ? t('verification.autoVerified') : t('verification.verified')}
     </Badge>
   )
 }

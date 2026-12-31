@@ -101,7 +101,7 @@ export default function AgentActivityPanel({
   })
   const approvalsQuery = useQuery({
     queryKey: ['deploy-approvals', 'agent-activity'],
-    queryFn: () => fetchDeployApprovals('all'),
+    queryFn: ({ signal }) => fetchDeployApprovals('all', undefined, '', signal),
     retry: false,
   })
   const rows = log.data?.pages.flat() ?? []

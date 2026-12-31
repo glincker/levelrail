@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -36,9 +37,7 @@ function ScaleDialog({
       title={t('actions.scale')}
     >
       {query.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {query.error.message}
-        </p>
+        <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data === undefined ? null : (
         <AutoscaleForm
           appName={appName}

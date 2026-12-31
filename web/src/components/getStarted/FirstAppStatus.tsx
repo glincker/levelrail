@@ -31,6 +31,7 @@ import { toast } from '@/components/ui/toast'
 import type { AppPhase } from '../../lib/firstApp'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useDomainUrl } from '../overview/useAppUrl'
+import { statusText } from '../../lib/statusText'
 
 /** FirstAppStatus renders the tracked app's deploy progress, its live URL, or its diagnosis. */
 export function FirstAppStatus({
@@ -43,6 +44,7 @@ export function FirstAppStatus({
   onDone?: () => void
 }) {
   const { t } = useTranslation('getStarted')
+  useTranslation('statusText', { useSuspense: false })
   const { data: network } = useAppNetwork(app.name)
   const { data: urls } = useAppUrls(app.name)
   const isRoot = useIsRoot()
@@ -297,7 +299,9 @@ export function FirstAppStatus({
         {t('first.status.deploying', { name: app.name })}
       </p>
       <p className="text-sm text-muted-foreground">
-        {t('first.status.deployingDetail', { status: app.status.label })}
+        {t('first.status.deployingDetail', {
+          status: statusText(app.status.label),
+        })}
       </p>
       {waitReason ? (
         <p role="status" className="text-sm text-foreground">

@@ -61,7 +61,7 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "git_file_put",
-		Description: "Commit one file to a branch as the bot, optionally with a pull request. Refuses secrets and the default branch; may be held for approval.",
+		Description: "Bot-commit one file to a branch, optionally with a PR. Refuses secrets and the default branch; may need approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitFilePutInput) (*mcp.CallToolResult, apiclient.GitCommitResult, error) {
 		res, err := client.CommitGitChanges(ctx, apiclient.GitForge{}, in.Owner, in.Repo, apiclient.GitCommitRequest{
 			Base: in.Base, Branch: in.Branch, Message: in.Message, OpenPR: in.OpenPR,

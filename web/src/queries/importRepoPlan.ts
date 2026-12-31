@@ -44,11 +44,15 @@ export const repoPlanKeys = {
     ['import-repo-plan', repoUrl, branch, dir, authed] as const,
 }
 
-export async function fetchRepoPlan(req: RepoPlanRequest): Promise<RepoPlan> {
+export async function fetchRepoPlan(
+  req: RepoPlanRequest,
+  signal?: AbortSignal,
+): Promise<RepoPlan> {
   return apiRequest<RepoPlan>('/api/v1/imports/repo/plan', {
     method: 'POST',
     body: req,
     fallbackMessage: 'plan import failed',
+    signal,
   })
 }
 
@@ -60,7 +64,7 @@ export function repoPlanOptions(req: RepoPlanRequest, enabled: boolean) {
       req.base_directory ?? '',
       Boolean(req.token),
     ),
-    queryFn: () => fetchRepoPlan(req),
+    queryFn: ({ signal }) => fetchRepoPlan(req, signal),
     enabled,
     staleTime: 60_000,
     retry: false,

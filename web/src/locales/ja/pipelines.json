@@ -598,5 +598,143 @@
       "removed": "削除",
       "same": "変化なし"
     }
+  },
+  "summaryTiles": {
+    "label": "パイプラインの概要",
+    "running": "実行中",
+    "failed": "失敗（24時間）",
+    "waiting": "承認待ち",
+    "success": "成功率（24時間）"
+  },
+  "editor": {
+    "problems": "検証の問題",
+    "line": "{{line}} 行目:",
+    "yaml": "パイプライン YAML",
+    "loadFailed": "パイプラインを読み込めませんでした",
+    "retry": "再試行",
+    "saved": "パイプラインを保存しました。",
+    "editTitle": "{{name}} を編集",
+    "newTitle": "新しいパイプライン",
+    "back": "パイプライン一覧に戻る",
+    "nameLabel": "名前（省略時はファイル内の名前）",
+    "valid": "有効",
+    "jobs": "、ジョブ {{jobs}} 件",
+    "checking": "確認中...",
+    "saving": "保存中...",
+    "save": "パイプラインを保存"
+  },
+  "oidc": {
+    "body": "ジョブはクラウドプロバイダー連携（AWS IAM、GCP Workload Identity、Vault）用の OIDC トークンを発行できます。この JWKS URL をプロバイダーの信頼ポリシーに設定してください。",
+    "guide": "セットアップガイド",
+    "copied": "コピーしました",
+    "copy": "コピー"
+  },
+  "overviewFilters": {
+    "running": "実行中",
+    "failed": "失敗",
+    "succeeded": "成功",
+    "cancelled": "キャンセル",
+    "waiting_approval": "承認待ち",
+    "held": "保留中",
+    "status": "ステータス",
+    "allStatuses": "すべてのステータス",
+    "app": "アプリ",
+    "allApps": "すべてのアプリ",
+    "trigger": "トリガー",
+    "allTriggers": "すべてのトリガー",
+    "name": "パイプライン名"
+  },
+  "runGraph": {
+    "runs": "実行 {{total}} 件",
+    "label": "パイプラインのジョブと依存関係"
+  },
+  "runsTable": {
+    "run": "実行",
+    "status": "ステータス",
+    "trigger": "トリガー",
+    "by": "（実行者: {{actor}}）",
+    "ref": "Ref",
+    "started": "開始",
+    "duration": "所要時間",
+    "forge": "フォージのステータス",
+    "empty": "実行はまだありません。"
+  },
+  "syncBar": {
+    "connect": "git リポジトリを接続すると、パイプラインディレクトリとパイプラインが同期されます。",
+    "syncedFrom": "{{sha}} から同期",
+    "notSynced": "未同期",
+    "truth": "リポジトリを正とする",
+    "syncing": "同期中...",
+    "syncNow": "今すぐ同期",
+    "result": "同期結果",
+    "noFiles": "リポジトリにパイプラインファイルが見つかりません。"
+  },
+  "triggerFilters": {
+    "changed": "適用中に YAML が変更されました。もう一度適用してください。",
+    "applyFailed": "フィルターを適用できませんでした。",
+    "title": "トリガーフィルター",
+    "split": "push と pull request のトリガーでパスフィルターが異なります。YAML で編集してください。ここではステータス報告の切り替えのみ適用されます。",
+    "onlyFor": "次の変更時のみ実行",
+    "aboutPaths": "paths について",
+    "pathsHelp": "1 行に 1 つの glob（例: src/** や **/*.go）。変更されたファイルが 1 つ以上一致した場合にのみ実行されます。push と pull request のトリガーに適用されます。空欄ならすべての変更で実行します。",
+    "skipWhen": "次のみが変更された場合はスキップ",
+    "aboutIgnore": "paths_ignore について",
+    "ignoreHelp": "1 行に 1 つの glob（例: docs/** や **/*.md）。変更されたすべてのファイルが一致する場合はスキップされます。対象の glob に含まれてしまうファイルを除外するのに使います。",
+    "report": "git プロバイダーにステータスを報告",
+    "aboutReport": "ステータス報告について",
+    "reportHelp": "実行状態（pending、success、failure）を実行へのリンク付きのコミットステータスとして送信します。送信に失敗しても実行は失敗しません。サーバーは APP_GIT_STATUS_ENABLED=false で全アプリに対して無効化できます。",
+    "applying": "適用中...",
+    "apply": "YAML に適用"
+  },
+  "triggerLog": {
+    "title": "最近のトリガー",
+    "hint": "最近の git イベントの処理結果です。何も開始しなかったものも含みます。",
+    "view": "実行を表示"
+  },
+  "panel": {
+    "enable": "{{name}} を有効化",
+    "delete": "削除",
+    "deleteTitle": "「{{name}}」を削除しますか？",
+    "deleteHint": "パイプラインと実行履歴が削除されます。この操作は元に戻せません。",
+    "cancel": "キャンセル",
+    "deleted": "パイプライン「{{name}}」を削除しました。",
+    "deleting": "削除中...",
+    "deletePipeline": "パイプラインを削除",
+    "repo": "リポジトリ {{sha}}",
+    "divergedTitle": "最後の同期後に編集されています。リポジトリを正とする設定でない限り、次の同期でもこのバージョンが保持されます。",
+    "diverged": "同期後に編集",
+    "jobs": "ジョブ {{total}} 件",
+    "neverRun": "未実行",
+    "edit": "編集",
+    "newPipeline": "新しいパイプライン",
+    "title": "パイプライン",
+    "hint": "承認、マトリックスジョブ、スケジュールを使ったテスト、ビルド、デプロイを YAML で定義します。",
+    "loadFailed": "パイプラインを読み込めませんでした",
+    "retry": "再試行",
+    "emptyTitle": "パイプラインはまだありません",
+    "emptyHint": "YAML でトリガー、ジョブ、ステップを定義し、テストの実行、イメージのビルド、このアプリのデプロイを行います。",
+    "history": "実行履歴"
+  },
+  "status": {
+    "queued": "キュー待ち",
+    "pending": "保留中",
+    "running": "実行中",
+    "waiting_approval": "承認待ち",
+    "succeeded": "成功",
+    "failed": "失敗",
+    "cancelled": "キャンセル済み",
+    "skipped": "スキップ",
+    "held": "保留"
+  },
+  "oidcRotate": {
+    "button": "署名鍵をローテーション",
+    "title": "パイプラインの OIDC 署名鍵をローテーションしますか?",
+    "subtitle": "新しい署名鍵を生成し、以降のすべての新しいトークンに使用します。以前の鍵は削除されず、24 時間は JWKS に公開されたままになるため、署名済みのトークンや古い JWKS をキャッシュしているクラウドプロバイダーでも検証できます。その期間が過ぎて初めて公開セットから消えます。",
+    "result": "新しい鍵 {{newKey}}。以前の鍵 {{oldKey}} は {{time}} に廃止されます。",
+    "cancel": "キャンセル",
+    "rotate": "鍵をローテーション",
+    "rotating": "ローテーション中...",
+    "toastTitle": "パイプラインの OIDC 署名鍵をローテーションしました。",
+    "toastDescription": "以前の鍵は {{time}} まで公開されたままです。"
   }
 }

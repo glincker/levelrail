@@ -1,3 +1,6 @@
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import supplyChain from '../locales/en/supplyChain.json'
 import type { ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -14,6 +17,12 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
 }))
+
+void i18next.use(initReactI18next).init({
+  lng: 'en',
+  resources: { en: { supplyChain: supplyChain } },
+  interpolation: { escapeValue: false },
+})
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {

@@ -127,8 +127,9 @@ func (db *DB) PruneDomainMoveValues(ctx context.Context, cutoff time.Time) error
 }
 
 // movedSettingTables is what follows a host to its new name. A redirect and an uploaded certificate stay.
+// Keys stay too: a key belongs to one host, so the new one is gated until it gets its own.
 var movedSettingTables = append(slices.DeleteFunc(slices.Clone(parkedSettingTables), func(t string) bool {
-	return t == "domain_redirect" || t == "domain_tls_cert"
+	return t == "domain_redirect" || t == "domain_tls_cert" || t == "domain_api_keys"
 }), "domain_acme_challenge")
 
 // settingVolatileColumns differ between two hosts with the same protection.

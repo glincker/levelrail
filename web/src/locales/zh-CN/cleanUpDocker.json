@@ -5,5 +5,20 @@
   "images": "镜像",
   "volumes": "卷",
   "none": "无",
-  "buildCache": "空闲构建缓存：{{size}}（服务器上的所有构建，不仅限于 Levelrail）"
+  "buildCache": "空闲构建缓存：{{size}}（服务器上的所有构建，不仅限于 Levelrail）",
+  "dialog": {
+    "trigger": "立即清理",
+    "title": "要清理 Docker 存储吗?",
+    "removes": "将删除:",
+    "stopped": "不再被任何应用需要的已停止容器",
+    "dangling": "悬空镜像(未打标签且未使用的构建残留)",
+    "anonymous": "未挂载到任何容器的匿名卷",
+    "buildkit": "未使用的 BuildKit 构建缓存",
+    "never": "不会删除正在运行的容器、带标签的镜像(包括为回滚保留的旧版本)或命名的数据库卷。此操作无法撤销。",
+    "cancel": "取消",
+    "cleaning": "正在清理...",
+    "issues": "清理完成,有 {{total}} 个问题。已回收 {{size}}。",
+    "done": "清理完成。已回收 {{size}}。",
+    "nothing": "清理完成。没有可回收的内容。"
+  }
 }

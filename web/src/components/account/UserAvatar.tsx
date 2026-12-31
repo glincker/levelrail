@@ -69,6 +69,7 @@ export function UserAvatar({
         <img
           src={shown}
           alt=""
+          loading="lazy"
           referrerPolicy="no-referrer"
           className="absolute inset-0 size-full object-cover"
           onError={() => setPhoto(null)}

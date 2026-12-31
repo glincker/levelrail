@@ -11,9 +11,10 @@ export function useAdoptExport(app: string, enabled: boolean) {
     queryKey: ['migrate', 'adopt-export', app],
     enabled,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/migration/adopt/in-place/export?${new URLSearchParams({ app })}`,
+        { signal },
       )
       if (!res.ok) {
         throw new ApiError(

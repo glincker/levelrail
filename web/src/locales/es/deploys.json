@@ -163,7 +163,8 @@
       "start": "iniciar una aplicación detenida",
       "stop": "detener la aplicación",
       "pr_comment": "un comentario de pull request"
-    }
+    },
+    "fullRef": "Referencia completa de la imagen"
   },
   "imageAutoUpdate": {
     "title": "Actualizar cuando cambie la imagen",
@@ -1337,5 +1338,190 @@
   "specResult": {
     "failed": "Fallido",
     "started": "Iniciado"
+  },
+  "cancelDialog": {
+    "title": "¿Cancelar este despliegue?",
+    "running": "Detiene la compilación en curso. La versión que atiende el tráfico no se modifica.",
+    "queued": "Quita este despliegue de la cola.",
+    "keep": "Dejar que continúe",
+    "toast": "Despliegue cancelado.",
+    "pending": "Cancelando...",
+    "confirm": "Cancelar despliegue"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "Resuelto desde el registro al desplegar",
+      "AlreadyPinned": "La referencia desplegada ya incluía este digest",
+      "LocalBuild": "ID de la imagen que compiló este despliegue",
+      "PullFailedUsingCached": "No se pudo acceder al registro, así que se desplegó la imagen en caché local",
+      "Unresolved": "Ni el registro ni la caché local conocían esta etiqueta; el nodo la resuelve al iniciar el contenedor"
+    },
+    "noDigest": "sin digest",
+    "unresolved": "sin resolver",
+    "cached": "en caché",
+    "serving": "En servicio",
+    "mismatch": "Imagen no coincide",
+    "runningInstead": "Se ejecuta {{id}} en lugar de la imagen desplegada",
+    "unknown": "desconocido"
+  },
+  "quickLinks": {
+    "logs": "Logs",
+    "logsDesc": "Salida del contenedor en vivo y anterior",
+    "metrics": "Métricas",
+    "metricsDesc": "Uso de CPU, memoria y red",
+    "alerts": "Alertas",
+    "alertsDesc": "Reglas de notificación de esta aplicación",
+    "history": "Historial de despliegues",
+    "historyDesc": "Todos los intentos de esta aplicación"
+  },
+  "buildStrain": {
+    "title": "Este nodo está bajo carga sostenida",
+    "detail": "Las compilaciones y las aplicaciones se ejecutan en este único nodo, así que una compilación pesada compite con todo lo que atiende tráfico. Añada un segundo nodo para repartir la carga y luego dirija allí las compilaciones desde la página de detalle de ese nodo.",
+    "guide": "Leer la guía de enrutamiento de compilaciones"
+  },
+  "repoBar": {
+    "private": "Repositorio privado",
+    "select": "Seleccione una rama",
+    "search": "Buscar ramas...",
+    "change": "Cambiar"
+  },
+  "deploymentNote": {
+    "blockedBy": "(bloqueado por <ref/>)",
+    "canceled": "Cancelado",
+    "canceledBy": "Cancelado por {{name}}",
+    "replacedBy": "Reemplazado por <ref/>",
+    "supersededBy": "Sustituido por <ref/>. Un despliegue más reciente de la misma rama reemplazó a este antes de compilarse.",
+    "queued": "En cola",
+    "queuedAt": "En cola #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "Secciones del despliegue"
+  },
+  "stages": {
+    "title": "Etapas del despliegue",
+    "status": {
+      "pending": "Pendiente",
+      "running": "En ejecución",
+      "done": "Completado",
+      "failed": "Fallido",
+      "skipped": "Omitido",
+      "unknown": "Desconocido"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "Captura de pantalla",
+      "siteImage": "Imagen del sitio",
+      "card": "Tarjeta"
+    },
+    "captureFailed": "No se pudo iniciar la captura de la vista previa.",
+    "alt": "Vista previa del despliegue {{id}}",
+    "noPreview": "Sin vista previa",
+    "capturing": "Capturando...",
+    "recapture": "Volver a capturar"
+  },
+  "compareView": {
+    "from": "Desde",
+    "to": "Hasta",
+    "notTracked": "No registrado: {{fields}}",
+    "rollbackTriggered": "Reversión iniciada.",
+    "redeploying": "Volviendo a desplegar {{image}}.",
+    "running": "En ejecución",
+    "started": "Iniciado {{date}}",
+    "rollingBack": "Revirtiendo...",
+    "rollbackTo": "Revertir a esta compilación"
+  },
+  "specForm": {
+    "keyRequired": "La clave del servicio es obligatoria",
+    "imageRequired": "La referencia de imagen es obligatoria para el tipo de compilación \"image\"",
+    "composeRequired": "La ruta del archivo Compose es obligatoria para el tipo de compilación \"compose\"",
+    "repoRequired": "La URL del repositorio es obligatoria",
+    "refRequired": "La rama, etiqueta o commit es obligatorio",
+    "servicesRequired": "Se requiere al menos un servicio",
+    "duplicateKey": "Clave de servicio duplicada",
+    "title": "Desplegar varios servicios",
+    "intro": "Divida un mapa services: al estilo de app.yaml en compilaciones independientes, todas bajo esta aplicación.",
+    "repoUrl": "URL del repositorio",
+    "ref": "Rama, etiqueta o commit",
+    "imagePrefix": "Prefijo del nombre de imagen (opcional)",
+    "addService": "Añadir servicio",
+    "deploying": "Desplegando...",
+    "deploy": "Desplegar servicios",
+    "key": "Clave del servicio",
+    "buildType": "Tipo de compilación",
+    "port": "Puerto (opcional)",
+    "removeService": "Quitar servicio",
+    "imageRef": "Referencia de imagen",
+    "domains": "Dominios (opcional, separados por comas)",
+    "placeholderNote": "La clave de servicio anterior es un marcador de posición: cada servicio declarado en este archivo compose se convierte en un servicio real propio de esta aplicación, con su nombre, puerto y dominios tomados del archivo.",
+    "composePath": "Ruta del archivo Compose",
+    "dockerfilePath": "Ruta del Dockerfile (opcional)",
+    "buildPath": "Ruta de compilación (opcional)",
+    "triggered": "Despliegue iniciado para app_id {{id}}"
+  },
+  "strategyEditor": {
+    "replicasRequired": "Las réplicas son obligatorias",
+    "replicasWhole": "Las réplicas deben ser un número entero",
+    "replicasMin": "Debe haber al menos 1 réplica",
+    "recreate": "Recrear",
+    "blueGreen": "Blue-green",
+    "rolling": "Progresiva",
+    "saved": "Estrategia de despliegue guardada.",
+    "title": "Estrategia de despliegue",
+    "intro": "Cómo se aplican los nuevos despliegues y cuántas réplicas se mantienen en ejecución.",
+    "strategy": "Estrategia",
+    "replicas": "Réplicas",
+    "saving": "Guardando...",
+    "save": "Guardar estrategia de despliegue"
+  },
+  "promotePlan": {
+    "untouched": "Sin cambios: {{list}}. Los valores nunca se muestran.",
+    "anyway": "Promover de todos modos",
+    "freeze": "Congelación de despliegues",
+    "freezeActive": "Hay una ventana de congelación activa.",
+    "override": "Omitir la congelación",
+    "reasonLabel": "Motivo para omitir la congelación",
+    "reasonPlaceholder": "Motivo (se registra en el despliegue)",
+    "applyEnv_one": "Aplicar también {{count}} cambio de clave de entorno",
+    "applyEnv_many": "Aplicar también los {{count}} cambios de claves de entorno",
+    "applyEnv_other": "Aplicar también los {{count}} cambios de claves de entorno"
+  },
+  "list": {
+    "loading": "Cargando despliegues",
+    "loadMoreFailed": "No se pudieron cargar más.",
+    "loadingShort": "Cargando",
+    "retry": "Reintentar",
+    "loadMore": "Cargar más"
+  },
+  "comparePage": {
+    "emptyTitle": "No hay nada seleccionado para comparar",
+    "emptyHint": "Elige dos despliegues (o uno y “comparar con el actual”) en el historial de despliegues.",
+    "back": "Volver al historial de despliegues",
+    "comparing": "Comparando despliegues"
+  },
+  "indexPage": {
+    "title": "Historial de despliegues"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "Correcto",
+      "failed": "Fallido",
+      "running": "En curso",
+      "held": "Retenido (congelado)",
+      "awaiting_approval": "Esperando aprobación",
+      "superseded": "Sustituido",
+      "queued": "En cola",
+      "canceled": "Cancelado",
+      "refused": "Rechazado",
+      "pending": "En cola hasta que vuelva el nodo"
+    },
+    "compareCurrent": "Comparar con el actual",
+    "compareCurrentHint": "Ver qué cambió respecto al release activo",
+    "noDigest": "Sin digest registrado: se redespliega por etiqueta",
+    "cancelDeploy": "Cancelar despliegue",
+    "cancelRunningHint": "Detiene el build; el release activo no cambia",
+    "cancelQueuedHint": "Lo quita de la cola",
+    "select": "Seleccionar {{title}} para comparar",
+    "moreActions": "Más acciones para {{title}}"
   }
 }

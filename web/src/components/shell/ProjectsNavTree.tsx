@@ -62,6 +62,7 @@ function ProjectApps({
   pathname: string
   onRetry?: () => void
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation()
   if (onRetry) {
     return (
@@ -83,7 +84,7 @@ function ProjectApps({
   if (matching.length === 0) {
     return (
       <li className="px-2 py-1 text-xs text-sidebar-foreground/50">
-        No apps yet
+        {tp('more.noApps')}
       </li>
     )
   }
@@ -120,6 +121,7 @@ function ProjectTreeRow({
   onToggle: () => void
   onRetry?: () => void
 }) {
+  const { t: tc } = useTranslation('chromeControls', { useSuspense: false })
   const panelId = `nav-panel-project-${project.id}`
   return (
     <SidebarMenuSubItem>
@@ -135,7 +137,17 @@ function ProjectTreeRow({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`${open ? 'Collapse' : 'Expand'} ${project.name}`}
+        aria-label={
+          open
+            ? tc('projectsTree.collapseNamed', {
+                name: project.name,
+                defaultValue: 'Collapse {{name}}',
+              })
+            : tc('projectsTree.expandNamed', {
+                name: project.name,
+                defaultValue: 'Expand {{name}}',
+              })
+        }
         onClick={onToggle}
         className="absolute top-0.5 right-0.5 flex size-6 items-center justify-center rounded-full text-sidebar-foreground/60 outline-hidden hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
       >
@@ -170,6 +182,9 @@ export function ProjectsNavItem({
   pathname: string
   active?: boolean
 }) {
+  const { t } = useTranslation()
+  const { t: tc } = useTranslation('chromeControls', { useSuspense: false })
+  const label = t(`shell.nav.${item.id}`, { defaultValue: item.label })
   const projectsQuery = useProjectListOptional()
   const projects = projectsQuery.data ?? []
   const [stored, setOpen] = usePersistedToggles(PROJECTS_TREE_STORAGE_KEY)
@@ -188,12 +203,12 @@ export function ProjectsNavItem({
       <SidebarMenuButton
         render={<Link to={linkTarget(item)} />}
         isActive={active ?? isGlobalItemActive(pathname, item)}
-        tooltip={item.label}
+        tooltip={label}
         onPointerEnter={revealClippedTitle}
         className={cn(NAV_ROW_CLASS, projects.length > 0 && 'pr-8')}
       >
         {item.icon}
-        <span>{item.label}</span>
+        <span>{label}</span>
       </SidebarMenuButton>
       {projects.length > 0 && (
         <SidebarMenuAction
@@ -202,7 +217,11 @@ export function ProjectsNavItem({
               type="button"
               aria-expanded={treeOpen}
               aria-controls={panelId}
-              aria-label={`${treeOpen ? 'Collapse' : 'Expand'} projects`}
+              aria-label={
+                treeOpen
+                  ? tc('projectsTree.collapseProjects', 'Collapse projects')
+                  : tc('projectsTree.expandProjects', 'Expand projects')
+              }
               onClick={() => setOpen(TREE_ROOT_ID, !treeOpen)}
             />
           }

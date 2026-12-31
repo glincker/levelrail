@@ -6,11 +6,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -23,7 +23,7 @@ const (
 	cloudflareRevokeReason   = "revokes a Cloudflare API token, anything that uses it stops working"
 )
 
-var cloudflareTokenIDRE = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+var cloudflareTokenIDRE = lazyre.New(`^[A-Za-z0-9_-]{1,64}$`)
 
 // hubTokenSource lets the real service hand out the stored token without a feature check.
 type hubTokenSource interface {

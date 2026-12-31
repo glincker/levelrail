@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { lazy, Suspense } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { StatusPill } from '@/components/kit'
@@ -21,6 +22,7 @@ export function PromotePlan({
   options: PromoteOptions
   onChange: (next: PromoteOptions) => void
 }) {
+  const { t } = useTranslation('deploys')
   const d = preview.diff
   const config = [d?.replicas, d?.resources, d?.health].filter(
     (f): f is NonNullable<typeof f> => f !== undefined,
@@ -41,7 +43,7 @@ export function PromotePlan({
       {d ? (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">
-            Left untouched: {d.untouched.join(', ')}. Values are never shown.
+            {t('promotePlan.untouched', { list: d.untouched.join(', ') })}
           </p>
         </div>
       ) : null}
@@ -53,7 +55,7 @@ export function PromotePlan({
               onChange({ ...options, includeEnv: checked })
             }}
           />
-          Also apply the {envKeys} env key change{envKeys === 1 ? '' : 's'}
+          {t('promotePlan.applyEnv', { count: envKeys })}
         </label>
       ) : null}
       {(preview.blockers?.length ?? 0) > 0 ? (
@@ -70,7 +72,7 @@ export function PromotePlan({
                   onChange({ ...options, force: checked })
                 }}
               />
-              Promote anyway
+              {t('promotePlan.anyway')}
             </label>
           </AlertDescription>
         </Alert>
@@ -101,8 +103,12 @@ export function PromotePlan({
           <TriangleAlertGlassIcon className="size-6 text-tone-warning" />
           <AlertDescription className="space-y-2">
             <p className="flex items-center gap-2">
-              <StatusPill tone="warning" label="Deploy freeze" size="sm" />
-              {preview.freeze_reason || 'A freeze window is active.'}
+              <StatusPill
+                tone="warning"
+                label={t('promotePlan.freeze')}
+                size="sm"
+              />
+              {preview.freeze_reason || t('promotePlan.freezeActive')}
             </p>
             <label className="flex items-center gap-2 text-sm">
               <Checkbox
@@ -111,12 +117,12 @@ export function PromotePlan({
                   onChange({ ...options, overrideFreeze: checked })
                 }}
               />
-              Override the freeze
+              {t('promotePlan.override')}
             </label>
             {options.overrideFreeze ? (
               <Input
-                aria-label="Freeze override reason"
-                placeholder="Reason (recorded on the deploy)"
+                aria-label={t('promotePlan.reasonLabel')}
+                placeholder={t('promotePlan.reasonPlaceholder')}
                 value={options.overrideReason}
                 onChange={(e) => {
                   onChange({ ...options, overrideReason: e.target.value })

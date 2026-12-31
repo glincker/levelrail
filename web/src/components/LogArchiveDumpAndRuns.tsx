@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { RestoreGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,7 @@ function toLocalInput(d: Date): string {
 }
 
 function RunRow({ run }: { run: LogArchiveRun }) {
+  const { t } = useTranslation('storage')
   const variant =
     run.status === 'failed'
       ? 'destructive'
@@ -34,10 +36,14 @@ function RunRow({ run }: { run: LogArchiveRun }) {
       <Badge variant={variant}>{run.status}</Badge>
       <span className="text-muted-foreground">{run.kind}</span>
       <span className="text-foreground">
-        {run.app_name === '' ? 'all apps' : run.app_name}
+        {run.app_name === '' ? t('archiveRuns.allApps') : run.app_name}
       </span>
       <span className="text-muted-foreground">
-        {run.lines} lines, {run.objects} objects, {formatSize(run.bytes)}
+        {t('archiveRuns.summary', {
+          lines: run.lines,
+          objects: run.objects,
+          size: formatSize(run.bytes),
+        })}
       </span>
       <span className="text-xs text-muted-foreground">
         {formatDateTime(new Date(run.started_at))}
@@ -59,6 +65,7 @@ export function LogArchiveDumpAndRuns({
   destinations: StorageDestination[]
   defaultTarget: string
 }) {
+  const { t } = useTranslation('storage')
   const [target, setTarget] = useState(defaultTarget)
   const [from, setFrom] = useState(() =>
     toLocalInput(new Date(Date.now() - 24 * 3600 * 1000)),
@@ -75,7 +82,7 @@ export function LogArchiveDumpAndRuns({
         className="flex items-center gap-2 text-sm font-semibold text-foreground"
       >
         <RestoreGlassIcon className="size-5" aria-hidden="true" />
-        Dump a time range now
+        {t('archiveRuns.heading')}
       </h2>
       <form
         className="grid gap-3 sm:grid-cols-4 sm:items-end"
@@ -91,7 +98,7 @@ export function LogArchiveDumpAndRuns({
             },
             {
               onSuccess: () => {
-                toast.add({ title: 'Dump started.', type: 'success' })
+                toast.add({ title: t('archiveRuns.started'), type: 'success' })
               },
             },
           )
@@ -99,7 +106,7 @@ export function LogArchiveDumpAndRuns({
       >
         <Field>
           <FieldLabel htmlFor={`dump-target-${appName}`}>
-            Destination
+            {t('archiveRuns.destination')}
           </FieldLabel>
           <Select
             value={target}
@@ -120,7 +127,9 @@ export function LogArchiveDumpAndRuns({
           </Select>
         </Field>
         <Field>
-          <FieldLabel htmlFor={`dump-from-${appName}`}>From</FieldLabel>
+          <FieldLabel htmlFor={`dump-from-${appName}`}>
+            {t('archiveRuns.from')}
+          </FieldLabel>
           <Input
             id={`dump-from-${appName}`}
             type="datetime-local"
@@ -131,7 +140,9 @@ export function LogArchiveDumpAndRuns({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={`dump-to-${appName}`}>To</FieldLabel>
+          <FieldLabel htmlFor={`dump-to-${appName}`}>
+            {t('archiveRuns.to')}
+          </FieldLabel>
           <Input
             id={`dump-to-${appName}`}
             type="datetime-local"
@@ -142,7 +153,9 @@ export function LogArchiveDumpAndRuns({
           />
         </Field>
         <Button type="submit" disabled={!valid || dump.isPending}>
-          {dump.isPending ? 'Starting...' : 'Dump now'}
+          {dump.isPending
+            ? t('archiveRuns.starting')
+            : t('archiveRuns.dumpNow')}
         </Button>
       </form>
       {dump.isError ? (
@@ -151,13 +164,13 @@ export function LogArchiveDumpAndRuns({
         </p>
       ) : null}
       {runs.data && runs.data.length > 0 ? (
-        <ul aria-label="Recent archive runs">
+        <ul aria-label={t('archiveRuns.recent')}>
           {runs.data.slice(0, 8).map((r) => (
             <RunRow key={r.id} run={r} />
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No archive runs yet.</p>
+        <p className="text-sm text-muted-foreground">{t('archiveRuns.none')}</p>
       )}
     </section>
   )

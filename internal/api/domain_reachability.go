@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -26,6 +27,7 @@ type trafficState struct {
 	mu         sync.Mutex
 	lastStatus map[string]domainStatusObservation
 	summary    trafficSummaryCache
+	tlsReports tlsReportCache
 	// doctorProbes replaces the real network probes in tests.
 	doctorProbes *domaindoctor.Probes
 }
@@ -122,19 +124,20 @@ func (rt *Router) loadReachability(ctx context.Context, apps []string) reachabil
 func (rt *Router) appsRunning(ctx context.Context, apps []string) map[string]bool {
 	out := map[string]bool{}
 	var svcs []store.DesiredService
-	if apps == nil {
+	if len(apps) == 1 {
+		if svc, err := rt.apps.GetDesiredService(ctx, apps[0]); err == nil && svc != nil {
+			svcs = append(svcs, *svc)
+		}
+	} else if apps == nil || len(apps) > 1 {
 		all, err := rt.apps.ListDesiredServices(ctx)
 		if err != nil {
 			rt.logger.Warn("api: reachability: list apps failed", slog.String("error", err.Error()))
 			return nil
 		}
-		svcs = all
-	} else {
-		for _, name := range apps {
-			if svc, err := rt.apps.GetDesiredService(ctx, name); err == nil && svc != nil {
-				svcs = append(svcs, *svc)
-			}
+		if apps != nil {
+			all = slices.DeleteFunc(all, func(s store.DesiredService) bool { return !slices.Contains(apps, s.Name) })
 		}
+		svcs = all
 	}
 	controllers := make([]string, 0, len(svcs))
 	for _, s := range svcs {

@@ -150,6 +150,43 @@ func TestImageAndDisk(t *testing.T) {
 	}
 }
 
+func TestHideHostNumbers(t *testing.T) {
+	gib := int64(1 << 30)
+	for _, tc := range []struct {
+		name, check, figure string
+		imageSize, free     int64
+		memory              int64
+		blocked             string
+		want                Status
+	}{
+		{name: "disk fits", check: "disk", figure: "50", imageSize: 100 << 20, free: 50 * gib, want: StatusPass},
+		{name: "disk too small", check: "disk", figure: "3", imageSize: 5 * gib, free: 3 * gib, want: StatusFail},
+		{name: "disk low", check: "disk", figure: "1", imageSize: 10 << 20, free: gib, want: StatusWarn},
+		{name: "memory over total", check: "memory", figure: "7", memory: 9 * gib, want: StatusFail},
+		{name: "memory over free", check: "memory", figure: "3", memory: 5 * gib, want: StatusWarn},
+		{name: "blocked", check: "capacity", figure: "97", blocked: "disk 97% full", want: StatusFail},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := Env{
+				Image:       fakeImage{info: ImageInfo{SizeBytes: tc.imageSize}},
+				FreeDisk:    func(context.Context, string) (int64, error) { return tc.free, nil },
+				Memory:      func(context.Context, string) (int64, int64, error) { return 7 * gib, 3 * gib, nil },
+				NodeBlocked: func(context.Context, string) string { return tc.blocked },
+			}
+			req := Request{Image: "acme/web:1", MemoryBytes: tc.memory}
+			shown := find(t, Run(context.Background(), req, env), tc.check)
+			env.HideHostNumbers = true
+			hidden := find(t, Run(context.Background(), req, env), tc.check)
+			if shown.Status != tc.want || hidden.Status != tc.want {
+				t.Errorf("status shown %s, hidden %s, want %s", shown.Status, hidden.Status, tc.want)
+			}
+			if !strings.Contains(shown.Reason, tc.figure) || strings.Contains(hidden.Reason, tc.figure) {
+				t.Errorf("figure %s: shown %q, hidden %q", tc.figure, shown.Reason, hidden.Reason)
+			}
+		})
+	}
+}
+
 func TestMemory(t *testing.T) {
 	gib := int64(1 << 30)
 	env := Env{Memory: func(context.Context, string) (int64, int64, error) { return 4 * gib, gib, nil }}

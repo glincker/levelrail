@@ -1,8 +1,8 @@
+import { LoadError } from '@/components/LoadError'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BellGlassIcon } from '@thesvg/ui-react'
-import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -22,7 +22,9 @@ export function AnnouncementsPanel() {
   if (feed.isPending) {
     return <Skeleton className="h-20 w-full" aria-hidden="true" />
   }
-  if (feed.isError) return <ApiErrorAlert error={feed.error} />
+  if (feed.isError) {
+    return <LoadError error={feed.error} onRetry={() => void feed.refetch()} />
+  }
 
   const { status } = feed.data
   const off = status.mode === 'off'

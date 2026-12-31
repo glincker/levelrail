@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -11,6 +12,7 @@ import type { PolicyResource } from '../queries/iamPolicies'
 // undo endpoint), same reasoning RevokeTokenDialog gives for tokens, so
 // this is a confirm dialog rather than a bare one-click button.
 export function DeletePolicyDialog({ policy }: { policy: PolicyResource }) {
+  const { t } = useTranslation('iam')
   const [open, setOpen] = useState(false)
   const deletePolicy = useDeletePolicy()
 
@@ -30,7 +32,7 @@ export function DeletePolicyDialog({ policy }: { policy: PolicyResource }) {
           handleOpenChange(true)
         }}
       >
-        Delete
+        {t('list.delete')}
       </Button>
       <ModalShell
         open={open}
@@ -39,10 +41,10 @@ export function DeletePolicyDialog({ policy }: { policy: PolicyResource }) {
         title={
           <span className="flex items-center gap-2">
             <TriangleAlertGlassIcon className="size-6 text-destructive" />
-            Delete &ldquo;{policy.name}&rdquo;?
+            {t('delete.title', { name: policy.name })}
           </span>
         }
-        subtitle="Every user and token this policy is attached to loses its Allow/ Deny rules immediately. This cannot be undone."
+        subtitle={t('delete.description')}
         focusBody
       >
         <div className="grid gap-4">
@@ -63,7 +65,7 @@ export function DeletePolicyDialog({ policy }: { policy: PolicyResource }) {
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('builder.cancel')}
             </Button>
             <Button
               type="button"
@@ -74,14 +76,16 @@ export function DeletePolicyDialog({ policy }: { policy: PolicyResource }) {
                   onSuccess: () => {
                     setOpen(false)
                     toast.add({
-                      title: `Policy "${policy.name}" deleted.`,
+                      title: t('delete.deleted', { name: policy.name }),
                       type: 'success',
                     })
                   },
                 })
               }}
             >
-              {deletePolicy.isPending ? 'Deleting...' : 'Delete policy'}
+              {deletePolicy.isPending
+                ? t('delete.deleting')
+                : t('delete.confirm')}
             </Button>
           </ModalFooter>
         </div>

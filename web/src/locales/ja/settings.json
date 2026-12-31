@@ -1462,7 +1462,24 @@
       "title": "内蔵レジストリを無効にしますか?",
       "body": "アプリはプッシュもプルもできなくなります。再度有効にすると新しいパスワードが作成され、既存の docker login は使えなくなります。",
       "action": "レジストリを無効化"
-    }
+    },
+    "running": "実行中",
+    "error": "エラー",
+    "stopped": "停止",
+    "hostRequired": "組み込みレジストリを有効にするにはホスト名が必要です。",
+    "saved": "レジストリ設定を保存しました。",
+    "disabledToast": "レジストリを無効にしました。",
+    "intro": "レジストリコンテナを実行し、設定したホスト経由でルーティングします。",
+    "enabledLabel": "コンテナレジストリを有効化",
+    "host": "ホスト",
+    "hostHint": "単一ノードの場合は、このマシンに解決されるホスト名なら何でも使えます。複数ノードの場合は、すべてのノードから到達できるよう WireGuard メッシュで解決できる名前を使ってください。",
+    "credentials": "ユーザー名: <code>{{username}}</code>。パスワードはレジストリを初めて有効にしたときに一度だけ表示されました。新しく生成するには、無効にしてから再度有効にしてください。",
+    "copyNow": "このパスワードを今すぐコピーしてください。",
+    "notShownAgain": "再表示されることはありません。",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "disable": "無効化",
+    "disabling": "無効化中..."
   },
   "backupCopies": {
     "title": "2 つ目の保存先",
@@ -1812,6 +1829,10 @@
     }
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "ユーザーアカウントでサインインしてください",
+      "body": "二要素認証、パスキー、パスワードの設定にはユーザーアカウントが必要です。サインインリンクのセッションでは変更できません。"
+    },
     "title": "アカウント",
     "profile": {
       "emailVerified": "確認済み",
@@ -2956,6 +2977,24 @@
     "empty": {
       "title": "ストレージの保存先はありません",
       "description": "バックアップ、アーカイブ、ダンプを保存するには、AWS S3、Cloudflare R2、Backblaze B2、MinIO、Wasabi、任意の S3 互換バケット、または登録済みノードを接続してください。"
+    },
+    "testFailed": "「{{name}}」をテストできませんでした。",
+    "testing": "テスト中...",
+    "testButton": "テスト",
+    "delete": "削除",
+    "deleteTitle": "「{{name}}」を削除しますか？",
+    "deleteBody": "接続を削除します。バケット内の既存オブジェクトは削除されません。この接続を使うログアーカイブポリシーは先に削除する必要があります。",
+    "cancel": "キャンセル",
+    "disconnected": "「{{name}}」の接続を解除しました。",
+    "deleting": "削除中...",
+    "columnName": "名前",
+    "columnProvider": "プロバイダー",
+    "columnBucket": "バケット",
+    "columnRegion": "リージョン / エンドポイント",
+    "columnPolicies": "アーカイブポリシー",
+    "probe": {
+      "ok": "成功",
+      "failed": "失敗"
     }
   },
   "controlPlaneDrKeygen": {
@@ -4135,5 +4174,86 @@
     "failed": "保存しましたが、{{name}} のテストに失敗しました",
     "retry": "再テスト",
     "close": "閉じる"
+  },
+  "createStorage": {
+    "connected": "ストレージ先「{{name}}」を接続しました。",
+    "addButton": "保存先を追加",
+    "title": "ストレージ先を追加",
+    "subtitle": "ログアーカイブとバックアップ用の S3 互換バケットです。認証情報は暗号化され、再表示されることはありません。",
+    "name": "名前",
+    "namePlaceholder": "例: log-archive",
+    "bucket": "バケット",
+    "endpointBecomes": "エンドポイントは https://<account-id>.r2.cloudflarestorage.com になります。",
+    "endpoint": "エンドポイント",
+    "privateEndpoints": "コントロールプレーンで APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true を設定しない限り、プライベートネットワーク上のエンドポイントはブロックされます。",
+    "region": "リージョン",
+    "notConfiguredTitle": "このサーバーではストレージが構成されていません",
+    "notConfiguredBody": "認証情報を暗号化できるように、APP_MASTER_KEY を設定してコントロールプレーンを再起動してください。",
+    "optional": "（任意）",
+    "virtualHosted": "パス形式の代わりに仮想ホスト形式のアドレス指定を使用",
+    "testFirst": "保存前に接続をテスト（テストオブジェクトを書き込んで削除します）",
+    "connecting": "接続中...",
+    "connect": "接続",
+    "cancel": "キャンセル"
+  },
+  "githubCard": {
+    "connected": "接続済み",
+    "disconnectTitle": "GitHub App の接続を解除しますか？",
+    "disconnectBody": "このコントロールプレーンは App を使ってリポジトリやブランチを一覧表示しなくなります。GitHub 上の App は削除もアンインストールもされません。完全に削除するには github.com/settings/apps から削除してください。",
+    "disconnected": "GitHub App の接続を解除しました。",
+    "disconnectFailed": "GitHub App の接続を解除できませんでした。",
+    "accounts": "接続済みアカウント",
+    "accountsFailed": "接続済みアカウントを読み込めませんでした。",
+    "noAccounts": "接続済みアカウントはまだありません。",
+    "disconnectAccountTitle": "{{account}} の接続を解除しますか？",
+    "disconnectAccountBody": "このコントロールプレーンは {{account}} 配下のリポジトリの参照やデプロイを行えなくなります。git ソースがいずれかのリポジトリを参照している間は拒否されます。",
+    "accountDisconnected": "{{account}} の接続を解除しました。",
+    "accountDisconnectFailed": "{{account}} の接続を解除できませんでした。",
+    "suspendedBadge": "GitHub で停止中",
+    "notFoundBadge": "インストールが見つかりません",
+    "asAccount": "{{account}} として",
+    "notInstalledBadge": "未インストール",
+    "suspendedHelp": "GitHub はこのインストールが停止中であると報告しています。管理者が GitHub の App ページで停止を解除するまで、ビルドとリポジトリの参照は失敗します。",
+    "notFoundHelp": "GitHub にこのインストールの記録がありません。おそらく GitHub 側でアンインストールされたためです。接続を解除して App を再インストールすると、プライベートリポジトリへのアクセスが復旧します。"
+  },
+  "appAlerts": {
+    "history": "アラート履歴",
+    "hint": "このアプリのすべての発報と解決、および通知が送信、ミュート、グループ化、抑制、失敗のいずれになったか。"
+  },
+  "vaultCard": {
+    "addressRequired": "Vault を有効にするには Vault のアドレスが必要です。",
+    "roleRequired": "AppRole 認証には Role ID が必要です。",
+    "secretIdRequired": "AppRole で Vault を初めて有効にするときは Secret ID が必要です。",
+    "tokenRequired": "Vault を初めて有効にするときは Vault トークンが必要です。",
+    "enableDescription": "app.yaml の Vault 参照の環境変数をコンテナ作成時に解決します。",
+    "enabledLabel": "Vault 有効",
+    "address": "Vault アドレス",
+    "authMethod": "認証方式",
+    "token": "トークン",
+    "roleId": "Role ID",
+    "roleIdHelp": "それ自体は機密ではないため、平文で表示します。",
+    "secretId": "Secret ID",
+    "vaultToken": "Vault トークン",
+    "paste": "認証情報を貼り付け",
+    "configured": "認証情報は設定済みです。維持する場合は空欄のままにしてください。",
+    "none": "認証情報はまだ設定されていません。",
+    "namespace": "ネームスペース（任意）",
+    "namespacePlaceholder": "Vault Enterprise のネームスペース（ある場合）",
+    "mountPath": "KV v2 マウントパス",
+    "disconnect": "接続を解除",
+    "disconnecting": "解除中..."
+  },
+  "orgPage": {
+    "name": "名前",
+    "created": "作成日",
+    "back": "組織一覧に戻る"
+  },
+  "connectionCard": {
+    "configured": "設定済み",
+    "authorized": "認可済み",
+    "notAuthorized": "未認可",
+    "disconnect": "接続を解除",
+    "disconnecting": "解除中...",
+    "cancel": "キャンセル"
   }
 }

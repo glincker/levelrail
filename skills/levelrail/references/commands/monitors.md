@@ -17,13 +17,14 @@ Usage (turn monitors on with: settings runtime set monitors.enabled true):
   levelrail-cli monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--sdk-check-ins] [--status-link]
   levelrail-cli monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   levelrail-cli monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
+  levelrail-cli monitors create --from <id|name> --name N [any create flag]   copy a monitor; header values and step bodies are not copied
   levelrail-cli monitors test <target> | [any create flag]   run the check once without storing it; redirects are not followed
   levelrail-cli monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
   levelrail-cli monitors import <export.json> [--dry-run] [--yes]
   levelrail-cli monitors rotate-token <id>
   levelrail-cli monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--clear-json-fields] [--clear-response-headers] [--status-link=true|false]
-  levelrail-cli monitors pause <id|name>
-  levelrail-cli monitors resume <id|name>
+  levelrail-cli monitors pause <id|name>|--all
+  levelrail-cli monitors resume <id|name>|--all
   levelrail-cli monitors list
   levelrail-cli monitors results <id|name> [--window 24h] [--limit N]
   levelrail-cli monitors delete <id|name>
@@ -40,7 +41,8 @@ edit (alias update) changes only the flags you give and keeps the history and th
 origin needs the headers again. --node or --location replaces where the check runs from,
 --node "" goes back to the control plane. The kind cannot change.
 
-pause stops probing a monitor without deleting its history; resume starts it again.
+pause stops probing a monitor without deleting its history; resume starts it again. resume --all
+resumes every paused monitor, including ones paused before a pause --all.
 
 --status-link opens a status page incident on the monitor's component while it is confirmed
 down and resolves it after recovery. It is off by default; --link-confirm and --link-recovery

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -5,7 +6,6 @@ import {
   FileTextGlassIcon,
   FolderGlassIcon,
 } from '@thesvg/ui-react'
-import { Alert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { parentPath } from '@/lib/gitWriteback'
 import {
@@ -42,7 +42,7 @@ export function WritebackTree({
   if (tree.isLoading) {
     body = <Skeleton className="h-32 w-full" aria-label={t('loading')} />
   } else if (tree.isError) {
-    body = <Alert variant="danger">{tree.error.message}</Alert>
+    body = <LoadError error={tree.error} onRetry={() => void tree.refetch()} />
   } else if ((tree.data ?? []).length === 0) {
     body = <p className="px-2 text-xs text-muted-foreground">{t('empty')}</p>
   } else {

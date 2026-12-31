@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast } from '@/components/ui/toast'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { CleanUpDockerDialog } from './CleanUpDockerDialog'
+import '../test/allI18n'
 
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },

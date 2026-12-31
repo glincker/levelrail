@@ -30,6 +30,7 @@ import { InternalCaCard } from '../../components/certificates/InternalCaCard'
 import { OwnCertPanel } from '../../components/certificates/OwnCertPanel'
 import { RenewHooksCard } from '../../components/certificates/RenewHooksCard'
 import { ServedCheckCard } from '../../components/certificates/ServedCheck'
+import { TlsReportCard } from '../../components/certificates/TlsReportCard'
 import { OwnCertUploadDialog } from '../../components/certificates/OwnCertUploadDialog'
 import { TrustedCaPanel } from '../../components/certificates/TrustedCaPanel'
 import { CliHints } from '../../components/cli/CliHints'
@@ -203,6 +204,13 @@ function DomainsView({ search }: { search: HubSearch }) {
       ) : null}
       {rows.length > 0 ? (
         <ServedCheckCard
+          onOpenHost={(domain) => {
+            setSearch({ cert: domain })
+          }}
+        />
+      ) : null}
+      {rows.length > 0 ? (
+        <TlsReportCard
           onOpenHost={(domain) => {
             setSearch({ cert: domain })
           }}

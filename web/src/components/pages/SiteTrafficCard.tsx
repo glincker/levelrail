@@ -1,8 +1,8 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Collapsible,
@@ -226,9 +226,11 @@ export function SiteTrafficCard({
       </div>
       {q.isPending ? <Skeleton className="h-24 w-full" /> : null}
       {q.isError ? (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{t('traffic.failed')}</AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('traffic.failed')}
+          error={q.error}
+          onRetry={() => void q.refetch()}
+        />
       ) : null}
       {d === null ? (
         <p className="text-sm text-muted-foreground">

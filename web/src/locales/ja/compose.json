@@ -120,7 +120,10 @@
     "confirm": "インポート",
     "plan_other": "{{app}}を作成し、サービスを{{count}}個含めます",
     "secrets": "インポート後に設定するシークレット: {{names}}",
-    "done": "{{app}}をインポートしました。シークレットを設定してから、起動してください。"
+    "done": "{{app}}をインポートしました。シークレットを設定してから、起動してください。",
+    "progress": "アップロード中: {{percent}}%",
+    "processing": "処理中...",
+    "cancel": "キャンセル"
   },
   "source": {
     "title": "Gitからデプロイ",
@@ -388,5 +391,33 @@
       "reachable_over_mesh": "プライベートネットワーク経由で到達します",
       "move_database": "このデータベースも移動先サーバーに移してください"
     }
+  },
+  "fields": {
+    "nameRequired": "名前は必須です",
+    "bodyRequired": "compose.yaml の本文は必須です",
+    "readFailed": "ファイルを読み込めませんでした。代わりに YAML を直接貼り付けてください。",
+    "replicas": "{{count}} レプリカ",
+    "alwaysPulls": "常に最新を取得",
+    "view": "表示",
+    "name": "名前",
+    "namePlaceholder": "例: my-stack",
+    "nameHint": "この compose ファイルのすべてのサービスを 1 つのアプリ名にまとめます。",
+    "uploadFile": "ファイルをアップロード",
+    "deploying": "デプロイ中...",
+    "deploy": "デプロイ"
+  },
+  "bindMount": {
+    "needsRoot": "実際のホストディレクトリのバインドマウント（上記の Docker 管理の名前付きボリュームとは異なります）には root 権限が必要です。このサービスに必要な場合は管理者にアクセスを依頼してください。",
+    "title": "バインドマウントを追加",
+    "warning": "これにより、コンテナは Docker 管理のボリュームではなく、稼働するホストマシン上の実際のディレクトリに直接アクセスできます。システムディレクトリは絶対に指定しないでください。/、/etc、/root、/boot、/sys、/proc、/var/lib/docker、/var/run（Docker ソケットを含む）などのパスは、root の呼び出しであっても常に拒否されます。",
+    "hostPath": "ホストパス",
+    "containerPath": "コンテナパス",
+    "readOnly": "読み取り専用",
+    "insert": "compose.yaml に挿入",
+    "absolute": "両方のパスは絶対パス（「/」で始まる）にする必要があります。"
+  },
+  "pullPolicy": {
+    "before": "サービスのデプロイのたびにイメージを必ず取得し直すには（:latest のような可変タグに便利）、次を追加します:",
+    "after": "（下の compose.yaml の該当サービスの下）。"
   }
 }

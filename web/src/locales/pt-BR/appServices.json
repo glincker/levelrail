@@ -67,5 +67,34 @@
     "manage": "Gerenciar serviços",
     "variables": "Variáveis injetadas",
     "connectBucket": "Conectar um bucket"
+  },
+  "storageAttachment": {
+    "attached": "Armazenamento anexado.",
+    "attachedDescription": "{{app}} recebe as credenciais do bucket como variáveis de ambiente.",
+    "attachFailed": "Não foi possível anexar o armazenamento.",
+    "detached": "Armazenamento desanexado.",
+    "detachedDescription": "{{app}} deixa de receber as variáveis de ambiente do bucket.",
+    "detachFailed": "Não foi possível desanexar o armazenamento.",
+    "title": "Armazenamento de objetos",
+    "injectedBucket": "Bucket \"{{bucket}}\". As credenciais são injetadas como variáveis de ambiente S3_* no início do contêiner.",
+    "injected": "As credenciais são injetadas como variáveis de ambiente S3_* no início do contêiner.",
+    "detachTitle": "Desanexar o armazenamento?",
+    "detachBody": "{{app}} deixa de receber as variáveis S3_* de {{name}} no próximo início do contêiner. Nada no bucket é excluído.",
+    "thisBucket": "este bucket",
+    "detach": "Desanexar",
+    "detaching": "Desanexando...",
+    "empty": "Nenhum armazenamento anexado. Anexe um bucket conectado para injetar suas credenciais como variáveis de ambiente, sem configurar o SDK da AWS manualmente.",
+    "noBuckets": "Nenhum bucket conectado ainda. Conecte um primeiro em Configurações → Destinos de backup.",
+    "bucket": "Bucket",
+    "overrideOne": "Este app já tem uma variável de ambiente chamada <code>{{keys}}</code>. Anexar o armazenamento a substituirá sem aviso no início do contêiner.",
+    "overrideMany": "Este app já tem variáveis de ambiente chamadas <code>{{keys}}</code>. Anexar o armazenamento as substituirá sem aviso no início do contêiner.",
+    "choose": "Escolha um bucket conectado",
+    "attaching": "Anexando...",
+    "attach": "Anexar",
+    "reuses": "Reutiliza uma conexão de bucket de Configurações → Destinos de backup; a mesma conexão também pode receber os backups agendados de um banco de dados."
+  },
+  "skeleton": {
+    "title": "Serviços",
+    "deploy": "Implantar vários serviços"
   }
 }

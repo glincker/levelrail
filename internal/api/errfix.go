@@ -129,6 +129,9 @@ var messageGuides = map[string]errorGuide{
 	"file delivery of secrets is not supported by this store":                                                                                                       {"", "features.enable", "Open Doctor in the dashboard to see what is missing, then retry."},
 	"this key is not a secret variable of the app, set it as a secret first":                                                                                        {"", "env.set_secret", "Set the key as a secret, then choose file delivery."},
 	"the time machine is not available on this server":                                                                                                              {"", "features.enable", "Open Doctor in the dashboard to see what is missing, then retry."},
+	"the sign-in gate on this domain already sets that header":                                                                                                      {"", "domains.key_header", "Choose another header name for the key, then retry."},
+	"this domain already has the most keys allowed; revoke one first":                                                                                               {"", "domains.key_revoke", "Revoke a key you no longer use, then create the new one."},
+	"only a working key that was not rotated yet can be rotated":                                                                                                    {"", "domains.key_list", "Pick a working key from the list, or create a new one."},
 	"invalid request body": {"", "request.body", "Send a JSON body that matches the request shape in the API reference."},
 	"invalid JSON body":    {"", "request.body", "Send a JSON body that matches the request shape in the API reference."},
 }

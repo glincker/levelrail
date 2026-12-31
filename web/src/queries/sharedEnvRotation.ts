@@ -1,7 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { rotationKeys, type RotationPolicy } from './secretRotation'
-import { scopePath, sharedEnvKeys, type SharedEnvScope } from './sharedEnv'
+import {
+  plainEnvQueryKey,
+  scopePath,
+  sharedEnvKeys,
+  type SharedEnvScope,
+} from './sharedEnv'
 import { useApiMutation } from './useApiMutation'
 
 // POST .../env/secrets/{key}/rotate: writes a new value (generated when empty)
@@ -12,7 +17,11 @@ export function useRotateSharedEnvSecret(
   key: string,
 ) {
   const queryClient = useQueryClient()
-  const keys = [rotationKeys.all, sharedEnvKeys.list(scope, id)]
+  const keys = [
+    rotationKeys.all,
+    sharedEnvKeys.list(scope, id),
+    plainEnvQueryKey(scope, id),
+  ]
   return useApiMutation<RotationPolicy, string>({
     meta: { errorToast: false },
     fn: async (value) => {

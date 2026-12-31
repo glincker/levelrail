@@ -295,6 +295,29 @@
         "heartbeat": "Heartbeat",
         "checks": "Verificações"
       }
+    },
+    "actions": {
+      "redeploying": "Reimplantando {{app}}",
+      "rollingBack": "Revertendo {{app}}",
+      "redeploy": "Reimplantar",
+      "rollback": "Reverter",
+      "deploys": "Deploys",
+      "restartLabel": "Reiniciar {{name}}",
+      "restarting": "Reiniciando {{name}}",
+      "restartingShort": "Reiniciando...",
+      "restart": "Reiniciar",
+      "viewLogsFor": "Ver logs de {{name}}",
+      "viewLogs": "Ver logs",
+      "deploysFor": "Deploys de {{name}}",
+      "openNodeLabel": "Abrir nó {{id}}",
+      "openNode": "Abrir nó",
+      "openDomains": "Abrir domínios",
+      "openSystemStatus": "Abrir status do sistema"
+    },
+    "severity": {
+      "critical": "crítico",
+      "warning": "aviso",
+      "info": "info"
     }
   },
   "history": {
@@ -337,5 +360,22 @@
     "approvedBody": "Volte ao terminal para continuar.",
     "deniedTitle": "Login negado",
     "deniedBody": "A linha de comando não foi conectada."
+  },
+  "deviceTable": {
+    "justNow": "agora mesmo",
+    "secondsAgo": "há {{n}} s",
+    "minutesAgo": "há {{n}} min",
+    "hoursAgo": "há {{n}} h",
+    "expiring": "expirando",
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "code": "Código",
+    "device": "Dispositivo",
+    "from": "Origem",
+    "requested": "Solicitado",
+    "expires": "Expira",
+    "unknownDevice": "Dispositivo desconhecido",
+    "denied": "Login de \"{{name}}\" negado.",
+    "deny": "Negar"
   }
 }

@@ -111,6 +111,29 @@ describe('SmokeChecksCard', () => {
     })
   })
 
+  it('saves and reloads the body text of a path', async () => {
+    const puts = renderCard(
+      {
+        ...checks,
+        checks: [{ path: '/health', status: '200', contains: 'ready' }],
+      },
+      failed,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    const field = await screen.findByLabelText(
+      'Text the body of path 1 must contain',
+    )
+    expect(field).toHaveValue('ready')
+    fireEvent.change(field, { target: { value: 'status ok' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(puts).toHaveLength(1)
+    })
+    expect(puts[0]).toMatchObject({
+      checks: [{ path: '/health', status: '200', contains: 'status ok' }],
+    })
+  })
+
   it('offers setup when there are no paths, but not to a viewer', async () => {
     abilities.allowed = false
     renderCard(

@@ -32,7 +32,7 @@ func registerRuntimeUpdateTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "start_runtime_update",
-		Description: "Backs up databases then updates Docker Engine, which may restart containers. Show the preview and get the user's typed confirmation first.",
+		Description: "Back up databases, then update Docker Engine (may restart containers). Show the preview and get the user's typed confirmation first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in runtimeUpdateInput) (*mcp.CallToolResult, runtimeUpdateStarted, error) {
 		if err := client.StartRuntimeUpdate(ctx, in.NodeID, in.Confirm, in.Fingerprint); err != nil {
 			return nil, runtimeUpdateStarted{}, fmt.Errorf("start runtime update: %w", err)

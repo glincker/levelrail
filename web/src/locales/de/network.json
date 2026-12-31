@@ -194,6 +194,41 @@
       "early": "Trotz laufender Beobachtung speichern",
       "save": "Ausgewählte Hosts zulassen",
       "saved": "Egress-Allowlist gespeichert"
+    },
+    "card": {
+      "title": "Ausgehendes Netzwerk",
+      "guide": "Anleitung zur Egress-Allowlist",
+      "allowlistMode": "Allowlist-Modus",
+      "unrestricted": "Uneingeschränkter Egress",
+      "editRules": "Regeln bearbeiten",
+      "restrict": "Ausgehenden Verkehr einschränken",
+      "clear": "Entfernen",
+      "clearTitle": "Egress-Allowlist entfernen?",
+      "clearDescription": "{{app}} erhält wieder uneingeschränkten ausgehenden Netzwerkzugriff auf jeden Host und Port, wie vor dieser Richtlinie. Das ändert das tatsächliche Netzwerkverhalten des laufenden Containers, nicht nur eine gespeicherte Einstellung.",
+      "cancel": "Abbrechen",
+      "clearing": "Wird entfernt...",
+      "clearAllowlist": "Allowlist entfernen",
+      "allowedHost": "Erlaubter Host",
+      "removeRule": "Regel entfernen",
+      "addRule": "Regel hinzufügen",
+      "editNote": "DNS-Abfragen und Loopback-Verkehr bleiben unabhängig von dieser Liste immer offen. Nach einem Deploy oder Neustart ist der ausgehende Verkehr kurz uneingeschränkt, bis der Egress-Sidecar angehängt ist.",
+      "saving": "Wird gespeichert...",
+      "save": "Allowlist speichern",
+      "configuredNote": "DNS-Abfragen und Loopback-Verkehr bleiben unabhängig von dieser Liste immer offen.",
+      "openNote": "Diese App erreicht jeden Host und Port. Beschränke sie mit einer expliziten Allowlist, um ausgehende Ziele zu begrenzen.",
+      "hostRequired": "Host ist erforderlich",
+      "saved": "Egress-Allowlist gespeichert.",
+      "savedDescription": "Der Reconciler hängt in Kürze einen Egress-Sidecar an, der sie durchsetzt.",
+      "saveFailed": "Egress-Allowlist konnte nicht gespeichert werden.",
+      "removed": "Egress-Beschränkung entfernt.",
+      "removedDescription": "{{app}} hat jetzt uneingeschränkten ausgehenden Netzwerkzugriff.",
+      "clearFailed": "Egress-Richtlinie konnte nicht entfernt werden.",
+      "status": {
+        "enforced": "Durchgesetzt",
+        "notEnforced": "Nicht durchgesetzt",
+        "nothingRunning": "Noch nichts Laufendes zu schützen",
+        "notConfigured": "Nicht konfiguriert"
+      }
     }
   },
   "serviceMap": {

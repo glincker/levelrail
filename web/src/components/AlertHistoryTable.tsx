@@ -148,7 +148,11 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
             <button
               type="button"
               aria-expanded={open}
-              aria-label={`${open ? 'Hide' : 'Show'} what changed before ${entry.rule_name} fired`}
+              aria-label={
+                open
+                  ? tKind('alertHistory.hideChanged', { rule: entry.rule_name })
+                  : tKind('alertHistory.showChanged', { rule: entry.rule_name })
+              }
               onClick={() => {
                 setOpen((v) => !v)
               }}
@@ -185,7 +189,9 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
           className={`${CARD_CELL} text-muted-foreground max-md:text-xs`}
         >
           {entry.app ? <AppName app={entry.app} /> : '-'}
-          {entry.node ? ` on ${entry.node}` : ''}
+          {entry.node
+            ? ` ${tKind('alertHistory.onNode', { node: entry.node })}`
+            : ''}
         </TableCell>
         <TableCell className={`${CARD_CELL} max-md:order-first`}>
           <Badge variant={entry.event === 'fired' ? 'destructive' : 'outline'}>
@@ -236,6 +242,7 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
 // app when app is set, global otherwise.
 export function AlertHistoryTable({ app }: { app?: string }) {
   const { t } = useTranslation('settings')
+  const { t: tObs } = useTranslation('observability')
   const [outcome, setOutcome] = useState<AlertOutcome | ''>('')
   const [event, setEvent] = useState<AlertEventName | ''>('')
   const [query, setQuery] = useState('')
@@ -273,7 +280,9 @@ export function AlertHistoryTable({ app }: { app?: string }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All outcomes</SelectItem>
+            <SelectItem value={ALL}>
+              {tObs('alertHistory.allOutcomes')}
+            </SelectItem>
             {OUTCOMES.map((o) => (
               <SelectItem key={o} value={o}>
                 {o}
@@ -294,7 +303,9 @@ export function AlertHistoryTable({ app }: { app?: string }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All events</SelectItem>
+            <SelectItem value={ALL}>
+              {tObs('alertHistory.allEvents')}
+            </SelectItem>
             {EVENTS.map((e) => (
               <SelectItem key={e} value={e}>
                 {e.replace('_', ' ')}
@@ -338,12 +349,12 @@ export function AlertHistoryTable({ app }: { app?: string }) {
           >
             <TableHeader className="max-md:sr-only">
               <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Rule</TableHead>
-                <TableHead>App</TableHead>
-                <TableHead>Event</TableHead>
-                <TableHead>Outcome</TableHead>
-                <TableHead>Detail</TableHead>
+                <TableHead>{tObs('alertHistory.time')}</TableHead>
+                <TableHead>{tObs('alertHistory.rule')}</TableHead>
+                <TableHead>{tObs('alertHistory.app')}</TableHead>
+                <TableHead>{tObs('alertHistory.event')}</TableHead>
+                <TableHead>{tObs('alertHistory.outcome')}</TableHead>
+                <TableHead>{tObs('alertHistory.detail')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="max-md:block">

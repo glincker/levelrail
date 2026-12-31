@@ -380,8 +380,8 @@
     "empty": "{{metric}}: ainda sem histórico"
   },
   "list": {
-    "title": "Nodes",
-    "tableLabel": "Nodes",
+    "title": "Servidores",
+    "tableLabel": "Servidores",
     "cardTitle": "Servidores",
     "description": "Servidores nos quais este plano de controle posiciona apps e bancos de dados.",
     "help": "Guia multi-node",
@@ -406,7 +406,11 @@
     "addServer": "Adicionar servidor",
     "addAnother": "Adicionar outro servidor",
     "thisMachine": "Esta máquina",
-    "agentBuiltIn": "Integrado"
+    "agentBuiltIn": "Integrado",
+    "sorted": {
+      "asc": "ordem crescente",
+      "desc": "ordem decrescente"
+    }
   },
   "status": {
     "pending": "Pendente",

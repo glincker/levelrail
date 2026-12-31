@@ -113,5 +113,39 @@
       "auto_promote_production_source": "自动晋级仅适用于非生产环境的应用。",
       "auto_promote_credential": "当前凭据无法自动持续晋级。请使用用户账户，或使用可部署这两个应用的令牌。"
     }
+  },
+  "paste": {
+    "trigger": "粘贴 .env",
+    "description": "粘贴 .env 格式的文本或加载 .env 文件。支持注释、export 前缀、引号和多行值。检查预览后点击“导入”暂存各行，然后点击“保存变量”使其生效。",
+    "drop": "将 .env 文件拖放到此处，或",
+    "browse": "浏览文件",
+    "upload": "上传 .env 文件",
+    "content": "粘贴 .env 内容",
+    "noPairs": "在 {{name}} 中未找到 key=value 键值对。",
+    "readError": "无法读取 {{name}}。",
+    "preview": "导入预览",
+    "key": "键",
+    "value": "值",
+    "result": "结果",
+    "status": {
+      "new": "新增",
+      "changed": "已更改",
+      "unchanged": "未更改",
+      "kept": "保留现有值"
+    },
+    "countNew_other": "新增 {{count}} 项",
+    "countChanged_other": "更改 {{count}} 项",
+    "countUnchanged_other": "未更改 {{count}} 项",
+    "conflict": "冲突处理",
+    "overwrite": "覆盖已更改的值",
+    "keep": "保留现有值",
+    "cancel": "取消",
+    "import": "导入"
+  },
+  "activity": {
+    "title": "近期活动",
+    "description": "此应用的配置更改，最新的在前。所有资源的完整记录见<auditLink>设置 &gt; 审计日志</auditLink>。",
+    "updated": "配置已更新",
+    "empty": "暂无配置更改记录。"
   }
 }

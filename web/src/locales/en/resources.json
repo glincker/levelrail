@@ -53,8 +53,6 @@
     "clear": "Clear selection"
   },
   "dialog": {
-    "addTitle": "Add a tag to {{count}} resources",
-    "removeTitle": "Remove a tag from {{count}} resources",
     "description": "Preview the change first. Nothing is written until you apply it.",
     "tagLabel": "Tag",
     "tagPlaceholder": "team:shop",
@@ -68,7 +66,12 @@
     "summaryDry": "Preview: {{would}} would change, {{skipped}} already as requested, {{blocked}} blocked.",
     "summaryDone": "Done: {{done}} changed, {{skipped}} already as requested, {{blocked}} blocked.",
     "failed": "The change could not be previewed or applied.",
-    "doneToast": "Tag {{tag}} updated on {{count}} resources"
+    "addTitle_one": "Add a tag to {{count}} resource",
+    "addTitle_other": "Add a tag to {{count}} resources",
+    "removeTitle_one": "Remove a tag from {{count}} resource",
+    "removeTitle_other": "Remove a tag from {{count}} resources",
+    "doneToast_one": "Tag {{tag}} updated on {{count}} resource",
+    "doneToast_other": "Tag {{tag}} updated on {{count}} resources"
   },
   "appAction": {
     "restart": "Restart apps",

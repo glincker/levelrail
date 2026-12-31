@@ -37,9 +37,28 @@ export type ActionKey =
   | 'cert_issue'
   | 'cert_revoke'
   | 'ssl_mode_set'
+  | 'sync_run'
+  | 'request_dns'
+  | 'request_tunnels'
+  | 'request_protect'
+  | 'request_cloudflare'
+
+// The server sends "method /path" for an audit row that has no action code.
+export const isRequestCode = (code: string) =>
+  /^(get|post|put|patch|delete) \//.test(code)
+
+function requestKey(code: string): ActionKey {
+  if (code.includes('/cloudflare/protect')) return 'request_protect'
+  if (code.includes('/cloudflare/tunnels')) return 'request_tunnels'
+  if (code.includes('/cloudflare/zones/') && code.includes('/dns'))
+    return 'request_dns'
+  return 'request_cloudflare'
+}
 
 // Dots would nest in i18n keys, so codes map to flat ones; unknown codes show raw.
 export function actionKey(code: string): ActionKey | null {
+  if (code.startsWith('cloudflare.sync.')) return 'sync_run'
+  if (isRequestCode(code)) return requestKey(code)
   return (KNOWN_ACTIONS as readonly string[]).includes(code)
     ? (code.replace('cloudflare.', '').replace('.', '_') as ActionKey)
     : null

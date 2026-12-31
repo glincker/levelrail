@@ -6,7 +6,7 @@ services:
       MEILI_ADDR: http://meilisearch:7700
       MEILI_MASTER_KEY: $SERVICE_HEX_32_MEILI
       NEXTAUTH_SECRET: $SERVICE_HEX_32_NEXTAUTH
-      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_URL: ${SERVICE_URL_KARAKEEP:-http://localhost:3000}
       DATA_DIR: /data
     volumes:
       - karakeep_data:/data

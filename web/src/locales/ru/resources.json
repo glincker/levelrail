@@ -55,8 +55,6 @@
     "clear": "Снять выбор"
   },
   "dialog": {
-    "addTitle": "Добавить тег ресурсам: {{count}}",
-    "removeTitle": "Удалить тег у ресурсов: {{count}}",
     "description": "Сначала посмотрите изменения. Ничего не записывается, пока вы не примените их.",
     "tagLabel": "Тег",
     "tagPlaceholder": "team:shop",
@@ -70,7 +68,18 @@
     "summaryDry": "Превью: изменится {{would}}, уже в нужном состоянии {{skipped}}, заблокировано {{blocked}}.",
     "summaryDone": "Готово: изменено {{done}}, уже в нужном состоянии {{skipped}}, заблокировано {{blocked}}.",
     "failed": "Не удалось показать или применить изменение.",
-    "doneToast": "Тег {{tag}} обновлен у ресурсов: {{count}}"
+    "addTitle_one": "Добавить тег к {{count}} ресурсу",
+    "addTitle_few": "Добавить тег к {{count}} ресурсам",
+    "addTitle_many": "Добавить тег к {{count}} ресурсам",
+    "addTitle_other": "Добавить тег к {{count}} ресурса",
+    "removeTitle_one": "Удалить тег у {{count}} ресурса",
+    "removeTitle_few": "Удалить тег у {{count}} ресурсов",
+    "removeTitle_many": "Удалить тег у {{count}} ресурсов",
+    "removeTitle_other": "Удалить тег у {{count}} ресурса",
+    "doneToast_one": "Тег {{tag}} обновлен у {{count}} ресурса",
+    "doneToast_few": "Тег {{tag}} обновлен у {{count}} ресурсов",
+    "doneToast_many": "Тег {{tag}} обновлен у {{count}} ресурсов",
+    "doneToast_other": "Тег {{tag}} обновлен у {{count}} ресурса"
   },
   "appAction": {
     "restart": "Перезапустить приложения",

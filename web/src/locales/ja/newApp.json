@@ -876,5 +876,26 @@
       "created": "作成済み",
       "failed": "失敗"
     }
+  },
+  "cloneDialog": {
+    "copied": "コピーされる内容",
+    "notCopied": "コピーされない内容",
+    "copyData": "ボリュームのデータをコピー（{{volumes}}）",
+    "copyDataHelp": "複製はコピー完了後に起動します。実行中のアプリは書き込み途中でコピーされる可能性があるため、整合性が必要なら先に停止してください。",
+    "copySecrets_one": "シークレット値 {{count}} 件をコピー",
+    "copySecrets_other": "シークレット値 {{count}} 件をコピー",
+    "copySecretsHelp": "複製用に再暗号化され、表示されることはありません。既定はオフで、名前のみコピーし値は空になります。",
+    "deriveDomains": "{{domains}} から新しいドメインを作成",
+    "deriveHelp": "最初のラベルに新しいアプリ名を加えます。既定はオフで、複製はドメインなしで始まります。",
+    "nameRequired": "名前は必須です",
+    "cloned": "アプリ「{{name}}」を「{{newName}}」に複製しました。",
+    "clone": "複製",
+    "title": "「{{name}}」を複製",
+    "description": "アプリの設定を新しいアプリにコピーします。複製ではデプロイは開始されないため、承認と凍結期間は複製を初めてデプロイするときに適用されます。",
+    "newName": "新しいアプリ名",
+    "newNamePlaceholder": "例: web-staging",
+    "cancel": "キャンセル",
+    "cloning": "複製中...",
+    "cloneApp": "アプリを複製"
   }
 }

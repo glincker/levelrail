@@ -1,3 +1,6 @@
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import deployHooks from '../locales/en/deployHooks.json'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -16,6 +19,12 @@ vi.mock('../hooks/useRestartRequiredToast', () => ({
   useRestartRequiredToast: () => vi.fn(),
 }))
 vi.mock('./MigrationSafetyPanel', () => ({ MigrationSafetyPanel: () => null }))
+
+void i18next.use(initReactI18next).init({
+  lng: 'en',
+  resources: { en: { deployHooks: deployHooks } },
+  interpolation: { escapeValue: false },
+})
 
 function leaveBlocked() {
   const event = new Event('beforeunload', { cancelable: true })

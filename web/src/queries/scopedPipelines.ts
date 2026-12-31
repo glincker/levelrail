@@ -13,7 +13,12 @@ import type {
   PipelineSaveRequest,
   PipelineStartRequest,
 } from '../types/pipelines'
-import { isTerminalStatus, jsonInit, requestJson } from './pipelines'
+import {
+  isTerminalStatus,
+  jsonInit,
+  requestJson,
+  keyedRequest,
+} from './pipelines'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
 
@@ -179,7 +184,7 @@ export function useStartScopedRun() {
       name: string
       req: PipelineStartRequest
     }) =>
-      requestJson<PipelineRun>(
+      keyedRequest<PipelineRun>(
         `${ownerPipelinesUrl(owner)}/${encodeURIComponent(name)}/runs`,
         'start pipeline run',
         jsonInit('POST', req),
@@ -197,7 +202,8 @@ export function useScopedRunAction(owner: PipelineOwner, runId: string) {
   return useApiMutation({
     fn: (action: ScopedRunAction) => {
       const run = `${ownerRunsUrl(owner)}/${encodeURIComponent(runId)}`
-      return requestJson<PipelineRun | undefined>(
+      const send = action.type === 'rerun' ? keyedRequest : requestJson
+      return send<PipelineRun | undefined>(
         action.type === 'approval'
           ? `${run}/approvals/${action.id}`
           : `${run}/${action.type}`,

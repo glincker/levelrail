@@ -315,6 +315,29 @@
         "heartbeat": "Пульс",
         "checks": "Проверки"
       }
+    },
+    "actions": {
+      "redeploying": "Повторный деплой {{app}}",
+      "rollingBack": "Откат {{app}}",
+      "redeploy": "Передеплоить",
+      "rollback": "Откатить",
+      "deploys": "Деплои",
+      "restartLabel": "Перезапустить {{name}}",
+      "restarting": "Перезапуск {{name}}",
+      "restartingShort": "Перезапуск...",
+      "restart": "Перезапустить",
+      "viewLogsFor": "Открыть логи {{name}}",
+      "viewLogs": "Открыть логи",
+      "deploysFor": "Деплои {{name}}",
+      "openNodeLabel": "Открыть узел {{id}}",
+      "openNode": "Открыть узел",
+      "openDomains": "Открыть домены",
+      "openSystemStatus": "Открыть состояние системы"
+    },
+    "severity": {
+      "critical": "критично",
+      "warning": "предупреждение",
+      "info": "информация"
     }
   },
   "history": {
@@ -357,5 +380,22 @@
     "approvedBody": "Вернитесь в терминал, чтобы продолжить.",
     "deniedTitle": "Вход отклонён",
     "deniedBody": "Вход из командной строки не выполнен."
+  },
+  "deviceTable": {
+    "justNow": "только что",
+    "secondsAgo": "{{n}} с назад",
+    "minutesAgo": "{{n}} мин назад",
+    "hoursAgo": "{{n}} ч назад",
+    "expiring": "истекает",
+    "seconds": "{{n}} с",
+    "minutes": "{{n}} мин",
+    "code": "Код",
+    "device": "Устройство",
+    "from": "Откуда",
+    "requested": "Запрошено",
+    "expires": "Истекает",
+    "unknownDevice": "Неизвестное устройство",
+    "denied": "Вход для \"{{name}}\" отклонён.",
+    "deny": "Отклонить"
   }
 }

@@ -71,12 +71,15 @@ function EnabledToggle({
   flag: FeatureFlag
 }) {
   const updateFlag = useUpdateFeatureFlag(appName)
+  const { t } = useTranslation('common')
 
   return (
     <Switch
       checked={flag.enabled}
       disabled={updateFlag.isPending}
-      aria-label={`${flag.enabled ? 'Disable' : 'Enable'} ${flag.name}`}
+      aria-label={t(flag.enabled ? 'flagsUi.disable' : 'flagsUi.enable', {
+        name: flag.name,
+      })}
       onCheckedChange={(checked) => {
         updateFlag.mutate(
           {
@@ -112,6 +115,7 @@ function RolloutInput({
 }) {
   const updateFlag = useUpdateFeatureFlag(appName)
   const [value, setValue] = useState(String(flag.rollout_percentage))
+  const { t } = useTranslation('common')
 
   function commit() {
     const parsed = Math.min(100, Math.max(0, Number(value) || 0))
@@ -148,7 +152,7 @@ function RolloutInput({
         className="h-8 w-16"
         value={value}
         disabled={updateFlag.isPending}
-        aria-label={`Rollout percentage for ${flag.name}`}
+        aria-label={t('flagsUi.rolloutFor', { name: flag.name })}
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
       />
@@ -165,7 +169,7 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
     () => [
       {
         id: 'key',
-        header: 'Key',
+        header: t('flagsUi.key'),
         primary: true,
         cell: (f) => (
           <span className="font-mono text-xs break-all text-foreground">
@@ -175,7 +179,7 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
       },
       {
         id: 'name',
-        header: 'Name',
+        header: t('flagsUi.name'),
         priority: 2,
         cell: (f) => (
           <span className="text-foreground">
@@ -186,7 +190,7 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
       },
       {
         id: 'enabled',
-        header: 'Enabled',
+        header: t('flagsUi.enabled'),
         cell: (f) => (
           <div className="space-y-1">
             <EnabledToggle appName={appName} flag={f} />
@@ -196,11 +200,11 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
       },
       {
         id: 'rollout',
-        header: 'Rollout',
+        header: t('flagsUi.rollout'),
         cell: (f) => <RolloutInput appName={appName} flag={f} />,
       },
     ],
-    [appName],
+    [appName, t],
   )
 
   return (
@@ -212,12 +216,10 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Feature flags
+            {t('flagsUi.title')}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Read live by this app&apos;s own code via a bearer-token API call.
-            Toggling enabled or the rollout percentage here takes effect
-            immediately, no redeploy or restart needed.
+            {t('flagsUi.intro')}
           </p>
         </div>
         <FeatureFlagDialog appName={appName} />
@@ -233,8 +235,8 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
         ) : flags.length === 0 ? (
           <EmptyState
             icon={<FlagGlassIcon className="size-6" />}
-            title="No feature flags yet"
-            description="Create a flag, then call GET /api/v1/flags/evaluate/{key} from your app's own code with a read-scoped API token to read its live value."
+            title={t('flagsUi.empty')}
+            description={t('flagsUi.emptyBody')}
             action={<FeatureFlagDialog appName={appName} />}
           />
         ) : (

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +21,8 @@ export function DashboardAddressField() {
   const { t } = useTranslation('onboarding')
   const id = useId()
   const qc = useQueryClient()
-  const { data: settings } = useQuery(ingressSettingsQueryOptions())
+  const ingress = useQuery(ingressSettingsQueryOptions())
+  const settings = ingress.data
   const { data: https } = useQuery({
     ...httpsStatusQueryOptions(),
     retry: false,
@@ -28,6 +30,11 @@ export function DashboardAddressField() {
   const update = useUpdateIngressSettings({ inlineError: true })
   const [typed, setTyped] = useState<string>()
   const [typedEmail, setTypedEmail] = useState('')
+  if (ingress.isError && !settings) {
+    return (
+      <LoadError error={ingress.error} onRetry={() => void ingress.refetch()} />
+    )
+  }
   if (!settings) return null
 
   const current = settings.primary_domain ?? ''

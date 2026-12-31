@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { usePipelineSummary } from '../queries/pipelineOverview'
 import { formatSuccessRate } from '../lib/pipelineOverview'
 
@@ -27,6 +28,7 @@ function Tile({
 }
 
 export function PipelineSummaryTiles() {
+  const { t } = useTranslation('pipelines')
   const { data } = usePipelineSummary()
   const waiting = (data?.waiting_approval ?? 0) + (data?.held ?? 0)
   const failed = data?.failed_24h ?? 0
@@ -34,21 +36,24 @@ export function PipelineSummaryTiles() {
     <div
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
       role="group"
-      aria-label="Pipeline summary"
+      aria-label={t('summaryTiles.label')}
     >
-      <Tile label="Running" value={data ? String(data.running) : '-'} />
       <Tile
-        label="Failed (24h)"
+        label={t('summaryTiles.running')}
+        value={data ? String(data.running) : '-'}
+      />
+      <Tile
+        label={t('summaryTiles.failed')}
         value={data ? String(failed) : '-'}
         tone={failed > 0 ? 'bad' : undefined}
       />
       <Tile
-        label="Waiting approval"
+        label={t('summaryTiles.waiting')}
         value={data ? String(waiting) : '-'}
         tone={waiting > 0 ? 'warn' : undefined}
       />
       <Tile
-        label="Success rate (24h)"
+        label={t('summaryTiles.success')}
         value={data ? formatSuccessRate(data.success_rate_24h) : '-'}
       />
     </div>

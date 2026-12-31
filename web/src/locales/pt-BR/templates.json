@@ -597,5 +597,36 @@
   "nodeFull": {
     "freeDisk": "Liberar espaço em disco",
     "scope": "A limpeza abrange apenas este servidor."
+  },
+  "customDelete": {
+    "ariaLabel": "Excluir modelo \"{{name}}\"",
+    "title": "Excluir “{{name}}”?",
+    "body": "Remove este modelo do catálogo. O app de onde ele foi salvo e os apps já implantados a partir dele não são afetados. Isso não pode ser desfeito.",
+    "toast": "Modelo \"{{name}}\" excluído.",
+    "cancel": "Cancelar",
+    "pending": "Excluindo...",
+    "confirm": "Excluir"
+  },
+  "saveAs": {
+    "nameRequired": "O nome é obrigatório",
+    "savedBody": "“{{name}}” foi salvo. Agora aparece em “Seus modelos” no marketplace de modelos, pronto para implantar novamente.",
+    "noSecrets": "Nenhum valor secreto foi capturado",
+    "secretHint": "Valores de ambiente secretos, de banco de dados ou vindos de um cofre nunca são copiados para um modelo, apenas o nome da chave. Ao implantar este modelo, um valor real será solicitado antes de iniciar, como já acontece com um item do catálogo integrado que precisa de configuração.",
+    "savedToast": "\"{{name}}\" salvo como modelo.",
+    "trigger": "Salvar como modelo",
+    "savedTitle": "Modelo salvo",
+    "savedDesc": "A configuração atual de “{{name}}” agora é um modelo reutilizável.",
+    "done": "Concluído",
+    "title": "Salvar “{{name}}” como modelo",
+    "desc": "Captura a imagem, portas, ambiente, volumes, comando, verificação de saúde e limites deste aplicativo como um modelo de um clique que você ou um colega pode implantar novamente. Valores secretos, de banco de dados ou de cofre nunca são capturados, apenas os nomes das chaves.",
+    "nameLabel": "Nome do modelo",
+    "descLabel": "Descrição (opcional)",
+    "descPlaceholder": "O que é esta stack, para um colega reconhecer depois",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "save": "Salvar modelo",
+    "needValue_one": "{{count}} variável de ambiente precisará de um valor",
+    "needValue_many": "{{count}} variáveis de ambiente precisarão de um valor",
+    "needValue_other": "{{count}} variáveis de ambiente precisarão de um valor"
   }
 }

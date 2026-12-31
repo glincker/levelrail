@@ -89,5 +89,26 @@
     "cron": "Cron",
     "duration": "Dauer",
     "reason": "Grund"
+  },
+  "app": {
+    "cron": "Cron",
+    "duration": "Dauer",
+    "timezone": "Zeitzone",
+    "reason": "Grund",
+    "remove": "Sperrfenster {{n}} entfernen",
+    "title": "Deployment-Sperre",
+    "saved": "Deployment-Sperre gespeichert.",
+    "saveFailed": "Die Deployment-Sperre konnte nicht gespeichert werden.",
+    "frozen": "Gesperrt",
+    "frozenUntil": "Gesperrt bis {{until}}",
+    "open": "Offen",
+    "guide": "Anleitung zur Deployment-Sperre",
+    "intro": "Jedes Fenster beginnt bei jedem Treffer seines Cron-Ausdrucks in seiner Zeitzone und dauert so lange wie angegeben. Automatische Deployments (Git-Pushes, Deploy-Schritte in Pipelines) werden zurückgehalten und nach Ende des Fensters ausgeführt. Manuelle Deployments benötigen eine Ausnahme mit Begründung, die beim Deployment vermerkt wird.",
+    "empty": "Keine Sperrfenster für diese App.",
+    "inherited": "Von der globalen Sperre übernommen",
+    "addWindow": "Fenster hinzufügen",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern",
+    "discard": "Änderungen verwerfen"
   }
 }

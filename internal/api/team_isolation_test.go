@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +13,45 @@ import (
 
 	"github.com/glincker/levelrail/internal/store"
 )
+
+func TestTenantReportsShowOnlyOwnTeam(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := t.Context()
+	f.rt.lookupHost = func(context.Context, string) ([]string, error) { return nil, errors.New("no lookup in tests") }
+	for _, app := range []string{appA, appB} {
+		svc, err := f.db.GetDesiredService(ctx, app)
+		if err != nil {
+			t.Fatal(err)
+		}
+		svc.Domains = []string{app + ".example.com"}
+		if err := f.db.SaveDesiredService(ctx, *svc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for path, want := range map[string][]string{
+		"/api/v1/apps-quiet":         {appA},
+		"/api/v1/inventory/export":   {appA, appA + ".example.com", dbA},
+		"/api/v1/domains/tls-report": {appA + ".example.com"},
+	} {
+		for _, role := range allTeamRoles {
+			code, body := teamDo(t, f.rt, http.MethodGet, path, "", withCookie(f.cookies[role]))
+			if code != http.StatusOK {
+				t.Errorf("%s as %s = %d %s", path, role, code, body)
+				continue
+			}
+			for _, w := range want {
+				if !strings.Contains(body, w) {
+					t.Errorf("%s as %s misses own %q: %s", path, role, w, body)
+				}
+			}
+			for _, other := range []string{appB, dbB} {
+				if strings.Contains(body, other) {
+					t.Errorf("%s as %s shows the other team's %q: %s", path, role, other, body)
+				}
+			}
+		}
+	}
+}
 
 func teamDo(t *testing.T, rt *Router, method, path, body string, mutate func(*http.Request)) (int, string) {
 	t.Helper()

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -34,11 +33,6 @@ func deviceConfigOption(ctx context.Context, db *store.DB, manager *secrets.Mana
 			}
 		},
 	}
-	go func() {
-		err := footprint.Every(ctx, "device config backups", ticker.Safe(time.Minute*15, ticker.DefaultInterval), logger, svc.Tick)
-		if err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("device config backup scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "device config backups", ticker.Safe(time.Minute*15, ticker.DefaultInterval), logger, svc.Tick)
 	return api.WithDeviceConfigBackups(svc)
 }

@@ -1,8 +1,8 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -101,9 +101,11 @@ export function SiteChecksCard({ name }: Readonly<{ name: string }>) {
       </div>
       {q.isPending ? <Skeleton className="h-16 w-full" /> : null}
       {q.isError ? (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{t('checks.failed')}</AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('checks.failed')}
+          error={q.error}
+          onRetry={() => void q.refetch()}
+        />
       ) : null}
       {report && problems.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('checks.allGood')}</p>

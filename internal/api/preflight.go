@@ -97,7 +97,7 @@ func (rt *Router) handlePreflightNew(w http.ResponseWriter, r *http.Request) {
 		Privileged: body.Privileged, Labels: body.Labels,
 	}
 	req.MeshUsable, req.MeshReason = rt.preflightMesh(r.Context(), body.NodeID)
-	env := rt.preflightEnv(req, nil, rt.portHolderVisible(r))
+	env := rt.preflightEnv(req, nil, rt.portHolderVisible(r), rt.preflightHostDetails(r))
 	// An environment alone still carries its project's rules.
 	projectID := body.ProjectID
 	if projectID == "" && body.EnvironmentID != "" && rt.environments != nil {
@@ -179,7 +179,7 @@ func (rt *Router) handlePreflightApp(w http.ResponseWriter, r *http.Request) {
 	}
 	req := rt.preflightRequestFor(ctx, svc)
 	req.RequiredEnv = append(req.RequiredEnv, body.RequiredEnv...)
-	env := rt.preflightEnv(req, svc, rt.portHolderVisible(r))
+	env := rt.preflightEnv(req, svc, rt.portHolderVisible(r), rt.preflightHostDetails(r))
 	env.Policy = rt.policyForPreflight(ctx, svc.ProjectID, svc.EnvironmentID)
 	env.PolicyExceptions = rt.appExceptions(ctx, svc.Name)
 	writeJSON(w, http.StatusOK, preflight.Run(ctx, req, env))
@@ -237,8 +237,9 @@ func (rt *Router) preflightRequestFor(ctx context.Context, svc *store.DesiredSer
 
 // preflightEnv wires the probes. Disk and memory are only known for this
 // control plane's own node. existing is the stored app being checked (nil for a
-// new one), whose own ports do not count. visible says which holders may be named.
-func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredService, visible func(portHolder) bool) preflight.Env {
+// new one), whose own ports do not count. visible says which holders may be named,
+// hostDetails whether the caller may learn about the server itself.
+func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredService, visible func(portHolder) bool, hostDetails bool) preflight.Env {
 	lim := preflight.LimitsFromEnv()
 	env := preflight.Env{
 		NodeBlocked: rt.nodeBlockReason,
@@ -256,18 +257,20 @@ func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredSer
 			return doctorFetchPublicIP(ctx, rt.doctorPublicIPClient(), endpoint)
 		},
 		HostPortHolder: func(ctx context.Context, nodeID string, port int) (string, bool, error) {
-			return rt.hostPortHolder(ctx, nodeID, port, existing, visible)
+			return rt.hostPortHolder(ctx, nodeID, port, existing, visible, hostDetails)
 		},
 		GPUFit: func(ctx context.Context, nodeID string) error {
 			p, err := rt.newGPUPlanner(ctx)
 			if err != nil || p == nil {
 				return fmt.Errorf("gpu inventory is unavailable")
 			}
+			p.redactHolders(ctx, visible)
 			return p.fit(nodeID, gpu.Claim{Name: req.Name})
 		},
 	}
+	env.HideHostNumbers = !hostDetails
 	if rt.isLocalNode(req.NodeID) {
-		if d, ok := rt.dockerPruner.(imageVolumeLister); ok {
+		if d, ok := rt.dockerPruner.(imageVolumeLister); ok && hostDetails {
 			env.ImageVolumes = d.LocalImageVolumes
 		}
 		env.FreeDisk = func(_ context.Context, _ string) (int64, error) {
@@ -280,6 +283,20 @@ func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredSer
 		env.Memory = func(_ context.Context, _ string) (int64, int64, error) { return telemetry.HostMemoryBytes() }
 	}
 	return env
+}
+
+// errPortHolderHidden is the same whether or not something listens, so a tenant cannot scan the server's ports.
+var errPortHolderHidden = errors.New("listeners outside your apps are only shown to members of the default team")
+
+// preflightHostDetails reports whether the caller may see the server's own listeners, image volumes and
+// disk and memory figures. An unknown caller may not.
+func (rt *Router) preflightHostDetails(r *http.Request) bool {
+	member, err := rt.callerIsInstanceMember(r)
+	if err != nil {
+		rt.logger.Warn("api: preflight: caller team check failed", slog.String("error", err.Error()))
+		return false
+	}
+	return member
 }
 
 // preflightsPerMinute caps one caller's preflight runs, each of which probes outbound hosts.
@@ -317,7 +334,7 @@ func (rt *Router) probeCaller(w http.ResponseWriter, r *http.Request) (string, b
 
 // hostPortHolder reads the same holders a save refuses (takenHostPorts). On a
 // remote node only apps pinned or publishing there are known.
-func (rt *Router) hostPortHolder(ctx context.Context, nodeID string, port int, existing *store.DesiredService, visible func(portHolder) bool) (string, bool, error) {
+func (rt *Router) hostPortHolder(ctx context.Context, nodeID string, port int, existing *store.DesiredService, visible func(portHolder) bool, hostDetails bool) (string, bool, error) {
 	svcs, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
 		return "", false, fmt.Errorf("list apps: %w", err)
@@ -356,6 +373,9 @@ func (rt *Router) hostPortHolder(ctx context.Context, nodeID string, port int, e
 	}
 	if taken && h.Kind != holderKindListener {
 		return name(h)
+	}
+	if !hostDetails {
+		return "", false, errPortHolderHidden
 	}
 	if !taken {
 		// The socket table is Linux only, so a new app's port is also dialed.

@@ -84,8 +84,9 @@ export async function deleteCanvasDraft(
 
 export async function fetchCanvasDraft(
   projectId: string,
+  signal?: AbortSignal,
 ): Promise<ServerCanvasDraft> {
-  const res = await fetch(endpoint(projectId), { cache: 'no-store' })
+  const res = await fetch(endpoint(projectId), { cache: 'no-store', signal })
   const server = await readDraft(res, 'load canvas draft')
   const out = await migrateLocalDraft(projectId, server, (draft) =>
     putCanvasDraft({ projectId, draft }),
@@ -98,7 +99,7 @@ export async function fetchCanvasDraft(
 export const canvasDraftQueryOptions = (projectId: string) =>
   queryOptions({
     queryKey: canvasDraftKeys.project(projectId),
-    queryFn: () => fetchCanvasDraft(projectId),
+    queryFn: ({ signal }) => fetchCanvasDraft(projectId, signal),
     staleTime: 30_000,
     retry: false,
   })

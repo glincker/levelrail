@@ -66,4 +66,37 @@ describe('DatabaseSlowQueriesPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Grouped' }))
     expect((await screen.findAllByText('select ?')).length).toBeGreaterThan(0)
   })
+
+  it('offers a retry when the list fails to load', async () => {
+    let fail = true
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: string) => {
+        if (!input.includes('/slow-queries'))
+          return Promise.resolve(
+            jsonResponse({ name: 'orders', engine: 'postgres' }),
+          )
+        if (fail)
+          return Promise.resolve(jsonResponse({ error: 'log unreadable' }, 500))
+        return Promise.resolve(jsonResponse({ entries: [], total: 0 }))
+      }),
+    )
+    render(
+      <NewSurfacesProviders>
+        <Suspense>
+          <DatabaseSlowQueriesPanel databaseName="orders" />
+        </Suspense>
+      </NewSurfacesProviders>,
+    )
+    const retry = await screen.findByRole(
+      'button',
+      { name: /try again|retry/i },
+      { timeout: 5000 },
+    )
+    fail = false
+    await userEvent.click(retry)
+    expect(
+      await screen.findByText('No slow queries in range'),
+    ).toBeInTheDocument()
+  })
 })

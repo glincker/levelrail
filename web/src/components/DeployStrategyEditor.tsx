@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../types/appDetail'
 import { useQuery } from '@tanstack/react-query'
@@ -38,9 +39,9 @@ const SELECTABLE_STRATEGIES = ['recreate', 'blue-green', 'rolling'] as const
 const deployStrategySchema = z.object({
   strategy: z.enum(['recreate', 'blue-green', 'rolling']),
   replicas: z.coerce
-    .number({ error: 'Replicas is required' })
-    .int('Replicas must be a whole number')
-    .positive('Replicas must be at least 1'),
+    .number({ error: () => i18n.t('deploys:strategyEditor.replicasRequired') })
+    .int({ error: () => i18n.t('deploys:strategyEditor.replicasWhole') })
+    .positive({ error: () => i18n.t('deploys:strategyEditor.replicasMin') }),
 })
 
 type DeployStrategyFormInput = z.input<typeof deployStrategySchema>
@@ -53,11 +54,11 @@ function toFieldValues(app: AppDetail): DeployStrategyFormInput {
   }
 }
 
-const STRATEGY_LABELS: Record<string, string> = {
-  recreate: 'Recreate',
-  'blue-green': 'Blue-green',
-  rolling: 'Rolling',
-}
+const STRATEGY_LABEL_KEYS = {
+  recreate: 'strategyEditor.recreate',
+  'blue-green': 'strategyEditor.blueGreen',
+  rolling: 'strategyEditor.rolling',
+} as const
 
 // Same full-replace-PUT pattern as DomainEditor/EnvEditor/
 // ResourceLimitsEditor/HealthCheckEditor, bound to AppDetail.strategy/
@@ -67,6 +68,7 @@ const STRATEGY_LABELS: Record<string, string> = {
 // unsaved edits in a sibling editor.
 export function DeployStrategyEditor({ app }: { app: AppDetail }) {
   const { t } = useTranslation('common')
+  const { t: td } = useTranslation('deploys')
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   // A policy owns the replica count; the API refuses manual edits then.
   const autoscale = useQuery(autoscaleQueryOptions(app.name))
@@ -89,7 +91,7 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
       {
         onSuccess: () => {
           reset(values)
-          toast.add({ title: 'Deploy strategy saved.', type: 'success' })
+          toast.add({ title: td('strategyEditor.saved'), type: 'success' })
         },
       },
     )
@@ -100,11 +102,9 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <RefreshCwGlassIcon className="size-5" />
-          Deploy strategy
+          {td('strategyEditor.title')}
         </CardTitle>
-        <CardDescription>
-          How new deploys roll out, and how many replicas stay running.
-        </CardDescription>
+        <CardDescription>{td('strategyEditor.intro')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -115,7 +115,9 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field data-invalid={formState.errors.strategy ? true : undefined}>
-              <FieldLabel htmlFor="deploy-strategy">Strategy</FieldLabel>
+              <FieldLabel htmlFor="deploy-strategy">
+                {td('strategyEditor.strategy')}
+              </FieldLabel>
               <Controller
                 control={control}
                 name="strategy"
@@ -131,7 +133,7 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
                     <SelectContent>
                       {SELECTABLE_STRATEGIES.map((value) => (
                         <SelectItem key={value} value={value}>
-                          {STRATEGY_LABELS[value]}
+                          {td(STRATEGY_LABEL_KEYS[value])}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -142,7 +144,9 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
             </Field>
 
             <Field data-invalid={formState.errors.replicas ? true : undefined}>
-              <FieldLabel htmlFor="deploy-replicas">Replicas</FieldLabel>
+              <FieldLabel htmlFor="deploy-replicas">
+                {td('strategyEditor.replicas')}
+              </FieldLabel>
               <Input
                 id="deploy-replicas"
                 type="number"
@@ -197,7 +201,9 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
           />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
-              {updateApp.isPending ? 'Saving...' : 'Save deploy strategy'}
+              {updateApp.isPending
+                ? td('strategyEditor.saving')
+                : td('strategyEditor.save')}
             </Button>
           </div>
           {updateApp.isError ? (

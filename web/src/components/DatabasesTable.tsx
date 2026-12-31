@@ -25,6 +25,13 @@ import type { ActionMenuItem } from '@/components/kit'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { toast } from '@/components/ui/toast'
+import { SortHeader } from '@/components/ui/sort-header'
+import {
+  sortDatabases,
+  type DatabaseSort,
+  type DatabaseSortKey,
+} from '@/lib/databaseSort'
+import { ariaSortFor, nextSort } from '@/lib/tableSort'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { defaultConnectUser } from '@/lib/databaseConnect'
 import { databaseHealth } from '@/lib/databaseHealth'
@@ -45,6 +52,7 @@ import {
 import type { DatabaseListEntry } from '../types/databaseDetail'
 import { StatusLabel } from './AppRow'
 import { BrandTile } from './BrandLogoBadge'
+import { BackUpAllDatabases } from './databases/BackUpAllDatabases'
 import { DatabaseLocationBadge } from './DatabaseLocationBadge'
 import { DatabaseSizeTrend } from './databases/DatabaseSizeTrend'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
@@ -287,12 +295,32 @@ export function DatabasesTable({
   const retryDone = useCallback((name: string) => {
     setRetrying((cur) => cur.filter((n) => n !== name))
   }, [])
-  const columns = useMemo<ResponsiveColumn<DatabaseListEntry>[]>(
-    () => [
+  const [sort, setSort] = useState<DatabaseSort | null>(null)
+  const sorted = useMemo(
+    () => sortDatabases(databases, sort),
+    [databases, sort],
+  )
+  const columns = useMemo<ResponsiveColumn<DatabaseListEntry>[]>(() => {
+    const sortHeader = (key: DatabaseSortKey, label: string) => (
+      <SortHeader
+        label={label}
+        dir={sort?.key === key ? sort.dir : null}
+        onSort={() => {
+          setSort((current) => nextSort(current, key))
+        }}
+      />
+    )
+    return [
       {
         id: 'name',
         primary: true,
-        header: t('list.colName'),
+        header: (
+          <span className="flex items-center gap-3">
+            {sortHeader('name', t('list.colName'))}
+            {sortHeader('status', t('list.colStatus'))}
+          </span>
+        ),
+        ariaSort: ariaSortFor(sort, 'name', 'status'),
         cell: (db) => (
           <span className="flex min-w-0 flex-col gap-1">
             <Link
@@ -320,7 +348,9 @@ export function DatabasesTable({
       },
       {
         id: 'engine',
-        header: t('list.colEngine'),
+        header: sortHeader('engine', t('list.colEngine')),
+        cardLabel: t('list.colEngine'),
+        ariaSort: ariaSortFor(sort, 'engine'),
         priority: 2,
         width: 'w-40',
         cell: (db) => (
@@ -342,7 +372,9 @@ export function DatabasesTable({
       },
       {
         id: 'size',
-        header: t('list.colSize'),
+        header: sortHeader('size', t('list.colSize')),
+        cardLabel: t('list.colSize'),
+        ariaSort: ariaSortFor(sort, 'size'),
         priority: 3,
         width: 'w-28',
         cell: (db) => {
@@ -386,15 +418,15 @@ export function DatabasesTable({
         width: 'w-48',
         cell: (db) => <DatabaseLocationBadge database={db} />,
       },
-    ],
-    [t],
-  )
-  const visible = databases.slice(0, shown)
+    ]
+  }, [t, sort])
+  const visible = sorted.slice(0, shown)
   const selectedCount = databases.filter((db) =>
     selected?.includes(db.name),
   ).length
   return (
     <DataTableCard title={t('list.cardTitle')} titleHidden>
+      <BackUpAllDatabases databases={databases} />
       <ResponsiveTable
         flush
         rows={visible}

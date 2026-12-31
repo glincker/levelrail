@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GaugeGlassIcon } from '@thesvg/ui-react'
 import { useQuery } from '@tanstack/react-query'
 import { Suggestion } from '@/components/kit'
@@ -34,6 +35,7 @@ function buildNodeRoutingDocHref(docsUrl: string): string | null {
 // Renders nothing for a multi-node fleet: at that point the accepts
 // build workloads toggle on each node's own page is the actual lever.
 export function BuildStrainSuggestion({ nodes }: { nodes: NodeResource[] }) {
+  const { t } = useTranslation('deploys')
   const brand = useBrand()
   const [dismissed, setDismissed] = useState(readDismissed)
   const soleNode = nodes.length === 1 ? nodes[0] : undefined
@@ -57,13 +59,13 @@ export function BuildStrainSuggestion({ nodes }: { nodes: NodeResource[] }) {
       <Suggestion
         tone="warning"
         icon={<GaugeGlassIcon size="1.4em" />}
-        title="This node is under sustained load"
-        detail="Builds and apps both run on this one node, so a heavy build competes with whatever else is serving traffic. Add a second node to spread that load, then route builds to it from that node's detail page."
+        title={t('buildStrain.title')}
+        detail={t('buildStrain.detail')}
         actions={
           href
             ? [
                 {
-                  label: 'Read the build routing guide',
+                  label: t('buildStrain.guide'),
                   onClick: () => {
                     window.open(href, '_blank', 'noreferrer')
                   },

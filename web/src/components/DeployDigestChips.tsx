@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
   FingerprintPatternGlassIcon,
@@ -10,15 +11,13 @@ import { shortDigest } from '../lib/imageDigest'
 // Digest reasons that mean the registry was not consulted for this deploy.
 const DEGRADED_REASONS = new Set(['PullFailedUsingCached', 'Unresolved'])
 
-const REASON_HINT: Record<string, string> = {
-  Resolved: 'Resolved from the registry at deploy time',
-  AlreadyPinned: 'The deployed reference already carried this digest',
-  LocalBuild: 'Image ID of the image this deploy built',
-  PullFailedUsingCached:
-    'The registry was unreachable, so the locally cached image was deployed',
-  Unresolved:
-    'Neither the registry nor the local cache knew this tag; the node resolves it when it starts the container',
-}
+const REASON_HINTS = [
+  'Resolved',
+  'AlreadyPinned',
+  'LocalBuild',
+  'PullFailedUsingCached',
+  'Unresolved',
+] as const
 
 export function DigestChip({
   digest,
@@ -27,9 +26,11 @@ export function DigestChip({
   digest?: string
   reason?: string
 }) {
+  const { t } = useTranslation('deploys')
   if (!digest && !reason) return null
   const degraded = reason ? DEGRADED_REASONS.has(reason) : false
-  const hint = [digest, reason ? (REASON_HINT[reason] ?? reason) : undefined]
+  const known = REASON_HINTS.find((r) => r === reason)
+  const hint = [digest, known ? t(`digestChip.hint.${known}`) : reason]
     .filter(Boolean)
     .join('\n')
   return (
@@ -43,10 +44,12 @@ export function DigestChip({
       ) : (
         <FingerprintPatternGlassIcon className="size-4.5" />
       )}
-      {digest ? shortDigest(digest) : 'no digest'}
+      {digest ? shortDigest(digest) : t('digestChip.noDigest')}
       {degraded ? (
         <span className="font-sans">
-          {reason === 'Unresolved' ? 'unresolved' : 'cached'}
+          {reason === 'Unresolved'
+            ? t('digestChip.unresolved')
+            : t('digestChip.cached')}
         </span>
       ) : null}
     </Badge>
@@ -55,6 +58,7 @@ export function DigestChip({
 
 // RolloutChip shows what the application controller last saw running.
 export function RolloutChip({ attempt }: { attempt: DeployAttempt }) {
+  const { t } = useTranslation('deploys')
   if (attempt.rollout_state === 'serving') {
     return (
       <Badge
@@ -63,7 +67,7 @@ export function RolloutChip({ attempt }: { attempt: DeployAttempt }) {
         title={attempt.running_image_id}
       >
         <CircleCheckGlassIcon className="size-4.5 text-tone-success" />
-        Serving
+        {t('digestChip.serving')}
       </Badge>
     )
   }
@@ -72,10 +76,12 @@ export function RolloutChip({ attempt }: { attempt: DeployAttempt }) {
       <Badge
         variant="destructive"
         className="shrink-0"
-        title={`Running ${attempt.running_image_id ?? 'unknown'} instead of the deployed image`}
+        title={t('digestChip.runningInstead', {
+          id: attempt.running_image_id ?? t('digestChip.unknown'),
+        })}
       >
         <TriangleAlertGlassIcon className="size-6 text-tone-warning" />
-        Image mismatch
+        {t('digestChip.mismatch')}
       </Badge>
     )
   }

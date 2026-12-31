@@ -258,5 +258,12 @@
       "outcome": "Ergebnis",
       "detail": "Detail"
     }
+  },
+  "pageUi": {
+    "title": "Alarme",
+    "description": "Verlauf aller Auslösungen sowie Stummschaltungen und wiederkehrende Wartungsfenster. Stummgeschaltete Alarme werden weiter ausgewertet und bleiben im Verlauf.",
+    "history": "Verlauf",
+    "silences": "Stummschaltungen",
+    "maintenance": "Wartung"
   }
 }

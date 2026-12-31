@@ -46,8 +46,8 @@ func (rt *Router) projectEnvScope() sharedEnvScope {
 			_, err := rt.projects.GetProject(ctx, id)
 			return err
 		},
-		list: rt.projects.ListProjectEnvVars,
-		set:  rt.projects.SetProjectEnvVars,
+		listAll: rt.projects.ListProjectEnvVarsDetailed,
+		set:     rt.projects.SetProjectEnvVars,
 	}
 }
 

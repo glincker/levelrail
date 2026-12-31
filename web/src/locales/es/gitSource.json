@@ -406,7 +406,11 @@
       "duplicate": "El proveedor envió esta entrega dos veces.",
       "buildOnly": "Este repositorio solo ejecuta pipelines, nunca despliega.",
       "ciGate": "Las comprobaciones de CI requeridas no pasaron."
-    }
+    },
+    "stripLabel": "Resultados recientes, del más antiguo al más nuevo",
+    "stripSummary": "Fallidas: {{failed}} de {{total}}, de la más antigua a la más nueva",
+    "stripOk": "Correcta, {{time}}",
+    "stripFailed": "Fallida, {{time}}"
   },
   "testGate": {
     "action": "Ejecutar pruebas antes de desplegar",
@@ -418,5 +422,37 @@
     "pullRequest": "Abrir una pull request con el archivo",
     "gate": "Retener despliegues hasta que la prueba pase",
     "opened": "Pull request #{{number}} abierta"
+  },
+  "deployFilters": {
+    "title": "Filtros de despliegue e informe de estado",
+    "aboutLabel": "Acerca de los filtros de despliegue",
+    "about": "Omita despliegues de pushes que solo tocan archivos que no publica y elija si el proveedor git ve los despliegues de esta app.",
+    "description": "Los filtros de ruta se aplican a los pushes. Si un push no trae lista de archivos, se leen del proveedor git; si falla, el push se despliega igualmente.",
+    "pathsLabel": "Desplegar solo con cambios en",
+    "pathsAboutLabel": "Acerca de las rutas de despliegue",
+    "pathsAbout": "Un glob por línea, como src/** o Dockerfile. Un push se despliega solo si un archivo modificado coincide con al menos uno. Déjelo vacío para desplegar cada push.",
+    "ignoreLabel": "Omitir cuando solo cambien estos",
+    "ignoreAboutLabel": "Acerca de las rutas ignoradas",
+    "ignoreAbout": "Un glob por línea, como docs/** o **/*.md. Se omite un push cuando todos los archivos modificados coinciden. El motivo aparece en las entregas del webhook.",
+    "reportSwitch": "Informar despliegues y ejecuciones de pipeline al proveedor git",
+    "reportLabel": "Informar al proveedor git",
+    "reportAboutLabel": "Acerca del informe de estado",
+    "reportAbout": "Publica los estados de ejecución del pipeline como estados de commit y, en GitHub, los despliegues en la Deployments API (production, o preview para pull requests). Azure DevOps también los muestra en los pull requests abiertos. Un envío fallido nunca hace fallar un despliegue ni una ejecución. El servidor puede desactivarlo para todas las apps con APP_GIT_STATUS_ENABLED=false.",
+    "saved": "Ajustes de despliegue guardados.",
+    "saveError": "No se pudieron guardar los ajustes de despliegue.",
+    "saving": "Guardando...",
+    "save": "Guardar"
+  },
+  "rotate": {
+    "button": "Rotar secreto",
+    "newTitle": "Nuevo secreto del webhook",
+    "copyNow": "Cópialo ahora y actualiza el secreto en la configuración del webhook del repositorio. No se volverá a mostrar.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "done": "Listo",
+    "confirmTitle": "¿Rotar el secreto del webhook?",
+    "cancel": "Cancelar",
+    "rotating": "Rotando...",
+    "rotated": "Secreto del webhook rotado."
   }
 }

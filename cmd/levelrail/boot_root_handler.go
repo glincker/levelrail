@@ -460,6 +460,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			api.WithGitConnectionSecrets(secretsManager),
 			api.WithAIVault(ai.NewVault(db, secretsManager, logger)),
 			api.WithAIUsage(db),
+			api.WithDatabaseAsk(setupDatabaseAsk(db, secretsManager, runtimesettings.New(db, os.LookupEnv), b.Name, logger)),
 			// Point-in-time restore (baseBackupRunner/pitrRunner just
 			// above): manual base-backup trigger and the actual PITR
 			// restore endpoint.
@@ -524,6 +525,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	rt := api.NewRouter(logger, b, db, opts...)
 	db.SetChangeNotifier(rt.NoteStoreChange)
 	deploy.SetDefaultSnapshot(rt)
+	deploy.SetDefaultResolvedPolicy(rt)
 	if alertingDB != nil {
 		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
 		alertingDB.SetHistoryItemNotifier(rt.NoteInboxItem)

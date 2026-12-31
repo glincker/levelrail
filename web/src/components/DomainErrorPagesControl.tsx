@@ -113,13 +113,13 @@ export function DomainErrorPagesControl({
           <EnforcedBadge domain={domain} control="error_pages">
             <Badge variant="success" className="shrink-0">
               <FileCodeGlassIcon className="size-4.5" />
-              {pages.length} custom error page{pages.length === 1 ? '' : 's'}
+              {t('errorPageControl.customPages', { count: pages.length })}
             </Badge>
           </EnforcedBadge>
         ) : (
           <Badge variant="muted" className="shrink-0">
             <FileCodeGlassIcon className="size-4.5" />
-            No custom error pages
+            {t('errorPageControl.none')}
           </Badge>
         )
       }
@@ -131,8 +131,10 @@ export function DomainErrorPagesControl({
           active={active}
         />
       }
-      editLabel={active ? 'Manage' : 'Add error page'}
-      closeLabel="Hide"
+      editLabel={
+        active ? t('errorPageControl.manage') : t('errorPageControl.add')
+      }
+      closeLabel={t('errorPageControl.hide')}
       editing={open}
       onEditingChange={setOpen}
     >
@@ -152,7 +154,7 @@ export function DomainErrorPagesControl({
               disabled={clearPage.isPending}
               onClick={() => handleRemove(page)}
             >
-              Remove
+              {t('errorPageControl.remove')}
             </Button>
           </div>
         ))}
@@ -161,7 +163,7 @@ export function DomainErrorPagesControl({
           <form onSubmit={handleAdd} className="space-y-3">
             <Field>
               <FieldLabel htmlFor={`error-page-code-${domain}`}>
-                Status code
+                {t('errorPageControl.statusCode')}
               </FieldLabel>
               <Select
                 value={draftCode ?? undefined}
@@ -169,7 +171,7 @@ export function DomainErrorPagesControl({
                 disabled={setPage.isPending}
               >
                 <SelectTrigger id={`error-page-code-${domain}`}>
-                  <SelectValue placeholder="Choose a status code" />
+                  <SelectValue placeholder={t('errorPageControl.chooseCode')} />
                 </SelectTrigger>
                 <SelectContent>
                   {availableCodes.map((code) => (
@@ -183,7 +185,7 @@ export function DomainErrorPagesControl({
 
             <Field>
               <FieldLabel htmlFor={`error-page-body-${domain}`}>
-                Custom HTML
+                {t('errorPageControl.html')}
               </FieldLabel>
               <Textarea
                 id={`error-page-body-${domain}`}
@@ -194,9 +196,7 @@ export function DomainErrorPagesControl({
                 rows={5}
               />
               <FieldDescription>
-                Served with the same status code, replacing whatever the backend
-                (or Caddy itself, if the container is unreachable) would
-                otherwise return.
+                {t('errorPageControl.htmlHint')}
               </FieldDescription>
             </Field>
 
@@ -226,7 +226,9 @@ export function DomainErrorPagesControl({
                 setPage.isPending || !draftCode || draftBody.length === 0
               }
             >
-              {setPage.isPending ? 'Saving...' : 'Save'}
+              {setPage.isPending
+                ? t('errorPageControl.saving')
+                : t('errorPageControl.save')}
             </Button>
           </form>
         ) : null}

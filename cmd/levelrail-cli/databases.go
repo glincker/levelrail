@@ -71,6 +71,14 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesResourceRecommendation(prog, rest, stdout, stderr, lookupEnv)
 	case "health":
 		return runDatabasesHealth(prog, rest, stdout, stderr, lookupEnv)
+	case "schema-export":
+		return runDatabasesSchemaExport(prog, rest, stdout, stderr, lookupEnv)
+	case "restore-estimate":
+		return runDatabasesRestoreEstimate(prog, rest, stdout, stderr, lookupEnv)
+	case "backup-days":
+		return runDatabasesBackupDays(prog, rest, stdout, stderr, lookupEnv)
+	case "report":
+		return runDatabasesReport(prog, rest, stdout, stderr, lookupEnv)
 	case "growth":
 		return runDatabasesGrowth(prog, rest, stdout, stderr, lookupEnv)
 	case "metrics":
@@ -79,6 +87,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesLogs(prog, rest, stdout, stderr, lookupEnv)
 	case "slow-queries":
 		return runDatabasesSlowQueries(prog, rest, stdout, stderr, lookupEnv)
+	case "ask":
+		return runDatabasesAsk(prog, rest, stdout, stderr, lookupEnv)
 	case "query":
 		return runDatabasesQuery(prog, rest, stdout, stderr, lookupEnv)
 	case "schema":
@@ -274,10 +284,15 @@ func databasesUsage(prog string) string {
   %[1]s databases metrics <name> --metric NAME [flags]  query a database's metric time series
   %[1]s databases health <name> [flags]   latest connections, cache hit ratio and long running queries
   %[1]s databases growth <name> [--days N] [flags]  table and index size history of a Postgres or MySQL database
+  %[1]s databases schema-export <name> [--format markdown|mermaid]  export tables and foreign keys as a document
+  %[1]s databases restore-estimate <name>  median time of past successful restores
+  %[1]s databases backup-days <name> [--days N]  backup runs per day, gaps included
+  %[1]s databases report <name> [--file PATH]  size, growth, backup, drill and slow query report
   %[1]s databases logs <name> [flags]     search a database's stored log entries
   %[1]s databases slow-queries <name> [flags]  list a Postgres/MySQL database's slow query log
   %[1]s databases schema <name> [--columns] [flags]  browse schemas, tables, columns, indexes
   %[1]s databases query <name> --sql "select ..." [flags]  run a read-only statement (--write, --explain)
+  %[1]s databases ask <name> "<question>"  print SQL for a question, never runs it (status, enable, disable <name>)
   %[1]s databases set-project <name> <project-id> [flags]  move a database into a project
   %[1]s databases move-env <name> <environment-id> [--confirm] [flags]  move a database to another environment
   %[1]s databases clear-project <name> [flags]  remove a database's project assignment

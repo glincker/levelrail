@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Suspense, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -271,9 +272,10 @@ export function PromoteAllDialog({
             ) : null}
           </div>
         ) : preview.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {preview.error.message}
-          </p>
+          <LoadError
+            error={preview.error}
+            onRetry={() => void preview.refetch()}
+          />
         ) : data === undefined ? (
           <p className="text-sm text-muted-foreground">
             {t('promoteAll.loading')}

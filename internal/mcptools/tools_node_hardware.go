@@ -46,7 +46,7 @@ func nodeHardware(ctx context.Context, c *apiclient.Client, in nodeHardwareInput
 func registerNodeHardwareTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_node_hardware",
-		Description: "A server's disk SMART history, GPU metrics, disk and link IO, kernel log events (OOM, disk errors) or network transfer, by section. Read only.",
+		Description: "A server's disk SMART history, GPU, disk and link IO, kernel events (OOM, disk errors) or network transfer, by section. Read only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in nodeHardwareInput) (*mcp.CallToolResult, nodeHardwareOutput, error) {
 		data, err := nodeHardware(ctx, client, in)
 		if err != nil {

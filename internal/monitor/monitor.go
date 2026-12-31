@@ -6,9 +6,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Monitor kinds.
@@ -121,9 +122,9 @@ type Rollup struct {
 	LatMax    int
 }
 
-var nodeIDRe = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
+var nodeIDRe = lazyre.New(`^[A-Za-z0-9._-]{1,64}$`)
 
-var headerNameRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+var headerNameRe = lazyre.New(`^[A-Za-z0-9-]{1,64}$`)
 
 // Normalize fills defaults so stored and scheduled monitors are complete.
 func Normalize(m Monitor) Monitor {

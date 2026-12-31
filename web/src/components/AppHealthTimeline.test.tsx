@@ -1,8 +1,18 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import i18next from 'i18next'
+import statePlaceholdersEn from '../locales/en/statePlaceholders.json'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { AppHealthTimeline } from './AppHealthTimeline'
+import '../test/allI18n'
+
+// The marker labels come from lib/healthTimeline, which reads the app instance.
+void i18next.init({
+  lng: 'en',
+  resources: { en: { statePlaceholders: statePlaceholdersEn } },
+  interpolation: { escapeValue: false },
+})
 
 const navigate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({

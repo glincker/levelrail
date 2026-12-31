@@ -27,6 +27,8 @@ import {
   type ZoneServer,
   type ZoneWorkload,
 } from './zoneModel'
+import { useTranslation } from 'react-i18next'
+import { statusText } from '../../../lib/statusText'
 
 const ServerCardActions = lazy(() =>
   import('./ServerCardActions').then((m) => ({
@@ -105,6 +107,7 @@ export function ServerCard({
   onSelect?: (key: string, on: boolean) => void
 }) {
   const t = useUntypedNamespaceT('canvas')
+  useTranslation('statusText', { useSuspense: false })
   const [over, setOver] = useState(false)
   const node = server.node
   const health = serverHealth(server)
@@ -299,14 +302,14 @@ export function ServerCard({
                     tone={
                       w.status.variant === 'destructive' ? 'danger' : 'neutral'
                     }
-                    label={w.status.label}
+                    label={statusText(w.status.label)}
                     size="sm"
                   />
                 ) : w.status ? (
                   <span
                     role="img"
-                    aria-label={w.status.label}
-                    title={w.status.label}
+                    aria-label={statusText(w.status.label)}
+                    title={statusText(w.status.label)}
                     className={cn(
                       'size-2.5 shrink-0 rounded-full',
                       TONE.success.solid,

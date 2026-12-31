@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AppDetail } from '../types/appDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { LogDrainCard } from './LogDrainCard'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function renderCard(drain?: AppDetail['log_drain']) {
   const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
@@ -47,7 +49,9 @@ describe('LogDrainCard auth header', () => {
       screen.getByPlaceholderText(/collector.example.com/),
       'https://c.example.com/in',
     )
-    await user.click(screen.getByRole('button', { name: 'logDrain.advanced' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Advanced: auth header (2 fields)' }),
+    )
     await user.type(
       await screen.findByPlaceholderText('Authorization'),
       'Authorization',
@@ -207,7 +211,7 @@ describe('LogDrainCard removal', () => {
     expect(deletes()).toHaveLength(0)
 
     await user.click(
-      await screen.findByRole('button', { name: 'logDrain.removeConfirm' }),
+      await screen.findByRole('button', { name: 'Remove drain' }),
     )
     await waitFor(() => {
       expect(deletes()).toHaveLength(1)
@@ -248,16 +252,16 @@ describe('LogDrainCard existing destinations', () => {
 
   it('says when an empty app list already covers this app', async () => {
     stubDestinations([])
-    expect(await screen.findByText('logDrain.sentTo')).toBeTruthy()
+    expect(await screen.findByText(/^Already sent to /)).toBeTruthy()
     expect(
-      screen.queryByRole('button', { name: 'logDrain.sendThere' }),
+      screen.queryByRole('button', { name: 'Send this app there too' }),
     ).toBeNull()
   })
 
   it('adds this app to a destination limited to others', async () => {
     const fetchMock = stubDestinations(['api'])
     await userEvent.click(
-      await screen.findByRole('button', { name: 'logDrain.sendThere' }),
+      await screen.findByRole('button', { name: 'Send this app there too' }),
     )
     await waitFor(() => {
       const patch = fetchMock.mock.calls.find(

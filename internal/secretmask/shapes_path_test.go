@@ -7,6 +7,8 @@ func TestRedactTextSecretsPath(t *testing.T) {
 		{"path error stays readable", "open /var/lib/levelrail-secrets: permission denied", "open /var/lib/levelrail-secrets: permission denied"},
 		{"assignment still masked", "client_secret: abc123", "client_secret: [redacted]"},
 		{"path with a value that is not a word", "/run/secrets: abc123", "/run/secrets: [redacted]"},
+		{"path with a plain word value", "/run/secrets: hunter", "/run/secrets: [redacted]"},
+		{"missing path stays readable", "stat /run/secrets: no such file or directory", "stat /run/secrets: no such file or directory"},
 		{"path with equals", "/run/secrets=hunter", "/run/secrets=[redacted]"},
 		{"singular name after a slash", "/run/client_secret: hunter", "/run/client_secret: [redacted]"},
 		{"no leading path", "secrets: hunter", "secrets: [redacted]"},

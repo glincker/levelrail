@@ -14,5 +14,14 @@
   "tryAgain": "重试",
   "dismiss": "忽略",
   "remove": "移除",
-  "loadError": "无法加载 SSH 安装：{{message}}"
+  "loadError": "无法加载 SSH 安装：{{message}}",
+  "hostKey": {
+    "title": "服务器主机密钥已更改",
+    "body": "服务器提供的密钥与已保存的不同。接受之前，请在服务器上核对新的指纹。",
+    "pinned": "已保存",
+    "offered": "服务器提供",
+    "confirm": "我已核对新指纹",
+    "accept": "接受新密钥",
+    "stepUp": "请验证身份以接受新的主机密钥。"
+  }
 }

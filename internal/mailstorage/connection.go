@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -17,7 +17,7 @@ const AllowPrivateEnv = "APP_MAIL_STORAGE_ALLOW_PRIVATE"
 
 const secretEnvKey = "SECRET_ACCESS_KEY" //nolint:gosec // slot name, not a credential
 
-var serviceIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
+var serviceIDPattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
 
 // SecretStore is the sealing surface of internal/secrets.Manager. Values
 // are encrypted at rest and bound to the service slot they were written to.

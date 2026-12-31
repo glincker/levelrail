@@ -61,6 +61,9 @@ function ItemLink({
   experimental: readonly string[]
 }) {
   const describedBy = useId()
+  const { t } = useTranslation('common')
+  const text =
+    label ?? t(`appTabs.items.${item.id}`, { defaultValue: item.label })
   if (isFeatureLocked(item.feature, experimental)) {
     return (
       <SidebarMenuItem>
@@ -72,8 +75,8 @@ function ItemLink({
               aria-describedby={describedBy}
             />
           }
-          tooltip={label ?? item.label}
-          title={label ?? item.label}
+          tooltip={text}
+          title={text}
           data-locked="true"
           className={cn(
             'text-sidebar-foreground/75',
@@ -81,7 +84,7 @@ function ItemLink({
           )}
         >
           {item.icon}
-          <span>{label ?? item.label}</span>
+          <span>{text}</span>
           <LockedFeatureMark id={describedBy} />
         </SidebarMenuButton>
       </SidebarMenuItem>
@@ -92,12 +95,12 @@ function ItemLink({
       <SidebarMenuButton
         render={<Link to={item.to} params={{ name }} />}
         isActive={activeId === item.id}
-        tooltip={label ?? item.label}
-        title={label ?? item.label}
+        tooltip={text}
+        title={text}
         className={cn(sub && 'h-7 pl-6 text-sm')}
       >
         {item.icon}
-        <span>{label ?? item.label}</span>
+        <span>{text}</span>
         {item.beta && (
           <BetaBadge className="ml-auto text-sidebar-foreground/85" />
         )}
@@ -117,6 +120,10 @@ function SectionRail({
   activeSectionId: string | undefined
   experimental: readonly string[]
 }) {
+  const { t } = useTranslation('common')
+  const itemNames = section.items
+    .map((i) => t(`appTabs.items.${i.id}`, { defaultValue: i.label }))
+    .join(', ')
   const first =
     section.items.find((i) => !isFeatureLocked(i.feature, experimental)) ??
     section.items[0]
@@ -126,7 +133,7 @@ function SectionRail({
       <SidebarMenuButton
         render={<Link to={first.to} params={{ name }} />}
         isActive={activeSectionId === section.id}
-        tooltip={`${section.label}: ${section.items.map((i) => i.label).join(', ')}`}
+        tooltip={`${section.label}: ${itemNames}`}
       >
         {section.icon}
         <span>{section.label}</span>

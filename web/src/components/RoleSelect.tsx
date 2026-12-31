@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Select,
   SelectContent,
@@ -25,12 +26,13 @@ export function RoleSelect({
   abilities: Ability[]
   onChange: (next: Ability[]) => void
 }) {
+  const { t } = useTranslation('panelCopy')
   const matched = roleForAbilities(roles, abilities)
   const selected = matched?.name ?? 'custom'
 
   return (
     <Field>
-      <FieldLabel htmlFor="role-select">Role</FieldLabel>
+      <FieldLabel htmlFor="role-select">{t('role.label')}</FieldLabel>
       <Select
         value={selected}
         onValueChange={(name) => {
@@ -50,13 +52,12 @@ export function RoleSelect({
             </SelectItem>
           ))}
           <SelectItem value="custom" disabled>
-            Custom
+            {t('role.custom')}
           </SelectItem>
         </SelectContent>
       </Select>
       <FieldDescription className="text-xs">
-        {matched?.description ??
-          'A hand-picked ability set that does not match a curated role.'}
+        {matched?.description ?? t('role.customDescription')}
       </FieldDescription>
     </Field>
   )

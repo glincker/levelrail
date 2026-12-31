@@ -12,7 +12,33 @@
   },
   "healthTimeline": {
     "loadError": "No se pudo cargar el historial de despliegues",
-    "loadErrorHint": "La línea de tiempo lo necesita. Inténtalo de nuevo en un momento."
+    "loadErrorHint": "La línea de tiempo lo necesita. Inténtalo de nuevo en un momento.",
+    "title": "Cronología de estado",
+    "sectionLabel": "Cronología de estado de la app",
+    "range": "Intervalo de la cronología",
+    "loading": "Cargando cronología...",
+    "empty": "No hay despliegues, reinicios ni errores en este intervalo.",
+    "now": "ahora",
+    "hint": "Pasa el cursor o enfoca un marcador para ver detalles. Enter lo abre.",
+    "restartsUnavailable": "Los datos de reinicios no están disponibles (puede que la telemetría no esté configurada), así que solo se muestran despliegues.",
+    "legend": {
+      "succeeded": "Despliegue correcto",
+      "failed": "Despliegue fallido",
+      "restarts": "Reinicios de contenedor",
+      "window": "Ventana de error (despliegue fallido o crashloop)"
+    },
+    "marker": {
+      "succeeded": "Despliegue correcto{{sha}} el {{time}}",
+      "failed": "Despliegue fallido{{sha}} el {{time}}",
+      "running": "Despliegue en curso{{sha}} el {{time}}"
+    },
+    "restartAround_one": "{{count}} reinicio de contenedor hacia {{time}}",
+    "restartAround_other": "{{count}} reinicios de contenedor hacia {{time}}",
+    "restartAround_many": "{{count}} reinicios de contenedor hacia {{time}}",
+    "failedWindow": "Despliegue fallido {{id}} el {{time}}",
+    "crashloop": "Crashloop: {{restarts}} reinicios desde {{time}}",
+    "openLogs": "{{label}}. Abrir registros.",
+    "openDeployLogs": "{{label}}. Abrir registros del despliegue."
   },
   "mesh": {
     "title": "Malla WireGuard",
@@ -44,7 +70,12 @@
     "staleHint": "Sin handshake reciente. Comprueba que el puerto UDP de la malla esté abierto entre los servidores y vuelve a unir el nodo.",
     "notPeeredHint": "Aún sin conexión. Comprueba que el servidor esté en línea y vuelve a unir el nodo.",
     "peer": "Par",
-    "health": "Estado"
+    "health": "Estado",
+    "thisControlPlane": "(este plano de control)",
+    "noAddress": "Aún sin dirección de malla",
+    "noEntry": "Sin entrada de par activa",
+    "peers": "Pares de la malla",
+    "actions": "Acciones"
   },
   "lb": {
     "header": {
@@ -498,6 +529,21 @@
       "submitting": "Importando...",
       "cancel": "Cancelar",
       "done": "Balanceador importado"
+    },
+    "state": {
+      "noUpstreams": "Sin upstreams",
+      "balancing": "Equilibrando",
+      "down": "Caído",
+      "degraded": "Degradado",
+      "disabled": "Desactivado",
+      "draining": "Drenando",
+      "unknown": "Desconocido",
+      "healthy": "Correcto",
+      "disabledByOperator": "desactivado por el operador",
+      "drainingNoConnections": "drenando, sin conexiones nuevas",
+      "failingChecks": "Las comprobaciones de salud fallan",
+      "notChecked": "Aún sin comprobar",
+      "passingChecks": "Las comprobaciones de salud pasan"
     }
   },
   "guided": {

@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { useState, type ReactNode } from 'react'
 import { CopyCommandButton } from './CopyCommandButton'
 import { activeClient } from '../lib/cliCommand'
@@ -68,7 +69,10 @@ function scheduleSummary(database: DatabaseResource): string {
     database.backup_retain,
     database.backup_retain_days,
   )
-  return `Runs on schedule "${database.backup_schedule}", ${retention}.`
+  return i18n.t('backups:scheduleFields.runsOn', {
+    schedule: database.backup_schedule,
+    retention,
+  })
 }
 
 function toFieldValues(database: DatabaseResource): ScheduleFormValues {
@@ -108,11 +112,11 @@ export function BackupScheduleForm({
       {
         onSuccess: () => {
           rememberBackupTarget(values.targetId)
-          toast.add({ title: 'Backup schedule saved.', type: 'success' })
+          toast.add({ title: t('scheduleFields.saved'), type: 'success' })
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not save backup schedule.',
+            title: t('scheduleFields.saveFailed'),
             description: error.message,
             type: 'error',
           })
@@ -124,11 +128,11 @@ export function BackupScheduleForm({
   function handleClear() {
     clearSchedule.mutate(database.name, {
       onSuccess: () => {
-        toast.add({ title: 'Backup schedule removed.', type: 'success' })
+        toast.add({ title: t('scheduleFields.removed'), type: 'success' })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not remove backup schedule.',
+          title: t('scheduleFields.removeFailed'),
           description: error.message,
           type: 'error',
         })
@@ -159,11 +163,7 @@ export function BackupScheduleForm({
         ),
       }}
       scheduled={scheduled}
-      summary={
-        scheduled
-          ? scheduleSummary(database)
-          : 'No recurring backup configured for this database.'
-      }
+      summary={scheduled ? scheduleSummary(database) : t('scheduleFields.none')}
       targets={targets}
       submitPending={setSchedule.isPending}
       submitError={setSchedule.isError ? setSchedule.error.message : null}
@@ -346,7 +346,7 @@ export function BackupScheduleFormView({
         <div>
           <h3 className="flex items-center gap-1.5 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
             <ClockGlassIcon className="size-5" aria-hidden="true" />
-            Scheduled backups
+            {t('scheduleFields.heading')}
           </h3>
           <p className="text-sm text-muted-foreground">{summary}</p>
         </div>
@@ -359,7 +359,9 @@ export function BackupScheduleFormView({
             disabled={clearPending}
           >
             <TrashGlassIcon className="size-5" aria-hidden="true" />
-            {clearPending ? 'Removing...' : 'Remove schedule'}
+            {clearPending
+              ? t('scheduleFields.removing')
+              : t('scheduleFields.remove')}
           </Button>
         ) : null}
       </div>
@@ -390,7 +392,7 @@ export function BackupScheduleFormView({
           <div className="space-y-3">
             <Field className="sm:max-w-xs">
               <FieldLabel htmlFor={`${idPrefix}-target`}>
-                Backup target
+                {t('scheduleFields.target')}
               </FieldLabel>
               <Controller
                 control={control}
@@ -403,7 +405,9 @@ export function BackupScheduleFormView({
                     }}
                   >
                     <SelectTrigger id={`${idPrefix}-target`} className="w-full">
-                      <SelectValue placeholder="Choose a backup target..." />
+                      <SelectValue
+                        placeholder={t('scheduleFields.chooseTarget')}
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {targets.map((target) => (
@@ -475,7 +479,7 @@ export function BackupScheduleFormView({
             />
             <Field>
               <FieldLabel htmlFor={`${idPrefix}-retain`}>
-                Keep last N backups
+                {t('scheduleFields.keepLast')}
               </FieldLabel>
               <Input
                 id={`${idPrefix}-retain`}
@@ -483,12 +487,14 @@ export function BackupScheduleFormView({
                 className="max-w-32"
                 {...register('retain')}
               />
-              <FieldDescription>0 means no limit on count.</FieldDescription>
+              <FieldDescription>
+                {t('scheduleFields.noCountLimit')}
+              </FieldDescription>
               <FieldError errors={[formState.errors.retain]} />
             </Field>
             <Field>
               <FieldLabel htmlFor={`${idPrefix}-retain-days`}>
-                Delete backups older than (days)
+                {t('scheduleFields.deleteOlder')}
               </FieldLabel>
               <Input
                 id={`${idPrefix}-retain-days`}
@@ -497,7 +503,7 @@ export function BackupScheduleFormView({
                 {...register('retainDays')}
               />
               <FieldDescription>
-                0 means no age limit. Applies independently of the count above.
+                {t('scheduleFields.noAgeLimit')}
               </FieldDescription>
               <FieldError errors={[formState.errors.retainDays]} />
             </Field>
@@ -508,10 +514,10 @@ export function BackupScheduleFormView({
             {commandDatabase ? <CopyCommandButton command={command} /> : null}
             <Button type="submit" size="sm" disabled={submitPending}>
               {submitPending
-                ? 'Saving...'
+                ? t('scheduleFields.saving')
                 : scheduled
-                  ? 'Update schedule'
-                  : 'Enable scheduled backups'}
+                  ? t('scheduleFields.update')
+                  : t('scheduleFields.enable')}
             </Button>
           </>
         }

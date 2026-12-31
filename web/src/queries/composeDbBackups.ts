@@ -9,6 +9,7 @@ import type {
   SetComposeDbScheduleRequest,
 } from '../types/composeDbBackups'
 import { readSignal } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export interface ComposeDbRestoreRequest {
   confirm: string
@@ -167,16 +168,20 @@ export function useComposeDbRestore(app: string, service: string) {
     ComposeDbRestoreRequest & { run: string }
   >({
     mutationFn: async ({ run, ...body }) => {
-      const res = await fetch(
-        `${servicePath(app, service)}/backups/${encodeURIComponent(run)}/restore`,
+      const path = `${servicePath(app, service)}/backups/${encodeURIComponent(run)}/restore`
+      return withKeyedInit(
+        path,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         },
+        async (init) => {
+          const res = await fetch(path, init)
+          await ensureOk(res, 'restore compose db backup')
+          return (await res.json()) as ComposeDbRestoreResponse
+        },
       )
-      await ensureOk(res, 'restore compose db backup')
-      return (await res.json()) as ComposeDbRestoreResponse
     },
     onSuccess: (_data, vars) => {
       if (!vars.preview) {

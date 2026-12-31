@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -97,6 +98,12 @@ export function ArchiveSource({ appName }: { appName: string }) {
         }}
       >
         <p className="text-muted-foreground">{t('help')}</p>
+        {stored.isError && !stored.data ? (
+          <LoadError
+            error={stored.error}
+            onRetry={() => void stored.refetch()}
+          />
+        ) : null}
         <label className="block space-y-1">
           <span>{t('kind')}</span>
           <select

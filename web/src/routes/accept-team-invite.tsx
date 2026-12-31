@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -110,6 +111,10 @@ function AcceptTeamInvitePage() {
     invite.email.toLowerCase() !== account.toLowerCase()
   const notSignedIn = preview.isSuccess && invite === null
   const invalid = token === '' || preview.isError
+  // A refused token is an invalid invite; anything else is a failed load.
+  const loadFailed =
+    preview.isError &&
+    !(preview.error instanceof ApiError && preview.error.status < 500)
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -126,7 +131,12 @@ function AcceptTeamInvitePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {invalid ? (
+          {loadFailed ? (
+            <LoadError
+              error={preview.error}
+              onRetry={() => void preview.refetch()}
+            />
+          ) : invalid ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
                 className="text-tone-warning"

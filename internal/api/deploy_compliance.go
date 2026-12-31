@@ -75,6 +75,7 @@ func (rt *Router) complianceFindings(r *http.Request, set policy.Set, svc store.
 	subj := deployPolicySubject(svc)
 	subj.Backup = rt.backupState(ctx, checkable, svc)
 	subj.Budget = rt.errorBudgetState(ctx, checkable, svc.Name, now)
+	subj.Licenses = rt.licenseState(ctx, checkable, svc)
 	open, excepted := policy.ApplyExceptions(policy.Evaluate(checkable, subj), ex, now)
 	out := []complianceFinding{}
 	add := func(v policy.Violation, waived bool) {

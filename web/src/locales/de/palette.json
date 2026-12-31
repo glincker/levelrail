@@ -617,5 +617,33 @@
       "node": "Knoten",
       "text": "Wort"
     }
+  },
+  "goTargets": {
+    "a": "Apps",
+    "n": "Knoten",
+    "s": "Status",
+    "d": "Domains",
+    "r": "DNS",
+    "x": "Proxy",
+    "b": "Backups",
+    "l": "Load Balancer",
+    "p": "Pipelines",
+    "m": "KI-Modelle",
+    "h": "Startseite",
+    "j": "Projekte",
+    "y": "Deployments",
+    "i": "Posteingang",
+    "t": "Einstellungen"
+  },
+  "baseDocs": {
+    "palette": "Befehlspalette öffnen",
+    "quickNav": "Schnellnavigation öffnen",
+    "openCli": "CLI-Einrichtung öffnen",
+    "search": "Suchfeld auf dieser Seite fokussieren",
+    "close": "Dialog schließen oder Suchfeld verlassen",
+    "moveRows": "Durch Listenzeilen navigieren",
+    "selectRow": "Fokussierte Listenzeile auswählen",
+    "openRow": "Fokussierte Listenzeile öffnen",
+    "show": "Alle Tastenkürzel anzeigen"
   }
 }

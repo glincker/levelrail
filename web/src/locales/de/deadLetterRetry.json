@@ -1,4 +1,10 @@
 {
   "all": "Alle erneut versuchen ({{count}})",
-  "result": "{{sent}} gesendet, {{failed}} fehlgeschlagen"
+  "result": "{{sent}} gesendet, {{failed}} fehlgeschlagen",
+  "discardAll": "Alle verwerfen ({{count}})",
+  "discardTitle": "Alle unzustellbaren Aufrufe verwerfen ({{count}})?",
+  "discardConsequence": "Sie werden aus dieser Liste entfernt und können nicht erneut versucht werden.",
+  "discardConfirm": "Alle verwerfen",
+  "discardPending": "Wird verworfen...",
+  "discardResult": "{{discarded}} verworfen, {{failed}} fehlgeschlagen"
 }

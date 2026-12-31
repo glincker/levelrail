@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -205,6 +206,15 @@ export function DashboardDomainCard({
   // HTTPS status describes the primary domain only.
   const state =
     urlSet && hostOf(dashboardUrl) !== primary ? undefined : https.data?.state
+
+  if (dashboard.isError && !dashboard.data) {
+    return (
+      <LoadError
+        error={dashboard.error}
+        onRetry={() => void dashboard.refetch()}
+      />
+    )
+  }
 
   return (
     <section aria-label={t('dashboardDomain.title')}>

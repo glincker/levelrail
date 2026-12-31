@@ -83,6 +83,31 @@ it('enables Replay only for verified deliveries', () => {
   expect(screen.getByText(/signature did not match/i)).toBeTruthy()
 })
 
+it('marks each delivery in the strip, oldest first, in words', () => {
+  const client = createTestQueryClient()
+  client.setQueryDefaults(webhookDeliveryKeys.list('web'), {
+    staleTime: Infinity,
+  })
+  client.setQueryData(webhookDeliveryKeys.list('web'), [
+    { ...delivery('whd_new', false), received_at: '2026-12-25T00:00:00Z' },
+    delivery('whd_old', true),
+  ])
+  render(
+    <AllI18n>
+      <QueryClientProvider client={client}>
+        <WebhookDeliveriesPanel app={{ name: 'web' } as AppDetail} />
+      </QueryClientProvider>
+    </AllI18n>,
+  )
+
+  const strip = screen.getByRole('list', {
+    name: 'Recent results, oldest to newest',
+  })
+  const marks = [...strip.children].map((c) => c.textContent)
+  expect(marks[0]).toMatch(/^Succeeded/)
+  expect(marks[1]).toMatch(/^Failed/)
+})
+
 it('reads the head commit only from a whole payload with a full sha', () => {
   const sha = 'a'.repeat(40)
   const base = delivery('whd', true)

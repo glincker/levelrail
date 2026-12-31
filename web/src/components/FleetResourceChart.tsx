@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { GaugeGlassIcon } from '@thesvg/ui-react'
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts'
@@ -54,6 +55,7 @@ function sumUsage(data: AppResourceUsage[]): FleetTotals {
 type HistoryPoint = { t: number; cpuTotal: number; memoryTotal: number }
 
 export function FleetResourceChart() {
+  const { t } = useTranslation('observability')
   const { data, isPending, error, dataUpdatedAt, refetch } = useQuery({
     ...appResourceUsageQueryOptions(),
     retry: false,
@@ -91,7 +93,7 @@ export function FleetResourceChart() {
   ) {
     return (
       <LoadError
-        title="Fleet resource usage"
+        title={t('fleetResources.title')}
         error={error}
         onRetry={() => void refetch()}
       />
@@ -124,22 +126,22 @@ export function FleetResourceChart() {
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
-          Fleet resource usage
+          {t('fleetResources.title')}
         </CardTitle>
         <span className="text-xs text-muted-foreground">
-          Across {data.length} app{data.length === 1 ? '' : 's'}
+          {t('fleetResources.across', { count: data.length })}
         </span>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FleetSparkline
-          label="Total CPU"
+          label={t('fleetResources.totalCpu')}
           unit="cpu"
           color={chartSlot.cpu}
           rows={cpuRows}
           hasData={cpuCount > 0}
         />
         <FleetSparkline
-          label="Total memory"
+          label={t('fleetResources.totalMemory')}
           unit="bytes"
           color={chartSlot.memory}
           rows={memoryRows}
@@ -163,6 +165,7 @@ function FleetSparkline({
   rows: ChartRow[]
   hasData: boolean
 }) {
+  const { t } = useTranslation('observability')
   const current = hasData ? latestReading(rows, unit) : null
 
   return (
@@ -177,11 +180,11 @@ function FleetSparkline({
       </div>
       {!hasData ? (
         <p className="mt-1 flex h-16 items-center text-xs text-muted-foreground">
-          No data yet.
+          {t('fleetResources.noData')}
         </p>
       ) : rows.length < 2 ? (
         <p className="mt-1 flex h-16 items-center text-xs text-muted-foreground">
-          Collecting data...
+          {t('fleetResources.collecting')}
         </p>
       ) : (
         <div

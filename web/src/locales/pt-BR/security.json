@@ -720,5 +720,53 @@
     "directive": "Diretiva",
     "blocked": "Origem bloqueada",
     "count": "Relatos"
+  },
+  "supplyCard": {
+    "gates": {
+      "off": {
+        "label": "Somente relatar",
+        "summary": "Verifica e registra, nunca retém um release.",
+        "detail": "Cada build é verificado e as contagens aparecem por deploy, mas o release sempre entra no ar."
+      },
+      "warn": {
+        "label": "Avisar",
+        "summary": "Publicar mesmo assim e sinalizar achados críticos.",
+        "detail": "Um release com vulnerabilidades críticas ainda entra no ar. O deploy é marcado com um aviso e o motivo."
+      },
+      "block_on_critical": {
+        "label": "Bloquear em críticas",
+        "summary": "Manter o release anterior no ar.",
+        "detail": "Um release com vulnerabilidade crítica não entra no ar. O anterior continua atendendo e o deploy registra o motivo. Se o próprio scanner falhar, o release é permitido."
+      }
+    },
+    "gateLabel": "Barreira de verificação",
+    "aboutGate": "Sobre {{gate}}",
+    "title": "Cadeia de suprimentos",
+    "aboutScanning": "Sobre a verificação de vulnerabilidades",
+    "aboutScanningBody": "Cada build de Dockerfile pode registrar uma lista de materiais de software. Com a verificação ligada, um contêiner scanner a checa antes de o release entrar no ar.",
+    "description": "Verifique a lista de materiais de cada deploy em busca de vulnerabilidades conhecidas e, opcionalmente, retenha releases com críticas.",
+    "loading": "Carregando configurações da cadeia de suprimentos",
+    "unavailable": "A visibilidade da cadeia de suprimentos não está disponível neste plano de controle.",
+    "onToast": "Verificação de vulnerabilidades ativada.",
+    "offToast": "Verificação desativada.",
+    "updateFailed": "Não foi possível atualizar a verificação.",
+    "gateUpdated": "Barreira de verificação atualizada.",
+    "gateFailed": "Não foi possível atualizar a barreira de verificação.",
+    "armed": "Exceção armada para o próximo release.",
+    "armFailed": "Não foi possível armar a exceção.",
+    "serverOff": "A verificação está desligada neste servidor. Defina <code>APP_SCAN_ENABLED=true</code> e reinicie o plano de controle para permitir.",
+    "noAttest": "Os builds ainda não registram uma lista de materiais, então não há o que verificar. Defina <code>APP_BUILD_ATTEST=true</code> e reinicie o plano de controle. Vale apenas para builds de Dockerfile.",
+    "scanEach": "Verificar cada deploy",
+    "aboutCost": "Sobre o custo do scanner",
+    "costBody": "Desligado por padrão. A primeira verificação baixa a imagem do scanner {{scanner}} ({{image}}, cerca de 100 a 250 MB, tamanho não medido) e a base de vulnerabilidades, depois reutiliza ambas. Cada verificação roda um contêiner temporário limitado a 1 GB de memória, e o deploy espera antes de entrar no ar.",
+    "uses": "Usa {{scanner}}, baixado na primeira verificação.",
+    "turnOff": "Desativar",
+    "turnOn": "Ativar",
+    "letThrough": "Liberar o próximo release bloqueado",
+    "aboutOverride": "Sobre a exceção",
+    "overrideBody": "Vale para um release e expira em uma hora. O motivo fica registrado na linha do tempo do app.",
+    "armedReason": "Armada: {{reason}}",
+    "reasonPlaceholder": "Por que este release pode entrar no ar",
+    "arm": "Armar exceção"
   }
 }

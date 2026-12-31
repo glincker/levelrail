@@ -9,9 +9,10 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Index failures. Callers match with errors.Is.
@@ -31,7 +32,7 @@ const (
 	maxEntryScreenshot = 4
 )
 
-var digestPattern = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+var digestPattern = lazyre.New(`^sha256:[0-9a-f]{64}$`)
 
 // IndexKey is a publisher key the index root vouches for.
 type IndexKey struct {

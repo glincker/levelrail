@@ -39,8 +39,9 @@ function IssueList({
   issues: PipelineIssue[]
   onJump: (line: number) => void
 }) {
+  const { t } = useTranslation('pipelines')
   return (
-    <ul className="space-y-1 text-sm" aria-label="Validation problems">
+    <ul className="space-y-1 text-sm" aria-label={t('editor.problems')}>
       {issues.map((i, n) => (
         <li key={n}>
           <button
@@ -54,7 +55,9 @@ function IssueList({
             />
             <span>
               {i.line > 0 ? (
-                <span className="font-mono">line {i.line}: </span>
+                <span className="font-mono">
+                  {t('editor.line', { line: i.line })}{' '}
+                </span>
               ) : null}
               {i.message}
             </span>
@@ -76,6 +79,7 @@ function YamlBox({
   errorLines: Set<number>
   boxRef: React.RefObject<HTMLTextAreaElement | null>
 }) {
+  const { t } = useTranslation('pipelines')
   const gutterRef = useRef<HTMLDivElement>(null)
   const count = value.split('\n').length
   return (
@@ -110,7 +114,7 @@ function YamlBox({
         }}
         spellCheck={false}
         wrap="off"
-        aria-label="Pipeline YAML"
+        aria-label={t('editor.yaml')}
         className={cn(
           'min-w-0 flex-1 resize-none overflow-auto bg-transparent px-2 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
           LINE_HEIGHT_CLASS,
@@ -160,7 +164,7 @@ export function PipelineEditor({
     return (
       <EmptyState
         icon={<CircleAlertGlassIcon className="size-6 text-tone-danger" />}
-        title="Pipeline could not be loaded"
+        title={t('editor.loadFailed')}
         description={existing.error.message}
         action={
           <Button
@@ -170,7 +174,7 @@ export function PipelineEditor({
               void existing.refetch()
             }}
           >
-            Retry
+            {t('editor.retry')}
           </Button>
         }
       />
@@ -205,7 +209,7 @@ export function PipelineEditor({
         onSuccess: () => {
           // Commit before navigating so the guard does not block its own save.
           flushSync(() => setSaved(text))
-          toast.add({ title: 'Pipeline saved.', type: 'success' })
+          toast.add({ title: t('editor.saved'), type: 'success' })
           void navigate({
             to: '/apps/$name/pipelines',
             params: { name: appName },
@@ -220,7 +224,9 @@ export function PipelineEditor({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">
-            {isEdit ? `Edit ${pipelineName}` : 'New pipeline'}
+            {isEdit
+              ? t('editor.editTitle', { name: pipelineName })
+              : t('editor.newTitle')}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             <Link
@@ -228,7 +234,7 @@ export function PipelineEditor({
               params={{ name: appName }}
               className="underline underline-offset-2"
             >
-              Back to pipelines
+              {t('editor.back')}
             </Link>
             {isEdit && pipelineName ? (
               <Link
@@ -243,9 +249,7 @@ export function PipelineEditor({
         </div>
         {!isEdit ? (
           <div className="space-y-1.5">
-            <Label htmlFor="pipeline-name">
-              Name (defaults to the name in the file)
-            </Label>
+            <Label htmlFor="pipeline-name">{t('editor.nameLabel')}</Label>
             <Input
               id="pipeline-name"
               value={name}
@@ -288,8 +292,10 @@ export function PipelineEditor({
                 className="size-5 text-tone-success"
                 aria-hidden="true"
               />
-              Valid
-              {validate.data?.jobs ? `, ${validate.data.jobs} jobs` : ''}
+              {t('editor.valid')}{' '}
+              {validate.data?.jobs
+                ? t('editor.jobs', { jobs: validate.data.jobs })
+                : ''}
             </p>
             {issues.length > 0 ? (
               <IssueList issues={issues} onJump={(line) => jump(line)} />
@@ -298,12 +304,12 @@ export function PipelineEditor({
         ) : issues.length > 0 ? (
           <IssueList issues={issues} onJump={(line) => jump(line)} />
         ) : (
-          <p className="text-muted-foreground">Checking...</p>
+          <p className="text-muted-foreground">{t('editor.checking')}</p>
         )}
       </div>
       <Button onClick={submit} disabled={!valid || save.isPending}>
         <SaveGlassIcon size="1.4em" aria-hidden="true" />
-        {save.isPending ? 'Saving...' : 'Save pipeline'}
+        {save.isPending ? t('editor.saving') : t('editor.save')}
       </Button>
       {guard}
     </section>

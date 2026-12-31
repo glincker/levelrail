@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -40,9 +41,11 @@ function Versions({ cert }: { cert: OwnCert }) {
   }
   if (list.isError) {
     return (
-      <p role="alert" className="text-sm text-tone-danger">
-        {t('loadError')}
-      </p>
+      <LoadError
+        title={t('loadError')}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+      />
     )
   }
   return (

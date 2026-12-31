@@ -15,6 +15,7 @@ import type {
 } from '../types/notificationChannel'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const notificationChannelKeys = {
   all: ['notification-channels'] as const,
@@ -174,17 +175,17 @@ export async function retryNotificationDelivery({
   id: string
   deliveryId: string
 }): Promise<void> {
-  const res = await fetch(
-    `/api/v1/notification-channels/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}/retry`,
-    { method: 'POST' },
-  )
-  if (res.status === 204) {
-    return
-  }
-  throw new ApiError(
-    res.status,
-    await readErrorMessage(res, `retry notification failed: ${res.status}`),
-  )
+  const path = `/api/v1/notification-channels/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}/retry`
+  return withKeyedInit(path, { method: 'POST' }, async (init) => {
+    const res = await fetch(path, init)
+    if (res.status === 204) {
+      return
+    }
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `retry notification failed: ${res.status}`),
+    )
+  })
 }
 
 export function useRetryNotificationDelivery() {

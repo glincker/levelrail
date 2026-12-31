@@ -57,7 +57,7 @@ func registerGoLiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "run_go_live",
-		Description: "Take a domain live: writes DNS records and issues the certificate. Run plan_go_live first and show the user. Needs plan_hash and confirm equal to domain.",
+		Description: "Take a domain live: DNS records and certificate. Run plan_go_live first and show the user. Needs plan_hash and confirm = domain.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in runGoLiveInput) (*mcp.CallToolResult, apiclient.GoLiveResult, error) {
 		if err := requireConfirm("run_go_live", "domain", in.Domain, in.Confirm); err != nil {
 			return nil, apiclient.GoLiveResult{}, err

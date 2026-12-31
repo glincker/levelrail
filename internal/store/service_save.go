@@ -420,6 +420,9 @@ func claimServiceDomainsAs(ctx context.Context, tx *sql.Tx, serviceName string, 
 		}
 	}
 	// Kept rows follow the app's current team.
+	if err := revokeKeysOfMovingAppsTx(ctx, tx, team, `service_name = ?`, serviceName); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = ? WHERE service_name = ? AND (team_id IS NULL OR team_id <> ?)`, team, serviceName, team); err != nil {
 		return fmt.Errorf("record domain team of %q: %w", serviceName, err)
 	}

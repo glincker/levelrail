@@ -103,12 +103,16 @@ export interface UseLogStreamOptions {
   closed?: boolean
   /** Plain-text endpoint to poll when SSE cannot be established. */
   pollUrl?: string
+  /** Disconnect while the tab is hidden, freeing one of the host's few connections. */
+  pauseWhenHidden?: boolean
 }
 
 // Failed opens before the proxy is assumed to be buffering or blocking SSE.
 const POLL_FALLBACK_AFTER_FAILURES = 3
 const POLL_INTERVAL_MS = 3000
 const MAX_RETRY_DELAY_MS = 15000
+// Short tab switches keep the connection.
+export const HIDDEN_DISCONNECT_MS = 5000
 
 // Ring buffer sized to the last 5,000-10,000 lines; full history stays
 // queryable from the backend log store per 4.8, this is just the
@@ -234,7 +238,7 @@ export function useLogStream(
   url: string,
   options: UseLogStreamOptions = {},
 ): UseLogStreamResult {
-  const { closed = false, pollUrl } = options
+  const { closed = false, pollUrl, pauseWhenHidden = false } = options
   const canPoll = Boolean(pollUrl)
   const [lines, setLines] = useState<LogLine[]>([])
   const [connectionState, setConnectionState] =
@@ -245,6 +249,7 @@ export function useLogStream(
   const [retryAt, setRetryAt] = useState<number | null>(null)
   const [polling, setPolling] = useState(false)
   const [retryNonce, setRetryNonce] = useState(0)
+  const [hidden, setHidden] = useState(false)
   const nextIdRef = useRef(0)
   const linesRef = useRef<LogLine[]>([])
   const urlRef = useRef(url)
@@ -267,7 +272,30 @@ export function useLogStream(
   }
 
   useEffect(() => {
-    if (closed || polling) return
+    if (!pauseWhenHidden) return
+    let timer: number | undefined
+    const onChange = () => {
+      window.clearTimeout(timer)
+      if (document.visibilityState === 'hidden') {
+        timer = window.setTimeout(() => {
+          setHidden(true)
+          setRetryAt(null)
+          setConnectionState('connecting')
+        }, HIDDEN_DISCONNECT_MS)
+      } else {
+        setHidden(false)
+      }
+    }
+    onChange()
+    document.addEventListener('visibilitychange', onChange)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onChange)
+    }
+  }, [pauseWhenHidden])
+
+  useEffect(() => {
+    if (closed || polling || hidden) return
     if (urlRef.current !== url) {
       urlRef.current = url
       linesRef.current = []
@@ -389,7 +417,7 @@ export function useLogStream(
       if (latestUrlRef.current === url) flush()
       else cancelFlush()
     }
-  }, [url, closed, polling, retryNonce, canPoll])
+  }, [url, closed, polling, hidden, retryNonce, canPoll])
 
   useEffect(() => {
     if (!polling || !pollUrl) return

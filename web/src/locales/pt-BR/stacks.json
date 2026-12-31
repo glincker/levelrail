@@ -269,7 +269,7 @@
     },
     "cli": {
       "title": "Aplicar pela CLI",
-      "hint": "Grava os arquivos em uma nova pasta e depois os aplica como uma stack. Aplicar pelo painel ainda não está disponível."
+      "hint": "Grava os arquivos em uma nova pasta e depois os aplica como uma stack."
     }
   },
   "unmanaged": {

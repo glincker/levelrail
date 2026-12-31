@@ -399,5 +399,54 @@
     "removeDescription": "L'application ne recevra plus cette variable après un redémarrage ou un redéploiement. Rien ne change dans Vault.",
     "removeConfirm": "Retirer la référence",
     "removing": "Retrait..."
+  },
+  "overrideForm": {
+    "envVar": "Variable d’environnement",
+    "value": "Valeur",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "keyRequired": "La clé est obligatoire",
+    "valueRequired": "La valeur est obligatoire"
+  },
+  "branchOverrides": {
+    "title": "Surcharges de variables par branche",
+    "description": "Remplace la valeur d’une variable uniquement quand un aperçu est créé depuis une branche correspondant à un motif ci-dessous (nom exact ou glob shell comme <code>release/*</code>), avec priorité sur les variables de l’app et sur toute surcharge d’aperçu générale. Le déploiement en cours n’est jamais modifié et les autres branches héritent normalement.",
+    "hidden": "masqué",
+    "removeAria": "Retirer {{key}} pour {{branch}}",
+    "pattern": "Branche ou motif",
+    "patternRequired": "Le motif de branche est obligatoire",
+    "valuePlaceholder": "valeur propre à la branche",
+    "secret": "Stocker chiffré (secret) ; jamais réaffiché après enregistrement",
+    "saved": "Surcharge de branche enregistrée."
+  },
+  "previewOverrides": {
+    "title": "Surcharges de variables d’aperçu",
+    "description": "Remplace la valeur d’une variable uniquement quand un environnement d’aperçu est créé pour une pull request, sans toucher au déploiement en cours. Les autres variables sont héritées normalement.",
+    "removeAria": "Retirer {{key}}",
+    "value": "Valeur réservée aux aperçus",
+    "saved": "Surcharge d’aperçu enregistrée."
+  },
+  "sharedChanged": {
+    "message": "Ces variables ont changé depuis leur ouverture. Rechargez, puis enregistrez à nouveau.",
+    "reload": "Recharger"
+  },
+  "form": {
+    "variableName": "Nom de la variable",
+    "variableValue": "Valeur de la variable",
+    "valuePlaceholder": "valeur",
+    "removeVariable": "Supprimer la variable",
+    "inherited": "Héritées d’un niveau partagé, ne font pas partie des variables propres à cette application",
+    "addVariable": "Ajouter une variable",
+    "sharedAria": "Référencer une variable partagée",
+    "sharedPlaceholder": "Référencer une variable partagée...",
+    "sharedSecret": ", secret",
+    "save": "Enregistrer les variables"
+  },
+  "shared": {
+    "title": "Variables d’environnement partagées",
+    "empty": "Aucune variable d’environnement partagée.",
+    "organization": "Héritées par tous les projets de cette organisation et donc par toutes leurs applications. Un projet ou une application qui déclare la même clé remplace la valeur définie ici.",
+    "project": "Héritées par toutes les applications de ce projet, elles remplacent les variables partagées de l’organisation. Un environnement ou une application qui déclare la même clé remplace la valeur définie ici.",
+    "environment": "Héritées par toutes les applications associées à cet environnement, elles remplacent les variables partagées du projet. Une application qui déclare la même clé remplace la valeur définie ici."
   }
 }

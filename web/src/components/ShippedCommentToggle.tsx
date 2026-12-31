@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Switch } from '@/components/ui/switch'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -48,6 +49,12 @@ export function ShippedCommentToggle({ appName }: { appName: string }) {
           <p role="alert" className="text-sm text-destructive">
             {save.error.message || t('error')}
           </p>
+        ) : null}
+        {setting.isError && !setting.data ? (
+          <LoadError
+            error={setting.error}
+            onRetry={() => void setting.refetch()}
+          />
         ) : null}
       </div>
       <Switch

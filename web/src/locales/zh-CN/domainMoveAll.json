@@ -80,6 +80,7 @@
     "domain_traffic_policies": "流量规则（含国家规则）",
     "domain_limits": "请求限制",
     "domain_tuning": "代理调优",
+    "domain_key_gates": "API 密钥校验",
     "domain_reach": "可达模式",
     "domain_acme_challenge": "证书验证方式"
   },

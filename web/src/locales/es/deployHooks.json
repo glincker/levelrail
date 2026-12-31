@@ -1,0 +1,21 @@
+{
+  "title": "Hooks de despliegue",
+  "description": "Comandos de shell que se ejecutan dentro del contenedor al desplegar. Un hook previo que falla bloquea el cambio; un hook posterior que falla se notifica, pero no revierte un despliegue que ya está sano.",
+  "pre": {
+    "label": "Comando previo al despliegue",
+    "help": "Se ejecuta antes de que el nuevo contenedor reciba tráfico. Un código de salida distinto de cero bloquea el despliegue.",
+    "lastRun": "Última ejecución previa al despliegue"
+  },
+  "post": {
+    "label": "Comando posterior al despliegue",
+    "help": "Se ejecuta cuando el nuevo contenedor está totalmente activo. Un código de salida distinto de cero se notifica, pero nunca deshace el despliegue.",
+    "lastRun": "Última ejecución posterior al despliegue"
+  },
+  "neverRun": "{{label}}: aún no se ha ejecutado.",
+  "success": "correcto",
+  "failed": "falló (salida {{code}})",
+  "ranAt": "a las {{time}}",
+  "save": "Guardar hooks de despliegue",
+  "saving": "Guardando...",
+  "saved": "Hooks de despliegue guardados."
+}

@@ -70,19 +70,37 @@ func TestPolicyFix_LimitsPreviewsByDefaultAndKeepsTheRest(t *testing.T) {
 	}
 	apply := `{"app":"web","code":"` + policy.CodeLimitsRequired + `","dry_run":false,"expected_plan_hash":"` + preview.PlanHash + `"}`
 
-	token := seedMatrixToken(t, db, "reader", []string{AbilityRead})
-	as := func(payload string) int {
+	reader := seedMatrixToken(t, db, "reader", []string{AbilityRead})
+	// Holds write, but not on this app: the route lets it in and the applied request must refuse it.
+	limited := "tok-limited"
+	if err := db.SaveAPIToken(t.Context(), store.APIToken{ID: "limited", Name: "limited", TokenHash: hashToken(limited), Abilities: []string{AbilityRead, AbilityWrite}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SavePolicy(t.Context(), store.Policy{ID: "pol_deny", Name: "deny", Document: `{"Statement":[{"Effect":"Deny","Action":["write"],"Resource":["app:web"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(t.Context(), "att_deny", "pol_deny", store.PrincipalTypeToken, "limited"); err != nil {
+		t.Fatal(err)
+	}
+	as := func(token, payload string) int {
 		req := httptest.NewRequest(http.MethodPost, policyFixPath, strings.NewReader(payload))
 		req.Header.Set("Authorization", "Bearer "+token)
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, req)
 		return rec.Code
 	}
-	if got := as(body); got != http.StatusOK {
-		t.Fatalf("read only preview = %d", got)
-	}
-	if got := as(apply); got != http.StatusForbidden {
-		t.Fatalf("read only apply = %d", got)
+	for _, tc := range []struct {
+		name, token, payload string
+		want                 int
+	}{
+		{"read only preview", reader, body, http.StatusForbidden},
+		{"read only apply", reader, apply, http.StatusForbidden},
+		{"write denied on the app, preview", limited, body, http.StatusOK},
+		{"write denied on the app, apply", limited, apply, http.StatusForbidden},
+	} {
+		if got := as(tc.token, tc.payload); got != tc.want {
+			t.Fatalf("%s = %d, want %d", tc.name, got, tc.want)
+		}
 	}
 	tmCall(t, rt, cookie, http.MethodPost, policyFixPath, unseen, http.StatusBadRequest, nil)
 	if got := policyFixApp(t, db); !reflect.DeepEqual(got.Resources, before.Resources) {

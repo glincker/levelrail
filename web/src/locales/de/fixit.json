@@ -319,5 +319,17 @@
     "keySaved": "{{name}} als Secret gespeichert. Behalten Sie ihn: Eine spätere Änderung macht Sitzungen und verschlüsselte Daten ungültig.",
     "keyExists": "{{name}} ist bereits gesetzt und wurde nicht ersetzt.",
     "addVolume": "Volume unter {{path}} hinzufügen"
+  },
+  "causeUi": {
+    "high": "Hohe Sicherheit",
+    "possible": "Mögliche Ursache",
+    "applied": "Korrektur angewendet.",
+    "hide": "Vorschau ausblenden",
+    "preview": "Korrektur ansehen",
+    "valueFor": "Wert für {{field}}",
+    "value": "Wert",
+    "redeploy": "Nach dem Anwenden neu deployen",
+    "applying": "Wird angewendet...",
+    "apply": "Korrektur anwenden"
   }
 }

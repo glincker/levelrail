@@ -19,6 +19,10 @@ import {
 import { chordFor } from '../components/shell/navModel'
 import type { PaletteItem } from '../components/commandPaletteData'
 import { appKeys } from '../queries/apps'
+import { databaseKeys } from '../queries/databases'
+import { triggerBackup } from '../queries/backupHistory'
+import { engineHasBackups } from '../lib/databaseCatalog'
+import type { DatabaseResource } from '../types/databaseDetail'
 import { nodeKeys, useCordonNode, useUncordonNode } from '../queries/nodes'
 import { domainKeys, type Domain } from '../queries/domains'
 import type { AppDetail } from '../types/appDetail'
@@ -339,6 +343,7 @@ function useCanvasNodeActions(): PaletteItem[] {
 
 function usePageResourceActions(): PaletteItem[] {
   const { t } = useTranslation('palette')
+  const tDatabases = useUntypedNamespaceT('databases')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { restartApp, redeployApp, stopApp, startApp } = usePaletteAppActions()
@@ -372,12 +377,24 @@ function usePageResourceActions(): PaletteItem[] {
             .getQueryData<Domain[]>(domainKeys.all)
             ?.find((d) => d.domain === id)?.service_name
         : undefined
+    const cached =
+      kind === 'database'
+        ? queryClient.getQueryData<DatabaseResource>(databaseKeys.detail(id))
+        : undefined
+    // External and still-provisioning databases have no container to act on.
+    const database =
+      cached && !cached.external && !cached.provision_state ? cached : undefined
+    const backupTarget =
+      database && !database.suspended && engineHasBackups(database.engine)
+        ? database.backup_target_id
+        : undefined
     const specs = pageActionSpecs(kind, {
       resource: id,
       schedulable: node?.schedulable,
       domainApp,
-      suspended: app?.suspended,
+      suspended: database ? Boolean(database.suspended) : app?.suspended,
       isStatic,
+      backupReady: Boolean(backupTarget),
     })
     const onDone = (title: string) => toast.add({ title, type: 'success' })
     const onFail = (e: Error) => toast.add({ title: e.message, type: 'error' })
@@ -395,6 +412,14 @@ function usePageResourceActions(): PaletteItem[] {
         case 'start':
           return () => {
             startApp(id)
+          }
+        case 'backup':
+          return () => {
+            if (!backupTarget) return
+            triggerBackup(id, { target_id: backupTarget }).then(
+              () => onDone(tDatabases('detail.backupStarted', { name: id })),
+              onFail,
+            )
           }
         case 'redeploy':
           return () => {
@@ -458,6 +483,7 @@ function usePageResourceActions(): PaletteItem[] {
     id,
     queryClient,
     t,
+    tDatabases,
     navigate,
     restartApp,
     redeployApp,

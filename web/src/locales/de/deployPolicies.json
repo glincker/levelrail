@@ -105,6 +105,11 @@
     "require_egress_policy": {
       "title": "Egress-Richtlinie verlangen",
       "hint": "Apps müssen ausgehenden Verkehr mit einer Zulassungsliste begrenzen."
+    },
+    "refused_licenses": {
+      "title": "Abgelehnte Lizenzen",
+      "hint": "SPDX-IDs, durch Kommas getrennt. Benötigt eine SBOM zum Image; ein Image ohne SBOM besteht die Prüfung.",
+      "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
   "save": "Richtlinie speichern",
@@ -251,5 +256,10 @@
     "submit": "Erlauben",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage"
+  },
+  "licenseFix": {
+    "allow": "Befristet erlauben",
+    "hint": "Paket aktualisieren und neu bauen, oder",
+    "askAdmin": "Ein Administrator kann diese Regel befristet erlauben."
   }
 }

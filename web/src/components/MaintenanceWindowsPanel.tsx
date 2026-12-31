@@ -46,6 +46,7 @@ import {
 import type { MaintenanceScope, MaintenanceWindow } from '../types/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
 import { serverUrl, useServerBase } from '../lib/serverAddress'
+import { LoadError } from './LoadError'
 import { AppNameChecklist, NodeNameChecklist } from './NameChecklist'
 
 const SCOPES: MaintenanceScope[] = ['all', 'app', 'node']
@@ -471,7 +472,7 @@ function CalendarFeedRow() {
 }
 
 export function MaintenanceWindowsPanel() {
-  const { data, isLoading, error } = useMaintenanceWindows()
+  const { data, isLoading, error, refetch } = useMaintenanceWindows()
   const windows = data ?? []
   const { t } = useTranslation('common')
   const { t: tm } = useTranslation('maintenance')
@@ -493,7 +494,12 @@ export function MaintenanceWindowsPanel() {
       {isLoading ? (
         <TableSkeleton columnCount={6} rowCount={3} />
       ) : error ? (
-        <p className="text-sm text-destructive">{error.message}</p>
+        <LoadError
+          error={error}
+          onRetry={() => {
+            void refetch()
+          }}
+        />
       ) : windows.length === 0 ? (
         <EmptyState
           icon={<CalendarGlassIcon className="size-6" />}

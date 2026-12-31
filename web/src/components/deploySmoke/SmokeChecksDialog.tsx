@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ interface Row {
   id: number
   path: string
   status: string
+  contains: string
 }
 
 /** SmokeChecksDialog edits the paths an app must answer after each deploy. */
@@ -38,9 +40,11 @@ export function SmokeChecksDialog({
     (saved.checks.length > 0
       ? saved.checks
       : [{ path: '/', status: '200-399' }]
-    ).map((c, i) => ({ id: i, ...c })),
+    ).map((c, i) => ({ contains: '', ...c, id: i })),
   )
   const nextId = useRef(rows.length)
+  const [addedId, setAddedId] = useState<number>()
+  const addButton = useRef<HTMLButtonElement>(null)
   const [onFailure, setOnFailure] = useState<SmokeOnFailure>(saved.on_failure)
   const [attempts, setAttempts] = useState(String(saved.attempts ?? ''))
   const [timeout, setTimeoutText] = useState(saved.timeout ?? '')
@@ -57,7 +61,11 @@ export function SmokeChecksDialog({
         enabled,
         checks: rows
           .filter((r) => r.path.trim() !== '')
-          .map((r) => ({ path: r.path.trim(), status: r.status.trim() })),
+          .map((r) => ({
+            path: r.path.trim(),
+            status: r.status.trim(),
+            ...(r.contains === '' ? {} : { contains: r.contains }),
+          })),
         on_failure: onFailure,
         attempts: attempts === '' ? null : Number(attempts),
         timeout: timeout.trim() === '' ? null : timeout.trim(),
@@ -105,8 +113,9 @@ export function SmokeChecksDialog({
             {t('smoke.form.paths')}
           </legend>
           {rows.map((row, i) => (
-            <div key={row.id} className="flex items-center gap-2">
+            <div key={row.id} className="flex flex-wrap items-center gap-2">
               <Input
+                autoFocus={row.id === addedId}
                 className="min-w-0 flex-1 font-mono"
                 aria-label={t('smoke.form.path', { n: i + 1 })}
                 placeholder="/health"
@@ -130,22 +139,40 @@ export function SmokeChecksDialog({
                 size="icon-sm"
                 aria-label={t('smoke.form.remove', { n: i + 1 })}
                 onClick={() => {
-                  setRows(rows.filter((r) => r.id !== row.id))
+                  // The pressed button unmounts, so hand focus to a stable one.
+                  flushSync(() => {
+                    setRows(rows.filter((r) => r.id !== row.id))
+                  })
+                  addButton.current?.focus()
                 }}
               >
                 <XGlassIcon className="size-4" aria-hidden="true" />
               </Button>
+              <Input
+                className="basis-full font-mono"
+                aria-label={t('smoke.form.contains', { n: i + 1 })}
+                aria-describedby={`${id}-contains-hint`}
+                placeholder={t('smoke.form.containsPlaceholder')}
+                maxLength={256}
+                value={row.contains}
+                onChange={(e) => {
+                  change(row.id, { contains: e.target.value })
+                }}
+              />
             </div>
           ))}
           <Button
+            ref={addButton}
             type="button"
             variant="outline"
             size="sm"
             disabled={rows.length >= saved.effective.max_checks}
             onClick={() => {
+              const rowId = nextId.current++
+              setAddedId(rowId)
               setRows([
                 ...rows,
-                { id: nextId.current++, path: '', status: '200-399' },
+                { id: rowId, path: '', status: '200-399', contains: '' },
               ])
             }}
           >
@@ -154,6 +181,12 @@ export function SmokeChecksDialog({
           </Button>
           <p className="text-xs text-muted-foreground">
             {t('smoke.form.pathsHint', { max: saved.effective.max_checks })}
+          </p>
+          <p
+            id={`${id}-contains-hint`}
+            className="text-xs text-muted-foreground"
+          >
+            {t('smoke.form.containsHint')}
           </p>
         </fieldset>
         <Field>

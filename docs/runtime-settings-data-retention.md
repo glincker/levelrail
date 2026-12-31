@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 164 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 170 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -201,6 +201,12 @@ description: The 164 runtime settings in the Data retention area, with defaults,
 | --- | --- | --- | --- |
 | `images.remove_max_per_request` | `200` | Most images one remove request may name or select, from 1 to 2000. Guards against a mistaken select-all. The next request uses a changed value. | int; value must be between 1 and 2000; seed `APP_IMAGES_REMOVE_MAX_PER_REQUEST` |
 
+## ingress
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `ingress.app_keys.usage_retention_days` | `90` | Daily request counts older than this are deleted. | int; value must be between 1 and 3650; seed `APP_INGRESS_APP_KEYS_USAGE_RETENTION_DAYS` |
+
 ## janitor
 
 | Key | Default | Description | Type, range, seed |
@@ -294,6 +300,16 @@ description: The 164 runtime settings in the Data retention area, with defaults,
 | --- | --- | --- | --- |
 | `spool.max_age_seconds` | `0` | Seconds an unfinished upload file may sit in the spool before the sweeper removes it. 0 uses the built-in default. | int; value must be between 0 and 604800; seed `LEVELRAIL_SPOOL_MAX_AGE_SECONDS` |
 | `spool.quota_bytes` | `0` | Most bytes the upload spool may hold. A source zip upload past the cap is refused with 507. 0 uses the built-in default. | int; value must be between 0 and 1099511627776; seed `LEVELRAIL_SPOOL_QUOTA_BYTES` |
+
+## terminal
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `terminal.recording.max_app_mb` | `500` | When one app's recordings exceed this, its oldest ones are removed and each removal is audited. Other apps are not affected. | int; value must be between 1 and 102400; seed `APP_TERMINAL_RECORDING_MAX_APP_MB` |
+| `terminal.recording.max_session_mb` | `10` | A recording stops at this much stored output and is marked truncated. The terminal keeps working unless recording is required. | int; value must be between 1 and 1024; seed `APP_TERMINAL_RECORDING_MAX_SESSION_MB` |
+| `terminal.recording.max_total_mb` | `5000` | When all recordings together exceed this, the app using the most loses its oldest ones first and each removal is audited. | int; value must be between 1 and 1048576; seed `APP_TERMINAL_RECORDING_MAX_TOTAL_MB` |
+| `terminal.recording.queue_chunks` | `256` | Output reads that may wait to be stored. A full queue ends the recording as truncated. | int; value must be between 1 and 4096; seed `APP_TERMINAL_RECORDING_QUEUE_CHUNKS` |
+| `terminal.recording.retention_days` | `30` | Recordings older than this are deleted. | int; value must be between 1 and 3650; seed `APP_TERMINAL_RECORDING_RETENTION_DAYS` |
 
 ## unused
 

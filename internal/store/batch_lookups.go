@@ -331,3 +331,68 @@ func (db *DB) LatestDatabaseProvisionAttempts(ctx context.Context, names []strin
 	}
 	return out, rows.Err()
 }
+
+// LatestBackupsForDatabases returns the newest backup of each named database in one query;
+// databases without a backup are absent.
+func (db *DB) LatestBackupsForDatabases(ctx context.Context, names []string) (map[string]BackupHistory, error) {
+	out := make(map[string]BackupHistory, len(names))
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode database names: %w", err)
+	}
+	rows, err := db.reader().QueryContext(ctx, `
+		SELECT `+backupHistoryColumns+` FROM (
+			SELECT *, ROW_NUMBER() OVER (PARTITION BY database_name ORDER BY started_at DESC) AS rn
+			FROM backup_history WHERE database_name IN (SELECT value FROM json_each(?))
+		) WHERE rn = 1
+	`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: latest backups: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	history, err := scanBackupHistoryRows(rows)
+	if err != nil {
+		return nil, fmt.Errorf("store: latest backups: %w", err)
+	}
+	for _, h := range history {
+		out[h.DatabaseName] = h
+	}
+	return out, nil
+}
+
+// ListServicesByApps is ListServicesByApp for many apps in one query; apps without members are absent.
+func (db *DB) ListServicesByApps(ctx context.Context, appIDs []string) (map[string][]DesiredService, error) {
+	out := make(map[string][]DesiredService, len(appIDs))
+	if len(appIDs) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(appIDs)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode app ids: %w", err)
+	}
+	member := strings.Replace(appMemberFilter, "app_id = ?", "app_id IN (SELECT value FROM json_each(?))", 1)
+	rows, err := db.reader().QueryContext(ctx, `
+		SELECT `+desiredServiceColumns+`
+		FROM desired_services
+		WHERE `+member+`
+		ORDER BY name
+	`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: list services for apps: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		svc, err := scanDesiredService(rows.Scan)
+		if err != nil {
+			return nil, fmt.Errorf("store: scan desired service row: %w", err)
+		}
+		out[svc.AppID] = append(out[svc.AppID], *svc)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate desired service rows: %w", err)
+	}
+	return out, nil
+}

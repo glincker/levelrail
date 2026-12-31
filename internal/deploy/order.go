@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -106,6 +107,43 @@ type PolicyAdmitter interface {
 	AdmitRunImage(ctx context.Context, name, image string) error
 	// AdmitBuildRepo claims the repo a build writes to; release runs when the deploy failed.
 	AdmitBuildRepo(ctx context.Context, name, repo string) (release func(), err error)
+}
+
+// ResolvedPolicyHook judges the content an image deploy resolved to, before it is saved. A tag says nothing
+// about its content until then.
+type ResolvedPolicyHook interface {
+	AdmitResolvedImage(ctx context.Context, svc store.DesiredService) error
+}
+
+// defaultResolvedPolicy is the process-wide gate every ImageTrigger falls back to.
+var defaultResolvedPolicy atomic.Pointer[ResolvedPolicyHook]
+
+// SetDefaultResolvedPolicy installs the shared gate used by triggers that set no hook of their own.
+func SetDefaultResolvedPolicy(h ResolvedPolicyHook) {
+	if h == nil {
+		defaultResolvedPolicy.Store(nil)
+		return
+	}
+	defaultResolvedPolicy.Store(&h)
+}
+
+func (t ImageTrigger) policyHook() ResolvedPolicyHook {
+	if t.Policy != nil {
+		return t.Policy
+	}
+	if h := defaultResolvedPolicy.Load(); h != nil {
+		return *h
+	}
+	return nil
+}
+
+type unresolvedImageKey struct{}
+
+// ImageUnresolved reports that the policy is asked about a tag whose content is still unknown and that
+// it will be asked again once the digest is.
+func ImageUnresolved(ctx context.Context) bool {
+	unresolved, _ := ctx.Value(unresolvedImageKey{}).(bool)
+	return unresolved
 }
 
 // ErrGainedMounts refuses a save that adds host mounts beside env that chooses what runs.

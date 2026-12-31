@@ -885,5 +885,26 @@
       "created": "Erstellt",
       "failed": "Fehlgeschlagen"
     }
+  },
+  "cloneDialog": {
+    "copied": "Wird kopiert",
+    "notCopied": "Wird nicht kopiert",
+    "copyData": "Volume-Daten kopieren ({{volumes}})",
+    "copyDataHelp": "Der Klon startet, sobald die Kopie fertig ist. Eine laufende App kann mitten im Schreiben kopiert werden; für eine konsistente Kopie vorher stoppen.",
+    "copySecrets_one": "{{count}} geheimen Wert kopieren",
+    "copySecrets_other": "{{count}} geheime Werte kopieren",
+    "copySecretsHelp": "Für den Klon neu verschlüsselt und nie angezeigt. Standardmäßig aus: Namen werden kopiert, Werte bleiben leer.",
+    "deriveDomains": "Neue Domains aus {{domains}} ableiten",
+    "deriveHelp": "Ergänzt das erste Label um den neuen App-Namen. Standardmäßig aus: Der Klon startet ohne Domains.",
+    "nameRequired": "Name ist erforderlich",
+    "cloned": "App \"{{name}}\" nach \"{{newName}}\" geklont.",
+    "clone": "Klonen",
+    "title": "\"{{name}}\" klonen",
+    "description": "Kopiert die Konfiguration in eine neue App. Klonen startet nie ein Deployment, Freigaben und Sperrfenster greifen also beim ersten Deployment des Klons.",
+    "newName": "Name der neuen App",
+    "newNamePlaceholder": "z. B. web-staging",
+    "cancel": "Abbrechen",
+    "cloning": "Wird geklont...",
+    "cloneApp": "App klonen"
   }
 }

@@ -1,5 +1,6 @@
 // id: dfa336b2c0e9
 
+import { LoadError } from '@/components/LoadError'
 import { copyText } from '@/lib/clipboard'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -738,6 +739,22 @@ export function StackSyncCard({
   const { t } = useTranslation('stackSync')
   const query = useQuery(stackSyncQueryOptions(name))
   const info = query.data
+  if (
+    query.isError &&
+    !info &&
+    !(
+      query.error instanceof ApiError &&
+      [403, 404, 501].includes(query.error.status)
+    )
+  ) {
+    return (
+      <LoadError
+        title={t('title')}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
   if (!info) return null
   const initial = info.config ?? EMPTY
 

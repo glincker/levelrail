@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/exposure"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -20,17 +21,45 @@ func (c *postureCache) invalidateAll() {
 	c.mu.Unlock()
 }
 
-func (rt *Router) unshieldedDomains(ctx context.Context, domains []string) []string {
-	if rt.domainPolicy.store == nil {
-		return nil
+type domainPolicyBatchLister interface {
+	ListDomainTrafficPoliciesForDomains(ctx context.Context, domains []string) ([]store.DomainTrafficPolicy, error)
+}
+
+// trafficPoliciesFor returns every kind for domains, in one read when the store can.
+func (rt *Router) trafficPoliciesFor(ctx context.Context, domains []string) ([]store.DomainTrafficPolicy, error) {
+	if b, ok := rt.domainPolicy.store.(domainPolicyBatchLister); ok {
+		return b.ListDomainTrafficPoliciesForDomains(ctx, domains)
 	}
+	var out []store.DomainTrafficPolicy
+	for _, d := range domains {
+		rows, err := rt.domainPolicy.store.ListDomainTrafficPoliciesFor(ctx, d)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, rows...)
+	}
+	return out, nil
+}
+
+// shieldPoliciesFor is the shield row of each of domains that has one.
+func (rt *Router) shieldPoliciesFor(ctx context.Context, domains []string) (map[string]store.DomainTrafficPolicy, error) {
+	rows, err := rt.trafficPoliciesFor(ctx, domains)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]store.DomainTrafficPolicy{}
+	for _, row := range rows {
+		if row.Kind == trafficpolicy.KindShield {
+			out[row.Domain] = row
+		}
+	}
+	return out, nil
+}
+
+func unshieldedDomains(domains []string, shields map[string]store.DomainTrafficPolicy) []string {
 	var out []string
 	for _, d := range domains {
-		row, found, err := rt.domainPolicy.store.GetDomainTrafficPolicy(ctx, d, trafficpolicy.KindShield)
-		if err != nil {
-			rt.logger.Warn("api: reachability: read shield failed", slog.String("domain", d), slog.String("error", err.Error()))
-			continue
-		}
+		row, found := shields[d]
 		var sh trafficpolicy.Shield
 		if found && json.Unmarshal(row.Spec, &sh) == nil && sh.Enabled {
 			continue
@@ -50,8 +79,25 @@ func (rt *Router) reachabilityReport(ctx context.Context) (exposure.ReachReport,
 	if err != nil {
 		return exposure.ReachReport{}, err
 	}
+	var shields map[string]store.DomainTrafficPolicy
+	shieldsKnown := false
+	if rt.domainPolicy.store != nil {
+		var domains []string
+		for _, svc := range services {
+			domains = append(domains, svc.Domains...)
+		}
+		if shields, err = rt.shieldPoliciesFor(ctx, domains); err != nil {
+			rt.logger.Warn("api: reachability: read shields failed", slog.String("error", err.Error()))
+		} else {
+			shieldsKnown = true
+		}
+	}
 	for _, svc := range services {
-		in.Apps = append(in.Apps, exposure.ReachApp{Name: svc.Name, Domains: svc.Domains, Unshielded: rt.unshieldedDomains(ctx, svc.Domains)})
+		app := exposure.ReachApp{Name: svc.Name, Domains: svc.Domains}
+		if shieldsKnown {
+			app.Unshielded = unshieldedDomains(svc.Domains, shields)
+		}
+		in.Apps = append(in.Apps, app)
 	}
 	dbs, err := rt.databases.ListDesiredDatabases(ctx)
 	if err != nil {

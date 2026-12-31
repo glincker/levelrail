@@ -294,3 +294,55 @@ describe('useLogStream', () => {
     screen.getByText('stdout:ok|stderr:boom|stdout:plain text')
   })
 })
+
+describe('useLogStream pauseWhenHidden', () => {
+  function HiddenProbe() {
+    const { lines } = useLogStream('/s', { pauseWhenHidden: true })
+    return <p>lines:{lines.map((l) => l.line).join('|')}</p>
+  }
+
+  function setVisibility(state: DocumentVisibilityState): void {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubGlobal('EventSource', StubEventSource)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    StubEventSource.instances = []
+  })
+
+  it('closes after a delay and reconnects without duplicating lines', () => {
+    const close = vi.spyOn(StubEventSource.prototype, 'close')
+    render(<HiddenProbe />)
+    tick(() => {
+      latestSource().emitOpen()
+      latestSource().emitMessage(logEvent('a'))
+    })
+    act(() => {
+      setVisibility('hidden')
+      vi.advanceTimersByTime(1000)
+    })
+    expect(close).not.toHaveBeenCalled()
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(close).toHaveBeenCalledTimes(1)
+    act(() => {
+      setVisibility('visible')
+    })
+    expect(StubEventSource.instances).toHaveLength(2)
+    tick(() => {
+      latestSource().emitOpen()
+      latestSource().emitMessage(logEvent('a'))
+      latestSource().emitMessage(logEvent('b'))
+    })
+    expect(screen.getByText('lines:a|b')).toBeDefined()
+  })
+})

@@ -192,7 +192,7 @@ func (db *DB) AddStatusWebhookDelivery(ctx context.Context, d StatusWebhookDeliv
 		(id, webhook_id, event_id, event_type, payload, state, attempts, next_attempt_at, last_status, last_error, created_at, delivered_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		d.ID, d.WebhookID, d.EventID, d.EventType, d.Payload, d.State, d.Attempts, statusTime(d.NextAttemptAt),
-		d.LastStatus, d.LastError, statusTime(d.CreatedAt), delivered)
+		d.LastStatus, d.LastError, d.CreatedAt.UTC().Format(appEventTimeFormat), delivered)
 	if err != nil {
 		return false, fmt.Errorf("store: add status webhook delivery: %w", err)
 	}

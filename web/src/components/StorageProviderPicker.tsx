@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { SelectedMark, selectableCardClass } from './ui/selectable-card'
 import { BrandTile } from './BrandLogoBadge'
 import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
@@ -14,10 +15,11 @@ export function StorageProviderPicker({
   value: StoragePreset
   onChange: (next: StoragePreset) => void
 }) {
+  const { t } = useTranslation('backups')
   return (
     <div
       role="radiogroup"
-      aria-label="Storage provider"
+      aria-label={t('providerPicker.label')}
       className="grid grid-cols-2 gap-2 sm:grid-cols-3"
     >
       {providers.map((p) => {

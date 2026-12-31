@@ -69,5 +69,13 @@
   "filter": {
     "label": "Filtrar por nombre",
     "noMatch": "Ningún sandbox coincide."
+  },
+  "bulk": {
+    "action": "Eliminar finalizados ({{count}})",
+    "title": "¿Eliminar los sandboxes fallidos y caducados ({{count}})?",
+    "consequence": "Sus apps, entornos y URLs se eliminan ahora.",
+    "confirm": "Eliminar sandboxes",
+    "pending": "Eliminando...",
+    "result": "{{deleted}} eliminados, {{failed}} con error"
   }
 }

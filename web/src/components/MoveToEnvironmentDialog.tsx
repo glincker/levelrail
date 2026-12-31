@@ -110,7 +110,15 @@ export function MoveToEnvironmentDialog({
         <div className="grid gap-4">
           {!projectId ? (
             <p className="text-sm text-muted-foreground">
-              {t('tagEnv.needProject')}
+              {t('tagEnv.needProject')}{' '}
+              <a
+                href="/projects"
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                {t('tagEnv.goProjects')}
+              </a>
             </p>
           ) : environmentList.isError && !environmentList.data ? (
             <LoadError
@@ -119,7 +127,15 @@ export function MoveToEnvironmentDialog({
             />
           ) : environments.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {t('tagEnv.noEnvironments')}
+              {t('tagEnv.noEnvironments')}{' '}
+              <a
+                href={`/projects/${encodeURIComponent(projectId)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                {t('tagEnv.addEnvironment')}
+              </a>
             </p>
           ) : (
             <div className="space-y-1.5">

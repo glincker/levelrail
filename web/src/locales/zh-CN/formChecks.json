@@ -138,5 +138,11 @@
         "apexNs": "根域上的 NS 记录无法编辑。"
       }
     }
-  }
+  },
+  "cronFields": "Cron 表达式需要 5 个字段：分 时 日 月 星期",
+  "time": "请输入有效时间",
+  "backupTarget": "请选择备份目标",
+  "retention": "保留值必须是 0 或更大的整数",
+  "keyRequired": "键为必填项",
+  "duplicateKey": "键重复"
 }

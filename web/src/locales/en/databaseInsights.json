@@ -1,0 +1,24 @@
+{
+  "report": {
+    "download": "Download report"
+  },
+  "schema": {
+    "markdown": "Export Markdown",
+    "mermaid": "Export Mermaid"
+  },
+  "estimate": {
+    "unknown": "Restore time: unknown, no past restore of this database",
+    "seconds": "Past restores took about {{value}} s (median of {{samples}})",
+    "minutes": "Past restores took about {{value}} min (median of {{samples}})"
+  },
+  "days": {
+    "title": "Backups, last 30 days",
+    "state": {
+      "succeeded": "Succeeded",
+      "mixed": "Some failed",
+      "failed": "Failed only",
+      "running": "Running",
+      "none": "No run"
+    }
+  }
+}

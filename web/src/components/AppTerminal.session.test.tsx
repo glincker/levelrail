@@ -96,3 +96,16 @@ it('sends the current size once the socket opens', () => {
     JSON.stringify({ type: 'resize', rows: 24, cols: 80 }),
   )
 })
+
+it('says the session is recorded once the server reports it', async () => {
+  render(<AppTerminal name="web" debugCopyId="dbg1" />)
+  const socket = FakeSocket.all.at(-1) as FakeSocket
+  expect(screen.queryByText(/This session is recorded/)).toBeNull()
+  act(() => {
+    const deliver = socket.onmessage as unknown as (e: { data: string }) => void
+    deliver({ data: '{"type":"recording"}' })
+  })
+  expect(
+    await screen.findByText(/This session is recorded/),
+  ).toBeInTheDocument()
+})

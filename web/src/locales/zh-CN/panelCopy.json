@@ -1,0 +1,228 @@
+{
+  "top": {
+    "title": "资源消耗排行",
+    "cpu": "CPU",
+    "memory": "内存",
+    "network": "网络",
+    "disk": "磁盘",
+    "inOut": "入 {{rx}} / 出 {{tx}}",
+    "readWritten": "读取 {{read}} / 写入 {{written}}"
+  },
+  "stage": {
+    "title": "快速导航",
+    "description": "随时按住 L 即可呼出。选择一个目标，或用方向键切换。按 Escape 关闭。",
+    "goTo": "前往",
+    "goToLabel": "前往 {{label}}",
+    "close": "关闭"
+  },
+  "gitRepo": {
+    "selected": "已选择："
+  },
+  "integration": {
+    "attach": "添加集成",
+    "attachTitle": "添加一个集成",
+    "fillHint": "填写此集成所需的字段。这些值会加密存储，且不会再次显示。",
+    "pickHint": "选择一个工具并粘贴其密钥。下次部署时它们会作为环境变量传给应用。",
+    "back": "返回",
+    "optional": "（可选）",
+    "defaultsTo": "留空时默认为 {{value}}。",
+    "docs": "{{name}} 配置文档",
+    "attaching": "添加中...",
+    "submit": "添加",
+    "search": "搜索集成",
+    "searchPlaceholder": "搜索集成...",
+    "allAttached": "所有可用的集成都已添加。",
+    "noMatch": "没有与“{{search}}”匹配的集成。",
+    "required": "{{name}} 为必填项",
+    "attachedTitle": "已添加集成。",
+    "attachedDescription": "{{name}} 的环境变量将在 {{app}} 下次部署时注入。",
+    "failed": "无法添加集成。"
+  },
+  "secret": {
+    "notConfigured": "此服务器未配置密钥存储",
+    "notConfiguredBody": "控制平面启动时未设置 APP_MASTER_KEY，因此无法加密或存储密钥值。请设置 APP_MASTER_KEY 并重启控制平面。",
+    "set": "设置于 {{age}}",
+    "needsRotation": "需要轮换",
+    "key": "键",
+    "value": "值",
+    "valuePlaceholder": "密钥值",
+    "hide": "隐藏值",
+    "show": "显示值"
+  },
+  "chat": {
+    "history": "历史记录",
+    "noSessions": "暂无历史会话。",
+    "current": "当前会话",
+    "resume": "恢复会话",
+    "delete": "删除此会话",
+    "newChat": "新建对话",
+    "emptyTitle": "询问有关你平台的问题",
+    "emptyDescription": "日志、指标、部署历史和崩溃循环诊断会自动读取。任何改变状态的操作（部署、回滚、重启）都会先等待你的批准。"
+  },
+  "env": {
+    "notFound": "在项目“{{name}}”中未找到环境。",
+    "backTo": "返回 {{name}}",
+    "compare": "比较",
+    "others": "其他环境",
+    "backToProjects": "返回项目列表"
+  },
+  "api": {
+    "noDescription": "此路由尚未生成说明。",
+    "requestBody": "请求体 (JSON)",
+    "exampleResponse": "响应示例",
+    "sending": "发送中…",
+    "tryIt": "试一试",
+    "mutating": "这会向此实例发送真实的 {{method}} 请求，而非模拟。",
+    "networkError": "网络错误"
+  },
+  "meshKey": {
+    "rotate": "轮换密钥",
+    "title": "轮换“{{name}}”的 WireGuard 密钥？",
+    "subtitle": "生成新的密钥对并立即作为此节点的网格身份。其他节点会在下一次协调时获取新公钥，并非即时生效，因此在全部同步前此节点可能短暂重连。请在下方查看轮换状态以确认完成。",
+    "cancel": "取消",
+    "rotating": "轮换中...",
+    "done": "已轮换“{{name}}”的密钥。",
+    "waiting": "正在等待集群确认新密钥。"
+  },
+  "tiles": {
+    "cpu": "CPU",
+    "memory": "内存",
+    "about": "关于{{label}}",
+    "trend": "{{label}}趋势",
+    "usage": "{{label}}使用率",
+    "na": "无",
+    "cpuLimit": "上限 {{cores}} CPU",
+    "noCpuLimit": "未设置 CPU 上限",
+    "memLimit": "共 {{limit}}",
+    "noMemLimit": "未设置内存上限",
+    "cpuInfo": "最近 15 分钟的容器 CPU 使用情况。",
+    "memInfo": "容器已用内存；如设置了上限则与上限比较。"
+  },
+  "image": {
+    "copyLabel": "复制固定的镜像引用",
+    "noDigest": "没有可复制的已验证摘要",
+    "copied": "已复制",
+    "copy": "复制",
+    "tagOnly": "仅有标签。本次部署未验证镜像仓库摘要。",
+    "mismatch": "正在运行的容器与此镜像不一致。"
+  },
+  "preflight": {
+    "checking": "检查中...",
+    "title": "预检",
+    "run": "运行预检",
+    "beforeCreate": "创建前检查"
+  },
+  "move": {
+    "plan": "计划",
+    "downtime": "停机",
+    "duration": "停机持续到所有卷复制完成，因此随卷大小增长。源卷永远不会被删除。",
+    "noRollback": "没有自动健康检查或回滚：若某一步失败，应用保持停止，此处会显示失败步骤，可安全重试。"
+  },
+  "githubApp": {
+    "installedTitle": "GitHub App 已安装。",
+    "installedDescription": "现在可以选择仓库了。"
+  },
+  "wizard": {
+    "continue": "继续",
+    "skip": "跳过此步骤"
+  },
+  "confirm": {
+    "keep": "保持不变"
+  },
+  "role": {
+    "label": "角色",
+    "custom": "自定义",
+    "customDescription": "手动挑选的权限组合，与任何预设角色都不一致。"
+  },
+  "protected": {
+    "notice": "“{{name}}”是受保护的环境。请确认你要继续。",
+    "ack": "我已了解并要继续。"
+  },
+  "probe": {
+    "title": "就绪探针尝试记录",
+    "attempt": "第 {{number}} 次尝试",
+    "ok": "成功",
+    "okWithCode": "成功 ({{code}})",
+    "failed": "失败",
+    "badgeOk": "成功",
+    "badgeFail": "失败"
+  },
+  "more": {
+    "abilities": "权限",
+    "filterByAgent": "按代理筛选",
+    "createRule": "创建规则",
+    "git": {
+      "created": "应用“{{name}}”已创建，构建已触发。",
+      "watching": "正在查看构建日志。",
+      "source": "来源",
+      "name": "名称",
+      "namePlaceholder": "例如 marketing-site",
+      "build": "构建",
+      "creating": "正在创建...",
+      "connecting": "正在连接...",
+      "building": "正在构建...",
+      "retry": "重试构建",
+      "submit": "构建并部署"
+    },
+    "create": {
+      "docker-image": {
+        "label": "Docker 镜像",
+        "description": "您已构建镜像并推送到 Docker 可以拉取的位置。"
+      },
+      "dockerfile-git": {
+        "label": "从 git 部署",
+        "description": "指定您的代码仓库，我们会为您构建并部署。"
+      },
+      "docker-compose": {
+        "label": "Docker Compose",
+        "description": "粘贴或上传 compose.yaml，一次部署其中定义的所有服务。"
+      },
+      "browse-templates": {
+        "label": "浏览模板",
+        "description": "从精选目录中选择可直接部署的服务，例如 n8n、Gitea 和 MinIO。"
+      }
+    },
+    "noResources": "没有与“{{search}}”匹配的资源。",
+    "frequency": "频率",
+    "cronHelp": "标准 5 段 cron：分 时 日 月 星期。",
+    "chart": {
+      "memory_usage_bytes": "用量",
+      "memory_limit_bytes": "上限",
+      "network_rx_bytes": "接收",
+      "network_tx_bytes": "发送",
+      "disk_read_bytes": "读取",
+      "disk_write_bytes": "写入"
+    },
+    "detecting": "正在检测...",
+    "detected": "检测到：{{name}}",
+    "role": "角色",
+    "run": {
+      "status": "状态",
+      "run": "运行",
+      "trigger": "触发方式",
+      "ref": "引用",
+      "started": "开始时间",
+      "duration": "耗时"
+    },
+    "view": "查看",
+    "restores": "恢复记录",
+    "trial": "试用",
+    "p95": "p95 延迟",
+    "errorRate": "5xx 错误率",
+    "never": "从未",
+    "currentProduction": "当前生产版本",
+    "currentRelease": "（当前版本）",
+    "formFieldsFailed": "无法加载表单字段。请刷新页面后重试。",
+    "thisControlPlane": "当前控制平面（本地）",
+    "noPublicUrl": "尚无公开 URL。",
+    "addDomain": "添加域名",
+    "urlCopied": "URL 已复制",
+    "copyUrl": "复制 URL",
+    "watchLive": "实时查看",
+    "allApps": "所有应用",
+    "requestRate": "最近一小时请求速率",
+    "noApps": "尚无应用",
+    "repository": "代码仓库",
+    "breadcrumb": "面包屑导航"
+  }
+}

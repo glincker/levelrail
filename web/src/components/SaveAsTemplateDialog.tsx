@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import { useState } from 'react'
 import type { DialogControl } from './dialogControl'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -29,7 +31,10 @@ import { useSaveAppAsTemplate } from '../queries/customTemplates'
 import type { CustomTemplateDetail } from '../queries/customTemplates'
 
 const saveAsTemplateSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('templates:saveAs.nameRequired') }),
   description: z.string().trim().optional(),
 })
 type SaveAsTemplateFormValues = z.infer<typeof saveAsTemplateSchema>
@@ -37,6 +42,7 @@ type SaveAsTemplateFormValues = z.infer<typeof saveAsTemplateSchema>
 // Shown after the save succeeds: which env keys need a real value.
 // No secret value is ever captured, only the key names.
 function SavedTemplateSummary({ result }: { result: CustomTemplateDetail }) {
+  const { t } = useTranslation('templates')
   const keys = result.required_env_keys ?? []
   return (
     <div className="space-y-3">
@@ -47,21 +53,17 @@ function SavedTemplateSummary({ result }: { result: CustomTemplateDetail }) {
           aria-hidden="true"
         />
         <AlertDescription>
-          &ldquo;{result.name}&rdquo; is saved. It now appears under &ldquo;Your
-          templates&rdquo; in the template marketplace, ready to deploy again.
+          {t('saveAs.savedBody', { name: result.name })}
         </AlertDescription>
       </Alert>
       <div className="space-y-1.5 rounded-md border border-border p-3 text-sm">
         <p className="font-medium text-foreground">
           {keys.length > 0
-            ? `${keys.length} env var${keys.length === 1 ? '' : 's'} will need a value`
-            : 'No secret values were captured'}
+            ? t('saveAs.needValue', { count: keys.length })
+            : t('saveAs.noSecrets')}
         </p>
         <p className="text-xs text-muted-foreground">
-          Secret, database, and vault-backed env values are never copied into a
-          template, only the key name. Deploying this template will ask for a
-          real value before it can start, the same way a built-in catalog entry
-          that needs configuration already does.
+          {t('saveAs.secretHint')}
         </p>
         {keys.length > 0 ? (
           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -87,6 +89,7 @@ export function SaveAsTemplateDialog({
   appName: string
   control?: DialogControl
 }) {
+  const { t } = useTranslation('templates')
   const [internalOpen, setInternalOpen] = useState(false)
   const open = control?.open ?? internalOpen
   const setOpen = (next: boolean) => {
@@ -120,7 +123,7 @@ export function SaveAsTemplateDialog({
       {
         onSuccess: () => {
           toast.add({
-            title: `Saved "${values.name.trim()}" as a template.`,
+            title: t('saveAs.savedToast', { name: values.name.trim() }),
             type: 'success',
           })
         },
@@ -139,7 +142,7 @@ export function SaveAsTemplateDialog({
             render={<Button type="button" variant="outline" size="sm" />}
           >
             <PackageGlassIcon className="size-5" aria-hidden="true" />
-            Save as template
+            {t('saveAs.trigger')}{' '}
           </DialogTrigger>
         )
       }
@@ -149,10 +152,9 @@ export function SaveAsTemplateDialog({
         {saveAsTemplate.data ? (
           <>
             <ModalHeader>
-              <DialogTitle>Template saved</DialogTitle>
+              <DialogTitle>{t('saveAs.savedTitle')}</DialogTitle>
               <DialogDescription>
-                &ldquo;{appName}&rdquo;&apos;s current configuration is now a
-                reusable template.
+                {t('saveAs.savedDesc', { name: appName })}
               </DialogDescription>
             </ModalHeader>
             <SavedTemplateSummary result={saveAsTemplate.data} />
@@ -163,22 +165,16 @@ export function SaveAsTemplateDialog({
                   handleOpenChange(false)
                 }}
               >
-                Done
+                {' '}
+                {t('saveAs.done')}{' '}
               </Button>
             </ModalFooter>
           </>
         ) : (
           <>
             <ModalHeader>
-              <DialogTitle>
-                Save &ldquo;{appName}&rdquo; as a template
-              </DialogTitle>
-              <DialogDescription>
-                Captures this app&apos;s image, ports, env, volumes, command,
-                health check, and limits as a one-click template you or a
-                teammate can deploy again. Secret, database, and vault-backed
-                env values are never captured, only their key names.
-              </DialogDescription>
+              <DialogTitle>{t('saveAs.title', { name: appName })}</DialogTitle>
+              <DialogDescription>{t('saveAs.desc')}</DialogDescription>
             </ModalHeader>
             <form
               onSubmit={(e) => {
@@ -188,7 +184,7 @@ export function SaveAsTemplateDialog({
             >
               <Field>
                 <FieldLabel htmlFor="save-as-template-name">
-                  Template name
+                  {t('saveAs.nameLabel')}{' '}
                 </FieldLabel>
                 <Input id="save-as-template-name" {...register('name')} />
                 <FieldError errors={[formState.errors.name]} />
@@ -196,12 +192,12 @@ export function SaveAsTemplateDialog({
 
               <Field>
                 <FieldLabel htmlFor="save-as-template-description">
-                  Description (optional)
+                  {t('saveAs.descLabel')}{' '}
                 </FieldLabel>
                 <Textarea
                   id="save-as-template-description"
                   rows={3}
-                  placeholder="What this stack is, so a teammate recognizes it later"
+                  placeholder={t('saveAs.descPlaceholder')}
                   {...register('description')}
                 />
               </Field>
@@ -227,10 +223,13 @@ export function SaveAsTemplateDialog({
                     handleOpenChange(false)
                   }}
                 >
-                  Cancel
+                  {' '}
+                  {t('saveAs.cancel')}{' '}
                 </Button>
                 <Button type="submit" disabled={saveAsTemplate.isPending}>
-                  {saveAsTemplate.isPending ? 'Saving...' : 'Save template'}
+                  {saveAsTemplate.isPending
+                    ? t('saveAs.saving')
+                    : t('saveAs.save')}
                 </Button>
               </ModalFooter>
             </form>

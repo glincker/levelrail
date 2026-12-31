@@ -54,8 +54,8 @@ export interface DnsApplyResult {
   records?: AppliedRecord[]
 }
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(path, { signal })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -65,9 +65,10 @@ async function getJson<T>(path: string): Promise<T> {
   return (await res.json()) as T
 }
 
-export const detectDnsProvider = (domain: string) =>
+export const detectDnsProvider = (domain: string, signal?: AbortSignal) =>
   getJson<DnsDetection>(
     `/api/v1/domains/dns-provider?domain=${encodeURIComponent(domain)}`,
+    signal,
   )
 
 export const fetchMailDnsDomains = () =>
@@ -99,11 +100,16 @@ interface GoLiveResult {
 const GO_LIVE_HASH = 'go-live'
 const DEFAULT_TTL = 300
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   })
   if (!res.ok) {
     throw new ApiError(
@@ -150,11 +156,13 @@ function goLivePlan(
 export async function planDomainDns(
   domain: string,
   app?: string,
+  signal?: AbortSignal,
 ): Promise<MailPlan> {
   if (app) {
     const out = await postJson<{ plans?: GoLiveResult[] }>(
       `/api/v1/apps/${encodeURIComponent(app)}/domains/go-live/plan`,
       { domain },
+      signal,
     )
     const first = out.plans?.[0] ?? {}
     const plan = goLivePlan(domain, first, first.plan_hash || GO_LIVE_HASH)
@@ -162,6 +170,7 @@ export async function planDomainDns(
   }
   const addr = await getJson<ServerAddressRecords>(
     `/api/v1/system/server-address?domain=${encodeURIComponent(domain)}`,
+    signal,
   )
   // Alternatives (a CNAME beside A/AAAA) would conflict if copied together.
   const changes = (addr.records ?? [])

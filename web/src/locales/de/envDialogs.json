@@ -118,5 +118,42 @@
       "auto_promote_production_source": "Auto-Promotion funktioniert nur für Apps außerhalb der Produktion.",
       "auto_promote_credential": "Mit dieser Anmeldung kann nicht selbstständig promotet werden. Nutze ein Benutzerkonto oder ein Token, das beide Apps deployen darf."
     }
+  },
+  "paste": {
+    "trigger": ".env einfügen",
+    "description": "Text im .env-Format einfügen oder eine .env-Datei laden. Kommentare, ein export-Präfix und Anführungszeichen werden verarbeitet, mehrzeilige Werte werden unterstützt. Vorschau prüfen und mit Importieren übernehmen. Danach auf Variablen speichern klicken, um sie anzuwenden.",
+    "drop": ".env-Datei hierher ziehen oder",
+    "browse": "Datei auswählen",
+    "upload": ".env-Datei hochladen",
+    "content": ".env-Inhalt einfügen",
+    "noPairs": "Keine key=value-Paare in {{name}} gefunden.",
+    "readError": "{{name}} konnte nicht gelesen werden.",
+    "preview": "Importvorschau",
+    "key": "Schlüssel",
+    "value": "Wert",
+    "result": "Ergebnis",
+    "status": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "unchanged": "Unverändert",
+      "kept": "Vorhandenen behalten"
+    },
+    "countNew_one": "{{count}} neu",
+    "countNew_other": "{{count}} neu",
+    "countChanged_one": "{{count}} geändert",
+    "countChanged_other": "{{count}} geändert",
+    "countUnchanged_one": "{{count}} unverändert",
+    "countUnchanged_other": "{{count}} unverändert",
+    "conflict": "Umgang mit Konflikten",
+    "overwrite": "Geänderte Werte überschreiben",
+    "keep": "Vorhandene Werte behalten",
+    "cancel": "Abbrechen",
+    "import": "Importieren"
+  },
+  "activity": {
+    "title": "Letzte Aktivität",
+    "description": "Konfigurationsänderungen an dieser App, neueste zuerst. Den vollständigen Verlauf aller Ressourcen zeigt <auditLink>Einstellungen &gt; Audit-Log</auditLink>.",
+    "updated": "Konfiguration aktualisiert",
+    "empty": "Noch keine Konfigurationsänderungen erfasst."
   }
 }

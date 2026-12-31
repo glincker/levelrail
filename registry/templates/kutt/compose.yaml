@@ -3,7 +3,7 @@ services:
         image: kutt/kutt:v3.2.6
         ports: ["3000"]
         environment:
-            DEFAULT_DOMAIN: localhost:3000
+            DEFAULT_DOMAIN: ${SERVICE_FQDN_KUTT:-localhost:3000}
             JWT_SECRET: ${SERVICE_HEX_64_JWT_SECRET}
             DB_CLIENT: pg
             DB_HOST: db

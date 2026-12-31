@@ -40,5 +40,10 @@
     "legend": "Bestimmte GPUs",
     "hint": "Nichts ankreuzen, um nach Anzahl zu wählen.",
     "option": "GPU {{index}}, {{name}}, {{free}} frei"
+  },
+  "composer": {
+    "placeholder": "Frag nach Logs, Metriken, Deploy-Verlauf...",
+    "label": "Nachricht",
+    "send": "Senden"
   }
 }

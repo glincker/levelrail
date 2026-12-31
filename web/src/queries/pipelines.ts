@@ -29,6 +29,7 @@ import { appKeys } from './apps'
 import { ownerKey, runUrl, type RunTarget } from '../lib/pipelineScope'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { readSignal } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -86,6 +87,15 @@ export function jsonInit(method: string, body?: unknown): RequestInit {
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   }
+}
+
+// A POST that starts work: resent after no answer, it starts only once.
+export function keyedRequest<T>(
+  url: string,
+  action: string,
+  init: RequestInit,
+): Promise<T> {
+  return withKeyedInit(url, init, (keyed) => requestJson<T>(url, action, keyed))
 }
 
 export function pipelineListQueryOptions(app: string) {
@@ -206,11 +216,11 @@ export function useEditPipeline() {
 export function usePipelineDefinitionGraph(yaml: string) {
   return useQuery({
     queryKey: graphKey(yaml),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await requestJson<{ graph: PipelineDefinitionGraphData }>(
         '/api/v1/pipelines/graph',
         'read pipeline graph',
-        jsonInit('POST', { yaml }),
+        { ...jsonInit('POST', { yaml }), signal },
       )
       return res.graph
     },
@@ -282,7 +292,7 @@ export function useStartPipelineRun(app: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: ({ name, req }: { name: string; req: PipelineStartRequest }) =>
-      requestJson<PipelineRun>(
+      keyedRequest<PipelineRun>(
         `${base(app)}/pipelines/${encodeURIComponent(name)}/runs`,
         'start pipeline run',
         jsonInit('POST', req),
@@ -312,7 +322,7 @@ export function useRerunPipelineRun(app: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      requestJson<PipelineRun>(
+      keyedRequest<PipelineRun>(
         `${base(app)}/pipeline-runs/${encodeURIComponent(id)}/rerun`,
         'rerun pipeline',
         { method: 'POST' },

@@ -51,6 +51,14 @@ describe('AlertInboxPanel row actions', () => {
     expect(screen.getByRole('group')).toBeTruthy()
   })
 
+  it('puts the target beside the rule name and the event in a badge', () => {
+    items = [base]
+    renderWithQuery(<AlertInboxPanel />)
+    expect(screen.getByText('fired').parentElement?.textContent).toBe(
+      'CPU high (web)fired',
+    )
+  })
+
   it('round trips the muted apps', () => {
     items = []
     prefs = {
@@ -67,6 +75,22 @@ describe('AlertInboxPanel row actions', () => {
       expect.objectContaining({ muted_apps: ['web', 'gone'] }),
       expect.anything(),
     )
+    prefs = undefined
+  })
+
+  it('links to notification channels when the digest has none to pick', () => {
+    items = []
+    prefs = {
+      min_severity: 'warning',
+      muted_apps: [],
+      digest_enabled: true,
+      digest_hour: 8,
+      digest_channel_id: '',
+    }
+    renderWithQuery(<AlertInboxPanel />)
+    expect(
+      document.querySelector('a[href="/settings/notification-channels"]'),
+    ).toBeTruthy()
     prefs = undefined
   })
 

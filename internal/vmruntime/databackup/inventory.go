@@ -6,11 +6,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Env names and defaults.
@@ -115,7 +116,7 @@ func (i Inventory) VolumeLabel(name string) string {
 	return "unnamed volume " + short
 }
 
-var unnamedVolume = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var unnamedVolume = lazyre.New(`^[0-9a-f]{64}$`)
 
 // List reads the volumes with their sizes and the containers. It changes nothing.
 func List(ctx context.Context, run Runner) (Inventory, error) {

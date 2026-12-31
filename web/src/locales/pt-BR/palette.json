@@ -617,5 +617,33 @@
       "node": "nó",
       "text": "palavra"
     }
+  },
+  "goTargets": {
+    "a": "Aplicativos",
+    "n": "Nós",
+    "s": "Status",
+    "d": "Domínios",
+    "r": "DNS",
+    "x": "Proxy",
+    "b": "Backups",
+    "l": "Balanceadores de carga",
+    "p": "Pipelines",
+    "m": "Modelos de IA",
+    "h": "Início",
+    "j": "Projetos",
+    "y": "Implantações",
+    "i": "Caixa de entrada",
+    "t": "Configurações"
+  },
+  "baseDocs": {
+    "palette": "Abrir a paleta de comandos",
+    "quickNav": "Abrir a navegação rápida",
+    "openCli": "Abrir a configuração da CLI",
+    "search": "Focar o campo de busca desta página",
+    "close": "Fechar uma caixa de diálogo ou sair da busca",
+    "moveRows": "Percorrer as linhas da lista",
+    "selectRow": "Selecionar a linha em foco da lista",
+    "openRow": "Abrir a linha em foco da lista",
+    "show": "Mostrar todos os atalhos de teclado"
   }
 }

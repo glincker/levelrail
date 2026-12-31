@@ -151,6 +151,44 @@ func TestRun(t *testing.T) {
 	}
 }
 
+func TestRunRequiresBodyText(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<h1>Something went wrong</h1>"))
+	}))
+	t.Cleanup(srv.Close)
+	u, err := url.Parse(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	port, err := strconv.Atoi(u.Port())
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := &docker.ContainerState{ID: "c1", Running: true, Ports: []docker.PortBinding{{ContainerPort: 3000, HostPort: port}}}
+	svc := store.DesiredService{Name: "web", Image: "web:1", Port: 3000}
+	run := func(rt docker.Runtime, svc store.DesiredService, contains string) Report {
+		r := Runner{Runtime: func(string) (docker.Runtime, error) { return rt, nil }}
+		return r.Run(context.Background(), svc, []store.SmokeCheck{{Path: "/", Status: "200", Contains: contains}}, 2*time.Second, "c1")
+	}
+	for contains, want := range map[string]string{"": store.SmokePassed, "went wrong": store.SmokePassed, "Welcome": store.SmokeFailed} {
+		if rep := run(fakeRuntime{state: state}, svc, contains); rep.Status != want {
+			t.Errorf("contains %q = %+v, want %s", contains, rep, want)
+		}
+	}
+	if rep := run(fakeRuntime{state: state}, svc, "Welcome"); !strings.Contains(rep.Message, `do not contain "Welcome"`) {
+		t.Errorf("message = %q, want the missing text named", rep.Message)
+	}
+	remote := svc
+	remote.NodeID = "node-2"
+	if rep := run(fakeAgent{fakeRuntime{state: state}, nil}, remote, "Welcome"); rep.Status != store.SmokeSkipped {
+		t.Errorf("body text through an agent = %+v, want skipped", rep)
+	}
+	if _, err := Normalize([]store.SmokeCheck{{Path: "/", Contains: strings.Repeat("a", maxContainsBytes+1)}}, 1); err == nil {
+		t.Error("Normalize accepted contains over the limit")
+	}
+}
+
 func TestRunMasksSecretsInTheReport(t *testing.T) {
 	t.Parallel()
 	const masked = "smoke-report-test-value"

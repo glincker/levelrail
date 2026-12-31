@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { EnvVarsForm } from './EnvVarsForm'
+import '../test/allI18n'
 
 const values = Object.fromEntries(
   Array.from({ length: 10 }, (_, i) => [`VAR_${i}`, `v${i}`]),

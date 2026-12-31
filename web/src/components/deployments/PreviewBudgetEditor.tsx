@@ -30,6 +30,7 @@ function BudgetForm() {
   const save = useSetRuntimeSetting()
   const [draft, setDraft] = useState<Record<string, string> | null>(null)
   const [error, setError] = useState('')
+  const [closed, setClosed] = useState(false)
   const current: Record<string, string> = {}
   for (const s of data?.settings ?? []) current[s.key] = String(s.value)
   if (FIELDS.some((f) => current[f.key] === undefined)) return null
@@ -40,6 +41,8 @@ function BudgetForm() {
         type="button"
         size="sm"
         variant="outline"
+        // Back from the form, so focus returns to where it was opened.
+        autoFocus={closed}
         onClick={() => {
           setError('')
           setDraft(current)
@@ -50,10 +53,16 @@ function BudgetForm() {
     )
   }
 
-  const valid = FIELDS.every((f) => {
+  const fieldValid = (f: (typeof FIELDS)[number]) => {
     const n = Number(draft[f.key])
     return draft[f.key] !== '' && Number.isInteger(n) && n >= 0 && n <= f.max
-  })
+  }
+  const valid = FIELDS.every(fieldValid)
+
+  function close() {
+    setClosed(true)
+    setDraft(null)
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -65,7 +74,7 @@ function BudgetForm() {
         if (value !== current[f.key])
           await save.mutateAsync({ key: f.key, value })
       }
-      setDraft(null)
+      close()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -79,12 +88,14 @@ function BudgetForm() {
       className="flex flex-wrap items-end gap-3 text-sm"
       onSubmit={(e) => void submit(e)}
     >
-      {FIELDS.map((f) => (
+      {FIELDS.map((f, i) => (
         <label key={f.key} className="block">
           {t(f.label)}
           <Input
             className="mt-1 w-36"
             type="number"
+            autoFocus={i === 0}
+            aria-invalid={!fieldValid(f)}
             inputMode="numeric"
             min={0}
             max={f.max}
@@ -96,12 +107,7 @@ function BudgetForm() {
       <Button type="submit" size="sm" disabled={!valid || save.isPending}>
         {t('save')}
       </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        onClick={() => setDraft(null)}
-      >
+      <Button type="button" size="sm" variant="ghost" onClick={close}>
         {t('cancel')}
       </Button>
       <p className="basis-full text-xs text-muted-foreground">{t('note')}</p>

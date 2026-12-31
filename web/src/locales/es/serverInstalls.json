@@ -15,5 +15,14 @@
   "tryAgain": "Reintentar",
   "dismiss": "Descartar",
   "remove": "Eliminar",
-  "loadError": "No se pudieron cargar las instalaciones por SSH: {{message}}"
+  "loadError": "No se pudieron cargar las instalaciones por SSH: {{message}}",
+  "hostKey": {
+    "title": "La clave de host del servidor cambió",
+    "body": "El servidor ofreció una clave distinta de la guardada. Comprueba la nueva huella en el servidor antes de aceptarla.",
+    "pinned": "Guardada",
+    "offered": "Ofrecida",
+    "confirm": "He verificado la nueva huella",
+    "accept": "Aceptar la nueva clave",
+    "stepUp": "Confirma tu identidad para aceptar la nueva clave de host."
+  }
 }

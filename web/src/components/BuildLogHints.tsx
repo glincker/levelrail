@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { LightbulbGlassIcon } from '@thesvg/ui-react'
 import type { LogLine } from '../hooks/useLogStream'
@@ -16,6 +17,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 // status. It only ever adds a maybe-wrong suggestion below already
 // visible logs, never gates or relabels the pass/fail outcome.
 export function BuildLogHints({ lines }: { lines: LogLine[] }) {
+  useTranslation('buildAdvice', { useSuspense: false })
   // "Adjusting state during render" (React-sanctioned pattern for
   // deriving state from a prop change): scanBuildLogHints only rescans
   // lines newer than the last render, so a long build log doesn't get

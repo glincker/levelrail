@@ -22,8 +22,12 @@ export interface StartOrderResource {
   stages: string[][]
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetch(url, { signal })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -37,7 +41,8 @@ export function useFleetAudit() {
   return useQuery({
     queryKey: ['fleet-audit'],
     retry: false,
-    queryFn: () => getJson<FleetAuditResource>('/api/v1/fleet-audit', 'audit'),
+    queryFn: ({ signal }) =>
+      getJson<FleetAuditResource>('/api/v1/fleet-audit', 'audit', signal),
   })
 }
 
@@ -45,8 +50,8 @@ export function useStartOrder() {
   return useQuery({
     queryKey: ['start-order'],
     retry: false,
-    queryFn: () =>
-      getJson<StartOrderResource>('/api/v1/start-order', 'start order'),
+    queryFn: ({ signal }) =>
+      getJson<StartOrderResource>('/api/v1/start-order', 'start order', signal),
   })
 }
 
