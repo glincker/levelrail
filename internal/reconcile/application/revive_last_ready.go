@@ -54,8 +54,8 @@ func (c *Controller) reviveIfDead(ctx context.Context, targets []string, desired
 		if takeover && slices.Contains(targets, cs.Name) {
 			return
 		}
-		// Any running release may be writing to the data the revived one needs.
-		if plan.exclusive {
+		// Any running release may be writing to the data, or hold the address, the revived one needs.
+		if plan.exclusive || plan.address {
 			return
 		}
 		// A different container mid-create on the pinned host port would make

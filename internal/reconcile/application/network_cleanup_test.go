@@ -192,8 +192,14 @@ func TestNetworkCleanupController_RemoveFails_HalfSucceeded(t *testing.T) {
 
 // fakeAppLister is a hand-written fake for AppLister.
 type fakeAppLister struct {
-	apps []store.App
-	err  error
+	apps        []store.App
+	services    []store.DesiredService
+	err         error
+	servicesErr error
+}
+
+func (f *fakeAppLister) ListDesiredServices(_ context.Context) ([]store.DesiredService, error) {
+	return f.services, f.servicesErr
 }
 
 func (f *fakeAppLister) ListApps(_ context.Context) ([]store.App, error) {

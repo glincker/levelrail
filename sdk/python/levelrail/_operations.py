@@ -2063,6 +2063,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListAppIntegrations": Operation("GET", "/api/v1/apps/{name}/integrations", False, False),
     "handleListAppLinks": Operation("GET", "/api/v1/apps/{name}/links", False, False),
     "handleListAppModels": Operation("GET", "/api/v1/apps/{name}/models", False, False),
+    "handleListAppNetworks": Operation("GET", "/api/v1/apps/{name}/networks", False, False),
     "handleListAppPreviewEnvExcludes": Operation("GET", "/api/v1/apps/{name}/preview-env-exclude", False, False),
     "handleListAppProbes": Operation("GET", "/api/v1/apps/{name}/health/probes", False, False),
     "handleListAppRefs": Operation("GET", "/api/v1/apps/{name}/env/app-refs", False, False),

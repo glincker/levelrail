@@ -1185,6 +1185,8 @@ export function createResources(op: Bind) {
       listAppLinks: op("handleListAppLinks"),
       /** Lists the models attached to an app. Requires `read`. GET /api/v1/apps/{name}/models */
       listAppModels: op("handleListAppModels"),
+      /** Declared compose networks, what running containers joined, and why one is blocked. Requires `read`. GET /api/v1/apps/{name}/networks */
+      listAppNetworks: op("handleListAppNetworks"),
       /** Lists the env var names app keeps out of previews, never values. Requires `read`. GET /api/v1/apps/{name}/preview-env-exclude */
       listAppPreviewEnvExcludes: op("handleListAppPreviewEnvExcludes"),
       /** Returns an app's recent liveness and startup probe results. Requires `read`. GET /api/v1/apps/{name}/health/probes */

@@ -156,5 +156,20 @@
     "body": "{{container}} を停止して再び起動します。他のインスタンスは動き続けます。",
     "pending": "再起動中",
     "done": "{{container}} を再起動しました"
+  },
+  "declaredNetworks": {
+    "title": "宣言されたネットワーク",
+    "description": "Compose ファイルで定義されたものです。サブネット、アドレス、エイリアスを追加しますが、サービスは分離しません。",
+    "subnet": "サブネット",
+    "gateway": "ゲートウェイ",
+    "address": "固定アドレス",
+    "aliases": "エイリアス",
+    "blocked": "リリースがブロックされています: {{reason}}",
+    "status": {
+      "applied": "適用済み",
+      "pending": "保留中",
+      "blocked": "ブロック",
+      "unknown": "不明"
+    }
   }
 }

@@ -2055,6 +2055,7 @@ var Operations = map[string]Operation{
 	"handleListAppIntegrations":                  {Method: "GET", Path: "/api/v1/apps/{name}/integrations", HasBody: false, Stream: false},
 	"handleListAppLinks":                         {Method: "GET", Path: "/api/v1/apps/{name}/links", HasBody: false, Stream: false},
 	"handleListAppModels":                        {Method: "GET", Path: "/api/v1/apps/{name}/models", HasBody: false, Stream: false},
+	"handleListAppNetworks":                      {Method: "GET", Path: "/api/v1/apps/{name}/networks", HasBody: false, Stream: false},
 	"handleListAppPreviewEnvExcludes":            {Method: "GET", Path: "/api/v1/apps/{name}/preview-env-exclude", HasBody: false, Stream: false},
 	"handleListAppProbes":                        {Method: "GET", Path: "/api/v1/apps/{name}/health/probes", HasBody: false, Stream: false},
 	"handleListAppRefs":                          {Method: "GET", Path: "/api/v1/apps/{name}/env/app-refs", HasBody: false, Stream: false},

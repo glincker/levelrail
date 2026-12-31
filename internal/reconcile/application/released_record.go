@@ -170,7 +170,10 @@ func (c *Controller) handoffFailed(ctx context.Context, desired *store.DesiredSe
 
 func handoffReason(err error) string {
 	var backoff *pinnedPortBackoffError
+	var network *userNetworkError
 	switch {
+	case errors.As(err, &network):
+		return createFailureReason(err)
 	case !errors.As(err, &backoff):
 		return "PinnedPortReleaseFailed"
 	case backoff.hook != nil:

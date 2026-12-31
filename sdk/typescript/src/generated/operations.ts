@@ -691,6 +691,7 @@ export const operations = {
   handleListAppVolumeMoves: ["GET","/api/v1/apps/{name}/moves",0,0],
   handleGetAppVolumeMove: ["GET","/api/v1/apps/{name}/moves/{id}",0,0],
   handleGetAppNetwork: ["GET","/api/v1/apps/{name}/network",0,0],
+  handleListAppNetworks: ["GET","/api/v1/apps/{name}/networks",0,0],
   handleNextAdvisor: ["GET","/api/v1/apps/{name}/next-advisor",0,0],
   handleSetAppNode: ["PUT","/api/v1/apps/{name}/node",1,0],
   Getapiv1appsnamenotes: ["GET","/api/v1/apps/{name}/notes",0,0],

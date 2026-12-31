@@ -111,6 +111,8 @@ func (p *composePreview) prepareFile(f *compose.File) {
 		svc.Node = ""
 		f.Services[k] = svc
 	}
+	// The parent app holds the file's subnets, so a preview could never create them.
+	f.DropFixedNetworks()
 }
 
 // shape strips host exposure and extra privileges, and applies the preview resource ceiling.

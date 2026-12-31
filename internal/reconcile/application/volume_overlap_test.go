@@ -79,6 +79,7 @@ func TestStopFirstCause(t *testing.T) {
 		{"volume", store.DesiredService{Replicas: 1, Volumes: vol}, true, StopFirstVolume},
 		{"volume, default off", store.DesiredService{Replicas: 1, Volumes: vol}, false, ""},
 		{"pinned port", store.DesiredService{Replicas: 1, Port: 5432, HostPort: &port}, false, StopFirstPort},
+		{"fixed address", store.DesiredService{Replicas: 1, Runtime: &spec.RuntimeOptions{Networks: []spec.ServiceNetwork{{Name: "lan", Subnet: "10.99.1.0/24", IPv4Address: "10.99.1.10"}}}}, false, StopFirstAddress},
 		{"recreate", store.DesiredService{Replicas: 3, Strategy: strategyRecreate}, false, StopFirstRecreate},
 	}
 	for _, tc := range cases {

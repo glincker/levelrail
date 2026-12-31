@@ -349,6 +349,7 @@ A second server runs apps and builds, but the agent does not do everything yet. 
 - Storage pools and scrub, disk self-tests (SMART history is still recorded from the agent report), disk growth.
 - NVIDIA toolkit install and Docker Engine updates.
 - App runtime options `stop_signal`, `tty`, `logging`, `mem_reservation` and `cpu_shares`. The API returns them in `not_applied` for an app placed on another server, and `apps runtime` prints the list. `no_new_privileges: false` is refused there.
+- Compose `networks` with a subnet, an alias or a fixed address. A deploy to another server is refused, see [Networks](/compose-apps#networks).
 
 ## Failover is off by default
 

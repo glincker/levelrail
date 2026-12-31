@@ -31,7 +31,7 @@ function EditForm({
   const [text, setText] = useState(start.compose)
   const [reviewed, setReviewed] = useState<string | null>(null)
   const checked = useDeferredValue(reviewed)
-  const preview = useComposePreview(checked ?? '', start.profiles ?? [])
+  const preview = useComposePreview(checked ?? '', start.profiles ?? [], appId)
   const save = useEditCompose(appId)
   const changed = text.trim() !== start.compose.trim()
   const empty = text.trim() === ''

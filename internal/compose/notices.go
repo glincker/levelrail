@@ -35,13 +35,8 @@ type Notice struct {
 //   - restart: (NoticeLevelNote): an explicit "no" or "on-failure[:N]"
 //     runs the service to completion (exit 0 is done, not restarted);
 //     an unrecognized value (on-failure:abc too) is warned about and ignored.
-//   - networks: (NoticeLevelWarning): every service in an app already
-//     shares one flat Docker network (internal/reconcile/application's
-//     NetworkName, one per app, not per compose network), so a compose
-//     file's custom networks: can't isolate services from each other
-//     here the way they would under real Compose. That's a real
-//     semantic gap for a file that expressed isolation intent, worth a
-//     warning rather than a silent drop.
+//   - networks: (NoticeLevelWarning): every service stays on the app's one
+//     shared network, so custom networks never isolate services here.
 //   - depends_on: (NoticeLevelNote): parses into DependsOn and IS
 //     enforced as start order; condition: service_healthy additionally
 //     waits for the dependency's readiness condition.
@@ -66,12 +61,7 @@ func (f *File) Notices() []Notice {
 			})
 		}
 	}
-	if f.declaresCustomNetworks() {
-		notices = append(notices, Notice{
-			Level:   NoticeLevelWarning,
-			Message: "networks: is declared but not enforced; every service in this app shares one network and can already reach every other service, regardless of any networks: assignment",
-		})
-	}
+	notices = append(notices, append(f.undeclaredNetworkNotices(), f.networkNotices()...)...)
 	if f.declaresDependsOn() {
 		notices = append(notices, Notice{
 			Level:   NoticeLevelNote,

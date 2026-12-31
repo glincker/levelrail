@@ -271,6 +271,7 @@ var Tree = map[string]*Node{
 		"containers":         nil,
 		"container-changes":  nil,
 		"unsaved":            {Subs: map[string]*Node{"keep": nil}},
+		"networks":           nil,
 		"health-score":       nil,
 		"vitals":             {Subs: map[string]*Node{"rotate-key": nil}},
 		"compose-service":    {Subs: map[string]*Node{"logs": nil, "start": nil, "stop": nil, "restart": nil}},

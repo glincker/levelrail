@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -197,6 +198,22 @@ func TestComposePreviewCapsTotals(t *testing.T) {
 		if err := p.shape(slices.Clone(two)); err == nil {
 			t.Errorf("%s cap not enforced", name)
 		}
+	}
+}
+
+func TestComposePreviewDropsFixedNetworks(t *testing.T) {
+	f, err := compose.Parse([]byte("services:\n  web:\n    image: web:1\n    networks:\n      lan:\n        ipv4_address: 172.28.5.10\n        aliases: [front]\nnetworks:\n  lan:\n    ipam:\n      config:\n        - subnet: 172.28.5.0/24\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	(&composePreview{name: "stack-pr-7", public: "web"}).prepareFile(f)
+	services, _, err := compose.ToDesiredServices("stack-pr-7", f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := services[0].Runtime.Networks
+	if len(n) != 1 || n[0].Subnet != "" || n[0].IPv4Address != "" || len(n[0].Aliases) != 1 {
+		t.Errorf("preview networks = %+v, want only the alias", n)
 	}
 }
 

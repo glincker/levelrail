@@ -279,6 +279,7 @@ func workerDesired(desired *store.DesiredService, p appspec.Process) (*store.Des
 	w.Command, w.Entrypoint = p.Command[1:], p.Command[:1]
 	w.Port, w.HostPort, w.PublishedPorts, w.Domains = 0, nil, nil, nil
 	w.Health, w.Hooks = nil, nil
+	w.Runtime = workerRuntime(desired.Runtime)
 	res, err := store.ProcessResources(desired.Resources, p)
 	if err != nil {
 		return nil, err

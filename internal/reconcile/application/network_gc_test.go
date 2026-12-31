@@ -3,6 +3,8 @@ package application
 import (
 	"context"
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +19,14 @@ func TestClassifyNetworks(t *testing.T) {
 	own := map[string]string{appspec.InstanceLabelKey: "me"}
 	other := map[string]string{appspec.InstanceLabelKey: "them"}
 	apps := []store.App{{ID: "live"}}
+	kept := map[string]bool{"p-net-1": true}
+	composeNet := func(instance, app string) map[string]string {
+		l := map[string]string{docker.OwnerKindLabelKey(appspec.InstanceLabelKey): "app", docker.OwnerNameLabelKey(appspec.InstanceLabelKey): app}
+		if instance != "" {
+			l[appspec.InstanceLabelKey] = instance
+		}
+		return l
+	}
 	tests := []struct {
 		name     string
 		d        docker.NetworkDetail
@@ -32,10 +42,20 @@ func TestClassifyNetworks(t *testing.T) {
 		{"foreign instance", docker.NetworkDetail{Name: "p-app-gone", Labels: other, Created: old}, apps, NetworkKeepForeign, false, false},
 		{"unlabeled never removable", docker.NetworkDetail{Name: "p-app-gone", Created: old}, apps, NetworkKeepUnlabeled, false, true},
 		{"unlabeled, empty store", docker.NetworkDetail{Name: "p-app-gone", Created: old}, nil, NetworkKeepUnlabeled, false, true},
+		{"compose network, owner exists", docker.NetworkDetail{Name: "p-net-1", Labels: composeNet("me", "live"), Created: old}, apps, NetworkKeepOwned, false, false},
+		{"compose network, undeclared", docker.NetworkDetail{Name: "p-net-2", Labels: composeNet("me", "live"), Created: old}, apps, NetworkRemovable, true, true},
+		{"compose network, undeclared in use", docker.NetworkDetail{Name: "p-net-2", Labels: composeNet("me", "live"), Created: old, Attached: 1}, apps, NetworkKeepInUse, false, true},
+		{"compose network, undeclared within grace", docker.NetworkDetail{Name: "p-net-2", Labels: composeNet("me", "live"), Created: now}, apps, NetworkKeepGrace, false, true},
+		{"compose network, undeclared foreign", docker.NetworkDetail{Name: "p-net-2", Labels: composeNet("them", "live"), Created: old}, apps, NetworkKeepForeign, false, false},
+		{"compose network, orphan", docker.NetworkDetail{Name: "p-net-1", Labels: composeNet("me", "gone"), Created: old}, apps, NetworkRemovable, true, true},
+		{"compose network, orphan in use", docker.NetworkDetail{Name: "p-net-1", Labels: composeNet("me", "gone"), Created: old, Attached: 1}, apps, NetworkKeepInUse, false, true},
+		{"compose network, foreign", docker.NetworkDetail{Name: "p-net-1", Labels: composeNet("them", "gone"), Created: old}, apps, NetworkKeepForeign, false, false},
+		{"compose network, no instance", docker.NetworkDetail{Name: "p-net-1", Labels: composeNet("", "gone"), Created: old}, apps, NetworkKeepUnlabeled, false, true},
+		{"compose network, unknown owner", docker.NetworkDetail{Name: "p-net-1", Labels: own, Created: old}, apps, NetworkKeepUnlabeled, false, true},
 		{"not our pattern", docker.NetworkDetail{Name: "other-app-gone", Created: old}, apps, "", false, false},
 	}
 	for _, tc := range tests {
-		got := ClassifyNetworks("p", "me", []docker.NetworkDetail{tc.d}, tc.apps, now, 10*time.Minute)
+		got := ClassifyNetworks("p", "me", []docker.NetworkDetail{tc.d}, tc.apps, kept, now, 10*time.Minute)
 		if tc.want == "" {
 			if len(got) != 0 {
 				t.Errorf("%s: want skipped", tc.name)
@@ -102,9 +122,9 @@ type selectiveAdminRuntime struct {
 	inspected []string
 }
 
-func (r *selectiveAdminRuntime) DescribeNetworksSelective(_ context.Context, _ string, needAttached func(string, map[string]string) bool) ([]docker.NetworkDetail, error) {
+func (r *selectiveAdminRuntime) DescribeNetworksSelective(_ context.Context, prefix string, needAttached func(string, map[string]string) bool) ([]docker.NetworkDetail, error) {
 	for _, d := range r.details {
-		if needAttached(d.Name, d.Labels) {
+		if strings.HasPrefix(d.Name, prefix) && needAttached(d.Name, d.Labels) {
 			r.inspected = append(r.inspected, d.Name)
 		}
 	}
@@ -129,6 +149,36 @@ func TestNetworkCleanupInspectsOnlyOrphansOfThisInstance(t *testing.T) {
 	}
 	if len(rt.removed) != 1 || rt.removed[0] != "p-app-gone" {
 		t.Errorf("removed %v, want only p-app-gone", rt.removed)
+	}
+}
+
+// An edited subnet leaves the old network behind: it goes once nothing declares or needs it.
+func TestNetworkCleanupCollectsUndeclaredComposeNetworks(t *testing.T) {
+	ctx := context.Background()
+	svc := networkedService("app:1", "")
+	declared := userNetworkName("p", "shop", svc.Runtime.Networks[0])
+	labels := (&Controller{instanceID: "me"}).userNetwork("shop", svc.Runtime.Networks[0]).Labels
+	old := time.Now().Add(-time.Hour)
+	rt := &selectiveAdminRuntime{adminRuntime: &adminRuntime{fakeRuntime: newFakeRuntime(0), details: []docker.NetworkDetail{
+		{Name: declared, Labels: labels, Created: old},
+		{Name: "p-net-old", Labels: labels, Created: old},
+		{Name: "p-net-stopped", Labels: labels, Created: old},
+	}}}
+	rt.containers["web-1"] = &docker.ContainerState{ID: "c1", Name: "web-1", Networks: []docker.ContainerNetwork{{Name: "p-net-stopped"}}}
+	apps := &fakeAppLister{apps: []store.App{{ID: "shop"}}, services: []store.DesiredService{*svc}, servicesErr: errors.New("db down")}
+	c := NewNetworkCleanupController(apps, rt, "p", "me")
+	if _, err := c.Reconcile(ctx); err == nil || len(rt.removed) != 0 {
+		t.Fatalf("error = %v, removed %v, want a failed pass that removes nothing", err, rt.removed)
+	}
+	apps.servicesErr = nil
+	if _, err := c.Reconcile(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(rt.removed, []string{"p-net-old"}) {
+		t.Errorf("removed %v, want only p-net-old", rt.removed)
+	}
+	if slices.Contains(rt.inspected, declared) || !slices.Contains(rt.inspected, "p-net-old") {
+		t.Errorf("inspected %v, want the undeclared networks only", rt.inspected)
 	}
 }
 

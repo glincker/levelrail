@@ -164,5 +164,20 @@
     "body": "{{container}} stops and starts again. The other instances keep running.",
     "pending": "Restarting",
     "done": "Restarted {{container}}"
+  },
+  "declaredNetworks": {
+    "title": "Declared networks",
+    "description": "From the compose file. They add subnets, addresses and aliases, and do not isolate services.",
+    "subnet": "Subnet",
+    "gateway": "Gateway",
+    "address": "Fixed address",
+    "aliases": "Aliases",
+    "blocked": "Release blocked: {{reason}}",
+    "status": {
+      "applied": "Applied",
+      "pending": "Pending",
+      "blocked": "Blocked",
+      "unknown": "Unknown"
+    }
   }
 }

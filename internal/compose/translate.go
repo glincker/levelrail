@@ -30,6 +30,7 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 	}
 
 	names := sortedServiceNames(f)
+	networks, _ := f.appliedNetworks() // Validate already returned its errors.
 	shared, sharedWarns := sharedNamedVolumes(f, names)
 	warnings = append(warnings, sharedWarns...)
 	out := make([]store.DesiredService, 0, len(names))
@@ -65,7 +66,7 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			DependsOnHealthy: svc.DependsOnHealthy,
 			Strategy:         svc.Strategy,
 		}
-		rt, rtWarns, err := runtimeFromService(svc)
+		rt, rtWarns, err := runtimeFromService(svc, networks[key])
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
@@ -97,6 +98,9 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 		replicas, err := replicasForService(svc, f.InterpVars)
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
+		}
+		if replicas > 1 && d.Runtime.HasStaticAddress() {
+			return nil, nil, fmt.Errorf("service %q: ipv4_address cannot be combined with more than one replica", key)
 		}
 		d.Replicas = replicas
 		main, published, err := splitPorts(svc.Ports, svc.PublishedTCP)

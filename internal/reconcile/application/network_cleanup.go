@@ -13,10 +13,11 @@ import (
 )
 
 // AppLister is the narrow surface NetworkCleanupController needs from
-// internal/store: every currently-desired app. *store.DB satisfies this
-// structurally.
+// internal/store: every currently-desired app and service. *store.DB
+// satisfies this structurally.
 type AppLister interface {
 	ListApps(ctx context.Context) ([]store.App, error)
+	desiredServiceLister
 }
 
 // NetworkCleanupController reconciles the whole fleet's per-app Docker
@@ -176,16 +177,24 @@ func (c *NetworkCleanupController) reconcileWithAdmin(ctx context.Context, admin
 	if err != nil {
 		return notReady("ListAppsFailed", err), fmt.Errorf("application/network-cleanup: list apps: %w", err)
 	}
-	details, err := c.describeNetworks(ctx, admin, prefix, apps)
+	services, err := c.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return notReady("ListServicesFailed", err), fmt.Errorf("application/network-cleanup: list services: %w", err)
+	}
+	details, err := c.describeNetworks(ctx, admin, prefix, apps, services)
 	if err != nil {
 		return notReady("ListNetworksFailed", err), fmt.Errorf("application/network-cleanup: list networks: %w", err)
 	}
 	if len(details) == 0 {
 		return ready("NothingToClean"), nil
 	}
+	kept, err := KeptUserNetworks(ctx, c.runtime, prefix, services, details)
+	if err != nil {
+		return notReady("ListContainersFailed", err), fmt.Errorf("application/network-cleanup: %w", err)
+	}
 	var firstErr error
 	removed, limit := 0, c.passLimit(ctx)
-	for _, v := range ClassifyNetworks(prefix, c.instanceID, details, apps, c.now(), c.grace) {
+	for _, v := range ClassifyNetworks(prefix, c.instanceID, details, apps, kept, c.now(), c.grace) {
 		if !v.Removable || c.isHeld() {
 			continue
 		}
@@ -219,19 +228,23 @@ func (c *NetworkCleanupController) reconcileWithAdmin(ctx context.Context, admin
 
 // describeNetworks inspects only orphans of this instance: ClassifyNetworks reads
 // the attached count solely to decide whether such a network is safe to remove.
-func (c *NetworkCleanupController) describeNetworks(ctx context.Context, admin docker.NetworkAdmin, prefix string, apps []store.App) ([]docker.NetworkDetail, error) {
+func (c *NetworkCleanupController) describeNetworks(ctx context.Context, admin docker.NetworkAdmin, prefix string, apps []store.App, services []store.DesiredService) ([]docker.NetworkDetail, error) {
 	sel, ok := admin.(docker.SelectiveNetworkDescriber)
 	if !ok {
-		return admin.DescribeNetworks(ctx, prefix+"-app-")
+		return DescribeAppNetworks(ctx, admin, prefix)
 	}
-	wanted := make(map[string]bool, len(apps))
+	exists := make(map[string]bool, len(apps))
 	for _, a := range apps {
-		wanted[NetworkName(prefix, a.ID)] = true
+		exists[a.ID] = true
 	}
-	return sel.DescribeNetworksSelective(ctx, prefix+"-app-", func(name string, labels map[string]string) bool {
-		if wanted[name] {
+	declared := declaredUserNetworks(prefix, services)
+	orphan := func(name string, labels map[string]string) bool {
+		if owner, composeNet, ours := networkOwnerApp(prefix, name, labels); !ours || (exists[owner] && (!composeNet || declared[name])) {
 			return false
 		}
 		return c.instanceID == "" || labels[appspec.InstanceLabelKey] == c.instanceID
+	}
+	return describeOwnedNetworks(prefix, func(p string) ([]docker.NetworkDetail, error) {
+		return sel.DescribeNetworksSelective(ctx, p, orphan)
 	})
 }

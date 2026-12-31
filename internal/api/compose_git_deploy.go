@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -290,7 +291,18 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 		}
 	}
 	rt.logger.Info("api: compose git source: deployed", slog.String("name", name), slog.String("commit", commitLabel), slog.Int("services", len(resp.Services)))
-	return http.StatusOK, fmt.Sprintf("%d service(s)", len(resp.Services)), nil
+	return http.StatusOK, composeDeploySummary(resp), nil
+}
+
+// composeDeploySummary carries warnings to push and webhook results, which have no response body.
+func composeDeploySummary(resp composeDeployResponse) string {
+	out := fmt.Sprintf("%d service(s)", len(resp.Services))
+	for _, n := range resp.Notices {
+		if n.Level == string(compose.NoticeLevelWarning) {
+			out += "\nwarning: " + n.Message
+		}
+	}
+	return out
 }
 
 // refuseForeignServiceNames is authorizeServiceNames for a deploy with no caller:

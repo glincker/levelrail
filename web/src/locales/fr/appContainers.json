@@ -172,5 +172,20 @@
     "body": "{{container}} s'arrête puis redémarre. Les autres instances continuent de fonctionner.",
     "pending": "Redémarrage",
     "done": "{{container}} redémarré"
+  },
+  "declaredNetworks": {
+    "title": "Réseaux déclarés",
+    "description": "Issus du fichier Compose. Ils ajoutent des sous-réseaux, des adresses et des alias, sans isoler les services.",
+    "subnet": "Sous-réseau",
+    "gateway": "Passerelle",
+    "address": "Adresse fixe",
+    "aliases": "Alias",
+    "blocked": "Version bloquée : {{reason}}",
+    "status": {
+      "applied": "Appliqué",
+      "pending": "En attente",
+      "blocked": "Bloqué",
+      "unknown": "Inconnu"
+    }
   }
 }

@@ -2,6 +2,7 @@ package compose
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,11 +18,9 @@ type rawFile struct {
 	Domains  map[string]string     `yaml:"x-levelrail-domains"`
 	// Volumes is top-level volumes:, read only for x-levelrail-shared.
 	Volumes map[string]rawTopVolume `yaml:"volumes"`
-	// Networks is top-level networks:, decoded down to just its keys
-	// (a network's driver/config body decodes into the zero-field
-	// struct{} and is discarded): Notices only needs to know whether
-	// custom networks were declared at all, not their configuration.
-	Networks map[string]struct{} `yaml:"networks"`
+	// Networks is top-level networks:, read here for its keys only;
+	// parseNetworkConfigs reads the bodies and names a malformed one.
+	Networks map[string]any `yaml:"networks"`
 	// Secrets/Configs are top-level secrets:/configs:, decoded down to
 	// just their keys (same reasoning as Networks): File.HasSecrets/
 	// HasConfigs only need to know either block was declared at all, not
@@ -167,8 +166,8 @@ func (e *Environment) UnmarshalYAML(node *yaml.Node) error {
 
 // Networks is a service's own networks:'s list-or-map union: a plain
 // list of network names, or a map of name to per-network config
-// (aliases, ipv4_address, ...) this decodes down to just the name,
-// same reasoning as rawFile.Networks above.
+// (aliases, ipv4_address, ...) this decodes down to just the name;
+// parseNetworkConfigs reads the config.
 type Networks []string
 
 // UnmarshalYAML implements the list-or-map union described above.
@@ -391,7 +390,8 @@ func (v *Volume) parseVolumeShortForm(raw string) error {
 	}
 	v.ContainerPath = path
 	if len(parts) == 3 {
-		v.ReadOnly = parts[2] == "ro"
+		// The mode is a comma list ("ro,z"), so "ro" anywhere in it means read only.
+		v.ReadOnly = slices.Contains(strings.Split(parts[2], ","), "ro")
 	}
 	return nil
 }

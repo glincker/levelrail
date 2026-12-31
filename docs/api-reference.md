@@ -1226,6 +1226,7 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/deploy-log-search` | AbilityRead | handleDeployLogSearch |
 | GET | `/api/v1/apps/{name}/terminal-recordings` | AbilityRoot | handleListAppTerminalRecordings |
 | GET | `/api/v1/apps/{name}/terminal-recordings/{id}` | AbilityRoot | handleGetTerminalRecording |
+| GET | `/api/v1/apps/{name}/networks` | AbilityRead | handleListAppNetworks |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |

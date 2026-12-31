@@ -493,6 +493,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsInstances(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "containers":
 		return runAppsContainers(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "networks":
+		return runAppsNetworks(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "self-heal":
 		return runAppsSelfHeal(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "probes":
@@ -755,6 +757,7 @@ func appsUsage(prog string) string {
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
+  %[1]s apps networks <name> [flags]      compose networks: subnet, aliases, address, why blocked
   %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
   %[1]s apps unsaved [app] [flags]             files that only live in a container and that the next deploy deletes; keep them with apps unsaved keep
   %[1]s apps auto-promote <app> [on|off|status]  promote to the next environment after a soak

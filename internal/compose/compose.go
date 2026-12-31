@@ -28,6 +28,9 @@ type File struct {
 	// DropUngrantedCaps drops a Review or Elevated cap_add that CapGrants no longer
 	// covers instead of rejecting it, for a rollback to a revision made under older policy.
 	DropUngrantedCaps bool
+	// TolerateUndeclaredNetworks ignores an undeclared network with a warning, so an app
+	// that already runs keeps deploying. The server sets it, never YAML.
+	TolerateUndeclaredNetworks bool `yaml:"-"`
 	// Domains maps a service key to the real domain it should be
 	// reachable at, from the top-level x-levelrail-domains extension
 	// (Compose's own reserved x- prefix for tool-specific keys). Used
@@ -46,9 +49,8 @@ type File struct {
 	// means "https://host". SERVICE_FQDN stays the bare host.
 	PublicURL func(host string) string
 	// Networks lists this file's own top-level networks: names, sorted.
-	// Only used by Notices to detect that custom networks were declared
-	// at all; Levelrail doesn't create per-network isolation from this.
 	Networks []string
+	networks networkConfig
 	// HasSecrets/HasConfigs record whether this file declares a top-level
 	// secrets: or configs: block: neither has a translation onto this
 	// platform's own env-var/Levelrail-secrets model, so validate rejects
@@ -294,6 +296,9 @@ func Parse(data []byte) (*File, error) {
 		}
 		sort.Strings(f.Networks)
 	}
+	if f.networks, err = parseNetworkConfigs(data); err != nil {
+		return nil, err
+	}
 	return f, nil
 }
 
@@ -332,6 +337,10 @@ func (f *File) validate(allowBuild, allowBindMounts bool) error {
 	errs = append(errs, validateUnsupportedTopLevel(f)...)
 	errs = append(errs, validateHostAccess(f)...)
 	errs = append(errs, validateStrategies(f)...)
+	// The build path applies no networks, so it keeps accepting any block.
+	if !allowBuild {
+		errs = append(errs, validateNetworks(f)...)
+	}
 
 	if len(errs) == 0 {
 		return nil

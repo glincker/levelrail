@@ -16,6 +16,12 @@ const AppAliasesCard = lazy(() =>
   })),
 )
 
+const AppDeclaredNetworksCard = lazy(() =>
+  import('../../../components/apps/AppDeclaredNetworksCard').then((m) => ({
+    default: m.AppDeclaredNetworksCard,
+  })),
+)
+
 const AppEgressReportCard = lazy(() =>
   import('../../../components/AppEgressReportCard').then((m) => ({
     default: m.AppEgressReportCard,
@@ -49,6 +55,7 @@ function NetworkSection() {
       <AppExposurePanel appName={name} />
       <AppEgressPolicyCard appName={name} />
       <Suspense fallback={null}>
+        <AppDeclaredNetworksCard appName={name} />
         <AppAliasesCard appName={name} />
         <AppEgressReportCard appName={name} />
       </Suspense>

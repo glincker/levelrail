@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3864 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3865 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -576,6 +576,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/moves", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppVolumeMoves", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/moves/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppVolumeMove", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/network", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppNetwork", Description: "Live traffic path (network.go): declared container port plus the current Docker-assigned host port Caddy is actually proxying to, for the dashboard's Network tab. AbilityRead, same tier as images above."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/networks", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppNetworks", Description: "Declared compose networks, what running containers joined, and why one is blocked."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/next-advisor", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleNextAdvisor", Description: "Next.js checks of the saved app and its latest successful release, no build needed."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/node", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppNode", Description: "Placement: AbilityRoot, not AbilityWrite, matching the sensitivity of the standalone node routes above: moving a service between physical machines is infrastructure placement, not ordinary app config, even though it's reached through this app-scoped URL."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/notes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: ""},

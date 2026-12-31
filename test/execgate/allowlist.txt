@@ -107,4 +107,3 @@ cmd/levelrail-cli/vm_host.go | fixed macOS tools for the managed VM: `netstat -r
 cmd/levelrail-cli/vm_unclean.go | read-only process list with literal `ps -axww -o pid=,command=`, no arguments from input, no shell; operator-run CLI, not reachable from the API or MCP
 internal/apiclient/ssh_forward.go | client-side check that the operator's own ssh holds the tunnel port before a sign-in is sent: lsof with fixed flags, the caller's own uid and the dialed port inside one -iTCP: argument, argv form, no shell
 internal/localbuild/buildx.go | read-only `docker buildx version` probe on the operator's own machine, docker found on PATH, fixed argv, no shell; only the CLI calls it
-internal/api/fixit.go | host time sync fix: literal timedatectl and systemctl arguments from internal/fixit, the client picks a fix id and never an argument, argv form, no shell; a new caller of runHostCommand needs a new review

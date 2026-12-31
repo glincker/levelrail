@@ -101,6 +101,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/containers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppContainers))
 	// Same tier as restarting the whole app.
 	mux.HandleFunc("POST /api/v1/apps/{name}/containers/{id}/restart", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRestartAppContainer))
+	// Declared compose networks, what running containers joined, and why one is blocked.
+	mux.HandleFunc("GET /api/v1/apps/{name}/networks", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppNetworks))
 	// Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser.
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-changes", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetAppContainerChanges))
 	// Same tier as the runtime options write it applies.
