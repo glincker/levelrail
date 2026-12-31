@@ -434,6 +434,15 @@ func validateNetworks(f *File) []error {
 	return errs
 }
 
+func (f *File) joinsNetwork() bool {
+	for _, joined := range f.networks.services {
+		if len(joined) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // networkNotices says what a networks: block did: what was created, and what
 // was read but has no effect.
 func (f *File) networkNotices() []Notice {
@@ -444,6 +453,11 @@ func (f *File) networkNotices() []Notice {
 	if len(errs) > 0 {
 		return f.withNetworkNotes([]Notice{{Level: NoticeLevelWarning,
 			Message: "networks: cannot be applied until the errors in this file are fixed"}})
+	}
+	// Joining without asking for a subnet, alias or address changes nothing.
+	if len(applied) == 0 && f.joinsNetwork() {
+		return f.withNetworkNotes([]Notice{{Level: NoticeLevelWarning,
+			Message: "networks: is declared but not enforced; every service in this app shares one network and can already reach every other service, regardless of any networks: assignment"}})
 	}
 	if len(applied) == 0 {
 		return f.withNetworkNotes([]Notice{{Level: NoticeLevelWarning,

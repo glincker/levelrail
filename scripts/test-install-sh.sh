@@ -214,7 +214,7 @@ echo "$out" | grep -q "Checksum verified" && { echo "require mode must fail befo
 
 out="$(mirror_upgrade good)"
 echo "$out" | grep -q "Checksum verified" || { echo "good checksum was not accepted in auto mode: $out"; exit 1; }
-echo "$out" | grep -q "cosign not found" || { echo "auto mode should say the signature was not checked: $out"; exit 1; }
+echo "$out" | grep -q "NOT verified: cosign is not installed" || { echo "auto mode should say the signature was not checked: $out"; exit 1; }
 
 echo "== mirror base reads /latest, verification still runs"
 # shellcheck disable=SC2016 # runs inside the container, expands there
