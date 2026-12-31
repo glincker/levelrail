@@ -12,6 +12,15 @@ export const ENV_CHANGED = 'env_changed'
 // Last ETag seen per env path, so a save names the values it was based on.
 const revisions = new Map<string, string>()
 
+// The ETag an unsaved draft started from, so a background refetch cannot move it.
+const drafts = new Map<string, string>()
+
+export function holdEnvRevision(path: string, held: boolean) {
+  const tag = revisions.get(path)
+  if (!held) drafts.delete(path)
+  else if (tag && !drafts.has(path)) drafts.set(path, tag)
+}
+
 function remember(path: string, res: Response) {
   const tag = res.headers.get('ETag')
   if (tag) revisions.set(path, tag)
@@ -44,7 +53,7 @@ export async function putPlainEnv(
   fallback: string,
   query = '',
 ): Promise<Record<string, string>> {
-  const match = revisions.get(path)
+  const match = drafts.get(path) ?? revisions.get(path)
   const res = await fetch(`${path}${query}`, {
     method: 'PUT',
     headers: {
@@ -59,10 +68,13 @@ export async function putPlainEnv(
       await readErrorMessage(res, `${fallback}: ${res.status}`),
     )
     if (!isEnvChanged(error)) throw error
+    // The user is now told, so a reload may move the draft onto the new values.
+    drafts.delete(path)
     throw new ApiError(res.status, i18n.t('envEditor:sharedChanged.message'), {
       code: ENV_CHANGED,
     })
   }
+  drafts.delete(path)
   remember(path, res)
   return (await res.json()) as Record<string, string>
 }

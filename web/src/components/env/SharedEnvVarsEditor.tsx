@@ -1,10 +1,10 @@
 import { Summary } from '@/components/ui/summary'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { QueryKey } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { EnvVarsForm, type EnvVarsFormProps } from '../EnvVarsForm'
-import type { SharedEnvScope } from '../../queries/sharedEnv'
+import { scopePath, type SharedEnvScope } from '../../queries/sharedEnv'
 import { changedKeys, type KeyChanges } from '../../lib/sharedEnvApply'
 import {
   fetchSharedEnvUsage,
@@ -13,6 +13,7 @@ import {
   useSharedEnvUsage,
   type SharedKeyUsage,
 } from '../../queries/sharedEnvUsage'
+import { holdEnvRevision } from '../../queries/sharedEnvRevision'
 import { useSharedEnvRestartOffers } from './useSharedEnvRestartOffers'
 import { SharedEnvInUseDialog } from './SharedEnvInUseDialog'
 import { SharedEnvUsedBy } from './SharedEnvUsedBy'
@@ -59,6 +60,20 @@ function ScopedEditor({ scope, id, queryKey, values, setEnv, ...form }: Props) {
   const { t } = useTranslation('uiShared')
   const { offerRestart, offers } = useSharedEnvRestartOffers(scope, id)
   const force = useForceSetSharedEnv(scope, id, queryKey)
+
+  const envPath = `${scopePath(scope, id)}/env`
+  const holdDraft = useCallback(
+    (dirty: boolean) => {
+      holdEnvRevision(envPath, dirty)
+    },
+    [envPath],
+  )
+  useEffect(
+    () => () => {
+      holdEnvRevision(envPath, false)
+    },
+    [envPath],
+  )
 
   function saved(onSaved: () => void) {
     onSaved()
@@ -107,6 +122,7 @@ function ScopedEditor({ scope, id, queryKey, values, setEnv, ...form }: Props) {
             : undefined
         }
         onSave={save}
+        onDirtyChange={holdDraft}
       />
       {offers}
       {Object.keys(values).length > 0 ? (

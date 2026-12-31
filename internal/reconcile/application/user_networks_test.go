@@ -60,6 +60,24 @@ func (r *userNetRuntime) running() []string {
 	return out
 }
 
+// A held release must not answer to its compose aliases, and gets them back on rollback.
+func TestUserNetworks_HeldReleaseDropsAndRegainsAliases(t *testing.T) {
+	rt := &userNetRuntime{fakeRuntime: newFakeRuntime(0)}
+	c := New("web", &fakeStore{}, rt)
+	svc := networkedService("img:v1", "10.99.1.5")
+	lan := userNetworkName(c.networkPrefix, svc.AppID, svc.Runtime.Networks[0])
+	cs := docker.ContainerState{ID: "c1", Name: "web-v1", Networks: []docker.ContainerNetwork{{Name: lan}}}
+	for _, named := range []bool{false, true} {
+		if err := c.setUserNetworkNames(context.Background(), cs, svc, named); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := []string{"join:" + lan + "  ", "join:" + lan + " front 10.99.1.5"}
+	if !slices.Equal(rt.callOrder, want) {
+		t.Errorf("calls = %q, want %q", rt.callOrder, want)
+	}
+}
+
 func networkedService(image, address string) *store.DesiredService {
 	return &store.DesiredService{Name: "web", AppID: "shop", Image: image, Replicas: 1, Runtime: &appspec.RuntimeOptions{
 		Networks: []appspec.ServiceNetwork{{Name: "lan", Subnet: "10.99.1.0/24", IPv4Address: address, Aliases: []string{"front"}}},

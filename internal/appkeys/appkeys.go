@@ -73,7 +73,7 @@ func HeaderName(name string) (string, error) {
 		}
 	}
 	name = textproto.CanonicalMIMEHeaderKey(name)
-	if refusedHeaders[name] || strings.HasPrefix(name, "X-Forwarded-") || strings.HasPrefix(name, "X-Levelrail-") {
+	if refusedHeaders[name] || strings.HasPrefix(name, "X-Forwarded-") || strings.HasPrefix(name, "X-Levelrail-") || strings.HasPrefix(name, "X-Gate-") {
 		return "", ErrHeaderName
 	}
 	return name, nil

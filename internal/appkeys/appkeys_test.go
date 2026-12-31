@@ -95,7 +95,7 @@ func TestMeter_DayChange(t *testing.T) {
 }
 
 func TestHeaderName(t *testing.T) {
-	for _, bad := range []string{"Host", "cookie", "Authorization", "X-Forwarded-For", "X_API_Key", "X-Levelrail-Key-Id", "a b"} {
+	for _, bad := range []string{"Host", "cookie", "Authorization", "X-Forwarded-For", "X_API_Key", "X-Levelrail-Key-Id", "x-gate-secret", "a b"} {
 		if _, err := HeaderName(bad); err == nil {
 			t.Errorf("HeaderName(%q) accepted", bad)
 		}

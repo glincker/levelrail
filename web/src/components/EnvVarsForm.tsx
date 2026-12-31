@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import i18n from 'i18next'
 import { envKeyProblem } from '../lib/formChecks'
 import { useTranslation } from 'react-i18next'
@@ -109,6 +109,7 @@ export interface EnvVarsFormProps {
   errorMessage?: string
   // Call onSaved once the save succeeds so the form re-baselines and the unsaved guard re-arms.
   onSave: (vars: Record<string, string>, onSaved: () => void) => void
+  onDirtyChange?: (dirty: boolean) => void
   // Renders next to a row's key input, keyed off that row's live (not
   // just initial) key value: EnvEditor uses this to show which shared
   // tier, if any, an effective value would fall back to.
@@ -163,6 +164,7 @@ export function EnvVarsForm({
   isPending,
   errorMessage,
   onSave,
+  onDirtyChange,
   renderKeyBadge,
   inheritedRows,
   availableSharedVars,
@@ -197,6 +199,9 @@ export function EnvVarsForm({
     reset,
   } = form
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
+  useEffect(() => {
+    onDirtyChange?.(formState.isDirty)
+  }, [formState.isDirty, onDirtyChange])
   const watchedVars = useWatch({ control, name: 'vars' })
   const { fields, append, remove, replace, update, insert } = useFieldArray({
     control,

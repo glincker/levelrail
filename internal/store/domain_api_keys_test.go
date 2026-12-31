@@ -30,6 +30,15 @@ func TestDomainAPIKeys_LimitScopeAndRelease(t *testing.T) {
 	if err := db.CreateDomainAPIKey(ctx, second, 1); !errors.Is(err, ErrDomainAPIKeyLimit) {
 		t.Fatalf("over limit = %v", err)
 	}
+	expired := now.Add(time.Hour)
+	later := key
+	later.ID, later.KeyHash, later.CreatedAt = "k3", "h3", now.Add(2*time.Hour)
+	if _, err := db.ExecContext(ctx, `UPDATE domain_api_keys SET expires_at = ? WHERE id = 'k1'`, formatTime(expired)); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateDomainAPIKey(ctx, later, 1); err != nil {
+		t.Fatalf("an expired key must not count against the limit: %v", err)
+	}
 	if _, err := db.FindDomainAPIKey(ctx, "b.example.com", "h1"); !errors.Is(err, ErrDomainAPIKeyNotFound) {
 		t.Fatalf("key found on another domain: %v", err)
 	}

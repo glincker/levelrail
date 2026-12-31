@@ -274,6 +274,34 @@ func (c *Controller) attachUserNetworks(ctx context.Context, desired *store.Desi
 	return nil
 }
 
+// setUserNetworkNames reconnects cs to its compose networks with or without its
+// aliases and fixed address, so siblings stop or start resolving to it.
+func (c *Controller) setUserNetworkNames(ctx context.Context, cs docker.ContainerState, desired *store.DesiredService, named bool) error {
+	rt, ok := c.runtime.(docker.UserNetworkRuntime)
+	if !ok || desired.Runtime == nil {
+		return nil
+	}
+	for _, n := range desired.Runtime.Networks {
+		name := userNetworkName(c.networkPrefix, desired.AppID, n)
+		if len(n.Aliases) == 0 || !onNetwork(cs, name) {
+			continue
+		}
+		var aliases []string
+		var address string
+		if named {
+			aliases, address = n.Aliases, n.IPv4Address
+		}
+		c.invalidateSnapshot()
+		if err := c.runtime.NetworkDisconnect(ctx, name, cs.ID, true); err != nil {
+			return fmt.Errorf("networks.%s: disconnect %q to change its names: %w", n.Name, cs.Name, err)
+		}
+		if err := rt.ConnectUserNetwork(ctx, name, cs.ID, aliases, address); err != nil {
+			return fmt.Errorf("networks.%s: reconnect %q: %w", n.Name, cs.Name, err)
+		}
+	}
+	return nil
+}
+
 // workerRuntime keeps a worker on its service's networks, but the fixed address
 // and the aliases stay with the web container.
 func workerRuntime(rt *appspec.RuntimeOptions) *appspec.RuntimeOptions {

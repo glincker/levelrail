@@ -65,6 +65,11 @@ func TestDeployWalkCallersFindOldAttempts(t *testing.T) {
 	if running, err := rt.appDeployRunning(ctx, "web"); err != nil || running {
 		t.Errorf("appDeployRunning = %v, %v", running, err)
 	}
+	save(store.DeployAttempt{ID: "dep_switch", Image: "img:other", Status: store.DeployAttemptStatusSucceeded, StartedAt: base.Add(60 * time.Hour)})
+	save(store.DeployAttempt{ID: "dep_repin", Image: "img:new", DigestReason: store.DigestReasonPinned, Status: store.DeployAttemptStatusSucceeded, StartedAt: base.Add(61 * time.Hour)})
+	if rt.pinnedFromTag(ctx, "web", "img:new") {
+		t.Error("a pin the operator named after a switch must stay")
+	}
 	if n := counter.full.Load(); n != 0 {
 		t.Errorf("full history reads = %d", n)
 	}

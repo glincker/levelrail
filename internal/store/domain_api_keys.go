@@ -112,10 +112,11 @@ func insertDomainAPIKey(ctx context.Context, ex execer, k DomainAPIKey, maxLive 
 	// The count is part of the insert so concurrent creates cannot pass the limit.
 	res, err := ex.ExecContext(ctx, `INSERT INTO domain_api_keys (`+domainAPIKeyColumns+`)
 		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-		WHERE ? <= 0 OR (SELECT COUNT(*) FROM domain_api_keys WHERE domain = ? AND revoked_at = '' AND replaced_by = '') < ?`,
+		WHERE ? <= 0 OR (SELECT COUNT(*) FROM domain_api_keys WHERE domain = ? AND revoked_at = '' AND replaced_by = ''
+			AND (expires_at = '' OR julianday(expires_at) > julianday(?))) < ?`,
 		k.ID, k.Domain, k.Name, k.KeyHash, k.KeyPrefix, k.RPM, k.DailyQuota, k.ReplacedBy, k.CreatedBy,
 		formatTime(k.CreatedAt), timeOrEmpty(k.ExpiresAt), timeOrEmpty(k.RevokedAt), timeOrEmpty(k.LastUsedAt),
-		maxLive, k.Domain, maxLive)
+		maxLive, k.Domain, formatTime(k.CreatedAt), maxLive)
 	if err != nil {
 		return 0, err
 	}
