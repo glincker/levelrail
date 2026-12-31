@@ -1,6 +1,9 @@
 package compose
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestToDesiredServicesScale(t *testing.T) {
 	tests := []struct {
@@ -35,5 +38,16 @@ func TestToDesiredServicesScale(t *testing.T) {
 				t.Fatalf("replicas = %d, want %d", got[0].Replicas, tt.want)
 			}
 		})
+	}
+}
+
+// A scale: built from a variable must not put its value into the refusal.
+func TestScaleErrorsNeverQuoteTheValue(t *testing.T) {
+	for name, value := range map[string]string{"text": "hunter2", "negative": "-7391", "disagrees": "7391"} {
+		svc := Service{Scale: "${S:-1}", Deploy: &Deploy{Replicas: 2}}
+		_, err := replicasForService(svc, map[string]string{"S": value})
+		if err == nil || strings.Contains(err.Error(), value) {
+			t.Errorf("%s: err = %v, want a refusal without %q", name, err, value)
+		}
 	}
 }
