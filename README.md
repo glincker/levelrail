@@ -1,5 +1,5 @@
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: open source self-hosted PaaS, a Vercel and Coolify alternative</h3>
 <p><strong>Your own cloud, on your own servers: ship apps, databases and AI tools with one git push.</strong><br>
 Free HTTPS, managed databases, preview environments, rollbacks and 740+ one-click apps in one Go binary.</p>
@@ -30,7 +30,7 @@ Free HTTPS, managed databases, preview environments, rollbacks and 740+ one-clic
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="docs/assets/readme/hero.gif" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="100%"></a></p>
 
 <p><a href="https://levelrail.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=mac"><img src="https://img.shields.io/badge/Download_for_Mac-Apple_silicon-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Download Levelrail for Mac (Apple silicon)" height="36"></a></p>
 

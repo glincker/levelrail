@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:ja -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
 <p><strong>自分のサーバー上に、自分だけのクラウドを。アプリ、データベース、AI ツールを git push 一回で公開できます。</strong><br>
 無料の HTTPS、マネージドデータベース、プレビュー環境、ロールバック、740+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Linux にサーバーをインストール</b>、または<a href="https://demo.levelrail.com">ライブデモを試す</a>：</p>
 ```sh

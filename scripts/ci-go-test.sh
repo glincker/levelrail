@@ -7,6 +7,7 @@
 #
 # Environment:
 #   GO_TEST_FLAGS       extra go test flags (e.g. "-short -timeout=13m")
+#   GO_TEST_GCFLAGS     passed to -gcflags as one argument (optional)
 #   COVERPROFILE        write a merged coverage profile here (optional)
 #   RERUNS              reruns per failed test (default 2 on the docker lane, 0 elsewhere)
 #   RERUN_MAX_FAILURES  skip reruns entirely above this many failures (default 5)
@@ -44,6 +45,10 @@ mkdir -p "$out"
 : >"$out/failed.txt"
 
 read -r -a flags <<<"${GO_TEST_FLAGS:-}"
+# Its own variable because a value like "pkg=-N -l" holds a space.
+if [ -n "${GO_TEST_GCFLAGS:-}" ]; then
+	flags+=("-gcflags=$GO_TEST_GCFLAGS")
+fi
 summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 pkg_paths="$(go list "${packages[@]}")" || exit 2

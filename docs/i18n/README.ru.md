@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:ru -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail от GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: самохостируемая PaaS с открытым исходным кодом, альтернатива Vercel и Coolify</h3>
 <p><strong>Ваше собственное облако на ваших серверах: разворачивайте приложения, базы данных и ИИ-инструменты одним git push.</strong><br>
 Бесплатный HTTPS, управляемые базы данных, превью-окружения, откаты и 740+ приложений в один клик в одном Go-бинарнике.</p>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Установите сервер в Linux</b> или <a href="https://demo.levelrail.com">откройте живое демо</a>:</p>
 ```sh

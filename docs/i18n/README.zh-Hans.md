@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:zh-Hans -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
 <p><strong>在你自己的服务器上拥有自己的云：一次 git push 即可发布应用、数据库和 AI 工具。</strong><br>
 免费 HTTPS、托管数据库、预览环境、回滚，以及 740+ 个一键应用，全部在一个 Go 二进制文件中。</p>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>在 Linux 上安装服务器</b>，或<a href="https://demo.levelrail.com">试用在线演示</a>：</p>
 ```sh

@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:es -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail de GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail de GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: PaaS autoalojado de código abierto, una alternativa a Vercel y Coolify</h3>
 <p><strong>Tu propia nube, en tus propios servidores: publica apps, bases de datos y herramientas de IA con un solo git push.</strong><br>
 HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks y más de 740 apps de un clic en un solo binario de Go.</p>
@@ -27,7 +27,7 @@ HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks 
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Instala el servidor en Linux</b>, o <a href="https://demo.levelrail.com">prueba la demo en vivo</a>:</p>
 ```sh
