@@ -1,5 +1,52 @@
 # Changelog
 
+## [2.1.6](https://github.com/glincker/levelrail/compare/kit/v2.0.2...kit/v2.1.6) (2026-12-31)
+
+
+### Features
+
+* cap the memory and CPU all preview environments may reserve ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* clearer failures, confirmations and dashboard fixes ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* CLI diagnose with fixes, names instead of ids, schedules in words ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* desktop runtime VM import, recovery, team files, diagnostics and uninstall ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* disk guard on every deploy path, faster polled reads and clearer CLI errors ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* drift report, recovery readiness, download mirror and server fixes ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* fix env changes, missed deploys and failed jobs with attention fix ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* forms that fill from a paste, warn early and show the CLI command ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* lead the CLI connect dialog and agents page with the CLI, MCP optional ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* Levelrail v2.1.6, safer restores and deploys, time machine, CLI and dashboard upgrades ([#2121](https://github.com/glincker/levelrail/issues/2121)) ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* monitor CLI command, channel names and clearer schedule errors ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* restart, rehearse and revoke unused tokens from the status page ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* safer node re-enroll, canary disk guard and clearer setup errors ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* widget and model forms preselect the only choice ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+
+
+### Bug Fixes
+
+* allow deploy tokens to install into projects and close env paths on mounted apps ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* check app variables when a stored approval adds host mounts ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* check the service revision when publishing a held build ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* create bundles for releases older than signing ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* evict rotating secret masks per owner ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* fail closed when a database read is cut off ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* hold back releases missing checksums or signature from update offers ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* hold one lock across environment and mount changes ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* keep mirrors working while requiring release signatures everywhere ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* keep production data out of previews built from forks ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* list the preview-crontab and cloud-access verbs in the CLI command tree ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* load errors, undo, previews and dashboard defects ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* refuse deletes, approvals and upgrades when a read fails ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* refuse this server's own address from AI and model endpoints ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* refuse unsigned or changed copies and lock restore work files ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* require root to restore a bind-mount app beside run-code keys ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* require the release signature in installers ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* restore from a standby or replica copy with only the bucket and identity ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* say when a list or setting failed to load instead of showing none or off ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* say which service a git deploy refused and who can run it ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* scope secret mask quotas to one account or installation ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* sign backup manifests and confirm restores picked from a copy prefix ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+* TLS monitor shortcut, real last check time, clearer monitor and bucket errors ([6305247](https://github.com/glincker/levelrail/commit/63052478a581e44401d46091b66642a2eb3d85dd))
+
 ## [2.0.2](https://github.com/glincker/levelrail/compare/kit/v2.0.1...kit/v2.0.2) (2026-12-27)
 
 
