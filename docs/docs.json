@@ -34,7 +34,13 @@
       "chatgpt",
       "claude",
       "cursor",
-      "mcp"
+      "mcp",
+      "assistant",
+      "vscode",
+      "add-mcp",
+      "perplexity",
+      "devin-mcp",
+      "download-pdf"
     ]
   },
   "navbar": {
@@ -2021,5 +2027,8 @@
     "ga4": {
       "measurementId": "G-FNCFRT4VEV"
     }
+  },
+  "thumbnails": {
+    "background": "/public/favicon-plate.svg"
   }
 }
