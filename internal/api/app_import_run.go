@@ -328,8 +328,8 @@ func (rt *Router) verifyAppImportItem(ctx context.Context, it store.AppImportIte
 			return fail("no repository is connected: set it in the app's source settings, then verify again")
 		}
 		status, msg := rt.deployFromGitSourceAs(ctx, name, *gs, gs.Branch, "", nil, store.DeployAttemptSourceManual)
-		if status >= http.StatusBadRequest {
-			return fail(fmt.Sprintf("the build failed (%s), open the app's deploy history for the log", strings.TrimSpace(firstMessageLine(msg))))
+		if derr := gitDeployError(status, msg); derr != nil {
+			return fail(fmt.Sprintf("the build failed (%s), open the app's deploy history for the log", firstMessageLine(derr.Error())))
 		}
 	}
 	deadline := time.Now().Add(timeout)

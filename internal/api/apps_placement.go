@@ -195,9 +195,6 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set app project: load environment failed", err, slog.String("name", name))
 		return
 	}
-	if req.ProjectID != svc.ProjectID && rt.refuseBindMountJoin(w, r, svc.BindMounts, req.ProjectID, "") {
-		return
-	}
 	if leaves && (env.Protected || rt.riskyDeployGate(r.Context(), env)) {
 		writeError(w, http.StatusConflict, "this app is in a protected environment of its current project: move it out of that environment first")
 		return
@@ -215,6 +212,13 @@ func (rt *Router) handleSetAppProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer quotaRelease()
+	if req.ProjectID != svc.ProjectID {
+		release, ok := rt.holdBindMountJoinOrWrite(w, r, name, req.ProjectID, "")
+		if !ok {
+			return
+		}
+		defer release()
+	}
 
 	// Cleared before the project changes, so a failure on either write can be retried.
 	if leaves {

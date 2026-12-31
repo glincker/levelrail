@@ -237,6 +237,9 @@
     "noContainer": "Kein Container"
   },
   "databaseRule": {
+    "scope": "Überwachen",
+    "scopeApp": "Diese App",
+    "scopeHint": "Datenbankmetriken gibt es nur für eine Datenbank, die mit dieser App verknüpft ist. Wählen Sie sie hier aus, sonst wird die Regel nie ausgelöst.",
     "kind": {
       "database_disk_high": "Datenbank-Festplatte stark belegt",
       "database_connections_high": "Viele Datenbankverbindungen",
@@ -587,5 +590,21 @@
   "grafanaBundle": {
     "download": "Grafana-Dateien herunterladen",
     "hint": "Datenquellen, ein Prometheus-Remote-Read-Ausschnitt und ein App-Dashboard. Sie enthalten kein Token."
+  },
+  "export": {
+    "csv": "CSV exportieren",
+    "json": "JSON exportieren",
+    "empty": "Keine Daten in diesem Zeitraum zum Exportieren.",
+    "failed": "Export fehlgeschlagen."
+  },
+  "chartNotes": {
+    "label": "Diagrammnotiz",
+    "placeholder": "Notiz zu diesen Diagrammen, zum Beispiel: Aktion gestartet",
+    "addNow": "Notiz für jetzt hinzufügen",
+    "addSelected": "Notiz zum gewählten Zeitpunkt hinzufügen",
+    "tooltip": "Notiz: {{text}} ({{author}}, {{time}})",
+    "byline": "{{author}}, {{time}}",
+    "delete": "Löschen",
+    "deleteNote": "Notiz löschen: {{text}}"
   }
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"path"
 	"strings"
 	"time"
@@ -294,7 +295,7 @@ func (r Routed) Head(ctx context.Context, dest Destination, key string) (ObjectI
 		ok, err := r.Restic.Exists(ctx, dest, key)
 		return ObjectInfo{Exists: ok}, err
 	}
-	if !dest.IsShare() && !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAzure() && !dest.IsCloudDrive() && !dest.IsAgent() {
+	if isPlainS3(dest) {
 		return S3Prober{}.Head(ctx, dest, key)
 	}
 	objs, err := r.List(ctx, dest, key)
@@ -316,7 +317,7 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 		return err
 	}
 	if dest.IsLocal() {
-		return r.localTest(dest)
+		return r.localTest(ctx, dest)
 	}
 	if dest.IsWebDAV() || dest.IsSFTP() || dest.IsAzure() || dest.IsCloudDrive() {
 		_, err := r.Probe(ctx, dest)
@@ -329,7 +330,13 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 	if err != nil {
 		return err
 	}
-	probe := dest.agentPath(".probe-" + node)
+	suffix, err := randomSuffix()
+	if err != nil {
+		return err
+	}
+	probe := dest.agentPath(".probe-" + node + "-" + suffix)
+	remove, cleanup := probeRemover(ctx, func(ctx context.Context) error { return f.Delete(ctx, node, probe) })
+	defer cleanup()
 	if err := f.Put(ctx, node, probe, strings.NewReader("ok")); err != nil {
 		return fmt.Errorf("backup: test node %q: %w", node, err)
 	}
@@ -342,10 +349,49 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 	if readErr != nil || string(got) != "ok" {
 		return fmt.Errorf("backup: test node %q: object read back did not match what was written", node)
 	}
-	if err := f.Delete(ctx, node, probe); err != nil {
+	if err := remove(); err != nil {
 		return fmt.Errorf("backup: test node %q: %w", node, err)
 	}
 	return nil
+}
+
+func isPlainS3(d Destination) bool {
+	return !d.IsShare() && !d.IsLocal() && !d.IsWebDAV() && !d.IsSFTP() && !d.IsAzure() && !d.IsCloudDrive() && !d.IsAgent()
+}
+
+// Check implements ReadChecker: it reaches and reads the destination and never writes to it.
+func (r Routed) Check(ctx context.Context, dest Destination) error {
+	switch {
+	case dest.IsShare():
+		return r.shareCheck(ctx, dest)
+	case dest.IsLocal():
+		return r.localCheck(ctx, dest)
+	case dest.IsWebDAV():
+		w, err := newWebDAV(dest)
+		if err != nil {
+			return err
+		}
+		_, err = w.propfind(ctx, "")
+		return err
+	case dest.IsAzure():
+		a, err := newAzureBlob(dest)
+		if err != nil {
+			return err
+		}
+		_, err = a.listPage(ctx, url.Values{"restype": {"container"}, "comp": {"list"}, "maxresults": {"1"}})
+		return err
+	case dest.IsSFTP():
+		c, err := newSFTP(dest)
+		if err != nil {
+			return err
+		}
+		return c.check(ctx)
+	case dest.IsCloudDrive(), dest.IsAgent():
+		_, err := r.List(ctx, dest, "")
+		return err
+	default:
+		return S3Tester{}.Test(ctx, dest)
+	}
 }
 
 // Probe implements Prober for WebDAV, SFTP and Azure targets; other kinds report only latency.

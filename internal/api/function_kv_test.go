@@ -126,3 +126,32 @@ func TestFunctionKVDashboardTruncatesValues(t *testing.T) {
 		t.Fatalf("second delete = %d", rec.Code)
 	}
 }
+
+// Token writers replace a stored secret, so they wait for whoever holds the app.
+func TestFunctionKVTokenWritersTakeTheAppLock(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	kvTestFunction(t, db, "fn-a")
+	for name, write := range map[string]func(){
+		"rotate": func() { kvCall(rt, rt.handleRotateFunctionKVToken, http.MethodPost, "/", "", "") },
+		"preview": func() {
+			rt.isolateFunctionPreviewKV(context.Background(), "fn-a", store.DesiredService{Name: "fn-a"})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			unlock := lockAppName("fn-a")
+			done := make(chan struct{})
+			go func() { defer close(done); write() }()
+			select {
+			case <-done:
+				t.Error("wrote the token while another request held the app")
+			case <-time.After(200 * time.Millisecond):
+			}
+			unlock()
+			select {
+			case <-done:
+			case <-time.After(10 * time.Second):
+				t.Fatal("never finished after the app was released")
+			}
+		})
+	}
+}

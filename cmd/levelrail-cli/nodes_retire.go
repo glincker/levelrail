@@ -283,7 +283,7 @@ func applyNodeRetire(ctx context.Context, client *Client, prog string, plan *nod
 		return fmt.Errorf("%w. %s and node %s takes no new apps; fix this, then run: %s", why, server, id, again)
 	}
 	if plan.schedulable || plan.Drain.Moves > 0 {
-		if err := drainForRetire(ctx, client, id, o, stderr); err != nil {
+		if err := drainForRetire(ctx, client, prog, id, o, stderr); err != nil {
 			return kept(err)
 		}
 	}
@@ -330,7 +330,7 @@ func applyNodeRetire(ctx context.Context, client *Client, prog string, plan *nod
 	return nil
 }
 
-func drainForRetire(ctx context.Context, client *Client, id string, o nodeRetireOpts, stderr io.Writer) error {
+func drainForRetire(ctx context.Context, client *Client, prog, id string, o nodeRetireOpts, stderr io.Writer) error {
 	d, err := client.StartNodeDrain(ctx, id, o.target)
 	if err != nil {
 		return fmt.Errorf("the drain did not start: %w", err)
@@ -347,7 +347,7 @@ func drainForRetire(ctx context.Context, client *Client, id string, o nodeRetire
 	if err != nil {
 		return fmt.Errorf("drain %s: %w", drainID, err)
 	}
-	printDrainHuman(stderr, d, true)
+	printDrainHuman(stderr, prog, d, true)
 	if d.Status != "succeeded" || len(d.Blocked) > 0 {
 		return stopRetire("drain %s ended as %s", d.ID, d.Status)
 	}

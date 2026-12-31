@@ -3,14 +3,13 @@ package docker
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // socketDialTimeout bounds the liveness probe of one candidate socket; a
@@ -50,16 +49,15 @@ type RuntimeInfo struct {
 	// Host is the docker host URL (unix://... or tcp://...) this was
 	// classified from.
 	Host string
-	// Source is the env var name that supplied Host, or "detected" for a
-	// well-known socket path found on disk, or "default" for the
-	// standard rootful fallback.
+	// Source is the env var name that supplied Host, SourceDockerContext,
+	// "detected" for a socket found on disk, or "default" for the fallback.
 	Source string
 }
 
 // DetectRuntimeSocket resolves the Docker Engine API host NewClient would
 // connect to, in the same precedence order NewClient itself applies:
-// APP_CONTAINER_RUNTIME_SOCKET, then DOCKER_HOST, then a well-known
-// rootless or Podman socket path, then the standard rootful default. It
+// APP_CONTAINER_RUNTIME_SOCKET, DOCKER_HOST, the active Docker context, then
+// the SocketCandidates paths, then the standard rootful default. It
 // classifies engine (Docker vs Podman) and privilege mode (rootless vs
 // rootful) from that path alone, a heuristic based on well-documented
 // conventions (XDG_RUNTIME_DIR, /run/user/<uid>, Podman's socket name):
@@ -93,8 +91,18 @@ func detectRuntimeSocketProbe(lookupEnv func(string) (string, bool), exists, liv
 	if goos == "windows" {
 		return detectWindowsPipe(live)
 	}
+	// A context named in the environment is used even when it is dead: another engine would get
+	// the containers without anyone asking.
+	if name, _ := lookupEnv("DOCKER_CONTEXT"); strings.TrimSpace(name) != "" {
+		return classifySocket(namedContextHost(strings.TrimSpace(name), lookupEnv), SourceDockerContext)
+	}
+	if host := ContextHost(lookupEnv, os.ReadFile); strings.HasPrefix(host, "unix://") {
+		if path := strings.TrimPrefix(host, "unix://"); exists(path) && live(path) {
+			return classifySocket(host, SourceDockerContext)
+		}
+	}
 	var dead []string
-	for _, path := range candidateSockets(lookupEnv, goos) {
+	for _, path := range SocketCandidates(lookupEnv, goos) {
 		if !exists(path) {
 			continue
 		}
@@ -110,51 +118,29 @@ func detectRuntimeSocketProbe(lookupEnv func(string) (string, bool), exists, liv
 	return classifySocket("unix:///var/run/docker.sock", "default")
 }
 
-// candidateSockets lists rootless Docker and Podman socket paths in the
-// order upstream tooling (dockerd-rootless-setuptool, podman machine)
-// actually creates them, checked before the rootful default.
-func candidateSockets(lookupEnv func(string) (string, bool), goos string) []string {
-	var out []string
-	if xdg, ok := lookupEnv("XDG_RUNTIME_DIR"); ok && strings.TrimSpace(xdg) != "" {
-		xdg = strings.TrimSpace(xdg)
-		out = append(out, filepath.Join(xdg, "docker.sock"), filepath.Join(xdg, "podman", "podman.sock"))
+// namedContextHost resolves an explicit DOCKER_CONTEXT. One with no local socket gives a path
+// that cannot connect and names the context in the error.
+func namedContextHost(name string, lookupEnv func(string) (string, bool)) string {
+	if name == DefaultContext {
+		return "unix:///var/run/docker.sock"
 	}
-	if uid := os.Getuid(); uid > 0 {
-		out = append(out,
-			fmt.Sprintf("/run/user/%d/docker.sock", uid),
-			fmt.Sprintf("/run/user/%d/podman/podman.sock", uid),
-		)
+	if host := ContextHost(lookupEnv, os.ReadFile); strings.HasPrefix(host, "unix://") {
+		return host
 	}
-	if home, ok := lookupEnv("HOME"); ok && strings.TrimSpace(home) != "" {
-		home = strings.TrimSpace(home)
-		out = append(out,
-			filepath.Join(home, ".docker", "run", "docker.sock"),
-			filepath.Join(home, ".colima", "default", "docker.sock"),
-			filepath.Join(home, ".orbstack", "run", "docker.sock"),
-			filepath.Join(home, ".rd", "docker.sock"),
-		)
-		if goos == "darwin" {
-			out = append(out, limaSockets(home)...)
+	safe := strings.Map(func(r rune) rune {
+		if r == '-' || r == '_' || r == '.' || unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return r
 		}
-	}
-	return append(out, "/run/podman/podman.sock", "/var/run/docker.sock")
-}
-
-// limaSockets lists each Lima instance's Docker socket, sorted by instance
-// name; Lima names the directory after the instance so it cannot be a fixed path.
-func limaSockets(home string) []string {
-	matches, err := filepath.Glob(filepath.Join(home, ".lima", "*", "sock", "docker.sock"))
-	if err != nil {
-		return nil
-	}
-	return matches
+		return '_'
+	}, name)
+	return "unix:///unavailable-docker-context/" + safe
 }
 
 // ConnectHost is the host the Docker client must dial explicitly, or "" when
 // the SDK's own DOCKER_HOST handling is right. On macOS the standard socket
 // path is often absent, so a detected desktop-runtime socket is used.
 func ConnectHost(info RuntimeInfo, goos string) string {
-	if info.Source == envRuntimeSocket || (info.Source == "detected" && (goos == "darwin" || goos == "windows")) {
+	if info.Source == envRuntimeSocket || info.Source == SourceDockerContext || (info.Source == "detected" && (goos == "darwin" || goos == "windows")) {
 		return info.Host
 	}
 	return ""

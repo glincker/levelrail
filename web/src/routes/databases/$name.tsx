@@ -10,6 +10,7 @@ import {
 import { summarizeDatabaseStatus } from '../../lib/databaseStatus'
 import { Breadcrumbs } from '../../components/Breadcrumbs'
 import { StuckPanel } from '../../components/StuckPanel'
+import { useCachedProvision } from '../../queries/databaseProvision'
 import { ManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
 import { DatabaseActionBar } from '../../components/databases/DatabaseActionBar'
 import { IacExportButton } from '../../components/IacExportButton'
@@ -62,12 +63,17 @@ export const Route = createFileRoute('/databases/$name')({
     action?: DatabasePaletteAction
     created?: '1'
     dialog?: DatabaseDialog
+    restore_at?: string
   } => {
     const action = parseDatabaseAction(search.action)
     const dialog = parseDatabaseDialog(search.dialog)
     return {
       ...(action ? { action } : {}),
       ...(dialog ? { dialog } : {}),
+      ...(typeof search.restore_at === 'string' &&
+      !Number.isNaN(Date.parse(search.restore_at))
+        ? { restore_at: search.restore_at }
+        : {}),
       ...(search.created === '1' || search.created === 1
         ? { created: '1' as const }
         : {}),
@@ -82,6 +88,11 @@ function DatabaseDetailLayout() {
   const { name } = Route.useParams()
   const { action, dialog } = Route.useSearch()
   const { data: database } = useDatabase(name)
+  const attempt = useCachedProvision(name)
+  // While the image is still coming, "not ready" is expected. A failed attempt keeps the panel.
+  const provisioning = attempt
+    ? attempt.status === 'in_progress'
+    : database.provision_state === 'pending'
   const { data: conditions } = useDatabaseStatus(name)
   const status = summarizeDatabaseStatus(conditions)
   const { t } = useTranslation(['databases', 'dbNav', 'dbExtensions'])
@@ -119,10 +130,14 @@ function DatabaseDetailLayout() {
         <DatabasePaletteActions database={database} action={action} />
       )}
       {database.external ? null : (
-        <DatabaseDialogActions database={database.name} dialog={dialog} />
+        <DatabaseDialogActions
+          database={database.name}
+          engine={database.engine}
+          dialog={dialog}
+        />
       )}
       <ManagedByStackBanner stack={database.managed_by_stack} />
-      {database.external ? null : (
+      {database.external || provisioning ? null : (
         <StuckPanel kind="database" name={database.name} />
       )}
       <Outlet />

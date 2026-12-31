@@ -293,6 +293,7 @@
     "overview": {
       "title": "Status",
       "image": "Imagem",
+      "showErrors": "Taxa de erros {{rate}}: mostrar chamadas com falha",
       "openApp": "Abrir como app",
       "invokeUrl": "URL de invocação",
       "curl": "Chamar pelo terminal"

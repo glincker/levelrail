@@ -3,6 +3,7 @@ import {
   ALERT_KIND_OPTIONS,
   ALERT_RULE_DEFAULT_VALUES,
   alertRuleFormSchema,
+  alertRuleToFormValues,
   buildAlertRuleRequest,
   type AlertRuleFormOutput,
 } from './alertRuleForm'
@@ -49,6 +50,24 @@ describe('buildAlertRuleRequest', () => {
       severity: 'critical',
     })
     expect(req.severity).toBe('critical')
+  })
+})
+
+describe('database scoped threshold rule', () => {
+  it('sends and reads back the database resource id', () => {
+    const req = buildAlertRuleRequest(
+      values({ metric: 'db_connections_total', thresholdDatabase: 'pg' }),
+      'web',
+    )
+    expect(req.resource_id).toBe('database:pg')
+    const form = alertRuleToFormValues({
+      ...req,
+      id: 'alr_1',
+      resource_id: 'database:pg',
+      threshold: 80,
+      restart_count_threshold: 0,
+    })
+    expect(form.thresholdDatabase).toBe('pg')
   })
 })
 

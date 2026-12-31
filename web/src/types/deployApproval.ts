@@ -62,4 +62,8 @@ export interface DeployApprovalDecisionResult {
   app: { name: string; image: string }
   // What an approved delete removed or kept outside the app.
   cleanup?: RemovalResult[]
+  // Data an approved delete was asked to destroy but could not.
+  volumes_kept?: { name: string; node_name?: string; reason: string }[]
+  // The app is gone but its containers are still being removed.
+  teardown_pending?: boolean
 }

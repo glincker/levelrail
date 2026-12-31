@@ -85,6 +85,8 @@ type Options struct {
 type Existing struct {
 	Plain map[string]string `json:"plain"`
 	Names []string          `json:"names"`
+	// DatabaseHosts are the linked database hosts, named in the localhost warning.
+	DatabaseHosts []string `json:"database_hosts,omitempty"`
 }
 
 // Result separates refusals from warnings.
@@ -166,7 +168,7 @@ func Validate(set map[string]string, ex Existing, p Policy, o Options) Result {
 			res.err(k, CodeDuplicate, fmt.Sprintf("%s differs only by case from the existing key %s; use that name", k, other))
 		}
 		checkKey(&res, k, known[k], p, o)
-		checkValue(&res, k, v, p, o)
+		checkValue(&res, k, v, ex.DatabaseHosts, p, o)
 	}
 	return res
 }
@@ -241,7 +243,7 @@ func checkDangerous(res *Result, k string, p Policy) {
 	}
 }
 
-func checkValue(res *Result, k, v string, p Policy, o Options) {
+func checkValue(res *Result, k, v string, dbHosts []string, p Policy, o Options) {
 	switch {
 	case strings.ContainsRune(v, 0):
 		res.err(k, CodeNUL, k+": the value contains a NUL byte")
@@ -266,6 +268,7 @@ func checkValue(res *Result, k, v string, p Policy, o Options) {
 	if interp.MatchString(v) {
 		res.warn(k, CodeInterpolation, k+": the value contains $ sequences that compose may expand; write $$ for a literal $")
 	}
+	res.Warnings = append(res.Warnings, Hints(k, v, dbHosts)...)
 }
 
 func short(k string) string {

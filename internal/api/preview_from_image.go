@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
@@ -244,9 +245,8 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	// A literal image has no placeholders, so the tag template yields it unchanged.
 	policy.ImageTagTemplate = req.Image
-	if isGroupedPreviewSource(gs) {
-		policy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
-	}
+	// The image is unverified, so it never gets the app's database, not even with the shared strategy.
+	policy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
 	// The branch is caller-supplied and unverified, so it never selects branch env overrides or the host.
 	vars := previewEnvVars{PRNumber: req.PRNumber, HeadSHA: req.SHA, Policy: policy, NoSecrets: true, Images: req.Images}
 	wantDomain, hostErr := rt.previewDomainForBranch(ctx, appName, req.PRNumber, "")
@@ -272,6 +272,13 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 		var refusal previewRefusal
 		if errors.As(err, &refusal) {
 			reason, code, answer = refusal.Error(), http.StatusConflict, refusal.Error()
+		} else if errors.Is(err, docker.ErrImageNotFound) {
+			// Names only the caller's own reference, never the registry's error text.
+			answer = "an image was not found in its registry, check the name and tag"
+			if req.Image != "" {
+				answer = fmt.Sprintf("image %q was not found in its registry, check the name and tag", req.Image)
+			}
+			reason, code = answer, http.StatusUnprocessableEntity
 		}
 		preview.Status, preview.StatusReason = store.PreviewStatusFailed, reason
 		preview.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)

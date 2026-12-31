@@ -136,7 +136,7 @@ func (rt *Router) handleApplyDomainWWW(w http.ResponseWriter, r *http.Request) {
 		case isWWW && foreignWWW != "" && it.Plan.Outcome != dnsrecords.OutcomeUnchanged:
 			conflicts = true
 			rec.Result = dnsrecords.OutcomeConflict
-			rec.Message = wwwHost + " belongs to app " + foreignWWW + "; it was left alone"
+			rec.Message = wwwHost + " belongs to " + visibleAppLabel(rt.appCanSee(r), foreignWWW, "app "+foreignWWW) + "; it was left alone"
 		case it.Plan.Outcome == dnsrecords.OutcomeConflict:
 			conflicts = true
 			rec.Message = "a different record exists; pass replace to overwrite it"

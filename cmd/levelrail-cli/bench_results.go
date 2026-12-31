@@ -90,7 +90,7 @@ func runBenchResults(prog string, args []string, stdout, stderr io.Writer, looku
 }
 
 func writeBenchRuns(w io.Writer, runs []apiclient.BenchmarkRunSummary) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tWHEN\tVERSION\tCOMMIT\tHOST\tPASSED\tFAILED\tRUNS")
 	for _, r := range runs {
 		commit := r.Commit
@@ -116,7 +116,7 @@ func writeBenchComparison(w io.Writer, c benchreport.Comparison) {
 	for _, s := range c.Status {
 		_, _ = fmt.Fprintf(w, "status %-24s %s -> %s\n", s.Scenario, s.Base, s.Head)
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SCENARIO\tMETRIC\tBASE\tHEAD\tDELTA\tPCT\tVERDICT")
 	for _, d := range c.Deltas {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.Scenario, d.Metric, fnum(d.Base), fnum(d.Head), fnum(d.Delta), fpct(d.DeltaPct), d.Direction)

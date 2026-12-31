@@ -115,7 +115,7 @@ func runMarketplaceSearch(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no plugins match")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tVERSION\tPUBLISHER\tABILITIES\tSTATE")
 		for _, e := range hits {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.ID, e.Version, e.Publisher, strings.Join(e.Abilities, ","), marketplaceState(e))
@@ -561,7 +561,7 @@ func runMarketplaceRefresh(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func printMarketplaceSourceTable(out io.Writer, sources []apiclient.MarketplaceSource) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tPLUGINS\tSEQUENCE\tDETAIL")
 	for _, s := range sources {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\n", s.ID, s.Name, s.Status, s.PluginCount, s.Sequence, s.Error)

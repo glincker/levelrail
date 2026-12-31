@@ -28,7 +28,7 @@ func runModelsMetrics(prog string, args []string, stdout, stderr io.Writer, look
 
 func printEngineMetrics(out io.Writer, r apiclient.EngineMetricsReport) {
 	_, _ = fmt.Fprintf(out, "health: %s (%s)\n\n", r.Health.State, r.Health.Summary)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "METRIC\tLATEST")
 	for _, s := range r.Series {
 		switch {

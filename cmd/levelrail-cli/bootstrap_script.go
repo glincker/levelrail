@@ -64,7 +64,7 @@ func runBootstrapScriptList(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stdout, "no bootstrap scripts")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tBYTES\tCREATED BY\tUPDATED")
 		for _, s := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", s.ID, s.Name, s.SizeBytes, s.CreatedBy, s.UpdatedAt.Format("2006-01-02 15:04"))

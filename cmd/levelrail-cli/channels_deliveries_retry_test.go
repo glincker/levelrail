@@ -26,3 +26,51 @@ func TestChannelsDeliveriesRetry(t *testing.T) {
 		t.Errorf("stdout = %s", stdout.String())
 	}
 }
+
+func TestChannelsDeliveriesRetryFailed_ReportsFailuresOldestFirst(t *testing.T) {
+	var hits []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`[{"id":"d3","success":false},{"id":"ok","success":true},{"id":"held","trigger":"alert-held"},{"id":"d1","success":false}]`))
+			return
+		}
+		hits = append(hits, r.URL.Path)
+		if strings.Contains(r.URL.Path, "/d3/") {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	code := run("levelrail-cli-test", []string{"channels", "deliveries", "retry", "ch1", "--failed", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if code != exitCheckFailed || !strings.Contains(stdout.String(), "1 sent again, 1 failed again") {
+		t.Fatalf("code %d, stdout %s, stderr %s", code, stdout.String(), stderr.String())
+	}
+	if len(hits) != 2 || !strings.Contains(hits[0], "/d1/") {
+		t.Errorf("hits = %v", hits)
+	}
+}
+
+func TestChannelsDeliveriesRetryFailed_SkipsRecoveredAndSendsEachEventOnce(t *testing.T) {
+	var hits []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`[{"id":"r2","success":false,"retry_of":"open"},{"id":"r1","success":true,"retry_of":"recovered"},{"id":"open","success":false},{"id":"recovered","success":false}]`))
+			return
+		}
+		hits = append(hits, r.URL.Path)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	code := run("levelrail-cli-test", []string{"channels", "deliveries", "retry", "ch1", "--failed", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if code != exitOK || !strings.Contains(stdout.String(), "1 sent again, 0 failed again") {
+		t.Fatalf("code %d, stdout %s, stderr %s", code, stdout.String(), stderr.String())
+	}
+	if len(hits) != 1 || !strings.Contains(hits[0], "/open/") {
+		t.Errorf("hits = %v", hits)
+	}
+}

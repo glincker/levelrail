@@ -34,7 +34,7 @@ func printProjectServices(out io.Writer, g apiclient.ProjectServicesResource) {
 		_, _ = fmt.Fprintln(out, "no services in this project")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVICE\tHEALTH\tREPLICAS\tDNS NAMES")
 	for _, n := range g.Nodes {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%v\n", n.Ref, n.Health.Label, n.Replicas, n.DNSNames)
@@ -42,7 +42,7 @@ func printProjectServices(out io.Writer, g apiclient.ProjectServicesResource) {
 	_ = tw.Flush()
 	if len(g.Edges) > 0 {
 		_, _ = fmt.Fprintln(out, "\nEDGES")
-		tw = tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		for _, e := range g.Edges {
 			_, _ = fmt.Fprintf(tw, "%s\t->\t%s\t%s\n", e.From, e.To, e.Kind)
 		}

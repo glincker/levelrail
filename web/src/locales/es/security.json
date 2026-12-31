@@ -16,7 +16,8 @@
       "exposure": "Exposición",
       "advisories": "Avisos",
       "server": "Servidor",
-      "encryption": "Cifrado"
+      "encryption": "Cifrado",
+      "reports": "Informes del navegador"
     },
     "loadError": "No se pudo cargar el centro de seguridad.",
     "retry": "Reintentar"
@@ -709,5 +710,14 @@
       "db_external_plain": "Cambie el modo TLS de la base de datos externa.",
       "backup_seal_unproven": "Ejecute una copia de una base de datos hacia este destino."
     }
+  },
+  "reports": {
+    "hint": "Infracciones de la política de seguridad de contenido enviadas por los navegadores desde que arrancó el plano de control.",
+    "failed": "No se pudieron cargar los informes del navegador.",
+    "loading": "Cargando informes",
+    "empty": "No se han notificado infracciones.",
+    "directive": "Directiva",
+    "blocked": "Origen bloqueado",
+    "count": "Informes"
   }
 }

@@ -56,6 +56,26 @@ func TestScheduleOverviewShowsOnlyReachableResources(t *testing.T) {
 		t.Fatalf("unrestricted = %v", got)
 	}
 
+	runPaths := func(out scheduleOverviewResponse) []string {
+		var paths []string
+		for _, e := range out.Items {
+			if e.RunPath != "" {
+				paths = append(paths, e.RunPath)
+			}
+		}
+		slices.Sort(paths)
+		return slices.Compact(paths)
+	}
+	// Run now is offered only to callers who could also edit the schedule.
+	if got := runPaths(get(admin.ID, "")); len(got) != 0 {
+		t.Fatalf("read only run paths = %v", got)
+	}
+	root := storeUserWithAbilitiesForTest(t, db, "root@example.com", []string{AbilityRoot})
+	want := []string{"/api/v1/apps/hidden/scheduled-tasks/st_hidden/run", "/api/v1/apps/web/scheduled-tasks/st_web/run"}
+	if got := runPaths(get(root.ID, "")); !slices.Equal(got, want) {
+		t.Fatalf("root run paths = %v", got)
+	}
+
 	limited := storeUserWithAbilitiesForTest(t, db, "limited@example.com", []string{AbilityRead})
 	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_deny", Name: "deny", Document: `{"Statement":[{"Effect":"Deny","Action":["read"],"Resource":["app:hidden"]}]}`}); err != nil {
 		t.Fatal(err)

@@ -166,6 +166,18 @@ func TestErrorFormat_LowDiskNamesCleanup(t *testing.T) {
 	}
 }
 
+func TestErrorFormat_NodeFullNamesCleanup(t *testing.T) {
+	got, code := reportText(t, "lrail", &apiError{StatusCode: http.StatusInsufficientStorage, Code: "node_capacity_critical", Message: "this node is out of room (disk)"})
+	if code != exitAPIError {
+		t.Errorf("exit = %d", code)
+	}
+	for _, w := range []string{"why:   the app's server is out of room", "next:  lrail disk gc\n", "next:  lrail disk gc --apply"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in %q", w, got)
+		}
+	}
+}
+
 func TestErrorFormat_RunPaths(t *testing.T) {
 	t.Run("unknown command", func(t *testing.T) {
 		var out, errb bytes.Buffer

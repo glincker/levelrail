@@ -15,6 +15,7 @@ import {
   LockGlassIcon,
   RefreshCwGlassIcon,
   ArrowRightGlassIcon,
+  PencilGlassIcon,
   SettingsGlassIcon,
   ShieldCheckGlassIcon,
   StarGlassIcon,
@@ -77,6 +78,7 @@ import {
   MoveDomainDialog,
   ParkDomainDialog,
 } from './domains/DomainLifecycleDialogs'
+import { RenameDomainDialog } from './domains/RenameDomainDialog'
 import { domainScope, isStandaloneDomain } from '../lib/standaloneDomain'
 import { isEnforced } from '../lib/domainEnforcement'
 import type { TrafficControl } from '../lib/domainEnforcement'
@@ -203,12 +205,16 @@ function SearchVisibilityCell({ domain }: { domain: Domain }) {
   )
   const set = useSetDomainSearchVisibility(domainScope(domain), domain.domain)
   if (isLoading) return <Skeleton className="h-5 w-9" />
-  const visible = !(data?.hidden ?? false)
+  // A failed read must not look like "visible to search engines".
+  if (!data) {
+    return <span className="text-xs text-muted-foreground/60">-</span>
+  }
+  const visible = !data.hidden
   return (
     <Switch
       size="sm"
       checked={visible}
-      disabled={set.isPending || !data}
+      disabled={set.isPending}
       aria-label={t('page.visibility.toggle', { domain: domain.domain })}
       title={
         visible ? t('page.visibility.visible') : t('page.visibility.hidden')
@@ -339,7 +345,7 @@ function ExpiryLine({
   )
 }
 
-type Lifecycle = 'park' | 'move' | 'delete' | 'detach'
+type Lifecycle = 'rename' | 'park' | 'move' | 'delete' | 'detach'
 
 function RowActions({
   domain,
@@ -436,6 +442,14 @@ function RowActions({
         ) : null}
         {manageable ? (
           <>
+            <DropdownMenuItem
+              onClick={() => {
+                onLifecycle('rename')
+              }}
+            >
+              <PencilGlassIcon size="1.4em" />
+              {t('page.row.rename')}
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
                 onLifecycle('move')
@@ -808,6 +822,14 @@ export function DomainRowActions({ domain }: { domain: Domain }) {
           appId={domain.service_name}
           hostname={domain.domain}
           onClose={() => setLifecycle(null)}
+        />
+      ) : null}
+      {lifecycle === 'rename' ? (
+        <RenameDomainDialog
+          app={domain.service_name}
+          domain={domain.domain}
+          open
+          onOpenChange={closeLifecycle}
         />
       ) : null}
       {lifecycle === 'park' ? (

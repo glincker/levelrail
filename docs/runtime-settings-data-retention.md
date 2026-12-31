@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 160 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 164 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -32,6 +32,9 @@ description: The 160 runtime settings in the Data retention area, with defaults,
 | `backup.auto_protect_volumes` | `true` | A volume attached from now on gets a daily backup once a backup target exists. Volumes that were already attached are not changed. Clearing a volume's schedule opts it out. Shares are not included. | bool; any valid bool; seed `APP_BACKUP_AUTO_PROTECT_VOLUMES` |
 | `backup.catch_up_min_gap_hours` | `12` | After a restart, a missed daily backup is skipped when the last one succeeded less than this many hours before the missed time, as after its time was moved. 0 always catches up. | int; value must be between 0 and 23 |
 | `backup.default_retention_hours` | `168` | Hours a scheduled backup is kept when its database or volume has no count or age rule of its own. The newest backup is never removed. 0 keeps them until a rule or a person deletes them. | int; one of 0, 24, 48, 168, 720, 1440, 2160; seed `APP_BACKUP_DEFAULT_RETENTION_HOURS` |
+| `backup.duration_regression_baseline` | `5` | How many earlier successful backups of the same database or volume set its usual duration. A resource needs more backups than this before it is checked. | int; value must be between 1 and 30; seed `APP_BACKUP_DURATION_REGRESSION_BASELINE` |
+| `backup.duration_regression_min_seconds` | `60` | A newest backup that took less than this is never flagged as slow. | int; value must be between 0 and 86400; seed `APP_BACKUP_DURATION_REGRESSION_MIN_SECONDS` |
+| `backup.duration_regression_percent` | `100` | A backup_duration alert fires when the newest successful backup took this percent longer than the typical earlier run. 0 turns the check off. | int; value must be between 0 and 10000; seed `APP_BACKUP_DURATION_REGRESSION_PERCENT` |
 | `backup.hook_max_output_bytes` | `4096` | Bytes of a failing hook's output kept with the backup record, from 256 to 65536, with the command text and known secret shapes masked. The rest is read and discarded. The next hook uses a changed value. | int; value must be between 256 and 65536; seed `APP_BACKUP_HOOK_MAX_OUTPUT_BYTES` |
 | `backup.hook_timeout_seconds` | `60` | Seconds a volume backup's pre or post command may run inside the app's container, from 1 to 600, and never above APP_BACKUP_HOOK_MAX_SECONDS. A pre command that runs longer is killed and the backup is not taken; the post command still runs. The next hook uses a changed value. | int; value must be between 1 and 600; seed `APP_BACKUP_HOOK_TIMEOUT_SECONDS` |
 | `backup.local_keep` | `5` | How many scheduled backups stay on a local disk target when the database or volume has no count or age rule of its own. The newest backup is never removed. 0 turns this default off. | int; value must be between 0 and 365; seed `APP_BACKUP_LOCAL_KEEP` |
@@ -58,6 +61,7 @@ description: The 160 runtime settings in the Data retention area, with defaults,
 | `backup.storage_check_time_limit` | `2m` | Longest one storage check of a backup target may run, from 10s to 1h. A check that reaches it is marked partial. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_BACKUP_STORAGE_CHECK_TIME_LIMIT` |
 | `backup.storage_clean_max_items` | `100` | Most failed deletes one cleanup request repeats, from 1 to 1000. Run it again for the rest. | int; value must be between 1 and 1000; seed `APP_BACKUP_STORAGE_CLEAN_MAX_ITEMS` |
 | `backup.storage_orphan_min_age` | `48h` | How old a stored object must be before the storage check offers to repeat its failed delete, from 1h to 8760h. The next check or cleanup uses a changed value. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_BACKUP_STORAGE_ORPHAN_MIN_AGE` |
+| `backup.target_probe_interval` | `24h` | How often every backup target is checked with its stored credentials. The check only reads and writes nothing, so missing write or delete permission shows in the manual connection test or the next backup. A failing target shows in the attention list. 0 turns the check off. | duration; value must be a duration between 0s and 168h0m0s; seed `APP_BACKUP_TARGET_PROBE_INTERVAL` |
 | `backup.upload_kb_per_sec` | `0` | Caps how fast one backup upload sends data so a nightly run does not starve apps on a small VPS. 0 means no limit. | int; value must be between 0 and 10000000 |
 | `backup.volume_report_max_files` | `200000` | Most files the report counts in a restored volume, from 100 to 5000000. A larger volume is reported as a partial count and the restore itself is unaffected. The next volume restore uses a changed value. | int; value must be between 100 and 5000000; seed `APP_BACKUP_VOLUME_REPORT_MAX_FILES` |
 

@@ -1,5 +1,7 @@
 {
   "recentlyDeleted": {
+    "undo": "Desfazer",
+    "canRestore": "{{name}} ainda pode ser restaurado.",
     "title": "Excluídos recentemente",
     "description": "Apps e bancos de dados excluídos podem ser restaurados até o fim da janela de desfazer. Os valores de segredo voltam com a restauração; a origem do deploy, o token de deploy, o dreno de logs e as integrações não voltam.",
     "kind": {
@@ -23,7 +25,8 @@
       "name": "Nome",
       "deleted": "Excluído",
       "until": "Restaurável até"
-    }
+    },
+    "restoreHeld": "A restauração de {{name}} aguarda aprovação"
   },
   "oom": {
     "title": "Encerrado por falta de memória",

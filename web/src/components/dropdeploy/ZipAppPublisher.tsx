@@ -8,7 +8,8 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Progress } from '@/components/ui/progress'
 import { useDropPublish } from '../../hooks/useDropPublish'
 import { dropErrorKey } from '../../lib/dropError'
-import { APP_NAME_PATTERN } from '../../lib/newApp'
+import { isAppName } from '../../lib/appName'
+import { AppNameHint } from '../AppNameHint'
 import { isZipFile, siteNameFrom } from '../../lib/zipSite'
 import type {
   PublishDroppedSiteResult,
@@ -42,7 +43,7 @@ export function ZipAppPublisher({ appName, onPublished }: Props) {
   const portInvalid =
     isNew &&
     (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > MAX_PORT)
-  const nameInvalid = isNew && !APP_NAME_PATTERN.test(name)
+  const nameInvalid = isNew && !isAppName(name)
   const blocked = !file || busy || nameInvalid || portInvalid
   const failure = phase.state === 'error' ? dropErrorKey(phase.error) : null
   const stageLabel =
@@ -90,6 +91,7 @@ export function ZipAppPublisher({ appName, onPublished }: Props) {
                 aria-invalid={file !== null && nameInvalid}
                 onChange={(e) => setTypedName(e.target.value.toLowerCase())}
               />
+              {file ? <AppNameHint value={name} onUse={setTypedName} /> : null}
             </div>
             <div className="w-24 space-y-1">
               <Label htmlFor={`${id}-port`}>{t('zipApp.port')}</Label>

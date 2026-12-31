@@ -60,6 +60,7 @@ export interface ControlPlaneDr {
   checklist: ControlPlaneDrChecklist
   warnings: ControlPlaneDrWarning[]
   replica?: ControlPlaneDrReplica
+  readiness?: 'off' | 'stale' | 'unproven' | 'ready'
   copy?: ControlPlaneDrCopy
   include_certs?: boolean
 }

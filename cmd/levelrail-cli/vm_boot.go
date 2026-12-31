@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -284,6 +283,12 @@ func (e *vmEnv) recreate(ctx context.Context, f vmFlags, stdout io.Writer, looku
 	if err != nil {
 		return err
 	}
+	if s.Rebuilt {
+		return fmt.Errorf("the settings were rebuilt, so this VM may hold apps and data; run `%s vm start` first. Nothing was deleted", cliProg)
+	}
+	if err := e.refuseUnfinishedImport(); err != nil {
+		return err
+	}
 	if !s.SetupIncomplete() {
 		return fmt.Errorf("this VM finished setup and may hold apps and data; use `%[1]s vm export`, then `%[1]s vm reset --yes`", cliProg)
 	}
@@ -297,6 +302,10 @@ func (e *vmEnv) recreate(ctx context.Context, f vmFlags, stdout io.Writer, looku
 	if err := e.checkLimaHome(); err != nil {
 		return err
 	}
+	// Checked before the delete, so a blocked Mac keeps what it has.
+	if err := e.checkPreflight(); err != nil {
+		return fmt.Errorf("nothing was deleted: %w", err)
+	}
 	inst, err := e.instance(ctx)
 	if err != nil {
 		return err
@@ -305,13 +314,17 @@ func (e *vmEnv) recreate(ctx context.Context, f vmFlags, stdout io.Writer, looku
 	if !f.yes && !e.confirmed(stdout) {
 		return errNotConfirmed
 	}
+	// After the question, so Ctrl-C still ends a command that is waiting for an answer.
 	if inst != nil {
-		if inst.Status == "Running" {
-			if _, err := e.runner.Run(ctx, "stop", "--force", vmInstance); err != nil {
-				return err
+		if err := interruptible(ctx, vmProg()+" vm recreate", func(ctx context.Context) error {
+			if inst.Status == "Running" {
+				if _, err := e.runner.Run(ctx, "stop", "--force", vmInstance); err != nil {
+					return err
+				}
 			}
-		}
-		if _, err := e.runner.Run(ctx, "delete", "--force", vmInstance); err != nil {
+			_, err := e.runner.Run(ctx, "delete", "--force", vmInstance)
+			return err
+		}); err != nil {
 			return err
 		}
 	}
@@ -327,7 +340,7 @@ func (e *vmEnv) confirmed(stdout io.Writer) bool {
 		return false
 	}
 	_, _ = fmt.Fprintf(stdout, "Type %s to continue: ", vmRecreateWord)
-	line, _ := bufio.NewReader(in).ReadString('\n')
+	line, _ := readTyped(in)
 	return strings.TrimSpace(line) == vmRecreateWord
 }
 
@@ -340,4 +353,44 @@ func productFamily(ioreg string) string {
 		}
 	}
 	return ""
+}
+
+const (
+	envVMProgressEvery = "APP_VM_PROGRESS_EVERY"
+	defVMProgressEvery = 20 * time.Second
+)
+
+func (c *bootClock) stage() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.stageSeen
+}
+
+// startHeartbeat says every so often that a quiet step still runs, until the returned func is called.
+func startHeartbeat(w io.Writer, every time.Duration, stage func() string) (stop func()) {
+	done := make(chan struct{})
+	var wg sync.WaitGroup
+	began := time.Now()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		tick := time.NewTicker(every)
+		defer tick.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-tick.C:
+				line := "Still working (" + time.Since(began).Round(time.Second).String() + ")"
+				if s := stage(); s != "" {
+					line += ", at step " + s
+				}
+				_, _ = fmt.Fprintln(w, line)
+			}
+		}
+	}()
+	return func() {
+		close(done)
+		wg.Wait()
+	}
 }

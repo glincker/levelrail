@@ -70,3 +70,25 @@ describe('logLinesToText', () => {
     )
   })
 })
+
+describe('stderr lines with a stated level', () => {
+  const nginx: LogLine[] = [
+    {
+      id: 1,
+      line: '2026/12/30 10:00:00 [notice] 1#1: start worker processes',
+      stream: 'stderr',
+    },
+    {
+      id: 2,
+      line: '2026/12/30 10:00:01 [error] 1#1: open() failed',
+      stream: 'stderr',
+    },
+    { id: 3, line: 'plain stderr', stream: 'stderr' },
+  ]
+
+  it('does not count a notice as an error', () => {
+    const f = { text: '', stderrOnly: false, level: 'errors' as const }
+    expect(filterLogLines(nginx, f).map((l) => l.id)).toEqual([2, 3])
+    expect(nextErrorStep(nginx, null)).toMatchObject({ id: 2, total: 2 })
+  })
+})

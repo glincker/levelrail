@@ -246,6 +246,8 @@ The Backups page draws, for each database and volume, the server holding the dat
 
 Server region and zone come from the node's settings. Set them under Nodes to see them here.
 
+The coverage list can be searched when it is long, and **Not protected (n)** shows only the resources with no backup schedule.
+
 ## Copy on a removable drive
 
 Keep an offline copy on a USB drive. Mount the drive on the server yourself, then run this on that server:
@@ -310,6 +312,8 @@ Database schedules are stored on the database itself. App volume schedules are s
 
 On the dashboard, a database's schedule form is on its Overview page and an app volume's is on the app's Volumes tab. Backup targets themselves are configured account-wide under **Settings, Backup targets**.
 
+A backup schedule that stays paused for more than 3 days shows up as a needs attention item. Change the number of days with the `schedules.paused_backup_days` [runtime setting](/runtime-settings-deploys).
+
 ### Schedule time zone
 
 A schedule is read in UTC unless you give it an IANA time zone such as `Europe/Berlin`. This applies to database, app volume and compose database schedules. Set it in the schedule form, or with `--timezone`:
@@ -332,6 +336,10 @@ A scheduled backup of a stopped database is skipped, not failed: no history row 
 ### Late backups
 
 A scheduled database or app volume backup that has not succeeded when its schedule expects it shows in the attention list. Paused schedules and stopped apps are left out. `APP_ATTENTION_BACKUP_GRACE` sets how late counts. To run all late backups at once, use the [`backups.overdue.run` fix](/fix-it).
+
+### Scheduled target checks
+
+Every backup target is checked on an interval (default 24h, set it with `backup.target_probe_interval`, `0` turns it off), and a failing target shows in the attention list. The check signs in and reads only. It writes nothing, so a missing write or delete permission is not found by it. **Test connection** on the target does write, read and delete a small object on every kind except S3, and a failure it records on those kinds stays until a later test passes.
 
 ### Move schedules to another target
 
@@ -412,6 +420,33 @@ Incremental repositories are pruned once a week and one slice of their data is r
 Restore drills of SQLite files also run `PRAGMA integrity_check`.
 
 Restore drills do not run on local or node directory targets. The Backups page shows one next step instead, **Add off-server target**. After adding one, point those backups at it.
+
+## Project recovery drill
+
+A recovery drill answers whether a whole project would come back from its backups. It runs one item after another: an app with a linked PostgreSQL database is booted against its newest backup on a sealed network, and other databases and volumes get a normal restore drill. The live project is not touched.
+
+Each item ends as proven, failed or not proven. Not proven items say why, for example no backup, no health check, a local backup target or another server. In the plan, an app item names its linked database when you may see it, so the suggested fix is a command you can run. Apps are not started together, so calls between apps are not tested. DNS, certificates and external services are not part of a drill.
+
+```
+levelrail-cli projects drill shop --plan
+levelrail-cli projects drill shop --wait
+levelrail-cli projects drills shop --markdown
+levelrail-cli projects drill-schedule shop --every 7d
+```
+
+With `--wait` the command exits 0 only when the drill passed. A number that was not measured prints as "not known yet".
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/v1/projects/{id}/drills/plan` | `read` |
+| `POST` | `/api/v1/projects/{id}/drills` | `write:sensitive` |
+| `GET` | `/api/v1/projects/{id}/drills` | `read` |
+| `GET` | `/api/v1/projects/{id}/drills/{drillId}` | `read` |
+| `POST` | `/api/v1/projects/{id}/drills/{drillId}/cancel` | `write:sensitive` |
+| `GET` | `/api/v1/projects/{id}/drill-schedule` | `read` |
+| `PUT` | `/api/v1/projects/{id}/drill-schedule` | `write:sensitive` |
+
+Starting a drill needs the rights of every item: booting an app also needs `root` on the app and its database. Agent tokens cannot start one. A schedule (`{"every": "7d"}`, off by default) runs with the access of the person who saved it and turns itself off when they lose it. One drill runs at a time on the server.
 
 ## API reference
 

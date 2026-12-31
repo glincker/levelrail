@@ -41,7 +41,7 @@ func runAppsPreviewsIdle(prog string, args []string, stdout, stderr io.Writer, l
 
 func printPreviewIdleReport(w io.Writer, r apiclient.PreviewIdleReport) {
 	_, _ = fmt.Fprintf(w, "sleep after %d idle minutes, %d asleep, %d MiB freed\n", r.IdleSleepMinutes, r.Asleep, r.FreedBytes>>20)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PR\tSTATE\tFREED MIB")
 	for _, p := range r.Previews {
 		state := "awake"

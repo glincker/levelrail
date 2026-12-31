@@ -113,7 +113,7 @@ func (g *guidedRun) extrasCrons(v vercelExtras) {
 		g.say("  created %s", line)
 	}
 	if !hasSecret {
-		g.say("  Set %s on the app (%s apps env set %s %s=...) so the cron calls are authorized. The value is never printed here.", cronSecretEnv, g.prog, g.f.name, cronSecretEnv)
+		g.say("  Set %s on the app (%s apps secrets set %s %s <value>) so the cron calls are authorized. The value is never printed here.", cronSecretEnv, g.prog, g.f.name, cronSecretEnv)
 	}
 }
 

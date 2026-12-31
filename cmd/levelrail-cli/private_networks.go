@@ -115,7 +115,7 @@ func pnList(ctx context.Context, c *Client, _ *pnOpts, _ []string) (any, func(io
 }
 
 func pnPrintList(w io.Writer, l apiclient.PrivateNetworkList) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tDEFAULT DENY\tMEMBERS")
 	for _, n := range l.Networks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", n.ID, n.Name, n.DefaultDeny, strings.Join(n.Members, ","))
@@ -126,10 +126,10 @@ func pnPrintList(w io.Writer, l apiclient.PrivateNetworkList) {
 		return
 	}
 	_, _ = fmt.Fprintln(w)
-	tw = tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw = tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RULE\tFROM\tTO\tNOTE")
 	for _, r := range l.Rules {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, r.From, r.To, r.Note)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, r.From, r.To, flattenCell(r.Note))
 	}
 	_ = tw.Flush()
 }
@@ -151,7 +151,7 @@ func pnPrintNames(w io.Writer, l apiclient.PrivateNetworkList) {
 		return
 	}
 	_, _ = fmt.Fprintln(w)
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NETWORK\tAPP\tDNS NAMES\tWITHHELD")
 	for _, row := range rows {
 		_, _ = fmt.Fprintln(tw, row)
@@ -169,7 +169,7 @@ func pnPrintMap(w io.Writer, m apiclient.PrivateNetworkMap) {
 	for _, a := range m.Apps {
 		names[a.ID] = a.Name
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "A\tB\tVERDICT\tVIA\tOBSERVED\tFIX")
 	for _, e := range m.Edges {
 		verdict, via := "blocked", "-"

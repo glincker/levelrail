@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -21,7 +22,10 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { useExposure } from '../../queries/exposure'
-import { useCreateFirewallRule } from '../../queries/firewallRules'
+import {
+  firewallRuleListQueryOptions,
+  useCreateFirewallRule,
+} from '../../queries/firewallRules'
 import { useHostFirewall } from '../../queries/hostFirewall'
 import type {
   FirewallRuleAction,
@@ -30,6 +34,7 @@ import type {
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { BrandIcon } from '../BrandIcon'
 import { publishedRows } from './firewallState'
+import { isKeptPort, ruleOutcome } from './ruleOutcome'
 import { isDatabasePort, PRIVATE_RANGES, rulePresets } from './rulePresets'
 
 type Who = 'anyone' | 'private' | 'custom'
@@ -99,6 +104,7 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation(['settings', 'firewallSsh', 'formChecks'])
   const exposure = useExposure(false)
   const host = useHostFirewall()
+  const saved = useQuery(firewallRuleListQueryOptions())
   const createRule = useCreateFirewallRule()
   const [port, setPort] = useState('')
   const [protocol, setProtocol] = useState<FirewallRuleProtocol>('tcp')
@@ -127,11 +133,18 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
     port.trim() === '' ||
     (who === 'custom' && !sourceCIDR) ||
     cidrIssue !== null
+  const narrows = action === 'deny' || sourceCIDR !== ''
+  const kept = isKeptPort(host.data, portNum, protocol)
   // The server does not guard SSH, so the operator has to own that risk.
   const risksSSH =
-    portNum === SSH_PORT &&
-    protocol === 'tcp' &&
-    (action === 'deny' || sourceCIDR !== '')
+    protocol === 'tcp' && narrows && (portNum === SSH_PORT || kept)
+  const outcome = incomplete
+    ? null
+    : ruleOutcome(
+        { port: portNum, protocol, action, sourceCIDR },
+        host.data,
+        saved.data,
+      )
   // Keyed to the rule's shape, so editing the rule asks again.
   const ruleKey = `${action}|${sourceCIDR}`
   const [confirmedKey, setConfirmedKey] = useState<string | null>(null)
@@ -310,6 +323,19 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
       <p role="status" className="text-sm font-medium">
         {summary}
       </p>
+      {outcome ? (
+        <p className="text-xs text-muted-foreground">
+          {t(`firewallSsh:outcome.${outcome.key}`, {
+            port: portNum,
+            sources: outcome.key === 'only' ? outcome.sources : '',
+          })}
+        </p>
+      ) : null}
+      {kept && narrows ? (
+        <p role="alert" className="text-sm text-tone-warning">
+          {t('firewallSsh:kept', { port: portNum })}
+        </p>
+      ) : null}
       {selected?.published ? (
         <p className="text-xs text-muted-foreground">
           {t('firewallRules.dockerNote')}
@@ -326,7 +352,14 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
             checked={confirmed}
             onCheckedChange={(v) => setConfirmedKey(v ? ruleKey : null)}
           />
-          <span>{t('firewallSsh:confirm', { port: SSH_PORT })}</span>
+          <span>
+            {t(
+              portNum === SSH_PORT
+                ? 'firewallSsh:confirm'
+                : 'firewallSsh:confirmKept',
+              { port: portNum },
+            )}
+          </span>
         </label>
       ) : null}
 

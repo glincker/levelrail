@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
@@ -27,6 +27,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { SaveEffect } from './SaveEffect'
+import { ConnectionBudgetWarning } from './ConnectionBudgetWarning'
 
 // All three of internal/spec's StrategyRolling/StrategyRecreate/
 // StrategyBlueGreen values are real, reconciler-backed choices
@@ -79,6 +81,7 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
     resetOptions: { keepDirtyValues: true },
   })
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
+  const typedReplicas = Number(useWatch({ control, name: 'replicas' }))
 
   const onSubmit = handleSubmit((values) => {
     updateApp.mutate(
@@ -158,6 +161,14 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
             </Field>
           </div>
 
+          {autoscaleOwnsReplicas ? null : (
+            <ConnectionBudgetWarning
+              appName={app.name}
+              current={app.replicas}
+              replicas={typedReplicas}
+            />
+          )}
+
           {app.replicas > 1 ? (
             <p className="text-sm text-muted-foreground">
               {t('replicaNotice.sameServer', { replicas: app.replicas })}
@@ -176,6 +187,14 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
             </p>
           ) : null}
 
+          <SaveEffect
+            setting="appStrategy"
+            dirty={Boolean(formState.dirtyFields.strategy)}
+          />
+          <SaveEffect
+            setting="appReplicas"
+            dirty={Boolean(formState.dirtyFields.replicas)}
+          />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending ? 'Saving...' : 'Save deploy strategy'}

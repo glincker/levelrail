@@ -35,7 +35,7 @@ func printPluginChannelKinds(prog string, out io.Writer, kinds []apiclient.Plugi
 		_, _ = fmt.Fprintf(out, "no notification plugins installed: run \"%s plugins marketplace search\" to find one\n", prog)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tRUNNING\tDESCRIPTION")
 	for _, k := range kinds {
 		_, _ = fmt.Fprintf(tw, "plugin:%s\t%t\t%s\n", k.Name, k.Running, k.Description)

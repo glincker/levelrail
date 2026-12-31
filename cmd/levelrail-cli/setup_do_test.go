@@ -139,7 +139,7 @@ func TestSetupDo(t *testing.T) {
 			code: exitOK, want: []string{"open /x/new_thing in the dashboard"}},
 		{name: "manual step prints its command",
 			fake: setupDoFake{steps: []apiclient.SetupGuideStep{todoStep("teammate")}, next: "teammate"},
-			code: exitOK, want: []string{"invites create --email"}},
+			code: exitOK, want: []string{"teams invites create org_default --role developer --email", "teams list"}},
 		{name: "address is not changed on yes alone",
 			fake: setupDoFake{steps: []apiclient.SetupGuideStep{todoStep("public_address")}, previews: []apiclient.Fix{https}},
 			args: []string{"--yes"}, code: exitValidation, want: []string{"https://a.example"}},

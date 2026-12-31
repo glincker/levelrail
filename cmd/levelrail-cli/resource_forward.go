@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -129,7 +128,7 @@ func runPortForward(prog string, args []string, stdout, stderr io.Writer, lookup
 	info := map[string]any{"kind": kind, "name": name, "listen": ln.Addr().String()}
 	if c.jsonOut && c.of.Query == "" && (c.of.Format == "" || c.of.Format == outputJSON) {
 		// One compact line, so a parent can read it without waiting for the stream to end.
-		if err := json.NewEncoder(stdout).Encode(info); err != nil {
+		if err := writeJSONLine(stdout, info); err != nil {
 			return c.fail(fmt.Errorf("print the listening address: %w", err))
 		}
 	} else if c.jsonOut {

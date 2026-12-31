@@ -77,10 +77,18 @@ func runAppsStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 	return writeResult(stdout, stderr, of, conditions, func() {
 		printConditionsHuman(stdout, conditions)
+		failed := status.Outcome == "failed"
 		if line := statusOutcomeLine(status, conditions); line != "" {
-			_, _ = fmt.Fprintf(stdout, "\n%s\n", styleFor(stdout).paint(ansiGreen, line))
+			tone := ansiGreen
+			if failed {
+				tone = ansiRed
+			}
+			_, _ = fmt.Fprintf(stdout, "\n%s\n", styleFor(stdout).paint(tone, line))
 		}
 		printStatusExtras(context.Background(), client, prog, name, stdout, conditions)
+		if failed {
+			_, _ = fmt.Fprintf(stdout, "next: %s apps diagnose %s --fix\n", prog, name)
+		}
 	})
 }
 

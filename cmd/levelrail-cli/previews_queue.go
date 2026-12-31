@@ -39,7 +39,7 @@ func runAppsPreviewsQueue(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no pull requests are waiting")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "POSITION\tPR\tBRANCH\tQUEUED AT")
 		for _, e := range queue {
 			_, _ = fmt.Fprintf(tw, "%d\t#%d\t%s\t%s\n", e.Position, e.PRNumber, e.Branch, e.QueuedAt)

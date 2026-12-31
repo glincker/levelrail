@@ -288,7 +288,7 @@ func TestProjectArchive_DomainDocForSameAppIsNoConflict(t *testing.T) {
 	}
 	for app, want := range map[string]int{"web": 0, "other": 1} {
 		pl := &projectImportPlan{}
-		if err := rt.importGateConflicts(t.Context(), doc(app), pl); err != nil {
+		if err := rt.importGateConflicts(t.Context(), doc(app), pl, nil); err != nil {
 			t.Fatal(err)
 		}
 		if len(pl.Conflicts) != want {
@@ -302,7 +302,7 @@ func TestProjectArchive_FailedHostCheckIsAnError(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	pl := &projectImportPlan{}
-	if err := rt.importGateConflicts(ctx, nil, pl); err == nil {
+	if err := rt.importGateConflicts(ctx, nil, pl, nil); err == nil {
 		t.Fatalf("a hostname check that could not run must stop the import, plan: %+v", pl)
 	}
 }

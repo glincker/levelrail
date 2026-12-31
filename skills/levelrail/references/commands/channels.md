@@ -33,6 +33,7 @@ Subcommands: retry
 Usage:
   levelrail-cli channels deliveries <id> [flags]
   levelrail-cli channels deliveries retry <channel> <delivery> [flags]
+  levelrail-cli channels deliveries retry <channel> --failed [flags]
 
 Lists a channel's recorded send history (deploy outcomes, alert rules,
 and test sends), newest first.

@@ -17,6 +17,7 @@ import {
   useCreateSandbox,
   type CreateSandboxInput,
 } from '../../queries/sandboxes'
+import { rememberChoice, useDefaultChoice } from '../../hooks/useDefaultChoice'
 
 const SECONDS_PER_HOUR = 3600
 
@@ -92,9 +93,16 @@ function CreateForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apps.data])
 
+  useDefaultChoice(
+    'sandboxSource',
+    options.map((o) => ({ id: o.value })),
+    source,
+    setSource,
+  )
+
   const chosen =
     options.find((o) => o.value === source) ??
-    (source === '' ? options[0] : undefined)
+    (source === '' && options.length === 1 ? options[0] : undefined)
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -117,6 +125,7 @@ function CreateForm({
       return
     }
     setError(null)
+    rememberChoice('sandboxSource', chosen.value)
     const body: CreateSandboxInput = {
       ref: ref.trim(),
       ...(chosen.kind === 'app'

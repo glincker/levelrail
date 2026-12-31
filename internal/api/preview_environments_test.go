@@ -46,7 +46,7 @@ func (s *sequencedBuilder) Deploy(ctx context.Context, req deploy.Request, _ fun
 	}
 	if s.db != nil {
 		if err := s.db.SaveDesiredService(ctx, store.DesiredService{
-			Name: req.ServiceName, Image: s.tag, Port: req.Service.Port, Domains: req.Service.Domains,
+			Name: req.ServiceName, Image: s.tag, Port: req.Service.Port, Domains: req.Service.Domains, Labels: req.Service.Labels,
 		}); err != nil {
 			return "", err
 		}
@@ -87,7 +87,7 @@ func (s *sequencedBuilder) DeploySpec(ctx context.Context, req deploy.MultiReque
 		}
 		if s.db != nil {
 			svcSpec := req.Services[k]
-			if err := s.db.SaveDesiredService(ctx, store.DesiredService{Name: svcName, Image: s.tag, Port: svcSpec.Port, Domains: svcSpec.Domains}); err != nil {
+			if err := s.db.SaveDesiredService(ctx, store.DesiredService{Name: svcName, Image: s.tag, Port: svcSpec.Port, Domains: svcSpec.Domains, Labels: svcSpec.Labels}); err != nil {
 				out = append(out, deploy.ServiceOutcome{ServiceKey: k, ServiceName: svcName, Err: err})
 				continue
 			}

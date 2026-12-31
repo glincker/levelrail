@@ -22,7 +22,7 @@ func storageBucketsUsage(prog string) string {
   %[1]s storage buckets bind <id> --app NAME [--env-prefix P]   inject its S3 env vars into an app at next container start
   %[1]s storage buckets unbind <id> --app NAME
   %[1]s storage buckets usage <id>                         stored size against the quota
-  %[1]s storage buckets ls <id> [--prefix P]               list files
+  %[1]s storage buckets ls <id> [--prefix P] [--all]       list files, --all reads every page
   %[1]s storage buckets put <id> <key> <file>              upload a file
   %[1]s storage buckets get <id> <key> [--out FILE]        download a file
   %[1]s storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
@@ -109,7 +109,7 @@ func runBucketsList(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stdout, emptyNextStep("buckets", "storage buckets create --name NAME"))
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tACCESS\tQUOTA\tEXPIRE\tAPPS")
 		for _, b := range buckets {
 			access, quota, expire := "private", "none", "never"
@@ -322,8 +322,10 @@ func runBucketsUsage(prog string, args []string, stdout, stderr io.Writer, looku
 
 func runBucketsLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var prefix string
+	var all bool
 	c, code, ok := parseCLICall(prog, "storage buckets ls", storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&prefix, "prefix", "", "only keys starting with this")
+		fs.BoolVar(&all, "all", false, "read every page, not only the first")
 	})
 	if !ok {
 		return code
@@ -332,21 +334,40 @@ func runBucketsLs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if !ok {
 		return exitUsage
 	}
-	page, err := c.client.ListBucketObjects(context.Background(), id, prefix, "")
+	page, err := listBucketPages(context.Background(), c.client, id, prefix, all)
 	if err != nil {
 		return c.fail(fmt.Errorf("list files in %q: %w", id, err))
 	}
 	return c.render(page, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tSIZE\tMODIFIED")
 		for _, o := range page.Objects {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\n", o.Key, o.Size, o.LastModified.Format("2006-01-02 15:04"))
 		}
 		_ = tw.Flush()
 		if page.Next != "" {
-			_, _ = fmt.Fprintln(stdout, "more files exist, narrow with --prefix")
+			_, _ = fmt.Fprintln(stdout, "more files exist, use --all or narrow with --prefix")
 		}
 	})
+}
+
+// listBucketPages reads the first page, or with all follows page.Next to the end.
+func listBucketPages(ctx context.Context, client *apiclient.Client, id, prefix string, all bool) (apiclient.BucketObjects, error) {
+	page, err := client.ListBucketObjects(ctx, id, prefix, "")
+	seen := map[string]bool{}
+	for pages := 1; err == nil && all && page.Next != ""; pages++ {
+		if seen[page.Next] || pages >= bucketMaxPages {
+			return page, newValidationError("the server listing does not end, narrow with --prefix")
+		}
+		seen[page.Next] = true
+		var more apiclient.BucketObjects
+		err = retryLimited(func() (err error) {
+			more, err = client.ListBucketObjects(ctx, id, prefix, page.Next)
+			return err
+		})
+		page.Objects, page.Next = append(page.Objects, more.Objects...), more.Next
+	}
+	return page, err
 }
 
 func runBucketsPut(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

@@ -33,7 +33,7 @@ func printExplorerCapabilities(out io.Writer, caps apiclient.DatabaseExplorerCap
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\nCAPABILITY\tSTATUS\tREASON")
 	for _, k := range keys {
 		v := caps.Capabilities[k]

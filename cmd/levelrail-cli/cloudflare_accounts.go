@@ -76,7 +76,7 @@ func printCloudflareAccounts(w io.Writer, accounts []apiclient.CloudflareAccount
 		_, _ = fmt.Fprintln(w, "no Cloudflare account is connected")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPRIMARY\tSTATUS\tZONES")
 	for _, a := range accounts {
 		status := "unknown"

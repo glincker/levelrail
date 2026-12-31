@@ -1,0 +1,110 @@
+{
+  "title": "Simulacro de recuperación",
+  "run": "Ejecutar un simulacro",
+  "never": "Aún no se ha ejecutado ningún simulacro.",
+  "nothing": "Aún no hay nada que demostrar: este proyecto no tiene nada que recuperar desde una copia.",
+  "limits": "Las apps se prueban una tras otra, no juntas. DNS, certificados y servicios externos no se incluyen. El proyecto en producción no se toca.",
+  "unknown": "aún no se sabe",
+  "steps": "Pasos del simulacro",
+  "history": "Simulacros anteriores",
+  "historyRow": "{{when}}: {{status}}, {{proven}} demostrados, {{failed}} fallidos, {{notProven}} sin demostrar",
+  "copy": "Copiar informe",
+  "copied": "Copiado",
+  "status": {
+    "running": "en curso",
+    "passed": "superado",
+    "failed": "fallido",
+    "cancelled": "cancelado",
+    "interrupted": "interrumpido"
+  },
+  "itemState": {
+    "waiting": "en espera",
+    "running": "en curso",
+    "proven": "demostrado",
+    "failed": "fallido",
+    "not_proven": "sin demostrar"
+  },
+  "kind": {
+    "app": "app",
+    "database": "base de datos",
+    "volume": "volumen"
+  },
+  "reason": {
+    "unknown": "sin motivo indicado",
+    "no_backup": "sin copia de seguridad",
+    "backup_target_not_drillable": "el destino de la copia no se puede probar",
+    "no_health_check": "sin comprobación de salud",
+    "external_database": "base de datos externa",
+    "other_server": "se ejecuta en otro servidor",
+    "no_access": "no tiene permiso para ejecutarlo",
+    "engine_unsupported": "motor no compatible",
+    "nothing_to_restore": "nada que restaurar",
+    "rehearsal_unavailable": "la aplicación no se puede iniciar en modo de prueba en este servidor",
+    "low_disk": "no hay suficiente espacio libre en disco",
+    "busy": "otro simulacro estaba usando el servidor",
+    "restore_failed": "no se pudo restaurar la copia de seguridad",
+    "unhealthy": "se inició, pero no llegó a estar en buen estado",
+    "run_error": "el simulacro tuvo un error",
+    "timed_out": "tardó demasiado",
+    "cancelled": "cancelado",
+    "interrupted": "interrumpido por un reinicio"
+  },
+  "hours_one": "{{count}} hora",
+  "hours_other": "{{count}} horas",
+  "sentence": {
+    "running": "Simulacro en curso: {{done}} de {{total}} terminados.",
+    "back": "{{back}} de {{total}} volvieron en {{time}}, medido uno tras otro.",
+    "backUnknownTime": "{{back}} de {{total}} volvieron, tiempo aún desconocido.",
+    "age": "Los datos más recientes tendrían {{age}} de antigüedad.",
+    "ageUnknown": "Antigüedad de los datos aún desconocida.",
+    "cancelled": "El último simulacro se canceló tras recuperar {{back}} de {{total}}.",
+    "interrupted": "El último simulacro se interrumpió tras recuperar {{back}} de {{total}}.",
+    "failed": "Fallidos: {{names}}.",
+    "notProven": "Sin demostrar: {{names}}.",
+    "allProven": "No quedó nada sin demostrar.",
+    "hidden": "Elementos que no puedes ver: {{count}}."
+  },
+  "report": {
+    "title": "Simulacro de recuperación: {{project}}",
+    "restore": "restauración {{time}}",
+    "start": "arranque {{time}}",
+    "backup": "copia del {{at}}"
+  },
+  "plan": {
+    "title": "Plan del simulacro",
+    "subtitle": "Qué se demostrará y qué no.",
+    "cost": "Disco necesario: {{disk}}. Tiempo aproximado: {{time}}.",
+    "method": {
+      "rehearsal": "Se demuestra arrancando una copia aislada desde la última copia.",
+      "backup_drill": "Se demuestra con una prueba de copia."
+    },
+    "notProven": "Sin demostrar: {{reason}}",
+    "start": "Iniciar simulacro",
+    "cancel": "Cerrar"
+  },
+  "blocked": {
+    "nothing_to_prove": "Aún no se puede demostrar nada. Configure primero una copia o una comprobación de salud.",
+    "drill_running": "Ya hay un simulacro en curso en este proyecto.",
+    "drill_running_elsewhere": "Hay otro simulacro en curso en este servidor.",
+    "no_access": "No puedes ejecutar todos los elementos de este simulacro. Pide a un administrador que lo inicie."
+  },
+  "schedule": {
+    "label": "Repetir",
+    "off": "Desactivado",
+    "7d": "Cada 7 días",
+    "30d": "Cada 30 días",
+    "next": "Próxima ejecución: {{when}}",
+    "stopped": "Última ejecución programada: {{reason}}"
+  },
+  "cancel": {
+    "button": "Cancelar simulacro",
+    "title": "¿Cancelar este simulacro?",
+    "body": "Se detiene durante o después del elemento actual. Lo no alcanzado queda sin demostrar.",
+    "keep": "Seguir ejecutando"
+  },
+  "fix": {
+    "healthCheck": "Añadir una comprobación de salud a {{name}}",
+    "backup": "Configurar una copia para {{name}}"
+  },
+  "hours_many": "{{count}} horas"
+}

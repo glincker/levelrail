@@ -5,7 +5,9 @@ import (
 	"errors"
 	"github.com/glincker/levelrail/internal/envrules"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/store"
@@ -59,6 +61,8 @@ func (rt *Router) handleSetSharedEnv(w http.ResponseWriter, r *http.Request, sco
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	// Held before the current keys are read, so a key removed meanwhile still counts as changed.
+	defer rt.holdRunKeys(r, slices.Collect(maps.Keys(vars)))()
 	current, err := scope.list(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: set "+scope.label+" env: load current failed", err, slog.String("id", id))

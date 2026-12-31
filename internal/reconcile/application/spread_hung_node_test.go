@@ -317,3 +317,36 @@ func TestSpreadZeroWaitKeepsTheBusyGuard(t *testing.T) {
 		t.Errorf("n1 calls = %d, want no second call", n.calls.Load())
 	}
 }
+
+func TestSpreadLateCreateFailureIsRecorded(t *testing.T) {
+	cases := map[string]struct {
+		newImage string
+		want     int
+	}{
+		"same release":     {want: 1},
+		"release moved on": {newImage: "img:v2", want: 0},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			h := newSpreadHarness(spreadSvc(2), []string{"", "n1"})
+			h.rts["n1"] = newFakeRuntime(0)
+			h.rts["n1"].createErr = errBoom
+			n := newHungNode(t)
+			if _, err := reconcileInTime(t, hungController(t, h, n, nil)); err != nil {
+				t.Fatalf("Reconcile() error = %v", err)
+			}
+			if len(h.rollouts.failed) != 0 {
+				t.Fatalf("failed = %v before n1 answered", h.rollouts.failed)
+			}
+			if tc.newImage != "" {
+				h.svc.Image = tc.newImage
+			}
+			close(n.release)
+			waitIdle(t, n.state)
+			got := h.rollouts.failed
+			if len(got) != tc.want || (tc.want > 0 && !strings.HasPrefix(got[0], "img:v1|")) {
+				t.Errorf("failed = %v, want %d for img:v1", got, tc.want)
+			}
+		})
+	}
+}

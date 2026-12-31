@@ -116,7 +116,7 @@ func printControlPlaneBackupsTable(out io.Writer, list []controlPlaneBackup) {
 		_, _ = fmt.Fprintln(out, "no control plane backups")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSIZE\tCREATED\tSHA256")
 	for _, b := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\n", b.Name, b.SizeBytes, b.CreatedAt, b.SHA256)

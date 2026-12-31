@@ -51,6 +51,8 @@ type databaseImportCheckResource struct {
 	Database string `json:"database"`
 	Engine   string `json:"engine"`
 	Empty    bool   `json:"empty"`
+	// MaxBytes is databases.import_max_bytes, for the upload and the decompressed dump.
+	MaxBytes int64 `json:"max_bytes"`
 }
 
 type databaseImportResource struct {
@@ -124,7 +126,10 @@ func (rt *Router) handleDatabaseImportCheck(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadGateway, "could not read the database to check whether it is empty; is it running?")
 		return
 	}
-	writeJSON(w, http.StatusOK, databaseImportCheckResource{Database: db.Name, Engine: db.Engine, Empty: !holds})
+	writeJSON(w, http.StatusOK, databaseImportCheckResource{
+		Database: db.Name, Engine: db.Engine, Empty: !holds,
+		MaxBytes: int64(rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyDatabaseImportMaxBytes)),
+	})
 }
 
 func databaseHoldsDataNow(ctx context.Context, db *store.DesiredDatabase, runtime docker.Runtime) (bool, error) {
@@ -212,6 +217,7 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	if !holds && !force {
 		ctx = backup.RequireEmptyTarget(ctx)
 	}
+	rt.extendUploadDeadline(w, r)
 	// Spool first: a cut-off or oversized upload must fail before the engine drops anything.
 	spool, n, err := spoolImportBody(http.MaxBytesReader(w, r.Body, maxBytes))
 	written = n
@@ -239,6 +245,24 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 		spool, written = plain, pn
 		defer spool.discard()
 		if pn == 0 {
+			fail(http.StatusBadRequest, "the dump is empty; nothing was restored")
+			return
+		}
+	}
+	unpacked, un, isPacked, derr := decompressImport(spool, db.Engine, maxBytes)
+	if errors.Is(derr, errImportTooLarge) {
+		fail(http.StatusRequestEntityTooLarge, fmt.Sprintf("the decompressed dump exceeds the %d MB import limit (databases.import_max_bytes)", maxBytes>>20))
+		return
+	}
+	if derr != nil {
+		rt.logger.Warn("api: database import: decompress failed", slog.String("database", name), slog.String("error", derr.Error()))
+		fail(http.StatusBadRequest, msgImportCorrupt)
+		return
+	}
+	if isPacked {
+		spool, written = unpacked, un
+		defer spool.discard()
+		if un == 0 {
 			fail(http.StatusBadRequest, "the dump is empty; nothing was restored")
 			return
 		}
@@ -275,7 +299,7 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 		}
 		class, exit := importErrorClass(err)
 		rt.logger.Error("api: database import failed", slog.String("engine", db.Engine), slog.String("database", name), slog.Int("exit_status", exit), slog.String("error_class", class))
-		fail(http.StatusBadGateway, "the restore failed; check that the dump matches this database engine")
+		fail(importFailureResponse(err, class, db.Engine))
 		return
 	}
 	writeJSON(w, http.StatusOK, databaseImportResource{Database: name, Engine: db.Engine, Bytes: written, Replaced: replaced})

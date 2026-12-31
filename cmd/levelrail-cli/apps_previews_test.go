@@ -277,3 +277,18 @@ func TestRun_AppsPreviewsRedeployStopWake(t *testing.T) {
 		t.Errorf("requests = %v, want %v", gotPaths, want)
 	}
 }
+
+func TestRun_AppsPreviewsList_ShowsStopReasonOnOneLine(t *testing.T) {
+	var gotPath string
+	srv := newListEchoServer(t, &gotPath, []previewEnvironmentResource{
+		{AppName: "web", PRNumber: 7, PreviewAppID: "web-pr-7", Status: "active", State: "stopped", StatusReason: "stopped by an upgrade:\nredeploy or push a commit"},
+	})
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "previews", "list", "web", "--api-url", srv.URL})
+	for _, want := range []string{"REASON", "stopped by an upgrade: redeploy or push a commit"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("stdout = %q, want %q", stdout, want)
+		}
+	}
+}

@@ -71,7 +71,9 @@ func (m Monitor) Locations() []string {
 }
 
 func remoteCapable(m Monitor) bool {
-	return (m.Kind == KindHTTP || m.Kind == KindTCP) && len(m.Spec.HeaderNames) == 0
+	// A node is sent only the target, so reply checks would be silently skipped there.
+	return (m.Kind == KindHTTP || m.Kind == KindTCP) && len(m.Spec.HeaderNames) == 0 &&
+		len(m.Spec.JSON) == 0 && len(m.Spec.ResponseHeaders) == 0
 }
 
 func usesNodes(locations []string) bool {
@@ -103,6 +105,9 @@ func validateLocations(m Monitor, cfg Config, bad func(string, ...any) error) er
 		if len(m.Spec.HeaderNames) > 0 {
 			return bad("header values stay on the control plane, so a monitor with headers cannot run from a node")
 		}
+		if len(m.Spec.JSON) > 0 || len(m.Spec.ResponseHeaders) > 0 {
+			return bad("json field and response header checks run only on the control plane")
+		}
 	}
 	return nil
 }
@@ -130,6 +135,7 @@ func NewNodeChecker(cfg Config) *Checker {
 	}
 	transport := netguard.NewClientPrivateNetworks().Transport
 	c.follow.Transport, c.noFollow.Transport = transport, transport
+	c.strictPing = true
 	c.dialer.Control = func(_, address string, _ syscall.RawConn) error {
 		ap, err := netip.ParseAddrPort(address)
 		if err != nil || !netguard.IsPrivateNetworkAllowed(ap.Addr()) {

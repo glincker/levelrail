@@ -255,6 +255,10 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "a canary is already being built for this app, wait for it or abort it first")
 		return
 	}
+	// A canary is a second copy, so it needs room before anything is built or created.
+	if rt.refuseNodeFull(r.Context(), w, source.NodeID) {
+		return
+	}
 	canaryName := store.CanaryServiceName(name)
 	rel := store.CanaryRelease{ServiceName: name, CanaryService: canaryName, Image: req.Image, Weight: weight, GitRef: req.Ref, BaseImage: source.Image}
 	if staged {
@@ -357,22 +361,48 @@ func canaryClone(source store.DesiredService, canaryName, image string) store.De
 	return clone
 }
 
+// holdCanaryMounts lets a copy of source's host mounts be saved only while source still holds them in that
+// project, since that is what keeps the project's shared keys checked.
+func (rt *Router) holdCanaryMounts(ctx context.Context, source store.DesiredService) (release func(), err error) {
+	if len(source.BindMounts) == 0 {
+		return func() {}, nil
+	}
+	release = lockRunKeys()
+	cur, err := rt.apps.GetDesiredService(ctx, source.Name)
+	if err == nil && (cur.ProjectID != source.ProjectID || len(cur.BindMounts) == 0) {
+		err = errors.New("its project or host mounts changed")
+	}
+	if err != nil {
+		release()
+		return nil, fmt.Errorf("recheck app: %w", err)
+	}
+	return release, nil
+}
+
 // runCanary saves the clone with the app's secrets, then the release row that sends it traffic.
 // A failure leaves neither behind. The caller holds the clone's name lock; unlock (idempotent)
 // releases it before a rollback, which takes it again.
 func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredService, rel store.CanaryRelease, unlock func()) error {
 	canaryName := clone.Name
+	releaseMounts, err := rt.holdCanaryMounts(ctx, source)
+	if err != nil {
+		rt.releaseImageRepoClaim(ctx, canaryName)
+		return err
+	}
+	defer releaseMounts()
 	if err := rt.apps.SaveDesiredService(ctx, clone); err != nil {
 		rt.releaseImageRepoClaim(ctx, canaryName)
 		return fmt.Errorf("save clone: %w", err)
 	}
 	if source.ProjectID != "" {
 		if err := rt.apps.UpdateServiceProject(ctx, canaryName, source.ProjectID); err != nil {
+			releaseMounts()
 			unlock()
 			rt.rollbackClone(ctx, canaryName)
 			return fmt.Errorf("assign project: %w", err)
 		}
 	}
+	releaseMounts()
 	if rt.secrets != nil {
 		if err := rt.applyCloneExtras(ctx, source, cloneAppRequest{NewName: canaryName, CopySecrets: true}); err != nil {
 			unlock()
@@ -571,6 +601,10 @@ func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reas
 		return fmt.Errorf("load app: %w", err)
 	}
 	if svc.Image != c.Image {
+		// Refused here only: abort and weight changes must stay open on a full node.
+		if why := rt.nodeBlockReason(ctx, svc.NodeID); why != "" {
+			return canaryRefusedError(nodeFullMessage(why))
+		}
 		if why := rt.canaryDeployBlock(ctx, c, *svc); why != "" {
 			return canaryRefusedError(why)
 		}

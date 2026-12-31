@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCcwGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,7 @@ export function RollbackOfferButton({
 }) {
   const { t } = useTranslation('deploySafety')
   const offer = useRollbackOffer(appName)
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const { rollback, blocked } = useRollbackAttempt(appName, undefined, false)
   if (!offer || (forDeployId && forDeployId !== offer.currentId)) return null
 
@@ -45,12 +47,14 @@ export function RollbackOfferButton({
       confirmLabel={t('rollbackOffer.confirm')}
       pendingLabel={t('rollbackOffer.pending')}
       pending={blocked}
+      confirmDisabled={schemaBlocked}
       onConfirm={(close) => {
         rollback(offer.attempt, { requireExact: true })
         close()
       }}
     >
       <RollbackImpactPanel
+        onBlockedChange={setSchemaBlocked}
         appName={appName}
         targetDeployId={offer.deployId}
         enabled

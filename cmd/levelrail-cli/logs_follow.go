@@ -111,7 +111,7 @@ func runLogsFollow(prog string, args []string, stdout, stderr io.Writer, lookupE
 		go func() {
 			defer wg.Done()
 			emit := func(e logStreamEntry) error {
-				if !filter.match(e.Stream, e.Line) {
+				if !filter.match(e.Stream, safeLogText(e.Line)) {
 					return nil
 				}
 				mu.Lock()
@@ -125,7 +125,7 @@ func runLogsFollow(prog string, args []string, stdout, stderr io.Writer, lookupE
 						prefix += at.Format(time.RFC3339) + " "
 					}
 				}
-				_, werr := fmt.Fprintf(stdout, "%s%s %s\n", prefix, e.Stream, e.Line)
+				_, werr := fmt.Fprintf(stdout, "%s%s %s\n", prefix, e.Stream, safeLogText(e.Line))
 				return werr
 			}
 			n := tail

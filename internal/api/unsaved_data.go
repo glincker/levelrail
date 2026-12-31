@@ -263,7 +263,7 @@ func (rt *Router) analyzeContainer(ctx context.Context, id string, info docker.D
 	if err != nil {
 		return unsaveddata.Report{}, fmt.Errorf("compare the container with its image: %w", err)
 	}
-	c := unsaveddata.Container{WorkingDir: info.WorkingDir, Created: info.Created, Started: info.Started}
+	c := unsaveddata.Container{Image: info.Image, WorkingDir: info.WorkingDir, Created: info.Created, Started: info.Started}
 	for _, ch := range raw {
 		c.Changes = append(c.Changes, unsaveddata.Change{Path: ch.Path, Kind: string(ch.Kind)})
 	}

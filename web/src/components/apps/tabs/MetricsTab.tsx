@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { useDeployAttempts } from '../../../queries/deployAttempts'
 import { MetricsDashboard } from '../../MetricsDashboard'
+import { AppMetricsExport } from '../../metrics/AppMetricsExport'
 import type { MetricsSearch } from '../../../lib/observabilitySearch'
 
 // Lazy so the scraped metrics picker stays out of the first-load bundle.
@@ -27,6 +28,7 @@ export function MetricsTab({ name, search, onSearchChange }: MetricsTabProps) {
   const { data: deployAttempts } = useDeployAttempts(name)
   return (
     <div className="@container space-y-4">
+      <AppMetricsExport appName={name} search={search} />
       <MetricsDashboard
         appName={name}
         deployAttempts={deployAttempts}

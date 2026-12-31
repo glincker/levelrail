@@ -84,7 +84,8 @@
     "envDiffer": "Variáveis diferentes",
     "secretSource": "Segredos só na origem",
     "secretTarget": "Segredos só no destino",
-    "envSame": "As variáveis são iguais."
+    "envSame": "As variáveis são iguais.",
+    "watchDeploy": "Acompanhar implantação"
   },
   "autoPromote": {
     "title": "Promover automaticamente após observação",

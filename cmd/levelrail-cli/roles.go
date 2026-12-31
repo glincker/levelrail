@@ -48,7 +48,7 @@ func rolesUsage(prog string) string {
 }
 
 func printStoredRolesTable(out io.Writer, roles []roleResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tVISIBILITY\tBUILTIN\tUSERS\tABILITIES")
 	for _, r := range roles {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%d\t%s\n", r.ID, r.Name, r.Visibility, r.Builtin, r.UserCount, strings.Join(r.Abilities, ","))

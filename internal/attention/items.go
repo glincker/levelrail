@@ -1,6 +1,7 @@
 package attention
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -93,7 +94,9 @@ var kindInfos = map[string]kindInfo{
 	KindErrorsSharedCause:       {"Errors of several apps point to %s", "Open Errors and fix the shared cause first", linkErrors, false},
 	KindErrorsReturned:          {"Resolved errors of %s are back", "Open Errors and look at what changed", linkErrors, false},
 	KindBackupOverdue:           {"Backup of %s is overdue", "Open the database and run a backup", linkDBs, true},
+	KindBackupVerifyFailed:      {"Latest backup of %s failed its check", "Run a new backup, then verify it", linkDBs, true},
 	KindBackupRetentionRemoved:  {"Retention removed old backups of %s", "Check the retention rule, and pin the backups you want to keep", linkDBs, true},
+	KindBackupTargetFailing:     {"Backup target %s is failing", "Open the backup targets, fix the access keys or address and test it", linkBackupTargets, false},
 	KindCloudDriveReconnect:     {"Cloud drive %s needs to be reconnected", "Open the backup targets and sign in to the drive again", linkBackupTargets, false},
 	KindRestoreDrillFailed:      {"Restore drill of %s failed", "Open the database, read the drill error and run the drill again", linkDBs, true},
 	KindInvites:                 {"Invitations are waiting", "Open Users and resend or revoke them", linkUsers, false},
@@ -139,6 +142,11 @@ var kindInfos = map[string]kindInfo{
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
 	KindScheduledDeployMissed:   {"Scheduled deploy of %s did not run", "Open the app's deploys and retry it or schedule it again", linkApps, true},
 	KindScheduleFailing:         {"Scheduled work on %s is failing", "Open the app, fix the cause and run it again", linkApps, true},
+	KindSleepScheduleFailing:    {"Sleep schedule %s is failing", "Open the schedule, fix the reason and run it again", "/apps", false},
+	KindBucketWebhookFailing:    {"Webhook deliveries of bucket %s are failing", "Fix the receiver, then resend the failed deliveries of the webhook", "/storage", false},
+	KindAutoPromoteFailed:       {"Auto promote of %s failed", "Open the app, read the reason and promote again", linkApps, true},
+	KindRestoreFailed:           {"Restore of %s failed", "Open the history, read the error and restore again", linkStatus, false},
+	KindMoveFailed:              {"Move of %s failed", "Check where it runs and move it again", linkApps, true},
 	KindSmokeFailed:             {"Smoke checks of %s failed", "Read the failed check, fix it and deploy again", linkApps, true},
 	KindAutoRollback:            {"%s was rolled back automatically", "Open the failed deploy, fix the cause and ship again", linkApps, true},
 	KindStackApplyFailed:        {"Stack %s failed to apply", "Open the revision, read the reason, then apply a fix or roll back", linkStacks, false},
@@ -158,6 +166,13 @@ var kindInfos = map[string]kindInfo{
 	KindNodeDrainStopped:        {"Drain of %s stopped", "Fix the cause and drain again, or uncordon the server", linkNodes, false},
 	KindDatabaseCopyBroken:      {"Read copy of %s is not healthy", "Remove the copy and add it again", linkDBs, true},
 	KindNodeBaselineDrift:       {"Server %s changed since its baseline", "Review the changes, then accept them as the new baseline", linkNodes, false},
+	KindWebhookSilent:           {"The git webhook of %s has never delivered", "Add the webhook on the git provider with these values, or register it again", linkApps, true},
+	KindLBBackendDown:           {"A backend of %s is down", "Open the load balancer, read the failing backend and fix or drain it", linkApps, true},
+	KindRedisMemory:             {"%s is close to its memory limit", "Raise maxmemory, pick an eviction policy or remove keys", linkDBs, true},
+	KindBackupPaused:            {"Backups of %s are paused", "Resume the backup schedule", linkStatus, false},
+	KindMonitorPaused:           {"Monitor %s is paused", "Resume the monitor or delete it", linkStatus, false},
+	KindMonitorBlocked:          {"Monitor %s resolves only to private addresses", "Allow private networks on the control plane, or monitor a public name", linkStatus, false},
+	KindTaskDisabled:            {"A scheduled task of %s is turned off", "Open the task and enable it, or delete it", linkApps, true},
 }
 
 // newItem builds an item with its stable id, one-line title, next action and
@@ -270,7 +285,7 @@ var untitledKinds = []string{
 	kindRehearsal, KindLanguageEOL, KindImageGone, KindUnsavedAppData, KindMailStuck, KindMailRecordWrong, KindMailQueueUnread,
 	KindMailCertFailed, KindMailCertEnding, KindMailCertUntrusted,
 	kindAnnouncement, kindAnnouncementOptIn, KindDeployInterrupted, KindDeployRefused, KindBuildQueuePaused, KindFunctionQueue,
-	kindPipelineFailed, kindPublishLock,
+	kindPipelineFailed, kindPublishLock, KindLogDrainMissed,
 }
 
 // Kinds lists every kind an item can have.
@@ -311,6 +326,15 @@ func commandFor(it Item) string {
 	}
 	var args string
 	switch it.Kind {
+	case KindSleepScheduleFailing:
+		args = with("attention fix", it.ID)
+	case KindBucketWebhookFailing:
+		args = "storage buckets list"
+		if it.Params["bucket_id"] != "" && it.Params["webhook_id"] != "" {
+			args = with("attention fix", it.ID)
+		}
+	case KindAutoPromoteFailed:
+		args = with("apps auto-promote", it.Subject)
 	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing,
 		"node_cert", "node_agent", KindBaseImageRebuild, KindDBSecurityUpdates,
 		KindBuildQueuePaused, KindPluginDown, KindStatusWebhookPaused, KindNotificationChannelFailing, KindExternalAppDown:
@@ -320,9 +344,19 @@ func commandFor(it Item) string {
 		if it.Params["app"] != "" {
 			args = with("attention fix", it.ID)
 		}
+	case KindWebhookSilent:
+		args = with("apps git-source webhook", it.Subject)
+	case KindLBBackendDown:
+		args = with("lb status", it.Subject)
+	case KindBackupTargetFailing:
+		args = with("backup-targets test", it.Subject)
+	case KindRedisMemory:
+		args = with("databases redis-usage", it.Subject)
 	case "app":
 		args = with("apps diagnose", it.Subject)
-	case KindErrorsAfterDeploy, KindErrorsSharedCause, KindErrorsReturned:
+	case KindErrorsAfterDeploy:
+		args = with("attention fix", it.ID)
+	case KindErrorsSharedCause, KindErrorsReturned:
 		args = "errors causes"
 	case KindLanguageEOL:
 		args = "apps runtimes"
@@ -349,8 +383,14 @@ func commandFor(it Item) string {
 		args = "backups drive remote status"
 	case KindLANAddressMoved:
 		args = "network-devices lan-address"
+	case KindBackupPaused, KindMonitorPaused, KindTaskDisabled:
+		args = with("attention fix", it.ID)
+	case KindMonitorBlocked:
+		args = with("monitors results", cmp.Or(it.Params["monitor_id"], it.Subject))
 	case KindDataCopy:
 		args = with("databases get", it.Subject)
+	case KindBackupVerifyFailed:
+		args = with("backups list", it.Subject)
 	case KindImageGone:
 		args = "images upstream"
 	case KindBackupRetentionRemoved:
@@ -407,6 +447,30 @@ func commandFor(it Item) string {
 		args = "docker-guard status"
 	case KindHostPressure:
 		args = "status"
+		if it.Params["no_swap"] == "true" {
+			args = with("attention fix", it.ID)
+		}
+	case KindRestoreFailed:
+		switch it.Params["operation"] {
+		case "volume_restore":
+			args = with("app-volume-backups restores", it.Subject, it.Params["volume"])
+		case "volume_clone":
+			args = with("app-volume-backups clone-restores", it.Subject, it.Params["volume"])
+		case "clone":
+			args = with("databases get", it.Subject)
+		case "compose_db_restore":
+			args = with("apps get", it.Subject)
+		default:
+			args = with("backups restores", it.Subject)
+		}
+	case KindMoveFailed:
+		if it.Params["operation"] == "database_move" {
+			args = with("databases get", it.Subject)
+		} else {
+			args = with("apps moves list", it.Subject)
+		}
+	case KindLogDrainMissed:
+		args = with("attention fix", it.ID)
 	case KindUncleanRestart:
 		args = "doctor"
 	case KindResourceAdvice:
@@ -424,7 +488,7 @@ func commandFor(it Item) string {
 	case KindFirewallAttackSuggested:
 		args = "firewall ingress status"
 	case KindLogBudgetNear:
-		args = with("apps log-budget get", it.Subject)
+		args = with("attention fix", it.ID)
 	case KindDBPasswordRotation:
 		args = with("databases rotate-password --dry-run", it.Subject)
 	case KindDatabaseCollation:

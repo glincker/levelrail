@@ -95,7 +95,7 @@ func printMailDelivery(out io.Writer, prog string, d apiclient.MailDelivery) {
 
 func printMailChecks(out io.Writer, prog string, c apiclient.MailDeliveryCheck) {
 	_, _ = fmt.Fprintf(out, "checked at %s\n", c.CheckedAt.Local().Format(time.RFC3339))
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CHECK\tTARGET\tSTATUS\tDETAIL")
 	for _, it := range c.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", it.ID, safeTerminalText(it.Target), it.Status, safeTerminalText(it.Message))
@@ -274,7 +274,7 @@ func runMailQueueDrop(prog string, args []string, stdout, stderr io.Writer, look
 }
 
 func printMailDropPlan(out io.Writer, p apiclient.MailQueueDropResult) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTO DOMAIN\tCAUSE\tQUEUED\tATTEMPTS\tHOLD")
 	for _, m := range p.Messages {
 		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%d\t%t\n", m.ID, safeTerminalText(m.Domain), m.Cause, m.Queued.Local().Format(time.RFC3339), m.Attempts, m.Hold)

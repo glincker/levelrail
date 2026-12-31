@@ -36,7 +36,7 @@ func printLBList(out io.Writer, res apiclient.LoadBalancerList) {
 		_, _ = fmt.Fprintln(out, "no load balancers configured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tALGORITHM\tSTATE\tUPSTREAMS")
 	for _, it := range res.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d/%d healthy\n", it.App, it.Algorithm, it.State, it.UpstreamsHealthy, it.UpstreamsTotal)

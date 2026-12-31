@@ -9,8 +9,8 @@ Subcommands: create, delete, export, fields, list, remove, snippet, spam, submis
 ```
 Usage:
   levelrail-cli forms list <app>
-  levelrail-cli forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
-  levelrail-cli forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
+  levelrail-cli forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
+  levelrail-cli forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
   levelrail-cli forms snippet <app> <name>
   levelrail-cli forms fields get <app> <name>
   levelrail-cli forms fields set <app> <name> --file schema.json
@@ -38,8 +38,8 @@ Subcommands: get, set
 ```
 Usage:
   levelrail-cli forms list <app>
-  levelrail-cli forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
-  levelrail-cli forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
+  levelrail-cli forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
+  levelrail-cli forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
   levelrail-cli forms snippet <app> <name>
   levelrail-cli forms fields get <app> <name>
   levelrail-cli forms fields set <app> <name> --file schema.json

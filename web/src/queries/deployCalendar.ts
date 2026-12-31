@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
+import { randomId } from '../lib/randomId'
 
 export interface CalendarEvent {
   id: string
@@ -57,7 +58,7 @@ export function useScheduleFromCalendar() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Idempotency-Key': crypto.randomUUID(),
+            'Idempotency-Key': randomId(),
           },
           body: JSON.stringify(body),
         },

@@ -102,7 +102,8 @@ func TestMergeRollupsPeaksVisitorsPerPeriod(t *testing.T) {
 func TestSessionsSplitOnTimeoutAndSeriesCountsHumanPages(t *testing.T) {
 	l := NewAccessLog(100)
 	l.SetVisitorSessionSource(func() time.Duration { return 30 * time.Minute })
-	now := time.Now()
+	// Midday, so no visit crosses the daily visitor id rotation.
+	now := time.Now().UTC().Truncate(24 * time.Hour).Add(-12 * time.Hour)
 	add := func(class trafficclass.Class, ago time.Duration) {
 		l.Record("k", AccessRecord{Time: now.Add(-ago), Host: "a.test", Method: "GET", Path: "/", Status: 200, Class: class, Client: netip.MustParseAddr("10.0.0.1")})
 	}

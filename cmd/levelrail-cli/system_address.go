@@ -67,7 +67,12 @@ func runSystem(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runSystemProcesses(prog, args[1:], stdout, stderr, lookupEnv)
 	case "events":
 		return runSystemEvents(prog, args[1:], stdout, stderr, lookupEnv)
+	case "host-facts":
+		return runSystemHostFacts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "disk":
+		if len(args) > 1 && args[1] == "folders" {
+			return runSystemDiskFolders(prog, args[2:], stdout, stderr, lookupEnv)
+		}
 		return runSystemDiskHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown system subcommand %q\n\n", prog, args[0])
@@ -101,6 +106,8 @@ func systemUsage(prog string) string {
   %[1]s system db-space [compact [--force]]      database size report, explicit compaction
   %[1]s system slow-statements                   slowest control plane database statements
   %[1]s system processes                         largest processes on the control plane host
+  %[1]s system host-facts                        failed services, connection tracking use, zombie processes
+  %[1]s system disk folders [--path DIR]         biggest folders on the server disk
   %[1]s system networks [--orphans]             list app networks, owners and pool usage
   %[1]s system networks prune --dry-run|--yes    remove orphaned, empty app networks
   %[1]s system disk history [--days N]           disk use over time and a days-until-full forecast

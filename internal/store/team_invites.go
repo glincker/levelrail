@@ -96,6 +96,18 @@ func (db *DB) ListTeamInvites(ctx context.Context, teamID string) ([]TeamInvite,
 	return out, rows.Err()
 }
 
+// CountPendingTeamInvites counts invites, in any team, that can still be accepted.
+func (db *DB) CountPendingTeamInvites(ctx context.Context, now time.Time) (int, error) {
+	var n int
+	err := db.reader().QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM team_invites
+		WHERE accepted_at IS NULL AND revoked_at IS NULL AND julianday(expires_at) > julianday(?)`, formatTime(now)).Scan(&n)
+	if err != nil {
+		return 0, fmt.Errorf("store: count pending team invites: %w", err)
+	}
+	return n, nil
+}
+
 // GetTeamInviteByHash returns the invite for a token hash, whatever its state.
 func (db *DB) GetTeamInviteByHash(ctx context.Context, tokenHash string) (TeamInvite, error) {
 	inv, err := scanTeamInvite(db.QueryRowContext(ctx, `SELECT `+teamInviteColumns+` FROM team_invites WHERE token_hash = ?`, tokenHash).Scan)

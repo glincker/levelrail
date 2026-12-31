@@ -74,7 +74,54 @@
     "controlPlane": "Plano de controle",
     "locations": "Verificar a partir de",
     "locationsHint": "Fora do ar só quando a maioria dos locais que respondem falha. Desconhecido quando metade ou menos responde.",
-    "locationsRequired": "Escolha pelo menos um local."
+    "locationsRequired": "Escolha pelo menos um local.",
+    "api": "Etapas de API",
+    "steps": {
+      "name": "Nome da etapa",
+      "method": "Método",
+      "headers": "Cabeçalhos, um \"Nome: valor\" por linha",
+      "body": "Corpo da requisição",
+      "expect": "Status esperado, por exemplo 200-299, 404",
+      "contains": "O corpo contém",
+      "json": "Verificações JSON, uma \"caminho = valor\" por linha",
+      "capture": "Captura, uma \"nome = json|header|cookie:chave\" por linha",
+      "stored": "Armazenado, deixe vazio para manter",
+      "headerNames": "Cabeçalhos armazenados: {{names}}. Novas linhas substituem todos.",
+      "clearHeaders": "Remover cabeçalhos armazenados",
+      "clearBody": "Remover corpo armazenado",
+      "step": "Etapa {{n}}",
+      "add": "Adicionar etapa",
+      "remove": "Remover etapa {{n}}",
+      "hint": "As etapas rodam em ordem. Use {{example}} para reutilizar um valor capturado no caminho ou consulta da URL, cabeçalhos, corpo ou valor JSON. Renomear uma etapa descarta os cabeçalhos e o corpo armazenados.",
+      "error": {
+        "header": "Etapa {{n}}: escreva cada cabeçalho como Nome: valor.",
+        "expect": "Etapa {{n}}: escreva os status como 200-299, 404.",
+        "json": "Etapa {{n}}: toda verificação JSON precisa de um caminho.",
+        "capture": "Etapa {{n}}: escreva as capturas como nome = json:caminho, header:chave ou cookie:chave."
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "Escreva cada cabeçalho como Nome: valor.",
+    "checks": {
+      "match": "Comparação",
+      "present": "Está presente",
+      "equals": "É igual a",
+      "value": "Valor esperado",
+      "remove": "Remover a linha {{n}} de {{list}}",
+      "jsonTitle": "Verificações de campos JSON",
+      "path": "Caminho do campo",
+      "addJson": "Adicionar verificação JSON",
+      "headerTitle": "Verificações de cabeçalhos de resposta",
+      "headerName": "Nome do cabeçalho",
+      "addHeader": "Adicionar verificação de cabeçalho",
+      "noSecrets": "Qualquer pessoa que possa ver o monitor pode ler os valores esperados. Não insira segredos."
+    },
+    "test": "Testar agora",
+    "testing": "Testando...",
+    "testOk": "Verificação aprovada em {{ms}} ms.",
+    "testFailed": "A verificação falhou após {{ms}} ms.",
+    "testCode": "Código {{code}}.",
+    "testError": "Não foi possível testar: {{message}}"
   },
   "delete": {
     "action": "Excluir {{name}}",
@@ -197,7 +244,10 @@
         "root_cause": "Causa raiz",
         "resolution": "Resolução",
         "action_items": "Itens de ação"
-      }
+      },
+      "downloadCase": "Baixar como caso de teste",
+      "copyMarkdown": "Copiar como Markdown",
+      "copied": "Incidente copiado"
     },
     "page": {
       "allStates": "Todos os estados",

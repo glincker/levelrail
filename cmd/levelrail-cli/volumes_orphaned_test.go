@@ -132,8 +132,8 @@ func TestRun_VolumesOrphanedCleanup_ReportsSkippedAndErrors(t *testing.T) {
 		},
 		"--names", "app-ok,app-still-live,app-fails",
 	)
-	if exitCode != exitOK {
-		t.Fatalf("exit = %d, want %d", exitCode, exitOK)
+	if exitCode != exitCheckFailed {
+		t.Fatalf("exit = %d, want %d", exitCode, exitCheckFailed)
 	}
 	if !strings.Contains(stdout, "app-still-live") {
 		t.Errorf("stdout = %q, want the skipped volume reported", stdout)

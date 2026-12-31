@@ -246,3 +246,33 @@ func TestHandleDeletePushSubscriptionByEndpoint(t *testing.T) {
 		t.Fatalf("own endpoint: status = %d, body = %s", ok.Code, ok.Body.String())
 	}
 }
+
+func TestHandleCreatePushSubscription_CreatedAtSetAndKept(t *testing.T) {
+	rt, db := newTestRouterWithPushVAPIDPublicKey(t)
+	cookie := loginTestSession(t, rt, db)
+	body := `{"endpoint":"https://fcm.googleapis.com/fcm/send/abc","keys":{"p256dh":"` + pushTestP256dh + `","auth":"` + pushTestAuth + `"}}`
+
+	subscribeAndList := func() time.Time {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/settings/push-subscriptions", body))
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+		}
+		listRec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(listRec, authedRequest(t, cookie, http.MethodGet, "/api/v1/settings/push-subscriptions", ""))
+		var got []pushSubscriptionResource
+		if err := json.Unmarshal(listRec.Body.Bytes(), &got); err != nil || len(got) != 1 {
+			t.Fatalf("list = %s, err = %v", listRec.Body.String(), err)
+		}
+		return got[0].CreatedAt
+	}
+
+	first := subscribeAndList()
+	if first.IsZero() {
+		t.Fatal("created_at is zero")
+	}
+	if again := subscribeAndList(); !again.Equal(first) {
+		t.Errorf("created_at after re-subscribe = %v, want %v", again, first)
+	}
+}

@@ -16,7 +16,8 @@
       "exposure": "Exposition",
       "advisories": "Sicherheitshinweise",
       "server": "Server",
-      "encryption": "Verschlüsselung"
+      "encryption": "Verschlüsselung",
+      "reports": "Browserberichte"
     },
     "loadError": "Das Sicherheitscenter konnte nicht geladen werden.",
     "retry": "Erneut versuchen"
@@ -709,5 +710,14 @@
       "db_external_plain": "Ändern Sie den TLS-Modus der externen Datenbank.",
       "backup_seal_unproven": "Führen Sie ein Datenbank-Backup auf dieses Ziel aus."
     }
+  },
+  "reports": {
+    "hint": "Verstöße gegen die Content Security Policy, die Browser seit dem Start der Steuerungsebene gemeldet haben.",
+    "failed": "Browserberichte konnten nicht geladen werden.",
+    "loading": "Berichte werden geladen",
+    "empty": "Keine Verstöße gemeldet.",
+    "directive": "Direktive",
+    "blocked": "Blockierte Quelle",
+    "count": "Meldungen"
   }
 }

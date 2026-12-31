@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -27,7 +28,33 @@ func TestMain(m *testing.M) {
 	}
 	spawnNamesRefresh = func(string, string) {}
 	experimental.Set(experimental.All()...)
-	os.Exit(m.Run())
+	cleanup := isolateSuiteHome()
+	code := m.Run()
+	cleanup()
+	os.Exit(code)
+}
+
+// isolateSuiteHome points HOME at an empty dir, so no test reads or pins to the developer's saved logins.
+// The Go paths are kept, or tests that build would start from an empty cache.
+func isolateSuiteHome() func() {
+	realHome, err := os.UserHomeDir()
+	cache, cacheErr := os.UserCacheDir()
+	dir, dirErr := os.MkdirTemp("", "cli-test-home")
+	if err != nil || cacheErr != nil || dirErr != nil {
+		_, _ = fmt.Fprintln(os.Stderr, "cannot isolate HOME for tests:", err, cacheErr, dirErr)
+		os.Exit(1)
+	}
+	keep := map[string]string{"GOPATH": filepath.Join(realHome, "go"), "GOCACHE": filepath.Join(cache, "go-build"), "HOME": dir, "USERPROFILE": dir}
+	for k, v := range keep {
+		if os.Getenv(k) != "" && strings.HasPrefix(k, "GO") {
+			continue
+		}
+		if err := os.Setenv(k, v); err != nil {
+			_, _ = fmt.Fprintln(os.Stderr, "cannot isolate HOME for tests:", err)
+			os.Exit(1)
+		}
+	}
+	return func() { _ = os.RemoveAll(dir) }
 }
 
 // restoreAllExperimental puts back TestMain's all-on baseline; experimental.Reset

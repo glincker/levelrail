@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LinkGlassIcon } from '@thesvg/ui-react'
 import { ApiErrorAlert } from '../ApiErrorAlert'
+import { NewAppPreflight } from '../PreflightPanel'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
@@ -13,6 +14,8 @@ import {
   useOpenCreatedApp,
 } from '../../lib/createResourcePlacement'
 import { useCreateApp } from '../../queries/apps'
+import { useNameFree } from '../../hooks/useNameFree'
+import { usePortFromImage } from '../../hooks/usePortFromImage'
 import { healthCheckFrom } from '../../lib/healthCheckDefaults'
 import {
   isValidAppName,
@@ -61,6 +64,21 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
   const [health, setHealth] = useState(prefill.health ?? '')
   const [secrets, setSecrets] = useState<Record<string, string>>({})
   const [touched, setTouched] = useState(false)
+  const imagePort = usePortFromImage({ image, port, setPort })
+  const taken =
+    useNameFree('app', name, isValidAppName(name.trim())) === false
+      ? t('fields.nameTaken', { name: name.trim() })
+      : null
+
+  function lookUpPort(ref: string) {
+    if (isValidImageRef(ref.trim())) imagePort.lookUp(ref)
+  }
+
+  // The link's image is never typed, so nothing would blur to look it up.
+  useEffect(() => {
+    lookUpPort(prefill.image ?? '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill.image])
 
   const errors = {
     name: isValidAppName(name.trim()) ? null : t('deployLink.errors.name'),
@@ -76,7 +94,7 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
   function submit(e: React.FormEvent) {
     e.preventDefault()
     setTouched(true)
-    if (invalid) return
+    if (invalid || taken) return
     const filled = prefill.env.filter((k) => (secrets[k] ?? '') !== '')
     createApp.mutate(
       {
@@ -122,7 +140,11 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
               setName(e.target.value)
             }}
           />
-          {touched ? <FieldError>{errors.name}</FieldError> : null}
+          {touched && errors.name ? (
+            <FieldError>{errors.name}</FieldError>
+          ) : taken ? (
+            <FieldError id="dl-name-taken">{taken}</FieldError>
+          ) : null}
         </Field>
         <Field>
           <FieldLabel htmlFor="dl-image">{t('deployLink.image')}</FieldLabel>
@@ -132,6 +154,9 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
             value={image}
             onChange={(e) => {
               setImage(e.target.value)
+            }}
+            onBlur={() => {
+              lookUpPort(image)
             }}
           />
           {touched ? <FieldError>{errors.image}</FieldError> : null}
@@ -145,10 +170,32 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
             max="65535"
             value={port}
             onChange={(e) => {
+              imagePort.onPortEdit()
               setPort(e.target.value)
             }}
           />
           <FieldHint>{t('deployLink.portHint')}</FieldHint>
+          {imagePort.exposed ? (
+            <FieldHint>
+              {t(
+                imagePort.mismatch
+                  ? 'fields.portNotExposed'
+                  : 'fields.portFromImage',
+                { ports: imagePort.exposed, port },
+              )}
+            </FieldHint>
+          ) : null}
+          {imagePort.mismatch ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="self-start"
+              onClick={imagePort.useFirst}
+            >
+              {t('fields.useImagePort', { port: imagePort.first })}
+            </Button>
+          ) : null}
           {touched ? <FieldError>{errors.port}</FieldError> : null}
         </Field>
         <Field>
@@ -195,13 +242,33 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
         </div>
       ) : null}
 
+      <NewAppPreflight
+        request={{
+          name: name.trim() || undefined,
+          image: image.trim() || undefined,
+          port: Number(port.trim()) || undefined,
+          env_keys: prefill.env.filter((k) => (secrets[k] ?? '') !== ''),
+        }}
+      />
+
       {createApp.isError ? <ApiErrorAlert error={createApp.error} /> : null}
 
-      <Button type="submit" disabled={createApp.isPending}>
-        {createApp.isPending
-          ? t('deployLink.deploying')
-          : t('deployLink.deploy')}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button
+          type="submit"
+          disabled={createApp.isPending || taken !== null}
+          aria-describedby={taken ? 'dl-blocked' : undefined}
+        >
+          {createApp.isPending
+            ? t('deployLink.deploying')
+            : t('deployLink.deploy')}
+        </Button>
+        {taken ? (
+          <p id="dl-blocked" className="text-sm text-muted-foreground">
+            {t('deployLink.blockedName')}
+          </p>
+        ) : null}
+      </div>
     </form>
   )
 }

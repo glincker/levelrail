@@ -38,7 +38,10 @@
       "emptyBody": "Nous ne voyons encore aucun dépôt dans vos comptes connectés. Actualisez la liste après avoir accordé l'accès, ou collez l'URL d'un dépôt ci-dessus.",
       "failedTitle": "Impossible de lister vos dépôts",
       "failedBody": "Le fournisseur n'a pas répondu. Actualisez pour réessayer, vérifiez la connexion dans les Paramètres, ou collez l'URL d'un dépôt ci-dessus.",
-      "crashed": "La liste des dépôts n'a pas pu être affichée. Collez plutôt l'URL d'un dépôt ci-dessus."
+      "crashed": "La liste des dépôts n'a pas pu être affichée. Collez plutôt l'URL d'un dépôt ci-dessus.",
+      "deployedAs": "Déployé sous",
+      "openApp": "Ouvrir {{name}}",
+      "moreApps": "et {{count}} autres : {{names}}"
     },
     "git": {
       "title": "Importer depuis Git",
@@ -236,7 +239,8 @@
       "image": "Saisissez une image comme ghcr.io/you/app:latest.",
       "port": "Saisissez un port de 1 à 65535.",
       "health": "Le chemin doit commencer par une seule barre oblique."
-    }
+    },
+    "blockedName": "Choisissez un autre nom pour déployer."
   },
   "detection": {
     "title": "Comment nous lisons ce dépôt",
@@ -457,6 +461,7 @@
     },
     "portFromImage": "L'image déclare le port {{ports}}.",
     "portNotExposed": "L'image déclare le port {{ports}}, pas {{port}}. Vérifiez que votre application écoute sur {{port}}.",
+    "useImagePort": "Utiliser {{port}}",
     "registryAdd": "Ajouter un identifiant de registre",
     "registryAttached": "L'identifiant {{name}} servira à télécharger cette image. Cette vérification lit anonymement, l'avertissement peut donc rester.",
     "nameFormat": "Utilisez des lettres minuscules, des chiffres et des traits d’union, en commençant par une lettre.",
@@ -868,6 +873,26 @@
       "blocker": "Bloquant",
       "changes-behavior": "Change le comportement",
       "ignored-safe": "Sans incidence"
+    }
+  },
+  "bulk": {
+    "action": "Importer plusieurs dépôts",
+    "title": "Importer plusieurs dépôts",
+    "hint": "Un dépôt par ligne, avec une branche facultative (main par défaut). {{max}} au maximum.",
+    "repos": "Dépôts",
+    "tooMany": "Envoyez au maximum {{max}} dépôts.",
+    "deploy": "Construire et déployer après la création",
+    "port": "Port",
+    "name": "Nom de l'application",
+    "open": "Ouvrir l'application",
+    "close": "Fermer",
+    "check": "Vérifier",
+    "create": "Créer les applications",
+    "retry": "Réessayer les échecs",
+    "status": {
+      "would_create": "Prêt à créer",
+      "created": "Créée",
+      "failed": "Échec"
     }
   }
 }

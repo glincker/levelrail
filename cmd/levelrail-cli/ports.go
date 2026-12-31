@@ -191,8 +191,8 @@ func runPorts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		_, _ = fmt.Fprintf(stderr, "%s ports: %v\n", prog, err)
 		return exitUsage
 	}
-	if f.runtime == runtimeVM && !vmExperimental(lookupEnv) {
-		return vmGateError(stdout, stderr, f.jsonOut, prog+" ports: the managed VM is experimental. Enable it with "+vmruntime.EnvExperimental+"=on.")
+	if f.runtime == runtimeVM && !vmEnabled(lookupEnv) {
+		return vmGateError(stdout, stderr, f.jsonOut, vmOffMessage(prog+" ports"))
 	}
 	if f.runtime != runtimeVM && f.dataDir == "" {
 		if f.dataDir, err = defaultDevDataDir(prog, lookupEnv); err != nil {
@@ -425,7 +425,7 @@ func askPorts(ctx context.Context, in io.Reader, w io.Writer, env localmode.Port
 				return nil, fmt.Errorf("no usable %s port entered", strings.ToLower(reports[i].Label))
 			}
 			_, _ = fmt.Fprintf(w, "%s port, Enter for %d: ", r.Label, def)
-			line, rerr := br.ReadString('\n')
+			line, rerr := typedLine(br)
 			line = strings.TrimSpace(line)
 			if line == "" {
 				if rerr != nil {

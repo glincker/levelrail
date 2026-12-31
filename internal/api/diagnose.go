@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/changes"
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/diagnose"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/failure"
 	"github.com/glincker/levelrail/internal/lognorm"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -108,6 +109,8 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 	}
 	res, missingMount := diagnose.ApplyMissingMount(core.Diagnose(ctx, in), in, mountTargets(svc))
 	res = diagnose.Annotate(diagnose.ApplyAppAddress(res, in), in, lognorm.Scrub)
+	res, needsLinux := diagnose.ApplySecretFilesHost(res, in)
+	missingMount = missingMount && !needsLinux
 	resp := toDiagnosisResource(res, attemptID)
 	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
 	if missingMount && resp.Failure != nil {
@@ -120,7 +123,8 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 }
 
 func mountTargets(svc *store.DesiredService) []string {
-	var out []string
+	// The platform mounts secret files itself, so a volume is never the fix there.
+	out := []string{docker.SecretFilesMountDir, docker.SecretFilesDir()}
 	for _, v := range svc.Volumes {
 		out = append(out, v.ContainerPath)
 	}
@@ -131,6 +135,14 @@ func mountTargets(svc *store.DesiredService) []string {
 		out = append(out, f.Path)
 	}
 	return out
+}
+
+// neverCreated reports whether the diagnosed state is a container that was never created.
+func neverCreated(attempt *store.DeployAttempt, conds []reconcile.Condition) bool {
+	if attempt != nil && attempt.Status != store.DeployAttemptStatusSucceeded {
+		return failure.NeverCreated(attempt.Error, "")
+	}
+	return slices.ContainsFunc(conds, func(c reconcile.Condition) bool { return failure.NeverCreated("", c.Reason) })
 }
 
 // diagnosisInput gathers the signals the deterministic diagnosis reads for one attempt.
@@ -156,11 +168,17 @@ func (rt *Router) diagnosisInput(ctx context.Context, svc *store.DesiredService,
 		}
 	}
 
+	crashloop := rt.diagnoseCrashloop(ctx, name)
+	// With no container created, logs and restart counts belong to another one.
+	if neverCreated(attempt, conditions) {
+		recentLogs, logTimes, crashloop = nil, nil, nil
+	}
+
 	in := diagnose.Input{
 		ServiceName:    name,
 		Attempt:        toAttemptSignal(attempt),
 		Conditions:     toConditionSignals(conditions),
-		Crashloop:      rt.diagnoseCrashloop(ctx, name),
+		Crashloop:      crashloop,
 		RecentLogLines: recentLogs,
 		LogTimes:       logTimes,
 		CollectedAt:    time.Now().UTC(),

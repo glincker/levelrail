@@ -7,7 +7,15 @@ import { Button } from '@/components/ui/button'
 import { DialogTitle } from '@/components/ui/dialog'
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { pagesDeployLogQueryOptions } from '../../queries/pagesDeployLog'
+import { logTone, type LogTone } from '../../lib/logTone'
 import DeployFailHint from './DeployFailHint'
+
+const TONE_CLASS: Record<LogTone, string> = {
+  error: 'text-destructive',
+  warning: 'text-tone-warning',
+  system: 'text-muted-foreground italic',
+  normal: '',
+}
 
 /** Build log of one Pages deploy. Loaded lazily by RecentDeploys. */
 export default function DeployLogDialog({
@@ -95,7 +103,7 @@ export default function DeployLogDialog({
                 </h3>
               ) : null}
               <div
-                className={`break-all whitespace-pre-wrap ${l.stream === 'stderr' ? 'text-destructive' : ''}`}
+                className={`break-all whitespace-pre-wrap ${TONE_CLASS[logTone(l.stream, l.line)]}`}
               >
                 {l.line}
               </div>

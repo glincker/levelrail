@@ -138,7 +138,7 @@ func printConnectionsTable(out io.Writer, list []apiclient.Connection) {
 		_, _ = fmt.Fprintln(out, emptyNextStep("connections", "connections catalog"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "REF\tKIND\tPROVIDER\tLABEL\tSCOPE\tHEALTH\tEXPIRES\tBOUND")
 	for _, c := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\n", c.Ref, c.Kind, c.Provider, c.Label, connectionScope(c), c.Health, connectionExpiry(c.ExpiresAt), c.BoundCount)
@@ -147,7 +147,7 @@ func printConnectionsTable(out io.Writer, list []apiclient.Connection) {
 }
 
 func printConnectionDetail(out io.Writer, c apiclient.Connection) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	row := func(k, v string) {
 		if v != "" {
 			_, _ = fmt.Fprintf(tw, "%s:\t%s\n", k, v)
@@ -178,7 +178,7 @@ func printConnectionCatalog(out io.Writer, cat []apiclient.ConnectionCatalogEntr
 		_, _ = fmt.Fprintln(out, "No providers")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCATEGORY\tNAME\tCONNECT")
 	for _, e := range cat {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", e.ID, e.Category, e.Name, strings.Join(e.ConnectMethods, ", "))
@@ -440,7 +440,7 @@ func printBindingsTable(out io.Writer, res apiclient.AppConnectionBindings, effe
 		_, _ = fmt.Fprintln(out, emptyNextStep("bindings", "connections bind --help"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tROLE\tREF\tSOURCE\tRULES")
 	for _, b := range rows {
 		source := "own"

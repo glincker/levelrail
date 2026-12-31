@@ -66,7 +66,7 @@ func printInbox(out io.Writer, list []apiclient.InboxItem, withRunbook bool) {
 		_, _ = fmt.Fprintln(out, "inbox is empty")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tSEVERITY\tAPP\tRULE\tEVENT\t")
 	for _, e := range list {
 		mark := "*"

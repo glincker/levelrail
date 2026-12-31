@@ -3,6 +3,8 @@ import { CopyButton } from '@/components/ui/copy-button'
 import { formatAge } from '../../lib/format'
 import { usePagePreviews } from '../../queries/pagePreviews'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LoadError } from '@/components/LoadError'
+import { isHiddenLoadError } from '../../lib/apiError'
 
 const SHORT_SHA = 7
 
@@ -16,7 +18,16 @@ const DOT: Record<string, string> = {
 export default function SitePreviewsCard({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
   const { t: tc } = useTranslation('common')
-  const { data } = usePagePreviews(name)
+  const { data, error, refetch } = usePagePreviews(name)
+  if (!data && error && !isHiddenLoadError(error)) {
+    return (
+      <LoadError
+        title={t('previews.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!data || data.length === 0) return null
   return (
     <section

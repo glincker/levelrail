@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -44,7 +43,7 @@ func runDatabasesImportHosted(prog string, args []string, stdin io.Reader, stdou
 
 	raw := ""
 	if fromStdin {
-		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		line, _ := readTyped(stdin)
 		raw = strings.TrimSpace(line)
 	} else if v, has := lookupEnv(fromEnv); has {
 		raw = strings.TrimSpace(v)

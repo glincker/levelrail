@@ -196,6 +196,7 @@ fake_bin /usr/local/bin/levelrail v0.6.0 1010
 in_ct 'arch="$(uname -m)"; case "$arch" in x86_64) a=amd64 ;; *) a=arm64 ;; esac
 cp /usr/local/bin/levelrail "/opt/mirror/levelrail-linux-$a"
 (cd /opt/mirror && sha256sum "levelrail-linux-$a" > checksums.txt)
+echo "{}" > /opt/mirror/checksums.txt.sigstore.json
 mkdir -p /opt/mirror/dl && cd /opt/mirror && nohup python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &
 sleep 1'
 in_ct 'touch /tmp/svc-active'
@@ -203,6 +204,67 @@ out="$(run env LEVELRAIL_RELEASE_BASE_URL=http://127.0.0.1:8099 LEVELRAIL_INSECU
 expect "skip download" "$out" "skipping the download"
 expect "skip download" "$out" "Already on v0.6.0, nothing to do"
 refute "skip download" "$out" "Downloading"
+
+echo "== a signed-era release without a signature bundle is refused unless verification is off"
+in_ct 'rm -f /opt/mirror/checksums.txt.sigstore.json; echo v0.1.0 > /opt/mirror/latest'
+fake_bin /usr/local/bin/levelrail v0.6.0 1010
+# A cosign on PATH, so the mirror leniency for cosign-less hosts does not apply.
+in_ct 'printf "#!/bin/sh\nexit 0\n" > /fake/cosign && chmod 755 /fake/cosign'
+mirror_run() {
+	run env LEVELRAIL_RELEASE_BASE_URL=http://127.0.0.1:8099 LEVELRAIL_INSECURE_MIRROR=1 "$@" sh /root/install.sh upgrade
+}
+rc=0
+out="$(mirror_run LEVELRAIL_VERSION=v0.6.0)" || rc=$?
+[ "$rc" -ne 0 ] || { echo "FAIL unsigned: exit 0: $out"; exit 1; }
+expect "unsigned" "$out" "should publish checksums.txt.sigstore.json"
+refute "unsigned" "$out" "Checksum verified"
+rc=0
+out="$(mirror_run LEVELRAIL_VERSION=)" || rc=$?
+[ "$rc" -ne 0 ] || { echo "FAIL mirror latest: an old tag skipped the signature: $out"; exit 1; }
+expect "mirror latest" "$out" "should publish checksums.txt.sigstore.json"
+out="$(mirror_run LEVELRAIL_VERSION=v0.6.0 APP_INSTALL_VERIFY=off)"
+expect "verify off" "$out" "Already on v0.6.0, nothing to do"
+out="$(mirror_run LEVELRAIL_VERSION=v0.1.0)" || true
+expect "pre-signing release" "$out" "publishes no signature for checksums.txt"
+refute "pre-signing release" "$out" "should publish"
+out="$(mirror_run LEVELRAIL_VERSION=v0.2.0-beta.3)" || true
+refute "beta of the first signed release" "$out" "should publish"
+in_ct 'rm /fake/cosign'
+out="$(mirror_run LEVELRAIL_VERSION=v0.6.0)"
+expect "mirror without cosign" "$out" "signature was NOT verified"
+expect "mirror without cosign" "$out" "cosign not found"
+expect "mirror without cosign" "$out" "Already on v0.6.0, nothing to do"
+
+echo "== the CLI installer is not run without a checksum entry"
+cli_check() {
+	in_ct "sed -n '/^verify_cli_script()/,/^}/p' /root/install.sh > /tmp/vcs.sh
+warn() { printf '%s\n' \"\$*\"; }
+log() { printf '%s\n' \"\$*\"; }
+curl() { return 22; }
+VERIFY_MODE=auto HTTPS_ONLY='=https' VERSION=v1.0.0 REPO=o/r LEVELRAIL_SKIP_CHECKSUM=$1
+. /tmp/vcs.sh
+verify_cli_script /tmp/vcs.sh && echo RUN || echo SKIP"
+}
+expect "cli without checksum" "$(cli_check "")" "SKIP"
+expect "cli skip checksum" "$(cli_check 1)" "RUN"
+
+echo "== a binary URL needs https and a matching sha256"
+url_run() { run env LEVELRAIL_VERSION=v0.7.0 "$@" sh /root/install.sh retain; }
+rc=0
+out="$(url_run LEVELRAIL_BINARY_URL=http://127.0.0.1:8099/latest)" || rc=$?
+[ "$rc" -ne 0 ] || { echo "FAIL http binary url: exit 0"; exit 1; }
+expect "http binary url" "$out" "must be https"
+rc=0
+out="$(url_run LEVELRAIL_BINARY_URL=file:///root/new)" || rc=$?
+[ "$rc" -ne 0 ] || { echo "FAIL file binary url: exit 0"; exit 1; }
+rc=0
+out="$(url_run LEVELRAIL_BINARY_URL=https://127.0.0.1:1/x)" || rc=$?
+[ "$rc" -ne 0 ] || { echo "FAIL binary url without sha: exit 0"; exit 1; }
+expect "no sha" "$out" "needs LEVELRAIL_BINARY_SHA256"
+rc=0
+out="$(url_run LEVELRAIL_INSECURE_MIRROR=1 LEVELRAIL_BINARY_URL=http://127.0.0.1:8099/latest LEVELRAIL_BINARY_SHA256=00)" || rc=$?
+[ "$rc" -ne 0 ] || { echo "FAIL wrong sha: exit 0"; exit 1; }
+expect "wrong sha" "$out" "checksum mismatch for LEVELRAIL_BINARY_URL"
 
 echo "== uninstall removes our links; only --purge removes hand-written drop-ins"
 dd=/etc/systemd/system/levelrail.service.d

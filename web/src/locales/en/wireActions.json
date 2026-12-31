@@ -12,6 +12,8 @@
     "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
+    "restore": "Open restore",
+    "move": "Open app",
     "drive": "Open backups",
     "address": "Open homelab",
     "approval": "Open projects",
@@ -25,6 +27,7 @@
     "repo": "Open source",
     "target": "Open backup targets",
     "disk": "Grow disk",
-    "scale": "Open scaling"
+    "scale": "Open scaling",
+    "promote": "Open app"
   }
 }

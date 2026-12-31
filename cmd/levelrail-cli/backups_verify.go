@@ -11,6 +11,7 @@ func runBackupsVerify(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups verify", "print the started verification attempt as JSON to stdout and nothing else", stderr)
 	var backupID string
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to verify (required)")
+	waitP, timeoutP := opWaitFlags(fs, "verification")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupsVerifyUsage(prog)) }
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "backups verify", "database name"}, lookupEnv)
@@ -22,9 +23,21 @@ func runBackupsVerify(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, newValidationError("--backup is required"))
 	}
 
+	waitTimeout, terr := opWaitLimit(waitP, timeoutP)
+	if terr != nil {
+		return reportError(stdout, stderr, jsonOut, terr)
+	}
+
 	started, err := client.VerifyBackup(context.Background(), name, backupID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("verify backup %q for database %q: %w", backupID, name, err))
+	}
+
+	if *waitP {
+		return finishVerificationWait(stdout, stderr, jsonOut, of, waitTimeout, started, prog+" backups verifications "+name+" --backup "+backupID,
+			func(ctx context.Context) ([]backupVerificationResource, error) {
+				return client.ListBackupVerifications(ctx, name, backupID)
+			})
 	}
 
 	return writeResult(stdout, stderr, of, started, func() {
@@ -44,6 +57,8 @@ the attempt is recorded and under way. Check "%[1]s backups verifications
 
 Flags:
   --backup string          id of a previously succeeded backup to verify (required)
+  --wait                   block until the check finishes; exit 0 passed, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

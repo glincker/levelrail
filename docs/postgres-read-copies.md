@@ -5,7 +5,8 @@ description: "Add a streaming read replica of a managed PostgreSQL database on a
 ---
 
 A read copy is a streaming replica of a managed PostgreSQL database on a node
-in another zone. It serves reads only. There is no promotion or failover yet.
+in another zone. It serves reads only until you [promote it](#promote-a-copy). There is no automatic
+failover.
 
 ## Before you start
 
@@ -52,6 +53,28 @@ one, which also removes `lr_read`.
 | streaming | Healthy, serves `read_*`. |
 | lagging, disconnected, unreachable | Reads go to the primary. |
 | seeding_failed, needs_reseed | Remove the copy and add it again. |
+
+## Promote a copy
+
+Promotion makes a copy the primary. You must first make sure the current primary
+cannot write, and say which case applies: `holder-stopped` (you stopped it) or
+`holder-lost` (it is gone).
+
+```sh
+levelrail-cli databases replica promote orders --node <node id> --fence holder-stopped --dry-run
+levelrail-cli databases replica promote orders --node <node id> --fence holder-stopped
+levelrail-cli databases replica run orders
+levelrail-cli databases replica status orders
+```
+
+`promote` runs the checks and records the request: the copy is streaming, its lag
+is known and within `databases.promote_max_lag_seconds` (default 30) and no other
+promotion is waiting. `--dry-run` records nothing. `run` carries the request out
+and needs the `databases.promote_execute` setting on (off by default).
+
+On the dashboard, use **Promote** on the copy (root only) and choose **I stopped
+the current primary** or **The current primary is lost**. The same setting must
+be on.
 
 ## Settings
 

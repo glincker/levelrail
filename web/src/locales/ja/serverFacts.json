@@ -1,0 +1,27 @@
+{
+  "title": "サーバー情報",
+  "description": "このサーバーのみの情報です。他のサーバーは含みません。",
+  "unsupported": "このサーバーでは利用できません。",
+  "services": {
+    "title": "失敗したサービス",
+    "none": "失敗したサービスはありません。"
+  },
+  "conntrack": {
+    "title": "接続追跡",
+    "use": "{{limit}} 件中 {{used}} 件を使用中 ({{percent}}%)。"
+  },
+  "zombies": {
+    "title": "ゾンビプロセス",
+    "none": "ゾンビプロセスはありません。",
+    "parent": "{{name}} (PID {{pid}}): {{count}} 件が未回収"
+  },
+  "folders": {
+    "title": "容量の大きいフォルダー",
+    "path": "スキャンするフォルダー",
+    "scan": "スキャン",
+    "scanning": "スキャン中...",
+    "total": "{{path}} は {{size}} を使用しています。",
+    "partial": "スキャンが途中で止まったため、表示のサイズは下限値です。",
+    "unreadable_other": "{{count}} 件のフォルダーを開けませんでした。"
+  }
+}

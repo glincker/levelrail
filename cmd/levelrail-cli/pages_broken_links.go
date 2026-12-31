@@ -462,7 +462,7 @@ func printBrokenLinks(out io.Writer, res brokenLinksResult) {
 	if res.Partial {
 		_, _ = fmt.Fprintln(out, "the server holds only the most recent requests, so older ones are missing")
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PATH\tHITS\tTARGET\tWHY")
 	for _, i := range res.Links {
 		target := i.Target

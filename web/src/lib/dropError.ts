@@ -9,10 +9,22 @@ type DropErrorKey =
   | 'drop.errors.tooManyFiles'
   | 'drop.errors.generic'
 
+/** The publish failed and removing the app it created waits for approval, so the app is still there. */
+export class HeldCleanupError extends ApiError {
+  constructor(cause: unknown, held: string) {
+    const reason = cause instanceof Error ? cause.message : String(cause)
+    super(cause instanceof ApiError ? cause.status : 0, `${reason} ${held}`)
+    this.name = 'HeldCleanupError'
+  }
+}
+
 export function dropErrorKey(err: unknown): {
   key: DropErrorKey
   detail?: string
 } {
+  // Before the status keys, which would drop the part about the app that stays.
+  if (err instanceof HeldCleanupError)
+    return { key: 'drop.errors.generic', detail: err.message }
   if (err instanceof ApiError) {
     if (err.status === 413)
       return { key: 'drop.errors.tooLarge', detail: err.message }

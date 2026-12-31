@@ -74,7 +74,54 @@
     "controlPlane": "Plan de contrôle",
     "locations": "Vérifier depuis",
     "locationsHint": "En panne seulement si la majorité des emplacements qui répondent échouent. Inconnu si la moitié ou moins répondent.",
-    "locationsRequired": "Choisissez au moins un emplacement."
+    "locationsRequired": "Choisissez au moins un emplacement.",
+    "api": "Étapes d’API",
+    "steps": {
+      "name": "Nom de l’étape",
+      "method": "Méthode",
+      "headers": "En-têtes, un \"Nom: valeur\" par ligne",
+      "body": "Corps de la requête",
+      "expect": "Statut attendu, par exemple 200-299, 404",
+      "contains": "Le corps contient",
+      "json": "Contrôles JSON, un \"chemin = valeur\" par ligne",
+      "capture": "Capture, une \"nom = json|header|cookie:clé\" par ligne",
+      "stored": "Enregistré, laisser vide pour conserver",
+      "headerNames": "En-têtes enregistrés : {{names}}. De nouvelles lignes les remplacent tous.",
+      "clearHeaders": "Supprimer les en-têtes enregistrés",
+      "clearBody": "Supprimer le corps enregistré",
+      "step": "Étape {{n}}",
+      "add": "Ajouter une étape",
+      "remove": "Supprimer l’étape {{n}}",
+      "hint": "Les étapes s’exécutent dans l’ordre. Utilisez {{example}} pour réutiliser une valeur capturée dans le chemin ou la requête de l’URL, les en-têtes, le corps ou la valeur JSON. Renommer une étape supprime ses en-têtes et son corps enregistrés.",
+      "error": {
+        "header": "Étape {{n}} : écrivez chaque en-tête sous la forme Nom: valeur.",
+        "expect": "Étape {{n}} : écrivez les statuts comme 200-299, 404.",
+        "json": "Étape {{n}} : chaque contrôle JSON doit avoir un chemin.",
+        "capture": "Étape {{n}} : écrivez les captures sous la forme nom = json:chemin, header:clé ou cookie:clé."
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "Saisissez chaque en-tête sous la forme Nom: valeur.",
+    "checks": {
+      "match": "Comparaison",
+      "present": "Est présent",
+      "equals": "Est égal à",
+      "value": "Valeur attendue",
+      "remove": "Supprimer la ligne {{n}} de {{list}}",
+      "jsonTitle": "Vérifications de champs JSON",
+      "path": "Chemin du champ",
+      "addJson": "Ajouter une vérification JSON",
+      "headerTitle": "Vérifications d'en-têtes de réponse",
+      "headerName": "Nom de l'en-tête",
+      "addHeader": "Ajouter une vérification d'en-tête",
+      "noSecrets": "Les valeurs attendues sont lisibles par toute personne pouvant voir le moniteur. Ne saisissez pas de secrets."
+    },
+    "test": "Tester maintenant",
+    "testing": "Test en cours...",
+    "testOk": "Vérification réussie en {{ms}} ms.",
+    "testFailed": "Échec de la vérification après {{ms}} ms.",
+    "testCode": "Code {{code}}.",
+    "testError": "Test impossible : {{message}}"
   },
   "delete": {
     "action": "Supprimer {{name}}",
@@ -197,7 +244,10 @@
         "root_cause": "Cause racine",
         "resolution": "Résolution",
         "action_items": "Actions à mener"
-      }
+      },
+      "downloadCase": "Télécharger comme cas de test",
+      "copyMarkdown": "Copier en Markdown",
+      "copied": "Incident copié"
     },
     "page": {
       "allStates": "Tous les états",

@@ -10,6 +10,7 @@ vi.mock('./autoscale/AutoscaleHistory', () => ({
 }))
 vi.mock('../queries/autoscale', () => ({
   isGaugeMetric: () => false,
+  isQueueMetric: () => false,
   autoscaleQueryOptions: () => ({
     queryKey: ['t'],
     queryFn: () => ({

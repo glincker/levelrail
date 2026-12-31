@@ -122,6 +122,7 @@ func (r repoComposeResult) builtKeys(name string) []string {
 // claimPreviewRepos admits the name of every service to build and claims its image repo, so a
 // pull request can never write a tag another app runs. A refusal keeps no new claim.
 func (rt *Router) claimPreviewRepos(ctx context.Context, previewName string, keys []string) error {
+	ctx = withAppViewer(ctx, nil)
 	for _, k := range keys {
 		if err := spec.ValidateServiceName(previewName + "-" + k); err != nil {
 			return fmt.Errorf("service %q cannot be built: %w", k, err)
@@ -272,7 +273,7 @@ func (rt *Router) refuseLocalImageOfOthers(ctx context.Context, previewName, ima
 			return fmt.Errorf("check image %q: %w", image, err)
 		}
 		if local {
-			return fmt.Errorf("image %q was built on this server for app %q, which a preview may not run or build on", image, app)
+			return fmt.Errorf("image %q was built on this server for another app, which a preview may not run or build on", image)
 		}
 	}
 	if owner != "" && strings.HasPrefix(owner, previewName+"-") {

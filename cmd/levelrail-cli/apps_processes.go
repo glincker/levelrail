@@ -55,7 +55,7 @@ func runAppsProcesses(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stdout, "%-24s %7s  %s\n", p.Name, count, strings.Join(p.Command, " "))
 		}
 		if out.Release != nil {
-			_, _ = fmt.Fprintf(stdout, "release (%s): %s\n%s\n", out.Release.Status, strings.Join(out.Release.Command, " "), out.Release.Output)
+			_, _ = fmt.Fprintf(stdout, "release (%s): %s\n%s\n", out.Release.Status, strings.Join(out.Release.Command, " "), safeLogText(out.Release.Output))
 		}
 		for _, h := range []*apiclient.HookRunResource{hooks.PreDeploy, hooks.PostDeploy} {
 			if h == nil {

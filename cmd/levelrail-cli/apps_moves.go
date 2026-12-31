@@ -63,7 +63,7 @@ func printAppVolumeMovesTable(out io.Writer, moves []appVolumeMoveResource) {
 		_, _ = fmt.Fprintln(out, "no moves")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tFROM_NODE\tTO_NODE\tSTATUS\tSTARTED_AT")
 	for _, m := range moves {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", m.ID, m.FromNodeID, m.ToNodeID, m.Status, m.StartedAt)
@@ -114,7 +114,7 @@ func printAppVolumeMoveHuman(out io.Writer, m appVolumeMoveResource) {
 		return
 	}
 	_, _ = fmt.Fprintln(out, "steps:")
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tERROR")
 	for _, s := range m.Steps {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.Name, s.Status, s.Error)

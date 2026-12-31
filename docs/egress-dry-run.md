@@ -44,6 +44,17 @@ window: saved lookups from the last 168 hours (dns.query_log_retention_hours)
 
 Use `--json` for the full body, or call `GET /api/v1/apps/{name}/egress-report`. It needs read access to the app.
 
+## Turn what was watched into an allowlist
+
+Keep names for at least a week (`dns.query_log_retention_hours` of `168` or more), let the app run, then:
+
+```sh
+levelrail-cli apps egress propose web
+levelrail-cli apps egress propose web --save
+```
+
+The proposal is read only until you save it, and saving adds to the current allowlist without removing anything. It cannot see connections to a bare IP address, which port is used (443 is filled in, change it with `--port`), lookups that bypass the mesh DNS or servers without it. The same data is at `GET /api/v1/apps/{name}/egress-proposal?days=7`.
+
 ## Limit
 
 `dns.egress_report_max_names` (default `500`, range 10 to 10000, live) caps how many distinct names one report lists. When more exist, the output says how many were cut. The default is seeded from `LEVELRAIL_DNS_EGRESS_REPORT_MAX_NAMES`, and the setting can be changed in Settings, the API or the CLI without a restart.

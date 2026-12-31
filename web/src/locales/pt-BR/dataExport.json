@@ -193,5 +193,14 @@
     "failed": "Salvo, mas o teste de {{name}} falhou",
     "retry": "Testar novamente",
     "close": "Fechar"
+  },
+  "paste": {
+    "label": "Cole as configurações do exportador",
+    "accepts": "variáveis OTEL_EXPORTER_OTLP ou um bloco remote_write do Prometheus",
+    "what": "configurações de {{kind}}",
+    "headers": "cabeçalhos da requisição",
+    "signal": "Para traces ou métricas, escolha esse destino primeiro.",
+    "passwordFile": "A senha está em um arquivo, digite-a abaixo.",
+    "several": "Há vários destinos aqui, cole apenas um."
   }
 }

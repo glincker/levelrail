@@ -515,7 +515,7 @@ func (rt *Router) prepareProjectImport(w http.ResponseWriter, r *http.Request, t
 			pl.Conflicts = append(pl.Conflicts, projectImportConflict{Kind: string(c.Kind), Name: c.Name, Detail: "a " + strings.ToLower(string(c.Kind)) + " with this name already exists (" + string(c.Action) + "), use rename or remove it first"})
 		}
 	}
-	if err := rt.importGateConflicts(ctx, files, &pl); err != nil {
+	if err := rt.importGateConflicts(ctx, files, &pl, rt.appCanSee(r)); err != nil {
 		rt.internalError(w, "api: project import: conflict check failed", err)
 		return nil, false
 	}
@@ -560,7 +560,7 @@ func parseImportDocs(files map[string][]byte) []importDoc {
 
 // importGateConflicts adds the conflicts the declarative plan cannot see:
 // a hostname another app serves and an image repo another app owns.
-func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]byte, pl *projectImportPlan) error {
+func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]byte, pl *projectImportPlan, canSee func(string) bool) error {
 	live, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
 		return fmt.Errorf("check hostnames against live apps: %w", err)
@@ -573,13 +573,13 @@ func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]by
 	}
 	for _, d := range parseImportDocs(files) {
 		if d.Kind == string(iac.KindDomain) {
-			pl.checkImportHost(host, d.Metadata.Name, d.Spec.App)
+			pl.checkImportHost(host, d.Metadata.Name, d.Spec.App, canSee)
 		}
 		if d.Kind != string(iac.KindApp) {
 			continue
 		}
 		for _, h := range d.Spec.Service.Domains {
-			pl.checkImportHost(host, h, d.Metadata.Name)
+			pl.checkImportHost(host, h, d.Metadata.Name, canSee)
 		}
 		if img := d.Spec.Service.Build.Image; img != "" {
 			if code, msg := rt.checkFinalImageRepo(ctx, d.Metadata.Name, defaultImageRepo(d.Metadata.Name, img), false); code != 0 {
@@ -656,13 +656,13 @@ func (rt *Router) auditProjectTransfer(r *http.Request, action, path string, sta
 
 // checkImportHost blocks a hostname another app serves, and any hostname still
 // holding a placeholder, which would resolve to a value the gate never saw.
-func (pl *projectImportPlan) checkImportHost(live map[string]string, h, app string) {
+func (pl *projectImportPlan) checkImportHost(live map[string]string, h, app string, canSee func(string) bool) {
 	if strings.Contains(h, "${{") {
 		pl.Conflicts = append(pl.Conflicts, projectImportConflict{Kind: "Domain", Name: h, Detail: "placeholders are not allowed in imported hostnames, write the hostname out"})
 		return
 	}
 	if owner, ok := live[strings.ToLower(h)]; ok && owner != app {
-		pl.Conflicts = append(pl.Conflicts, projectImportConflict{Kind: "Domain", Name: h, Detail: "already served by app " + owner})
+		pl.Conflicts = append(pl.Conflicts, projectImportConflict{Kind: "Domain", Name: h, Detail: "already served by " + visibleAppLabel(canSee, owner, "app "+owner)})
 	}
 }
 

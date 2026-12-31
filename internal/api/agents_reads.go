@@ -26,6 +26,13 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/release-groups/{name}/runs",
 	"GET /api/v1/release-groups/{name}/runs/{id}",
 	"GET /api/v1/attention/history",
+	// Policy findings, waivers and project drills name apps in any environment.
+	"GET /api/v1/deploy-policies/compliance",
+	"GET /api/v1/deploy-policies/exceptions",
+	"GET /api/v1/projects/{id}/drill-schedule",
+	"GET /api/v1/projects/{id}/drills",
+	"GET /api/v1/projects/{id}/drills/plan",
+	"GET /api/v1/projects/{id}/drills/{drillId}",
 	"GET /api/v1/network-devices/{id}/snmp",
 	"GET /api/v1/network-devices/{id}/snmp/history",
 	// These answer for apps, projects or people the agent was not given.
@@ -40,6 +47,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/updates/running-work",
 	"GET /api/v1/status-page/subscribers",
 	"GET /api/v1/pending-changes",
+	"GET /api/v1/drift",
 	"GET /api/v1/status-page/subscribers/export",
 	"GET /api/v1/agents/{id}/budget",
 	// Names every app's rules and how often they fired.
@@ -209,6 +217,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",
+	"GET /api/v1/deploy-policies/presets",
 	"GET /api/v1/ai/usage",
 	"GET /api/v1/deploy-freezes",
 	"GET /api/v1/deploy-freezes/active",

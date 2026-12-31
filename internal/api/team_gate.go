@@ -20,6 +20,13 @@ func callerTeamScope(ctx context.Context) (scope *teamScope, ok bool) {
 	return scope, ok
 }
 
+// instanceWideCaller reports whether the caller may see details that span
+// teams or describe the host. An unknown caller may not.
+func instanceWideCaller(ctx context.Context) bool {
+	scope, ok := callerTeamScope(ctx)
+	return ok && (scope == nil || scope.instance)
+}
+
 // tenantRoutes are the instance wide routes a member of only non-default
 // teams may call. Each one filters by team itself; everything else answers
 // 403 for them, so a new route is closed to tenants until reviewed.
@@ -30,16 +37,18 @@ var tenantRoutes = map[string]bool{
 	"GET /api/v1/release-groups/{name}/runs":      true,
 	"GET /api/v1/release-groups/{name}/runs/{id}": true,
 	"POST /api/v1/apps":                           true,
-	"GET /api/v1/apps/resource-usage":             true,
-	"POST /api/v1/sleep/bulk":                     true,
-	"POST /api/v1/sleep/bulk/plan":                true,
-	"GET /api/v1/sleep/schedules":                 true,
-	"POST /api/v1/sleep/schedules":                true,
-	"DELETE /api/v1/sleep/schedules/{id}":         true,
-	"PATCH /api/v1/sleep/schedules/{id}":          true,
-	"POST /api/v1/sleep/schedules/{id}/pause":     true,
-	"POST /api/v1/sleep/schedules/{id}/resume":    true,
-	"POST /api/v1/sleep/schedules/{id}/run":       true,
+	// Refs are checked against the caller's scope and host facts are withheld from tenants.
+	"POST /api/v1/preflight":                   true,
+	"GET /api/v1/apps/resource-usage":          true,
+	"POST /api/v1/sleep/bulk":                  true,
+	"POST /api/v1/sleep/bulk/plan":             true,
+	"GET /api/v1/sleep/schedules":              true,
+	"POST /api/v1/sleep/schedules":             true,
+	"DELETE /api/v1/sleep/schedules/{id}":      true,
+	"PATCH /api/v1/sleep/schedules/{id}":       true,
+	"POST /api/v1/sleep/schedules/{id}/pause":  true,
+	"POST /api/v1/sleep/schedules/{id}/resume": true,
+	"POST /api/v1/sleep/schedules/{id}/run":    true,
 	// Every entry is filtered by the caller's own app, database and schedule access.
 	"GET /api/v1/schedules":           true,
 	"GET /api/v1/databases":           true,

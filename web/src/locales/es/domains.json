@@ -373,7 +373,8 @@
       "move": "Mover a otra app",
       "park": "Desconectar (aparcar)",
       "delete": "Eliminar dominio",
-      "primary": "Principal"
+      "primary": "Principal",
+      "rename": "Renombrar"
     },
     "flag": {
       "waf": "WAF activado",
@@ -1157,6 +1158,13 @@
     "target": {
       "apps": "Apps",
       "staticSites": "Sitios estáticos"
+    },
+    "rename": {
+      "title": "Renombrar {{domain}}",
+      "body": "El comando añade el nombre nuevo, espera a que responda por HTTPS, mueve las variables que contienen el nombre antiguo, reinicia la app, espera a que esté sana, y después redirige el nombre antiguo y actualiza sus monitores de disponibilidad. Se detiene si no puede comprobar que el nombre nuevo está tan protegido como el antiguo o que llega a este servidor.",
+      "newLabel": "Dominio nuevo",
+      "dryRun": "El comando de abajo lleva --dry-run: muestra el plan y no cambia nada. Quítalo para renombrar.",
+      "copy": "Copiar comando"
     }
   },
   "parked": {
@@ -1819,5 +1827,57 @@
     "remove": "Quitar archivo",
     "removed": "{{file}} eliminado",
     "served_many": "{{count}} archivos publicados"
+  },
+  "dnsHint": {
+    "label": "Estado DNS",
+    "checking": "Comprobando DNS…",
+    "here": "Apunta a este servidor.",
+    "elsewhere": "Apunta a {{actual}}, pero este servidor es {{expected}}.",
+    "missing": "Aún no hay registro. Añade:",
+    "unknown": "No se puede saber: falló la consulta DNS.",
+    "proxied": "No se puede saber: hay un proxy delante de este nombre.",
+    "noAddress": "No se puede saber: se desconoce la dirección de este servidor.",
+    "copy": "Copiar {{value}}",
+    "copied": "Copiado",
+    "more_one": "{{count}} nombre más sin comprobar.",
+    "more_other": "{{count}} nombres más sin comprobar."
+  },
+  "expiry": {
+    "today": "Hoy",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "label": "Caducidad de certificados en {{days}} días",
+    "summary_one": "Caducidad: {{count}} certificado, {{expiring}} por caducar o caducados",
+    "summary_other": "Caducidad: {{count}} certificados, {{expiring}} por caducar o caducados",
+    "mark": {
+      "ok_one": "{{domain}}: queda {{count}} día",
+      "ok_other": "{{domain}}: quedan {{count}} días",
+      "expiring_one": "{{domain}}: caduca pronto, queda {{count}} día",
+      "expiring_other": "{{domain}}: caduca pronto, quedan {{count}} días",
+      "expired_one": "{{domain}}: caducó hace {{count}} día",
+      "expired_other": "{{domain}}: caducó hace {{count}} días"
+    },
+    "group": "{{count}} certificados, {{expired}} caducados, {{expiring}} caducan pronto",
+    "more": "y {{count}} más"
+  },
+  "clientCert": {
+    "row": "Certificado de cliente",
+    "on": "Se exige certificado de cliente",
+    "off": "Sin certificado de cliente",
+    "refused": "CA ilegible, se rechaza a todos los visitantes",
+    "add": "Exigir un certificado de cliente",
+    "manage": "Administrar",
+    "close": "Ocultar",
+    "caLabel": "Certificado de la CA (PEM)",
+    "help": "Solo pueden conectarse visitantes con un certificado firmado por esta CA. Pega certificados públicos, nunca una clave privada. Las otras direcciones de la aplicación no quedan cubiertas.",
+    "keyPasted": "Esto contiene una clave privada. Pega solo el certificado de la CA.",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "remove": "Quitar requisito",
+    "removeTitle": "¿Dejar de exigir certificado en {{domain}}?",
+    "removeBody": "Cualquiera que llegue a {{domain}} podrá abrirlo sin certificado.",
+    "confirmTitle": "¿Exigir un certificado de cliente en {{domain}}?",
+    "confirmBody": "Esto activa SNI estricto para todos los dominios de este servidor. Una solicitud cuyo nombre de servidor TLS difiera de su cabecera Host, o que no envíe ninguno (algunos proxies externos y comprobaciones de estado), se rechaza con 421.",
+    "pending": "Guardado, pero el borde aún no lo ha aplicado."
   }
 }

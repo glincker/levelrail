@@ -62,6 +62,19 @@ type functionSettingsRequest struct {
 	MaxConcurrency        *int `json:"max_concurrency,omitempty"`
 }
 
+// isFunctionSleep reports the sleep settings that make an app a function: it sleeps and holds requests.
+func isFunctionSleep(s store.AppSleep) bool { return s.HoldRequests && s.IdleMinutes > 0 }
+
+// isFunction reports whether name is a function; false when that cannot be read.
+func (rt *Router) isFunction(ctx context.Context, name string) bool {
+	sleep, err := rt.appSleep.GetAppSleep(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: load sleep settings failed", slog.String("error", err.Error()), slog.String("name", name))
+		return false
+	}
+	return isFunctionSleep(sleep)
+}
+
 // loadFunction answers 404 unless name is an app that sleeps and holds requests.
 func (rt *Router) loadFunction(w http.ResponseWriter, r *http.Request) (*store.DesiredService, store.AppSleep, bool) {
 	name := r.PathValue("name")
@@ -79,7 +92,7 @@ func (rt *Router) loadFunction(w http.ResponseWriter, r *http.Request) (*store.D
 		rt.internalError(w, "api: function: load sleep settings failed", err, slog.String("function", name))
 		return nil, store.AppSleep{}, false
 	}
-	if !sleep.HoldRequests || sleep.IdleMinutes <= 0 {
+	if !isFunctionSleep(sleep) {
 		writeError(w, http.StatusNotFound, "function not found")
 		return nil, store.AppSleep{}, false
 	}

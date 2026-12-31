@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "O pacote de CA deve ter um ou mais certificados PEM"
+  },
+  "paste": {
+    "status": "Reconhecido: {{what}}. Campos preenchidos: {{fields}}.",
+    "undo": "Desfazer",
+    "fill": "Preencher",
+    "failed": "Não reconhecido. São aceitos {{accepts}}.",
+    "undone": "Desfeito. O formulário está como antes.",
+    "field": {
+      "engine": "mecanismo",
+      "host": "host",
+      "port": "porta",
+      "user": "usuário",
+      "password": "senha",
+      "database": "banco de dados",
+      "tls": "modo TLS",
+      "name": "nome",
+      "url": "URL",
+      "kind": "tipo de verificação",
+      "bucket": "bucket",
+      "region": "região",
+      "endpoint": "endpoint",
+      "provider": "provedor",
+      "accessKey": "chave de acesso",
+      "secretKey": "chave secreta",
+      "accountId": "ID da conta",
+      "type": "tipo",
+      "ttl": "TTL",
+      "values": "valores",
+      "destination": "destino"
+    },
+    "db": {
+      "label": "Cole uma string de conexão",
+      "accepts": "URLs postgres, mysql, mariadb, mongodb, mongodb+srv, redis e rediss",
+      "what": "string de conexão {{engine}}",
+      "firstHost": "Somente o primeiro host da lista foi usado.",
+      "why": {
+        "scheme": "O esquema não é de um banco de dados compatível.",
+        "host": "Não foi possível ler o host.",
+        "malformed": "A URL não é válida. Codifique em porcentagem os caracteres especiais da senha."
+      }
+    },
+    "bucket": {
+      "label": "Cole a URL de um bucket",
+      "accepts": "endereços s3:// e URLs de bucket da AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr ou MinIO",
+      "what": "URL de bucket {{provider}}",
+      "preview": "Provedor {{provider}}, endpoint {{endpoint}}, bucket {{bucket}}, região {{region}}",
+      "split": "Separar em campos"
+    },
+    "storage": {
+      "label": "Cole a URL de um bucket ou credenciais",
+      "accepts": "linhas como AWS_ACCESS_KEY_ID, um bloco de credenciais da AWS ou a URL de bucket de um provedor listado aqui",
+      "what": "credenciais de armazenamento"
+    },
+    "monitor": {
+      "label": "Cole um endereço",
+      "accepts": "URLs http e https, host:porta, endereços tcp:// e tls://, e nomes de host ou endereços IP",
+      "what": "alvo {{kind}}",
+      "offer": "Isso parece um alvo {{kind}}.",
+      "apply": "Usar"
+    },
+    "channel": {
+      "label": "Cole a URL de um webhook",
+      "accepts": "URLs de webhook do Slack, Discord, Telegram, ntfy e outros",
+      "what": "webhook {{kind}}",
+      "whatUrl": "URL de webhook"
+    },
+    "dns": {
+      "label": "Cole um registro",
+      "accepts": "uma linha de arquivo de zona, uma linha de tabela copiada, um endereço IP ou um valor SPF, DKIM ou de verificação",
+      "what": "registro {{type}}",
+      "refused": {
+        "ttl": "Este provedor não permite esse TTL, que ficou como estava.",
+        "apexCname": "Este provedor não permite CNAME na raiz da zona.",
+        "apexNs": "Registros NS na raiz da zona não podem ser editados."
+      }
+    }
   }
 }

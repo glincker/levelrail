@@ -5,6 +5,19 @@ import type { AppStatusSummary } from '../types/appDetail'
 import { TONE, type Tone } from '@/components/kit/tone'
 import type { VerdictLabel } from './healthVerdict'
 
+/** True while a rollout is inside its readiness time; the reconciler swaps the reason once it fails. */
+export function isAwaitingReadiness(
+  conditions: ReconcileCondition[],
+  outcome: string | undefined,
+): boolean {
+  if (outcome !== 'in_progress') return false
+  const notReady = conditions.filter((c) => c.Status === 'False')
+  return (
+    notReady.length > 0 &&
+    notReady.every((c) => c.Reason === 'ReadinessPending')
+  )
+}
+
 // Wire label for a sleeping app, matching the API's list status.
 export const ASLEEP_LABEL = 'Asleep'
 

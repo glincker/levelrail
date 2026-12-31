@@ -159,6 +159,9 @@ func ruleDependency(in Input, lines []line) *Cause {
 		problem = "the host name did not resolve"
 	}
 	expl := fmt.Sprintf("The app could not reach a database at %s because %s.", at, problem)
+	if f.dns && isExternalHost(f.host, in.Facts.Databases) {
+		expl = fmt.Sprintf("The app could not reach a database at %s because the host name did not resolve. It is an external host, so check its spelling and public DNS.", at)
+	}
 	if isLoopback(f.host) {
 		expl = fmt.Sprintf("The app could not reach a database at %s, and inside a container localhost means the app's own container, not the database.", at)
 	}

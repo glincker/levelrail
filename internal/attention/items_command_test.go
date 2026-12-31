@@ -113,3 +113,15 @@ func TestCommandFor_OneCallKinds(t *testing.T) {
 		t.Errorf("unsure schedule: command %q", got)
 	}
 }
+
+func TestCommandFor_HostPressureSwap(t *testing.T) {
+	t.Parallel()
+	it := Item{ID: KindHostPressure + ":host", Kind: KindHostPressure, Subject: "host"}
+	if got := commandFor(it); !strings.HasSuffix(got, " status") {
+		t.Errorf("with swap: command %q", got)
+	}
+	it.Params = map[string]string{"no_swap": "true"}
+	if got := commandFor(it); !strings.HasSuffix(got, " attention fix host_pressure:host") {
+		t.Errorf("no swap: command %q", got)
+	}
+}

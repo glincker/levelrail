@@ -17,7 +17,11 @@
     "slo_burn": "SLO バーンレート",
     "version_skew": "バージョン更新あり",
     "budget_threshold": "予算しきい値",
-    "deploy_duration_regression": "デプロイ時間の悪化"
+    "deploy_duration_regression": "デプロイ時間の悪化",
+    "queue_backlog": "キューの滞留",
+    "queue_failures": "キューの失敗",
+    "replica_lag": "データベースコピーの遅延",
+    "backup_duration": "バックアップに時間がかかりすぎています"
   },
   "comparators": {
     "gt": "> (より大きい)",
@@ -48,6 +52,20 @@
     "addressRequired": "送信先アドレスは必須です",
     "destinationRequired": "送信先は必須です",
     "email": "有効なメールアドレスを入力してください",
-    "url": "有効な URL を入力してください"
+    "url": "有効な URL を入力してください",
+    "chooseQueue": "キューを選択してください",
+    "zeroOrMore": "0 以上の整数を入力してください"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: 待機ジョブ {{count}} 件超が {{window}} 継続",
+    "queue_failures": "{{queue}}: {{window}} 以内の失敗が {{count}} 件超",
+    "replica_lag": "データベースの読み取りコピーが遅延の上限を超えています（プラットフォーム全体）",
+    "backup_duration": "バックアップが通常よりもはるかに長くかかっています（プラットフォーム全体）"
+  },
+  "value": {
+    "queue_backlog": "待機 {{count}}",
+    "queue_failures": "失敗 {{count}}",
+    "replica_lag": "遅れているコピー: {{count}}",
+    "backup_duration": "遅いバックアップ: {{count}}"
   }
 }

@@ -17,7 +17,7 @@ import (
 )
 
 func TestComputeReachability(t *testing.T) {
-	base := reachabilityInput{Domain: "shop.example.com", AppRunning: true, Routed: true, CheckStatus: domainCheckStatusConnected}
+	base := reachabilityInput{Domain: "shop.example.com", AppRunning: true, CheckStatus: domainCheckStatusConnected}
 	cases := []struct {
 		name     string
 		mut      func(*reachabilityInput)
@@ -34,7 +34,6 @@ func TestComputeReachability(t *testing.T) {
 		{"elsewhere behind upstream proxy", func(i *reachabilityInput) {
 			i.CheckStatus, i.Upstream = domainCheckStatusResolvesElsewhere, true
 		}, "https://shop.example.com", ""},
-		{"not routed", func(i *reachabilityInput) { i.Routed = false }, "", reachableReasonNotRouted},
 		{"held back wins", func(i *reachabilityInput) { i.HeldBack, i.AppRunning = true, false }, "", reachableReasonHeldBack},
 		{"stopped before dns", func(i *reachabilityInput) {
 			i.AppRunning, i.CheckStatus = false, domainCheckStatusNotResolving
@@ -58,22 +57,29 @@ func TestPublicLinkPort(t *testing.T) {
 		listen   int
 		settings store.IngressSettings
 		port     int
-		routed   bool
 	}{
-		{"default 443", 0, store.IngressSettings{}, 0, true},
-		{"listen 443", 443, store.IngressSettings{}, 0, true},
-		{"listen 8443 no public port", 8443, store.IngressSettings{}, 0, false},
-		{"listen 8443 public 443 upstream", 8443, store.IngressSettings{TLSTerminatedUpstream: true}, 443, true},
-		{"explicit public port", 8443, store.IngressSettings{PublicHTTPSPort: 9443}, 9443, true},
+		{"default 443", 0, store.IngressSettings{}, 0},
+		{"listen 443", 443, store.IngressSettings{}, 443},
+		{"listen 8443 no public port", 8443, store.IngressSettings{}, 8443},
+		{"listen 8443 public 443 upstream", 8443, store.IngressSettings{TLSTerminatedUpstream: true}, 443},
+		{"explicit public port", 8443, store.IngressSettings{PublicHTTPSPort: 9443}, 9443},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			rt := &Router{doctorHTTPSPort: tc.listen}
-			p, ok := rt.publicLinkPort(tc.settings)
-			if p != tc.port || ok != tc.routed {
-				t.Errorf("got (%d, %v), want (%d, %v)", p, ok, tc.port, tc.routed)
+			if p := rt.publicLinkPort(tc.settings); p != tc.port {
+				t.Errorf("got %d, want %d", p, tc.port)
 			}
 		})
+	}
+}
+
+// A domain served on a non-standard listen port is routed, so the link carries that port.
+func TestReachabilityLinksNonStandardListenPort(t *testing.T) {
+	rt := &Router{doctorHTTPSPort: 8443}
+	u, r := computeReachability(reachabilityInput{Domain: "shop.example.com", AppRunning: true, LinkPort: rt.publicLinkPort(store.IngressSettings{})})
+	if u != "https://shop.example.com:8443" || r != "" {
+		t.Errorf("got (%q, %q), want the :8443 link", u, r)
 	}
 }
 

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -44,7 +43,7 @@ func (e *externalFlags) register(fs *flag.FlagSet) {
 func (e *externalFlags) readURL(stdin io.Reader, lookupEnv func(string) (string, bool)) {
 	e.req.URL = strings.TrimSpace(e.urlFlag)
 	if e.urlStdin {
-		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		line, _ := readTyped(stdin)
 		e.req.URL = strings.TrimSpace(line)
 		return
 	}
@@ -56,7 +55,7 @@ func (e *externalFlags) readURL(stdin io.Reader, lookupEnv func(string) (string,
 func (e *externalFlags) readPassword(stdin io.Reader, lookupEnv func(string) (string, bool)) {
 	switch v, has := lookupEnv("APP_EXTERNAL_DB_PASSWORD"); {
 	case e.passwordStdin:
-		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		line, _ := readTyped(stdin)
 		e.req.Password = strings.TrimRight(line, "\r\n")
 	case has:
 		e.req.Password = v

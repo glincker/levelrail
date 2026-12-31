@@ -48,6 +48,9 @@ vi.mock('../DomainAuthGateControl', () => ({
 vi.mock('../DomainBasicAuthControl', () => ({
   DomainBasicAuthControl: () => null,
 }))
+vi.mock('../DomainClientCertControl', () => ({
+  DomainClientCertControl: () => null,
+}))
 vi.mock('../DomainDnsRecordsControl', () => ({
   DomainDnsRecordsControl: () => null,
 }))

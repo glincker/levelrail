@@ -99,6 +99,16 @@ func (db *DB) DeleteRecentlyDeleted(ctx context.Context, kind, name string) erro
 	return nil
 }
 
+// closeRows closes rows and returns the iteration error, which Close alone drops,
+// so a cut off read is never acted on as a complete one.
+func closeRows(rows *sql.Rows) error {
+	err := rows.Err()
+	if cerr := rows.Close(); err == nil {
+		err = cerr
+	}
+	return err
+}
+
 // PurgeRecentlyDeleted removes entries deleted before cutoff and returns how many went.
 func (db *DB) PurgeRecentlyDeleted(ctx context.Context, cutoff time.Time) (int, error) {
 	at := cutoff.UTC().Format(time.RFC3339Nano)
@@ -121,7 +131,7 @@ func (db *DB) PurgeRecentlyDeleted(ctx context.Context, cutoff time.Time) (int, 
 		}
 		names = append(names, n)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return 0, fmt.Errorf("store: purge recently deleted: %w", err)
 	}
 	if err := purgeExpiredDatabaseSecrets(ctx, tx, at); err != nil {
@@ -187,7 +197,7 @@ func purgeExpiredDatabaseSecrets(ctx context.Context, tx *sql.Tx, at string) err
 		}
 		names = append(names, n)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return err
 	}
 	for _, n := range names {

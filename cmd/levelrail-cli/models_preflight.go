@@ -66,7 +66,7 @@ func printModelPreflightHuman(out io.Writer, r apiclient.ModelPreflightResult) {
 	}
 	_, _ = fmt.Fprintf(out, "files: %d, %s in total\n%s\n", r.FileCount, humanBytes(r.TotalBytes), r.EngineHint)
 	if len(r.Quants) > 0 {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "\nQUANT\tSIZE\tFIT\t")
 		for _, q := range r.Quants {
 			mark := ""

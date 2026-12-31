@@ -109,7 +109,7 @@ Deeper: [Automatic cleanup](/janitor), [Cleanup center](/cleanup-center).
 **Fix.**
 
 - Dashboard: Settings, Updates shows the running attempt and each blocked check with a fix button.
-- CLI: `levelrail-cli upgrade status` shows the running attempt and the last finished one. `levelrail-cli upgrade --attempts` lists every attempt with its steps. To undo a failed attempt, `levelrail-cli upgrade rollback <attempt>`.
+- CLI: `levelrail-cli upgrade status` shows the running attempt and the last finished one. `levelrail-cli upgrade --attempts` lists every attempt with its steps. To undo a failed attempt, `levelrail-cli upgrade rollback <attempt> --yes`.
 - API: `GET /api/v1/updates/self-upgrade/attempts` lists the attempts, and `POST /api/v1/updates/self-upgrade/attempts/{id}/retry` re-runs a failed one.
 
 Deeper: [Upgrade safely](/upgrade-safely), [Rolling back the control plane](/rollback).

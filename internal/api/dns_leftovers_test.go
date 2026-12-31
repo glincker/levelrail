@@ -128,6 +128,19 @@ func TestDNSLeftovers_PlatformHostSettingsStayInUse(t *testing.T) {
 	}
 }
 
+func TestDNSLeftovers_DownloadMirrorHostStaysInUse(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newDNSZoneTestRouter(t, leftoverProvider())
+	rt.detectPublicIPs = leftoverAddress
+	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	if _, err := rt.runtimeSettings.Set(t.Context(), runtimesettings.KeyDownloadsMirrorURL, json.RawMessage(`"https://old.example.com/generic"`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	if groups := leftoverGroups(t, rt, cookie); groups["old"] != dnsleftover.GroupInUse {
+		t.Fatalf("groups = %v", groups)
+	}
+}
+
 // failingZoneProvider cannot read the records of one zone.
 type failingZoneProvider struct{ *fakeZoneProvider }
 
@@ -261,7 +274,7 @@ func TestLeftoverSources_CoverEveryHostSetting(t *testing.T) {
 		"ingress.unmatched_redirect_url", "domainconnect.signer_url", "providers.hostinger.api_base_url", "ingress.lan_domain",
 		"ingress.lan_address", "previews.domain", "doctor.reachability_dialback_url", "alerting.self_heartbeat_url",
 		"updates.fallback_release_base_url", "ups.host", "mqtt.host", "git.submodules_credential_hosts", "git.lfs_hosts",
-		"projects.clone_placeholder_domain", "cloud.engine_deny_addresses",
+		"projects.clone_placeholder_domain", "cloud.engine_deny_addresses", "downloads.mirror_url",
 	}
 	hostLike := regexp.MustCompile(`(host|hosts|url|domain|address|addresses|endpoint|origin|alias)$`)
 	for _, d := range runtimesettings.Definitions() {
@@ -280,7 +293,7 @@ func TestLeftoverSources_CoverEveryDomainTable(t *testing.T) {
 	settingsOnly := []string{
 		"released_domains", "domain_limits", "domain_basic_auth", "domain_traffic_policies", "domain_moves", "domain_move_values",
 		"domain_maintenance", "domain_waf", "domain_error_page", "domain_search_visibility", "domain_tls_cert", "domain_acme_challenge",
-		"domain_auth_gate", "domain_tuning", "domain_automation_runs", "domain_conditions_state", "domain_reach", "theauth_sso_domains",
+		"domain_auth_gate", "domain_client_certs", "domain_tuning", "domain_automation_runs", "domain_conditions_state", "domain_reach", "theauth_sso_domains",
 	}
 	files, err := filepath.Glob("../store/migrations/*.sql")
 	if err != nil || len(files) == 0 {

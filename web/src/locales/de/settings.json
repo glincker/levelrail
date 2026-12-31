@@ -714,6 +714,10 @@
       "own-certificates": {
         "title": "Eigene Zertifikate",
         "description": "Eigene Wildcard- und interne CA-Zertifikate für alle abgedeckten Hosts."
+      },
+      "time-machine": {
+        "title": "Zeitmaschine",
+        "description": "Jede Version dieses Servers, mit Wiederherstellung."
       }
     },
     "search": "Einstellungen durchsuchen",
@@ -986,7 +990,9 @@
     },
     "expires": "läuft ab {{when}}",
     "revoke": "Widerrufen",
-    "revoked": "Kopplung widerrufen"
+    "revoked": "Kopplung widerrufen",
+    "revokeTitle": "Diesen Kopplungscode widerrufen?",
+    "revokeBody": "Code {{id}} funktioniert dann nicht mehr. Wer ihn nutzen wollte, braucht einen neuen."
   },
   "securityPage": {
     "eyebrow": "Konto",
@@ -2373,7 +2379,7 @@
   },
   "agentsPage": {
     "title": "Agenten",
-    "description": "Verbinden Sie einen KI-Agenten über MCP mit dieser Instanz und verwalten Sie die Tokens, die er verwendet.",
+    "description": "Verbinden Sie einen KI-Agenten über die CLI oder MCP mit dieser Instanz und verwalten Sie die Tokens, die er verwendet.",
     "connector": {
       "title": "KI-Agent verbinden",
       "description": "Drei Schritte: Werkzeug wählen, eingeschränktes Token erstellen, Verbindung beobachten.",
@@ -2674,7 +2680,9 @@
     "saved": "Paket-Registry \"{{name}}\" hinzugefügt.",
     "test": "Testen",
     "remove": "{{name}} entfernen",
-    "mountAs": "Secret-ID {{id}}"
+    "mountAs": "Secret-ID {{id}}",
+    "pickProject": "Projekt auswählen",
+    "pickApp": "App auswählen"
   },
   "storagePage": {
     "gcsHmacHint": "Verwenden Sie einen HMAC-Schlüssel, nicht das JSON eines Dienstkontos. Öffnen Sie in Google Cloud Cloud Storage, dann Einstellungen, Interoperabilität, und erstellen Sie einen Schlüssel für ein Dienstkonto, das in den Bucket schreiben darf.",
@@ -2688,6 +2696,8 @@
     "logArchiveBody": "Schickt Logs der Knoten nach Zeitplan an ein Ziel. Apps mit eigener Richtlinie (App-Logs, Tab Archiv) bleiben getrennt."
   },
   "doctorPage": {
+    "notApplicable_one": "{{count}} Prüfung trifft auf diesem Mac nicht zu",
+    "notApplicable_other": "{{count}} Prüfungen treffen auf diesem Mac nicht zu",
     "title": "Doctor",
     "description": "Eine Zustandsprüfung für diesen Server: Docker, Speicherplatz, Ports, Zertifikate, Backups, Knoten und mehr. Der Befehl doctor der CLI führt dieselben Prüfungen aus.",
     "guide": "Anleitung zu Doctor",
@@ -4096,6 +4106,8 @@
     "credentialHint": "Ein gespeicherter Login für den Spiegel-Host. Nutze ein Konto nur mit Leserechten auf die gespiegelten Repositorys.",
     "anonymous": "Anonym",
     "save": "Spiegel speichern",
+    "downloadLabel": "Download-Spiegel für Plugins und Add-ons",
+    "downloadHint": "Wird zuerst als Basis/Host/Pfad versucht, dann die ursprüngliche Adresse. Nur HTTPS, es werden keine Zugangsdaten gesendet.",
     "saved": "Image-Spiegel gespeichert",
     "error": "Image-Spiegel konnte nicht gespeichert werden"
   },
@@ -4105,6 +4117,8 @@
     "description": "Letzte Sendeversuche über diesen Kanal, neueste zuerst.",
     "delivered": "Zugestellt",
     "failed": "Fehlgeschlagen",
+    "retryAll": "Alle fehlgeschlagenen wiederholen ({{n}})",
+    "retryAllDone": "Erneut gesendet: {{sent}}. Wieder fehlgeschlagen: {{failed}}.",
     "failedOnly": "Nur Fehler ({{n}})",
     "empty": "Noch keine Zustellungen. Senden Sie einen Test.",
     "sendTest": "Test senden",

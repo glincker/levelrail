@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"io"
 	"os"
@@ -185,7 +184,7 @@ func offerSkewUpdate(prog string, args []string, cli, server string, stderr io.W
 		return
 	}
 	_, _ = fmt.Fprintf(stderr, "update to %s? [y/N] ", tag)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	line, _ := readTyped(stdinSource)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return
 	}

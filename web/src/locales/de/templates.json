@@ -525,7 +525,8 @@
       "installing": "Wird installiert",
       "done": "Installiert",
       "failed": "Fehlgeschlagen",
-      "setup": "Einrichtung nötig"
+      "setup": "Einrichtung nötig",
+      "held": "Wartet auf Genehmigung"
     },
     "setUp": "Einrichten",
     "open": "App öffnen"
@@ -582,5 +583,9 @@
     "title": "{{name}} deployen",
     "invalidName": "Nur Kleinbuchstaben, Zahlen und Bindestriche verwenden",
     "cancel": "Abbrechen"
+  },
+  "nodeFull": {
+    "freeDisk": "Speicherplatz freigeben",
+    "scope": "Die Bereinigung gilt nur für diesen Server."
   }
 }

@@ -337,8 +337,12 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	}()
 
 	var req triggerBackupRequest
-	if !decodeReq(w, r, &req) {
+	if !decodeOptionalReq(w, r, &req) {
 		return
+	}
+	if req.TargetID == "" {
+		// "Run now" on a schedule sends no body.
+		req.TargetID = db.BackupTargetID
 	}
 
 	label, err := store.NormalizeBackupLabel(req.Label)

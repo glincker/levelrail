@@ -97,6 +97,14 @@
       "title": "Exiger un budget d'erreurs",
       "hint": "Bloque les mises en production tant qu'une règle d'alerte SLO de l'application a épuisé son budget d'erreurs. Indiquez le pourcentage minimal restant, ou laissez vide pour la valeur du serveur. Les applications sans SLO ne sont pas concernées.",
       "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "Exiger un système de fichiers en lecture seule",
+      "hint": "Le conteneur ne peut pas écrire dans son système de fichiers. /tmp, /run et les volumes restent accessibles en écriture."
+    },
+    "require_egress_policy": {
+      "title": "Exiger une règle de trafic sortant",
+      "hint": "Les applications doivent limiter le trafic sortant par une liste autorisée."
     }
   },
   "save": "Enregistrer la politique",
@@ -156,5 +164,98 @@
   "history": {
     "summary": "{{days}} derniers jours : {{flagged}} déploiements sur {{deploys}} auraient été signalés.",
     "scope": "Les déploiements passés sont jugés par les règles d'image uniquement : registre, tag latest et digest."
+  },
+  "presets": {
+    "title": "Partir d'un préréglage",
+    "note": "Le préréglage remplit les règles et lance un essai. Rien ne change avant l'enregistrement.",
+    "start_safe": {
+      "title": "Commencer en douceur",
+      "hint": "Tout avertit, rien n'est bloqué."
+    },
+    "production": {
+      "title": "Production",
+      "hint": "Bloque les risques courants et avertit pour le reste."
+    },
+    "strict": {
+      "title": "Strict",
+      "hint": "Bloque la plupart des risques. Les nouvelles applications doivent alors avoir dès le départ des limites, une sonde de disponibilité et une liste de sortie autorisée."
+    },
+    "confirmTitle": "Remplacer les règles par {{name}} ?",
+    "confirmBody": "Ces règles changent dans le brouillon. L'enregistrement reste une étape à part.",
+    "replace": "Remplacer le brouillon",
+    "change": "{{rule}} : {{from}} vers {{to}}"
+  },
+  "compliance": {
+    "title": "Applications face à vos règles",
+    "project": "Filtrer par projet",
+    "allProjects": "Tous les projets",
+    "failed": "Impossible de vérifier les applications.",
+    "counts": "{{checked}} applications vérifiées, {{failing}} bloquées, {{warning}} avec avertissements, {{excepted}} autorisées par exception.",
+    "rootOnly": "Seuls les administrateurs de l'instance peuvent accorder une exception.",
+    "state": {
+      "enforce": "Bloque le prochain déploiement",
+      "warn": "Avertissement",
+      "unknown": "Non vérifié",
+      "allowed": "Autorisé pour le moment"
+    },
+    "allowed": "Autorisé jusqu'au {{until}} par {{who}} : {{reason}}",
+    "noFix": "Pas de correction automatique : {{reason}}",
+    "fix": "Corriger",
+    "fixNamed": "Corriger {{app}} : {{fix}}",
+    "tick": "Sélectionner {{app}} pour {{fix}}",
+    "probe": "Configurer une sonde pour {{app}}",
+    "allow": "Autoriser jusqu'au",
+    "allowNamed": "Dispenser {{app}} de : {{rule}}",
+    "remove": "Retirer l'exception",
+    "removeTitle": "Retirer cette exception ?",
+    "removeBody": "La règle s'applique de nouveau immédiatement.",
+    "fixTicked_one": "Corriger {{count}} application cochée",
+    "fixTicked_other": "Corriger {{count}} applications cochées",
+    "fixTicked_many": "Corriger {{count}} applications cochées",
+    "noRules": "Aucune règle n'est active, rien n'est donc vérifié.",
+    "usePreset": "Commencez par un préréglage ci-dessous.",
+    "none_one": "Aucun point ouvert, vérifié avec {{count}} règle.",
+    "none_other": "Aucun point ouvert, vérifié avec {{count}} règles.",
+    "none_many": "Aucun point ouvert, vérifié avec {{count}} règles.",
+    "egress": "Régler le trafic sortant de {{app}}"
+  },
+  "fix": {
+    "subtitle": "Vérifiez les changements avant d'appliquer.",
+    "kind": {
+      "limits": "définir des limites de ressources",
+      "read_only_root": "passer le système de fichiers en lecture seule",
+      "pin_digest": "figer le digest de l'image en cours",
+      "readiness": "ajouter une sonde de disponibilité"
+    },
+    "checking": "Vérification...",
+    "change": "{{field}} : {{from}} vers {{to}}",
+    "unset": "non défini",
+    "writable": "/tmp, /run et les volumes restent accessibles en écriture. Une boucle de plantage après le déploiement est annulée.",
+    "restarts": "Redémarre l'application.",
+    "failed": "Échec : {{message}}",
+    "applied": "Appliqué.",
+    "appliedDeploy": "Appliqué, un déploiement a démarré.",
+    "applying": "Application...",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "title_one": "Corriger {{count}} application",
+    "title_other": "Corriger {{count}} applications",
+    "title_many": "Corriger {{count}} applications",
+    "apply_one": "Appliquer à {{count}} application",
+    "apply_other": "Appliquer à {{count}} applications",
+    "apply_many": "Appliquer à {{count}} applications",
+    "someFailed_one": "{{count}} application a échoué.",
+    "someFailed_other": "{{count}} applications ont échoué.",
+    "someFailed_many": "{{count}} applications ont échoué.",
+    "changed": "La modification ne correspond plus à l'aperçu. Vérifiez le nouvel aperçu, puis appliquez à nouveau."
+  },
+  "allow": {
+    "title": "Autoriser {{app}} jusqu'à une date",
+    "reason": "Motif",
+    "until": "Prend fin le",
+    "submit": "Autoriser",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "days_many": "{{count}} jours"
   }
 }

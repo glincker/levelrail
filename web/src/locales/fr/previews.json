@@ -265,6 +265,8 @@
     "title": "Aperçus ouverts",
     "liveOfLimit": "{{live}} aperçus actifs sur {{max}}",
     "liveNoLimit": "{{live}} aperçus actifs, sans limite de plateforme",
+    "budgetMemory": "Budget mémoire des aperçus : {{used}} Mio réservés sur {{budget}}",
+    "budgetCpu": "Budget CPU des aperçus : {{used}} millicœurs réservés sur {{budget}}",
     "emptyTitle": "Aucun aperçu ouvert",
     "emptyDescription": "Ouvrez une pull request sur un dépôt connecté avec les aperçus activés.",
     "row": "{{app}} PR #{{number}}",
@@ -358,7 +360,8 @@
         "remove_many": "{{count}} aperçus supprimés",
         "remove_other": "{{count}} aperçus supprimés"
       }
-    }
+    },
+    "budgetChange": "Modifier les budgets d’aperçu"
   },
   "share": {
     "button": "Partager",

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/url"
 	"strings"
 	"testing"
@@ -85,5 +87,68 @@ func TestPrintConnectCommands(t *testing.T) {
 	}
 	if strings.Contains(got, "pw") {
 		t.Errorf("output %q leaks the password", got)
+	}
+}
+
+func TestRunAppsDiagnose_Fix(t *testing.T) {
+	const applyLater = "apps diagnose shop --fix --yes"
+	tests := []struct {
+		name, answer, second string
+		terminal, noFix      bool
+		healthy              bool
+		extra                []string
+		wantCode, wantPort   int
+		want                 []string
+	}{
+		{name: "no terminal previews", wantCode: exitOK, wantPort: 3000, want: []string{"port: 3000 -> 8080", "preview only", applyLater}},
+		{name: "declined", terminal: true, answer: "\n", wantCode: exitOK, wantPort: 3000, want: []string{"Apply and redeploy?", "nothing changed"}},
+		{name: "accepted and healthy", terminal: true, answer: "y\n", wantCode: exitOK, wantPort: 8080, want: []string{"fixed: shop is live at https://"}},
+		{name: "yes then deploy fails", second: "failed", extra: []string{"--yes"}, wantCode: exitDeployNotHealthy, wantPort: 8080,
+			want: []string{"not fixed: deploy d2", "apps diagnose shop --deploy d2 --fix"}},
+		{name: "json previews", terminal: true, answer: "y\n", extra: []string{"--json"}, wantCode: exitOK, wantPort: 3000, want: []string{`"applied": false`}},
+		{name: "json applies", extra: []string{"--json", "--yes"}, wantCode: exitOK, wantPort: 8080, want: []string{`"fixed": true`}},
+		{name: "no fix", noFix: true, wantCode: exitDeployNotHealthy, wantPort: 3000, want: []string{"next: levelrail-cli-test apps logs shop"}},
+		{name: "healthy app", healthy: true, wantCode: exitOK, wantPort: 3000, want: []string{"nothing to fix: shop is healthy"}},
+		{name: "healthy app json", healthy: true, extra: []string{"--json"}, wantCode: exitOK, wantPort: 3000, want: []string{`"healthy": true`, `"fixed": false`}},
+		{name: "refuses apply-fix", extra: []string{"--apply-fix", "1"}, wantCode: exitValidation, wantPort: 3000, want: []string{"cannot be combined"}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			f, srv := newFixServer(t, portFix())
+			f.diagnosis.DeployAttemptID = "b1"
+			f.app = &appResource{Name: "shop", Port: 3000, Image: "shop:abc"}
+			if tc.second != "" {
+				f.second = tc.second
+			}
+			if tc.noFix {
+				f.diagnosis.Causes = nil
+			}
+			if tc.healthy {
+				f.diagnosis.Causes, f.diagnosis.MatchedSignals, f.diagnosis.Failure, f.diagnosis.Confidence = nil, nil, nil, "none"
+			}
+			oldAsks, oldIn := deployFixAsks, stdinSource
+			t.Cleanup(func() { deployFixAsks, stdinSource = oldAsks, oldIn })
+			deployFixAsks = func(_ io.Reader, _, jsonOut bool) bool { return tc.terminal && !jsonOut }
+			stdinSource = strings.NewReader(tc.answer)
+
+			args := append([]string{"apps", "diagnose", "shop", "--fix", "--api-url", srv.URL, "--token", "t"}, tc.extra...)
+			var out, errb bytes.Buffer
+			code := run("levelrail-cli-test", args, &out, &errb, envMap())
+			all := out.String() + errb.String()
+			if code != tc.wantCode {
+				t.Fatalf("code = %d, want %d\n%s", code, tc.wantCode, all)
+			}
+			if f.app.Port != tc.wantPort || f.deployed != (tc.wantPort == 8080) {
+				t.Errorf("port = %d, redeployed = %v\n%s", f.app.Port, f.deployed, all)
+			}
+			for _, w := range tc.want {
+				if !strings.Contains(all, w) {
+					t.Errorf("output lacks %q:\n%s", w, all)
+				}
+			}
+			if len(tc.extra) > 0 && tc.extra[0] == "--json" && !json.Valid(out.Bytes()) {
+				t.Errorf("stdout is not one JSON document:\n%s", out.String())
+			}
+		})
 	}
 }

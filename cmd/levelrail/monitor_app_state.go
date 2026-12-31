@@ -26,7 +26,7 @@ type monitorAppState struct {
 func (a monitorAppState) Skip(ctx context.Context, m monitor.Monitor) string {
 	// ref: 0eed041d2205
 	switch m.Kind {
-	case monitor.KindHTTP, monitor.KindTCP, monitor.KindTLS:
+	case monitor.KindHTTP, monitor.KindAPI, monitor.KindTCP, monitor.KindTLS, monitor.KindWebSocket:
 	default:
 		return ""
 	}

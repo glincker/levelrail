@@ -83,7 +83,7 @@ func runEnvUnset(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 		result.Applied = true
 	}
-	code := writeResult(stdout, stderr, of, result, func() { printEnvUnsetHuman(stdout, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printEnvUnsetHuman(stdout, result, slices.Sorted(maps.Keys(env))) })
 	if result.Applied {
 		hintOut := stdout
 		if of.Format == outputJSON || of.Query != "" {
@@ -96,11 +96,16 @@ func runEnvUnset(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	return code
 }
 
-func printEnvUnsetHuman(w io.Writer, r envUnsetResult) {
+// printEnvUnsetHuman takes the names still set, to suggest one for a typo.
+func printEnvUnsetHuman(w io.Writer, r envUnsetResult, names []string) {
 	for _, k := range r.Removed {
 		_, _ = fmt.Fprintf(w, "- %s (removed)\n", k)
 	}
 	for _, k := range r.Missing {
+		if near := closestEnvName(k, names); near != "" {
+			_, _ = fmt.Fprintf(w, "= %s (was not set, did you mean %s?)\n", k, near)
+			continue
+		}
 		_, _ = fmt.Fprintf(w, "= %s (was not set)\n", k)
 	}
 	if r.Applied {
@@ -108,6 +113,17 @@ func printEnvUnsetHuman(w io.Writer, r envUnsetResult) {
 		return
 	}
 	_, _ = fmt.Fprintf(w, "nothing to change for app %q\n", r.App)
+}
+
+// closestEnvName is the name within two edits of key, ignoring case, or "".
+func closestEnvName(key string, names []string) string {
+	best, bestDist := "", min(3, len(key))
+	for _, n := range names {
+		if d := editDistance(strings.ToUpper(key), strings.ToUpper(n)); d < bestDist {
+			best, bestDist = n, d
+		}
+	}
+	return best
 }
 
 func envUnsetUsage(prog string) string {

@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/spec"
@@ -21,6 +23,7 @@ func runAppsDeploySpec(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&imageRepoBase, "image-repo-base", "", "image name prefix for every built service (defaults to <name>)")
 	secretValues := make(map[string]string)
 	fs.Var(stringMapFlag(secretValues), "secret", "secret env var value as KEY=VALUE, repeatable; applied to any service declaring that env var name as { secret: true }, same value-on-the-command-line convention \"apps secrets set\" already uses")
+	wf := bindSpecWaitFlags(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsDeploySpecUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -68,19 +71,74 @@ func runAppsDeploySpec(prog string, args []string, stdout, stderr io.Writer, loo
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	if err := wf.snapshot(client, name); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	result, err := client.DeploySpec(context.Background(), name, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy spec to app %q: %w", name, err))
 	}
 
+	return finishDeploySpec(client, wf, result, of, jsonOut, stdout, stderr, lookupEnv)
+}
+
+// bindSpecWaitFlags is --wait for deploy-spec, which exits 7 (not healthy) rather than the stack commands' 5.
+func bindSpecWaitFlags(fs *flag.FlagSet) *stackWaitFlags {
+	return &stackWaitFlags{
+		on:      fs.Bool("wait", false, "wait until every deployed service is running; exit 7 if one fails, is stopped or times out"),
+		timeout: fs.Duration("timeout", 0, "how long --wait polls (default from "+applyWaitTimeoutEnv+", else 5m)"),
+	}
+}
+
+// finishDeploySpec renders a deploy-spec answer, waiting first on the services that were accepted.
+func finishDeploySpec(client *apiclient.Client, wf *stackWaitFlags, result deploySpecResult, of outputFlags, jsonOut bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var services []apiclient.AppResource
+	for _, s := range result.Services {
+		if s.Error == "" {
+			services = append(services, apiclient.AppResource{Name: s.ServiceName})
+		}
+	}
+	if !*wf.on || len(services) == 0 {
+		return renderDeploySpecResult(stdout, stderr, of, result)
+	}
+	code := renderStackWait(client, wf, services, result, of, jsonOut, stdout, stderr, lookupEnv, func() { printDeploySpecResultHuman(stdout, result) })
+	if code == exitDeployFailed {
+		code = exitDeployNotHealthy
+	}
+	if err := deploySpecFailure(result); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		if code == exitOK {
+			return exitAPIError
+		}
+	}
+	return code
+}
+
+// renderDeploySpecResult prints a deploy-spec answer. A partial failure (207)
+// exits non-zero in every output format and names the failed services on stderr.
+func renderDeploySpecResult(stdout, stderr io.Writer, of outputFlags, result deploySpecResult) int {
 	if err := renderResult(stdout, of.Format, of.Query, result, func() { printDeploySpecResultHuman(stdout, result) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	if of.Format == outputTable && !result.AllSucceeded {
+	if err := deploySpecFailure(result); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
 		return exitAPIError
 	}
 	return exitOK
+}
+
+func deploySpecFailure(r deploySpecResult) error {
+	if r.AllSucceeded {
+		return nil
+	}
+	var failed []string
+	for _, s := range r.Services {
+		if s.Error != "" {
+			failed = append(failed, s.ServiceKey+": "+s.Error)
+		}
+	}
+	return fmt.Errorf("deploy partially failed: %s", strings.Join(failed, "; "))
 }
 
 // toDeploySpecService keeps app.yaml's human-readable strings ("512Mi", "5s")
@@ -169,6 +227,8 @@ Flags:
   --secret KEY=VALUE         secret env var value, repeatable; applied to any service declaring
                                that name as { secret: true }, stored via envelope-encrypted
                                secret storage as part of this same deploy call
+  --wait                     wait until every deployed service is running; exit 7 if one fails or times out
+  --timeout duration         how long --wait polls (default 5m)
   --token string             API token (default: %[2]s env var, then the credentials file)
   --api-url string           control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string           named credentials profile to read (overrides APP_PROFILE, default "default")

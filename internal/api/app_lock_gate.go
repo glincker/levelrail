@@ -59,6 +59,7 @@ var appLockRoutes = map[string]bool{
 	"POST /api/v1/apps/{name}/secrets/{key}/rotate":             true,
 	"POST /api/v1/apps/{name}/secrets/{key}/rotation/rotate":    true,
 	"POST /api/v1/apps/{name}/secrets/{key}/build-time":         true,
+	"PUT /api/v1/apps/{name}/secrets/{key}/delivery":            true,
 	"POST /api/v1/apps/{name}/env/{key}/convert-to-secret":      true,
 	"POST /api/v1/apps/{name}/env/check/fix":                    true,
 	"PUT /api/v1/apps/{name}/vault-env/{key}":                   true,

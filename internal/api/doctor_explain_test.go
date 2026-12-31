@@ -14,14 +14,14 @@ func TestDoctorExplainCoversRegistry(t *testing.T) {
 	t.Parallel()
 	rt := &Router{}
 	for _, d := range rt.doctorDefs() {
-		if _, ok := fixit.Explain(d.ID); !ok {
+		if _, ok := fixit.Explain(d.ID, "cli"); !ok {
 			t.Errorf("doctor check %q has no explanation in internal/fixit/explain.go", d.ID)
 		}
 	}
 	fixIDs := map[string]bool{"tokens.legacy.migrate": true}
 	for _, f := range rt.fixitFixes() {
 		fixIDs[f.ID] = true
-		e, ok := fixit.Explain(f.CheckID)
+		e, ok := fixit.Explain(f.CheckID, "cli")
 		if !ok {
 			t.Errorf("fix check %q has no explanation", f.CheckID)
 			continue
@@ -31,7 +31,7 @@ func TestDoctorExplainCoversRegistry(t *testing.T) {
 		}
 	}
 	for _, id := range fixit.ExplainIDs() {
-		if e, _ := fixit.Explain(id); e.FixID != "" && !fixIDs[e.FixID] {
+		if e, _ := fixit.Explain(id, "cli"); e.FixID != "" && !fixIDs[e.FixID] {
 			t.Errorf("explanation for %q names unregistered fix %q", id, e.FixID)
 		}
 	}

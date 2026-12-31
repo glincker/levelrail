@@ -6,7 +6,9 @@ package stackdetect
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -52,6 +54,11 @@ var composeFiles = []string{"compose.yaml", "compose.yml", "docker-compose.yaml"
 // Detect inspects dir without executing anything from it. Order: Dockerfile,
 // compose file, package.json, go.mod, Java, Python, static site.
 func Detect(dir string) (Stack, error) {
+	if info, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		return Stack{}, fmt.Errorf("folder %s not found: %w", dir, err)
+	} else if err == nil && !info.IsDir() {
+		return Stack{}, fmt.Errorf("%s is a file, not a folder", dir)
+	}
 	s, err := detectCore(dir)
 	if err != nil || !exists(dir, "Procfile") {
 		return s, err

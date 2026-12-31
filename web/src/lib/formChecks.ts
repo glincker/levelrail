@@ -178,3 +178,64 @@ export function sshUserProblem(value: string): NameProblem | null {
 }
 
 // ref: 2f7adeecb64d
+
+// Mirrors internal/envrules/hints.go.
+const URL_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//
+const DSN_LOOPBACK =
+  /(^|[ ;])(host|server)=(localhost|127\.\d+\.\d+\.\d+)($|[ ;:,])/i
+const AFTER_USERINFO = /^[A-Za-z0-9._,:[\]-]+($|[/?#])/
+const BROKEN_PERCENT = /%(?![0-9A-Fa-f]{2})/
+const SERVER_PLACEHOLDER =
+  /^(change[_-]?me|replace[_-]?me|todo|fixme|(your|my)[_-](api[_-]?key|secret([_-]?key)?|token|password)([_-]here)?|<[A-Za-z0-9 _-]*(key|secret|token|password)[A-Za-z0-9 _-]*>)$/i
+const CONNECTION_KEY =
+  /_(HOST|HOSTNAME|ADDR|ADDRESS|URL|URI|DSN|ENDPOINT|SERVER)$/
+
+export function isPlaceholderValue(value: string): boolean {
+  return SERVER_PLACEHOLDER.test(value)
+}
+
+function isLoopbackHostport(hostport: string): boolean {
+  const bracketed = /^\[(.*)\](:\d*)?$/.exec(hostport)?.[1]
+  const single = /^([^:]*):\d*$/.exec(hostport)?.[1]
+  const host = (bracketed ?? single ?? hostport).toLowerCase()
+  return (
+    host === 'localhost' || host === '::1' || /^127(\.\d{1,3}){3}$/.test(host)
+  )
+}
+
+export function isLoopbackTarget(key: string, value: string): boolean {
+  const name = key.toUpperCase()
+  if (name.includes('BIND') || name.includes('LISTEN')) return false
+  if (DSN_LOOPBACK.test(value)) return true
+  const scheme = URL_SCHEME.exec(value)?.[0]
+  if (scheme === undefined) {
+    return CONNECTION_KEY.test(name) && isLoopbackHostport(value)
+  }
+  let rest = value.slice(scheme.length)
+  const at = rest.lastIndexOf('@')
+  if (at >= 0 && AFTER_USERINFO.test(rest.slice(at + 1)))
+    rest = rest.slice(at + 1)
+  return isLoopbackHostport(rest.split(/[/?#,]/)[0] ?? '')
+}
+
+/** A URL whose password needs percent-encoding, or null. encoded is absent when encoding would break a ${...} reference. */
+export function unencodedUrl(value: string): { encoded?: string } | null {
+  const scheme = URL_SCHEME.exec(value)?.[0]
+  if (scheme === undefined || /[\r\n]/.test(value)) return null
+  const rest = value.slice(scheme.length)
+  const at = rest.lastIndexOf('@')
+  if (at < 0 || !AFTER_USERINFO.test(rest.slice(at + 1))) return null
+  const userinfo = rest.slice(0, at)
+  const colon = userinfo.indexOf(':')
+  if (colon < 0) return null
+  const user = userinfo.slice(0, colon)
+  const pass = userinfo.slice(colon + 1)
+  // host:port/path?x=a@b is not userinfo.
+  if (/[/?#]/.test(user) || /^\d+[/?#]/.test(pass)) return null
+  if (!/[@#/? ]/.test(pass) && !BROKEN_PERCENT.test(pass)) return null
+  if (pass.includes('${')) return {}
+  const safe = pass
+    .replace(/%(?![0-9A-Fa-f]{2})/g, '%25')
+    .replace(/[@#/? ]/g, (c) => encodeURIComponent(c))
+  return { encoded: `${scheme}${user}:${safe}${rest.slice(at)}` }
+}

@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"strconv"
@@ -43,7 +42,7 @@ func parseExpiresFlag(raw string, now time.Time) (string, error) {
 }
 
 func runAppsSecretsExpiry(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets expiry", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps secrets expiry", "print the result as JSON to stdout and nothing else", stderr)
 	var expires string
 	var clearExpiry bool
 	fs.StringVar(&expires, "expires", "", "expiry as a date (2026-12-31), RFC3339 time or duration (90d, 12w)")
@@ -52,11 +51,9 @@ func runAppsSecretsExpiry(prog string, args []string, stdout, stderr io.Writer, 
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets expiry <name> <key> --expires <date|duration> | --clear [flags]\n\nSets or clears the optional expiry date of a secret. The value is untouched.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "apps secrets expiry", "an app name and a key", 2)
 	if !ok {
@@ -70,20 +67,21 @@ func runAppsSecretsExpiry(prog string, args []string, stdout, stderr io.Writer, 
 	if !clearExpiry {
 		v, err := parseExpiresFlag(expires, time.Now())
 		if err != nil {
-			return reportError(stdout, stderr, false, newValidationError("%s", err.Error()))
+			return reportError(stdout, stderr, jsonOut, newValidationError("%s", err.Error()))
 		}
 		value = v
 	}
-	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if err := client.SetSecretExpiry(context.Background(), rest[0], rest[1], value); err != nil {
-		return reportError(stdout, stderr, false, fmt.Errorf("set expiry for secret %q on app %q: %w", rest[1], rest[0], err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set expiry for secret %q on app %q: %w", rest[1], rest[0], err))
 	}
-	if clearExpiry {
-		_, _ = fmt.Fprintf(stdout, "secret %q on app %q has no expiry\n", rest[1], rest[0])
-	} else {
-		_, _ = fmt.Fprintf(stdout, "secret %q on app %q expires %s\n", rest[1], rest[0], value)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, map[string]any{"app": rest[0], "key": rest[1], "expires_at": value}, func() {
+		if clearExpiry {
+			_, _ = fmt.Fprintf(stdout, "secret %q on app %q has no expiry\n", rest[1], rest[0])
+		} else {
+			_, _ = fmt.Fprintf(stdout, "secret %q on app %q expires %s\n", rest[1], rest[0], value)
+		}
+	})
 }
 
 func runSecretsExpiring(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -115,7 +113,7 @@ func printExpiringSecretsHuman(out io.Writer, res apiclient.ExpiringSecretsRespo
 		_, _ = fmt.Fprintf(out, "no secrets expire within %d days\n", res.WarnDays)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tKEY\tEXPIRES\tLEFT")
 	for _, s := range res.Items {
 		left := fmt.Sprintf("%dd", s.DaysLeft)

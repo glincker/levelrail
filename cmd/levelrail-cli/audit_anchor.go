@@ -140,7 +140,7 @@ func runAuditAnchorHead(client *apiclient.Client, jsonOut bool, of outputFlags, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read anchor head: %w", err))
 	}
-	return renderOrFail(stdout, stderr, of, head, func() { _ = json.NewEncoder(stdout).Encode(head) })
+	return renderOrFail(stdout, stderr, of, head, func() { _ = writeJSONLine(stdout, head) })
 }
 
 func runAuditAnchorStatus(client *apiclient.Client, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {

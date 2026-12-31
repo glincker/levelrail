@@ -10,6 +10,7 @@ import { useDeployCompareQuery } from '../queries/deployCompare'
 import { gitSourceQueryOptions } from '../queries/gitSources'
 import type { DeployCompare } from '../types/deployCompare'
 import { DeployRefLine } from './deploy/DeployRefLine'
+import { RollbackDataSection } from './deploy/RollbackDataSection'
 
 const MAX_KEYS = 6
 
@@ -155,10 +156,15 @@ export function RollbackImpactPanel({
   appName,
   targetDeployId,
   enabled,
+  offerData = true,
+  onBlockedChange,
 }: {
   appName: string
   targetDeployId: string | undefined
   enabled: boolean
+  /** False inside the roll back with data dialog, which already offers it. */
+  offerData?: boolean
+  onBlockedChange?: (blocked: boolean) => void
 }) {
   const { t } = useTranslation('deployDetail')
   const { data, isPending, isError, refetch } = useDeployCompareQuery(
@@ -198,6 +204,13 @@ export function RollbackImpactPanel({
         enabled={enabled}
       />
       {impact}
+      <RollbackDataSection
+        appName={appName}
+        deployId={targetDeployId}
+        enabled={enabled}
+        offerData={offerData}
+        onBlockedChange={onBlockedChange}
+      />
     </>
   )
 }

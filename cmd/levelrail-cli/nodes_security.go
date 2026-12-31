@@ -150,7 +150,7 @@ func printNodeSecurity(out io.Writer, t apiclient.NodeTrust, events []apiclient.
 		_, _ = fmt.Fprintln(out, "No security events recorded.")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tKIND\tOUTCOME\tREASON\tFROM\tCOUNT")
 	for _, e := range events {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\n", e.LastAt.Format("2006-01-02 15:04:05"), e.Kind, e.Outcome, orDash(e.Reason), orDash(e.SourceIP), e.Count)

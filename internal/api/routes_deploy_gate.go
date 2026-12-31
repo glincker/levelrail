@@ -23,6 +23,18 @@ func (rt *Router) registerDeployGateRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/smoke-checks/run", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRunSmokeChecks))
 	// The smoke check results recorded for one deploy.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/smoke", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeploySmoke))
+	// Routes that answer slower after one deploy than before it.
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/slow-routes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeploySlowRoutes))
+	// What the app's API document and start page showed after a deploy.
+	mux.HandleFunc("GET /api/v1/apps/{name}/api-changes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAPIChanges))
+	// Operations in the API document of the newest deploy, or of the deploy named.
+	mux.HandleFunc("GET /api/v1/apps/{name}/api-document", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAPIDocument))
+	// The start page check after one deploy. Use latest as the id for the newest deploy.
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/page-check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPageCheck))
+	// Deploy tier: these make the control plane request the running app and store the result.
+	mux.HandleFunc("POST /api/v1/apps/{name}/api-changes/capture", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCaptureAPIContract))
+	// Check the running app's start page now and file the result under its deploy.
+	mux.HandleFunc("POST /api/v1/apps/{name}/page-check/run", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRunPageCheck))
 	// Root: the result spans every app and names files on the host.
 	mux.HandleFunc("GET /api/v1/system/images/integrity", rt.requireAbility(AbilityRoot, rt.handleGetImageIntegrity))
 	mux.HandleFunc("POST /api/v1/system/images/integrity", rt.requireAbility(AbilityRoot, rt.handleCheckImageIntegrity))

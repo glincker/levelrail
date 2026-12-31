@@ -494,5 +494,11 @@
     "rejected": "{{service}} wird E-Mails von {{domain}} ablehnen: Diese Domain lässt sich dort nicht verifizieren.",
     "verify": "Domain bei {{service}} verifizieren",
     "preview": "So zeigt es der Posteingang an"
+  },
+  "paste": {
+    "label": "SMTP-Einstellungen einfügen",
+    "accepts": "Zeilen wie SMTP_HOST oder eine smtp://- bzw. smtps://-URL",
+    "what": "SMTP-Einstellungen",
+    "fromLater": "Die Absenderadresse wird im nächsten Schritt abgefragt."
   }
 }

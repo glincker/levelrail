@@ -1,5 +1,14 @@
 {
   "closeBody": "Datenverkehr zu diesem Port wird verworfen. Abgelehnt werden nur Regeln, die die Management-API, Agent-Verbindungen oder den Ingress schließen würden. SSH ist nicht geschützt.",
   "restrictBody": "Datenverkehr von außerhalb dieses CIDR erreicht diesen Port nicht mehr. Abgelehnt werden nur Regeln, die die Management-API, Agent-Verbindungen oder den Ingress schließen würden. SSH ist nicht geschützt.",
-  "confirm": "Diese Regel kann SSH (TCP {{port}}) blockieren und mich vom Server aussperren. Trotzdem hinzufügen."
+  "confirm": "Diese Regel kann SSH (TCP {{port}}) blockieren und mich vom Server aussperren. Trotzdem hinzufügen.",
+  "kept": "Der Server hält Port {{port}} für SSH, das Dashboard oder App-Verkehr offen. Eine Regel, die ihn schließt, kann dich aussperren; für Dashboard- und Verkehrsports wird sie abgelehnt.",
+  "confirmKept": "Diese Regel kann Port {{port}} schließen, den der Server offen hält, und mich aussperren. Trotzdem hinzufügen.",
+  "outcome": {
+    "unmanaged": "Die Firewall dieses Servers wird hier nicht verwaltet, die Regel wird also nicht angewendet.",
+    "off": "ufw ist auf diesem Server aus, es ändert sich also nichts, bis es eingeschaltet wird.",
+    "defaultAllow": "ufw lässt eingehenden Verkehr standardmäßig zu, andere Adressen erreichen Port {{port}} also weiterhin.",
+    "stillOpen": "Eine gespeicherte Regel erlaubt bereits allen den Zugriff auf Port {{port}}, diese Regel schränkt ihn also nicht ein.",
+    "only": "Nach den gespeicherten Regeln erreichen nur {{sources}} den Port {{port}} auf diesem Server. Außerhalb des Dashboards angelegte Regeln zählen nicht mit."
+  }
 }

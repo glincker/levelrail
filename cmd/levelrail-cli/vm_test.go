@@ -45,6 +45,10 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.hook(line)
 	}
 	switch {
+	case strings.Contains(line, "du -sbc"):
+		return []byte("1048576\ttotal\n"), nil
+	case strings.Contains(line, "-- sudo df -B1"):
+		return []byte("Avail\n1099511627776\n"), nil
 	case strings.Contains(line, "then echo yes"):
 		return f.guestTest(args[len(args)-1])
 	case strings.HasSuffix(line, vmGuestBin+" --version"):
@@ -197,9 +201,9 @@ func runVMCmd(e *vmEnv, env map[string]string, args ...string) (int, string, str
 	return code, out.String(), errb.String()
 }
 
-func TestVMExperimentalGate(t *testing.T) {
+func TestVMTurnedOff(t *testing.T) {
 	var out, errb bytes.Buffer
-	if code := runVM("cli", []string{"status"}, &out, &errb, vmEnvMap(nil)); code != exitUsage || !strings.Contains(errb.String(), "APP_VM_EXPERIMENTAL=on") {
+	if code := runVM("cli", []string{"status"}, &out, &errb, vmEnvMap(map[string]string{"APP_VM_ENABLED": "off"})); code != exitUsage || !strings.Contains(errb.String(), "APP_VM_ENABLED") {
 		t.Fatalf("code=%d err=%q", code, errb.String())
 	}
 }
@@ -233,7 +237,7 @@ func TestVMInitSeedsFromEnvAndStarts(t *testing.T) {
 	if !f.did("create --tty=false --name=levelrail") || !f.did("start") || !f.did("copy "+bin) {
 		t.Fatalf("calls %v", f.calls)
 	}
-	if !strings.Contains(out, "http://levelrail.localhost:") || !strings.Contains(out, "desktop-token") {
+	if !strings.Contains(out, "http://levelrail.localhost:") || strings.Contains(out, "desktop-token") {
 		t.Fatalf("out %q", out)
 	}
 	if _, err := os.Stat(e.adminPath()); err == nil || f.did("copy "+e.adminPath()) {
@@ -289,6 +293,9 @@ func TestVMRegistrationLink(t *testing.T) {
 			}
 			if got := strings.Contains(out, "/login#setup="+fakeSetupToken); got != c.link {
 				t.Fatalf("link shown=%v want %v: %q", got, c.link, out)
+			}
+			if strings.Contains(out, "in a terminal") {
+				t.Fatalf("captured output must not send the user to a terminal: %q", out)
 			}
 			if !c.link && (strings.Contains(out+errs, fakeSetupToken) || strings.Contains(out, "open: http://x")) {
 				t.Fatalf("guest output leaked: %q %q", out, errs)

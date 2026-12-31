@@ -83,7 +83,7 @@ func printGitProvidersHuman(out io.Writer, providers []gitProviderResource) {
 		_, _ = fmt.Fprintln(out, "no providers")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PROVIDER\tCONNECTED\tHEALTH\tCAN_LIST_BRANCHES\tCAN_REGISTER_WEBHOOK\tCAN_AUTH_CLONE")
 	for _, p := range providers {
 		health := p.Connection.Status

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { DashboardTileIcon } from '@thesvg/ui-react'
@@ -19,6 +20,7 @@ export function WallboardCard() {
   const revoke = useRevokeWallboard()
   const [name, setName] = useState('')
   const [url, setUrl] = useState('')
+  const [revoking, setRevoking] = useState<{ id: string; name: string }>()
   if (!links.data) return null
   const fail = (err: Error) =>
     toast.add({ title: t('failed'), description: err.message, type: 'error' })
@@ -80,13 +82,31 @@ export function WallboardCard() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => revoke.mutate(l.id, { onError: fail })}
+                onClick={() => setRevoking(l)}
               >
                 {t('revoke')}
               </Button>
             </li>
           ))}
         </ul>
+        <ConfirmDialog
+          open={!!revoking}
+          onOpenChange={(open) => {
+            if (!open) setRevoking(undefined)
+          }}
+          title={t('revokeTitle', { name: revoking?.name ?? '' })}
+          description={t('revokeBody')}
+          confirmLabel={t('revoke')}
+          tone="destructive"
+          pending={revoke.isPending}
+          onConfirm={() => {
+            if (!revoking) return
+            revoke.mutate(revoking.id, {
+              onSuccess: () => setRevoking(undefined),
+              onError: fail,
+            })
+          }}
+        />
       </div>
     </SettingsSection>
   )

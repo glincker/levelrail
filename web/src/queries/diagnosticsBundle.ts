@@ -1,4 +1,4 @@
-import { readErrorMessage } from '../lib/apiError'
+import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 
 export interface DiagnosticsBundle {
@@ -12,7 +12,8 @@ export async function fetchDiagnosticsBundle(): Promise<DiagnosticsBundle> {
     cache: 'no-store',
   })
   if (!res.ok)
-    throw new Error(
+    throw new ApiError(
+      res.status,
       await readErrorMessage(
         res,
         `diagnostics bundle failed: ${String(res.status)}`,

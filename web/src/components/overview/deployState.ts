@@ -20,6 +20,15 @@ export function stateKey(status: DeployAttempt['status'] | undefined) {
 /** What a deploy row claims; the live deploy of a down app is not called Live or Succeeded. */
 export function rowView(attempt: DeployAttempt, appDown: boolean) {
   const liveDown = Boolean(attempt.live) && appDown
+  const rollingOut =
+    attempt.status === 'succeeded' && attempt.outcome === 'in_progress'
+  if (rollingOut && !liveDown) {
+    return {
+      showLive: false,
+      state: 'rollingOut',
+      dot: DEPLOY_DOT.running,
+    }
+  }
   return {
     showLive: Boolean(attempt.live) && !appDown,
     state:

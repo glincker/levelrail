@@ -143,6 +143,12 @@ const (
 	buildPhaseMark = ": build: "
 )
 
+// NeverCreated reports whether no container was created, from the deploy error or the rollout reason.
+func NeverCreated(errText, conditionReason string) bool {
+	// The reconciler names every failure before start `create "<container>": ...`.
+	return conditionReason == "CreateFailed" || strings.HasPrefix(errText, `create "`)
+}
+
 // Classify returns the Failure for in, or false when the deploy is not in a
 // failing or blocked state.
 func Classify(in Input, opts Options) (Failure, bool) {
@@ -156,6 +162,15 @@ func Classify(in Input, opts Options) (Failure, bool) {
 		opts.MaxBytes = defaultExcerptBytes
 	}
 
+	// A container that was never created cannot have crashed, and any logs belong to another one.
+	var reason string
+	if in.Condition != nil {
+		reason = in.Condition.Reason
+	}
+	neverCreated := NeverCreated(in.Error, reason)
+	if neverCreated {
+		in.LogLines, in.Crashloop = nil, false
+	}
 	lines := signalLines(in)
 	cl, pattern, also := match(in, lines)
 	if cl == nil {
@@ -165,6 +180,15 @@ func Classify(in Input, opts Options) (Failure, bool) {
 	own := signalLines(Input{Error: in.Error, Condition: in.Condition, Reason: in.Reason})
 	if slices.ContainsFunc(own, func(l string) bool { return diagnose.DockerUnreachable(strings.ToLower(l)) }) {
 		cl, pattern, also = classByCode(CodeDockerUnreachable), "", nil
+	}
+	if slices.ContainsFunc(own, diagnose.NeedsLinuxHost) {
+		cl, pattern, also = &class{code: CodeUnknown, cause: diagnose.SecretFilesHostCause, fix: diagnose.SecretFilesHostFix}, "", nil
+	}
+	if neverCreated {
+		also = slices.DeleteFunc(also, func(c string) bool { return c == CodeContainerCrashed })
+		if cl != nil && cl.code == CodeContainerCrashed {
+			cl, pattern = nil, ""
+		}
 	}
 
 	f := Failure{
@@ -347,6 +371,9 @@ var diagnoseCodes = map[string]string{
 }
 
 func unknownCause(in Input) string {
+	if in.Condition != nil && in.Condition.Reason == "CreateFailed" {
+		return "The container could not be created: " + untrusted.Sanitize(firstLine(in.Condition.Message), 300)
+	}
 	if in.Error != "" {
 		return "The deploy failed with an error that matches no known failure class: " + untrusted.Sanitize(firstLine(in.Error), 300)
 	}
@@ -390,13 +417,21 @@ func excerpt(lines []string, pattern string, opts Options) string {
 
 var exitCodeRe = regexp.MustCompile(`exited with code (\d+)`)
 
+// exitedMessage returns the exit text from the rollout condition, or from a
+// failed attempt's error, which has no condition attached.
+func exitedMessage(in Input) (string, bool) {
+	if c := in.Condition; c != nil {
+		return c.Message, c.Reason == deploysafety.ReasonExitedDuringReadiness || c.Reason == deploysafety.ReasonExitedDuringWindow
+	}
+	lower := strings.ToLower(in.Error)
+	return lower, exitCodeRe.MatchString(lower) && strings.Contains(lower, "before it became ready")
+}
+
 // exitedClass names a container that stopped by itself. Its error text also
 // mentions the readiness probe, which would otherwise read as a slow start.
 func exitedClass(in Input) *class {
-	if in.Condition == nil {
-		return nil
-	}
-	if r := in.Condition.Reason; r != deploysafety.ReasonExitedDuringReadiness && r != deploysafety.ReasonExitedDuringWindow {
+	message, ok := exitedMessage(in)
+	if !ok {
 		return nil
 	}
 	base := classByCode(CodeContainerCrashed)
@@ -405,7 +440,7 @@ func exitedClass(in Input) *class {
 	}
 	c := *base
 	code := ""
-	if m := exitCodeRe.FindStringSubmatch(in.Condition.Message); m != nil {
+	if m := exitCodeRe.FindStringSubmatch(message); m != nil {
 		code = m[1]
 	}
 	if code == "" {

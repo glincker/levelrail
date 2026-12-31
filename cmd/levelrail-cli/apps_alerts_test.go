@@ -50,6 +50,35 @@ func TestRun_AppsAlertsCreate_Threshold(t *testing.T) {
 	}
 }
 
+func TestRun_AppsAlerts_DatabaseScope(t *testing.T) {
+	cases := []struct {
+		name string
+		args []string
+		want any
+	}{
+		{"create", []string{"create", "web", "--name", "conns", "--kind", "threshold", "--database", "pg", "--metric", "db_connections_total", "--comparator", ">", "--threshold", "80"}, "database:pg"},
+		{"update", []string{"update", "web", "alr_1", "--database", "pg"}, "database:pg"},
+		{"update back to app", []string{"update", "web", "alr_1", "--database", ""}, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var got map[string]any
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				_ = json.NewDecoder(r.Body).Decode(&got)
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(alertRuleResource{ID: "alr_1", Name: "conns", Kind: "threshold"})
+			}))
+			defer srv.Close()
+
+			args := append([]string{"apps", "alerts"}, tc.args...)
+			runCLIExpectOK(t, append(args, "--api-url", srv.URL))
+			if got["resource_id"] != tc.want {
+				t.Errorf("resource_id = %v, want %v", got["resource_id"], tc.want)
+			}
+		})
+	}
+}
+
 // testAppsAlertsCreateSimpleKind runs "apps alerts create web" for an alert
 // kind that needs only --name and --kind, and asserts the request body and
 // creation confirmation.

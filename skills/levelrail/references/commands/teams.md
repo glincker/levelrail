@@ -52,6 +52,7 @@ Usage:
   levelrail-cli teams invites list <team>
   levelrail-cli teams invites create <team> --role ROLE [--email ADDR] [--expires-in-hours N] [--project P1,P2] [--expires 72h]
         no --email makes a single use link anyone holding it can redeem
+        get <team> from "teams list"; the default team is org_default
   levelrail-cli teams invites resend <team> <invite-id>    new link for a pending or expired invite
   levelrail-cli teams invites revoke <team> <invite-id>
   levelrail-cli teams invites accept <token>               join with the signed in profile's account

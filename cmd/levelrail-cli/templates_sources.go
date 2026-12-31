@@ -108,7 +108,7 @@ func printTemplateSourcesTable(out io.Writer, rows []apiclient.TemplateSource) {
 		_, _ = fmt.Fprintln(out, "no template sources")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tURL\tREF\tSTATUS\tTEMPLATES\tLAST SYNC")
 	for _, r := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\n", r.Name, r.GitURL, r.Ref, r.Status, r.Templates, r.LastSync)

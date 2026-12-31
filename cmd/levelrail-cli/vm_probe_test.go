@@ -44,7 +44,7 @@ func TestVMStatusUsesOneGuestCall(t *testing.T) {
 			calls++
 		}
 	}
-	if calls != 1 || r["isolation"] != "pass" || r["disk_usage"] != "Used Size Use% 1G 30G 4%" {
+	if calls != 1 || r["isolation"] != "pass" || r["disk_usage"] != "1G 30G 4%" {
 		t.Fatalf("calls=%d report=%v %v", calls, r, f.calls)
 	}
 }

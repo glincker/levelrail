@@ -196,7 +196,9 @@
       "servers": "Serveurs comptés dans ce budget ({{total}})",
       "serverPrice": "{{price}} par mois",
       "serversRestricted": "Seul un administrateur voit les serveurs du budget de l’instance.",
-      "unpriced": "Serveurs sans prix connu, exclus du total : {{total}}"
+      "unpriced": "Serveurs sans prix connu, exclus du total : {{total}}",
+      "pickTeam": "Choisir une équipe",
+      "pickUser": "Choisir un utilisateur"
     },
     "guidance": {
       "estimate": "Estimé à {{hourly}}/h, environ {{monthly}} par mois",

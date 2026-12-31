@@ -84,7 +84,7 @@ func (f logFilter) entries(in []logEntryResource, checkLevel bool) []logEntryRes
 
 // followHistory reads the stored lines "--follow --since" starts from, oldest first.
 func followHistory(ctx context.Context, client *Client, name string, opts followOptions) ([]logStreamEntry, error) {
-	from, to, err := resolveTimeRange(timeRangeFlags{since: opts.since}, time.Now())
+	from, to, err := resolveTimeRange(timeRangeFlags{since: opts.since, from: opts.from}, time.Now())
 	if err != nil {
 		return nil, err
 	}

@@ -39,7 +39,7 @@
     "approve": "Aprovar",
     "reject": "Rejeitar",
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
-    "rejected": "Aprovação de deploy rejeitada.",
+    "rejected": "Solicitação de aprovação rejeitada.",
     "approveError": "Não foi possível aprovar.",
     "rejectError": "Não foi possível rejeitar.",
     "decidedBy": "Por {{name}}",

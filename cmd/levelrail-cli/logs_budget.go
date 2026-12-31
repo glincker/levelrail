@@ -32,7 +32,7 @@ func runLogsUsage(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return c.fail(fmt.Errorf("get log usage: %w", err))
 	}
 	return c.render(res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tSTORED\tLINES\tRATE/MIN\tBUDGET\tUSED\tFORECAST\tTRIMMED")
 		for _, a := range res.Apps {
 			budget, used, forecast := "unlimited", "-", "-"

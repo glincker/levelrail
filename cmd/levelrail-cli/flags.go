@@ -239,7 +239,7 @@ func printFeatureFlagsTable(out io.Writer, flags []featureFlagResource) {
 		_, _ = fmt.Fprintln(out, "no feature flags")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKEY\tNAME\tENABLED\tROLLOUT\tENVIRONMENTS")
 	for _, f := range flags {
 		envs := []string{}

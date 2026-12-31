@@ -23,6 +23,12 @@ const BuildReportSection = lazy(() =>
   })),
 )
 
+const DeployStatementsSection = lazy(() =>
+  import('./DeployStatementsSection').then((m) => ({
+    default: m.DeployStatementsSection,
+  })),
+)
+
 /** Reference material about a deploy, closed until asked for. */
 export function DeployMoreSections({
   appName,
@@ -111,6 +117,16 @@ export function DeployMoreSections({
           deploymentId={deployId}
           sbomPackages={attempt.sbom_packages}
         />
+      </RunSection>
+
+      <RunSection
+        id="statements"
+        title={t('sections.statements')}
+        defaultOpen={false}
+      >
+        <Suspense fallback={null}>
+          <DeployStatementsSection appName={appName} deployId={deployId} />
+        </Suspense>
       </RunSection>
 
       <RunSection

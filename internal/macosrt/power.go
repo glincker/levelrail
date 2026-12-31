@@ -3,6 +3,7 @@ package macosrt
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -13,6 +14,10 @@ type ReadinessDeps struct {
 	Output func(name string, args ...string) (string, error)
 	Exists func(path string) bool
 	Home   string
+	// VMJob is the launchd label that starts a server VM at login, set only when this Mac has one.
+	VMJob string
+	// VMJobFix is the command that installs that job.
+	VMJobFix string
 }
 
 // Readiness reports FileVault, restart, sleep, login and launchd settings. It changes nothing.
@@ -42,10 +47,26 @@ func fileVaultCheck(d ReadinessDeps) Result {
 		r.Status = StatusWarn
 		r.Message = "FileVault is on, so after a power cut the Mac waits at the unlock screen until someone types a password"
 		r.Fix = "decide between disk encryption and unattended restart; to turn it off: sudo fdesetup disable"
+		if unlocksOverSSH(d) {
+			r.Fix = "turn on Remote Login (System Settings, General, Sharing) so the disk can be unlocked over SSH after a restart, or turn FileVault off: sudo fdesetup disable"
+		}
 	default:
 		r.Status, r.Message = StatusOK, "off"
 	}
 	return r
+}
+
+// sshUnlockMacOS is the first release that can unlock an encrypted disk over SSH, on Apple silicon only.
+const sshUnlockMacOS = 26
+
+func unlocksOverSSH(d ReadinessDeps) bool {
+	v, err := d.Output("sw_vers", "-productVersion")
+	if err != nil {
+		return false
+	}
+	major, _ := strconv.Atoi(strings.SplitN(strings.TrimSpace(v), ".", 2)[0])
+	arm, err := d.Output("sysctl", "-n", "hw.optional.arm64")
+	return err == nil && major >= sshUnlockMacOS && strings.TrimSpace(arm) == "1"
 }
 
 // pmsetValue reads one setting from "pmset -g" output; lines look like " sleep 1 (sleep prevented by ...)".
@@ -87,6 +108,14 @@ func autoLoginCheck(d ReadinessDeps) Result {
 
 func unitCheck(d ReadinessDeps) Result {
 	r := Result{Code: "macos_launchd", Name: "Starts with the Mac"}
+	if d.VMJob != "" {
+		if d.Exists(filepath.Join(d.Home, "Library", "LaunchAgents", d.VMJob+".plist")) {
+			r.Status, r.Message = StatusOK, "the server VM starts when you log in"
+		} else {
+			r.Status, r.Message, r.Fix = StatusWarn, "the server VM does not start when you log in", d.VMJobFix
+		}
+		return r
+	}
 	plist := Label(RoleControlPlane) + ".plist"
 	agent := Label(RoleAgent) + ".plist"
 	for _, dir := range []string{filepath.Join(d.Home, "Library", "LaunchAgents"), filepath.Join(string(os.PathSeparator), "Library", "LaunchDaemons")} {

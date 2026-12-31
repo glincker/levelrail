@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { RotateCcwGlassIcon } from '@thesvg/ui-react'
@@ -20,6 +21,7 @@ export function SuspectRollback({
 }) {
   const { t } = useTranslation('deploySafety')
   const { can } = useAbilities()
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const { data: attempts } = useQuery(deployAttemptsQueryOptions(app))
   const { rollback, blocked } = useRollbackAttempt(app, undefined, false)
   const target = Array.isArray(attempts)
@@ -47,12 +49,18 @@ export function SuspectRollback({
       confirmLabel={t('rollbackConfirm.confirm')}
       pendingLabel={t('rollbackOffer.pending')}
       pending={blocked}
+      confirmDisabled={schemaBlocked}
       onConfirm={(close) => {
         rollback(target, { requireExact: true })
         close()
       }}
     >
-      <RollbackImpactPanel appName={app} targetDeployId={previousId} enabled />
+      <RollbackImpactPanel
+        appName={app}
+        targetDeployId={previousId}
+        enabled
+        onBlockedChange={setSchemaBlocked}
+      />
     </ConfirmAction>
   )
 }

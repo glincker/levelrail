@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/vmruntime"
@@ -100,7 +101,11 @@ func (e *vmEnv) restartPorts(ctx context.Context, s *vmruntime.Settings, stdout 
 		return err
 	}
 	if next.DashboardPort == oldD && next.IngressPort == oldI {
-		return nil
+		if s.PortChange == nil {
+			return nil
+		}
+		s.PortChange = nil
+		return e.updateSettings(func(cur *vmruntime.Settings) { cur.PortChange = nil })
 	}
 	if e.strictPorts {
 		var why []string
@@ -115,8 +120,10 @@ func (e *vmEnv) restartPorts(ctx context.Context, s *vmruntime.Settings, stdout 
 	_, _ = fmt.Fprintln(stdout, "A configured port cannot be used, so another one is taken:")
 	printPortTable(stdout, reports)
 	_, _ = fmt.Fprintf(stdout, "Using dashboard %d and app HTTP %d.\n", s.DashboardPort, s.IngressPort)
+	warnStaleProfile(cliProg, oldD, s.DashboardPort, stdout, lookupEnv)
+	s.PortChange = &vmruntime.PortChange{FromDashboard: oldD, ToDashboard: s.DashboardPort, FromIngress: oldI, ToIngress: s.IngressPort, At: time.Now().UTC().Format(time.RFC3339)}
 	return e.updateSettings(func(cur *vmruntime.Settings) {
-		cur.DashboardPort, cur.IngressPort = s.DashboardPort, s.IngressPort
+		cur.DashboardPort, cur.IngressPort, cur.PortChange = s.DashboardPort, s.IngressPort, s.PortChange
 	})
 }
 

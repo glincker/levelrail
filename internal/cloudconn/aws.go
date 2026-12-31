@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -23,10 +24,12 @@ import (
 )
 
 var (
-	awsRegionRe  = regexp.MustCompile(`^[a-z]{2}(-[a-z0-9]+)+-[0-9]+$`)
-	awsAccountRe = regexp.MustCompile(`^[0-9]{12}$`)
-	awsRoleARNRe = regexp.MustCompile(`^arn:aws[a-z-]*:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,512}$`)
-	awsSessionRe = regexp.MustCompile(`[^A-Za-z0-9+=,.@_-]`)
+	awsRegionRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z]{2}(-[a-z0-9]+)+-[0-9]+$`) })
+	awsAccountRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[0-9]{12}$`) })
+	awsRoleARNRe = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^arn:aws[a-z-]*:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,512}$`)
+	})
+	awsSessionRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`[^A-Za-z0-9+=,.@_-]`) })
 )
 
 // AWSIdentity is what GetCallerIdentity returns for the resolved credential.
@@ -94,13 +97,13 @@ func (*AWSProvider) ValidateConfig(cfg Config, authMethod string) error {
 	if err := checkFields(cfg); err != nil {
 		return err
 	}
-	if !awsRegionRe.MatchString(cfg.Region) {
+	if !awsRegionRe().MatchString(cfg.Region) {
 		return invalid("region must be an AWS region such as eu-west-1")
 	}
-	if cfg.AccountID != "" && !awsAccountRe.MatchString(cfg.AccountID) {
+	if cfg.AccountID != "" && !awsAccountRe().MatchString(cfg.AccountID) {
 		return invalid("account_id must be a 12 digit AWS account id")
 	}
-	if cfg.RoleARN != "" && !awsRoleARNRe.MatchString(cfg.RoleARN) {
+	if cfg.RoleARN != "" && !awsRoleARNRe().MatchString(cfg.RoleARN) {
 		return invalid("role_arn must be an IAM role ARN")
 	}
 	switch {
@@ -141,7 +144,7 @@ func sessionName(user string) string {
 	if user == "" {
 		return "levelrail"
 	}
-	s := "levelrail-" + awsSessionRe.ReplaceAllString(user, "-")
+	s := "levelrail-" + awsSessionRe().ReplaceAllString(user, "-")
 	if len(s) > 64 {
 		s = s[:64]
 	}

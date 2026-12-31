@@ -238,6 +238,10 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// A pending image deploys nothing yet; its build is refused on its own.
+	if !spec.IsPendingImage(desired.Image) && rt.refuseNodeFull(r.Context(), w, req.NodeID) {
+		return
+	}
 	// Before admission: a registry round trip must not hold the port lock.
 	resolution, createTrace := rt.resolveCreateImage(r.Context(), &desired)
 
@@ -324,7 +328,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.releaseImageRepoClaim(r.Context(), req.Name)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
-			writeError(w, http.StatusConflict, domainTaken.Error())
+			writeError(w, http.StatusConflict, rt.domainTakenMessage(r, domainTaken))
 			return
 		}
 		rt.internalError(w, "api: create app failed", err, slog.String("name", req.Name))

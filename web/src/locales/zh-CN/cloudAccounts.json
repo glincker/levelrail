@@ -193,7 +193,9 @@
       "view_spend": "查看花费",
       "manage_budget": "管理预算",
       "share": "共享"
-    }
+    },
+    "revokeTitle": "要撤销 {{name}} 的访问权限吗？",
+    "revokeBody": "{{name}} 将失去此授权授予的账户访问权限。"
   },
   "spend": {
     "title": "本月支出",

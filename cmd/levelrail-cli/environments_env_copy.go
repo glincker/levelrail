@@ -86,7 +86,7 @@ func runEnvironmentsEnvCopy(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("copy environment env: %w", err))
 	}
 	return writeResult(stdout, stderr, of, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tACTION\tSECRET")
 		for _, r := range res.Results {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\n", r.Key, r.Action, r.Secret)

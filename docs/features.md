@@ -201,7 +201,7 @@ Guide: [Identity and access](/identity-and-access).
 | One-time login links | Print a single use URL that signs a person in without a password. | beta | Settings, Security | `auth login-link` | `/api/v1/auth/login-links` | [Docs](/login-links) |
 | OAuth and OIDC sign-in | Sign in with an OAuth provider or any OpenID Connect issuer. | stable | Settings, OAuth and SSO | `sso oidc set` | `/api/v1/sso` | [Docs](/sso-oidc) |
 | SAML and SCIM | SAML single sign-on and SCIM user provisioning, off by default. | beta | Settings, SSO | `sso saml create`, `sso scim tokens` | `/api/v1/scim` | [Docs](/sso-saml) |
-| Teams, roles and organizations | Owner, admin, developer and viewer roles, invitations and team scoped resources. | stable | Settings, Teams | `teams create`, `invites create` | `/api/v1/teams` | [Docs](/teams-and-roles) |
+| Teams, roles and organizations | Owner, admin, developer and viewer roles, invitations and team scoped resources. | stable | Settings, Teams | `teams create`, `teams invites create` | `/api/v1/teams` | [Docs](/teams-and-roles) |
 | IAM policies | Allow or deny actions on apps, databases and environments. | stable | Settings, IAM policies | `iam policies create`, `iam simulate` | `/api/v1/iam` | [Docs](/access-control) |
 | API tokens | Scoped tokens with expiry and allowed networks. | beta | Settings, Tokens | `tokens create`, `tokens networks set` | `/api/v1/tokens` | [Docs](/token-expiry-and-rotation) |
 | Audit log | Every change is recorded in a hash chain you can verify and export. | stable | Settings, Audit log | `audit-log`, `audit-verify` | `/api/v1/audit-log` | [Docs](/audit-log) |
@@ -260,4 +260,4 @@ Guide: [Desktop app](/desktop-app).
 | Feature | What it does | Status | Dashboard | CLI | API | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
 | Desktop app | A macOS (Apple silicon) menu bar app that watches your servers and opens each dashboard. | beta | none | none | none | [Docs](/desktop-app) |
-| Desktop runtime on Mac | Run Levelrail in a private Linux VM on your Mac. | experimental | none | `vm init`, `vm start` | none | [Docs](/desktop-runtime) |
+| Desktop runtime on Mac | Run Levelrail in a private Linux VM on your Mac. | beta | none | `vm init`, `vm start` | none | [Docs](/desktop-runtime) |

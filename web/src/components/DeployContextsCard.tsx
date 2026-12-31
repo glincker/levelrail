@@ -288,9 +288,21 @@ export function DeployContextsCard({ appName }: { appName: string }) {
         <div>
           <h3 className="text-sm font-medium">{t('saved.title')}</h3>
           {list.isError ? (
-            <p role="alert" className="py-3 text-sm text-destructive">
-              {t('editor.loadError')}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 py-3">
+              <p role="alert" className="text-sm text-destructive">
+                {t('editor.loadError')}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={list.isFetching}
+                onClick={() => {
+                  void list.refetch()
+                }}
+              >
+                {t('common:actions.retry')}
+              </Button>
+            </div>
           ) : saved.length === 0 && !list.isPending ? (
             <p className="py-3 text-sm text-muted-foreground">
               {t('saved.empty')}

@@ -158,11 +158,11 @@ func TestImageRepoRefusesImageBuiltForAnotherApp(t *testing.T) {
 			t.Fatalf("%s %s = %d %s", c.method, c.path, rec.Code, rec.Body)
 		}
 	}
-	if _, err := (&importApplier{rt: rt}).CreateApp(ctx, platformimport.AppPlan{Name: "imported", Image: foreign, Port: 80, Replicas: 1}); err == nil || !strings.Contains(err.Error(), "built on this server for app built") {
+	if _, err := (&importApplier{rt: rt}).CreateApp(ctx, platformimport.AppPlan{Name: "imported", Image: foreign, Port: 80, Replicas: 1}); err == nil || !strings.Contains(err.Error(), "built on this server for another app") {
 		t.Fatalf("import = %v", err)
 	}
 	helper := store.DesiredService{Name: "web", Image: "nginx:1", Sidecars: []spec.Sidecar{{Name: "h", Image: foreign}}}
-	if _, err := rt.AdmitHelperImages(ctx, helper, ""); err == nil || !strings.Contains(err.Error(), "built on this server for app built") {
+	if _, err := rt.AdmitHelperImages(ctx, helper, ""); err == nil || !strings.Contains(err.Error(), "built on this server for another app") {
 		t.Fatalf("spec deploy helper = %v", err)
 	}
 	if svc, err := db.GetDesiredService(ctx, "web"); err != nil || svc.Image != "nginx:1" || len(svc.Sidecars) != 0 {
@@ -229,7 +229,7 @@ func TestTrialRefusesImageBuiltForAnotherApp(t *testing.T) {
 	rt, db := newCandidateRouter(t)
 	seedBuiltApp(t, db)
 	rec, _ := candidateCall(t, rt.handleStartDeployCandidate, http.MethodPost, `{"image":"built:`+builtTag+`"}`)
-	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "built on this server for app built") {
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "built on this server for another app") {
 		t.Fatalf("trial = %d %s", rec.Code, rec.Body)
 	}
 }

@@ -31,7 +31,7 @@ func runAppsBackupsServices(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintf(stdout, "no database services detected in %s\n", app)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SERVICE\tENGINE\tSCHEDULE\tTIMEZONE\tTARGET\tRETAIN\tENABLED")
 		for _, s := range items {
 			sched, zone := "-", "-"
@@ -85,8 +85,8 @@ func runAppsBackupsScheduleSet(prog string, args []string, stdout, stderr io.Wri
 	var retain, retainDays int
 	var disable bool
 	fs.StringVar(&zone, "timezone", "", `IANA time zone the cron is read in (default UTC; omit to keep the saved one, "" for UTC)`)
-	fs.StringVar(&targetID, "target", "", "backup target id (required)")
-	fs.StringVar(&cron, "cron", "", "5-field cron expression (required)")
+	fs.StringVar(&targetID, "target", "", "backup target id (default: the only target)")
+	fs.StringVar(&cron, "cron", "", "5-field cron expression (required)"+scheduleWordsHelp)
 	fs.IntVar(&retain, "retain", 0, "number of backups to keep (0: the server default, backups.schedule_retain_default)")
 	fs.IntVar(&retainDays, "retain-days", 0, "delete backups older than this many days (0: no limit)")
 	fs.BoolVar(&disable, "disable", false, "save the schedule but pause it")
@@ -108,6 +108,10 @@ func runAppsBackupsScheduleSet(prog string, args []string, stdout, stderr io.Wri
 	}
 	if retain < 0 || retainDays < 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--retain and --retain-days must not be negative"))
+	}
+	words, werr := scheduleFromWords("cron", &cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
 	}
 	req := apiclient.SetComposeDBBackupScheduleRequest{TargetID: targetID, Schedule: cron, Retain: retain, RetainDays: retainDays}
 	if disable {
@@ -143,6 +147,7 @@ func runAppsBackupsScheduleSet(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set backup schedule for %s/%s: %w", app, service, err))
 	}
+	words.print(stderr, saved.Timezone)
 	return writeResult(stdout, stderr, of, saved, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule %q (%s) set for %s/%s (target %s, retain %d, retain_days %d, enabled %t)\n", saved.Schedule, scheduleZoneLabel(saved.Timezone), app, service, saved.TargetID, saved.Retain, saved.RetainDays, saved.Enabled)
 	})
@@ -214,10 +219,10 @@ func runAppsBackupsRuns(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintf(stdout, "no backup runs for %s/%s\n", app, service)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "RUN\tSTATUS\tSIZE\tSTARTED\tFINISHED\tERROR")
 		for _, r := range runs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", r.ID, r.Status, r.SizeBytes, r.StartedAt, dashIfEmpty(r.FinishedAt), dashIfEmpty(r.Error))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", r.ID, r.Status, r.SizeBytes, r.StartedAt, dashIfEmpty(r.FinishedAt), dashIfEmpty(errorCell(r.Error)))
 		}
 		_ = tw.Flush()
 	})
@@ -226,7 +231,7 @@ func runAppsBackupsRuns(prog string, args []string, stdout, stderr io.Writer, lo
 func runAppsBackupsRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, urlP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "apps backups run", "print the started run as JSON to stdout and nothing else", stderr)
 	var targetID string
-	fs.StringVar(&targetID, "target", "", "backup target id (required)")
+	fs.StringVar(&targetID, "target", "", "backup target id (default: the only target)")
 	waitP, timeoutP := opWaitFlags(fs, "backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsBackupsUsage(prog)) }
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, urlP, profileP, jsonP, outputP, queryP}, prog, stderr)

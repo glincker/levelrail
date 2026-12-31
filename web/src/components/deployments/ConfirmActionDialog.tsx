@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -22,6 +23,7 @@ export function ConfirmActionDialog({
   onConfirm,
   onDismiss,
 }: ConfirmActionDialogProps) {
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const copy = action ? confirmCopy(action) : null
   return (
     <ModalShell
@@ -43,6 +45,7 @@ export function ConfirmActionDialog({
             </ModalHeader>
             {action?.kind === 'rollback' && (
               <RollbackImpactPanel
+                onBlockedChange={setSchemaBlocked}
                 appName={action.deployment.app}
                 targetDeployId={action.deployment.id}
                 enabled
@@ -55,7 +58,7 @@ export function ConfirmActionDialog({
               <Button
                 variant={copy.danger ? 'destructive' : 'default'}
                 onClick={onConfirm}
-                disabled={busy}
+                disabled={busy || schemaBlocked}
               >
                 {copy.confirm}
               </Button>

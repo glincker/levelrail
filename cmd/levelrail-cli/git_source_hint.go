@@ -64,3 +64,14 @@ func printGitSourceHint(ctx context.Context, client gitSourceGetter, prog, app s
 	}
 	_, _ = fmt.Fprintln(w, line)
 }
+
+// printNoPreviews names the enable command only when a git source is confirmed,
+// because enabling previews fails without one (sites deployed from a folder).
+func printNoPreviews(ctx context.Context, client gitSourceGetter, name string, w io.Writer) {
+	noun := fmt.Sprintf("previews of %q", name)
+	if _, err := client.GetGitSource(ctx, name); err != nil {
+		_, _ = fmt.Fprintf(w, "no %s yet\n", noun)
+		return
+	}
+	_, _ = fmt.Fprintln(w, emptyNextStep(noun, "apps previews enable "+name+", then open a pull request"))
+}

@@ -43,7 +43,7 @@ func bucketWebhooksListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 			list, err := c.ListBucketWebhooks(ctx, pos[0])
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tEVENTS\tPREFIX\tURL")
 				for _, h := range list {
 					events := "all"
@@ -104,7 +104,7 @@ func bucketWebhooksDeliveriesCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 			list, err := c.ListBucketWebhookDeliveries(ctx, pos[0], pos[1])
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "WHEN\tEVENT\tSTATE\tATTEMPTS\tHTTP\tERROR")
 				for _, d := range list {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\n", d.CreatedAt.Local().Format(time.DateTime), d.EventType, d.State, d.Attempts, d.StatusCode, orDash(d.LastError))

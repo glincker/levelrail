@@ -104,8 +104,8 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 	if verb == "create" {
 		fs.StringVar(&s.Name, "name", "", "schedule name")
 		fs.StringVar(&s.Timezone, "timezone", "UTC", "IANA timezone the cron times are read in")
-		fs.StringVar(&s.SleepCron, "sleep-cron", "", "when to sleep, five field cron")
-		fs.StringVar(&s.WakeCron, "wake-cron", "", "when to wake, five field cron")
+		fs.StringVar(&s.SleepCron, "sleep-cron", "", "when to sleep, five field cron"+scheduleWordsHelp)
+		fs.StringVar(&s.WakeCron, "wake-cron", "", "when to wake, five field cron"+scheduleWordsHelp)
 		fs.StringVar(&apps, "apps", "", "comma separated app names")
 		fs.StringVar(&databases, "databases", "", "comma separated database names")
 	}
@@ -115,8 +115,8 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		patch.Name, patch.Timezone, patch.SleepCron, patch.WakeCron = new(string), new(string), new(string), new(string)
 		fs.StringVar(patch.Name, "name", "", "new schedule name")
 		fs.StringVar(patch.Timezone, "timezone", "", "new IANA timezone")
-		fs.StringVar(patch.SleepCron, "sleep", "", "new sleep cron, empty string clears it")
-		fs.StringVar(patch.WakeCron, "wake", "", "new wake cron, empty string clears it")
+		fs.StringVar(patch.SleepCron, "sleep", "", "new sleep cron, empty string clears it"+scheduleWordsHelp)
+		fs.StringVar(patch.WakeCron, "wake", "", "new wake cron, empty string clears it"+scheduleWordsHelp)
 		fs.StringVar(&apps, "apps", "", "replace the app list, comma separated")
 		fs.StringVar(&databases, "databases", "", "replace the database list, comma separated")
 	}
@@ -143,11 +143,21 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 			}
 		})
 	case "create":
+		sleepWords, werr := scheduleFromWords("sleep-cron", &s.SleepCron)
+		if werr != nil {
+			return fail(werr)
+		}
+		wakeWords, werr2 := scheduleFromWords("wake-cron", &s.WakeCron)
+		if werr2 != nil {
+			return fail(werr2)
+		}
 		s.Apps, s.Databases = splitNames(apps), splitNames(databases)
 		out, err := client.CreateSleepSchedule(ctx, s)
 		if err != nil {
 			return fail(err)
 		}
+		sleepWords.print(stderr, out.Timezone)
+		wakeWords.print(stderr, out.Timezone)
 		return writeResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
 	}
 	id, ok := requireOneArg(fs, stderr, prog, command, "schedule id")
@@ -218,10 +228,24 @@ func runSleepScheduleEdit(fs *flag.FlagSet, patch apiclient.SleepSchedulePatch, 
 		_, _ = fmt.Fprintln(stderr, "sleep schedule edit: set at least one of --name, --timezone, --sleep, --wake, --apps, --databases")
 		return exitValidation
 	}
+	var sleepWords, wakeWords scheduleNote
+	var werr error
+	if patch.SleepCron != nil {
+		if sleepWords, werr = scheduleFromWords("sleep", patch.SleepCron); werr != nil {
+			return fail(werr)
+		}
+	}
+	if patch.WakeCron != nil {
+		if wakeWords, werr = scheduleFromWords("wake", patch.WakeCron); werr != nil {
+			return fail(werr)
+		}
+	}
 	out, err := client.UpdateSleepSchedule(context.Background(), id, patch)
 	if err != nil {
 		return fail(err)
 	}
+	sleepWords.print(stderr, out.Timezone)
+	wakeWords.print(stderr, out.Timezone)
 	return writeResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
 }
 

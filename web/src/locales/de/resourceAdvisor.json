@@ -71,7 +71,8 @@
     "notAllowed": "Sie können diesen Vorschlag ansehen, aber {{name}} nicht ändern.",
     "reclaimable": "Reclaims {{mb}} MB",
     "monthly": "Saves about {{amount}} a month",
-    "evidenceShow": "Belege anzeigen ({{n}} Messwerte)"
+    "evidenceShow": "Belege anzeigen ({{n}} Messwerte)",
+    "openNode": "Serverseite öffnen"
   },
   "kinds": {
     "memory_limit_missing": "Speicherlimit für {{name}} setzen",

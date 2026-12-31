@@ -33,7 +33,7 @@ func printOrphanedVolumesHuman(out io.Writer, volumes []orphanedVolumeResource) 
 		_, _ = fmt.Fprintln(out, "no orphaned volumes")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSIZE_BYTES\tCREATED_AT\tSERVER\tNODE_ID\tLEFT_BY_MOVE_OF")
 	for _, v := range volumes {
 		if v.Unreachable {

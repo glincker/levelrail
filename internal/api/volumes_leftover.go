@@ -21,6 +21,9 @@ const anyNode = "*"
 
 const statusDataKept = "data_kept"
 
+// statusTeardownPending says the row is gone but its containers are still being removed.
+const statusTeardownPending = "teardown_pending"
+
 // unremovedVolume is a volume a data delete could not remove, and why.
 type unremovedVolume struct {
 	Name     string `json:"name"`

@@ -19,7 +19,9 @@ import (
 
 	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/leftovers"
 	"github.com/glincker/levelrail/internal/vmruntime/limadist"
+	"github.com/glincker/levelrail/kit/diskspace"
 )
 
 const limactlWaitDelay = 10 * time.Second
@@ -84,7 +86,14 @@ func (r limactlRunner) Stream(ctx context.Context, w io.Writer, args ...string) 
 	return nil
 }
 
-func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
+func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) { return buildVMEnv(lookup, true) }
+
+// newVMEnvWithoutLima has no runner when Lima is missing, for the commands that only remove files.
+func newVMEnvWithoutLima(lookup func(string) (string, bool)) (*vmEnv, error) {
+	return buildVMEnv(lookup, false)
+}
+
+func buildVMEnv(lookup func(string) (string, bool), needLima bool) (*vmEnv, error) {
 	settings, err := vmruntime.DefaultPath()
 	if err != nil {
 		return nil, err
@@ -96,9 +105,10 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 	dataDir := filepath.Dir(settings)
 	// limactl comes from the data dir (the pinned download) or PATH.
 	bin, _, err := limadist.Find(dataDir, exec.LookPath)
-	if err != nil {
+	if err != nil && needLima {
 		return nil, errLimactlMissing
 	}
+	found := err == nil
 	maxPath, err := vmruntime.SocketPathMax(lookup)
 	if err != nil {
 		return nil, err
@@ -120,10 +130,13 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &vmEnv{
+	env := &vmEnv{
 		startWatch:   func() error { return spawnWatch(dataDir) },
 		docker:       hostDocker,
-		runner:       limactlRunner{bin: bin, home: limaHome},
+		preflight:    func() error { return hostPreflight(lookup) },
+		processes:    hostProcesses,
+		routes:       hostRoutes,
+		tmutil:       hostCommand,
 		limaHome:     limaHome,
 		limaShort:    short,
 		settingsPath: settings,
@@ -135,6 +148,7 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		portFree:     vmPortFree,
 		holder:       serverready.LocalTCPHolderName,
 		input:        terminalInput,
+		freeDisk:     diskspace.Free,
 		v6:           hostV6State,
 		probe:        httpProbe,
 		needsSetup:   httpNeedsSetup,
@@ -142,8 +156,15 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		resolve:      hostResolve,
 		ownAddrs:     hostOwnAddrs,
 		secretInput:  readHiddenLine,
+		awake:        keepAwake,
+		pressure:     hostMemoryPressure,
+		announce:     systemAnnounce,
 		hostLabel:    macModelFamily(context.Background()),
-	}, nil
+	}
+	if found {
+		env.runner = limactlRunner{bin: bin, home: limaHome}
+	}
+	return env, nil
 }
 
 // spawnWatch runs `vm watch` in its own session, so it outlives the terminal that started the VM.
@@ -152,13 +173,14 @@ func spawnWatch(dataDir string) error {
 	if err != nil {
 		return err
 	}
+	_ = leftovers.TrimLog(filepath.Join(dataDir, vmWatchLog), vmLogMaxBytes(os.LookupEnv))
 	log, err := os.OpenFile(filepath.Join(dataDir, vmWatchLog), os.O_CREATE|os.O_WRONLY|os.O_APPEND, vmFileMode) //nolint:gosec // our data dir
 	if err != nil {
 		return err
 	}
 	defer func() { _ = log.Close() }()
 	c := exec.CommandContext(context.Background(), exe, "vm", "watch") //nolint:gosec // our own binary, fixed argv
-	c.Env = append(os.Environ(), vmruntime.EnvExperimental+"=on")
+	c.Env = append(os.Environ(), vmruntime.EnvEnabled+"=on")
 	c.Stdout, c.Stderr = log, log
 	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := c.Start(); err != nil {
@@ -185,4 +207,12 @@ func macModelFamily(ctx context.Context) string {
 		return ""
 	}
 	return productFamily(string(out))
+}
+
+func hostMemoryPressure() (int, error) {
+	out, err := exec.CommandContext(context.Background(), "sysctl", "-n", "kern.memorystatus_vm_pressure_level").Output()
+	if err != nil {
+		return 0, fmt.Errorf("read memory pressure: %w", err)
+	}
+	return strconv.Atoi(strings.TrimSpace(string(out))) //nolint:wrapcheck // the caller only skips the warning
 }

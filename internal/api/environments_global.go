@@ -179,6 +179,19 @@ func (rt *Router) moveMembersBeforeDelete(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusConflict, "a protected environment cannot take part in a bulk move; unprotect it or move apps one at a time with approval")
 		return false
 	}
+	defer lockRunKeys()()
+	members, err := rt.apps.ListDesiredServicesByEnvironment(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: delete environment: list members failed", err)
+		return false
+	}
+	var mounts []store.ServiceBindMount
+	for _, svc := range members {
+		mounts = append(mounts, svc.BindMounts...)
+	}
+	if rt.refuseBindMountJoin(w, r, mounts, "", target) {
+		return false
+	}
 	if err := rt.environments.MoveEnvironmentMembers(r.Context(), id, target); err != nil {
 		rt.internalError(w, "api: delete environment: move members failed", err)
 		return false

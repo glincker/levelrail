@@ -76,7 +76,8 @@
     "check": "检查连接",
     "checking": "检查中...",
     "checkNeedsSave": "请先保存凭据,再检查。",
-    "checkOk": "已连接。可用区域:{{total}}"
+    "checkOk": "已连接。可用区域:{{total}}",
+    "needsHttps": "生成密钥需要 HTTPS 或 localhost。请改为在表单中粘贴现有私钥。"
   },
   "session": {
     "modeLabel": "凭据类型",

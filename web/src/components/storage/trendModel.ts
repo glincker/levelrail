@@ -62,6 +62,35 @@ export interface Projection {
   to: { t: number; used: number }
 }
 
+export type GrowthCategory = 'images' | 'containers' | 'volumes' | 'buildCache'
+
+export interface Growth {
+  category: GrowthCategory
+  bytes: number
+  since: number
+}
+
+// The category that gained most between the first and last sample, if any did.
+export function grewMost(points: TrendPoint[]): Growth | null {
+  const first = points[0]
+  const last = points[points.length - 1]
+  if (!first || !last || distinctDays(points) < 2) return null
+  const categories: GrowthCategory[] = [
+    'images',
+    'containers',
+    'volumes',
+    'buildCache',
+  ]
+  let best: Growth | null = null
+  for (const category of categories) {
+    const bytes = last[category] - first[category]
+    if (bytes > 0 && bytes > (best?.bytes ?? 0)) {
+      best = { category, bytes, since: first.t }
+    }
+  }
+  return best
+}
+
 // Straight line from the latest sample to the moment used reaches total.
 export function projection(
   points: TrendPoint[],

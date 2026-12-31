@@ -66,7 +66,7 @@ func TestPreflightGitTrust(t *testing.T) {
 	t.Setenv(gitprovider.AllowPrivateEnv, "true")
 	t.Setenv(netguard.AllowPrivateEnv, "")
 	srv, ca := preflightCAServer(t)
-	git := (&Router{}).preflightEnv(preflight.Request{NodeID: "remote"}, false).Git
+	git := (&Router{}).preflightEnv(context.Background(), preflight.Request{NodeID: "remote"}, nil, nil).Git
 
 	if err := git.Check(context.Background(), srv.URL+"/repo.git", ""); err == nil {
 		t.Fatal("check succeeded without the trust anchor")

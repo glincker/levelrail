@@ -114,6 +114,12 @@ func printDoctorReport(out io.Writer, rep apiclient.DomainDoctorReport) {
 	if len(fixes) == 0 {
 		_, _ = fmt.Fprintln(out, "\n"+cat.render("domains_doctor_nothing"))
 	}
+	// A passing registration date is still worth seeing: it is the only expiry shown.
+	for _, c := range rep.Checks {
+		if c.ID == "domain.registration" && c.State == doctorStatePass {
+			_, _ = fmt.Fprintf(out, "\n%s: %s\n", c.Title, c.Detail)
+		}
+	}
 }
 
 // printDoctorExplanation prints the plain cause and the observed facts, and
@@ -153,7 +159,7 @@ func runDomainsSummary(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	return writeResult(stdout, stderr, of, sum, func() {
 		d, c := sum.Domains, sum.Certificates
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintf(tw, "%s\t%d\n", cat.render("domains_summary_attention"), sum.Attention)
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", cat.render("domains_summary_domains"), cat.render("domains_summary_domains_line",
 			"total", strconv.Itoa(d.Total), "live", strconv.Itoa(d.Live), "propagating", strconv.Itoa(d.Propagating),
@@ -194,7 +200,7 @@ func runDomainsActivity(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintln(stdout, cat.render("domains_activity_none"))
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, cat.render("domains_activity_header"))
 		for _, e := range page.Events {
 			title := e.Title

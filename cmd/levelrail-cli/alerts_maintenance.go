@@ -47,14 +47,16 @@ func maintenanceWriteCommand(update bool) apiCmd {
 	if update {
 		label, args = "alerts maintenance update", 1
 	}
+	var words scheduleNote
 	return apiCmd{
 		label: label,
 		usage: alertsMaintenanceUsage,
 		args:  args,
+		after: func(w io.Writer) { words.print(w, tz) },
 		setup: func(fs *flag.FlagSet) {
 			set = fs
 			fs.StringVar(&name, "name", "", "window name (required)")
-			fs.StringVar(&cronExpr, "cron", "", "5-field cron expression for each window start (required)")
+			fs.StringVar(&cronExpr, "cron", "", "5-field cron expression for each window start (required)"+scheduleWordsHelp)
 			fs.StringVar(&dur, "duration", "", "how long each window lasts, e.g. 2h (required)")
 			fs.StringVar(&tz, "tz", "UTC", "IANA timezone the cron is evaluated in")
 			fs.StringVar(&scope, "scope", "all", "all, app or node")
@@ -62,6 +64,10 @@ func maintenanceWriteCommand(update bool) apiCmd {
 			fs.BoolVar(&disabled, "disabled", false, "keep the window but do not apply it")
 		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			var werr error
+			if words, werr = scheduleFromWords("cron", &cronExpr); werr != nil {
+				return nil, nil, werr
+			}
 			req := apiclient.MaintenanceWindowResource{Name: name, Cron: cronExpr, Duration: dur, Timezone: tz, Scope: scope, Targets: targets, Enabled: !disabled}
 			if update {
 				var kerr error
@@ -139,7 +145,7 @@ func printMaintenanceWindows(out io.Writer, prog string, list []apiclient.Mainte
 		_, _ = fmt.Fprintf(out, "no maintenance windows\ncreate one: %s alerts maintenance create --name weekly --cron '0 3 * * 0' --duration 2h\n", prog)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSCHEDULE\tDURATION\tSCOPE\tSTATE\tNEXT")
 	for _, w := range list {
 		state := "idle"
@@ -200,7 +206,7 @@ func printAlertHistory(out io.Writer, list []apiclient.AlertHistoryEntry) {
 		_, _ = fmt.Fprintln(out, "no alert history")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tAPP\tRULE\tEVENT\tOUTCOME\tDETAIL")
 	for _, e := range list {
 		detail := e.Detail

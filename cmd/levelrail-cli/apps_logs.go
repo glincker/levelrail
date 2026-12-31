@@ -12,16 +12,11 @@ import (
 	"syscall"
 	"time"
 
-	"golang.org/x/term"
-
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// stdoutIsTerminal is a variable so tests can stand in for a terminal.
-var stdoutIsTerminal = func(w io.Writer) bool {
-	f, ok := w.(*os.File)
-	return ok && term.IsTerminal(int(f.Fd())) //nolint:gosec // a terminal file descriptor always fits an int
-}
+// stdoutIsTerminal is a variable so tests can stand in for a terminal. The pager counts as one.
+var stdoutIsTerminal = writerTTY
 
 // tailEntries applies --tail as a client-side trim, since the server has no line-count parameter.
 func tailEntries(entries []logEntryResource, tail int) []logEntryResource {
@@ -43,7 +38,8 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	var filterFlags logFilterFlags
 	filterFlags.register(fs)
 	var tail int
-	var follow, noFollow, collapse, download, timestamps bool
+	var follow, noFollow, collapse, download, timestamps, sinceDeploy bool
+	fs.BoolVar(&sinceDeploy, "since-deploy", false, "start at the latest successful deploy (not with --since or --from)")
 	fs.BoolVar(&timestamps, "timestamps", false, "prefix each followed line with its time")
 	fs.BoolVar(&download, "download", false, "download the log as plain text via the server export (honours --since, --from, --to, -q and --file)")
 	fs.StringVar(&service, "service", "", "only this service of a multi-service app (reads <app>-<service>)")
@@ -87,12 +83,16 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	helperLog := helper.Init != "" || helper.Sidecar != ""
-	if helperLog && (helper.Init != "" && helper.Sidecar != "" || follow || since != "" || from != "" || to != "" || collapse) {
-		return reportError(stdout, stderr, jsonOut, newValidationError("pass one of --init or --sidecar, without --follow, --since, --from, --to or --collapse"))
+	if helperLog && (helper.Init != "" && helper.Sidecar != "" || follow || sinceDeploy || since != "" || from != "" || to != "" || collapse) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("pass one of --init or --sidecar, without --follow, --since, --since-deploy, --from, --to or --collapse"))
+	}
+
+	if sinceDeploy && (since != "" || from != "") {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--since-deploy cannot be combined with --since or --from"))
 	}
 
 	// A terminal with no search flags wants the live tail; pipes and --json keep the stored-entries output.
-	searching := download || since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != "" || filter.active()
+	searching := download || sinceDeploy || since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != "" || filter.active()
 	if !follow && !noFollow && !helperLog && !searching && !jsonOut && of.Format != outputJSON && stdoutIsTerminal(stdout) {
 		follow = true
 	}
@@ -104,19 +104,30 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	if follow {
+		// A live tail cannot sit in the pager's buffer.
+		activePager.release()
 		if from != "" || to != "" || query != "" || collapse || of.Query != "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--follow is a live tail and cannot be combined with --from/--to/--q/--collapse/--query; use --since, --grep or --level"))
 		}
-		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-		return runAppsLogsFollow(client, name, stdout, stderr, followOptions{format: of.Format, tail: tail, timestamps: timestamps, since: since, filter: filter}, lookupEnv)
+	}
+
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if sinceDeploy {
+		start, derr := latestDeployStart(context.Background(), client, name)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, derr)
+		}
+		from = start.Format(time.RFC3339Nano)
+	}
+
+	if follow {
+		return runAppsLogsFollow(client, name, stdout, stderr, followOptions{format: of.Format, tail: tail, timestamps: timestamps, since: since, from: from, filter: filter}, lookupEnv)
 	}
 
 	fromTime, toTime, err := resolveTimeRange(timeRangeFlags{since: since, from: from, to: to}, time.Now())
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	if download {
 		data, derr := client.DownloadAppLogs(context.Background(), name, fromTime, toTime, query)
@@ -161,12 +172,31 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	return writeResult(out, stderr, of, entries, func() { printLogEntriesHuman(out, entries) })
 }
 
+// latestDeployStart is when the app's latest successful deploy started.
+func latestDeployStart(ctx context.Context, client *Client, name string) (time.Time, error) {
+	attempts, err := client.ListDeployAttemptsFiltered(ctx, name, apiclient.DeployAttemptFilter{Status: "succeeded"})
+	if err != nil {
+		return time.Time{}, fmt.Errorf("list deploys of app %q: %w", name, err)
+	}
+	var start time.Time
+	for _, a := range attempts {
+		if a.Status == "succeeded" && a.StartedAt.After(start) {
+			start = a.StartedAt
+		}
+	}
+	if start.IsZero() {
+		return time.Time{}, newValidationError("app %q has no successful deploy, --since-deploy needs one", name)
+	}
+	return start, nil
+}
+
 type followOptions struct {
 	format     outputFormat
 	tail       int
 	timestamps bool
 	// since prints stored history first, then the live tail takes over where it ended.
 	since  string
+	from   string
 	filter logFilter
 }
 
@@ -191,7 +221,7 @@ func runAppsLogsFollow(client *Client, name string, stdout, stderr io.Writer, op
 		return printStreamEntry(stdout, opts.format, e)
 	}
 	var history []logStreamEntry
-	if opts.since != "" {
+	if opts.since != "" || opts.from != "" {
 		var herr error
 		if history, herr = followHistory(ctx, client, name, opts); herr != nil {
 			return reportError(stdout, stderr, opts.format == outputJSON, herr)
@@ -219,7 +249,7 @@ func printStreamEntry(w io.Writer, format outputFormat, e logStreamEntry) error 
 	if format == outputJSON {
 		return writeJSONLine(w, e)
 	}
-	_, err := fmt.Fprintf(w, "%s %s\n", e.Stream, e.Line)
+	_, err := fmt.Fprintf(w, "%s %s\n", e.Stream, safeLogText(e.Line))
 	return err
 }
 
@@ -373,8 +403,8 @@ func appsLogsUsage(prog string) string {
 Searches an app's already-stored log entries (historical search). Add
 --follow (or -f) to stream new lines live instead, the same SSE
 connection the dashboard's live log viewer uses; it runs until Ctrl+C and
-does not accept --from/--to/--q/--query. With --since it prints that much
-history first. --grep and --level work on both, but --tail with --follow
+does not accept --from/--to/--q/--query. With --since or --since-deploy it prints
+that history first. --grep and --level work on both, but --tail with --follow
 counts lines before they are filtered. --tail sets how much recent
 output it starts from and --timestamps prints each line's time. A dropped stream is
 reopened for up to APP_LOG_FOLLOW_RETRY_WINDOW (default 2m, 0 turns it off).
@@ -388,11 +418,12 @@ it to save a copy: %[1]s apps logs <name> --since 24h > app.log
 
 Examples:
   %[1]s apps logs web --since 1h --level error
-  %[1]s apps logs web --follow --tail 100
   %[1]s apps logs web --since 24h --grep timeout
+  %[1]s apps logs web --since-deploy --follow
 
 Flags:
   --since string          how far back to search, e.g. "1h", "30m" (default: 1h)
+  --since-deploy             start at the latest successful deploy (not with --since or --from)
   --from string            RFC3339 start of the search window (overrides --since)
   --to string                RFC3339 end of the search window (default: now)
   --until string           alias for --to

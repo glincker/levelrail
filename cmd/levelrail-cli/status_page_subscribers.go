@@ -22,7 +22,7 @@ func statusSubscribersListCommand() apiCmd {
 			res, err := c.ListStatusSubscribers(ctx)
 			return res, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "%d confirmed, %d pending\n", res.Confirmed, res.Pending)
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tEMAIL")
 				for _, s := range res.Subscribers {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ID, s.Status, s.Email)

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "memory_mib": 4096,
+  "cpus": 4,
+  "disk_gib": 40,
+  "dashboard_port": 18080,
+  "ingress_port": 18880,
+  "applied": {
+    "memory_mib": 4096,
+    "cpus": 4,
+    "disk_gib": 40,
+    "dashboard_port": 18080,
+    "ingress_port": 18880,
+    "shares": [{"host_path": "/Users/example/site", "guest_path": "/mnt/shares/site", "identity": "1:2"}],
+    "docker_socket": true,
+    "isolation_recheck_seconds": 300,
+    "network": {
+      "hosts": ["10.1.2.3:5432"],
+      "proxy_pairs": ["10.1.2.4:3128"],
+      "proxy_revision": 2,
+      "no_proxy": ["internal.example"],
+      "ca_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "shares": [{"host_path": "/Users/example/site", "guest_path": "/mnt/shares/site", "identity": "1:2"}],
+  "shares_max": 8,
+  "docker_socket": true,
+  "isolation_recheck_seconds": 300,
+  "last_recheck": {"at": "2026-12-01T10:00:00Z", "result": "pass", "detail": "ok"},
+  "watch_list_errors": 3,
+  "upgrade_health_timeout": "5m0s",
+  "first_boot_timeout": "20m0s",
+  "first_boot_max": "45m0s",
+  "first_boot_stall": "5m0s",
+  "setup_attempts": 3,
+  "upgrade_backup": {"path": "/var/lib/levelrail/upgrade-backup-20261201T100000Z", "at": "2026-12-01T10:00:00Z", "result": "ok"},
+  "private_hosts": [{"host": "db.example", "port": 5432, "pins": ["10.1.2.3"]}],
+  "private_hosts_max": 16,
+  "proxy": {"scheme": "http", "host": "proxy.example", "port": 3128, "pins": ["10.1.2.4"], "authenticated": true, "revision": 2},
+  "no_proxy": ["internal.example"],
+  "company_ca": {"sha256": "0000000000000000000000000000000000000000000000000000000000000000", "certificates": 1}
+}

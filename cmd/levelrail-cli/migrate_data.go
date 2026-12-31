@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -72,7 +71,7 @@ func runMigrateDbCopy(prog string, args []string, stdin io.Reader, stdout, stder
 	name := positional[0]
 	switch v, has := lookupEnv(envMigrateSourcePassword); {
 	case passwordStdin:
-		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		line, _ := readTyped(stdin)
 		src.Password = strings.TrimRight(line, "\r\n")
 	case has:
 		src.Password = v
@@ -159,7 +158,7 @@ func runMigrateDbStatus(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func printDataCopy(w io.Writer, rows []apiclient.DataCopyStatus, detail, verbose bool) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DATABASE\tENGINE\tSTATUS\tTABLES\tMISMATCHED")
 	for _, r := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\n", r.Database, r.Engine, r.Status, r.Checked, r.Mismatched)

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
 import { useBackupHistory } from '../../queries/backupHistory'
+import { LoadError } from '../LoadError'
 import { useCreateDatabaseBranch } from '../../queries/databaseBranch'
 import { useDatabases } from '../../queries/databases'
 import { databaseNameProblem } from '../../lib/formChecks'
@@ -118,7 +119,12 @@ export function BranchDatabaseDialog({
             </NativeSelect>
           </Field>
         ) : null}
-        {mode === 'backup' ? (
+        {mode === 'backup' && !history.data && history.error ? (
+          <LoadError
+            error={history.error}
+            onRetry={() => void history.refetch()}
+          />
+        ) : mode === 'backup' ? (
           <Field>
             <FieldLabel htmlFor="branch-backup">
               {t('branch.backup')}

@@ -8,6 +8,7 @@ import {
   ServiceSummary,
 } from '../../../components/databases/home/OverviewSummary'
 import { BackupsSection } from '../../../components/BackupsSection'
+import { AdvisorFindings } from '../../../components/databases/AdvisorFindings'
 import { NoBackupsCard } from '../../../components/databases/NoBackupsCard'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { isCacheEngine } from '@/lib/cacheAccess'
@@ -47,6 +48,11 @@ const DatabaseParamsCard = lazy(() =>
     default: m.DatabaseParamsCard,
   })),
 )
+const RedisUsageCard = lazy(() =>
+  import('../../../components/databases/RedisUsageCard').then((m) => ({
+    default: m.RedisUsageCard,
+  })),
+)
 const NewDatabaseConnectPanel = lazy(() =>
   import('../../../components/databases/NewDatabaseConnectPanel').then((m) => ({
     default: m.NewDatabaseConnectPanel,
@@ -73,6 +79,7 @@ const DatabaseSleepCard = lazy(() =>
   })),
 )
 import { PageToc, type TocItem } from '@/components/PageToc'
+import { useCachedProvision } from '../../../queries/databaseProvision'
 import { useTranslation } from 'react-i18next'
 import { DatabaseWiring } from '../../../components/databases/overview/DatabaseWiring'
 import { StatusHeader } from '../../../components/databases/overview/StatusHeader'
@@ -86,11 +93,12 @@ export const Route = createFileRoute('/databases/$name/overview')({
 
 function OverviewSection() {
   const { name } = Route.useParams()
-  const { created } = Route.useSearch()
+  const { created, restore_at: restoreAt } = Route.useSearch()
   const navigate = useNavigate()
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const { t } = useTranslation('dbOverview')
+  const attempt = useCachedProvision(name)
   // Optional convenience only, see useProjectListOptional's own doc
   // comment: resolving project_id to a name is a display nicety.
   const projectList = useProjectListOptional()
@@ -118,6 +126,8 @@ function OverviewSection() {
       <div className="space-y-4">
         <ExternalDatabaseOverview db={database.external} />
         <ExternalDbBackups name={database.name} />
+        {/* External databases have no monitoring pages, so the advisor lives here. */}
+        <AdvisorFindings databaseName={database.name} />
       </div>
     )
   }
@@ -148,7 +158,9 @@ function OverviewSection() {
         />
       </Suspense>
       <StatusHeader database={database} conditions={conditions} />
-      {database.provision_state ? null : (
+      {(
+        attempt ? attempt.status !== 'ready' : database.provision_state
+      ) ? null : (
         <Suspense fallback={null}>
           <DatabaseSleepCard name={database.name} />
         </Suspense>
@@ -235,16 +247,27 @@ function OverviewSection() {
       <div id="access" className="scroll-mt-20 space-y-6">
         <DatabasePublicAccessCard database={database} />
         <DatabasePoolerCard database={database} />
-        <Suspense fallback={null}>
-          <DatabaseParamsCard database={database.name} />
-        </Suspense>
+        {!database.provision_state &&
+        ['redis', 'valkey', 'keydb', 'dragonfly'].includes(database.engine) ? (
+          <Suspense fallback={null}>
+            <RedisUsageCard key={database.name} database={database.name} />
+          </Suspense>
+        ) : null}
+        <div id="parameters" className="scroll-mt-20">
+          <Suspense fallback={null}>
+            <DatabaseParamsCard database={database.name} />
+          </Suspense>
+        </div>
       </div>
 
       <div id="backups" className="scroll-mt-20 space-y-6">
         {engineHasBackups(database.engine) ? (
           <>
             <BackupsSection database={database} />
-            <PointInTimeRestoreSection database={database} />
+            <PointInTimeRestoreSection
+              database={database}
+              restoreAt={restoreAt}
+            />
           </>
         ) : (
           <NoBackupsCard engine={database.engine} />

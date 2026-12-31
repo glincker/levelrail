@@ -92,7 +92,8 @@
     "save": "Salvar",
     "confirmSave": "Confirmar e salvar",
     "saving": "Salvando...",
-    "saved": "Ambiente do app \"{{name}}\" atualizado."
+    "saved": "Ambiente do app \"{{name}}\" atualizado.",
+    "pending": "\"{{name}}\" ainda não foi movido. Outro usuário precisa aprovar a mudança."
   },
   "toProject": {
     "trigger": "Mover",

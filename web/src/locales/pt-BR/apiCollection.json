@@ -1,0 +1,8 @@
+{
+  "menu": "Baixar coleção de API",
+  "done_one": "Coleção baixada com {{count}} requisição",
+  "done_other": "Coleção baixada com {{count}} requisições",
+  "hint": "Ela não contém token nem valores de exemplo. Configure as credenciais no seu cliente de API.",
+  "truncated": "O documento de API armazenado foi truncado, então faltam algumas operações.",
+  "failed": "Não foi possível baixar a coleção de API"
+}

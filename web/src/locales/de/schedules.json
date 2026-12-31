@@ -29,6 +29,11 @@
   "next": "Als Nächstes: {{kind}} {{target}}, {{when}}",
   "edit": "Bearbeiten",
   "editLabel": "Zeitplan {{kind}} von {{target}} bearbeiten",
+  "runNow": "Jetzt ausführen",
+  "runNowLabel": "{{kind}} von {{target}} jetzt ausführen",
+  "runStarted": "Gestartet",
+  "viewResult": "Ergebnis ansehen",
+  "resultLabel": "Ergebnis von {{kind}} für {{target}} ansehen",
   "cronZone": "Zeitplan in {{zone}}",
   "imageJobs": {
     "title": "Image-Jobs",

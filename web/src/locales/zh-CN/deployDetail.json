@@ -245,6 +245,8 @@
     "source": "来源",
     "trigger": "触发方式",
     "rollbackTo": "回滚到",
+    "restoreSection": "数据库恢复",
+    "restoreBefore": "将 {{name}} 恢复到此次部署之前",
     "branch": "分支",
     "commit": "提交",
     "message": "说明",
@@ -420,7 +422,8 @@
   "sections": {
     "summary": "摘要",
     "waterfall": "瀑布图",
-    "rollout": "发布"
+    "rollout": "发布",
+    "statements": "本次部署以来的数据库语句"
   },
   "run": {
     "progressLabel": "各阶段进度",
@@ -610,6 +613,74 @@
     "stopped": {
       "title": "重启后未继续",
       "body": "控制平面在此部署运行期间重启。部分更改可能已经生效。请重试以重新部署。"
+    }
+  },
+  "rollbackData": {
+    "accept": "我接受旧版本可能无法与数据库配合使用。",
+    "title": "数据库",
+    "checking": "正在检查数据库...",
+    "unreadable": "无法确定旧版本能否使用该数据库。",
+    "verdict": {
+      "breaking": "{{name}}：旧版本可能无法运行",
+      "additive": "{{name}}：此后仅有新增内容，可安全回滚",
+      "none": "{{name}}：此后结构无变化，可安全回滚",
+      "unknown": "{{name}}：未知"
+    },
+    "reason": "{{object}} {{path}}：{{change}}",
+    "object": {
+      "table": "表",
+      "column": "列",
+      "view": "视图",
+      "index": "索引",
+      "constraint": "约束"
+    },
+    "change": {
+      "removed": "删除",
+      "changed": "修改",
+      "type_changed": "类型已更改",
+      "now_required": "现在为必填",
+      "added_required": "新增为必填",
+      "constraint_added": "新增了约束"
+    },
+    "hidden": "名称已隐藏。拥有该数据库读取权限和敏感数据读取权限的人可以查看。",
+    "checked": "结构读取时间",
+    "neverChecked": "尚未读取过结构。",
+    "checkNow": "立即检查",
+    "checkFailed": "检查失败：{{message}}",
+    "withData": "连同数据回滚",
+    "pointInTime": "将 {{name}} 恢复到变更之前",
+    "backupFirst": "请先备份 {{name}}：目前没有可恢复的来源。",
+    "markBreaking": "此版本之后数据库结构已变更，回退到它可能出错。",
+    "markChanged": "此版本之后数据库结构发生了变更。",
+    "why": {
+      "no_history": "该数据库的结构历史开始得更晚，没有可比较的内容。",
+      "external": "这是外部数据库，此处不跟踪其结构。",
+      "gone": "该数据库已不存在。",
+      "unsupported": "该引擎不支持结构历史。",
+      "stopped": "数据库已停止。请启动后点击立即检查。",
+      "busy": "正在读取结构。请稍后点击立即检查。",
+      "read_failed": "无法读取结构。点击立即检查重试。",
+      "never_checked": "最新部署之后尚未读取结构。请点击立即检查。",
+      "stale": "上次读取结构的时间过久。请点击立即检查。",
+      "too_old": "该版本早于保留的结构历史。",
+      "unlinked": "应用似乎使用了未关联的数据库，无法检查。",
+      "no_access": "您无权读取此数据库。"
+    }
+  },
+  "statements": {
+    "none": "此应用未关联托管 PostgreSQL 数据库。",
+    "window": "基线 {{from}}，测量至 {{to}}。比较语句数：{{total}}。最少调用次数：{{min}}。",
+    "clean": "没有新增或变慢的语句。",
+    "new": "新增。平均 {{after}} ms，调用 {{calls}} 次。",
+    "slower": "变慢。平均从 {{before}} ms 增至 {{after}} ms，调用 {{calls}} 次。",
+    "unknownTime": "未知",
+    "reason": {
+      "no_access": "您无权访问此数据库。",
+      "no_baseline": "没有本次部署前的快照可供比较。",
+      "statements_unavailable": "此数据库无法提供语句统计。",
+      "stats_reset": "统计信息在基线之后被重置。",
+      "database_unreachable": "无法连接数据库。",
+      "unknown": "无法进行比较。"
     }
   }
 }

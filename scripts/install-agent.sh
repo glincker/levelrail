@@ -1,7 +1,7 @@
 #!/bin/sh
 # Joins this server to a control plane as a node.
 #   install-agent.sh --server HOST:9443 --ca-fingerprint FP --token-stdin [--name N] [--mesh]
-#                    [--version vX.Y.Z] [--wait SECONDS] [--dry-run]
+#                    [--version vX.Y.Z] [--wait SECONDS] [--reenroll] [--dry-run]
 #   install-agent.sh --uninstall [--dry-run]
 # Mint the token and see the exact command with: levelrail-cli nodes add --name N
 # The token is read from stdin or a file so it never shows up in the process list.
@@ -29,6 +29,14 @@ TOKEN_FROM=""
 DRY=0
 UNINSTALL=0
 PRINT_UNIT=0
+REENROLL=0
+# Set when an existing identity is kept and no new enrollment happens.
+KEEP_IDENTITY=0
+IDENTITY_ASIDE=""
+ENV_BACKUP=""
+# Set while a --reenroll must still be rolled back on exit.
+REENROLL_PENDING=0
+tmpbin=""
 GOARCH=""
 
 log() { printf '%s\n' "$*"; }
@@ -94,6 +102,8 @@ Usage: install-agent.sh --server HOST:PORT --token-stdin|--token-file FILE [opti
   --mesh                 join the WireGuard mesh (APP_MESH_ENABLED=1, NET_ADMIN, /dev/net/tun)
   --version vX.Y.Z       release to install (default: newest published)
   --wait SECONDS         how long to wait for the agent to enroll (default 60)
+  --reenroll             move this node's identity aside and enroll again with the given token
+                         (needs --ca-fingerprint; identity and env are restored on failure)
   --dry-run              print every action and change nothing
                          (with --mesh, 51820/udp is opened in an active ufw or firewalld;
                          LEVELRAIL_OPEN_NODE_PORTS=0 skips it)
@@ -115,6 +125,7 @@ while [ $# -gt 0 ]; do
 	--token) need_value $# "$1"; TOKEN="$2"; TOKEN_FROM="arg"; shift ;;
 	--unit-name) need_value $# "$1"; UNIT_NAME="$2"; shift ;;
 	--mesh) MESH=1 ;;
+	--reenroll) REENROLL=1 ;;
 	--dry-run) DRY=1 ;;
 	--uninstall) UNINSTALL=1 ;;
 	--print-unit) PRINT_UNIT=1 ;;
@@ -327,10 +338,116 @@ normalise_server() {
 	esac
 }
 
+# Only resolve, connect and timeout errors abort: a TLS failure means the port answered.
+check_reachable() {
+	if [ "$DRY" -eq 1 ]; then
+		log "[dry-run] check that ${SERVER} accepts a TCP connection"
+		return 0
+	fi
+	rc=0
+	curl -gsk --noproxy '*' -o /dev/null --connect-timeout 10 --max-time 10 "https://${SERVER}" </dev/null >/dev/null 2>&1 || rc=$?
+	case "$rc" in
+	6 | 7 | 28) ;;
+	*) return 0 ;;
+	esac
+	msg="cannot reach ${SERVER}. Fix: allow inbound TCP ${SERVER##*:} on the control plane in its host firewall (ufw or firewalld) and its cloud firewall or security list, and check the host name."
+	[ "$KEEP_IDENTITY" -eq 0 ] || { warn "$msg"; return 0; }
+	fatal "$msg"
+}
+
+# Renames rather than deletes, so a failed enrollment can be rolled back.
+set_identity_aside() {
+	id_file="${STATE_DIR}/identity.json"
+	stamp="$(date +%Y%m%d%H%M%S)"
+	aside="${id_file}.old-${stamp}"
+	if [ "$DRY" -eq 1 ]; then
+		log "[dry-run] stop ${UNIT_NAME} and rename ${id_file} to ${aside}"
+		IDENTITY_ASIDE="$aside"
+		return 0
+	fi
+	systemctl stop "$UNIT_NAME" 2>/dev/null || true
+	! systemctl is-active --quiet "$UNIT_NAME" || fatal "could not stop ${UNIT_NAME}, identity left in place."
+	# Set before the move so a signal right after it still restores.
+	IDENTITY_ASIDE="$aside"
+	mv "$id_file" "$aside" || fatal "could not move ${id_file} aside."
+	# A staged renewal backup would otherwise be rolled back over the new identity.
+	[ ! -f "${id_file}.prev" ] || mv "${id_file}.prev" "${IDENTITY_ASIDE}.prev"
+	log "Old identity kept at ${IDENTITY_ASIDE}."
+}
+
+backup_env() {
+	[ -f "$ENV_FILE" ] || return 0
+	backup="${ENV_FILE}.old-$(date +%Y%m%d%H%M%S)"
+	if [ "$DRY" -eq 1 ]; then
+		log "[dry-run] copy ${ENV_FILE} to ${backup}"
+		return 0
+	fi
+	cp -p "$ENV_FILE" "$backup" || fatal "could not back up ${ENV_FILE}."
+	ENV_BACKUP="$backup"
+}
+
+# Puts the old identity and agent.env back, unless a new identity was already issued.
+restore_reenroll() {
+	id_file="${STATE_DIR}/identity.json"
+	systemctl stop "$UNIT_NAME" >/dev/null 2>&1
+	if systemctl is-active --quiet "$UNIT_NAME"; then
+		warn "could not stop ${UNIT_NAME}, nothing restored. Old identity: ${IDENTITY_ASIDE:-${id_file}}, old env: ${ENV_BACKUP:-${ENV_FILE}}."
+		return
+	fi
+	# The move may not have happened, then identity.json is still the old one.
+	[ -f "$IDENTITY_ASIDE" ] || IDENTITY_ASIDE=""
+	if [ -n "$IDENTITY_ASIDE" ] && [ -f "$id_file" ]; then
+		scrub_token
+		systemctl restart "$UNIT_NAME"
+		warn "a new identity was issued, so it was kept. To go back, rename ${IDENTITY_ASIDE} to identity.json${ENV_BACKUP:+ and ${ENV_BACKUP} to agent.env}, then restart ${UNIT_NAME}."
+		return
+	fi
+	if [ -n "$IDENTITY_ASIDE" ]; then
+		mv "$IDENTITY_ASIDE" "$id_file" || {
+			warn "could not restore ${IDENTITY_ASIDE}: rename it to identity.json and restart ${UNIT_NAME}."
+			return
+		}
+		if [ -f "${IDENTITY_ASIDE}.prev" ]; then
+			mv "${IDENTITY_ASIDE}.prev" "${id_file}.prev" || warn "could not restore ${id_file}.prev"
+		fi
+	fi
+	if [ -n "$ENV_BACKUP" ]; then
+		mv "$ENV_BACKUP" "$ENV_FILE" || warn "could not restore ${ENV_FILE} from ${ENV_BACKUP}"
+	else
+		scrub_token
+	fi
+	if systemctl restart "$UNIT_NAME"; then
+		warn "re-enrollment failed: the previous identity and agent.env were restored. Mint a new token before retrying, and delete the old node or pass a new --name."
+	else
+		warn "re-enrollment failed: the previous identity and agent.env were restored, but ${UNIT_NAME} did not restart."
+	fi
+}
+
+# Runs on every exit of do_install, including fatal, set -e and signals.
+on_exit() {
+	set +e
+	trap '' HUP INT TERM PIPE
+	[ -z "$tmpbin" ] || rm -f "$tmpbin" "${tmpbin}.checksums" "${tmpbin}.checksums.sigstore.json"
+	[ "$REENROLL_PENDING" -eq 0 ] || restore_reenroll
+}
+
+# An upgrade keeps the identity, which only the control plane that issued it accepts.
+require_same_server() {
+	[ -r "$ENV_FILE" ] || return 0
+	old="$(sed -n 's/^APP_CONTROL_PLANE_ADDR=//p' "$ENV_FILE" | tail -n 1)"
+	[ -z "$old" ] || [ "$old" = "$SERVER" ] ||
+		fatal "this node is joined to ${old}, not ${SERVER}. Nothing was changed. Fix: to move it, re-run with --reenroll, --ca-fingerprint and a new token."
+}
+
+VERSION_FROM_MIRROR=0
+# First release that publishes checksums.txt.sigstore.json, same cut as install.sh.
+SIGNED_FROM="${LEVELRAIL_SIGNED_FROM:-0.2.0}"
+
 resolve_version() {
 	[ -z "$VERSION" ] || return 0
 	if [ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ]; then
 		VERSION="$(curl -fsSL --proto "$PROTO" --tlsv1.2 --connect-timeout 10 --max-time 30 "${LEVELRAIL_RELEASE_BASE_URL%/}/latest" 2>/dev/null | head -n 1 | tr -d ' \t\r' || true)"
+		VERSION_FROM_MIRROR=1
 	else
 		# Other tags (kit/, desktop/) share this list and carry no agent binary.
 		VERSION="$(curl -fsSL --proto "$HTTPS_ONLY" --tlsv1.2 --connect-timeout 10 --max-time 30 -H "Accept: application/vnd.github+json" \
@@ -343,17 +460,60 @@ resolve_version() {
 	esac
 }
 
+# True for a plain x.y.z at or above SIGNED_FROM, or any tag a mirror chose.
+release_needs_signature() {
+	[ "$VERSION_FROM_MIRROR" -eq 0 ] || return 0
+	full="${VERSION#v}"
+	full="${full%%+*}"
+	core="${full%%-*}"
+	pre=0
+	[ "$core" = "$full" ] || pre=1
+	case "$core" in
+	[0-9]*.[0-9]*.[0-9]*) ;;
+	*) return 1 ;;
+	esac
+	awk -v a="$core" -v b="${SIGNED_FROM#v}" -v pre="$pre" 'BEGIN {
+		split(a, x, "."); split(b, y, ".")
+		for (i = 1; i <= 3; i++) {
+			if (x[i] + 0 > y[i] + 0) exit 0
+			if (x[i] + 0 < y[i] + 0) exit 1
+		}
+		exit pre
+	}'
+}
+
+# Mirrors on hosts without cosign keep working, but say the signature went unchecked.
+mirror_without_cosign() {
+	[ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ] && ! command -v cosign >/dev/null 2>&1
+}
+
+warn_mirror_unverified() {
+	warn "the release signature was NOT verified: cosign is not installed and ${VERSION} comes from a mirror, so only the SHA-256 checksum is checked. Install cosign to verify it."
+}
+
 verify_signature() {
 	[ "$VERIFY_MODE" != "off" ] || return 0
 	if ! command -v cosign >/dev/null 2>&1; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Fix: install cosign or unset APP_INSTALL_VERIFY."
-		log "cosign not found: verifying the SHA-256 checksum only."
-		return 0
 	fi
 	bundle="$1.sigstore.json"
 	if ! curl -fsSL --proto "$PROTO" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "$2/checksums.txt.sigstore.json" 2>/dev/null; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${VERSION} publishes no signature."
+		if mirror_without_cosign; then
+			warn_mirror_unverified
+			return 0
+		fi
+		! release_needs_signature ||
+			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, refusing to install. Add the file to your mirror, or override with APP_INSTALL_VERIFY=off (checksum only)."
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the checksum only"
+		return 0
+	fi
+	if mirror_without_cosign; then
+		warn_mirror_unverified
+		return 0
+	fi
+	if ! command -v cosign >/dev/null 2>&1; then
+		log "cosign not found: verifying the SHA-256 checksum only."
 		return 0
 	fi
 	cosign verify-blob --bundle "$bundle" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
@@ -383,6 +543,12 @@ fetch_binary() {
 	resolve_version
 	asset="${AGENT}-linux-${GOARCH}"
 	base_url="${base_url:-https://github.com/${REPO}/releases/download/${VERSION}}"
+	base_url="${base_url%/}"
+	# A mirror uses the documented <base>/<tag>/<asset> layout; a flat <base>/<asset> still works.
+	if [ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ] &&
+		curl -fsSL --proto "$PROTO" --tlsv1.2 --connect-timeout 10 --max-time 60 -o /dev/null "${base_url}/${VERSION}/checksums.txt" 2>/dev/null; then
+		base_url="${base_url}/${VERSION}"
+	fi
 	sums="${dest}.checksums"
 	curl -fsSL --proto "$PROTO" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$sums" "${base_url}/checksums.txt" 2>/dev/null ||
 		fatal "no checksums.txt for ${VERSION}, refusing to install an unverified binary. Fix: pick another release with --version."
@@ -412,8 +578,21 @@ write_env() {
 		[ -z "$TOKEN" ] || printf 'APP_JOIN_TOKEN=%s\n' "$TOKEN"
 		[ "$MESH" -eq 0 ] || printf 'APP_MESH_ENABLED=1\n'
 	} >"$tmp"
+	# An upgrade keeps what this run did not set; dropping the mesh setting would delete peer state.
+	if [ "$KEEP_IDENTITY" -eq 1 ] && [ -f "$ENV_FILE" ]; then
+		kept="$(awk -F= 'NR == FNR { seen[$1] = 1; next } !($1 in seen) && $1 != "APP_JOIN_TOKEN"' "$tmp" "$ENV_FILE")" ||
+			fatal "could not read ${ENV_FILE}, left unchanged."
+		[ -z "$kept" ] || printf '%s\n' "$kept" >>"$tmp"
+	fi
 	chmod 0600 "$tmp"
 	mv "$tmp" "$ENV_FILE"
+}
+
+# The unit needs the mesh capabilities whenever agent.env already turns the mesh on.
+keep_mesh() {
+	[ -r "$ENV_FILE" ] || return 0
+	v="$(sed -n 's/^APP_MESH_ENABLED=//p' "$ENV_FILE" | tail -n 1 | tr -d ' \t\r"' | tr '[:upper:]' '[:lower:]')"
+	case "$v" in 1 | true | yes | on) MESH=1 ;; esac
 }
 
 # The token is single use, so drop it from disk once the identity exists.
@@ -461,22 +640,40 @@ do_install() {
 	normalise_server
 	preflight_host
 	detect_arch
-	if [ -f "${STATE_DIR}/identity.json" ] && [ -z "$TOKEN_FROM" ]; then
-		log "This node already has an identity: upgrading in place, no token needed."
+	has_identity=0
+	[ ! -f "${STATE_DIR}/identity.json" ] || has_identity=1
+	[ "$REENROLL" -eq 0 ] || [ -n "$TOKEN_FROM" ] || fatal "--reenroll needs a new join token. Fix: run 'levelrail-cli nodes add' and use --token-stdin or --token-file."
+	[ "$REENROLL" -eq 0 ] || [ -n "$FINGERPRINT" ] || fatal "--reenroll needs --ca-fingerprint, the agent refuses to enroll unpinned. Fix: copy it from the join command."
+	[ "$REENROLL" -eq 0 ] || warn "--reenroll fails if the control plane still has a node with this name: delete the old node first, or pass a new --name."
+	if [ "$has_identity" -eq 1 ] && [ "$REENROLL" -eq 0 ]; then
+		KEEP_IDENTITY=1
+		require_same_server
+		keep_mesh
+		if [ -z "$TOKEN_FROM" ]; then
+			log "This node already has an identity: upgrading in place, no token needed."
+		else
+			warn "this node already has an identity, so the join token will NOT be used: upgrading in place. To enroll it again, re-run with --reenroll."
+			TOKEN=""
+		fi
 	else
 		[ -n "$TOKEN_FROM" ] || fatal "a join token is required for a first install. Fix: run 'levelrail-cli nodes add' and use --token-stdin or --token-file."
 		read_token
 		[ -n "$TOKEN" ] || fatal "the join token is empty."
 	fi
-	[ -n "$FINGERPRINT" ] || warn "no --ca-fingerprint: the first connection is not pinned. Copy it from the join command to pin it."
+	[ "$KEEP_IDENTITY" -eq 1 ] || [ -n "$FINGERPRINT" ] ||
+		warn "no --ca-fingerprint: the agent refuses to enroll unpinned unless APP_ALLOW_UNPINNED_ENROLL=1 is set for its service. Copy the fingerprint from the join command."
+	check_reachable
 	ensure_docker
 	if [ "$DRY" -eq 1 ]; then
 		log "[dry-run] download ${AGENT}-linux-${GOARCH}${VERSION:+ ${VERSION}}, verify its checksum (and cosign signature when cosign is installed), install to ${BIN_PATH}"
 	else
 		tmpbin="$(mktemp)"
-		trap 'rm -f "$tmpbin" "${tmpbin}.checksums" "${tmpbin}.checksums.sigstore.json"' EXIT
 		fetch_binary "$tmpbin"
 		install -m 0755 "$tmpbin" "$BIN_PATH"
+	fi
+	if [ "$has_identity" -eq 1 ] && [ "$REENROLL" -eq 1 ]; then
+		backup_env
+		[ "$DRY" -eq 1 ] || REENROLL_PENDING=1
 	fi
 	write_env
 	# The agent only listens when the mesh is on; 51820 is the fixed WireGuard port.
@@ -495,11 +692,21 @@ do_install() {
 	fi
 	act systemctl daemon-reload
 	act systemctl enable "$UNIT_NAME"
+	# Last step before the restart, so an earlier failure leaves the node working.
+	if [ "$has_identity" -eq 1 ] && [ "$REENROLL" -eq 1 ]; then
+		set_identity_aside
+	fi
 	act systemctl restart "$UNIT_NAME"
 	if wait_enrolled; then
+		REENROLL_PENDING=0
+		[ -z "$ENV_BACKUP" ] || rm -f "$ENV_BACKUP"
 		[ "$DRY" -eq 1 ] || scrub_token
 		! logo_wanted || print_mark "Levelrail agent${VERSION:+ ${VERSION}}"
-		log "The agent is running and enrolled."
+		if [ "$KEEP_IDENTITY" -eq 1 ]; then
+			log "The agent is running with its existing identity."
+		else
+			log "The agent is running and enrolled."
+		fi
 		log "Next: on the control plane run 'levelrail-cli nodes list' and look for this node as online."
 		log "Logs: journalctl -u ${UNIT_NAME} -f   Remove: sh install-agent.sh --uninstall"
 	else
@@ -515,5 +722,9 @@ do_install() {
 if [ "$UNINSTALL" -eq 1 ]; then
 	do_uninstall
 else
+	trap on_exit EXIT
+	trap 'exit 129' HUP
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
 	do_install
 fi

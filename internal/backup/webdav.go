@@ -646,21 +646,21 @@ func (w *webDAV) List(ctx context.Context, prefix string) ([]RemoteObject, error
 func (w *webDAV) Probe(ctx context.Context) (TestReport, error) {
 	start := time.Now()
 	key := ".levelrail-probe-" + strconv.FormatInt(start.UnixNano(), 36)
+	remove, cleanup := probeRemover(ctx, func(ctx context.Context) error { return w.Delete(ctx, key) })
+	defer cleanup()
 	if err := w.upload(ctx, key, strings.NewReader("ok")); err != nil {
 		return TestReport{}, err
 	}
 	rc, err := w.Download(ctx, key, 0)
 	if err != nil {
-		_ = w.Delete(ctx, key)
 		return TestReport{}, err
 	}
 	got, readErr := io.ReadAll(io.LimitReader(rc, 64))
 	_ = rc.Close()
 	if readErr != nil || string(got) != "ok" {
-		_ = w.Delete(ctx, key)
 		return TestReport{}, errors.New("backup: webdav test: object read back did not match what was written")
 	}
-	if err := w.Delete(ctx, key); err != nil {
+	if err := remove(); err != nil {
 		return TestReport{}, err
 	}
 	rep := TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}

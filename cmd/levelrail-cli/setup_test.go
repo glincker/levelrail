@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -45,6 +47,25 @@ func TestRun_SetupStatus(t *testing.T) {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("stdout missing %q:\n%s", want, stdout)
 		}
+	}
+}
+
+func TestPrintSetupTeammateSaysWhoCanInvite(t *testing.T) {
+	t.Parallel()
+	step := apiclient.SetupGuideStep{ID: "teammate", Title: "Invite a teammate", State: "todo"}
+	g := apiclient.SetupGuideResource{Steps: []apiclient.SetupGuideStep{step}, NextStep: "teammate"}
+	for name, show := range map[string]func(string, io.Writer, apiclient.SetupGuideResource){"status": printSetupStatus, "next": printSetupNext} {
+		var out bytes.Buffer
+		show("cli", &out, g)
+		if !strings.Contains(out.String(), "root ability") {
+			t.Errorf("%s omits the needed ability:\n%s", name, out.String())
+		}
+	}
+	g.Steps[0].State = "done"
+	var out bytes.Buffer
+	printSetupStatus("cli", &out, g)
+	if strings.Contains(out.String(), "root ability") {
+		t.Errorf("done step still hints:\n%s", out.String())
 	}
 }
 

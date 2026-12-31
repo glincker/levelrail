@@ -1,0 +1,107 @@
+{
+  "title": "Filas",
+  "unknown": "desconhecido",
+  "pausedUnknown": "Pausada: desconhecido",
+  "addWorker": "Adicionar um worker",
+  "declare": "Para adicionar um worker, declare-o em processes no arquivo do app.",
+  "count": {
+    "waiting": "Aguardando: {{value}}",
+    "active": "Ativos: {{value}}",
+    "delayed": "Adiados: {{value}}",
+    "failed": "Com falha: {{value}}",
+    "waiting_children": "Aguardando subtarefas: {{value}}",
+    "kept_completed": "Concluídos mantidos: {{value}}",
+    "workers": "Workers: {{value}}",
+    "oldest": "Espera mais antiga: {{value}}"
+  },
+  "status": {
+    "paused": "Pausada, nenhum job é pego.",
+    "no_worker": "Nenhum worker está ativo.",
+    "not_processing": "Nenhum job está sendo processado.",
+    "has_failures": "Alguns jobs falharam."
+  },
+  "state": {
+    "partial": "Só parte das chaves foi lida, filas ou números podem estar faltando.",
+    "suspended": "O banco está suspenso, as filas não são lidas.",
+    "unreachable": "Não foi possível acessar o banco.",
+    "unreadable": "Não foi possível ler as filas.",
+    "no_access": "Você não tem acesso a este banco.",
+    "external": "É um banco externo, as filas não são lidas."
+  },
+  "failures": {
+    "title": "Jobs com falha em {{queue}}",
+    "none": "Nenhum job com falha.",
+    "hidden": "Você não tem permissão para ver os detalhes das falhas.",
+    "noReason": "Motivo desconhecido",
+    "meta": "Tentativas: {{attempts}}, falha: {{when}}"
+  },
+  "failedKept_one": "{{count}} job com falha mantido",
+  "failedKept_other": "{{count}} jobs com falha mantidos",
+  "failedKept_many": "{{count}} jobs com falha mantidos",
+  "picker": {
+    "label": "Fila",
+    "choose": "Escolha uma fila",
+    "none": "Este app ainda não tem fila para escolher."
+  },
+  "actions": {
+    "scale": "Escalar por esta fila",
+    "scaleNamed": "Escalar pela fila {{queue}}",
+    "scaleSaved": "Escalonamento salvo",
+    "alert": "Me avisar",
+    "alertNamed": "Me avisar sobre a fila {{queue}}"
+  },
+  "alert": {
+    "queue_backlog": {
+      "threshold": "Jobs aguardando acima de",
+      "duration": "Por este tempo"
+    },
+    "queue_failures": {
+      "threshold": "Novos jobs com falha acima de",
+      "duration": "Contados em"
+    }
+  },
+  "retry": {
+    "all": "Repetir com falha",
+    "allNamed": "Repetir os jobs com falha em {{queue}}",
+    "one": "Repetir",
+    "oneNamed": "Repetir o job {{id}}",
+    "titleOne": "Repetir o job {{id}}",
+    "titleAll": "Repetir os jobs com falha em {{queue}}",
+    "subtitle": "O comando abaixo é executado em uma cópia avulsa do app. Nada é executado até você confirmar.",
+    "cap": "Repete no máximo {{count}} jobs com falha por execução.",
+    "env": "Variáveis de conexão: {{names}}",
+    "command": "Comando",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "confirm": "Executar repetição",
+    "running": "Repetição em andamento...",
+    "run": "Execução {{id}}",
+    "numbers": "Repetidos: {{retried}}. Erros: {{errors}}. Ainda com falha: {{remaining}}.",
+    "result": {
+      "done": "Repetição concluída.",
+      "nothing_failed": "Não havia jobs com falha.",
+      "library_missing": "A imagem do app não tem a biblioteca de filas; nada foi repetido.",
+      "job_not_found": "O job não existe mais.",
+      "job_not_failed": "O job não está mais com falha.",
+      "connect_failed": "O app não conseguiu se conectar ao banco da fila.",
+      "failed": "A repetição falhou.",
+      "unknown": "A execução terminou sem resultado. Verifique antes de tentar de novo."
+    }
+  },
+  "history": {
+    "title": "Histórico",
+    "window": "Período",
+    "windows": {
+      "1h": "1 hora",
+      "6h": "6 horas",
+      "24h": "24 horas",
+      "168h": "7 dias"
+    },
+    "empty": "Ainda não há leituras.",
+    "depth": "Jobs ao longo do tempo",
+    "waiting": "Aguardando",
+    "active": "Ativos",
+    "failed": "Com falha",
+    "age": "Espera mais antiga (segundos)"
+  }
+}

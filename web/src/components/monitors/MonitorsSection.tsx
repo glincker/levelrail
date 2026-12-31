@@ -371,7 +371,7 @@ export function MonitorsSection() {
         onOpenChange={(open) => {
           if (!open) setEditing(null)
         }}
-        size="md"
+        size={editing?.kind === 'api' ? 'lg' : 'md'}
         title={t('edit.title', { name: editing?.name ?? '' })}
         subtitle={t('edit.description')}
       >

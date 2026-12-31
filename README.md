@@ -1,5 +1,5 @@
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: open source self-hosted PaaS, a Vercel and Coolify alternative</h3>
 <p><strong>Your own cloud, on your own servers: ship apps, databases and AI tools with one git push.</strong><br>
 Free HTTPS, managed databases, preview environments, rollbacks and 740+ one-click apps in one Go binary.</p>
@@ -30,7 +30,7 @@ Free HTTPS, managed databases, preview environments, rollbacks and 740+ one-clic
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="docs/assets/readme/hero.gif" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="100%"></a></p>
 
 <p><a href="https://levelrail.com/download/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=mac"><img src="https://img.shields.io/badge/Download_for_Mac-Apple_silicon-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Download Levelrail for Mac (Apple silicon)" height="36"></a></p>
 
@@ -47,7 +47,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail is your own self-hosting platform for apps, databases, AI tools and domains.</strong><br />
 Install it on your server, <code>git push</code> or pick a one-click app, and it is live with HTTPS. One open source Go binary (Apache 2.0), driven from the dashboard, CLI, API, Terraform or MCP.</p>
 
-<p align="center">740+ one-click apps, 15 database engines, 282 MCP tools, 348 MiB RAM at idle, $0 per seat</p>
+<p align="center">740+ one-click apps, 15 database engines, 282 MCP tools, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), $0 per seat</p>
 
 <table>
   <tr>
@@ -112,9 +112,11 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
+* Time machine: see what changed on the server and put it back after showing the plan
+* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
+* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -195,7 +197,7 @@ terraform {
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/fedora/default.svg" alt="Fedora" width="18" height="18"> | <a id="install-fedora"></a>Fedora, RHEL | Node agent `.rpm` | [amd64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm), [arm64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.rpm) |
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/archlinux/default.svg" alt="Arch Linux" width="18" height="18"> | <a id="install-arch"></a>Arch Linux | CLI PKGBUILD | [PKGBUILD](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-bin.PKGBUILD) |
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/nixos/default.svg" alt="Nix" width="18" height="18"> | <a id="install-nix"></a>Nix | CLI flake | [flake.nix](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" width="18" height="18"></picture> | <a id="install-desktop"></a>Desktop | App for Apple silicon Macs | [DMG](https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" width="18" height="18"></picture> | <a id="install-desktop"></a>Desktop | App for Apple silicon Macs | [DMG](https://levelrail.com/download/) |
 
 <details>
 <summary>Copy-paste commands for images, packages and desktop</summary>
@@ -217,13 +219,15 @@ curl -fsSL -o PKGBUILD https://github.com/glincker/levelrail/releases/latest/dow
 mkdir levelrail-cli && cd levelrail-cli && curl -fsSL -o flake.nix https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix && nix --extra-experimental-features 'nix-command flakes' profile install path:.
 
 # macOS desktop app
-curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg && open Levelrail_0.1.0_arm64.dmg
+curl -fL -o Levelrail.dmg https://levelrail.com/download/mac/latest && open Levelrail.dmg
 
 # Node agent on macOS
 brew install glincker/tap/levelrail-agent
 ```
 
 </details>
+
+<p><a href="https://levelrail.com/download/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flevelrail.com%2Fdownload%2Fdata.json&amp;query=%24.release.version&amp;label=Mac%20app" alt="Mac app version"></a></p>
 
 </details>
 
@@ -348,7 +352,7 @@ Do not write any token or password to a file or into this chat.
 | **[Any cloud, many servers](docs/node-provisioning.md)** | Create nodes at 6 clouds or join any Linux host. Agents dial out over mTLS, even from behind NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[Observability](docs/observability.md)** | Metrics, log search, uptime monitors, alerts, OTLP ingest and a status page without a separate stack | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[Sleep when idle](docs/sleep-when-idle.md)** | Idle apps use no memory or CPU and wake on the next request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Light control plane](docs/performance.md)** | One Go binary with SQLite, idling at 348 MiB (v2.1.4 pre-release build, 2026-12-28), so your memory goes to your apps | CLI, HTTP API, Terraform, OpenTofu |
+| **[Light control plane](docs/performance.md)** | One Go binary with SQLite, idling at about 288 MiB (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), so your memory goes to your apps | CLI, HTTP API, Terraform, OpenTofu |
 | **[Easy to move in](docs/migrate-to-levelrail.md)** | Importers and guides for the platform you use today, [compared side by side](docs/comparison.md) | Coolify, Heroku, Vercel and more |
 | **One edition** | Apache 2.0, no paid tier and no per-seat price | |
 
@@ -481,7 +485,7 @@ v2.x. Levelrail works with the Kubernetes clusters and cloud accounts you alread
 
 ### Is it an alternative to Coolify, Dokku or Dokploy?
 
-They solve the same problem: deploying apps to your own servers. Levelrail is one Go binary whose control plane idles at 348 MiB (v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28), and it comes with databases (backups and branches), preview environments, a multi-node agent and an MCP server. Side by side: [Coolify](docs/coolify-alternative.md), [Dokku](docs/dokku-alternative.md), [Dokploy](docs/dokploy-alternative.md).
+They solve the same problem: deploying apps to your own servers. Levelrail is one Go binary whose control plane idles at about 288 MiB (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), and it comes with databases (backups and branches), preview environments, a multi-node agent and an MCP server. Side by side: [Coolify](docs/coolify-alternative.md), [Dokku](docs/dokku-alternative.md), [Dokploy](docs/dokploy-alternative.md).
 
 ### Can it replace Heroku, Vercel, Netlify or Railway?
 

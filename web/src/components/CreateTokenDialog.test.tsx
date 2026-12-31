@@ -60,6 +60,7 @@ describe('CreateTokenDialog', () => {
               id: 't1',
               name: 'ci-deploy',
               token: 'levelrail_sk_abc123',
+              abilities: ['read'],
             }),
         } as unknown as Response),
       ),
@@ -127,7 +128,12 @@ describe('CreateTokenDialog', () => {
           ok: true,
           status: 201,
           json: () =>
-            Promise.resolve({ id: 't2', name: 'approver', token: 'tok' }),
+            Promise.resolve({
+              id: 't2',
+              name: 'approver',
+              token: 'tok',
+              abilities: ['read'],
+            }),
         } as unknown as Response)
       }),
     )
@@ -197,7 +203,13 @@ describe('CreateTokenDialog', () => {
         return Promise.resolve({
           ok: true,
           status: 201,
-          json: () => Promise.resolve({ id: 't3', name: 'mcp', token: 'tok' }),
+          json: () =>
+            Promise.resolve({
+              id: 't3',
+              name: 'mcp',
+              token: 'tok',
+              abilities: ['read'],
+            }),
         } as unknown as Response)
       }),
     )
@@ -225,7 +237,13 @@ describe('CreateTokenDialog', () => {
         return Promise.resolve({
           ok: true,
           status: 201,
-          json: () => Promise.resolve({ id: 't5', name: 'x', token: 'tok' }),
+          json: () =>
+            Promise.resolve({
+              id: 't5',
+              name: 'x',
+              token: 'tok',
+              abilities: ['read'],
+            }),
         } as unknown as Response)
       }),
     )
@@ -261,7 +279,13 @@ describe('CreateTokenDialog', () => {
         return Promise.resolve({
           ok: true,
           status: 201,
-          json: () => Promise.resolve({ id: 't4', name: 'ci', token: 'tok' }),
+          json: () =>
+            Promise.resolve({
+              id: 't4',
+              name: 'ci',
+              token: 'tok',
+              abilities: ['read'],
+            }),
         } as unknown as Response)
       }),
     )

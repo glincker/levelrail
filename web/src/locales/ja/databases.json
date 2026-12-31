@@ -268,7 +268,10 @@
     "pgvectorHint": "pgvectorデータベースでは「17-pgvector」のようなバージョンを使用します。通常版とpgvector版のその場での切り替えは拒否されます。下記の保護付きメジャーアップグレードを使うか、新しいデータベースにバックアップを復元してください。",
     "documentdbHint": "DocumentDB のバージョン変更には最近の検証済みバックアップが必要で、その場で元に戻すことはできません。",
     "dropIntro": "次のエンジンパラメーターはそのバージョンでは使えません:",
-    "dropContinue": "削除して続行"
+    "dropContinue": "削除して続行",
+    "downtime": "{{name}}は停止して{{version}}で再起動するため、戻るまで利用できません。",
+    "majorRefused": "これはメジャーバージョンの変更のため、その場では実行できません。メジャーアップグレードを計画するか、バックアップを新しいデータベースに復元してください。",
+    "planMajor": "メジャーアップグレードを計画"
   },
   "existingVolume": {
     "title": "同じ名前の削除済みデータベースのデータが残っています",
@@ -919,6 +922,7 @@
     "colNode": "ノード",
     "backupsOn": "バックアップ有効",
     "backupsOff": "バックアップなし",
+    "backupsPaused": "バックアップは一時停止中",
     "emptyTitle": "データベースはまだありません",
     "emptyBody": "マネージドのPostgres、MySQL、Redisデータベースを作成し、アプリを接続してください。認証情報は自動で注入されます。",
     "errorTitle": "データベースを読み込めませんでした",
@@ -1060,8 +1064,16 @@
     "noProject": "プロジェクトなし"
   },
   "slowQueries": {
+    "viewList": "一覧",
+    "viewGrouped": "グループ化",
+    "count": "実行回数",
+    "totalMs": "合計時間",
+    "maxMs": "最長",
+    "query": "クエリ",
+    "noGroups": "期間内にスロークエリはありません",
     "tableLabel": "スロークエリ",
-    "sortBy": "並べ替え"
+    "sortBy": "並べ替え",
+    "openInConsole": "クエリコンソールで開く"
   },
   "wizard": {
     "back": "すべての開始点",
@@ -1459,6 +1471,8 @@
     "needsBackupWrite": "バックアップには、write:sensitive権限が必要です。",
     "needsRoot": "ダンプをインポートするには、root権限が必要です。",
     "backup": {
+      "loadingTargets": "バックアップ先を読み込んでいます...",
+      "targetsError": "バックアップ先を読み込めませんでした: {{message}}",
       "title": "今すぐバックアップ",
       "target": "バックアップ先",
       "action": "今すぐバックアップ",
@@ -1472,7 +1486,10 @@
       "title": "ダンプをダウンロード",
       "action": "最新のダンプをダウンロード",
       "source": "成功した最新のバックアップ({{when}}に取得)。最新のデータが必要な場合は、先に新しいバックアップを取ってください。",
-      "none": "成功したバックアップがまだありません。先にバックアップを実行してください。"
+      "none": "成功したバックアップがまだありません。先にバックアップを実行してください。",
+      "fresh": "最新のコピーをダウンロード",
+      "freshRunning": "バックアップ後にダウンロードします...",
+      "freshFailed": "バックアップに失敗したため、何もダウンロードされませんでした。"
     },
     "clone": {
       "title": "クローン",
@@ -1485,6 +1502,8 @@
       "failed": "クローンを開始できませんでした。"
     },
     "import": {
+      "limit": "アップロード上限: {{size}}",
+      "tooLarge": "このファイルはアップロード上限 {{size}} を超えています。",
       "title": "ダンプをインポート",
       "label": "ダンプファイル",
       "action": "インポート",
@@ -1560,7 +1579,11 @@
     "open": "開く",
     "copyConnection": "接続文字列をコピー",
     "copied": "パスワードを除いた接続文字列をコピーしました。",
-    "noBackupTarget": "先にバックアップを設定してください"
+    "noBackupTarget": "先にバックアップを設定してください",
+    "start": "起動",
+    "wake": "スリープ解除",
+    "retrySetup": "セットアップを再試行",
+    "retryStarted": "\"{{name}}\" のセットアップを再試行しています。"
   },
   "params": {
     "title": "エンジンパラメーター",
@@ -1706,6 +1729,7 @@
         "upgrades": "アップグレード"
       },
       "backupsOn": "有効、スケジュール {{schedule}}",
+      "backupsPaused": "一時停止中、スケジュール {{schedule}}",
       "backupsOff": "スケジュール未設定",
       "backupsNone": "このエンジンでは未対応",
       "networkPublic": "ポート {{port}} で公開",
@@ -1786,5 +1810,34 @@
     "stops": "新しい変更はアーカイブされなくなるため、これ以降の時点には復元できません。",
     "keeps": "既存のベースバックアップとアーカイブ済みログは保持されます。",
     "confirm": "無効にする"
+  },
+  "redisUsage": {
+    "title": "メモリレポート",
+    "run": "レポートを実行",
+    "running": "実行中...",
+    "intro": "キーのサンプルを読み取り、何がメモリを使っているかを表示します。数秒かかることがあります。",
+    "sample": "サンプル: {{total}} 件中 {{scanned}} 件のキーを読み取りました。合計はその分だけです。",
+    "sampleUnknownTotal": "サンプル: {{scanned}} 件のキーを読み取りました (総数は不明)。合計はその分だけです。",
+    "complete": "すべてのキーを読み取りました: {{scanned}} 件。",
+    "measured": "計測サイズ: {{size}}。",
+    "dbZero": "スキャンするのはデータベース 0 のみです。",
+    "memory": "使用メモリ: {{used}}。上限: {{max}}。退避ポリシー: {{policy}}。",
+    "noLimit": "なし",
+    "unknown": "不明",
+    "prefixes": "キーのプレフィックス",
+    "prefix": "プレフィックス",
+    "keys": "キー数",
+    "size": "サイズ",
+    "noExpiryColumn": "期限なし",
+    "others": "その他のプレフィックス: {{prefixes}}。キー数: {{keys}}。サイズ: {{size}}。",
+    "biggest": "大きいキー",
+    "noExpiry": "期限のないキー: {{keys}} 件、{{size}}。",
+    "noExpiryLargest": "期限のない大きいキー",
+    "suggested": "推奨される退避ポリシー: {{policy}}。",
+    "fix": "退避ポリシーを {{policy}} にする",
+    "confirmTitle": "退避ポリシーを {{policy}} にしますか?",
+    "confirmRestart": "{{name}} が再起動します。再起動中は接続が切れます。",
+    "cancel": "キャンセル",
+    "staged": "パラメータの変更がすでにステージされています。先に適用するか破棄してください:"
   }
 }

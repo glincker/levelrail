@@ -123,8 +123,8 @@ Limits are read when the first post arrives after a start, so restart the contro
 
 ```bash
 levelrail-cli forms list <app>
-levelrail-cli forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
-levelrail-cli forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
+levelrail-cli forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
+levelrail-cli forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
 levelrail-cli forms snippet <app> <name>
 levelrail-cli forms fields get|set <app> <name> [--file schema.json]
 levelrail-cli forms test <app> <name>

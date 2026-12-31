@@ -58,6 +58,8 @@
     "allRead": "Keine ungelesenen Einträge"
   },
   "items": {
+    "restoreFailedTitle": "Wiederherstellung von {{name}} fehlgeschlagen",
+    "moveFailedTitle": "Verschieben von {{name}} fehlgeschlagen",
     "cloudReconnectTitle": "Cloud-Laufwerk {{name}} muss neu verbunden werden",
     "cloudReconnectDetail": "Die Anmeldung ist abgelaufen oder wurde widerrufen. Verbinde es vor der nächsten Sicherung neu.",
     "pluginDownTitle": "Plugin {{name}} läuft nicht",
@@ -110,6 +112,8 @@
     "resourceAdviceSummaryTitle_one": "{{count}} Ressourcenvorschlag",
     "resourceAdviceSummaryTitle_other": "{{count}} Ressourcenvorschläge",
     "resourceAdviceSummaryDetail": "Limits passend dimensionieren, ungenutzte Apps in den Ruhezustand versetzen oder Datenbanken abstimmen. Nichts ändert sich, bis Sie einen anwenden.",
+    "backupTargetTitle": "Backup-Ziel {{name}} schlägt fehl",
+    "backupTargetDetail": "Der letzte Verbindungstest ist fehlgeschlagen, Backups dorthin schlagen wahrscheinlich fehl.",
     "channelFailingTitle": "Alarmkanal {{name}} schlägt fehl",
     "channelFailingDetail": "Fehlgeschlagene Zustellungen in Folge: {{count}}. Alarme an diesen Kanal kommen nicht an.",
     "pipelineApprovalTitle": "Pipeline-Freigabe für {{name}} steht aus",
@@ -194,7 +198,19 @@
       "stuck": "Eine Rotation wurde begonnen und es ist noch nicht bekannt, welches Passwort die Datenbank hat."
     },
     "sqlFailingDetail_one": "\"{{name}}\" ist {{count}} Mal fehlgeschlagen.",
-    "sqlFailingDetail_other": "\"{{name}}\" ist {{count}} Mal in Folge fehlgeschlagen."
+    "sqlFailingDetail_other": "\"{{name}}\" ist {{count}} Mal in Folge fehlgeschlagen.",
+    "webhookSilentTitle": "Der Git-Webhook von {{name}} hat noch nie zugestellt",
+    "webhookSilentDetail": "Legen Sie den Webhook beim Git-Anbieter mit den Werten der Quellseite an oder registrieren Sie ihn erneut.",
+    "lbBackendDownTitle": "Ein Backend von {{name}} ist ausgefallen",
+    "redisMemoryTitle": "{{name}} ist nahe am Speicherlimit",
+    "backupPausedTitle": "Sicherungen von {{name}} sind pausiert",
+    "backupPausedNever": "Pausiert und keine erfolgreiche Sicherung vorhanden. Setzen Sie den Zeitplan fort.",
+    "backupPausedSince": "Letzte erfolgreiche Sicherung: {{date}}. Setzen Sie den Zeitplan fort.",
+    "monitorPausedTitle": "Monitor {{name}} ist pausiert",
+    "monitorPausedDetail": "Seit {{date}} wurde nichts geprüft. Setzen Sie ihn fort oder löschen Sie ihn.",
+    "taskDisabledTitle": "Eine geplante Aufgabe von {{name}} ist deaktiviert",
+    "taskDisabledDetail": "{{task}} lief seit {{date}} nicht. Aktivieren oder löschen Sie sie.",
+    "taskDisabledNever": "{{task}} wurde am {{date}} erstellt und lief nie. Aktivieren oder löschen Sie sie."
   },
   "channel": {
     "notifyDeviceLogin": "Benachrichtigen, wenn eine CLI-Anmeldung wartet",

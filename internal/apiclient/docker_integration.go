@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// DockerLintFinding mirrors internal/dockerlint.Finding.
+// DockerLintFinding mirrors kit/dockerlint.Finding.
 type DockerLintFinding struct {
 	Rule     string `json:"rule"`
 	Severity string `json:"severity"`

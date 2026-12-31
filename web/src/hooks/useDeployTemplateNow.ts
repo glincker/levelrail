@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
+import { isHeld } from '../lib/heldAction'
 import { isDemoFinalError } from '../lib/apiError'
+import { useNodeFullToast } from './useNodeFullToast'
 import {
   useDeployServiceTemplateNow,
   type ServiceTemplateListItem,
@@ -92,11 +94,12 @@ export function useDeployTemplateNow(
   onDeployed?: () => void,
   options: { showResult?: boolean; projectId?: string } = {},
 ) {
-  const { t } = useTranslation('templates')
+  const { t } = useTranslation(['templates', 'common'])
   const fileUnder = useFileUnderProject()
   const queryClient = useQueryClient()
   const deployNow = useDeployServiceTemplateNow()
   const navigate = useNavigate()
+  const nodeFullToast = useNodeFullToast()
   const [deployed, setDeployed] = useState<DeployedTemplate | null>(null)
 
   function deploy(templateId: string) {
@@ -131,10 +134,21 @@ export function useDeployTemplateNow(
       onError: (error) => {
         // The demo gate shows its own read-only notice, so no second failure toast.
         if (isDemoFinalError(error)) return
+        if (isHeld(error)) {
+          toast.add({
+            title: error.message,
+            type: 'info',
+            actionProps: toastAction(t('common:held.link'), () => {
+              void navigate({ to: '/approvals' })
+            }),
+          })
+          return
+        }
         toast.add({
           title: t('result.deployFailed'),
           description: error.message,
           type: 'error',
+          ...nodeFullToast(error),
         })
       },
     })

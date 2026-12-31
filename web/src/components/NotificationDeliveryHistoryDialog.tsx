@@ -27,6 +27,7 @@ import {
 import {
   deliveryOutcome,
   heldReason,
+  unrecoveredFailures,
   type NotificationChannel,
 } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
@@ -70,12 +71,12 @@ export function NotificationDeliveryHistoryDialog({
   const [open, setOpen] = useState(false)
   const [failedOnly, setFailedOnly] = useState(false)
   const test = useTestExistingNotificationChannel()
-  const { data, isLoading, isError, error } = useNotificationDeliveries(
-    channel.id,
-    open,
-  )
-  const failedCount =
-    data?.filter((d) => deliveryOutcome(d) === 'failed').length ?? 0
+  const { data, isLoading, isFetching, isError, error } =
+    useNotificationDeliveries(channel.id, open)
+  const [retryingAll, setRetryingAll] = useState(false)
+  const failed = data?.filter((d) => deliveryOutcome(d) === 'failed') ?? []
+  const failedCount = failed.length
+  const pending = unrecoveredFailures(data ?? [])
   const rows = failedOnly
     ? data?.filter((d) => deliveryOutcome(d) === 'failed')
     : data
@@ -117,6 +118,25 @@ export function NotificationDeliveryHistoryDialog({
     )
   }
 
+  const retryAll = async () => {
+    setRetryingAll(true)
+    let sent = 0
+    let failedAgain = 0
+    for (const { id: deliveryId } of pending) {
+      try {
+        await retry.mutateAsync({ id: channel.id, deliveryId })
+        sent++
+      } catch {
+        failedAgain++
+      }
+    }
+    setRetryingAll(false)
+    toast.add({
+      title: t('deliveryHistory.retryAllDone', { sent, failed: failedAgain }),
+      type: failedAgain > 0 ? 'error' : 'success',
+    })
+  }
+
   return (
     <ModalShell
       open={open}
@@ -150,19 +170,32 @@ export function NotificationDeliveryHistoryDialog({
         ) : data && data.length > 0 ? (
           <div className="space-y-3">
             <NotificationDeliveryTimeline deliveries={data} />
-            {failedCount > 0 ? (
-              <Button
-                type="button"
-                size="sm"
-                variant={failedOnly ? 'default' : 'outline'}
-                aria-pressed={failedOnly}
-                onClick={() => {
-                  setFailedOnly((v) => !v)
-                }}
-              >
-                {t('deliveryHistory.failedOnly', { n: failedCount })}
-              </Button>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              {failedCount > 0 ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={failedOnly ? 'default' : 'outline'}
+                  aria-pressed={failedOnly}
+                  onClick={() => {
+                    setFailedOnly((v) => !v)
+                  }}
+                >
+                  {t('deliveryHistory.failedOnly', { n: failedCount })}
+                </Button>
+              ) : null}
+              {pending.length > 0 ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={retry.isPending || retryingAll || isFetching}
+                  onClick={() => void retryAll()}
+                >
+                  {t('deliveryHistory.retryAll', { n: pending.length })}
+                </Button>
+              ) : null}
+            </div>
             <ul className="max-h-80 space-y-2 overflow-y-auto">
               {rows?.map((delivery) => (
                 <li
@@ -203,7 +236,7 @@ export function NotificationDeliveryHistoryDialog({
                         size="sm"
                         variant="outline"
                         className="ml-auto"
-                        disabled={retry.isPending}
+                        disabled={retry.isPending || retryingAll}
                         onClick={() => {
                           retryDelivery(delivery.id)
                         }}

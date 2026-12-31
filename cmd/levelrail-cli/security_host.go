@@ -45,7 +45,7 @@ func printHostChecks(w io.Writer, prog string, h apiclient.HostHardening) {
 		_, _ = fmt.Fprintln(w, hostUnavailable)
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tCHECK\tREASON\tSOURCE")
 	for _, c := range h.Report.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", c.Status, c.ID, c.Reason, c.Source)

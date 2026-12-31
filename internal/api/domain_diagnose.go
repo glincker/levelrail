@@ -65,6 +65,7 @@ func (rt *Router) handleDomainDiagnose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, status, msg)
 		return
 	}
+	rt.addRegistrationCheck(r.Context(), &rep, nil)
 	writeJSON(w, http.StatusOK, rep)
 }
 
@@ -93,12 +94,14 @@ func (rt *Router) handleDomainDiagnoseStream(w http.ResponseWriter, r *http.Requ
 		_, _ = fmt.Fprintf(w, "data: %s\n\n", data)
 		flusher.Flush()
 	}
-	rep, status, msg := rt.runDomainDoctor(r.Context(), app, domain, func(c domaindoctor.Check) {
+	emit := func(c domaindoctor.Check) {
 		send(diagnoseEvent{Type: diagnoseEventCheck, Check: &c})
-	})
+	}
+	rep, status, msg := rt.runDomainDoctor(r.Context(), app, domain, emit)
 	if status != 0 {
 		rt.logger.Warn("api: domain diagnose stream failed", slog.Int("status", status), slog.String("domain", domain), slog.String("reason", msg))
 		return
 	}
+	rt.addRegistrationCheck(r.Context(), &rep, emit)
 	send(diagnoseEvent{Type: diagnoseEventDone, Report: &rep})
 }

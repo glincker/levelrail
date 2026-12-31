@@ -16,6 +16,8 @@ type DataMount struct {
 
 // DataInfo is what a check of a container's own files needs to know about it.
 type DataInfo struct {
+	// Image is the reference the container was asked to run.
+	Image            string
 	Mounts           []DataMount
 	WorkingDir       string
 	Created, Started time.Time
@@ -42,6 +44,7 @@ func (c *Client) ContainerDataInfo(ctx context.Context, id string) (DataInfo, er
 	}
 	if info.Config != nil {
 		out.WorkingDir = info.Config.WorkingDir
+		out.Image = requestedImage(ctx, info.Config.Labels, info.Config.Image)
 	}
 	if info.ID == "" {
 		return out, nil

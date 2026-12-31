@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/appimport"
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/gitprovider/reporef"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/spec"
@@ -18,9 +19,11 @@ const connectionFieldURL = "url"
 
 // finishStaging puts a freshly created app into the staged state: suspended,
 // repository connected for builds, and joined to the databases it uses.
-func (a *importApplier) finishStaging(ctx context.Context, p platformimport.AppPlan) ([]string, error) {
+// The caller holds the app's name lock; unlock releases it early for the cleanup delete.
+func (a *importApplier) finishStaging(ctx context.Context, p platformimport.AppPlan, unlock func()) ([]string, error) {
 	rt := a.rt
 	if err := rt.apps.UpdateServiceSuspended(ctx, p.Name, true); err != nil {
+		unlock()
 		if _, derr := rt.deleteApp(ctx, p.Name); derr != nil {
 			rt.logger.Error("api: app import: remove half-staged app failed", slog.String("error", derr.Error()), slog.String("app", p.Name))
 		}
@@ -44,15 +47,25 @@ func (a *importApplier) finishStaging(ctx context.Context, p platformimport.AppP
 	}
 	defer release()
 	existing := existingServiceEnvKeys(svc)
+	// Same rule as a manual link: only root adds a code-running key beside host mounts.
+	gated := func(key string) bool { return !a.providerRefs && len(svc.BindMounts) > 0 && envrules.RunsCode(key) }
 	for _, db := range a.connect[p.Name] {
 		envVar := defaultConnectionEnvVar(db, connectionFieldURL, existing)
 		existing[envVar] = true
+		if gated(envVar) {
+			warns = append(warns, fmt.Sprintf("%s was not added: %s", envVar, msgBindMountRun))
+			continue
+		}
 		if err := rt.apps.SetServiceDatabaseEnvVar(ctx, p.Name, envVar, &store.DatabaseEnvRef{Database: db, Field: connectionFieldURL}); err != nil {
 			return warns, fmt.Errorf("join database %q: %w", db, err)
 		}
 		warns = append(warns, fmt.Sprintf("added %s so the app joins the network of %s and can use its credentials", envVar, db))
 	}
 	for _, l := range a.links[p.Name] {
+		if gated(l.Key) {
+			warns = append(warns, fmt.Sprintf("%s was not linked: %s", l.Key, msgBindMountRun))
+			continue
+		}
 		if err := rt.apps.SetServiceDatabaseEnvVar(ctx, p.Name, l.Key, &store.DatabaseEnvRef{Database: l.Database, Field: l.Field}); err != nil {
 			return warns, fmt.Errorf("link database %q: %w", l.Database, err)
 		}

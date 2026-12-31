@@ -15,6 +15,7 @@ import {
 } from '../../queries/bucketLifecycle'
 import { useRunBucketLifecycle } from '../../queries/storageBuckets'
 import type { StorageBucket } from '../../types/storageBuckets'
+import { randomId } from '../../lib/randomId'
 
 interface Draft {
   key: string
@@ -171,7 +172,7 @@ export function BucketExpiryRules({
             setEdited([
               ...drafts,
               {
-                key: crypto.randomUUID(),
+                key: randomId(),
                 id: '',
                 prefix: '',
                 days: '',

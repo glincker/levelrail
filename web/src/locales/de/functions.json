@@ -293,6 +293,7 @@
     "overview": {
       "title": "Status",
       "image": "Image",
+      "showErrors": "Fehlerrate {{rate}}: fehlgeschlagene Aufrufe anzeigen",
       "openApp": "Als App öffnen",
       "invokeUrl": "Aufruf-URL",
       "curl": "Vom Terminal aus aufrufen"

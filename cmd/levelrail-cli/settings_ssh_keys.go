@@ -109,7 +109,7 @@ func printSSHKeysHuman(out io.Writer, keys []accountSSHKey) {
 		_, _ = fmt.Fprintln(out, "no ssh keys")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tTYPE\tFINGERPRINT")
 	for _, k := range keys {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", k.ID, k.Name, k.KeyType, k.Fingerprint)

@@ -28,6 +28,7 @@
     "traffic": "Traffic",
     "vault": "Vault",
     "trustedCas": "Vertrauenswürdige CAs",
-    "ownCertificates": "Eigene Zertifikate"
+    "ownCertificates": "Eigene Zertifikate",
+    "timeMachine": "Zeitmaschine"
   }
 }

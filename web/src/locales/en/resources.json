@@ -267,5 +267,20 @@
     "memory": "{{node}} has {{total}} of memory in total, less than this limit.",
     "cpu": "{{node}} has {{total}} CPU cores, fewer than this limit.",
     "useMax": "Use the maximum that fits"
+  },
+  "limitBar": {
+    "line": "Now {{now}}. Highest 30 minute average in 7 days: {{peak}}.",
+    "limit": "Your limit: {{limit}}.",
+    "free": "Free on the server: {{free}}.",
+    "belowPeakMemory": "This limit is below the 7 day peak of {{peak}}. The container may be killed when it needs that much again.",
+    "belowPeakCpu": "This limit is below the 7 day peak of {{peak}}. The container will be slowed at times like that."
+  },
+  "saveEffect": {
+    "live": "Applies at once, no restart.",
+    "liveWhenPossible": "Applies to the running containers at once when possible, without a restart.",
+    "replaceOne": "Saving can replace the running container right away. With one copy there is a short gap.",
+    "replaceMany": "Saving can replace the running containers right away.",
+    "nextRestart": "Applies after the next restart or deploy.",
+    "nextDeploy": "Applies on the next deploy."
   }
 }

@@ -32,11 +32,15 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
-function show() {
+function show(engine?: string) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <I18nextProvider i18n={i18n}>
-        <ConnectAppDialog database="main" onOpenChange={vi.fn()} />
+        <ConnectAppDialog
+          database="main"
+          engine={engine}
+          onOpenChange={vi.fn()}
+        />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -71,6 +75,27 @@ describe('ConnectAppDialog', () => {
       expect.objectContaining({ method: 'POST' }),
     )
     expect(offerRestart.mock.calls[0]?.[1]).toBe('web')
+  })
+
+  it('preselects the only app', () => {
+    show()
+    expect(screen.getByRole('combobox')).toHaveTextContent('web')
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeEnabled()
+  })
+
+  it('suggests DATABASE_URL for a SQL database the app lacks it for', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ name: 'web' }),
+      }),
+    )
+    show('postgres')
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Use DATABASE_URL' }),
+    )
+    expect(screen.getByRole('textbox')).toHaveValue('DATABASE_URL')
   })
 
   it('shows the server error', async () => {

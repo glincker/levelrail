@@ -14,6 +14,7 @@ import (
 // restore order (the auth gate row must exist before its access rules).
 var parkedSettingTables = []string{
 	"domain_waf",
+	"domain_client_certs",
 	"domain_tls_cert",
 	"domain_basic_auth",
 	"domain_auth_gate",

@@ -151,3 +151,23 @@ func TestVMInterruptTwiceExportRestartsControlPlane(t *testing.T) {
 		t.Fatalf("sent %d code %d %q", sent, code, errs)
 	}
 }
+
+func TestVMInterruptInitDuringCreate(t *testing.T) {
+	e, f := testVM(t)
+	bin := filepath.Join(t.TempDir(), "cp")
+	if err := os.WriteFile(bin, []byte("x"), 0o700); err != nil { //nolint:gosec // a fake executable the test runs
+		t.Fatal(err)
+	}
+	interruptOn(t, e, f, func(l string) bool { return strings.HasPrefix(l, "create ") })
+	code, _, errs := runVMCmd(e, nil, "init", "--control-plane-bin", bin)
+	if code == exitOK || !strings.Contains(errs, "to continue run") || !strings.Contains(errs, bin) {
+		t.Fatalf("%d %q", code, errs)
+	}
+	calls := strings.Join(f.calls, "\n")
+	if !strings.Contains(calls, "delete --force "+vmInstance) || strings.Contains(calls, "start ") {
+		t.Fatalf("half created VM left behind:\n%s", calls)
+	}
+	if s, err := e.load(); err != nil || !s.SetupIncomplete() {
+		t.Fatalf("must not look finished: %+v %v", s, err)
+	}
+}

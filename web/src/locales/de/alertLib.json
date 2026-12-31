@@ -17,7 +17,11 @@
     "slo_burn": "SLO-Verbrauchsrate",
     "version_skew": "Neue Version verfügbar",
     "budget_threshold": "Budgetschwelle",
-    "deploy_duration_regression": "Deployment-Dauer verschlechtert"
+    "deploy_duration_regression": "Deployment-Dauer verschlechtert",
+    "queue_backlog": "Warteschlangen-Rückstau",
+    "queue_failures": "Warteschlangen-Fehler",
+    "replica_lag": "Rückstand der Datenbankkopie",
+    "backup_duration": "Backup dauert zu lange"
   },
   "comparators": {
     "gt": "> (größer als)",
@@ -48,6 +52,20 @@
     "addressRequired": "Zieladresse ist erforderlich",
     "destinationRequired": "Ziel ist erforderlich",
     "email": "Muss eine gültige E-Mail-Adresse sein",
-    "url": "Muss eine gültige URL sein"
+    "url": "Muss eine gültige URL sein",
+    "chooseQueue": "Warteschlange wählen",
+    "zeroOrMore": "Ganze Zahl ab 0 eingeben"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: mehr als {{count}} wartende Jobs für {{window}}",
+    "queue_failures": "{{queue}}: mehr als {{count}} fehlgeschlagene Jobs in {{window}}",
+    "replica_lag": "Eine Lesekopie einer Datenbank liegt über der Rückstandsgrenze (plattformweit)",
+    "backup_duration": "Ein Backup dauert viel länger als üblich (plattformweit)"
+  },
+  "value": {
+    "queue_backlog": "{{count}} wartend",
+    "queue_failures": "{{count}} fehlgeschlagen",
+    "replica_lag": "Zurückliegende Kopien: {{count}}",
+    "backup_duration": "Langsame Backups: {{count}}"
   }
 }

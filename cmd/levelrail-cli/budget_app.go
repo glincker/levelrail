@@ -195,7 +195,7 @@ func printBudgetHistory(out io.Writer, h apiclient.AppBudgetHistory) {
 		return
 	}
 	_, _ = fmt.Fprintln(out)
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "WHEN\tMONTH\tEVENT\tDETAIL")
 	for _, e := range h.Events {
 		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", e.At.Format("2006-01-02 15:04"), e.Period, e.Kind, e.Detail)

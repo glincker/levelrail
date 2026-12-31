@@ -18,6 +18,30 @@ function hashId(): string | null {
   return raw ? decodeURIComponent(raw) : null
 }
 
+const SETTLE_MS = 5000
+const USER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+
+/** Keeps id at the top while content above it loads, until the reader takes over. */
+function holdAtTarget(id: string): () => void {
+  const el = document.getElementById(id)
+  if (!el) return () => {}
+  const scroll = () => {
+    el.scrollIntoView({ block: 'start' })
+  }
+  scroll()
+  if (typeof ResizeObserver === 'undefined') return () => {}
+  const observer = new ResizeObserver(scroll)
+  for (let p = el.parentElement; p; p = p.parentElement) observer.observe(p)
+  const release = () => {
+    observer.disconnect()
+    window.clearTimeout(timer)
+    for (const e of USER_INPUT) window.removeEventListener(e, release)
+  }
+  const timer = window.setTimeout(release, SETTLE_MS)
+  for (const e of USER_INPUT) window.addEventListener(e, release)
+  return release
+}
+
 /** Small right rail of dots, one per section; labels open on hover or focus. Hidden under xl. */
 export function PageToc({
   items,
@@ -49,15 +73,17 @@ export function PageToc({
     // A deep link lands after lazy cards mount, so re-scroll once content settles.
     const target = hashId()
     let raf = 0
-    if (target && present.includes(target)) {
+    let release = () => {}
+    if (target && document.getElementById(target)) {
       raf = window.requestAnimationFrame(() => {
-        setActive(target)
-        document.getElementById(target)?.scrollIntoView({ block: 'start' })
+        if (present.includes(target)) setActive(target)
+        release = holdAtTarget(target)
       })
     }
     return () => {
       stop()
       window.cancelAnimationFrame(raf)
+      release()
     }
     // idKey stands in for ids so a new array with the same sections does not re-observe.
     // eslint-disable-next-line react-hooks/exhaustive-deps

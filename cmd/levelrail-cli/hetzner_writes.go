@@ -139,7 +139,7 @@ func printHetznerAction(w io.Writer, a apiclient.HetznerAction) {
 }
 
 func printHetznerWrite(w io.Writer, o apiclient.HetznerWrite) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", o.Resource.Kind, o.Resource.ID, orDash(o.Resource.Name))
 	_ = tw.Flush()
 	if o.DryRun {

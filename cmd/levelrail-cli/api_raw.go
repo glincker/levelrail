@@ -107,7 +107,7 @@ func printRawResponse(c cliCall, data []byte) int {
 		if err := json.Indent(&out, bytes.TrimSpace(data), "", "  "); err != nil {
 			return c.fail(err)
 		}
-		_, _ = fmt.Fprintln(c.stdout, out.String())
+		_, _ = fmt.Fprintln(c.stdout, string(escapeC1(out.Bytes())))
 		return exitOK
 	}
 	var v any

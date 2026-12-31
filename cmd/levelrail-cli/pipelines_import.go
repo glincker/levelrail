@@ -87,7 +87,7 @@ func runPipelinesImport(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	switch {
 	case *asJSON:
-		_, _ = fmt.Fprintf(stdout, "%s\n", report)
+		_, _ = fmt.Fprintf(stdout, "%s\n", escapeC1(report))
 	case *out == "":
 		for i, f := range res.Files {
 			if i > 0 {

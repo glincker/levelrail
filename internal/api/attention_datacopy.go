@@ -147,6 +147,11 @@ func (rt *Router) dismissDataCopyItem(w http.ResponseWriter, r *http.Request, us
 		writeError(w, http.StatusConflict, "item is not in a dismissible state")
 		return
 	}
+	rt.saveDismissal(w, r, userID, key)
+}
+
+// saveDismissal records that the caller cleared an item and writes the response.
+func (rt *Router) saveDismissal(w http.ResponseWriter, r *http.Request, userID, key string) {
 	d, ok := rt.auditLog.(interface {
 		DismissAttentionItem(ctx context.Context, userID, itemKey string, at time.Time, entry *store.AuditEntry) (bool, error)
 	})
@@ -155,7 +160,7 @@ func (rt *Router) dismissDataCopyItem(w http.ResponseWriter, r *http.Request, us
 		return
 	}
 	if _, err := d.DismissAttentionItem(r.Context(), userID, key, time.Now(), nil); err != nil {
-		rt.internalError(w, "api: dismiss data copy failed", err, slog.String("database", name))
+		rt.internalError(w, "api: dismiss attention item failed", err, slog.String("item_key", key))
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

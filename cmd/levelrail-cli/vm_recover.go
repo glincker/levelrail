@@ -43,6 +43,13 @@ func (e *vmEnv) recover(ctx context.Context, f vmFlags, stdout io.Writer, lookup
 	if f.restore && f.keep {
 		return errors.New("choose one of --restore or --keep")
 	}
+	// The unpacked archive of a killed import is plain data, secrets included.
+	if err := e.removeStaleStaging(); err != nil {
+		return fmt.Errorf("remove leftovers of an earlier run: %w", err)
+	}
+	if handled, err := e.recoverImport(ctx, f, stdout, lookupEnv); handled {
+		return err
+	}
 	if f.jsonOut {
 		f.jsonOut = false
 		if err := e.recover(ctx, f, io.Discard, lookupEnv); err != nil {

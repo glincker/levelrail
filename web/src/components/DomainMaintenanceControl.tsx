@@ -14,6 +14,7 @@ import {
   useSetDomainMaintenance,
 } from '../queries/domainMaintenance'
 import type { DomainMaintenance } from '../queries/domainMaintenance'
+import { LoadError } from './LoadError'
 import { useCompactSettings } from './domains/compactSettings'
 import { SettingSummary } from './domains/SettingSummary'
 import { EnforcedBadge, EnforcementNote } from './domains/EnforcementGate'
@@ -64,7 +65,12 @@ export function DomainMaintenanceControl({
 }) {
   const { t } = useTranslation('domains')
   const compact = useCompactSettings()
-  const { data: maintenance, isLoading } = useDomainMaintenance(appName, domain)
+  const {
+    data: maintenance,
+    isLoading,
+    error: loadError,
+    refetch,
+  } = useDomainMaintenance(appName, domain)
   const setMaintenance = useSetDomainMaintenance(appName, domain)
   const clearMaintenance = useClearDomainMaintenance(appName, domain)
   const enforcement = useDomainEnforcement(domain)
@@ -83,6 +89,10 @@ export function DomainMaintenanceControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!maintenance && loadError) {
+    return <LoadError error={loadError} onRetry={() => void refetch()} />
   }
 
   const enabled = maintenance?.enabled ?? false

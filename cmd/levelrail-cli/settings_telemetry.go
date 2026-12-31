@@ -106,7 +106,7 @@ func printTelemetryStorage(out io.Writer, s apiclient.TelemetryStorage) {
 	if s.DaysUntilFull != nil {
 		_, _ = fmt.Fprintf(out, "days until full: %.0f\n", *s.DaysUntilFull)
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SOURCE\tSIZE\tROWS\tGROWTH PER DAY")
 	for _, src := range s.Sources {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\n", src.Source, diskspace.HumanBytes(src.Bytes), src.Rows, diskspace.HumanBytes(src.GrowthBytesPerDay))
@@ -134,7 +134,7 @@ func printTelemetryCuts(out io.Writer, cuts []apiclient.TelemetryCut) {
 	if len(cuts) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SOURCE\tROWS\tSIZE\tUP TO\tAPPS")
 	for _, c := range cuts {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%s\n", c.Source, c.Rows, diskspace.HumanBytes(c.Bytes), c.Until, strings.Join(c.Apps, ", "))

@@ -146,7 +146,7 @@ func resolveRemoteBranchSHA(ctx context.Context, repoURL, branch, token string) 
 	}
 	refs, err := remote.ListContext(ctx, &git.ListOptions{Auth: auth})
 	if err != nil {
-		return "", fmt.Errorf("api: resolve branch %q on %q: %w", branch, repoURL, err)
+		return "", fmt.Errorf("api: resolve branch %q on %q: %w", branch, redactURLCredentials(repoURL), err)
 	}
 	want := plumbing.NewBranchReferenceName(branch)
 	for _, ref := range refs {
@@ -154,5 +154,5 @@ func resolveRemoteBranchSHA(ctx context.Context, repoURL, branch, token string) 
 			return ref.Hash().String(), nil
 		}
 	}
-	return "", fmt.Errorf("api: branch %q on %q: %w", branch, repoURL, errRemoteBranchNotFound)
+	return "", fmt.Errorf("api: branch %q on %q: %w", branch, redactURLCredentials(repoURL), errRemoteBranchNotFound)
 }

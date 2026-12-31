@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/kit/diskspace"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 func pass(id, name, reason string) Check {
@@ -60,7 +62,13 @@ func checkDomains(ctx context.Context, req Request, env Env) []Check {
 		}
 	}
 	var out []Check
-	for _, d := range req.Domains {
+	domains := req.Domains
+	if limit := env.Limits.MaxDomains; limit > 0 && len(domains) > limit {
+		out = append(out, warn("domains_skipped", "Domains", fmt.Sprintf("%d of %d domains were not checked", len(domains)-limit, len(domains)),
+			"Check fewer domains at a time."))
+		domains = domains[:limit]
+	}
+	for _, d := range domains {
 		out = append(out, checkDomain(ctx, d, serverIP, env))
 	}
 	return out
@@ -86,6 +94,36 @@ func checkCrossNodeIngress(req Request) []Check {
 	)}
 }
 
+// shownAddrs names only public addresses, so the check cannot be used to read an internal DNS zone.
+func shownAddrs(addrs []netip.Addr) string {
+	var out []string
+	hidden := len(addrs) == 0
+	for _, a := range addrs {
+		if netguard.IsBlocked(a) {
+			hidden = true
+			continue
+		}
+		out = append(out, a.String())
+	}
+	if hidden {
+		out = append(out, "a private address")
+	}
+	return strings.Join(out, ", ")
+}
+
+// errorClass replaces a raw dial error, which can carry resolved internal addresses and ports.
+func errorClass(err error) string {
+	var netErr net.Error
+	switch {
+	case errors.Is(err, netguard.ErrBlockedAddress):
+		return "it points at an internal address"
+	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &netErr) && netErr.Timeout():
+		return "the connection timed out"
+	default:
+		return "the connection failed"
+	}
+}
+
 func checkDomain(ctx context.Context, domain, serverIP string, env Env) Check {
 	id, name := "dns:"+domain, "DNS for "+domain
 	host := strings.TrimPrefix(domain, "*.")
@@ -100,6 +138,7 @@ func checkDomain(ctx context.Context, domain, serverIP string, env Env) Check {
 			parsed = append(parsed, p.Unmap())
 		}
 	}
+	shown := shownAddrs(parsed)
 	proxied := false
 	for _, a := range parsed {
 		if isCloudflare(a) {
@@ -111,7 +150,7 @@ func checkDomain(ctx context.Context, domain, serverIP string, env Env) Check {
 			"This works if Cloudflare SSL mode is Full (strict) and the origin certificate is trusted. If certificate issuance fails, switch the record to DNS only (grey cloud) until the certificate is issued.")
 	}
 	if serverIP == "" {
-		return warn(id, name, "the domain resolves to "+strings.Join(addrs, ", ")+" but this server's public IP could not be detected to compare",
+		return warn(id, name, "the domain resolves to "+shown+" but this server's public IP could not be detected to compare",
 			"Confirm the record points at this server.")
 	}
 	want, perr := netip.ParseAddr(serverIP)
@@ -120,7 +159,7 @@ func checkDomain(ctx context.Context, domain, serverIP string, env Env) Check {
 			return pass(id, name, "resolves to this server ("+serverIP+")")
 		}
 	}
-	return fail(id, name, "the domain resolves to "+strings.Join(addrs, ", ")+" but this server's public IP is "+serverIP,
+	return fail(id, name, "the domain resolves to "+shown+" but this server's public IP is "+serverIP,
 		"Point the A record for "+domain+" at "+serverIP+" and remove stale records, otherwise certificate issuance fails.")
 }
 
@@ -151,11 +190,20 @@ func checkHostPort(ctx context.Context, req Request, env Env) []Check {
 	return []Check{pass(id, name, "free on the target node")}
 }
 
+// checkImageAndDisk drops the free-space estimate on a blocked node, so it cannot pass beside the refusal.
 func checkImageAndDisk(ctx context.Context, req Request, env Env) []Check {
-	if req.Image == "" {
-		return nil
-	}
 	var out []Check
+	var blocked string
+	if env.NodeBlocked != nil {
+		blocked = env.NodeBlocked(ctx, req.NodeID)
+	}
+	if blocked != "" {
+		out = append(out, fail("capacity", "Node capacity", "this node is out of room ("+blocked+"): new builds and deploys are refused",
+			"Free space or memory on the node, or place the app on another node."))
+	}
+	if req.Image == "" {
+		return out
+	}
 	var size int64
 	if env.Image != nil {
 		id, name := "image", "Image "+req.Image
@@ -180,10 +228,10 @@ func checkImageAndDisk(ctx context.Context, req Request, env Env) []Check {
 			limited.RegistryHost = loginHost(req.Image)
 			out = append(out, limited)
 		default:
-			out = append(out, warn(id, name, "could not reach the registry: "+err.Error(), "Check the node's outbound network access."))
+			out = append(out, warn(id, name, "could not reach the registry: "+errorClass(err), "Check the node's outbound network access."))
 		}
 	}
-	if env.FreeDisk != nil {
+	if env.FreeDisk != nil && blocked == "" {
 		out = append(out, diskCheck(ctx, req, env, size))
 	}
 	return out
@@ -261,7 +309,7 @@ func checkGit(ctx context.Context, req Request, env Env) []Check {
 	case errors.Is(err, ErrGitUnverifiable):
 		return []Check{warn(id, name, "this URL scheme cannot be checked from here", "")}
 	default:
-		return []Check{fail(id, name, "could not reach the repository: "+err.Error(), "Check the URL and the host's network access.")}
+		return []Check{fail(id, name, "could not reach the repository: "+errorClass(err), "Check the URL and the host's network access.")}
 	}
 }
 

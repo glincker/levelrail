@@ -29,6 +29,8 @@ levelrail-cli databases pooler disable main
 
 The API is `GET`, `POST` and `DELETE` on `/api/v1/databases/{name}/pooler`. Reading needs the read ability; toggling needs the sensitive write ability, the same as public access, since it changes the URL every linked app receives.
 
+When an app's [failure diagnosis](/troubleshooting#failure-diagnosis-and-one-click-fixes) finds the database out of connections, **Turn on pooler** does this for you (it asks you to confirm).
+
 ## What changes for apps
 
 The pooler joins the database container's network namespace and listens on port 6432. Apps keep the same host, only the port changes.

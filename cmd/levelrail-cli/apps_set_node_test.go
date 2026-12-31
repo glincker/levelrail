@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_AppsSetNode(t *testing.T) {
@@ -197,5 +199,35 @@ func TestRun_AppsSetNode_DryRunNeedsVolumes(t *testing.T) {
 	got := run("levelrail-cli-test", []string{"apps", "set-node", "web", "node_1", "--dry-run"}, &stdout, &stderr, envMap())
 	if got != exitUsage {
 		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitUsage, stderr.String())
+	}
+}
+
+func TestRun_AppsSetNode_WarnsWhenVolumesStayBehind(t *testing.T) {
+	for name, tc := range map[string]struct {
+		volumes []apiclient.AppVolumeResource
+		from    string
+		warn    bool
+	}{
+		"volumes and new server": {[]apiclient.AppVolumeResource{{Name: "data"}}, "node_0", true},
+		"same server":            {[]apiclient.AppVolumeResource{{Name: "data"}}, "node_1", false},
+		"no volumes":             {nil, "node_0", false},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			app := appResource{Name: "web", NodeID: tc.from, Volumes: tc.volumes}
+			if r.Method == http.MethodPut {
+				app.NodeID = "node_1"
+			}
+			_ = json.NewEncoder(w).Encode(app)
+		}))
+		_, stderr := runCLIExpectOK(t, []string{"apps", "set-node", "web", "node_1", "--api-url", srv.URL})
+		srv.Close()
+		if got := strings.Contains(stderr, "apps set-node web node_1 --with-volumes"); got != tc.warn {
+			t.Errorf("%s: warned = %v, stderr = %q", name, got, stderr)
+		}
+		for _, want := range []string{"or with older data if it ran there before", "data written on the new server since the move stays there"} {
+			if strings.Contains(stderr, want) != tc.warn {
+				t.Errorf("%s: %q shown = %v, stderr = %q", name, want, !tc.warn, stderr)
+			}
+		}
 	}
 }

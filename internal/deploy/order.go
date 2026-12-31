@@ -108,6 +108,23 @@ type PolicyAdmitter interface {
 	AdmitBuildRepo(ctx context.Context, name, repo string) (release func(), err error)
 }
 
+// ErrGainedMounts refuses a save that adds host mounts beside env that chooses what runs.
+var ErrGainedMounts = errors.New("this deploy adds host mounts to an app whose variables choose what it runs: a user with the root ability must run one deploy with the spec")
+
+// GainedMountsFor is ErrGainedMounts naming the service it refused.
+func GainedMountsFor(service string) error {
+	return fmt.Errorf("service %q: %w", service, ErrGainedMounts)
+}
+
+// MountAdmitter checks host mounts a save adds when no live root caller is behind it.
+type MountAdmitter interface {
+	// HoldMountedApp keeps other writes of the app out until release. The save runs under the returned context.
+	HoldMountedApp(ctx context.Context, name string) (held context.Context, release func())
+	// AdmitGainedMounts judges next, the merged row about to be saved. approved carries only the env a root
+	// approved spec sets itself. release runs after the save.
+	AdmitGainedMounts(ctx context.Context, next, approved store.DesiredService) (release func(), err error)
+}
+
 // releaseKeeper is an optional PortAdmitter part. ReleaseKeeper runs before the save of a deploy, and what it returns
 // after it, so a rebuild that changed nothing leaves a stopped app on its released settings.
 type releaseKeeper interface {
@@ -122,6 +139,9 @@ func (p *Pipeline) SetHelperImageAdmitter(a HelperImageAdmitter) { p.helpers = a
 
 // SetPolicyAdmitter installs the admitter after construction, like SetPortAdmitter.
 func (p *Pipeline) SetPolicyAdmitter(a PolicyAdmitter) { p.policies = a }
+
+// SetMountAdmitter installs the admitter after construction, like SetPortAdmitter.
+func (p *Pipeline) SetMountAdmitter(a MountAdmitter) { p.mounts = a }
 
 func (p *Pipeline) admitDeployPolicy(ctx context.Context, req Request, desired store.DesiredService) error {
 	if p.policies == nil {
@@ -204,6 +224,17 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if err := p.snapshotBeforeSave(ctx, req, locked); err != nil {
 		return false, err
 	}
+	gated := p.mounts != nil && !req.LiveRoot && len(desired.BindMounts) > 0
+	var approved store.DesiredService
+	if gated {
+		if req.specApproved {
+			approved = desired
+		}
+		// Taken before the port and quota locks, the order every app write uses.
+		var release func()
+		ctx, release = p.mounts.HoldMountedApp(ctx, desired.Name)
+		defer release()
+	}
 	// A preview runs beside the main app, so it must not bind the same host ports.
 	if req.Preview {
 		desired.HostPort, desired.PublishedPorts = nil, nil
@@ -248,6 +279,21 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if req.Order != nil && p.ordered != nil {
 		save = func(ctx context.Context, svc store.DesiredService) error {
 			return p.ordered.SaveDesiredServiceOrdered(ctx, svc, *req.Order, CheckOrder)
+		}
+	}
+	if gated {
+		write := save
+		// Every attempt is judged, since a retry carries env another writer saved meanwhile.
+		save = func(ctx context.Context, svc store.DesiredService) error {
+			release, err := p.mounts.AdmitGainedMounts(ctx, svc, approved)
+			if errors.Is(err, ErrGainedMounts) {
+				return GainedMountsFor(svc.Name)
+			}
+			if err != nil {
+				return err
+			}
+			defer release()
+			return write(ctx, svc)
 		}
 	}
 	var keepRelease func(context.Context)

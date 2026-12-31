@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 614 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 624 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -77,6 +77,7 @@ description: The 614 runtime settings in the Observability area, with defaults, 
 | `alerts.include_previews` | `false` | Include pull request previews and their databases in the default alert rules and the weekly digest. Off by default. A rule you make for one preview fires either way. | bool; any valid bool; seed `APP_ALERTS_INCLUDE_PREVIEWS` |
 | `alerts.mesh_link_hold` | `5m` | How long the private link between two servers must stay down before the mesh_link_down alert fires, from 0s to 24h. A rule with its own for duration uses that instead. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_ALERTS_MESH_LINK_HOLD` |
 | `alerts.notify_on_sleep` | `false` | Off by default: an app stopped by sleep-when-idle sends no alerts while it sleeps. Turn on to be told about sleeping apps too. | bool; any valid bool; seed `APP_ALERTS_NOTIFY_ON_SLEEP` |
+| `alerts.notify_retry_after_max` | `15s` | When a chat or webhook receiver answers 429 with Retry-After, the longest wait before sending again. A longer request fails the send. Other alerts wait meanwhile. | duration; value must be a duration between 0s and 2m0s; seed `APP_NOTIFY_RETRY_AFTER_MAX` |
 | `alerts.renotify_interval` | `0` | Hours between repeat notifications for an alert that is still firing and has not been read in the Inbox. 0 turns repeats off. | int; value must be between 0 and 720; seed `APP_ALERTS_RENOTIFY_INTERVAL` |
 | `alerts.rule_action_cooldown_minutes` | `30` | A rule that fires again inside this window sends its notification but does not run its action again (1 to 10080). | int; value must be between 1 and 10080; seed `APP_ALERTS_RULE_ACTION_COOLDOWN_MINUTES` |
 | `alerts.rule_actions` | `false` | Off by default. When on, a rule with an action (restart_app, redeploy_app or run_cleanup) runs it once when it starts firing, through the same checks as the manual action. Protected apps and deploy freezes are skipped, and every run is audited. | bool; any valid bool; seed `APP_ALERTS_RULE_ACTIONS` |
@@ -307,6 +308,9 @@ description: The 614 runtime settings in the Observability area, with defaults, 
 | `database_viewer.schedule_sample_rows` | `5` | First result rows stored with each run. 0 stores only the row count. | int; value must be between 0 and 100; seed `APP_DB_SCHEDULE_SAMPLE_ROWS` |
 | `database_viewer.schedule_timeout` | `1m` | How long one scheduled statement may run before it is cancelled, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_DB_SCHEDULE_TIMEOUT` |
 | `database_viewer.schema_max_rows` | `5000` | Tables listed by the schema browser. | int; value must be between 1 and 10000000; seed `APP_DB_SCHEMA_MAX_ROWS` |
+| `database_viewer.usage_max_keys` | `5000` | Most keys one Redis or Valkey memory report reads, from 100 to 100000. | int; value must be between 100 and 100000; seed `APP_DB_USAGE_MAX_KEYS` |
+| `database_viewer.usage_timeout_seconds` | `15` | Seconds a memory report may sample before it returns what it has, from 1 to 120. | int; value must be between 1 and 120; seed `APP_DB_USAGE_TIMEOUT_SECONDS` |
+| `database_viewer.usage_top` | `20` | Rows each list of a memory report holds, from 5 to 200. | int; value must be between 5 and 200; seed `APP_DB_USAGE_TOP` |
 | `database_viewer.watch_max_per_database` | `10` | Most saved queries one database may have under watch. | int; value must be between 1 and 1000; seed `APP_DB_WATCH_MAX_PER_DATABASE` |
 | `database_viewer.watch_max_rows` | `1` | Rows a watched query may return; only the first cell of the first row is read. | int; value must be between 1 and 100; seed `APP_DB_WATCH_MAX_ROWS` |
 | `database_viewer.watch_max_runs_per_pass` | `5` | Most due watches run in one alert evaluation pass; the rest wait for the next one. | int; value must be between 1 and 100; seed `APP_DB_WATCH_MAX_RUNS_PER_PASS` |
@@ -335,6 +339,8 @@ description: The 614 runtime settings in the Observability area, with defaults, 
 | `databases.growth_retention_days` | `90` | Days of table and index size history kept, from 1 to 3650. Older samples are deleted after the next pass. | int; value must be between 1 and 3650; seed `APP_DB_GROWTH_RETENTION_DAYS` |
 | `databases.growth_timeout_seconds` | `20` | Seconds one size query may run before it is cancelled, from 1 to 300. A saved change applies on the next pass. | int; value must be between 1 and 300; seed `APP_DB_GROWTH_TIMEOUT_SECONDS` |
 | `databases.major_upgrade_restore_point_max_age_hours` | `24` | Hours old the newest successful backup of a database may be before the major upgrade check answers no-go, from 1 to 8760. | int; value must be between 1 and 8760; seed `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` |
+| `databases.redis_memory_stale_seconds` | `600` | Memory samples older than this are ignored. | int; value must be between 60 and 86400; seed `APP_DB_REDIS_MEMORY_STALE_SECONDS` |
+| `databases.redis_memory_warn_percent` | `90` | A Redis compatible database using at least this share of maxmemory is listed under needs attention. 0 turns it off. | int; value must be between 0 and 100; seed `APP_DB_REDIS_MEMORY_WARN_PERCENT` |
 | `databases.sessions_connection_percent` | `80` | Share of the maximum connections at which the diagnosis reports them as nearly full. From 1 to 100. | int; value must be between 1 and 100; seed `APP_DATABASES_SESSIONS_CONNECTION_PERCENT` |
 | `databases.sessions_idle_tx_timeout_ms` | `300000` | The Postgres idle_in_transaction_session_timeout offered. From 1000 to 86400000. | int; value must be between 1000 and 86400000; seed `APP_DATABASES_SESSIONS_IDLE_TX_TIMEOUT_MS` |
 | `databases.sessions_max` | `500` | Most sessions one reading returns; blockers are listed first. From 10 to 5000. | int; value must be between 10 and 5000; seed `APP_DATABASES_SESSIONS_MAX` |
@@ -597,6 +603,14 @@ description: The 614 runtime settings in the Observability area, with defaults, 
 | `kafka.view_max_output_bytes` | `1048576` | The most output read from each Kafka command behind the topics and consumer lag view, from 4096 to 16777216. Past it the view shows what fit and says so. The next request uses a changed value. | int; value must be between 4096 and 16777216; seed `APP_KAFKA_VIEW_MAX_OUTPUT_BYTES` |
 | `kafka.view_timeout` | `30s` | How long each Kafka command behind the topics and consumer lag view may run, from 2s to 2m. The two commands run side by side, each with its own timeout, so a slow single core host needs the default or more. The next request uses a changed value; the environment variable only seeds the default. | duration; value must be a duration between 2s and 2m0s; seed `APP_KAFKA_VIEW_TIMEOUT` |
 
+## load_check
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `load_check.duration_seconds` | `10` | Seconds one app capacity check runs, from 1 to 60. | int; value must be between 1 and 60; seed `APP_LOAD_CHECK_DURATION_SECONDS` |
+| `load_check.max_concurrency` | `2` | Most requests of one app capacity check in flight at once, from 1 to 10. | int; value must be between 1 and 10; seed `APP_LOAD_CHECK_MAX_CONCURRENCY` |
+| `load_check.max_rate` | `5` | Most requests a second one app capacity check sends, from 1 to 50. | int; value must be between 1 and 50; seed `APP_LOAD_CHECK_MAX_RATE` |
+
 ## log_archive
 
 | Key | Default | Description | Type, range, seed |
@@ -829,6 +843,12 @@ description: The 614 runtime settings in the Observability area, with defaults, 
 | `request_inspector.replay_max_bytes` | `65536` | Bytes of a replay response returned to the operator. | int; value must be between 0 and 4194304; seed `APP_REQUEST_INSPECTOR_REPLAY_MAX_BYTES` |
 | `request_inspector.replay_timeout` | `30s` | How long a replayed request may take before it is given up. | duration; value must be a duration between 1s and 5m0s; seed `APP_REQUEST_INSPECTOR_REPLAY_TIMEOUT` |
 | `request_inspector.retention` | `15m` | How long captured requests stay readable after a capture ends, before they are dropped from memory. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_REQUEST_INSPECTOR_RETENTION` |
+
+## restore
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `restore.failure_notice_days` | `14` | Days a failed restore or move stays on Status. 0 keeps it until the next success. | int; value must be between 0 and 365; seed `APP_RESTORE_FAILURE_NOTICE_DAYS` |
 
 ## search
 

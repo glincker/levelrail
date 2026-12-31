@@ -8,6 +8,7 @@ import {
   type AiSseEvent,
 } from '../queries/aiAssistant'
 import type { AiChatMessage } from '../types/aiAssistant'
+import { randomId } from '../lib/randomId'
 
 export type AiChatConnectionState = 'idle' | 'connecting' | 'ready' | 'error'
 
@@ -16,7 +17,7 @@ function newLocalMessage(
   content: string,
 ): AiChatMessage {
   return {
-    id: `local-${role}-${crypto.randomUUID()}`,
+    id: `local-${role}-${randomId()}`,
     role,
     content,
     tool_calls: role === 'assistant' ? [] : null,

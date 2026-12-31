@@ -52,8 +52,8 @@ The Claude Desktop bridge form, the Linux Claude Desktop path and how Claude Cod
 | --- | --- | --- |
 | `agent-core` | 15 | 15 |
 | `read-only` | 15 | 291 |
-| `standard` | 19 | 370 |
-| `full` | 21 | 400 |
+| `standard` | 19 | 369 |
+| `full` | 21 | 399 |
 | `coding` | 19 | 19 |
 | `incident` | 20 | 20 |
 | `review` | 18 | 18 |

@@ -101,7 +101,7 @@ func runGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 func (c cliCall) renderObjects(kind resourceKind, items []apiclient.V2Object, data any, wide bool) int {
 	if c.of.Format == outputName && c.of.Query == "" {
 		for _, o := range items {
-			_, _ = fmt.Fprintf(c.stdout, "%s/%s\n", kind.Singular, o.Metadata.Name)
+			_, _ = fmt.Fprintf(termWriter(c.stdout), "%s/%s\n", kind.Singular, o.Metadata.Name)
 		}
 		return exitOK
 	}
@@ -128,7 +128,7 @@ func writeResourceTable(w io.Writer, kind resourceKind, items []apiclient.V2Obje
 		_, _ = fmt.Fprintln(w, "No resources found.")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, strings.Join(columnsFor(kind, wide), "\t"))
 	for _, o := range items {
 		row := []string{o.Metadata.Name, dash(o.Metadata.Namespace), objectStatus(o), objectAge(o)}
@@ -276,7 +276,7 @@ func printDescribe(w io.Writer, kind resourceKind, res describeResult) {
 	}
 	if conds, _ := o.Spec["conditions"].([]any); len(conds) > 0 {
 		_, _ = fmt.Fprintln(w, "Conditions:")
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "  TYPE\tSTATUS\tREASON\tMESSAGE")
 		for _, c := range conds {
 			m, _ := c.(map[string]any)
@@ -286,7 +286,7 @@ func printDescribe(w io.Writer, kind resourceKind, res describeResult) {
 	}
 	if len(res.Events) > 0 {
 		_, _ = fmt.Fprintln(w, "Events:")
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "  AT\tKIND\tSTATUS\tMESSAGE")
 		for _, e := range res.Events {
 			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", e.At, e.Kind, dash(e.Status), e.Title)

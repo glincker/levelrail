@@ -1,0 +1,43 @@
+{
+  "open": "CSV de redirecionamentos",
+  "title": "CSV de redirecionamentos de domínios",
+  "description": "Exporte os redirecionamentos de todos os domínios de apps ou importe um arquivo e revise antes de aplicar. Os redirecionamentos ausentes do arquivo são mantidos.",
+  "export": "Exportar CSV",
+  "exporting": "Exportando...",
+  "choose": "Escolher arquivo CSV",
+  "reading": "Lendo...",
+  "exported_one": "{{count}} redirecionamento exportado",
+  "exported_other": "{{count}} redirecionamentos exportados",
+  "blocked": "Nada pode ser aplicado enquanto alguma linha tiver um problema.",
+  "tableLabel": "Alterações de redirecionamento",
+  "line": "Linha",
+  "change": "Alteração",
+  "domain": "Domínio",
+  "target": "URL de destino",
+  "status": "Status",
+  "action": {
+    "add": "Adicionar",
+    "change": "Alterar",
+    "unchanged": "Sem alteração"
+  },
+  "nothing": "O arquivo corresponde aos redirecionamentos salvos. Não há nada para aplicar.",
+  "apply_one": "Aplicar {{count}} alteração",
+  "apply_other": "Aplicar {{count}} alterações",
+  "applying": "Aplicando...",
+  "applied_one": "{{count}} redirecionamento aplicado",
+  "applied_other": "{{count}} redirecionamentos aplicados",
+  "applyFailed": "A linha {{line}} falhou após {{applied}} aplicados: {{message}}",
+  "needDeploy": "Aplicar redirecionamentos exige acesso de deploy.",
+  "problem": {
+    "header": "A primeira linha deve ser app,domain,target_url,status_code",
+    "columns": "Linha {{line}}: eram esperadas 4 colunas, há {{got}}",
+    "status": "Linha {{line}}: status_code deve ser 301, 302, 307 ou 308",
+    "required": "Linha {{line}}: app e domain são obrigatórios",
+    "target": "Linha {{line}}: target_url deve ser uma URL http ou https absoluta",
+    "repeated": "Linha {{line}}: {{domain}} já aparece na linha {{first}}",
+    "notOwned": "Linha {{line}}: {{domain}} não é um domínio do app {{app}}",
+    "self": "Linha {{line}}: {{domain}} não pode redirecionar para si mesmo",
+    "loop": "Linha {{line}}: {{target}} já redireciona de volta para {{domain}}, o que criaria um loop",
+    "tooLong": "Linha {{line}}: a cadeia de redirecionamentos a partir de {{domain}} é longa demais"
+  }
+}

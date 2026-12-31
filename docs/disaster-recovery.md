@@ -432,4 +432,9 @@ Local snapshots, verification, and the offline restore commands.
 Rotate the key, then refresh your escrow bundle.
 
 </Card>
+<Card title="Restore by hand" href="/manual-restore">
+
+Load app and database backups with standard tools.
+
+</Card>
 </CardGroup>

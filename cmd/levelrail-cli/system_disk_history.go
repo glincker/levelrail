@@ -82,7 +82,7 @@ func printDiskHistory(out io.Writer, r apiclient.DiskHistory, rows int) {
 	if t := r.TrackRecord; t != nil {
 		_, _ = fmt.Fprintf(out, "track record: %d of %d past %d-day forecasts held, off by %s on average\n\n", t.WithinRange, t.Checks, t.HorizonDays, humanBytes(t.MeanAbsErrorBytes))
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tFREE\tTOTAL\tIMAGES\tCONTAINERS\tVOLUMES\tBUILD CACHE")
 	for _, s := range thinSamples(r.Samples, rows) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", s.At.UTC().Format(time.DateTime),

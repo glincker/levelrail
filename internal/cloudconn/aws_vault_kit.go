@@ -34,34 +34,34 @@ const VaultPolicyName = "levelrail-aws"
 
 // BuildVaultKit renders the kit. The IAM permission policy comes from the capability registry.
 func BuildVaultKit(in VaultKitInput) (VaultKit, error) {
-	if !awsAccountRe.MatchString(in.AccountID) {
+	if !awsAccountRe().MatchString(in.AccountID) {
 		return VaultKit{}, invalid("account_id must be a 12 digit AWS account id")
 	}
-	if !principalRe.MatchString(in.PrincipalARN) {
+	if !principalRe().MatchString(in.PrincipalARN) {
 		return VaultKit{}, invalid("vault principal must be an IAM account, role or user ARN")
 	}
-	if in.Region != "" && !awsRegionRe.MatchString(in.Region) {
+	if in.Region != "" && !awsRegionRe().MatchString(in.Region) {
 		return VaultKit{}, invalid("region must be an AWS region such as eu-west-1")
 	}
 	mount := strings.Trim(in.Mount, "/")
 	if mount == "" {
 		mount = "aws"
 	}
-	if !vaultMountRe.MatchString(mount) {
+	if !vaultMountRe().MatchString(mount) {
 		return VaultKit{}, invalid("vault_mount is not a valid mount path")
 	}
 	vrole := in.VaultRole
 	if vrole == "" {
 		vrole = "levelrail"
 	}
-	if !vaultRoleRe.MatchString(vrole) {
+	if !vaultRoleRe().MatchString(vrole) {
 		return VaultKit{}, invalid("vault_role is not valid")
 	}
 	if strings.ContainsAny(in.Namespace, " \r\n\t'\"") {
 		return VaultKit{}, invalid("vault_namespace is not valid")
 	}
 	opt := PolicyOptions{RoleName: in.RoleName, Regions: in.Regions, HostedZoneIDs: in.HostedZones, NamePrefix: in.NamePrefix}
-	if !roleNameRe.MatchString(opt.filled().RoleName) {
+	if !roleNameRe().MatchString(opt.filled().RoleName) {
 		return VaultKit{}, invalid("role name must be 1 to 64 IAM name characters")
 	}
 	opt = opt.filled()

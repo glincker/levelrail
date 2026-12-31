@@ -172,7 +172,7 @@ func printGuardrailFix(w io.Writer, plan guardrailFix) {
 	if len(plan.Changes) == 0 {
 		_, _ = fmt.Fprintln(w, "no limit to change")
 	} else {
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "limit\tnow\tnew\tset by server")
 		for _, ch := range plan.Changes {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", ch.Field, guardrailValue(ch.Field, ch.From), guardrailValue(ch.Field, ch.To), sanitizeServerText(ch.Server))
@@ -221,7 +221,7 @@ func printBuildGuardrails(w io.Writer, g apiclient.BuildGuardrails) {
 		if n.Envelope.Exhausted {
 			_, _ = fmt.Fprintln(w, "warning:  not enough free memory for one build; free memory or build on another server")
 		}
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		e, s := n.Effective, n.Envelope
 		_, _ = fmt.Fprintln(tw, "limit\tin effect\tsafe default")
 		_, _ = fmt.Fprintf(tw, "builds at once\t%s\t%s\n", limitText(e.MaxConcurrent, ""), limitText(s.MaxConcurrent, ""))

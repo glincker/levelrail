@@ -24,7 +24,7 @@ func runPipelinesTemplates(prog string, args []string, stdout, stderr io.Writer,
 	if len(pos) == 0 {
 		list := pipeline.Catalog()
 		return c.write(of, list, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tLANGUAGE\tNAME\tDESCRIPTION")
 			for _, t := range list {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", t.ID, t.Language, t.Name, t.Description)
@@ -100,7 +100,7 @@ func runPipelinesFixes(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "no known fix matches this run")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "JOB\tFIX\tKIND\tHINT")
 		for _, f := range fixes {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", f.Job, f.Code, f.Kind, f.Hint)
@@ -145,7 +145,7 @@ func runPipelinesInsights(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("pipeline insights for %q: %w", pos[1], err))
 	}
 	return c.write(of, in, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "JOB\tRUNS\tFAIL%\tP50\tLAST\tFLAKY")
 		for _, j := range in.Jobs {
 			flaky := ""
@@ -157,7 +157,7 @@ func runPipelinesInsights(prog string, args []string, stdout, stderr io.Writer, 
 		_ = tw.Flush()
 		if len(in.Steps) > 0 {
 			_, _ = fmt.Fprintln(stdout, "\nsteps that failed or are flaky")
-			tw = tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw = tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "STEP\tRUNS\tFAIL%\tP50\tFLAKY")
 			for _, st := range in.Steps {
 				flaky := ""
@@ -182,7 +182,7 @@ func runPipelinesInsights(prog string, args []string, stdout, stderr io.Writer, 
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "\nlatest run vs run %s\n", in.DiffBaseID)
-		tw = tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "JOB\tBEFORE\tNOW\tCHANGE")
 		for _, d := range in.Diff {
 			_, _ = fmt.Fprintf(tw, "%s\t%ds\t%ds\t%+ds (%+.0f%%)\n", d.Job, d.BaselineSeconds, d.CurrentSeconds, d.DeltaSeconds, d.DeltaPercent)

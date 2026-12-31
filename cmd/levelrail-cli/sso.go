@@ -146,7 +146,7 @@ func parseSSOMapping(raw string) (apiclient.SSOGroupMapping, error) {
 }
 
 func (c cliCtx) printMappings(m apiclient.SSOGroupMappings) {
-	tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "GROUP\tROLE\tPRIORITY")
 	for _, x := range m.Mappings {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\n", x.Group, x.RoleID, x.Priority)

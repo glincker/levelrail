@@ -5,6 +5,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/vmruntime"
 )
 
 // jsonExempt lists leaf commands that intentionally have no --json, each
@@ -38,14 +40,13 @@ var jsonExempt = map[string]string{
 	"builder start":                 "host-local lifecycle command, prints progress lines",
 	"builder stop":                  "host-local lifecycle command, prints nothing on success",
 	"builder logout":                "host-local cleanup, prints one line",
+	"uninstall":                     "host-local removal with typed confirmations, --plan lists paths",
 	"vm destroy":                    "alias of vm uninstall, host-local lifecycle command, prints one line",
-	"vm init":                       "host-local lifecycle command, prints progress lines",
-	"vm start":                      "host-local lifecycle command, prints the dashboard URL",
-	"vm recreate":                   "host-local lifecycle command, prints progress lines",
 	"vm restart":                    "host-local lifecycle command, prints the dashboard URL",
 	"vm stop":                       "host-local lifecycle command, prints one line",
 	"vm logs":                       "streams guest log text to the terminal, no data an agent branches on",
 	"vm shell":                      "interactive guest shell, needs a TTY",
+	"vm reset-password":             "shows a new password to a person once, never as data",
 	"vm set":                        "host-local setting change, prints one line",
 	"vm export":                     "host-local archive writer, prints the path and checksum",
 	"vm reset":                      "host-local deletion, prints the deleted paths",
@@ -57,6 +58,9 @@ var jsonExempt = map[string]string{
 	"vm autostart status":           "one line, vm status --json holds the result",
 	"vm recheck":                    "host-local check, the exit code is the answer and vm status --json holds the result",
 	"vm watch":                      "long running host-local watcher that logs lines",
+	"vm config export":              "writes the file named on the command line, prints one line",
+	"vm config apply":               "shows the changes and asks, the exit code is the answer",
+	"vm import":                     "asks before restoring, the exit code is the answer",
 	"vm share add":                  "host-local setting change, prints one line",
 	"vm share rm":                   "host-local setting change, prints one line",
 	"vm share list":                 "has --json, but its flags parse behind the experimental gate where this probe cannot see them (see vm_share_test)",
@@ -97,6 +101,10 @@ func TestEveryLeafCommandSupportsJSON(t *testing.T) {
 		lookup := func(k string) (string, bool) {
 			if k == envAPIURL {
 				return "http://127.0.0.1:1", true
+			}
+			// vm commands must not act on this computer; flags are parsed before the gate.
+			if k == vmruntime.EnvEnabled {
+				return "off", true
 			}
 			return "", false
 		}

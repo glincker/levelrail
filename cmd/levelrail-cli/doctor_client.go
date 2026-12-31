@@ -11,6 +11,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os/exec"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -18,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/clistyle"
 	"github.com/glincker/levelrail/internal/cliupdate"
+	"github.com/glincker/levelrail/internal/macosrt"
 )
 
 // Thresholds and timeouts for the client-side checks, all overridable from the environment.
@@ -83,6 +86,8 @@ type doctorClientDeps struct {
 	// CachedServerVersion is the version an earlier command recorded for this server, or empty.
 	CachedServerVersion func(serverURL string) string
 	CLIVersion          string
+	// SystemProxy returns "scutil --proxy" output on macOS; nil skips the comparison.
+	SystemProxy func() (string, error)
 }
 
 type doctorClientRun struct {
@@ -157,7 +162,8 @@ func (r *doctorClientRun) checkProfile() doctorClientCheck {
 			c.Status, c.Why = doctorFail, "the saved token has expired"
 			c.Next = []string{loginFix(r.in.Prog, r.in.Profile, r.in.APIURL)}
 			c.Message += ", token expired"
-		case left < r.wait(envExpiryWarnWindow, defaultExpiryWarnWindow):
+		// The managed VM's token is short lived by design and vm login renews it.
+		case r.in.Profile != apiclient.LocalProfile && left < r.wait(envExpiryWarnWindow, defaultExpiryWarnWindow):
 			c.Status, c.Why = doctorWarn, "the saved token expires soon"
 			c.Next = []string{loginFix(r.in.Prog, r.in.Profile, r.in.APIURL)}
 			c.Message += ", token expires in " + humanLeft(left)
@@ -363,7 +369,7 @@ func (r *doctorClientRun) checkAPI(ctx context.Context) doctorClientCheck {
 	}
 	path, token := "/api/v1/instance", ""
 	if r.in.Token != "" {
-		if err := apiclient.CheckCleartextHTTP(r.in.APIURL, false, r.d.LookupEnv); err != nil {
+		if err := apiclient.CheckPinnedCleartext(r.in.APIURL, r.d.LookupEnv); err != nil {
 			c.Status, c.Message = doctorSkipped, "not sending the token over plain http to a remote host"
 			return c
 		}
@@ -454,7 +460,9 @@ func (r *doctorClientRun) checkProxy() doctorClientCheck {
 		c.Status, c.Message = doctorOK, "no proxy applies to this server"
 		if r.proxyVar != "" {
 			c.Message = r.proxyVar
+			return c
 		}
+		r.checkSystemProxy(&c)
 		return c
 	}
 	c.Status = doctorWarn
@@ -463,6 +471,35 @@ func (r *doctorClientRun) checkProxy() doctorClientCheck {
 	c.Why = "a proxy in the way is a common cause of timeouts and certificate errors"
 	c.Next = []string{"if the server is on your own network, add its host to NO_PROXY"}
 	return c
+}
+
+// checkSystemProxy warns when the browser goes through a proxy that this command does not use.
+func (r *doctorClientRun) checkSystemProxy(c *doctorClientCheck) {
+	if r.d.SystemProxy == nil || isLoopbackName(r.host) {
+		return
+	}
+	out, err := r.d.SystemProxy()
+	if err != nil {
+		return
+	}
+	p := macosrt.ParseSystemProxy(out)
+	addr, name := p.HTTPS, "HTTPS_PROXY"
+	if r.u.Scheme == "http" {
+		addr, name = p.HTTP, "HTTP_PROXY"
+	}
+	switch {
+	case p.Bypasses(r.host):
+	case addr != "":
+		c.Status = doctorWarn
+		c.Message = "macOS uses the proxy " + addr + ", this command does not"
+		c.Why = "the browser can reach a server that the command line cannot"
+		c.Next = []string{"export " + name + "=http://" + addr}
+	case p.Script:
+		c.Status = doctorWarn
+		c.Message = "macOS uses an automatic proxy script, which this command cannot follow"
+		c.Why = "the browser can reach a server that the command line cannot"
+		c.Next = []string{"ask for the proxy address, then: export " + name + "=http://<host:port>"}
+	}
 }
 
 func (r *doctorClientRun) checkSkew() doctorClientCheck {
@@ -648,7 +685,15 @@ func printDoctorClientHuman(w io.Writer, st clistyle.Styler, rep doctorClientRep
 }
 
 func doctorClientDepsFromEnv(prog string, lookupEnv func(string) (string, bool)) doctorClientDeps {
+	var systemProxy func() (string, error)
+	if runtime.GOOS == "darwin" {
+		systemProxy = func() (string, error) {
+			out, err := exec.CommandContext(context.Background(), "scutil", "--proxy").Output()
+			return string(out), err
+		}
+	}
 	return doctorClientDeps{
+		SystemProxy:  systemProxy,
 		LookupEnv:    lookupEnv,
 		Now:          time.Now,
 		LookupIPAddr: net.DefaultResolver.LookupIPAddr,

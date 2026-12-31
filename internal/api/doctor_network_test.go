@@ -6,11 +6,13 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // fakeDoctorDoer is a hand-written doctorHTTPDoer fake, the same
@@ -232,5 +234,39 @@ func TestDoctorRunNetworkChecks_ReturnsAllRegisteredCodes(t *testing.T) {
 	}
 	for _, code := range wantCodes {
 		doctorCheckByCode(t, checks, code)
+	}
+}
+
+func TestDoctorFetchPublicIP_HidesTheBody(t *testing.T) {
+	client := fakeDoctorDoer{respond: func(*http.Request) (*http.Response, error) {
+		return fakeDoctorResponse(http.StatusOK, "internal-page-text", nil), nil
+	}}
+	_, err := doctorFetchPublicIP(context.Background(), client, "https://ip.example.com")
+	if err == nil || strings.Contains(err.Error(), "internal-page-text") {
+		t.Fatalf("error = %v, want one without the body", err)
+	}
+}
+
+func TestDoctorPublicIPClient_StaysOutside(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.doctorHTTPClient = nil
+	followed := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/hop" {
+			http.Redirect(w, r, "/ip", http.StatusFound)
+			return
+		}
+		followed = r.URL.Path == "/ip"
+		_, _ = io.WriteString(w, "203.0.113.7")
+	}))
+	defer srv.Close()
+
+	t.Setenv(netguard.AllowPrivateEnv, "false")
+	if ip, err := doctorFetchPublicIP(context.Background(), rt.doctorPublicIPClient(), srv.URL); err == nil {
+		t.Fatalf("loopback answered %q, want a refusal", ip)
+	}
+	t.Setenv(netguard.AllowPrivateEnv, "true")
+	if ip, err := doctorFetchPublicIP(context.Background(), rt.doctorPublicIPClient(), srv.URL+"/hop"); err == nil || followed {
+		t.Fatalf("redirect gave %q, followed %v, want a refusal", ip, followed)
 	}
 }

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -47,7 +46,7 @@ func readProviderToken(stderr io.Writer) (string, error) {
 		tok, err := promptHidden(stderr, "API token: ")
 		return strings.TrimSpace(tok), err
 	}
-	line, err := bufio.NewReader(io.LimitReader(providerStdin, providerTokenMaxBytes)).ReadString('\n')
+	line, err := readTyped(io.LimitReader(providerStdin, providerTokenMaxBytes))
 	if err != nil && !errors.Is(err, io.EOF) {
 		return "", errors.New("could not read the token from stdin")
 	}

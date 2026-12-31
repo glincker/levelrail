@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -70,5 +72,23 @@ func TestDatabasesImport_StdinForwardedIntact(t *testing.T) {
 	}
 	if !bytes.Equal(posted, dump) {
 		t.Errorf("posted %q, want %q", posted, dump)
+	}
+}
+
+func TestDatabasesImport_OversizeFileIsNotUploaded(t *testing.T) {
+	var posted bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		posted = posted || r.Method == http.MethodPost
+		_, _ = io.WriteString(w, `{"database":"mydb","engine":"postgres","empty":true,"max_bytes":3}`)
+	}))
+	t.Cleanup(srv.Close)
+	in := filepath.Join(t.TempDir(), "dump.sql")
+	if err := os.WriteFile(in, []byte("select 1;"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	code, stderr := runDBImport(strings.NewReader(""), "mydb", "--in", in, "--api-url", srv.URL)
+	if code == exitOK || posted || !strings.Contains(stderr, "databases.import_max_bytes") {
+		t.Fatalf("code=%d posted=%t stderr=%q", code, posted, stderr)
 	}
 }

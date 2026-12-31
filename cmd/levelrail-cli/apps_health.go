@@ -280,7 +280,7 @@ func runAppsHealthDiscover(prog string, args []string, stdout, stderr io.Writer,
 // printHealthDiscoveryTable renders every attempted path and its real
 // outcome, not just whichever one (if any) looked like a match.
 func printHealthDiscoveryTable(out io.Writer, result healthDiscoveryResponse) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PATH\tRESULT\tLATENCY\tDETAIL")
 	for _, a := range result.Attempts {
 		status := "failed"

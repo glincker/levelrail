@@ -15,5 +15,7 @@
   "servers": "服务器",
   "apps": "应用",
   "backups": "备份",
-  "alerts": "正在触发的告警"
+  "alerts": "正在触发的告警",
+  "revokeTitle": "要撤销 {{name}} 的链接吗？",
+  "revokeBody": "使用此链接的屏幕将变为空白。链接无法恢复。"
 }

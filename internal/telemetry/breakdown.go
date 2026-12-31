@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -114,6 +115,29 @@ func normalizeSegment(s string) string {
 		return ":id"
 	}
 	return s
+}
+
+var (
+	templateParam = regexp.MustCompile(`\{[A-Za-z_][\w.-]{0,63}\}`)
+	plainWords    = regexp.MustCompile(`^[a-z]{1,15}([-_][a-z]{1,15})+$`)
+	fileExtension = regexp.MustCompile(`\.[A-Za-z][A-Za-z0-9]{0,4}$`)
+)
+
+// MaskPathIDs replaces every segment of path that looks like an identifier or a
+// token with ":id". Unlike NormalizeRoute it keeps the full depth, "{name}"
+// templates, long names made of plain words and a file's extension.
+func MaskPathIDs(path string) string {
+	parts := strings.Split(path, "/")
+	for i, p := range parts {
+		rest := templateParam.ReplaceAllString(p, "")
+		ext := fileExtension.FindString(rest)
+		stem := strings.TrimSuffix(rest, ext)
+		if plainWords.MatchString(stem) || normalizeSegment(stem) == stem {
+			continue
+		}
+		parts[i] = ":id" + ext
+	}
+	return strings.Join(parts, "/")
 }
 
 // ObserveRoute records one request into the window's route and status maps.

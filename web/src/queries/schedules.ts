@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { useApiMutation } from './useApiMutation'
 
 export type ScheduleKind =
   | 'backup'
@@ -22,6 +23,8 @@ export interface ScheduleEntry {
   at: string
   ends_at?: string
   timezone?: string
+  // Set only on rows the viewer may run now.
+  run_path?: string
 }
 
 export interface ScheduleOverview {
@@ -44,3 +47,16 @@ export function useScheduleOverview() {
 }
 
 // ref: 67e417217981
+
+export function useRunScheduleNow(path: string) {
+  return useApiMutation<void, void>({
+    meta: { errorToast: false },
+    fn: async () => {
+      await apiRequest<unknown>(path, {
+        method: 'POST',
+        fallbackMessage: 'run schedule failed',
+      })
+    },
+    invalidate: [],
+  })
+}

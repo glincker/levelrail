@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import commonEn from '../locales/en/common.json'
 import { DeleteAppDialog } from './DeleteAppDialog'
 
@@ -79,5 +80,17 @@ describe('DeleteAppDialog backup retention line', () => {
   it('says how long existing backups stay', async () => {
     openDialog(2)
     expect(await screen.findByText(/backups stay 30 days/)).toBeInTheDocument()
+  })
+})
+
+describe('DeleteAppDialog CLI commands', () => {
+  it('shows export and delete commands for this app', async () => {
+    openDialog(0)
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Delete from the CLI' }))
+    const hints = await screen.findByTestId('cli-hints')
+    expect(hints).toHaveTextContent('apps export web')
+    expect(hints).toHaveTextContent('apps delete web')
   })
 })

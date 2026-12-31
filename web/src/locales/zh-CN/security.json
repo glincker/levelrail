@@ -16,7 +16,8 @@
       "exposure": "暴露面",
       "advisories": "安全公告",
       "server": "服务器",
-      "encryption": "加密"
+      "encryption": "加密",
+      "reports": "浏览器报告"
     },
     "loadError": "无法加载安全中心。",
     "retry": "重试"
@@ -708,5 +709,14 @@
       "db_external_plain": "修改外部数据库的 TLS 模式。",
       "backup_seal_unproven": "向该目标运行一次数据库备份。"
     }
+  },
+  "reports": {
+    "hint": "控制平面启动以来浏览器发送的内容安全策略违规。",
+    "failed": "无法加载浏览器报告。",
+    "loading": "正在加载报告",
+    "empty": "未报告任何违规。",
+    "directive": "指令",
+    "blocked": "被阻止的来源",
+    "count": "次数"
   }
 }

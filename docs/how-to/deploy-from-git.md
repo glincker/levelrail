@@ -37,7 +37,7 @@ levelrail-cli apps git-source set web --repo https://github.com/acme/web --branc
 levelrail-cli apps git-source get web
 ```
 
-`--deploy` starts a build right away. With a pasted URL, add the webhook at your forge yourself, see [Git integrations](/git-integrations).
+`--deploy` starts a build right away and waits for it. The same is true of `apps git-source deploy web`: it exits with the deploy result (non-zero when it failed, was blocked or timed out), and `--wait=false` returns once the build starts. With a pasted URL, add the webhook at your forge yourself, see [Git integrations](/git-integrations).
 </Tab>
 </Tabs>
 

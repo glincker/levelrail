@@ -64,7 +64,7 @@ func runComposeLogs(prog string, args []string, stdout, stderr io.Writer, lookup
 	sort.SliceStable(lines, func(i, j int) bool { return lines[i].at.Before(lines[j].at) })
 	return renderCompose(stdout, stderr, cmd, lines, func() {
 		for _, l := range lines {
-			_, _ = fmt.Fprintf(stdout, "%-12s | %s %s\n", l.svc, l.at.Format(time.RFC3339), strings.TrimRight(l.msg, "\n"))
+			_, _ = fmt.Fprintf(stdout, "%-12s | %s %s\n", l.svc, l.at.Format(time.RFC3339), safeLogText(strings.TrimRight(l.msg, "\n")))
 		}
 	})
 }
@@ -106,19 +106,28 @@ func runComposeRedeploy(prog string, args []string, stdout, stderr io.Writer, lo
 
 func runComposeRollback(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var revision int
-	cmd, code, ok := parseComposeCmd(prog, "compose rollback", "compose rollback <app> [--revision N]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var wf *stackWaitFlags
+	cmd, code, ok := parseComposeCmd(prog, "compose rollback", "compose rollback <app> [--revision N] "+stackWaitUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		wf = bindStackWaitFlags(fs)
 		fs.IntVar(&revision, "revision", 0, "revision to re-apply (default: the one before the latest)")
 	})
 	if !ok {
 		return code
 	}
+	if err := wf.snapshot(cmd.client, cmd.args[0]); err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
+	}
 	res, err := cmd.client.RollbackComposeStack(context.Background(), cmd.args[0], revision)
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("compose rollback %q: %w", cmd.args[0], err))
 	}
-	return renderCompose(stdout, stderr, cmd, res, func() {
+	human := func() {
 		_, _ = fmt.Fprintf(stdout, "%s: rolled back to revision %d (now revision %d)\n", res.AppID, res.RolledBackTo, res.Deploy.Revision)
-	})
+	}
+	if *wf.on {
+		return renderStackWait(cmd.client, wf, res.Deploy.Services, res, cmd.of, cmd.json, stdout, stderr, lookupEnv, human)
+	}
+	return renderCompose(stdout, stderr, cmd, res, human)
 }
 
 func runComposeDown(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

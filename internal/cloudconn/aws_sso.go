@@ -20,6 +20,9 @@ import (
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
+// ssoMaskOwner owns the rotating values of one scope, a start URL or an AWS account, so a busy one evicts only its own.
+func ssoMaskOwner(scope string) string { return "minted:aws-sso:" + scope }
+
 const (
 	ssoGrantDevice  = "urn:ietf:params:oauth:grant-type:device_code"
 	ssoGrantRefresh = "refresh_token"
@@ -154,7 +157,7 @@ func ValidateSSOStart(startURL, region string) error {
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return invalid("start_url must be an https IAM Identity Center start URL")
 	}
-	if !awsRegionRe.MatchString(region) {
+	if !awsRegionRe().MatchString(region) {
 		return invalid("sso_region must be an AWS region such as eu-west-1")
 	}
 	return nil
@@ -164,7 +167,7 @@ func validateSSOConfig(cfg Config) error {
 	if err := ValidateSSOStart(cfg.StartURL, cfg.SSORegion); err != nil {
 		return err
 	}
-	if !awsAccountRe.MatchString(cfg.AccountID) {
+	if !awsAccountRe().MatchString(cfg.AccountID) {
 		return invalid("account_id must be a 12 digit AWS account id for aws_sso")
 	}
 	if !ssoRoleRe.MatchString(cfg.RoleName) {
@@ -175,7 +178,7 @@ func validateSSOConfig(cfg Config) error {
 
 // ssoEndpoint validates the region first so it can never alter the host the request goes to.
 func ssoEndpoint(base func(string) string, region, path string) (string, error) {
-	if !awsRegionRe.MatchString(region) {
+	if !awsRegionRe().MatchString(region) {
 		return "", invalid("sso_region must be an AWS region such as eu-west-1")
 	}
 	return base(region) + path, nil
@@ -269,7 +272,7 @@ func (c *SSOClient) Register(ctx context.Context, region, startURL, clientName s
 	if out.ClientID == "" || out.ClientSecret == "" {
 		return SSOBundle{}, errors.New("cloudconn: aws sso registration returned no client")
 	}
-	secretmask.Add(out.ClientSecret)
+	secretmask.AddOwned(ssoMaskOwner(startURL), out.ClientSecret)
 	return SSOBundle{ClientID: out.ClientID, ClientSecret: out.ClientSecret, ClientExpiresAt: out.ExpiresAt}, nil
 }
 
@@ -291,7 +294,7 @@ func (c *SSOClient) StartDevice(ctx context.Context, region, startURL string, b 
 	if err := c.do(ctx, http.MethodPost, ep, nil, in, &out); err != nil {
 		return SSODevice{}, err
 	}
-	secretmask.Add(out.DeviceCode)
+	secretmask.AddOwned(ssoMaskOwner(startURL), out.DeviceCode)
 	if out.Interval <= 0 {
 		out.Interval = 5
 	}
@@ -304,7 +307,7 @@ type ssoTokenResp struct {
 	ExpiresIn    int64  `json:"expiresIn"`
 }
 
-func (c *SSOClient) token(ctx context.Context, region string, in map[string]string, b SSOBundle, now time.Time) (SSOBundle, error) {
+func (c *SSOClient) token(ctx context.Context, region, startURL string, in map[string]string, b SSOBundle, now time.Time) (SSOBundle, error) {
 	in["clientId"], in["clientSecret"] = b.ClientID, b.ClientSecret
 	var out ssoTokenResp
 	ep, err := ssoEndpoint(c.OIDCBase, region, "/token")
@@ -317,8 +320,8 @@ func (c *SSOClient) token(ctx context.Context, region string, in map[string]stri
 	if out.AccessToken == "" {
 		return b, errors.New("cloudconn: aws sso returned no access token")
 	}
-	secretmask.Add(out.AccessToken)
-	secretmask.Add(out.RefreshToken)
+	secretmask.AddOwned(ssoMaskOwner(startURL), out.AccessToken)
+	secretmask.AddOwned(ssoMaskOwner(startURL), out.RefreshToken)
 	b.AccessToken, b.AccessExpiresAt, b.NeedsRelogin = out.AccessToken, now.Unix()+out.ExpiresIn, false
 	if out.RefreshToken != "" {
 		b.RefreshToken = out.RefreshToken
@@ -328,8 +331,8 @@ func (c *SSOClient) token(ctx context.Context, region string, in map[string]stri
 }
 
 // DeviceToken polls the device grant; pending and slow_down come back as sentinel errors.
-func (c *SSOClient) DeviceToken(ctx context.Context, region string, b SSOBundle, deviceCode string, now time.Time) (SSOBundle, error) {
-	out, err := c.token(ctx, region, map[string]string{"grantType": ssoGrantDevice, "deviceCode": deviceCode}, b, now)
+func (c *SSOClient) DeviceToken(ctx context.Context, region, startURL string, b SSOBundle, deviceCode string, now time.Time) (SSOBundle, error) {
+	out, err := c.token(ctx, region, startURL, map[string]string{"grantType": ssoGrantDevice, "deviceCode": deviceCode}, b, now)
 	var he *SSOHTTPError
 	if errors.As(err, &he) {
 		switch he.Code {
@@ -345,8 +348,8 @@ func (c *SSOClient) DeviceToken(ctx context.Context, region string, b SSOBundle,
 }
 
 // Refresh exchanges the refresh token for a new access token.
-func (c *SSOClient) Refresh(ctx context.Context, region string, b SSOBundle, now time.Time) (SSOBundle, error) {
-	return c.token(ctx, region, map[string]string{"grantType": ssoGrantRefresh, "refreshToken": b.RefreshToken}, b, now)
+func (c *SSOClient) Refresh(ctx context.Context, region, startURL string, b SSOBundle, now time.Time) (SSOBundle, error) {
+	return c.token(ctx, region, startURL, map[string]string{"grantType": ssoGrantRefresh, "refreshToken": b.RefreshToken}, b, now)
 }
 
 func (c *SSOClient) portalGet(ctx context.Context, region, path, token string, q url.Values, out any) error {
@@ -436,8 +439,8 @@ func (c *SSOClient) RoleCredentials(ctx context.Context, region, token, accountI
 	if out.Creds.AccessKeyID == "" || out.Creds.Secret == "" {
 		return AWSKeys{}, errors.New("cloudconn: aws sso returned no role credentials")
 	}
-	secretmask.Add(out.Creds.Secret)
-	secretmask.Add(out.Creds.Session)
+	secretmask.AddOwned(ssoMaskOwner(accountID), out.Creds.Secret)
+	secretmask.AddOwned(ssoMaskOwner(accountID), out.Creds.Session)
 	return AWSKeys{AccessKeyID: out.Creds.AccessKeyID, SecretAccessKey: out.Creds.Secret, SessionToken: out.Creds.Session, Expires: time.UnixMilli(out.Creds.Expiration)}, nil
 }
 
@@ -540,7 +543,7 @@ func (b *SSOBroker) save(ctx context.Context, name string, e *ssoEntry, nb SSOBu
 func (b *SSOBroker) refresh(ctx context.Context, c Connection, e *ssoEntry, cur SSOBundle) (SSOBundle, error) {
 	now := b.now()
 	if cur.RefreshToken != "" && (cur.ClientExpiresAt == 0 || now.Unix() < cur.ClientExpiresAt) {
-		nb, err := b.Client.Refresh(ctx, c.Config.SSORegion, cur, now)
+		nb, err := b.Client.Refresh(ctx, c.Config.SSORegion, c.Config.StartURL, cur, now)
 		if err == nil {
 			if err := b.save(ctx, c.Name, e, nb); err != nil {
 				return nb, err

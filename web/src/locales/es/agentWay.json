@@ -1,0 +1,25 @@
+{
+  "choose": "¿Cómo debe conectarse su agente de programación?",
+  "cli": {
+    "title": "CLI",
+    "badge": "Recomendado",
+    "tradeoff": "Llega a todos los comandos y no añade memoria en el servidor. Funciona con un token limitado o de solo lectura."
+  },
+  "mcp": {
+    "title": "MCP",
+    "badge": "Opcional",
+    "tradeoff": "Herramientas tipadas con confirmaciones.",
+    "client": "Cliente MCP",
+    "localTitle": "MCP local",
+    "localBody": "{{binary}} se ejecuta en su equipo y no añade memoria en el servidor. No hay nada que activar. Ponga el token en APP_API_TOKEN.",
+    "localLabel": "Configuración de MCP local"
+  },
+  "steps": {
+    "login": "Inicie sesión usted. Este token tiene su propio acceso, así que dé al agente el suyo más abajo.",
+    "loginLabel": "Comando de inicio de sesión",
+    "agent": "El agente pide un token de solo lectura. Una persona lo aprueba en el panel.",
+    "agentLabel": "Comando de inicio de sesión del agente",
+    "skills": "Instale las habilidades del agente para que conozca los comandos.",
+    "skillsLabel": "Comando para instalar habilidades"
+  }
+}

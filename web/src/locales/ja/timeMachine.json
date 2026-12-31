@@ -1,0 +1,105 @@
+{
+  "title": "タイムマシン",
+  "description": "このサーバーのすべてのバージョン。何が変わり、誰が行い、どう戻すかを確認できます。",
+  "search": "リソース名で検索",
+  "noMatch": "読み込み済みのポイントにその名前はありません。",
+  "older": "以前の項目を読み込む",
+  "pick": "ポイントを選ぶと変更内容が表示されます。",
+  "loadFailed": "履歴を読み込めませんでした。",
+  "accountFailed": "アカウントを確認できませんでした。",
+  "denied": {
+    "title": "管理者のみ",
+    "body": "履歴はサーバー全体が対象のため、管理者だけが開けます。"
+  },
+  "empty": {
+    "title": "ポイントはまだありません",
+    "body": "変更のたびにポイントが保存されます。今すぐ保存することもできます。"
+  },
+  "disabled": {
+    "title": "タイムマシンはオフです",
+    "body": "新しい変更は保存されていません。",
+    "action": "設定を開く"
+  },
+  "row": {
+    "server": "サーバー",
+    "added": "{{name}} を追加",
+    "changed": "{{name}} を変更",
+    "removed": "{{name}} を削除",
+    "noChanges": "リソースの変更なし",
+    "pinned": "固定済み",
+    "pin": "{{time}} のポイントを保持",
+    "moreActors_one": "{{who}} ほか {{count}} 人",
+    "moreActors_other": "{{who}} ほか {{count}} 人",
+    "moreChanges_one": "他 {{count}} 件",
+    "moreChanges_other": "他 {{count}} 件"
+  },
+  "detail": {
+    "title": "選択中のポイント",
+    "loadFailed": "このポイントを読み込めませんでした。",
+    "diffFailed": "比較できませんでした。",
+    "thisChange": "この変更",
+    "withNow": "現在との比較",
+    "firstPoint": "これが最も古いポイントのため、それ以前はありません。",
+    "noDifference": "リソースの差分はありません。",
+    "sameAsNow": "現在の状態と一致しています。",
+    "restoreAll": "すべて復元",
+    "restoreOne": "{{name}} を復元",
+    "close": "閉じる",
+    "fewer": "一部を表示",
+    "warning": "未取得: {{message}}",
+    "more_one": "他 {{count}} 件を表示",
+    "more_other": "他 {{count}} 件を表示",
+    "putBack": "{{name}} をこの変更前に戻す"
+  },
+  "restore": {
+    "undone": "最近削除した項目から戻しました: {{names}}",
+    "titleAll": "すべて復元",
+    "titleOne": "{{name}} を復元",
+    "subtitle": "まず計画を確認してください。削除は行われず、環境変数の値も変わりません。",
+    "planning": "計画を作成中",
+    "planFailed": "計画を作成できませんでした。",
+    "replanned": "確認中に状態が変わったため、計画を作り直しました。確認して実行してください。",
+    "matches": "すでに現在の状態と一致しています。",
+    "notes": "確認する前に",
+    "stays": "その後に作成され、そのまま残るもの",
+    "confirm": "復元する",
+    "restoring": "復元中...",
+    "done": "復元しました。",
+    "partly": "一部のリソースを復元できませんでした。",
+    "goBack": "この復元前のポイントに戻る",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "keptTitle": "現在のまま残るもの",
+    "kept": {
+      "domain": "ドメイン {{value}}",
+      "volume": "ボリューム {{value}}",
+      "label": "ラベル {{value}}",
+      "tag": "タグ {{value}}",
+      "env": "変数 {{value}}",
+      "secretRef": "シークレット参照 {{value}}",
+      "connection": "接続 {{value}}"
+    },
+    "titleOneAt": "{{name}} を {{when}} の状態に復元",
+    "titleAllAt": "すべてを {{when}} の状態に復元"
+  },
+  "notes": {
+    "undo_restore": "{{name}} は最近削除されました。復元すると削除が取り消され、変数とデータも戻ったあと、保存された設定が適用されます。",
+    "data_not_included": "{{name}} は定義のみ復元されます。データは含まれないため、バックアップから復元してください。",
+    "env_missing": "{{name}} には当時あった環境変数 {{key}} が現在ありません。手動で再設定してください。",
+    "other": "{{name}}: {{detail}}"
+  },
+  "save": {
+    "open": "今すぐポイントを保存",
+    "title": "ポイントを保存",
+    "subtitle": "保存したポイントは固定され、自動削除されません。",
+    "label": "ラベル (任意)",
+    "submit": "保存する",
+    "done": "ポイントを保存しました。"
+  },
+  "label": {
+    "add": "ラベルを追加",
+    "edit": "ラベルを編集",
+    "save": "ラベルを保存"
+  },
+  "recordingFailed": "{{when}} から記録に失敗しています: {{message}}。それ以降の変更はまだ履歴にありません。"
+}

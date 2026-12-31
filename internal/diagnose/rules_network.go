@@ -1,6 +1,7 @@
 package diagnose
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"slices"
@@ -131,6 +132,9 @@ func ruleHealthcheck(in Input, lines []line) *Cause {
 	if _, crashed := crashLine(lines); crashed {
 		return nil
 	}
+	if _, down := notStayingUp(in, lines); down {
+		return nil
+	}
 	c := &Cause{
 		Code:       CauseHealthcheckFail,
 		Title:      "Readiness check never passed",
@@ -206,6 +210,20 @@ var crashNeedles = []string{"cannot find module", "modulenotfounderror", "uncaug
 
 func crashLine(lines []line) (line, bool) { return firstContains(lines, crashNeedles...) }
 
+// notStayingUp returns the signal that the container exits instead of staying up.
+func notStayingUp(in Input, lines []line) (line, bool) {
+	for _, c := range in.Conditions {
+		if c.Status != "True" && slices.Contains(exitReasons, c.Reason) {
+			return line{"condition:" + c.Type + "." + c.Reason, cmp.Or(c.Message, c.Reason)}, true
+		}
+	}
+	// Docker drops port bindings when a container stops.
+	return firstContains(lines, "has no published tcp port")
+}
+
+// Literals keep diagnose off deploysafety; a test pins them to its constants.
+var exitReasons = []string{"CrashLoopBackOff", "ExitedDuringReadiness", "ExitedDuringStableWindow"}
+
 // ruleProcessCrashed reports a process that died at start, quoting the crash line.
 func ruleProcessCrashed(in Input, lines []line) *Cause {
 	l, ok := crashLine(lines)
@@ -258,7 +276,8 @@ func crashloopCause(in Input, lines []line) *Cause {
 	cl := in.Crashloop
 	firing := cl != nil && cl.Firing
 	exitFail := in.Facts.HasExit && in.Facts.ExitCode != 0
-	if !firing && !exitFail {
+	down, isDown := notStayingUp(in, lines)
+	if !firing && !exitFail && !isDown {
 		return nil
 	}
 	var ev []Signal
@@ -267,6 +286,9 @@ func crashloopCause(in Input, lines []line) *Cause {
 	}
 	if exitFail {
 		ev = append(ev, Signal{Source: "container_state", Excerpt: "exit code " + strconv.Itoa(in.Facts.ExitCode)})
+	}
+	if isDown {
+		ev = append(ev, evidence(down))
 	}
 	ev = append(ev, logTailEvidence(lines, crashTailLines)...)
 	return &Cause{

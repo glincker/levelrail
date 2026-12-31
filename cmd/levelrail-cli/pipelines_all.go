@@ -41,7 +41,7 @@ func printPipelineRunRows(out io.Writer, runs []apiclient.PipelineRunRow) {
 		_, _ = fmt.Fprintln(out, "no runs")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tAPP\tPIPELINE\t#\tSTATUS\tTRIGGER\tREF\tSHA\tSTARTED\tDURATION")
 	for _, r := range runs {
 		status := r.Status

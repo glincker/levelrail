@@ -3,6 +3,8 @@ package apiclient
 import (
 	"context"
 	"net/http"
+
+	"github.com/glincker/levelrail/internal/envrules"
 )
 
 // EnvMergeRequest is a batch of plain env changes applied in one server-side transaction.
@@ -21,6 +23,8 @@ type EnvMergeResult struct {
 	Missing     []string `json:"missing"`
 	Keys        []string `json:"keys"`
 	RebuildKeys []string `json:"rebuild_keys,omitempty"`
+	// Warnings never contain a value.
+	Warnings []envrules.Issue `json:"warnings,omitempty"`
 }
 
 // MergeAppEnv calls PUT /api/v1/apps/{name}/env. Unlike UpdateApp it touches

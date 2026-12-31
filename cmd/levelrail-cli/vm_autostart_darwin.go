@@ -12,13 +12,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/limadist"
 )
 
 const (
-	vmAutostartLog = "autostart.log"
+	vmAutostartLog = vmAutostartLogName
 	// launchd starts jobs with this minimal PATH.
 	vmLaunchdPath = "/usr/bin:/bin:/usr/sbin:/sbin"
 )
@@ -37,14 +36,6 @@ func systemAutostartHost() autostartHost {
 		lookPath:   exec.LookPath,
 		tempRoots:  []string{os.TempDir(), "/tmp", "/private/tmp", "/var/folders", "/private/var/folders"},
 	}
-}
-
-func autostartLabel() string {
-	name := "levelrail"
-	if b, err := brand.LoadEmbedded(); err == nil && b.BinaryName != "" {
-		name = b.BinaryName
-	}
-	return name + ".vm-autostart"
 }
 
 func (e *vmEnv) autostartPlist() string {
@@ -77,6 +68,9 @@ func (e *vmEnv) autostart(action string, host autostartHost, stdout io.Writer) e
 			state = "on (" + e.autostartPlist() + ")"
 		}
 		_, _ = fmt.Fprintf(stdout, "Autostart:  %s\n", state)
+		if gone := autostartBroken(e.autostartPlist()); gone != "" {
+			_, _ = fmt.Fprintf(stdout, "Problem:    %s\n", autostartBrokenLine(gone))
+		}
 		return nil
 	case "off":
 		removed, err := e.removeAutostart()
@@ -168,7 +162,7 @@ func renderAutostart(exe, path, log string) []byte {
 	<array><string>` + esc(exe) + `</string><string>vm</string><string>start</string></array>
 	<key>EnvironmentVariables</key>
 	<dict>
-		<key>` + vmruntime.EnvExperimental + `</key><string>on</string>
+		<key>` + vmruntime.EnvEnabled + `</key><string>on</string>
 		<key>PATH</key><string>` + esc(path) + `</string>
 	</dict>
 	<key>RunAtLoad</key><true/>
@@ -178,4 +172,13 @@ func renderAutostart(exe, path, log string) []byte {
 </dict>
 </plist>
 `)
+}
+
+// loginItemBroken is autostartBroken for this user's login item.
+func loginItemBroken() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return autostartBroken((&vmEnv{homeDir: home}).autostartPlist())
 }

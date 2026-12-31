@@ -184,7 +184,7 @@ func printDigitalOceanAction(w io.Writer, a apiclient.DigitalOceanAction) {
 }
 
 func printDigitalOceanWrite(w io.Writer, o apiclient.DigitalOceanWrite) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", o.Resource.Kind, orDash(o.Resource.ID), orDash(o.Resource.Name))
 	_ = tw.Flush()
 	if o.DryRun {

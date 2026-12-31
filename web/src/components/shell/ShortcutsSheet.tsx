@@ -6,6 +6,7 @@ import { useExperimentalFeatures } from '@/hooks/useExperimental'
 import { isFeatureLocked } from '@/lib/experimental'
 import { useRouteAvailable } from '@/lib/routeAvailability'
 import { DEPLOYMENT_SHORTCUTS } from '@/lib/deploymentsKeyboard'
+import { OVERVIEW_SHORTCUTS } from '@/components/overview/useOverviewHotkeys'
 import { CANVAS_SHORTCUTS, GO_TARGETS, OPEN_CLI_KEY } from '@/lib/shortcuts'
 
 interface Row {
@@ -77,11 +78,10 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
     { keys: ['#'], label: t('shortcutsSheet.delete') },
     { keys: ['z'], label: t('shortcutsSheet.undo') },
   ]
-  const appRows: Row[] = [
-    { keys: ['o'], label: t('shortcutsSheet.openApp') },
-    { keys: ['c'], label: t('shortcutsSheet.copyUrl') },
-    { keys: ['Shift', 'D'], label: t('shortcutsSheet.deploy') },
-  ]
+  const appRows: Row[] = OVERVIEW_SHORTCUTS.map((s) => ({
+    keys: [...s.keys],
+    label: t(`shortcutsSheet.${s.labelKey}`),
+  }))
   const canvasRows: Row[] = CANVAS_SHORTCUTS.map((s) => ({
     keys: s.keys.map((k) =>
       k === 'Arrows' ? t('shortcutsSheet.keyArrows') : k,

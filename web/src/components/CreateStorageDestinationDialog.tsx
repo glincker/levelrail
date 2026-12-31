@@ -26,6 +26,13 @@ import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
 import { storagePresetBrand } from '../lib/providerBrands'
 import type { StoragePreset } from '../types/storage'
+import {
+  parseStoragePaste,
+  planStoragePaste,
+  type StoragePaste,
+} from './backups/storagePaste'
+import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
+import { usePasteT } from './forms/usePasteT'
 
 interface FormState {
   name: string
@@ -79,6 +86,7 @@ export function CreateStorageDestinationDialog({
 } = {}) {
   const { t } = useTranslation('settings')
   const tx = useUntypedNamespaceT('connectSetup')
+  const tp = usePasteT()
   const [ownOpen, setOwnOpen] = useState(false)
   const open = hostOpen ?? ownOpen
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -115,6 +123,44 @@ export function CreateStorageDestinationDialog({
           ? (nextProvider?.default_region ?? REGION_HINT[next] ?? '')
           : prev.region,
     }))
+  }
+
+  // A paste for a provider this server does not offer is refused, so nothing changes.
+  const parsePaste = (text: string) => {
+    const paste = parseStoragePaste(text)
+    return paste && planStoragePaste(paste, providers) ? paste : null
+  }
+
+  function fillFromPaste(paste: StoragePaste): PasteFilled {
+    const before = form
+    const beforeConnection = connection
+    const plan = planStoragePaste(paste, providers)
+    const values = plan?.values ?? {}
+    if (plan?.preset) handlePresetChange(plan.preset)
+    // Typed keys replace a preselected saved key, or they would be ignored.
+    if (values.accessKeyId || values.secretAccessKey) savedKey.setPicked('')
+    setForm((prev) => ({ ...prev, ...values }))
+    const filled = [
+      plan?.preset && 'provider',
+      values.bucket && 'bucket',
+      values.region && 'region',
+      values.endpoint && 'endpoint',
+      values.accountId && 'accountId',
+      values.accessKeyId && 'accessKey',
+      values.secretAccessKey && 'secretKey',
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: paste.url
+        ? tp('bucket.what', {
+            provider: STORAGE_PRESET_LABEL[paste.url.preset],
+          })
+        : tp('storage.what'),
+      fields: filled.map((f) => tp(`field.${f}`)),
+      undo: () => {
+        setForm(before)
+        savedKey.setPicked(beforeConnection)
+      },
+    }
   }
 
   const presetCard = (id: StoragePreset): PresetCard => {
@@ -265,6 +311,16 @@ export function CreateStorageDestinationDialog({
               if (!missing) submit()
             }}
           >
+            <div className="mb-4">
+              <PasteToFill
+                secret
+                label={tp('storage.label')}
+                accepts={tp('storage.accepts')}
+                placeholder="AWS_ACCESS_KEY_ID=..."
+                parse={parsePaste}
+                fill={fillFromPaste}
+              />
+            </div>
             <RecommendFirstShell
               bare
               label={tx('storage.label')}

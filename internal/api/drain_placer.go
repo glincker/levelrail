@@ -318,7 +318,7 @@ func (e *moveExecutor) drainGroup(ctx context.Context, res nodemove.Resource, fr
 		changed = false
 		for i := range services {
 			svc := &services[i]
-			refs := serviceDatabaseRefs(svc)
+			refs := svc.DatabaseRefs()
 			key := store.NodeMoveKindApp + "/" + svc.Name
 			if done[svc.Name] || !e.sameNode(svc.NodeID, from) ||
 				(!seen[key] && !slices.ContainsFunc(refs, func(n string) bool { return linked[n] })) {

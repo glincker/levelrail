@@ -309,12 +309,12 @@ func (rt *Router) noFilterBaseline(ctx context.Context, name string, forced bool
 	if rt.deployAttempts == nil {
 		return ""
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	latest, found, err := rt.latestAttempt(ctx, name)
 	if err != nil {
 		rt.logger.Warn("api: git push webhook: deploy history unavailable, deploying unfiltered", slog.String("name", name), slog.String("error", err.Error()))
 		return "the deploy history could not be read"
 	}
-	if len(attempts) > 0 && attempts[0].Status != store.DeployAttemptStatusSucceeded {
+	if found && latest.Status != store.DeployAttemptStatusSucceeded {
 		return "the last deploy did not succeed"
 	}
 	return ""

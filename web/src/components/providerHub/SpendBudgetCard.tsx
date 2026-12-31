@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,9 @@ import {
 } from '@/queries/spendBudgets'
 import { BUDGET_BAR } from './hubFormat'
 import { SpendBudgetServers } from './SpendBudgetServers'
+import { NamedTargetField } from '@/components/kit/NamedTargetField'
+import { teamListQueryOptions } from '@/queries/teams'
+import { userListQueryOptions } from '@/queries/users'
 
 const WARN_DEFAULT = Number(import.meta.env.VITE_SPEND_WARN_PERCENT ?? 80)
 const SCOPES: readonly SpendScope[] = ['instance', 'team', 'user']
@@ -95,6 +99,22 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
     scopeId: first?.scopeId ?? '',
   }
   const { all, scope, scopeId } = target
+  const teams = useQuery({
+    ...teamListQueryOptions(),
+    retry: false,
+    enabled: scope === 'team',
+  }).data
+  const users = useQuery({
+    ...userListQueryOptions(),
+    retry: false,
+    enabled: scope === 'user',
+  }).data
+  const targets =
+    scope === 'team' && Array.isArray(teams)
+      ? teams.map((x) => ({ value: x.id, label: x.name }))
+      : scope === 'user' && Array.isArray(users)
+        ? users.map((x) => ({ value: x.id, label: x.display_name || x.email }))
+        : null
   const provider = all ? '' : hub.provider.id
   const targetId = scope === 'instance' ? '' : scopeId.trim()
   // The store versions each scope, scope id and provider row on its own.
@@ -276,14 +296,22 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
             <label htmlFor={`${uid}-id`} className={LABEL}>
               {t('scopeId')}
             </label>
-            <Input
+            <NamedTargetField
               id={`${uid}-id`}
+              options={targets}
               value={scopeId}
               disabled={!canEdit}
               aria-invalid={idBad}
               className="w-40"
-              onChange={(e) => {
-                setPicked({ ...target, scopeId: e.target.value })
+              placeholder={t(scope === 'team' ? 'pickTeam' : 'pickUser')}
+              onChange={(next) => {
+                setPicked({ ...target, scopeId: next })
+                // Another target has its own stored limit to load.
+                if (targets?.length) {
+                  setAmount(null)
+                  setCurrency(null)
+                  setEnforcement(null)
+                }
               }}
             />
           </div>

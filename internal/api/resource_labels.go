@@ -228,10 +228,13 @@ func (rt *Router) registerResourceLabelRoutes(mux *http.ServeMux) {
 }
 
 // filterNodesByLabels keeps nodes whose stored labels satisfy sel.
-func (rt *Router) filterNodesByLabels(ctx context.Context, nodes []store.Node, sel v2Selector) []store.Node {
+func (rt *Router) filterNodesByLabels(ctx context.Context, nodes []store.Node, sel v2Selector) ([]store.Node, error) {
 	var all map[string]map[string]string
 	if rt.multiNode != nil {
-		all, _ = rt.multiNode.store.ListNodeLabels(ctx)
+		var err error
+		if all, err = rt.multiNode.store.ListNodeLabels(ctx); err != nil {
+			return nil, fmt.Errorf("list node labels: %w", err)
+		}
 	}
 	out := nodes[:0:0]
 	for _, n := range nodes {
@@ -239,5 +242,5 @@ func (rt *Router) filterNodesByLabels(ctx context.Context, nodes []store.Node, s
 			out = append(out, n)
 		}
 	}
-	return out
+	return out, nil
 }

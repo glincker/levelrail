@@ -74,7 +74,7 @@ func cloudflareZonesCommands() map[string]apiCmd {
 }
 
 func printCloudflareZones(w io.Writer, zones []apiclient.CloudflareZone) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ZONE\tID\tPLAN\tSTATUS\tSSL\tHTTPS\tMIN TLS\tDEV\tCACHE")
 	for _, z := range zones {
 		s := z.Settings

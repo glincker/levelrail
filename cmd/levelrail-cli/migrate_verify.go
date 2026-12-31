@@ -128,7 +128,7 @@ func fillVerifyRequest(req *apiclient.MigrationVerifyRequest, only listFlag, tim
 func printVerifyReport(w io.Writer, rep apiclient.MigrationVerifyReport) {
 	_, _ = fmt.Fprintf(w, "Parity with %s: %s (%d blocking, %d warning, %d info)\n\n", rep.Platform, strings.ToUpper(rep.Verdict),
 		rep.Counts.Blocking, rep.Counts.Warning, rep.Counts.Info)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "AREA\tSOURCE\tHERE\tMATCHED\tBLOCKING\tWARNING\tINFO")
 	for _, c := range rep.Categories {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\t%d\t%d\n", c.Category, c.Source, c.Target, c.Matched, c.Blocking, c.Warning, c.Info)
@@ -136,7 +136,7 @@ func printVerifyReport(w io.Writer, rep apiclient.MigrationVerifyReport) {
 	_ = tw.Flush()
 	if len(rep.Differences) > 0 {
 		_, _ = fmt.Fprintln(w)
-		tw = tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SEVERITY\tAREA\tITEM\tDIFFERENCE\tFIX")
 		for _, d := range rep.Differences {
 			item := d.Subject
@@ -149,7 +149,7 @@ func printVerifyReport(w io.Writer, rep apiclient.MigrationVerifyReport) {
 	}
 	if len(rep.Probes) > 0 {
 		_, _ = fmt.Fprintln(w)
-		tw = tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DOMAIN\tSOURCE\tHERE")
 		for _, p := range rep.Probes {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", p.Domain, probeSummary(p.Source), probeSummary(p.Target))

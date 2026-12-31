@@ -45,7 +45,7 @@ func printProviderHub(out io.Writer, hub map[string]any) {
 	sv := hubMap(hub, "servers")
 	_, _ = fmt.Fprintf(out, "servers active=%v counted=%v unknown_outcome=%v\n", sv["active_count"], s["counted_servers"], s["unknown_outcome_servers"])
 	items, _ := sv["items"].([]any)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVER\tREGION\tSIZE\tSTATE\tCOUNTED\tACTOR")
 	for _, it := range items {
 		m, _ := it.(map[string]any)

@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 
 	"gopkg.in/yaml.v3"
 )
@@ -34,12 +35,14 @@ const (
 )
 
 var (
-	namePattern  = regexp.MustCompile(`^[a-z][a-z0-9-]{1,39}$`)
-	imagePattern = regexp.MustCompile(`^[a-z0-9][A-Za-z0-9._/:-]{0,200}@(sha256:[0-9a-f]{64})$`)
+	namePattern  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z][a-z0-9-]{1,39}$`) })
+	imagePattern = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^[a-z0-9][A-Za-z0-9._/:-]{0,200}@(sha256:[0-9a-f]{64})$`)
+	})
 	// Manifests declare no config schema, so names are checked by shape here and by value at install.
-	configFieldPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`)
-	hostPattern        = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$`)
-	versionRegexp      = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z._+-]{0,39}$`)
+	configFieldPattern = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`) })
+	hostPattern        = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$`) })
+	versionRegexp      = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z._+-]{0,39}$`) })
 )
 
 // Manifest is the plugin.yaml a publisher signs together with the image digest.
@@ -142,10 +145,10 @@ func (m *Manifest) validate() error {
 	if m.APIVersion != ManifestAPIVersion {
 		return invalid("manifest api_version must be %d", ManifestAPIVersion)
 	}
-	if !namePattern.MatchString(m.Name) {
+	if !namePattern().MatchString(m.Name) {
 		return invalid("name must be 2 to 40 lowercase letters, digits or dashes, starting with a letter")
 	}
-	if !versionRegexp.MatchString(m.Version) {
+	if !versionRegexp().MatchString(m.Version) {
 		return invalid("version is missing or malformed")
 	}
 	if m.Kind != KindNotificationChannel && m.Kind != KindPanelProvider && m.Kind != KindDNSProvider && m.Kind != KindCloudProvider {
@@ -163,7 +166,7 @@ func (m *Manifest) validate() error {
 	if len(m.Description) > 400 {
 		return invalid("description is 400 characters at most")
 	}
-	if !imagePattern.MatchString(m.Image) {
+	if !imagePattern().MatchString(m.Image) {
 		return invalid("image must be a registry reference pinned by digest (name@sha256:<64 hex>), tags are refused")
 	}
 	abilities, err := normalizeAbilities(m.Abilities)
@@ -183,7 +186,7 @@ func (m *Manifest) validate() error {
 	hosts := make([]string, 0, len(m.OutboundHosts))
 	for _, h := range m.OutboundHosts {
 		h = strings.ToLower(strings.TrimSpace(h))
-		if !hostPattern.MatchString(h) {
+		if !hostPattern().MatchString(h) {
 			return invalid("outbound host %q is not a bare hostname", h)
 		}
 		hosts = append(hosts, h)
@@ -196,7 +199,7 @@ func (m *Manifest) validate() error {
 	fields := make([]string, 0, len(m.OutboundHostsFromConfig))
 	for _, f := range m.OutboundHostsFromConfig {
 		f = strings.TrimSpace(f)
-		if !configFieldPattern.MatchString(f) {
+		if !configFieldPattern().MatchString(f) {
 			return invalid("outbound_hosts_from_config name %q is not a valid config field name", f)
 		}
 		fields = append(fields, f)

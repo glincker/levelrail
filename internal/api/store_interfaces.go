@@ -231,6 +231,7 @@ type Store interface {
 	DomainMaintenanceStore
 	DomainTLSCertStore
 	DomainWAFStore
+	DomainClientCertStore
 	DomainAuthGateStore
 	DomainRedirectStore
 	DomainErrorPagesStore

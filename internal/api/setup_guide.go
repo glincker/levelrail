@@ -336,8 +336,11 @@ func (rt *Router) collectSetupGuideOps(ctx context.Context, in *setupguide.Input
 	} else if list, err := rt.cpBackups.List(); err != nil {
 		fail("control plane backups", err, setupguide.StepFirstBackup, setupguide.StepVerifiedBackup)
 	} else {
-		in.ControlPlaneBackups = len(list)
 		for _, b := range list {
+			// The server snapshots on its own (timer, upgrades, restores); none is the operator's first backup.
+			if !b.Automatic && !b.Scheduled {
+				in.ControlPlaneBackups++
+			}
 			if b.VerifiedOK != nil && *b.VerifiedOK {
 				in.VerifiedBackups++
 			}
@@ -359,6 +362,11 @@ func (rt *Router) collectSetupGuideOps(ctx context.Context, in *setupguide.Input
 		in.Users = len(users)
 		if inv, err := rt.invites.ListPendingInvites(ctx); err == nil {
 			in.PendingInvites = len(inv)
+		}
+		if db := rt.teamAdmin(); db != nil {
+			if n, err := db.CountPendingTeamInvites(ctx, time.Now()); err == nil {
+				in.PendingInvites += n
+			}
 		}
 	}
 

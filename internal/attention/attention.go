@@ -8,6 +8,7 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -53,6 +54,8 @@ type Item struct {
 	// come from Assess.
 	Tier  string `json:"tier,omitempty"`
 	Group string `json:"group,omitempty"`
+	// coveredBy is the ID of the item that reports this same failure.
+	coveredBy string
 }
 
 // Input is everything Build reads; any field may be zero when its
@@ -95,6 +98,7 @@ const (
 	KindDataCopy                = "data_copy"
 	KindBackupOverdue           = "backup_overdue"
 	KindRestoreDrillFailed      = "restore_drill_failed"
+	KindBackupVerifyFailed      = "backup_verify_failed"
 	KindInvites                 = "invites"
 	KindLoginCode               = "login_code"
 	KindLoginApproval           = "login_approval"
@@ -125,6 +129,7 @@ const (
 	KindFunctionQueue           = "function_queue"
 	KindEnvChanged              = "env_changed"
 	KindLogBudgetNear           = "log_budget_near"
+	KindLogDrainMissed          = "log_drain_missed"
 	KindBaseImageRebuild        = "base_image_rebuild"
 	KindFixStandingStopped      = "fix_standing_stopped"
 	KindGitSourceBroken         = "git_source_broken"
@@ -276,12 +281,59 @@ func appItem(a apiclient.AppStatusEntry) Item {
 	return it
 }
 
+// localNodeSubject is the node_capacity subject of the control plane server.
+const localNodeSubject = "local"
+
+// sameDeployFailure reports whether the app's failing condition came from its failed deploy.
+func sameDeployFailure(a apiclient.AppStatusEntry, f apiclient.FailedDeployResource) bool {
+	if a.Name != f.ServiceName {
+		return false
+	}
+	if a.Status.Reason != "" && a.Status.Reason == f.Reason {
+		return true
+	}
+	return a.Status.Message != "" && strings.Contains(f.Error, a.Status.Message)
+}
+
+// localDiskCapacity finds the node item for the data dir's disk, only when it is at least as severe.
+func localDiskCapacity(feed []apiclient.AttentionFeedItem, severity string) (apiclient.AttentionFeedItem, bool) {
+	for _, f := range feed {
+		if f.Kind == KindNodeCapacity && f.Subject == localNodeSubject && f.Params["cause"] == "disk" &&
+			severityRank(f.Severity) <= severityRank(severity) {
+			return f, true
+		}
+	}
+	return apiclient.AttentionFeedItem{}, false
+}
+
+// dropCovered removes repeats whose covering item is still listed, so muting that one brings them back.
+func dropCovered(items []Item) []Item {
+	listed := make(map[string]bool, len(items))
+	for _, it := range items {
+		listed[it.ID] = true
+	}
+	out := make([]Item, 0, len(items))
+	for _, it := range items {
+		if it.coveredBy == "" || !listed[it.coveredBy] {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
 // Build mirrors web/src/lib/attention.ts: disk pressure, failing apps,
 // recent failed deploys, offline nodes, bad certificates, and doctor
-// warnings or failures, critical first.
+// warnings or failures, critical first. One failure is listed once.
 func Build(in Input) []Item {
+	return dropCovered(buildAll(in))
+}
+
+func buildAll(in Input) []Item {
 	items := []Item{}
 	if it, ok := diskItem(in.Status); ok {
+		if f, covered := localDiskCapacity(in.Feed, it.Severity); covered {
+			it.coveredBy = fromFeed(f).ID
+		}
 		items = append(items, it)
 	}
 	for _, f := range in.Failed {
@@ -292,9 +344,16 @@ func Build(in Input) []Item {
 		items = append(items, newItem(Critical, "deploy", f.ServiceName, detail))
 	}
 	for _, a := range in.Apps {
-		if a.Status.Variant == "destructive" {
-			items = append(items, appItem(a))
+		if a.Status.Variant != "destructive" {
+			continue
 		}
+		it := appItem(a)
+		for _, f := range in.Failed {
+			if sameDeployFailure(a, f) {
+				it.coveredBy = newItem(Critical, "deploy", f.ServiceName, "").ID
+			}
+		}
+		items = append(items, it)
 	}
 	now := in.Now
 	if now.IsZero() {
@@ -440,8 +499,8 @@ func CollectReport(ctx context.Context, client *apiclient.Client) (items []Item,
 		in.Devices, err = client.ListPendingDeviceLogins(ctx)
 		missed("list device logins", err)
 	}
-	items = Build(in)
-	items = dropSilenced(ctx, client, items)
+	// Silences go first, so muting the covering item does not hide the other one.
+	items = dropCovered(dropSilenced(ctx, client, buildAll(in)))
 	markFixable(ctx, client, items)
 	markDoctorFixes(ctx, client, items)
 	return items, unread, nil

@@ -38,7 +38,7 @@ func (rt *Router) autoscaleController() *autoscale.Controller {
 		FlapThreshold: autoscale.FlapThresholdFromEnv(os.Getenv),
 		MinAvailable:  rt.autoscaleMinAvailable,
 	}
-	if rec, ok := rt.telemetry.(autoscaleGaugeSink); ok {
+	if rec, ok := telemetrySink[autoscaleGaugeSink](rt.telemetry); ok {
 		c.Recorder = gaugeRecorder{rec}
 	}
 	return c
@@ -144,11 +144,15 @@ func (rt *Router) handlePutAutoscale(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if _, err := rt.apps.GetDesiredService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+	svc, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set autoscale: load app", err, slog.String("name", name))
+		return
+	}
+	if autoscale.IsQueueMetric(pol.Metric) && !rt.checkQueueRef(w, r, svc, pol.Metric) {
 		return
 	}
 	now := time.Now()

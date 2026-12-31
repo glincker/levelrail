@@ -30,6 +30,8 @@ type SilenceResource struct {
 	CreatedAt time.Time       `json:"created_at"`
 	ExpiredAt *time.Time      `json:"expired_at,omitempty"`
 	Status    string          `json:"status"`
+	// Source is "manual", "maintenance" or "window".
+	Source string `json:"source,omitempty"`
 	// Broad means it is not limited to named apps or rules.
 	Broad bool `json:"broad,omitempty"`
 	// CanChange says if the caller may end it.

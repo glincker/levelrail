@@ -164,7 +164,7 @@ func pruneStaleMembers(ctx context.Context, tx *sql.Tx, projectID string) error 
 		}
 		all = append(all, r)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return fmt.Errorf("store: order project group members %q: %w", projectID, err)
 	}
 	next := 0
@@ -200,7 +200,7 @@ func renumberGroups(ctx context.Context, tx *sql.Tx, projectID, moved string, ta
 			ids = append(ids, id)
 		}
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return fmt.Errorf("store: order project groups %q: %w", projectID, err)
 	}
 	if moved != "" {

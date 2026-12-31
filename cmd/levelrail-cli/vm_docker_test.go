@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -181,6 +182,7 @@ func TestVMStatusStopsOnGuestReportedFailure(t *testing.T) {
 	e, f, _ := dockerVM(t)
 	f.isoResult, f.calls = "fail", nil
 	// A start in progress has its own check, so status must leave it alone.
+	release := holdLifecycle(t, e)
 	if err := e.markStarting(time.Now().Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
@@ -188,7 +190,7 @@ func TestVMStatusStopsOnGuestReportedFailure(t *testing.T) {
 	if f.did("stop") {
 		t.Fatal("stopped during a start")
 	}
-	e.clearStarting()
+	release()
 	if r := dockerStatusOf(t, e); r.State != "stopped" || r.DockerSocket.Active || !f.did("stop --force levelrail") {
 		t.Fatalf("report %+v calls %v", r, f.calls)
 	}
@@ -233,7 +235,7 @@ func TestVMWatcherRunsBeforeBootAndToleratesStarting(t *testing.T) {
 	var order []string
 	e.startWatch = func() error {
 		s, err := vmruntime.Load(e.settingsPath)
-		order = append(order, "watch starting="+strconv.FormatBool(err == nil && starting(s)))
+		order = append(order, "watch starting="+strconv.FormatBool(err == nil && e.starting(s)))
 		return nil
 	}
 	f.hook = func(line string) {
@@ -249,7 +251,9 @@ func TestVMWatcherRunsBeforeBootAndToleratesStarting(t *testing.T) {
 	if len(order) < 2 || order[0] != "watch starting=true" || order[1] != "boot" {
 		t.Fatalf("order %v", order)
 	}
-	// The start was killed: the VM is not up yet and the marker is still there.
+	// Another process is mid start: the VM is not up yet.
+	release := holdLifecycle(t, e)
+	defer release()
 	f.hook, f.status, f.calls = nil, "Stopped", nil
 	if err := e.markStarting(time.Now().Add(time.Hour)); err != nil {
 		t.Fatal(err)
@@ -301,14 +305,15 @@ func TestVMStartOnRunningVMRechecksFromHost(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Mid start nothing is checked, so the recorded failure must stay.
+	release := holdLifecycle(t, e)
 	if err := e.markStarting(time.Now().Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	runVMCmd(e, nil, "start")
+	runVMCmd(e, nil, "recheck")
 	if s, _ := e.load(); s.LastRecheck == nil || s.LastRecheck.Result != "fail" {
 		t.Fatalf("unearned pass: %+v", s.LastRecheck)
 	}
-	e.clearStarting()
+	release()
 	f.recheck, f.calls = "fail", nil
 	if code, _, _ := runVMCmd(e, nil, "start"); code == exitOK || !f.did("stop --force levelrail") {
 		t.Fatalf("calls %v", f.calls)
@@ -341,5 +346,36 @@ func TestVMWatchFailsClosedWhenListingKeepsFailing(t *testing.T) {
 	}
 	if stops != 1 || len(naps) != 4 || naps[1] != 100*time.Second || !strings.Contains(log.String(), "COULD NOT BE CONFIRMED") {
 		t.Fatalf("stops=%d naps=%v log=%s", stops, naps, log.String())
+	}
+}
+
+// holdLifecycle stands in for another live lifecycle command.
+func holdLifecycle(t *testing.T, e *vmEnv) func() {
+	t.Helper()
+	release, err := vmruntime.BeginOperation(vmruntime.LifecyclePath(e.dataDir), "start")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return release
+}
+
+func TestVMKilledStartMarkerDoesNotCount(t *testing.T) {
+	e, _, _ := dockerVM(t)
+	if err := e.markStarting(time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	// Nobody holds the lock, as after a killed start.
+	var out bytes.Buffer
+	if err := e.status(context.Background(), true, &out, vmEnvMap(nil)); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), `"starting_until"`) || strings.Contains(out.String(), `"operation"`) {
+		t.Fatalf("dead start reported: %s", out.String())
+	}
+	if code, o, errs := runVMCmd(e, nil, "start"); code != exitOK || !strings.Contains(o, "Isolation recheck passed") {
+		t.Fatalf("%d %s %s", code, o, errs)
+	}
+	if s, _ := e.load(); s.StartingUntil != "" {
+		t.Fatalf("stale marker kept: %s", s.StartingUntil)
 	}
 }

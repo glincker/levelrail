@@ -153,13 +153,7 @@ func (rt *Router) lastSucceededAttempt(ctx context.Context, name string) (store.
 	if rt.deployAttempts == nil {
 		return store.DeployAttempt{}, false
 	}
-	var rows []store.DeployAttempt
-	var err error
-	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
-		rows, err = p.ListDeployAttemptsPage(ctx, name, nil, lastServingPage)
-	} else {
-		rows, err = rt.deployAttempts.ListDeployAttempts(ctx, name)
-	}
+	rows, err := rt.newestAttempts(ctx, name)
 	if err != nil {
 		rt.logger.Warn("api: deploy pause: list deploy attempts failed", slog.String("name", name), slog.String("error", err.Error()))
 		return store.DeployAttempt{}, false
@@ -170,6 +164,39 @@ func (rt *Router) lastSucceededAttempt(ctx context.Context, name string) (store.
 		}
 	}
 	return store.DeployAttempt{}, false
+}
+
+// newestAttempts returns name's newest page of deploy attempts.
+func (rt *Router) newestAttempts(ctx context.Context, name string) ([]store.DeployAttempt, error) {
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		return p.ListDeployAttemptsPage(ctx, name, nil, lastServingPage)
+	}
+	return rt.deployAttempts.ListDeployAttempts(ctx, name)
+}
+
+// inheritCommit gives a restart or start the commit of the image it runs again, since its row becomes
+// the live one. A newer succeeded attempt with another image ends the search.
+func (rt *Router) inheritCommit(ctx context.Context, a *store.DeployAttempt) {
+	if a.Source != store.DeployAttemptSourceRestart && a.Source != store.DeployAttemptSourceStart {
+		return
+	}
+	rows, err := rt.newestAttempts(ctx, a.ServiceName)
+	if err != nil {
+		rt.logger.Warn("api: record deploy attempt: read commit failed", slog.String("error", err.Error()), slog.String("name", a.ServiceName))
+		return
+	}
+	for _, prev := range rows {
+		if prev.Status != store.DeployAttemptStatusSucceeded {
+			continue
+		}
+		if prev.Image != a.Image {
+			return
+		}
+		if prev.CommitSHA != "" {
+			a.CommitSHA, a.Branch, a.CommitMessage, a.Author = prev.CommitSHA, prev.Branch, prev.CommitMessage, prev.Author
+			return
+		}
+	}
 }
 
 // startSeconds spans the create path (image pull included) to the last ready
@@ -227,11 +254,7 @@ func (rt *Router) ingressHTTPSURL(s store.IngressSettings, host string) string {
 	if u, ok := rt.localAppURL(host); ok {
 		return u
 	}
-	port := s.PublicLinkPort()
-	if port == 0 {
-		port = rt.linkHTTPSPort()
-	}
-	return httpsURL(host, port)
+	return httpsURL(host, rt.publicLinkPort(s))
 }
 
 // publicHTTPSURL is "https://host" for a hostname served by this platform,

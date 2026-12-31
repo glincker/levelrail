@@ -2121,6 +2121,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	waitPrePull()
 	// After the fingerprint, which must not see these, and late: an image deploy saves its history row after desired state.
 	spec.Env = c.withSystemEnv(ctx, desired, desired.Image, spec.Env)
+	if err := c.applySecretFiles(desired, &spec); err != nil {
+		return fmt.Errorf("create %q: %w", name, err)
+	}
 	if !c.mayCreate(ctx, desired) {
 		return fmt.Errorf("create %q: %w", name, errSuperseded)
 	}
@@ -3498,10 +3501,12 @@ func (c *Controller) exitedCrash(ctx context.Context, name string) *readinessCra
 		return nil
 	}
 	state, err := inspector.InspectExitState(ctx, name)
-	if err != nil || state == nil || state.Running {
+	if err != nil || state == nil || (state.Running && !state.Restarting) {
 		return nil
 	}
-	return newCrashError(name, *state)
+	exit := *state
+	exit.Running = false
+	return newCrashError(name, exit)
 }
 
 // crashWatchLogAfter is how many consecutive inspect errors the crash watcher tolerates before logging.

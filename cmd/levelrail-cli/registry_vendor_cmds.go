@@ -56,7 +56,7 @@ func runRegistryVendors(prog string, args []string, stdout, stderr io.Writer) in
 	}
 	vendors := registryvendor.Vendors()
 	return writeResult(stdout, stderr, of, vendors, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "VENDOR\tNAME\tHOST\tUSERNAME")
 		for _, v := range vendors {
 			host := v.DefaultHost
@@ -182,7 +182,7 @@ func runPackageRegistriesList(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list package registries: %w", err))
 	}
 	return writeResult(stdout, stderr, of, list, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tECOSYSTEM\tSCOPE\tURL\tSECRET ID")
 		for _, p := range list {
 			scope := p.ScopeKind

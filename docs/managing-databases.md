@@ -346,7 +346,7 @@ levelrail-cli databases create --name main --engine postgres --version 16 --exis
 The check covers the control plane's own node only. A volume left on a remote node is not inspected, so remove that one yourself. Restore-as-new into a name with a leftover volume is refused the same way.
 </Note>
 
-The database advisor can warn when connections are close to `max_connections`, with a link to set up connection pooling, and when an inactive replication slot is holding WAL that can fill the disk. In the database explorer, **Start database** starts a stopped one.
+The database advisor can warn when connections are close to `max_connections`, with a link to set up connection pooling, and when an inactive replication slot is holding WAL that can fill the disk. It also warns when Postgres transaction ids or an id column (Postgres, MySQL, MariaDB) are running out, lists slow statements and unused indexes on MySQL and MariaDB when `performance_schema` is on, and lists unused indexes and collection scans on MongoDB. Run it with `levelrail-cli databases advisor <name>`. A check the login may not run is reported as not checked. MySQL hides tables the login cannot read, and MySQL 8 can cache the next id value for up to a day. In the database explorer, **Start database** starts a stopped one.
 
 ## Stuck database: who blocks whom
 

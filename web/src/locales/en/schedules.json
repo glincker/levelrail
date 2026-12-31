@@ -29,6 +29,11 @@
   "next": "Next: {{kind}} {{target}}, {{when}}",
   "edit": "Edit",
   "editLabel": "Edit the {{kind}} schedule of {{target}}",
+  "runNow": "Run now",
+  "runNowLabel": "Run the {{kind}} of {{target}} now",
+  "runStarted": "Started",
+  "viewResult": "View result",
+  "resultLabel": "See the result of the {{kind}} of {{target}}",
   "cronZone": "{{zone}} schedule",
   "imageJobs": {
     "title": "Image jobs",

@@ -2,7 +2,10 @@ package api
 
 import (
 	"errors"
+	"fmt"
+	"io/fs"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -31,5 +34,21 @@ func TestBackupTargetTestErrorMessage(t *testing.T) {
 				t.Fatalf("message = %q, want it to contain %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestBackupTargetTestErrorMessageLocalFolder(t *testing.T) {
+	err := fmt.Errorf("put object: %w", &fs.PathError{Op: "mkdir", Path: "/x/secret-dir", Err: errors.New("not a directory")})
+	got := backupTargetTestErrorMessage(err)
+	if !strings.Contains(got, "local backup folder") || !strings.Contains(got, "not a directory") || strings.Contains(got, "secret-dir") {
+		t.Fatalf("message = %q, want a local folder hint without the path", got)
+	}
+}
+
+func TestWriteBackupTargetTestErrorLocalFolderCode(t *testing.T) {
+	rec := httptest.NewRecorder()
+	writeBackupTargetTestError(rec, &fs.PathError{Op: "mkdir", Path: "/x", Err: errors.New("not a directory")})
+	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), errCodeBackupFolderUnusable) {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 }

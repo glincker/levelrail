@@ -356,7 +356,7 @@ func (rt *Router) planMoveHost(r *http.Request, st domainMoveStore, a *moveApp, 
 		return row, false, fmt.Errorf("new host owner: %w", err)
 	}
 	// A name this app already serves is attached, not taken.
-	if owner != app && (owner != "" || !ownHostLabel(rt.standaloneDomainOwner(ctx, p.New), app)) {
+	if owner != app && (owner != "" || !ownHostLabel(rt.standaloneDomainOwner(ctx, p.New, func(name string) bool { return name == app }), app)) {
 		block(domainmove.ReasonNewTaken)
 	}
 	if slices.ContainsFunc(protected, func(h string) bool { return strings.EqualFold(h, p.Old) }) {

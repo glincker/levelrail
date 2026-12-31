@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -104,9 +103,7 @@ func runDoctorCloud(prog string, args []string, stdout, stderr io.Writer, deps h
 	g, found := hostprovider.Detect(context.Background(), deps)
 	r := buildCloudReport(g, found, cat)
 	if *jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		if err := enc.Encode(r); err != nil {
+		if err := writeJSONValue(stdout, r); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitUsage
 		}

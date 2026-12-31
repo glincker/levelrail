@@ -64,9 +64,10 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve batch %q: %w", batch, err))
 		}
-		return writeResult(stdout, stderr, of, res, func() {
+		code := writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "batch %s: %d approved, %d failed\n", res.BatchID, len(res.Approved), len(res.Failed))
 		})
+		return partialExit(code, len(res.Failed))
 	}
 	client, project, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, ptrs, stderr, singleArgCmd{prog, "environments promote", "project id"}, lookupEnv)
 	if !ok {
@@ -108,10 +109,10 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		}
 	}
 	if idemKey == "" {
-		parts := []string{project, req.From, req.To}
-		if at != "" {
-			parts = append(parts, "at", at)
-		}
+		// The flag text of --at keeps a repeat of "in 2h" on one key.
+		keyed := req
+		keyed.RunAt = at
+		parts := []string{project, requestDigest(keyed)}
 		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-promote", parts...)
 	}
 	var replayed bool
@@ -194,7 +195,7 @@ func hasFlag(args []string, name string) bool {
 }
 
 func printPromoteRows(out io.Writer, rows []apiclient.EnvironmentPromoteApp) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tTARGET\tFROM\tTO\tSTATUS\tNOTE")
 	for _, r := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", r.SourceApp, r.TargetApp, r.FromImage, r.ToImage, r.Status, r.Reason)

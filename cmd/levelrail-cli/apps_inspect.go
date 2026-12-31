@@ -167,7 +167,7 @@ func printEffectiveConfigTable(out io.Writer, eff apiclient.EffectiveConfig) {
 	if len(eff.Env) == 0 {
 		_, _ = fmt.Fprintln(out, "no env vars")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSECRET\tSOURCE")
 		for _, e := range eff.Env {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", oneLine(e.Key, 80), dashIfEmpty(oneLine(e.Value, 80)), e.Secret, dashIfEmpty(oneLine(e.Source, 40)))

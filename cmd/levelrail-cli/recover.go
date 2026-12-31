@@ -615,7 +615,7 @@ func recoverPrint(w io.Writer, res recoverResult) {
 		}
 		listed = true
 		_, _ = fmt.Fprintf(w, "\n%s:\n", g.Kind)
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tFAILED AT\tFAILURE\tRERUN DOES\tRESULT\tDETAIL")
 		for i := range g.Items {
 			row := &g.Items[i]

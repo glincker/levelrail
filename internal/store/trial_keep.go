@@ -66,7 +66,7 @@ func (db *DB) KeepTrialApp(ctx context.Context, name string) (TrialKeep, error) 
 		}
 		out.Services = append(out.Services, svc)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return TrialKeep{}, fmt.Errorf("store: keep trial %q: close: %w", name, err)
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE desired_services SET is_trial = 0, trial_kept_at = ? WHERE `+scope,

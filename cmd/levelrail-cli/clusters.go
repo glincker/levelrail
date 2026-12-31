@@ -308,7 +308,7 @@ func printClustersTable(out io.Writer, rows []apiclient.K8sClusterResource) {
 		_, _ = fmt.Fprintln(out, "no clusters")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tKIND\tSERVER\tAUTH\tLAST CHECK")
 	for _, c := range rows {
 		check := c.LastCheckClass
@@ -325,7 +325,7 @@ func printClusterHealth(out io.Writer, h apiclient.K8sHealth) {
 }
 
 func printClusterNodes(out io.Writer, rows []apiclient.K8sNodeRow) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tREADY\tROLES\tKUBELET")
 	for _, n := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%t\t%s\t%s\n", n.Name, n.Ready, strings.Join(n.Roles, ","), n.Kubelet)
@@ -334,7 +334,7 @@ func printClusterNodes(out io.Writer, rows []apiclient.K8sNodeRow) {
 }
 
 func printClusterNamespaces(out io.Writer, rows []apiclient.K8sNamespaceRow) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tPHASE")
 	for _, n := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", n.Name, n.Phase)

@@ -1,0 +1,40 @@
+{
+  "open": "リダイレクト CSV",
+  "title": "ドメインのリダイレクト CSV",
+  "description": "すべてのアプリドメインのリダイレクトをエクスポートするか、ファイルをインポートして適用前に確認します。ファイルにないリダイレクトは保持されます。",
+  "export": "CSV をエクスポート",
+  "exporting": "エクスポート中...",
+  "choose": "CSV ファイルを選択",
+  "reading": "読み込み中...",
+  "exported_other": "{{count}} 件のリダイレクトをエクスポートしました",
+  "blocked": "問題のある行がある間は何も適用できません。",
+  "tableLabel": "リダイレクトの変更",
+  "line": "行",
+  "change": "変更",
+  "domain": "ドメイン",
+  "target": "転送先 URL",
+  "status": "ステータス",
+  "action": {
+    "add": "追加",
+    "change": "変更",
+    "unchanged": "変更なし"
+  },
+  "nothing": "ファイルは保存済みのリダイレクトと一致しています。適用するものはありません。",
+  "apply_other": "{{count}} 件の変更を適用",
+  "applying": "適用中...",
+  "applied_other": "{{count}} 件のリダイレクトを適用しました",
+  "applyFailed": "{{applied}} 件を適用した後、{{line}} 行目で失敗しました: {{message}}",
+  "needDeploy": "リダイレクトの適用にはデプロイ権限が必要です。",
+  "problem": {
+    "header": "1 行目は app,domain,target_url,status_code にする必要があります",
+    "columns": "{{line}} 行目: 4 列が必要ですが {{got}} 列です",
+    "status": "{{line}} 行目: status_code は 301、302、307、308 のいずれかにしてください",
+    "required": "{{line}} 行目: app と domain は必須です",
+    "target": "{{line}} 行目: target_url は http または https の絶対 URL にしてください",
+    "repeated": "{{line}} 行目: {{domain}} は {{first}} 行目にすでにあります",
+    "notOwned": "{{line}} 行目: {{domain}} はアプリ {{app}} のドメインではありません",
+    "self": "{{line}} 行目: {{domain}} は自分自身にリダイレクトできません",
+    "loop": "{{line}} 行目: {{target}} はすでに {{domain}} に戻るため、ループになります",
+    "tooLong": "{{line}} 行目: {{domain}} からのリダイレクトの連鎖が長すぎます"
+  }
+}

@@ -16,7 +16,8 @@
       "exposure": "Exposition",
       "advisories": "Avis de sécurité",
       "server": "Serveur",
-      "encryption": "Chiffrement"
+      "encryption": "Chiffrement",
+      "reports": "Rapports du navigateur"
     },
     "loadError": "Impossible de charger le centre de sécurité.",
     "retry": "Réessayer"
@@ -710,5 +711,14 @@
       "db_external_plain": "Modifiez le mode TLS de la base externe.",
       "backup_seal_unproven": "Lancez une sauvegarde de base vers cette cible."
     }
+  },
+  "reports": {
+    "hint": "Violations de la politique de sécurité du contenu envoyées par les navigateurs depuis le démarrage du plan de contrôle.",
+    "failed": "Impossible de charger les rapports du navigateur.",
+    "loading": "Chargement des rapports",
+    "empty": "Aucune violation signalée.",
+    "directive": "Directive",
+    "blocked": "Source bloquée",
+    "count": "Signalements"
   }
 }

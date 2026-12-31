@@ -133,6 +133,7 @@ func (rt *Router) handleCreatePushSubscription(w http.ResponseWriter, r *http.Re
 	sub := store.PushSubscription{
 		ID: id, UserID: userID, Endpoint: req.Endpoint,
 		P256dh: req.Keys.P256dh, Auth: req.Keys.Auth, UserAgent: req.UserAgent,
+		CreatedAt: time.Now().UTC(),
 	}
 	err = rt.pushSubscriptions.SavePushSubscription(r.Context(), sub, webpush.MaxPerUser(os.Getenv))
 	if errors.Is(err, store.ErrPushSubscriptionOwned) {

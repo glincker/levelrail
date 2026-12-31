@@ -153,6 +153,20 @@ type TLSConnectionPolicy struct {
 	CertSelection *TLSCertSelection `json:"certificate_selection,omitempty"`
 	ProtocolMin   string            `json:"protocol_min,omitempty"`
 	CipherSuites  []string          `json:"cipher_suites,omitempty"`
+
+	ClientAuthentication *TLSClientAuth `json:"client_authentication,omitempty"`
+}
+
+// TLSClientAuth mirrors Caddy's caddytls.ClientAuthentication.
+type TLSClientAuth struct {
+	CA   *TLSInlineCA `json:"ca,omitempty"`
+	Mode string       `json:"mode"`
+}
+
+// TLSInlineCA is Caddy's tls.ca_pool.source.inline module.
+type TLSInlineCA struct {
+	Provider       string   `json:"provider"`
+	TrustedCACerts []string `json:"trusted_ca_certs"`
 }
 
 // TLSPolicyMatch is the tls.handshake_match map; only the sni matcher is used.
@@ -602,8 +616,14 @@ type ACMEIssuer struct {
 // ChallengesConfig mirrors Caddy's caddytls.ChallengesConfig, scoped to
 // the two fields this package sets: DNS and HTTP.
 type ChallengesConfig struct {
-	DNS  *DNSChallengeConfig  `json:"dns,omitempty"`
-	HTTP *HTTPChallengeConfig `json:"http,omitempty"`
+	DNS     *DNSChallengeConfig     `json:"dns,omitempty"`
+	HTTP    *HTTPChallengeConfig    `json:"http,omitempty"`
+	TLSALPN *TLSALPNChallengeConfig `json:"tls-alpn,omitempty"`
+}
+
+// TLSALPNChallengeConfig mirrors Caddy's caddytls.TLSALPNChallengeConfig.
+type TLSALPNChallengeConfig struct {
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 // HTTPChallengeConfig mirrors Caddy's caddytls.HTTPChallengeConfig,

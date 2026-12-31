@@ -12,6 +12,7 @@ import { useAbilities } from '../hooks/useAbilities'
 import { fetchApp, useRestartApp, useUpdateApp } from '../queries/apps'
 import { invalidateAppGroup } from '../queries/appGroup'
 import type { AppDetail } from '../types/appDetail'
+import { ConnectionBudgetWarning } from './ConnectionBudgetWarning'
 
 // Per-service replica stepper and restart for a multi-service group row.
 // Scale refetches the service (PUT is a full replace) so a stale group copy
@@ -58,6 +59,13 @@ export function ServiceActions({
 
   return (
     <div className="relative z-10 flex flex-col gap-1">
+      {canDeploy ? (
+        <ConnectionBudgetWarning
+          appName={svc.name}
+          current={current}
+          replicas={next}
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-1" title={readOnlyTitle}>
         <Button
           type="button"

@@ -166,6 +166,9 @@ func applyPreviewPolicy(svc *spec.Service, vars previewEnvVars, attachmentVar st
 		svc.Env = dropSecretEnv(svc.Env)
 		svc.Labels = withLabel(svc.Labels, spec.NoSharedEnvLabel)
 	}
+	if vars.Fork {
+		svc.Labels = withLabel(svc.Labels, forkSecuredLabel)
+	}
 	memory, cpu := previewResourceLimits(vars.Policy)
 	clampPreviewResources(svc, memory, cpu)
 }

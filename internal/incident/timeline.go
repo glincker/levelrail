@@ -1,6 +1,7 @@
 package incident
 
 import (
+	"slices"
 	"sort"
 	"time"
 )
@@ -19,10 +20,12 @@ type TimelineEntry struct {
 	Source string    `json:"source"`
 	Title  string    `json:"title"`
 	Detail string    `json:"detail,omitempty"`
+	// Trouble marks a failure, alert or outage; routine changes leave it false.
+	Trouble bool `json:"-"`
 }
 
 // BuildTimeline keeps the entries inside [from, to] sorted oldest first. The probable
-// cause is only the earliest entry; ranking causes is a separate decision.
+// cause is the earliest trouble entry, and there is none when nothing in the window is trouble.
 func BuildTimeline(entries []TimelineEntry, from, to time.Time) (sorted []TimelineEntry, probable *TimelineEntry) {
 	// ref: 8345f81827fb
 	for _, e := range entries {
@@ -31,8 +34,8 @@ func BuildTimeline(entries []TimelineEntry, from, to time.Time) (sorted []Timeli
 		}
 	}
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].At.Before(sorted[j].At) })
-	if len(sorted) > 0 {
-		first := sorted[0]
+	if i := slices.IndexFunc(sorted, func(e TimelineEntry) bool { return e.Trouble }); i >= 0 {
+		first := sorted[i]
 		probable = &first
 	}
 	return sorted, probable

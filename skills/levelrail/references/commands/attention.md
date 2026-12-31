@@ -25,7 +25,9 @@ Exit code is 1 if any item is critical, 0 otherwise.
 
 Each item carries a runnable command. "attention fix <id>" retries a failed
 deploy, starts an overdue backup, runs a failing scheduled task once (with
---yes) or applies a safe automatic fix; for anything
+--yes), resumes a paused monitor or backup schedule, enables a disabled task,
+runs a failed sleep action, rolls back after new errors (all with --yes) or
+applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output. "attention fix
 --all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
 plan; with --yes alone it asks first. Restore drills, base image rebuilds,

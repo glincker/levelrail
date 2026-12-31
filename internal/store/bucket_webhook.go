@@ -217,6 +217,26 @@ func queryBucketWebhookDeliveries(ctx context.Context, db *DB, q string, args ..
 	return out, rows.Err()
 }
 
+// ListFailingBucketWebhooks returns the webhooks whose newest finished delivery failed.
+func (db *DB) ListFailingBucketWebhooks(ctx context.Context) ([]BucketWebhook, error) {
+	rows, err := db.QueryContext(ctx, bucketWebhookColumns+` WHERE (SELECT d.state FROM bucket_webhook_deliveries d
+		WHERE d.webhook_id = bucket_webhooks.id AND d.state != ? ORDER BY d.created_at DESC, d.id DESC LIMIT 1) = ?
+		ORDER BY created_at, id`, WebhookPending, WebhookFailed)
+	if err != nil {
+		return nil, fmt.Errorf("store: list failing bucket webhooks: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []BucketWebhook
+	for rows.Next() {
+		w, err := scanBucketWebhook(rows.Scan)
+		if err != nil {
+			return nil, fmt.Errorf("store: scan bucket webhook: %w", err)
+		}
+		out = append(out, w)
+	}
+	return out, rows.Err()
+}
+
 // DueBucketWebhookDeliveries returns pending deliveries whose retry time has come, oldest first.
 func (db *DB) DueBucketWebhookDeliveries(ctx context.Context, now time.Time, limit int) ([]BucketWebhookDelivery, error) {
 	return queryBucketWebhookDeliveries(ctx, db, bucketWebhookDeliveryColumns+` WHERE state = ? AND next_attempt_at <= ? ORDER BY next_attempt_at LIMIT ?`,

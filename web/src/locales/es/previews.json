@@ -265,6 +265,8 @@
     "title": "Vistas previas abiertas",
     "liveOfLimit": "{{live}} de {{max}} vistas previas activas",
     "liveNoLimit": "{{live}} vistas previas activas, sin límite de plataforma",
+    "budgetMemory": "Presupuesto de memoria de vistas previas: {{used}} de {{budget}} MiB reservados",
+    "budgetCpu": "Presupuesto de CPU de vistas previas: {{used}} de {{budget}} milinúcleos reservados",
     "emptyTitle": "No hay vistas previas abiertas",
     "emptyDescription": "Abre un pull request en un repo conectado con las vistas previas activadas.",
     "row": "{{app}} PR #{{number}}",
@@ -358,7 +360,8 @@
         "remove_many": "{{count}} vistas previas eliminadas",
         "remove_other": "{{count}} vistas previas eliminadas"
       }
-    }
+    },
+    "budgetChange": "Cambiar los presupuestos de vistas previas"
   },
   "share": {
     "button": "Compartir",

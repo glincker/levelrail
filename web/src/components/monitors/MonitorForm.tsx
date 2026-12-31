@@ -11,7 +11,11 @@ import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { suggestMonitorName } from '@/lib/monitors'
 import { ModalFooter } from '@/components/ui/modal-shell'
-import { useCreateMonitor, useUpdateMonitor } from '../../queries/monitors'
+import {
+  useCreateMonitor,
+  useTestMonitor,
+  useUpdateMonitor,
+} from '../../queries/monitors'
 import type {
   CreateMonitorInput,
   Monitor,
@@ -24,6 +28,27 @@ import {
   LocationPicker,
 } from './LocationPicker'
 import { serverUrl, useServerBase } from '../../lib/serverAddress'
+import { CopyCommandButton } from '../CopyCommandButton'
+import { activeClient } from '../../lib/cliCommand'
+import { monitorCommand } from '../../lib/createCommands'
+import { PasteToFill, type PasteFilled } from '../forms/PasteToFill'
+import { usePasteT } from '../forms/usePasteT'
+import { parseMonitorTarget, type MonitorTarget } from './monitorTarget'
+import { ApiStepsEditor } from './ApiStepsEditor'
+import { ReplyChecksEditor } from './ReplyChecksEditor'
+import { WebSocketHeadersField } from './WebSocketHeadersField'
+import {
+  buildSteps,
+  draftsFrom,
+  parseHeaders,
+  type StepDraft,
+} from '../../lib/monitorSteps'
+import {
+  checkDrafts,
+  toHeaderChecks,
+  toJsonChecks,
+  type CheckDraft,
+} from '../../lib/monitorChecks'
 
 // Defaults are the common case so a URL alone is enough to save.
 const DEFAULT_INTERVAL_SECONDS = 60
@@ -36,9 +61,20 @@ const DEFAULT_INTERVAL_BY_KIND: Record<MonitorKind, number> = {
   tls: 86400,
   dns: DEFAULT_INTERVAL_SECONDS,
   ping: DEFAULT_INTERVAL_SECONDS,
+  api: DEFAULT_INTERVAL_SECONDS,
+  websocket: DEFAULT_INTERVAL_SECONDS,
 }
 const DEFAULT_TLS_PORT = '443'
-const KINDS: MonitorKind[] = ['http', 'tcp', 'heartbeat', 'tls', 'dns', 'ping']
+const KINDS: MonitorKind[] = [
+  'http',
+  'api',
+  'tcp',
+  'heartbeat',
+  'tls',
+  'dns',
+  'ping',
+  'websocket',
+]
 
 function parseKind(v: string): MonitorKind {
   return KINDS.find((k) => k === v) ?? 'http'
@@ -100,7 +136,33 @@ function changedFields(
     out.interval_seconds = input.interval_seconds
   if (monitor.kind !== 'heartbeat' && input.timeout_ms !== monitor.timeout_ms)
     out.timeout_ms = input.timeout_ms
-  if ((input.url ?? '') !== (monitor.url ?? '')) out.url = input.url
+  // An api monitor's url is its first step's, so only the steps are compared.
+  if (monitor.kind !== 'api' && (input.url ?? '') !== (monitor.url ?? ''))
+    out.url = input.url
+  if (monitor.kind === 'http') {
+    const json = input.json ?? []
+    const stored = toJsonChecks(
+      checkDrafts(monitor.json?.map((c) => ({ key: c.path, ...c }))),
+    )
+    if (JSON.stringify(json) !== JSON.stringify(stored)) out.json = json
+    const headers = input.response_headers ?? []
+    const storedHeaders = toHeaderChecks(
+      checkDrafts(
+        monitor.response_headers?.map((c) => ({ key: c.name, ...c })),
+      ),
+    )
+    if (JSON.stringify(headers) !== JSON.stringify(storedHeaders))
+      out.response_headers = headers
+  }
+  if (input.headers) out.headers = input.headers
+  if (monitor.kind === 'api' && input.steps) {
+    const stored = buildSteps(draftsFrom(monitor.steps), monitor.steps)
+    if (
+      !stored.ok ||
+      JSON.stringify(stored.steps) !== JSON.stringify(input.steps)
+    )
+      out.steps = input.steps
+  }
   if ((input.host ?? '') !== (monitor.host ?? '')) out.host = input.host
   if ((input.port ?? 0) !== (monitor.port ?? 0)) out.port = input.port
   // Zero means the server default, which is how a cleared field is sent.
@@ -138,6 +200,7 @@ export function MonitorForm({
   const { t } = useTranslation('monitors')
   const create = useCreateMonitor()
   const update = useUpdateMonitor()
+  const test = useTestMonitor()
   const pending = create.isPending || update.isPending
   const [kind, setKind] = useState<MonitorKind>(monitor?.kind ?? 'http')
   const [url, setUrl] = useState(monitor?.url ?? '')
@@ -162,38 +225,168 @@ export function MonitorForm({
   const [locations, setLocations] = useState<string[]>(
     monitor?.locations?.length ? monitor.locations : [CONTROL_PLANE],
   )
+  const [steps, setSteps] = useState<StepDraft[]>(() =>
+    draftsFrom(monitor?.steps),
+  )
+  const built = buildSteps(steps, monitor?.steps)
+  const [jsonChecks, setJsonChecks] = useState<CheckDraft[]>(() =>
+    checkDrafts(monitor?.json?.map((c) => ({ key: c.path, ...c }))),
+  )
+  const [headerChecks, setHeaderChecks] = useState<CheckDraft[]>(() =>
+    checkDrafts(monitor?.response_headers?.map((c) => ({ key: c.name, ...c }))),
+  )
+  const [wsHeaders, setWsHeaders] = useState('')
+  const [clearWsHeaders, setClearWsHeaders] = useState(false)
+  const storedHeaderNames = monitor?.header_names ?? []
+  const parsedWsHeaders = parseHeaders(wsHeaders)
+  // Untouched headers are left out so the server keeps what it stored.
+  const headersInput = wsHeaders.trim()
+    ? (parsedWsHeaders ?? undefined)
+    : clearWsHeaders && storedHeaderNames.length
+      ? {}
+      : undefined
+  const urlKind = kind === 'http' || kind === 'websocket'
   const remoteKind = kind === 'http' || kind === 'tcp'
   // An empty selection would silently fall back to a control plane check.
   const noLocation = remoteKind && locations.length === 0
   const hostKind = kind === 'tcp' || kind === 'tls'
   const nameKind = kind === 'dns' || kind === 'ping'
   const [error, setError] = useState<string | null>(null)
+  const tp = usePasteT()
+  const [offer, setOffer] = useState<MonitorTarget | null>(null)
 
-  const effectiveName =
-    nameTouched || kind !== 'http' ? name : name || suggestMonitorName(url)
+  const changeKind = (next: MonitorKind) => {
+    setKind(next)
+    setOffer(null)
+    setIntervalValue(String(DEFAULT_INTERVAL_BY_KIND[next]))
+    if (next === 'tls' && !port) setPort(DEFAULT_TLS_PORT)
+  }
+
+  const applyTarget = (target: MonitorTarget) => {
+    if (target.kind !== kind) changeKind(target.kind)
+    setOffer(null)
+    if (target.url) setUrl(target.url)
+    if (target.host) setHost(target.host)
+    if (target.port) setPort(target.port)
+  }
+
+  const fillFromPaste = (target: MonitorTarget): PasteFilled => {
+    const before = { kind, url, host, port, interval }
+    applyTarget(target)
+    const filled = [
+      'kind',
+      target.url && 'url',
+      target.host && 'host',
+      target.port && 'port',
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: tp('monitor.what', { kind: t(`form.${target.kind}`) }),
+      fields: filled.map((f) => tp(`field.${f}`)),
+      undo: () => {
+        setKind(before.kind)
+        setUrl(before.url)
+        setHost(before.host)
+        setPort(before.port)
+        setIntervalValue(before.interval)
+      },
+    }
+  }
+
+  // Offers, never applies: the paste still lands in the field it was aimed at.
+  const offerFor = (pasted: string) => {
+    if (monitor) return
+    const target = parseMonitorTarget(pasted)
+    const fits =
+      !target ||
+      (target.kind === 'ping' && kind !== 'http') ||
+      (target.kind === kind &&
+        (kind === 'http' || target.host === pasted.trim()))
+    setOffer(fits ? null : target)
+  }
+
+  const autoNameUrl = urlKind
+    ? url
+    : kind === 'api'
+      ? (steps[0]?.url ?? '')
+      : ''
+  const effectiveName = nameTouched
+    ? name
+    : name || suggestMonitorName(autoNameUrl)
+
+  const buildInput = (): CreateMonitorInput => ({
+    name: effectiveName || (urlKind ? url : host || kind),
+    kind,
+    interval_seconds: Number(interval),
+    timeout_ms: Number(timeout),
+    ...(statusLink ? { status_link: true } : {}),
+    ...(remoteKind && locations.some((l) => l !== CONTROL_PLANE)
+      ? { locations }
+      : {}),
+    ...(urlKind ? { url } : {}),
+    ...(kind === 'http' && jsonChecks.length
+      ? { json: toJsonChecks(jsonChecks) }
+      : {}),
+    ...(kind === 'http' && headerChecks.length
+      ? { response_headers: toHeaderChecks(headerChecks) }
+      : {}),
+    ...(kind === 'websocket' && headersInput ? { headers: headersInput } : {}),
+    ...(kind === 'api' && built.ok ? { steps: built.steps } : {}),
+    ...(hostKind ? { host, port: Number(port) } : {}),
+    ...(nameKind ? { host } : {}),
+    ...(kind === 'heartbeat' && grace ? { grace_seconds: Number(grace) } : {}),
+    ...(kind === 'heartbeat' && sdkCheckIns ? { sdk_check_ins: true } : {}),
+    ...(kind === 'tls' && warnDays ? { warn_days: Number(warnDays) } : {}),
+    ...(kind === 'tls' && critDays ? { crit_days: Number(critDays) } : {}),
+  })
+
+  // Mirrors what the browser's own field checks let through to submit.
+  const submittable =
+    !noLocation &&
+    (!urlKind || URL.canParse(url)) &&
+    (kind !== 'websocket' || (/^wss?:/i.test(url) && !!parsedWsHeaders)) &&
+    (!(hostKind || nameKind) || host.trim() !== '') &&
+    (!hostKind || (Number(port) >= 1 && Number(port) <= 65535))
+  // The command line form of an api monitor needs a steps file, so none is offered.
+  const command =
+    !monitor && submittable && kind !== 'api'
+      ? monitorCommand(activeClient(), buildInput())
+      : null
+
+  // An edit leaves stored secrets out of the input, so a test would mislead.
+  const testable =
+    kind !== 'heartbeat' &&
+    test.error?.status !== 404 &&
+    !(monitor && (kind === 'api' || storedHeaderNames.length > 0))
+  // A result belongs to the input it ran, so any later edit hides it.
+  const testCurrent =
+    test.variables !== undefined &&
+    JSON.stringify(test.variables) === JSON.stringify(buildInput())
+  const testButton = testable ? (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      disabled={test.isPending || !submittable || (kind === 'api' && !built.ok)}
+      onClick={() => {
+        test.mutate(buildInput())
+      }}
+    >
+      {test.isPending ? t('form.testing') : t('form.test')}
+    </Button>
+  ) : null
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    const input: CreateMonitorInput = {
-      name: effectiveName || (kind === 'http' ? url : host || kind),
-      kind,
-      interval_seconds: Number(interval),
-      timeout_ms: Number(timeout),
-      ...(statusLink ? { status_link: true } : {}),
-      ...(remoteKind && locations.some((l) => l !== CONTROL_PLANE)
-        ? { locations }
-        : {}),
-      ...(kind === 'http' ? { url } : {}),
-      ...(hostKind ? { host, port: Number(port) } : {}),
-      ...(nameKind ? { host } : {}),
-      ...(kind === 'heartbeat' && grace
-        ? { grace_seconds: Number(grace) }
-        : {}),
-      ...(kind === 'heartbeat' && sdkCheckIns ? { sdk_check_ins: true } : {}),
-      ...(kind === 'tls' && warnDays ? { warn_days: Number(warnDays) } : {}),
-      ...(kind === 'tls' && critDays ? { crit_days: Number(critDays) } : {}),
+    if (kind === 'api' && !built.ok) {
+      setError(t(`form.steps.error.${built.code}`, { n: built.step }))
+      return
     }
+    if (kind === 'websocket' && !parsedWsHeaders) {
+      setError(t('form.websocketHeadersError'))
+      return
+    }
+    const input = buildInput()
     if (monitor) {
       const changes = changedFields(monitor, input)
       if (Object.keys(changes).length === 0) {
@@ -255,6 +448,17 @@ export function MonitorForm({
         !monitor && 'rounded-lg border border-border bg-card p-3',
       )}
     >
+      {!monitor && kind !== 'api' ? (
+        <div className="basis-full">
+          <PasteToFill
+            label={tp('monitor.label')}
+            accepts={tp('monitor.accepts')}
+            placeholder="https://example.com/health"
+            parse={parseMonitorTarget}
+            fill={fillFromPaste}
+          />
+        </div>
+      ) : null}
       <div className="space-y-1">
         <Label htmlFor="monitor-kind">{t('form.kind')}</Label>
         <NativeSelect
@@ -263,31 +467,38 @@ export function MonitorForm({
           disabled={Boolean(monitor)}
           title={monitor ? t('edit.kindHint') : undefined}
           onChange={(e) => {
-            const next = parseKind(e.target.value)
-            setKind(next)
-            setIntervalValue(String(DEFAULT_INTERVAL_BY_KIND[next]))
-            if (next === 'tls' && !port) setPort(DEFAULT_TLS_PORT)
+            changeKind(parseKind(e.target.value))
           }}
         >
           <option value="http">{t('form.http')}</option>
+          <option value="api">{t('form.api')}</option>
           <option value="tcp">{t('form.tcp')}</option>
           <option value="heartbeat">{t('form.heartbeat')}</option>
           <option value="tls">{t('form.tls')}</option>
           <option value="dns">{t('form.dns')}</option>
           <option value="ping">{t('form.ping')}</option>
+          <option value="websocket">{t('form.websocket')}</option>
         </NativeSelect>
       </div>
-      {kind === 'http' ? (
+      {urlKind ? (
         <div className="min-w-48 flex-1 space-y-1">
           <Label htmlFor="monitor-url">{t('form.url')}</Label>
           <Input
             id="monitor-url"
             type="url"
             required
-            placeholder={t('form.urlPlaceholder')}
+            pattern={kind === 'websocket' ? '[Ww][Ss][Ss]?://.+' : undefined}
+            placeholder={
+              kind === 'websocket'
+                ? 'wss://example.com/socket'
+                : t('form.urlPlaceholder')
+            }
             value={url}
             onChange={(e) => {
               setUrl(e.target.value)
+            }}
+            onPaste={(e) => {
+              offerFor(e.clipboardData.getData('text'))
             }}
           />
         </div>
@@ -302,6 +513,9 @@ export function MonitorForm({
             onChange={(e) => {
               setHost(e.target.value)
             }}
+            onPaste={(e) => {
+              offerFor(e.clipboardData.getData('text'))
+            }}
           />
         </div>
       ) : null}
@@ -315,6 +529,9 @@ export function MonitorForm({
               value={host}
               onChange={(e) => {
                 setHost(e.target.value)
+              }}
+              onPaste={(e) => {
+                offerFor(e.clipboardData.getData('text'))
               }}
             />
           </div>
@@ -333,6 +550,23 @@ export function MonitorForm({
             />
           </div>
         </>
+      ) : null}
+      {offer ? (
+        <div className="flex basis-full flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <p role="status">
+            {tp('monitor.offer', { kind: t(`form.${offer.kind}`) })}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              applyTarget(offer)
+            }}
+          >
+            {tp('monitor.apply')}
+          </Button>
+        </div>
       ) : null}
       {kind === 'heartbeat' ? (
         <div className="w-28 space-y-1" title={t('form.graceHint')}>
@@ -451,10 +685,67 @@ export function MonitorForm({
           </p>
         </div>
       ) : null}
+      {kind === 'http' ? (
+        <ReplyChecksEditor
+          json={jsonChecks}
+          headers={headerChecks}
+          onJson={setJsonChecks}
+          onHeaders={setHeaderChecks}
+        />
+      ) : null}
+      {kind === 'websocket' ? (
+        <WebSocketHeadersField
+          value={wsHeaders}
+          storedNames={storedHeaderNames}
+          clear={clearWsHeaders}
+          onChange={setWsHeaders}
+          onClear={setClearWsHeaders}
+        />
+      ) : null}
+      {kind === 'api' ? (
+        <ApiStepsEditor
+          steps={steps}
+          stored={monitor?.steps}
+          onChange={setSteps}
+        />
+      ) : null}
       {remoteKind ? (
         <LocationPicker value={locations} onChange={setLocations} />
       ) : null}
-      {monitor ? <ModalFooter>{submit}</ModalFooter> : submit}
+      {monitor ? (
+        <ModalFooter>
+          {testButton}
+          {submit}
+        </ModalFooter>
+      ) : (
+        <>
+          {submit}
+          {testButton}
+          <CopyCommandButton command={command} />
+        </>
+      )}
+      {testable && testCurrent && test.data ? (
+        <p
+          role="status"
+          className={cn(
+            'basis-full text-xs',
+            test.data.ok ? 'text-tone-success' : 'text-destructive',
+          )}
+        >
+          {t(test.data.ok ? 'form.testOk' : 'form.testFailed', {
+            ms: test.data.latency_ms,
+          })}
+          {test.data.code
+            ? ` ${t('form.testCode', { code: test.data.code })}`
+            : ''}
+          {test.data.reason ? ` ${test.data.reason}` : ''}
+        </p>
+      ) : null}
+      {testable && testCurrent && test.error ? (
+        <p role="alert" className="basis-full text-xs text-destructive">
+          {t('form.testError', { message: test.error.message })}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="basis-full text-xs text-destructive">
           {error}

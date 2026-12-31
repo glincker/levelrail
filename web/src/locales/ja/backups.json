@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "バックアップ先",
+  "cloneRestore": {
+    "openDatabase": "データベースを開く"
+  },
   "appVolumes": {
     "title": "ボリュームのバックアップ",
     "volume": "ボリューム",
@@ -262,6 +266,11 @@
     "singleCopy": "コピーが1つだけ"
   },
   "coverage": {
+    "filter": {
+      "all": "すべて ({{n}})",
+      "unprotected": "未保護 ({{n}})",
+      "noneUnprotected": "すべて保護されています。"
+    },
     "state": {
       "verified": "保護済み、検証済み",
       "unverified": "保護済み、未検証",
@@ -1001,10 +1010,11 @@
     "lastError": "最後のコピーに失敗しました: {{error}}"
   },
   "scheduleForm": {
+    "targetsError": "バックアップ先を読み込めなかったため、スケジュールを表示できません。",
     "formLabel": "バックアップスケジュール",
     "advanced": "詳細設定",
     "timezoneLabel": "タイムゾーン",
-    "timezoneHint": "空欄の場合はサーバーのタイムゾーンを使用します。",
+    "timezoneHint": "空欄の場合は UTC を使用します。",
     "scheduleLabel": "バックアップの頻度",
     "retentionLabel": "保持するバックアップ数",
     "presets": {
@@ -1148,6 +1158,25 @@
   },
   "createdTest": {
     "ok": "「{{name}}」は接続テストに合格しました。",
-    "failed": "「{{name}}」を保存しましたが、接続テストに失敗しました: {{error}}。保存先のテストで再試行してください。"
+    "failed": "「{{name}}」を保存しましたが、接続テストに失敗しました: {{error}}。保存先のテストで再試行してください。",
+    "backUpHere": "ここにデータベースをバックアップ"
+  },
+  "scheduleWords": {
+    "use": "{{cron}} を使う",
+    "hint": "\"weekdays at 9:30\" のように英語でも入力できます。",
+    "unreadable": "このスケジュールは読み取れません。\"every 15 minutes\"、\"weekdays at 9:30\"、\"monthly on the 1st at 2am\" をお試しください。",
+    "monthDay": "その日がない月があります。近い指定: \"monthly on the 28th\" または \"monthly on the 1st\"。",
+    "interval": "cron では正確に表せません。近い指定: {{choices}}。"
+  },
+  "outcome": {
+    "base": "{{name}} を {{target}} にバックアップします。次回は {{when}} ({{zone}})。",
+    "count": "保持するコピー数: {{retain}}。",
+    "age": "次の日数より古いコピーは削除されます: {{days}}。",
+    "all": "すべてのコピーを保持します。"
+  },
+  "databaseHistory": {
+    "empty": "このデータベースのバックアップはまだありません。「{{action}}」で最初のバックアップを作成してください。",
+    "backUpNow": "今すぐバックアップ",
+    "failedOnly": "失敗のみ ({{count}})"
   }
 }

@@ -69,6 +69,10 @@ function MembersCard({ team, root }: TeamMembersCardProps) {
     ? root
     : root || team.role === 'owner' || team.role === 'admin'
   const roles = assignable(team.role, root)
+  // The server refuses to remove the last owner, so say so before they try.
+  const owners = members.filter((m) => m.role === 'owner')
+  const soleOwner =
+    owners.length === 1 && owners[0]?.email.toLowerCase() === me?.toLowerCase()
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<TeamRole | 'all'>('all')
   const needle = query.trim().toLowerCase()
@@ -322,6 +326,10 @@ function MembersCard({ team, root }: TeamMembersCardProps) {
           dropping === 'me' ? t('members.leave') : t('members.remove')
         }
         pending={remove.isPending}
+        confirmDisabled={dropping === 'me' && soleOwner}
+        consequences={
+          dropping === 'me' && soleOwner ? [t('members.lastOwner')] : undefined
+        }
         onConfirm={() => {
           if (dropping === null) return
           const leaving = dropping === 'me'

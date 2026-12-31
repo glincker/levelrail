@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -82,6 +83,29 @@ func TestHandleDeploySpec_RecordsEachService(t *testing.T) {
 		}
 		if raw, _ := json.Marshal(a); strings.Contains(string(raw), "sk-abc") {
 			t.Errorf("%s history holds a secret value", key)
+		}
+	}
+}
+
+// A git-source fan-out is followed only through these rows, so each service needs its own.
+func TestDeployServicesSpecFanout_RecordsEachService(t *testing.T) {
+	builder := &trackedBuilder{fakeBuilder: &fakeBuilder{}, fail: "worker"}
+	rt, db := newTestRouterWithBuilderAndSecrets(t, builder, newFakeFetch("/tmp/checkout", nil), &fakeSecretSetter{})
+	gs := store.GitSource{ServiceName: "shop", Services: map[string]spec.Service{
+		"api":    {Port: 3000, Build: spec.Build{Type: spec.BuildDockerfile}},
+		"worker": {Build: spec.Build{Type: spec.BuildDockerfile}},
+	}}
+	failed, _, refusal := rt.deployServicesSpecFanout(context.Background(), "shop", "shop", "", gs, t.TempDir(), "abc1234", store.DeployAttemptSourceManual)
+	if failed != 1 || refusal != "" {
+		t.Fatalf("failed = %d, refusal = %q", failed, refusal)
+	}
+	for name, want := range map[string]string{"shop-api": store.DeployAttemptStatusSucceeded, "shop-worker": store.DeployAttemptStatusFailed} {
+		list, err := db.ListDeployAttempts(context.Background(), name)
+		if err != nil || len(list) != 1 {
+			t.Fatalf("%s attempts = %+v, %v; want one", name, list, err)
+		}
+		if list[0].Status != want || list[0].Source != store.DeployAttemptSourceManual {
+			t.Errorf("%s = %s from %s, want %s", name, list[0].Status, list[0].Source, want)
 		}
 	}
 }

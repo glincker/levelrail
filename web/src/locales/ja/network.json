@@ -169,6 +169,31 @@
       "deniedCount": "拒否された接続: {{total}}",
       "deniedHint": "アプリが名前をどう解決しても、宛先アドレスで破棄された接続です。",
       "deniedTitle": "拒否された接続"
+    },
+    "proposal": {
+      "toggle": "検出したホストから許可リストを提案",
+      "off": {
+        "query_log_off": "DNS クエリログが無効なため、提案できるホストがありません。",
+        "privacy_counters_only": "クエリログはカウンターのみを保持し、ホスト名は保存しません。",
+        "persistence_off": "クエリログが保存されていないため、履歴がありません。",
+        "unavailable": "DNS クエリログは利用できません。"
+      },
+      "noData": "外部ホストはまだ検出されていません。",
+      "window": "過去 {{days}} 日のうち {{hours}} 時間分を集計。",
+      "cannotSee": "IP アドレスへの直接接続、ポート、メッシュ DNS 外の名前解決、他のサーバーは把握できません。",
+      "watching": "観測中です。提案の準備完了: {{when}}。",
+      "unknown": "後ほど",
+      "retentionShort": "ログは {{hours}} 時間分のみのため、まれに使うホストが漏れる可能性があります。",
+      "tick": "{{host}} を許可",
+      "portFor": "{{host}} のポート",
+      "allowed": "許可済み",
+      "lookups": "DNS 参照: {{total}}",
+      "truncated": "ほかに {{hidden}} 件のホストは表示されていません。",
+      "skipped": "除外: {{names}}",
+      "saveNote": "ポート 443 は推定値です。各ポートを確認してください。保存すると許可リスト方式になり、記載のない通信は遮断されます。",
+      "early": "観測が終わる前に保存する",
+      "save": "選択したホストを許可",
+      "saved": "許可リストを保存しました"
     }
   },
   "serviceMap": {

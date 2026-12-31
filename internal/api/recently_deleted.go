@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
@@ -124,6 +125,7 @@ func (rt *Router) liveDeleted(ctx context.Context, kind, name string) (store.Rec
 			return store.RecentlyDeleted{}, perr
 		}
 		rt.forgetAppMutes(ctx, began, gone...)
+		rt.forgetDeployChecks(gone...)
 		return store.RecentlyDeleted{}, store.ErrRecentlyDeletedNotFound
 	}
 	return e, nil
@@ -211,8 +213,15 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			return
 		}
 		var snap store.DesiredService
-		if json.Unmarshal([]byte(e.Snapshot), &snap) == nil && rt.holdRiskyAction(w, r, snap.EnvironmentID, name, store.DeployApprovalActionRestoreApp, "") {
-			return
+		if json.Unmarshal([]byte(e.Snapshot), &snap) == nil {
+			// Checked on a replayed approval too: the volume may have gone while it waited.
+			if missing := rt.missingRestoreVolume(r.Context(), snap); missing != "" {
+				writeError(w, http.StatusConflict, fmt.Sprintf("volume %q is gone from its node, so the app cannot be restored with its data; restore the volume from a backup first", missing))
+				return
+			}
+			if rt.holdRiskyAction(w, r, snap.EnvironmentID, name, store.DeployApprovalActionRestoreApp, "") {
+				return
+			}
 		}
 		unlock := lockAppName(name)
 		// Re-read under the lock so a restore never applies an older snapshot beside newer parked secrets.
@@ -232,9 +241,24 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			writeError(w, http.StatusConflict, "it was deleted again while restoring, check the entry and retry")
 			return
 		}
-		err = rt.restoreDeletedApp(r.Context(), cur)
+		if guard := rt.approvedTargetGuard(r.Context()); guard != nil {
+			if gerr := guard(snap); gerr != nil {
+				unlock()
+				var superseded *deployApprovalDecisionError
+				if errors.As(gerr, &superseded) {
+					writeError(w, superseded.status, superseded.reason)
+					return
+				}
+				rt.internalError(w, "api: restore recently deleted: check approval", gerr, slog.String("name", name))
+				return
+			}
+		}
+		err = rt.restoreDeletedApp(r.Context(), cur, func(mounts []store.ServiceBindMount) (string, error) {
+			return rt.restoreMountRefusal(r, mounts)
+		})
 		if err == nil {
 			restoredNeeds = undoCategoriesFromSnapshot(cur.Snapshot)
+			rt.closePendingApprovals(r.Context(), store.DeployApprovalActionRestoreApp, name)
 			// The entry stays if the parked copy cannot be erased, so the purge erases it later.
 			if serr := rt.dropParkedSecrets(r.Context(), name); serr != nil {
 				rt.logger.Warn("api: erase parked secrets failed", slog.String("name", name), slog.String("error", serr.Error()))
@@ -276,6 +300,16 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			}
 		}
 		unlock()
+	}
+	var forbidden errRestoreForbidden
+	if errors.As(err, &forbidden) {
+		writeError(w, http.StatusForbidden, forbidden.Error())
+		return
+	}
+	var taken *store.ErrDomainTaken
+	if errors.As(err, &taken) {
+		writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
+		return
 	}
 	var conflict errRestoreConflict
 	if errors.As(err, &conflict) {
@@ -364,8 +398,11 @@ func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Requ
 	}
 	if appGone {
 		rt.forgetAppMutes(r.Context(), time.Now(), name)
+		rt.forgetDeployChecks(name)
 	}
 	rt.dropDeletedAppSourceMaps(r.Context(), name, e.DeletedAt)
+	rt.removeExpiredAppImages(context.WithoutCancel(r.Context()), e)
+	rt.removePurgedAppNetwork(r.Context(), e.Snapshot)
 	kept := keptVolumeNames(e.Snapshot, name)
 	failed := rt.removeExpiredAppDNS(r.Context(), []store.RecentlyDeleted{e})
 	if len(failed) > 0 {
@@ -427,6 +464,10 @@ type errRestoreConflict string
 
 func (e errRestoreConflict) Error() string { return string(e) }
 
+type errRestoreForbidden string
+
+func (e errRestoreForbidden) Error() string { return string(e) }
+
 // undecidedRestoreStore brings an app back stopped while the files of a cut off restore may be incomplete.
 type undecidedRestoreStore interface {
 	HasUndecidedRestore(ctx context.Context, name string) (bool, error)
@@ -435,7 +476,8 @@ type undecidedRestoreStore interface {
 	InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
 }
 
-func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted) (err error) {
+// restoreDeletedApp brings e back. mountRefusal is asked when its host mounts would join shared keys that run code.
+func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted, mountRefusal func([]store.ServiceBindMount) (string, error)) (err error) {
 	if store.IsCanaryService(e.Name) {
 		return errRestoreConflict(msgNameUnavailable)
 	}
@@ -477,13 +519,24 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 			return err
 		}
 	}
+	if len(svc.BindMounts) > 0 {
+		// Held to the end: shared env writes see the app only once its project and environment are set.
+		defer lockRunKeys()()
+		holds, err := rt.restoreJoinsRunKeys(ctx, svc)
+		if err != nil {
+			return err
+		}
+		if holds {
+			if msg, err := mountRefusal(svc.BindMounts); err != nil {
+				return err
+			} else if msg != "" {
+				return errRestoreForbidden(msg)
+			}
+		}
+	}
 	if err := insertedSaver(rt.apps, held, rt.apps.SaveDesiredService)(rt.undoNameContext(ctx, store.NameKindApp, e.Name), svc); err != nil {
 		if errors.Is(err, store.ErrServiceExists) {
 			return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
-		}
-		var domainTaken *store.ErrDomainTaken
-		if errors.As(err, &domainTaken) {
-			return errRestoreConflict(domainTaken.Error())
 		}
 		return err
 	}
@@ -542,6 +595,8 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 		return err
 	}
 	rt.restoreAppFirewallRules(ctx, e.Name, snap.Undo.FirewallRules)
+	rt.restoreAppFunctionRoutes(ctx, e.Name, snap.Undo.FunctionRoutes)
+	rt.restoreAppSleep(ctx, e.Name, snap.Undo.Sleep)
 	return nil
 }
 
@@ -797,31 +852,36 @@ func (rt *Router) SweepRecentlyDeleted(ctx context.Context, now time.Time) (int,
 	cutoff := now.Add(-rt.recentlyDeletedWindow(ctx))
 	// Hold each expiring app's name lock so a restore that already re-read its entry finishes first.
 	var expired []store.RecentlyDeleted
-	if all, err := st.ListRecentlyDeleted(ctx); err == nil {
-		var names, dbNames []string
-		for _, e := range all {
-			if e.Kind == store.RecentlyDeletedApp && e.DeletedAt.Before(cutoff) {
-				names = append(names, e.Name)
-				expired = append(expired, e)
-			}
-			if e.Kind == store.RecentlyDeletedDatabase && e.DeletedAt.Before(cutoff) {
-				dbNames = append(dbNames, "database:"+e.Name)
-			}
+	all, err := st.ListRecentlyDeleted(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("api: list recently deleted before purge: %w", err)
+	}
+	var names, dbNames []string
+	for _, e := range all {
+		if e.Kind == store.RecentlyDeletedApp && e.DeletedAt.Before(cutoff) {
+			names = append(names, e.Name)
+			expired = append(expired, e)
 		}
-		names = append(names, dbNames...)
-		sort.Strings(names)
-		for _, n := range names {
-			defer lockAppName(n)()
+		if e.Kind == store.RecentlyDeletedDatabase && e.DeletedAt.Before(cutoff) {
+			dbNames = append(dbNames, "database:"+e.Name)
 		}
+	}
+	names = append(names, dbNames...)
+	sort.Strings(names)
+	for _, n := range names {
+		defer lockAppName(n)()
 	}
 	began := time.Now()
 	gone := rt.expiredDeletedApps(ctx, st, cutoff)
 	n, err := st.PurgeRecentlyDeleted(ctx, cutoff)
 	if err == nil {
 		rt.forgetAppMutes(ctx, began, gone...)
+		rt.forgetDeployChecks(gone...)
 		rt.removeExpiredAppDNS(ctx, expired)
 		for _, e := range expired {
 			rt.dropDeletedAppSourceMaps(ctx, e.Name, e.DeletedAt)
+			rt.removeExpiredAppImages(ctx, e)
+			rt.removePurgedAppNetwork(ctx, e.Snapshot)
 		}
 	}
 	return n, err

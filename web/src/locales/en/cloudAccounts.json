@@ -193,7 +193,9 @@
       "view_spend": "View spend",
       "manage_budget": "Manage budget",
       "share": "Share"
-    }
+    },
+    "revokeTitle": "Revoke access for {{name}}?",
+    "revokeBody": "{{name}} loses the access this grant gave to the account."
   },
   "spend": {
     "title": "Spend this month",

@@ -102,7 +102,7 @@ func printMetricSeries(w io.Writer, res apiclient.MetricsSeriesResource) {
 	for _, p := range res.PreviousPoints {
 		prev[p.Timestamp.Unix()] = p.Value
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	header := "TIMESTAMP\tVALUE\tMAX"
 	if len(res.PreviousPoints) > 0 {
 		header += "\tPREVIOUS"
@@ -190,7 +190,7 @@ func rankUsage(rows []apiclient.AppResourceUsageResource, by string, limit int) 
 }
 
 func printUsage(w io.Writer, rows []apiclient.AppResourceUsageResource) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tCPU%\tMEMORY\tNET RX\tNET TX")
 	f := func(p *float64, bytes bool) string {
 		if p == nil {
@@ -264,7 +264,7 @@ func printInvestigation(w io.Writer, r apiclient.InvestigationResource) {
 	row("before:", r.Baseline)
 	if len(r.TopRoutes) > 0 {
 		_, _ = fmt.Fprintln(w, "\ntop routes")
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ROUTE\tREQUESTS\tSHARE\t5XX%\tAVG MS")
 		for _, t := range r.TopRoutes {
 			_, _ = fmt.Fprintf(tw, "%s\t%.0f\t%.0f%%\t%.1f\t%.0f\n", t.Route, t.Requests, t.Share*100, t.ErrorRate5xx*100, t.AvgMs)
@@ -369,7 +369,7 @@ func printFailureContext(w io.Writer, r apiclient.FailureContextResource) {
 		_, _ = fmt.Fprintf(w, "deploy %s (%s) %s\n", r.Deploy.ID, r.Deploy.Image, r.Deploy.Error)
 	}
 	for _, l := range r.Lines {
-		_, _ = fmt.Fprintf(w, "%s %s\n", l.Timestamp.UTC().Format(time.RFC3339), l.Message)
+		_, _ = fmt.Fprintf(w, "%s %s\n", l.Timestamp.UTC().Format(time.RFC3339), safeLogText(l.Message))
 	}
 	_, _ = fmt.Fprintf(w, "# last %d of %d lines (%s)\n", len(r.Lines), r.TotalLines, r.LinesSource)
 }

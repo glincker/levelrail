@@ -6,7 +6,7 @@ description: Measured idle footprint of the control plane at 0, 100, and 500 app
 
 ## Current idle footprint
 
-The control plane idles at 348 MiB RSS (v2.1.4 pre-release build, 2 vCPU x86 VPS with 8 GB RAM, Ubuntu 26.04, 2026-12-28; one run, mesh on, no app containers). 206 MiB of that is file-backed pages of the binary, which the kernel can reclaim. Every published value is in [facts.json](https://docs.levelrail.com/public/facts.json).
+The control plane uses about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on; measured 2026-12-29). 105 MiB of that is private memory, and the rest is mostly file-backed pages of the binary, which the kernel can reclaim. A v2.1.4 pre-release build read 348 MiB about 15.7 hours after start on a 2 vCPU x86 VPS on 2026-12-28 ([Benchmarks](/benchmarks#control-plane-idle-footprint-by-release)). Every published value is in [facts.json](https://docs.levelrail.com/public/facts.json).
 
 ## Earlier run: v1.5.3 on a 1 vCPU Ampere A1 VM
 

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MaintenanceWindowsPanel } from './MaintenanceWindowsPanel'
@@ -96,5 +96,59 @@ describe('MaintenanceWindowsPanel dialogs', () => {
     expect(await screen.findByLabelText('Starts (cron)')).toHaveValue(
       stored.cron,
     )
+  })
+})
+
+describe('MaintenanceWindowsPanel calendar feed', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function stubFeed(active: boolean) {
+    const writes: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        if (init?.method && init.method !== 'GET') writes.push(init.method)
+        const body = url.includes('calendar-feed')
+          ? { active, path: '/feed/x' }
+          : []
+        return Promise.resolve(new Response(JSON.stringify(body)))
+      }),
+    )
+    return writes
+  }
+
+  it.each([
+    ['New link', 'POST'],
+    ['Revoke', 'DELETE'],
+  ])('sends nothing for %s until confirmed', async (button, method) => {
+    const user = userEvent.setup()
+    const writes = stubFeed(true)
+    renderWithQueryI18n(<MaintenanceWindowsPanel />)
+
+    await user.click(await screen.findByRole('button', { name: button }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('stops updating')
+    expect(writes).toEqual([])
+    await user.click(within(dialog).getByRole('button', { name: button }))
+
+    await waitFor(() => {
+      expect(writes).toEqual([method])
+    })
+  })
+
+  it('creates the first link without a confirm', async () => {
+    const user = userEvent.setup()
+    const writes = stubFeed(false)
+    renderWithQueryI18n(<MaintenanceWindowsPanel />)
+
+    await user.click(await screen.findByRole('button', { name: 'Create link' }))
+
+    await waitFor(() => {
+      expect(writes).toEqual(['POST'])
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

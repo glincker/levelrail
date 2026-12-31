@@ -44,16 +44,11 @@ import {
   toLocalInputValue,
 } from '../../lib/zonedTime'
 import { WindowPlan } from './WindowPlan'
+import { randomId } from '../../lib/randomId'
 
 const SCOPES: MaintenanceScope[] = ['all', 'project', 'app']
 const PLAN_DEBOUNCE_MS = 400
 const PRESET_IDS: MaintenancePreset[] = ['tonight', 'weekend', 'custom']
-
-// randomUUID needs HTTPS, and many dashboards run on plain HTTP in a private network.
-function newAttemptKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
-}
 
 function planInputs(preset: 'tonight' | 'weekend', zone: string) {
   const plan = maintenancePlan(preset, Date.now(), zone)
@@ -185,7 +180,7 @@ export function ScheduleMaintenanceDialog() {
     }
     const content = JSON.stringify(body)
     if (attempt.current.body !== content) {
-      attempt.current = { body: content, key: newAttemptKey() }
+      attempt.current = { body: content, key: randomId() }
     }
     create.mutate(
       { ...body, idempotencyKey: attempt.current.key },

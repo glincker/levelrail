@@ -10,7 +10,7 @@ description: "Levelrail is an open source, self-hosted deployment platform in on
 
 **Levelrail is an open source (Apache 2.0), self-hosted deployment platform that runs as one Go binary and turns your own Linux servers or cloud accounts into a private cloud. It deploys apps from git or Docker images with automatic HTTPS, runs databases with backups, keeps logs and metrics, and exposes the same API to people, the CLI, Terraform and AI agents through MCP, with an audit log.**
 
-The control plane idles at 348 MiB of RAM, v2.1.4 pre-release build on a 2 vCPU x86 VPS, measured 2026-12-28 (see [Performance](/performance) and [Benchmarks](/benchmarks)). Your apps use their own resources on top. There is one edition and no license key.
+The control plane uses about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on; see [Performance](/performance) and [Benchmarks](/benchmarks)). Your apps use their own resources on top. There is one edition and no license key.
 
 ## Install in one screen
 

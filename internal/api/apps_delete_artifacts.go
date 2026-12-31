@@ -33,9 +33,8 @@ func (rt *Router) removeAppArtifactsUnlessReused(ctx context.Context, name, node
 	rt.removeAppArtifacts(ctx, name, nodeID)
 }
 
-// removeAppArtifacts drops what a deleted app leaves on the host: rollback
-// pin tags, its locally built images and stored upload archives. Unused only
-// (Docker refuses to remove an image a container still runs); failures are logged.
+// removeAppArtifacts drops what a deleted app leaves on the host: build cache,
+// upload archives and, unless an undo can still bring the app back, its images.
 func (rt *Router) removeAppArtifacts(ctx context.Context, name, nodeID string) {
 	rt.clearDeletedAppBuildCache(ctx, name)
 	rt.dropAppEnvContract(ctx, name)
@@ -47,6 +46,26 @@ func (rt *Router) removeAppArtifacts(ctx context.Context, name, nodeID string) {
 			rt.logger.Warn("api: delete app: remove uploads failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
 	}
+	// An undo needs the built images: they go when the entry is purged or expires.
+	if _, soft := ctx.Value(softDeleteKey{}).(func(context.Context) error); !soft {
+		rt.removeAppImageArtifacts(ctx, name, nodeID)
+	}
+}
+
+// removeExpiredAppImages removes the images a soft delete kept, once its undo entry is gone.
+// The caller holds the app name lock.
+func (rt *Router) removeExpiredAppImages(ctx context.Context, e store.RecentlyDeleted) {
+	snap, err := readAppUndo(e.Snapshot)
+	if err != nil || !rt.appGone(ctx, e.Name) {
+		rt.logger.Warn("api: purge: images kept, app state unknown or name in use", slog.String("name", e.Name))
+		return
+	}
+	rt.removeAppImageArtifacts(ctx, e.Name, snap.NodeID)
+}
+
+// removeAppImageArtifacts drops the rollback pin tags and locally built images of name. Unused only
+// (Docker refuses to remove an image a container still runs); failures are logged.
+func (rt *Router) removeAppImageArtifacts(ctx context.Context, name, nodeID string) {
 	var pins []store.RollbackPin
 	if rt.deployGate != nil {
 		var err error

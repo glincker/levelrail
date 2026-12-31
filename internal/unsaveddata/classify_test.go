@@ -143,3 +143,30 @@ func TestReportOtherOutside(t *testing.T) {
 		t.Errorf("other = %d, outside = %d, in = %v", r.Other, r.OtherOutside([]string{"/app/data"}), r.OtherIn)
 	}
 }
+
+func TestAnalyzeNginxStartupEdit(t *testing.T) {
+	t.Parallel()
+	start := time.Date(2026, 1, 2, 3, 0, 0, 0, time.UTC)
+	const conf = "/etc/nginx/conf.d/default.conf"
+	tests := []struct {
+		name, image, path, kind string
+		written                 time.Time
+		aside                   int
+	}{
+		{"entrypoint edit", "nginx:1.27-alpine", conf, KindModified, start, 0},
+		{"digest reference", "docker.io/library/nginx@sha256:abc", conf, KindModified, start, 0},
+		{"edited later", "nginx", conf, KindModified, start.Add(time.Hour), 1},
+		{"new file beside it", "nginx", "/etc/nginx/conf.d/site.conf", KindAdded, start, 1},
+		{"added in place of it", "nginx", conf, KindAdded, start, 1},
+		{"another image", "acme/web:1", conf, KindModified, start, 1},
+		{"unknown image", "", conf, KindModified, start, 1},
+	}
+	for _, tt := range tests {
+		c := Container{Image: tt.image, Created: start, Started: start, Changes: []Change{{Path: tt.path, Kind: tt.kind}}}
+		r := fakeReader{stats: map[string]Stat{tt.path: {Mode: 0o644, Size: 1, ModTime: tt.written}}}
+		got := Analyze(context.Background(), c, r, Limits{MaxChanges: 10, MaxStats: 10, StartGrace: time.Minute})
+		if got.Aside != tt.aside {
+			t.Errorf("%s: aside = %d, want %d", tt.name, got.Aside, tt.aside)
+		}
+	}
+}

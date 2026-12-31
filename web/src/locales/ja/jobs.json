@@ -232,7 +232,9 @@
     "duplicateTitle": "ジョブを複製",
     "duplicateHint": "コピーは無効の状態で作成されるため、有効にするまで元のジョブと並行して実行されません。",
     "duplicateApp": "作成先のアプリ",
-    "duplicatedTo": "ジョブを {{app}} にコピーしました。"
+    "duplicatedTo": "ジョブを {{app}} にコピーしました。",
+    "savedCommands": "保存済みコマンド",
+    "useSavedCommand": "保存済みコマンド {{name}} を使う"
   },
   "delete": {
     "trigger": "削除",
@@ -430,5 +432,26 @@
     "label": "{{name}} の最近の実行",
     "run": "{{status}}、{{time}}。ログを表示"
   },
-  "commandWithheld": "コマンドは非表示です。機密値へのアクセス権が必要です"
+  "commandWithheld": "コマンドは非表示です。機密値へのアクセス権が必要です",
+  "whatHappens": {
+    "next": "{{app}} は次回 {{when}} ({{zone}}) に「{{command}}」を実行します。{{overlap}}、{{missed}}。",
+    "after": "{{app}} は {{job}} の完了後に「{{command}}」を実行します。{{overlap}}。",
+    "off": "ジョブを有効にするまで、{{app}} は「{{command}}」を実行しません。",
+    "overlap": {
+      "allow": "重なった実行は前の実行と並行して開始し",
+      "forbid": "前の実行が続いている間の実行はスキップし",
+      "replace": "新しい実行が実行中のものを置き換え",
+      "queue": "重なった実行は順番を待ち",
+      "queue-one": "重なった実行は1件だけ待機し"
+    },
+    "missed": {
+      "skip": "逃した実行はスキップします",
+      "run_once": "逃した実行は1回だけ補います"
+    }
+  },
+  "created": {
+    "title": "ジョブ {{name}} の準備ができました。",
+    "seeRuns": "実行履歴を見る",
+    "dismiss": "閉じる"
+  }
 }

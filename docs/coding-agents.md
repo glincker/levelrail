@@ -4,7 +4,7 @@ description: "MCP config and a paste-ready deploy prompt for Claude Code, Cursor
 "og:url": "https://docs.levelrail.com/coding-agents"
 ---
 
-Every agent here talks to Levelrail through the same MCP server, `levelrail-mcp`. Two steps: add the config, then paste the prompt.
+If your agent can run shell commands, start with the [CLI guide for coding agents](/coding-agents-cli). MCP is the other way in: every agent here talks to Levelrail through the same MCP server, `levelrail-mcp`. Two steps: add the config, then paste the prompt.
 
 ## Before you start
 

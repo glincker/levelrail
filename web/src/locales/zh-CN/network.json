@@ -169,6 +169,31 @@
       "deniedCount": "被拒绝的连接：{{total}}",
       "deniedHint": "按目标地址丢弃，与应用如何解析名称无关。",
       "deniedTitle": "被拒绝的连接"
+    },
+    "proposal": {
+      "toggle": "根据已发现的主机建议允许列表",
+      "off": {
+        "query_log_off": "DNS 查询日志已关闭，没有可建议的主机。",
+        "privacy_counters_only": "查询日志仅保留计数，不保存主机名。",
+        "persistence_off": "查询日志未保存，没有历史记录。",
+        "unavailable": "DNS 查询日志不可用。"
+      },
+      "noData": "尚未发现外部主机。",
+      "window": "最近 {{days}} 天中观察了 {{hours}} 小时。",
+      "cannotSee": "看不到直接 IP 连接、端口、网格 DNS 之外的解析以及其他服务器。",
+      "watching": "仍在观察。建议就绪时间：{{when}}。",
+      "unknown": "稍后",
+      "retentionShort": "日志仅保留 {{hours}} 小时，很少使用的主机可能缺失。",
+      "tick": "允许 {{host}}",
+      "portFor": "{{host}} 的端口",
+      "allowed": "已允许",
+      "lookups": "DNS 查询：{{total}}",
+      "truncated": "另有 {{hidden}} 个主机未显示。",
+      "skipped": "已忽略：{{names}}",
+      "saveNote": "443 端口为推测值，请逐一核对。保存后策略切换为允许列表，未列出的访问将被阻止。",
+      "early": "观察未结束也保存",
+      "save": "允许所选主机",
+      "saved": "允许列表已保存"
     }
   },
   "serviceMap": {

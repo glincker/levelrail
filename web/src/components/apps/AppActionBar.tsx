@@ -53,6 +53,7 @@ import { ExportToGitDialog } from './ExportToGitDialog'
 import { RenameAppDialog } from './RenameAppDialog'
 import { useCopyAgentContext } from '@/hooks/useCopyAgentContext'
 import { downloadAppCompose } from '../../queries/appCompose'
+import { downloadApiCollection } from '../../queries/apiCollection'
 import PublishDialog from '../tunnelPublish/PublishDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
@@ -107,6 +108,23 @@ export function AppActionBar({
       .catch((e: Error) =>
         toast.add({
           title: tc('failed'),
+          description: e.message,
+          type: 'error',
+        }),
+      )
+  }
+  const { t: ta } = useTranslation('apiCollection')
+  const downloadCollection = () => {
+    downloadApiCollection(app.name, url || 'http://localhost:8080')
+      .then(({ count, truncated }) =>
+        toast.add({
+          title: ta('done', { count }),
+          description: ta(truncated ? 'truncated' : 'hint'),
+        }),
+      )
+      .catch((e: Error) =>
+        toast.add({
+          title: ta('failed'),
           description: e.message,
           type: 'error',
         }),
@@ -340,6 +358,12 @@ export function AppActionBar({
                   onSelect: downloadCompose,
                 },
               ]),
+          {
+            id: 'api-collection',
+            label: ta('menu'),
+            icon: <CodeGlassIcon size="1.4em" />,
+            onSelect: downloadCollection,
+          },
           {
             id: 'export-git',
             label: tg('export.action'),

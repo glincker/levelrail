@@ -24,6 +24,7 @@
   "appDialogTitle": "App verbinden",
   "appDialogBody": "Wähle die App. Sie erhält die Verbindungszeichenfolge als Umgebungsvariable beim nächsten Neustart oder Deploy.",
   "appDialogEnv": "Leer lassen, um den Standardnamen {{name}} zu verwenden.",
+  "appUseEnvVar": "{{name}} verwenden",
   "appPick": "App",
   "appPickPlaceholder": "App wählen",
   "appEnvVar": "Variablenname (optional)",
@@ -88,7 +89,23 @@
       "needs_reseed": "Braucht eine neue Kopie",
       "removing": "Wird entfernt",
       "removing_forced": "Wird entfernt"
-    }
+    },
+    "addNote": "Legt auf {{server}} eine vollständige Kopie von {{name}} an. Die primäre Datenbank startet einmal neu, falls sie noch nicht für andere Server freigegeben ist.",
+    "promote": "Befördern",
+    "promoting": "Wird befördert...",
+    "cancel": "Abbrechen",
+    "promoteTitle": "Die Kopie auf {{server}} befördern?",
+    "promoteBody": "Die Kopie wird zur primären Instanz von {{name}}.",
+    "loss": "Datenverlustfenster: Schreibvorgänge der letzten {{seconds}} s können verloren gehen.",
+    "lossUnknown": "Das Datenverlustfenster ist unbekannt. Neue Schreibvorgänge können verloren gehen.",
+    "proofLegend": "Zustand der aktuellen primären Instanz",
+    "proof": {
+      "holder-stopped": "Ich habe die aktuelle primäre Instanz gestoppt",
+      "holder-lost": "Die aktuelle primäre Instanz ist verloren"
+    },
+    "executeOff": "Das Ausführen von Hochstufungen ist deaktiviert. Es wird nur eine Anfrage erfasst und die Kopie bleibt ein Replikat. Aktivieren Sie zuerst {{setting}}.",
+    "executeOffLink": "Einstellung öffnen",
+    "promoted": "Die Kopie auf {{server}} ist jetzt die primäre Instanz"
   },
   "figures": {
     "title": "Aktueller Zustand",

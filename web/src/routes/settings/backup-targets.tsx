@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useAbilities } from '../../hooks/useAbilities'
 import { UploadGlassIcon } from '@thesvg/ui-react'
 import { backupTargetListQueryOptions } from '../../queries/backupTargets'
 import { BackupTargetTable } from '../../components/BackupTargetTable'
@@ -36,6 +37,12 @@ function BackupTargetsPage() {
   const { t } = useTranslation('settings')
   const { t: ts } = useTranslation('settingsSections')
   const { data: targets } = useSuspenseQuery(backupTargetListQueryOptions())
+  const { can } = useAbilities()
+  const navigate = useNavigate()
+  // Schedules are set from the backups page; no flow takes a preselected target.
+  const onBackUpHere = can('write')
+    ? () => void navigate({ to: '/backups' })
+    : undefined
 
   return (
     <PageTemplate
@@ -54,7 +61,7 @@ function BackupTargetsPage() {
         <>
           <R2BackupTargetDialog />
           <ConnectCloudDriveDialog />
-          <CreateBackupTargetDialog />
+          <CreateBackupTargetDialog onBackUpHere={onBackUpHere} />
         </>
       }
       aside={<BackupTargetsRail targets={targets} />}
@@ -87,7 +94,7 @@ function BackupTargetsPage() {
           <div className="p-2">
             <BackupTargetTable
               targets={targets}
-              action={<CreateBackupTargetDialog />}
+              action={<CreateBackupTargetDialog onBackUpHere={onBackUpHere} />}
             />
           </div>
         </SettingsSection>

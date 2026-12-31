@@ -87,12 +87,15 @@ func (e *vmEnv) givenVersion(ctx context.Context, bin string) (string, error) {
 }
 
 // checkDowngrade refuses to install an older build than the running one, or when either version
-// cannot be read. An empty bin means this CLI's release is about to be fetched.
-func (e *vmEnv) checkDowngrade(ctx context.Context, bin string) error {
+// cannot be read. An empty bin means release tag is about to be fetched, or this CLI's when empty.
+func (e *vmEnv) checkDowngrade(ctx context.Context, bin, tag string) error {
 	if e.allowDowngrade {
 		return nil
 	}
-	target, released := releaseTag()
+	target, released := tag, tag != ""
+	if !released {
+		target, released = releaseTag()
+	}
 	if bin != "" {
 		target = bin
 	} else if !released {
@@ -111,7 +114,9 @@ func (e *vmEnv) checkDowngrade(ctx context.Context, bin string) error {
 			return fmt.Errorf("could not read the version of %s, nothing was changed (pass --allow-downgrade to install it anyway): %w", bin, err)
 		}
 	}
-	if vmServerBehind(current, target) {
+	// A pre-release asked for by name is older than the final release with the same numbers.
+	prerelease := tag != "" && strings.HasPrefix(tag, current+"-")
+	if prerelease || vmServerBehind(current, target) {
 		return fmt.Errorf("the VM runs %s, newer than %s, nothing was changed; use a newer build, or pass --allow-downgrade", current, target)
 	}
 	return nil

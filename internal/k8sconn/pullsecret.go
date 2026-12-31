@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // SecretTypeDockerConfig is the Secret type the kubelet reads image pull credentials from.
@@ -19,7 +20,9 @@ const SecretTypeDockerConfig = //nolint:gosec // a Kubernetes type name, not a c
 // ErrRegistryMismatch means the image is hosted on another registry than the pull secret.
 var ErrRegistryMismatch = errors.New("k8sconn: the image registry does not match the pull secret registry")
 
-var registryHostRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:[0-9]{1,5})?$`)
+var registryHostRe = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:[0-9]{1,5})?$`)
+})
 
 const dockerHubHost = "docker.io"
 
@@ -36,7 +39,7 @@ func NormalizeRegistryHost(s string) string {
 	case "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com":
 		h = dockerHubHost
 	}
-	if !registryHostRe.MatchString(h) {
+	if !registryHostRe().MatchString(h) {
 		return ""
 	}
 	return h

@@ -186,10 +186,10 @@ sudo rpm -i https://github.com/glincker/levelrail/releases/latest/download/level
 <a id="install-desktop"></a>
 
 ```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg && open Levelrail_0.1.0_arm64.dmg
+curl -fL -o Levelrail.dmg https://levelrail.com/download/mac/latest && open Levelrail.dmg
 ```
 
-[Levelrail_0.1.0_arm64.dmg](https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg)
+[Download for Mac](https://levelrail.com/download/) (latest version: ![Mac app version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flevelrail.com%2Fdownload%2Fdata.json&query=%24.release.version&label=Mac%20app))
 
 <a id="dashboard-port-8080"></a>
 
@@ -335,11 +335,13 @@ AI chat, AI models, the [load balancer](/load-balancing) and [platform as code](
 
 Each release publishes `checksums.txt` (SHA-256 of every CLI, agent and control plane binary), a keyless [cosign](https://docs.sigstore.dev/cosign/overview/) signature bundle for it (`checksums.txt.sigstore.json`), and a GitHub build provenance attestation for the binaries. Releases cut before signing was added carry no bundle.
 
-`install.sh` always verifies the SHA-256 checksum and refuses to install on a mismatch. It also verifies the signature when `cosign` is installed and the release ships a bundle.
+`install.sh` always verifies the SHA-256 checksum and refuses to install on a mismatch. It also verifies the signature when `cosign` is installed.
+
+**Upgrade note: signature bundle required.** `install.sh` and `install-cli.sh` now refuse a release from 0.2.0 on, or one named by a mirror's `<base>/latest`, when `checksums.txt.sigstore.json` cannot be downloaded. A mirror must serve that file next to `checksums.txt`. A missing `cosign` still falls back to the checksum in `auto` mode, and with a mirror set it also tolerates a missing bundle, with a warning that the signature was not verified. `LEVELRAIL_BINARY_URL` installs now need an https URL and `LEVELRAIL_BINARY_SHA256`; use `LEVELRAIL_BINARY_FILE` for a local file.
 
 | `APP_INSTALL_VERIFY` | Behavior |
 | --- | --- |
-| `auto` (default) | Verify the signature when cosign is installed and a bundle exists |
+| `auto` (default) | Require the bundle for signed releases, verify it when cosign is installed |
 | `require` | Abort unless the signature verifies (no cosign, no bundle, or a bad signature all abort) |
 | `off` | Skip only the signature step. The checksum is still verified |
 

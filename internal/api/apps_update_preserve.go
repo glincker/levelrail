@@ -6,11 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"maps"
 	"net/http"
 	"slices"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/envrules"
@@ -107,7 +109,136 @@ func (rt *Router) refuseBindMountApps(w http.ResponseWriter, r *http.Request, na
 // envTier is one shared env scope: a sharedKind constant and its id.
 type envTier struct{ kind, id string }
 
+// lockRunKeys orders shared env writes with host mounts joining a tier: each side checks the other and
+// writes under it. Take it after app name locks, never before one.
+func lockRunKeys() func() { return lockAppName("shared-run-keys/") }
+
+// holdRunKeys takes lockRunKeys when the gate can apply: a caller without root writing a code-running key.
+func (rt *Router) holdRunKeys(r *http.Request, keys []string) (release func()) {
+	if !slices.ContainsFunc(keys, envrules.RunsCode) || rt.callerHasAbility(r, AbilityRoot) {
+		return func() {}
+	}
+	return lockRunKeys()
+}
+
+// holdBindMountJoin checks that the caller may bring name's host mounts into a project or environment. The
+// lock is kept until release, so call it after the join is written.
+func (rt *Router) holdBindMountJoin(r *http.Request, name, projectID, environmentID string) (release func(), refused bool, err error) {
+	if rt.callerHasAbility(r, AbilityRoot) {
+		return func() {}, false, nil
+	}
+	release = lockRunKeys()
+	mounts, err := rt.bindMountsOf(r.Context(), name)
+	if err == nil {
+		refused, err = rt.bindMountJoinRefused(r, mounts, projectID, environmentID)
+	}
+	if err != nil || refused {
+		release()
+		return func() {}, refused, err
+	}
+	return release, false, nil
+}
+
+// holdBindMountJoinOrWrite is holdBindMountJoin writing the refusal; false means it answered.
+func (rt *Router) holdBindMountJoinOrWrite(w http.ResponseWriter, r *http.Request, name, projectID, environmentID string) (release func(), ok bool) {
+	release, refused, err := rt.holdBindMountJoin(r, name, projectID, environmentID)
+	if err != nil {
+		rt.internalError(w, "api: check host mounts failed", err)
+		return nil, false
+	}
+	if refused {
+		writeError(w, http.StatusForbidden, msgBindMountRun)
+		return nil, false
+	}
+	return release, true
+}
+
+var _ deploy.MountAdmitter = (*Router)(nil)
+
+// HoldMountedApp takes the app's name lock, which every env write of the app holds from its check to its save.
+func (rt *Router) HoldMountedApp(ctx context.Context, name string) (held context.Context, release func()) {
+	return context.WithValue(ctx, heldNameKey{}, name), lockAppName(name)
+}
+
+// AdmitGainedMounts is checkGainedMounts with lockRunKeys held until release.
+func (rt *Router) AdmitGainedMounts(ctx context.Context, next, approved store.DesiredService) (release func(), err error) {
+	release = lockRunKeys()
+	if err := rt.checkGainedMounts(ctx, next, approved); err != nil {
+		release()
+		return nil, err
+	}
+	return release, nil
+}
+
+// checkGainedMounts refuses host mounts the stored row lacks when a code-running key applies to next: one of its
+// own that approved does not set to the same value, or one of a tier it reads. A secret's value is never part of an
+// approval, so any such secret refuses. Hold the app's name lock and lockRunKeys from here to the save.
+func (rt *Router) checkGainedMounts(ctx context.Context, next, approved store.DesiredService) error {
+	if len(next.BindMounts) == 0 {
+		return nil
+	}
+	stored, err := rt.apps.GetDesiredService(ctx, next.Name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		stored = &store.DesiredService{}
+	} else if err != nil {
+		return fmt.Errorf("check host mounts: load app %q: %w", next.Name, err)
+	}
+	if !slices.ContainsFunc(next.BindMounts, func(m store.ServiceBindMount) bool { return !slices.Contains(stored.BindMounts, m) }) {
+		return nil
+	}
+	if holdsUnapprovedRunKey(next, approved) || attachesRunKey(next.DatabaseAttachment) || attachesRunKey(stored.DatabaseAttachment) {
+		return deploy.ErrGainedMounts
+	}
+	tiers, err := rt.joinedTiers(ctx, stored.ProjectID, stored.EnvironmentID)
+	if err == nil && next.ProjectID != stored.ProjectID {
+		var target []envTier
+		target, err = rt.joinedTiers(ctx, next.ProjectID, "")
+		tiers = append(tiers, target...)
+	}
+	if err != nil {
+		return fmt.Errorf("check host mounts: %w", err)
+	}
+	holds, err := rt.tiersHoldRunKeys(ctx, tiers...)
+	if err != nil {
+		return fmt.Errorf("check host mounts: %w", err)
+	}
+	if holds {
+		return deploy.ErrGainedMounts
+	}
+	return nil
+}
+
+// writeGainedMounts answers a failed checkGainedMounts.
+func (rt *Router) writeGainedMounts(w http.ResponseWriter, err error, name string) {
+	if errors.Is(err, deploy.ErrGainedMounts) {
+		writeError(w, http.StatusForbidden, deploy.GainedMountsFor(name).Error())
+		return
+	}
+	rt.internalError(w, "api: check host mounts failed", err, slog.String("name", name))
+}
+
+func attachesRunKey(att *store.DatabaseAttachment) bool {
+	return att != nil && envrules.RunsCode(att.EnvVar)
+}
+
+func holdsUnapprovedRunKey(next, approved store.DesiredService) bool {
+	return slices.ContainsFunc(store.SecretEnvNames(next.SecretEnv), envrules.RunsCode) ||
+		differsOnRunKey(next.Env, approved.Env) || differsOnRunKey(next.VaultEnv, approved.VaultEnv) ||
+		differsOnRunKey(next.DatabaseEnv, approved.DatabaseEnv)
+}
+
+// differsOnRunKey reports a code-running key of next that approved lacks or holds with another value.
+func differsOnRunKey[V comparable](next, approved map[string]V) bool {
+	for k, v := range next {
+		if was, ok := approved[k]; envrules.RunsCode(k) && (!ok || was != v) {
+			return true
+		}
+	}
+	return false
+}
+
 // refuseSharedRunKeys refuses code-running keys on a shared tier that an app with host mounts reads.
+// Callers that go on to write hold holdRunKeys around both.
 func (rt *Router) refuseSharedRunKeys(w http.ResponseWriter, r *http.Request, kind, id string, keys []string) bool {
 	if !slices.ContainsFunc(keys, envrules.RunsCode) || rt.callerHasAbility(r, AbilityRoot) {
 		return false

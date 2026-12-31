@@ -18,6 +18,8 @@ import { Switch } from '@/components/ui/switch'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
 import { HEALTH_CHECK_DEFAULT_PATH } from '../lib/healthCheckDefaults'
 import { BrandIcon, type BrandIconName } from './BrandIcon'
+import { LiveDnsHint } from './domains/LiveDnsHint'
+import { normalizeDomainInput } from '../lib/domainWizard'
 import type { FormInput } from '../lib/createAppFromGit'
 
 // First word of a framework default or preset name, to its brand mark.
@@ -60,6 +62,7 @@ export function CreateAppFromGitNetworkFields({
   register,
   formState,
   setValue,
+  domain,
   healthCheckEnabled,
   locked,
   portSource,
@@ -69,6 +72,7 @@ export function CreateAppFromGitNetworkFields({
   register: UseFormRegister<FormInput>
   formState: { errors: FieldErrors<FormInput> }
   setValue: UseFormSetValue<FormInput>
+  domain: string
   healthCheckEnabled: boolean
   locked: boolean
   /** Where a detected port came from, null when the user owns the field. */
@@ -119,6 +123,9 @@ export function CreateAppFromGitNetworkFields({
           />
           <FieldError errors={[formState.errors.domain]} />
           <FieldDescription>{t('network.domainDescription')}</FieldDescription>
+          {locked ? null : (
+            <LiveDnsHint domains={[normalizeDomainInput(domain)]} />
+          )}
         </Field>
         {httpsOption}
       </div>

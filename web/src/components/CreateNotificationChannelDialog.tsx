@@ -61,6 +61,9 @@ import {
   resolveNotifyUrl,
   type CreateChannelForm,
 } from '../lib/notificationChannelForm'
+import { parseWebhook, type PastedWebhook } from '../lib/webhookKind'
+import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
+import { usePasteT } from './forms/usePasteT'
 import { WebhookAuthField } from './WebhookAuthField'
 import { withAuthToken } from './webhookAuthUrl'
 
@@ -113,6 +116,24 @@ function ChannelKindIcon({ kind }: { kind: BuiltinNotificationChannelKind }) {
   return <WebhookGlassIcon className="size-5" aria-hidden="true" />
 }
 
+// Kinds whose destination is a plain URL field, so an unknown address can land there.
+const URL_KINDS: ReadonlySet<string> = new Set([
+  'slack',
+  'discord',
+  'telegram',
+  'teams',
+  'mattermost',
+  'lark',
+  'rocketchat',
+  'webex',
+  'googlechat',
+  'generic',
+  'ntfy',
+  'gotify',
+  'matrix',
+  'zulip',
+])
+
 // The global "connect once" flow: picker with real brand marks, inline
 // setup guidance, and a "Send test message" action before save.
 export function CreateNotificationChannelDialog({
@@ -125,6 +146,7 @@ export function CreateNotificationChannelDialog({
   const [moreOpen, setMoreOpen] = useState(false)
   const tx = useUntypedNamespaceT('connectSetup')
   const tUi = useUntypedNamespaceT('alertUi')
+  const tp = usePasteT()
   const createChannel = useCreateNotificationChannel()
   const testChannel = useTestNotificationChannel()
   const { t: tAttention } = useTranslation('attention')
@@ -209,6 +231,39 @@ export function CreateNotificationChannelDialog({
     }
     setAuthToken('')
     setVerified(false)
+  }
+
+  const parsePaste = (text: string) => {
+    const hook = parseWebhook(text)
+    return hook && (hook.kind !== null || URL_KINDS.has(kind)) ? hook : null
+  }
+
+  function fillFromPaste(hook: PastedWebhook): PasteFilled {
+    const before = getValues()
+    const beforeToken = authToken
+    const switched = hook.kind !== null && hook.kind !== before.kind
+    if (switched && hook.kind) handleKindChange(hook.kind)
+    setValue('notifyUrl', hook.url, { shouldValidate: formState.isSubmitted })
+    setVerified(false)
+    const renamed = getValues('name') !== before.name
+    const filled = [
+      switched && 'kind',
+      'destination',
+      renamed && 'name',
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: hook.kind
+        ? tp('channel.what', { kind: CHANNEL_KIND_LABEL[hook.kind] })
+        : tp('channel.whatUrl'),
+      fields: filled.map((f) => tp(`field.${f}`)),
+      undo: () => {
+        setValue('kind', before.kind)
+        setValue('name', before.name)
+        setValue('notifyUrl', before.notifyUrl)
+        setAuthToken(beforeToken)
+        setVerified(false)
+      },
+    }
   }
 
   const kindCards = (
@@ -304,6 +359,16 @@ export function CreateNotificationChannelDialog({
             void onSubmit(e)
           }}
         >
+          <div className="mb-3">
+            <PasteToFill
+              secret
+              label={tp('channel.label')}
+              accepts={tp('channel.accepts')}
+              placeholder="https://hooks.slack.com/services/..."
+              parse={parsePaste}
+              fill={fillFromPaste}
+            />
+          </div>
           <RecommendFirstShell
             bare
             label={tx('channels.label')}

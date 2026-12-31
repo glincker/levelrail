@@ -13,6 +13,10 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },
+  toastAction: (children: string, onClick: () => void) => ({
+    children,
+    onClick,
+  }),
 }))
 
 vi.mock('../hooks/useBrand', () => ({
@@ -290,6 +294,31 @@ describe('CanaryCard', () => {
       expect(
         screen.queryByRole('button', { name: 'Build and start canary' }),
       ).not.toBeInTheDocument()
+    })
+  })
+
+  it('offers cleanup on the toast when the server is full', async () => {
+    fetchMock.mockImplementation(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        Promise.resolve(
+          init?.method === 'POST'
+            ? json({ error: 'full', code: 'node_capacity_critical' }, 507)
+            : json({ active: false, weight: 0 }),
+        ),
+    )
+    const user = userEvent.setup()
+    renderCard()
+    await user.type(await screen.findByLabelText('Canary image'), 'nginx:2')
+    await user.click(screen.getByRole('button', { name: 'Start canary' }))
+    await waitFor(() => {
+      expect(toast.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'error',
+          actionProps: expect.objectContaining({
+            onClick: expect.any(Function) as unknown,
+          }) as unknown,
+        }),
+      )
     })
   })
 })

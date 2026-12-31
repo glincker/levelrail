@@ -11,11 +11,11 @@ import (
 )
 
 func TestDatabaseAdvisor_RefusesOtherEngines(t *testing.T) {
-	for _, engine := range []string{store.EngineMySQL, store.EngineMongoDB, store.EngineRedis} {
+	for _, engine := range []string{store.EngineClickHouse, store.EngineDocumentDB, store.EngineRedis} {
 		rt, db, _ := newViewerTestRouter(t, engine)
 		cookie := loginTestSession(t, rt, db)
 		rec := viewerDo(t, rt, cookie, http.MethodGet, "/api/v1/databases/main/advisor", "")
-		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "Postgres only") {
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "advisor supports") {
 			t.Errorf("%s: status = %d, body = %s", engine, rec.Code, rec.Body.String())
 		}
 	}

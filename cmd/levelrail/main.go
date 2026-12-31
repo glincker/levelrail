@@ -263,14 +263,18 @@ func main() {
 		return
 	}
 	if len(os.Args) > 1 && os.Args[1] == "rebuild" {
-		if err := runRebuild(context.Background(), os.Args[2:], dataDirFromEnv(), os.Stdout, os.LookupEnv); err != nil {
+		ctx, stop := interruptible()
+		defer stop()
+		if err := runRebuild(ctx, os.Args[2:], dataDirFromEnv(), os.Stdout, os.LookupEnv); err != nil {
 			logger.Error("rebuild failed", slog.String("error", err.Error()))
 			os.Exit(1)
 		}
 		return
 	}
 	if len(os.Args) > 1 && os.Args[1] == "restore" {
-		if err := runRestore(context.Background(), os.Args[2:], dataDirFromEnv(), os.Stdout, os.LookupEnv); err != nil {
+		ctx, stop := interruptible()
+		defer stop()
+		if err := runRestore(ctx, os.Args[2:], dataDirFromEnv(), os.Stdout, os.LookupEnv); err != nil {
 			logger.Error("restore failed", slog.String("error", err.Error()))
 			os.Exit(1)
 		}
@@ -386,4 +390,11 @@ func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 		core.SetLinkRole(nil)
 		api.SetCoreDeliveryNote(nil)
 	}
+}
+
+// interruptible lets Ctrl-C unwind a restore so its plaintext work files are removed; a second one kills.
+func interruptible() (context.Context, context.CancelFunc) {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	context.AfterFunc(ctx, stop)
+	return ctx, stop
 }

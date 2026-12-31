@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"time"
@@ -80,7 +79,7 @@ func newAuditEntries(ctx context.Context, client *Client, opts listAuditLogOptio
 // printFollowedEntry writes one line per entry, a JSON object for json and ndjson.
 func printFollowedEntry(w io.Writer, of outputFlags, e auditLogEntryResource) error {
 	if of.Format == outputJSON || of.Format == outputNDJSON {
-		return json.NewEncoder(w).Encode(e)
+		return writeJSONLine(w, e)
 	}
 	_, err := fmt.Fprintf(w, "%s  %s  %s (%s)  %s  %s  %s  %d\n", e.ID, e.CreatedAt, e.ActorName, e.ActorType, dashIfEmpty(e.AgentName), e.Method, e.Path, e.StatusCode)
 	return err

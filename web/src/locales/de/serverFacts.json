@@ -1,0 +1,28 @@
+{
+  "title": "Serverdaten",
+  "description": "Nur dieser Server, nicht andere Server.",
+  "unsupported": "Auf diesem Server nicht verfügbar.",
+  "services": {
+    "title": "Fehlgeschlagene Dienste",
+    "none": "Keine fehlgeschlagenen Dienste."
+  },
+  "conntrack": {
+    "title": "Verbindungsverfolgung",
+    "use": "{{used}} von {{limit}} Einträgen belegt ({{percent}} %)."
+  },
+  "zombies": {
+    "title": "Zombie-Prozesse",
+    "none": "Keine Zombie-Prozesse.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} nicht eingesammelt"
+  },
+  "folders": {
+    "title": "Größte Ordner",
+    "path": "Zu prüfender Ordner",
+    "scan": "Scannen",
+    "scanning": "Wird gescannt...",
+    "total": "{{path}} belegt {{size}}.",
+    "partial": "Der Scan wurde vorzeitig beendet, daher sind diese Größen untere Grenzwerte.",
+    "unreadable_one": "{{count}} Ordner konnte nicht geöffnet werden.",
+    "unreadable_other": "{{count}} Ordner konnten nicht geöffnet werden."
+  }
+}

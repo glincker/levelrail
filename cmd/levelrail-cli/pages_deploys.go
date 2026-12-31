@@ -24,7 +24,11 @@ func runPagesDeploys(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploys of %q: %w", name, err))
 	}
 	return writeResult(stdout, stderr, of, map[string]any{"site": name, "deploys": deploys}, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		if len(deploys) == 0 {
+			_, _ = fmt.Fprintln(stdout, emptyNextStep(fmt.Sprintf("deploys of %q", name), "pages deploy <dir|zip> --name "+name))
+			return
+		}
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DEPLOY\tSTATUS\tLIVE\tSTARTED\tURL")
 		for _, d := range deploys {
 			live := ""

@@ -298,5 +298,25 @@
     "warn": "警告",
     "fail": "失败",
     "unknown": "未检查"
+  },
+  "actions": {
+    "redeploy": "重新部署",
+    "redeployStarted": "已开始重新部署。",
+    "addLogin": "添加镜像仓库登录",
+    "loginSet": "已为此应用设置镜像仓库登录 {{name}}。",
+    "loginReplaces": "这将替换此应用的登录 {{current}}。",
+    "loginChanged": "登录 {{name}} 已保存但未设置：应用的登录在此期间已更改。",
+    "loginNotSet": "登录 {{name}} 已保存，但未能为此应用设置：{{error}}",
+    "poolerButton": "启用连接池",
+    "poolerTitle": "为 {{database}} 启用连接池？",
+    "poolerBody": "多个客户端将共享少量服务器连接。之后请重新部署应用。",
+    "poolerConfirm": "启用",
+    "poolerOn": "已为 {{database}} 启用连接池。",
+    "poolerAlready": "{{database}} 的连接池已启用。",
+    "cancel": "取消",
+    "generateKey": "生成 {{name}} 并保存为密钥",
+    "keySaved": "{{name}} 已保存为密钥。请妥善保留：以后更改会使会话和加密数据失效。",
+    "keyExists": "{{name}} 已设置，因此未被替换。",
+    "addVolume": "在 {{path}} 添加存储卷"
   }
 }

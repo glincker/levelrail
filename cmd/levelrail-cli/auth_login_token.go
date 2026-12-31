@@ -1,7 +1,7 @@
 package main
 
 import (
-	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -9,10 +9,10 @@ import (
 
 // Reads one token line from stdin so CI and password managers never put it on argv or in shell history.
 func runAuthLoginWithToken(prog, apiURLFlag, profileFlag string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), of outputFlags, jsonOut, reauth bool) int {
-	line, rerr := bufio.NewReader(stdin).ReadString('\n')
+	line, rerr := readTyped(stdin)
 	token := strings.TrimSpace(line)
 	if token == "" {
-		if rerr != nil && rerr != io.EOF {
+		if rerr != nil && !errors.Is(rerr, io.EOF) {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read token from stdin: %w", rerr))
 		}
 		return reportError(stdout, stderr, jsonOut, newValidationError("the token on stdin is empty: pipe it in, for example: %s login --with-token < token.txt", prog))

@@ -24,7 +24,7 @@ func resolveRestoreConfirmation(databaseName, confirmFlag string, stdin io.Reade
 
 	_, _ = fmt.Fprintf(stderr, "This overwrites database %q's live data in place. This cannot be undone short of restoring again from a different backup.\n", databaseName)
 	_, _ = fmt.Fprintf(stderr, "Type %q to confirm: ", databaseName)
-	line, err := bufio.NewReader(stdin).ReadString('\n')
+	line, err := readTyped(stdin)
 	if err != nil && line == "" {
 		// EOF on stdin is refused, not hung on or guessed, and reported as a validation error.
 		return newValidationError("read confirmation: %v", err)

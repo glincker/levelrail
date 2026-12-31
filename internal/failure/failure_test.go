@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -238,5 +239,40 @@ func TestExcerptRedactsMultilineKeys(t *testing.T) {
 	}
 	if got := excerpt(lines[2:], "", Options{MaxLines: 20, MaxBytes: 4000}); strings.Contains(got, body) {
 		t.Errorf("mid key window leaked: %q", got)
+	}
+}
+
+func TestExitedErrorGivesNoTimeoutAdvice(t *testing.T) {
+	f, ok := Classify(Input{Status: "failed", Error: "readiness probe: Container exited with code 0 immediately, before it became ready"}, Options{})
+	if !ok || f.Code != CodeContainerCrashed || strings.Contains(f.SuggestedFix, "readyTimeout") {
+		t.Fatalf("failure = %+v", f)
+	}
+}
+
+func TestCreateFailureIsNotACrash(t *testing.T) {
+	got, ok := Classify(Input{
+		Condition: &Condition{Reason: "CreateFailed", Message: "docker: secret files unavailable: file delivery of secrets needs a Linux host"},
+		Crashloop: true,
+		LogLines:  []string{"process exited with code 1"},
+	}, Options{})
+	if !ok || got.Code == CodeContainerCrashed || slices.Contains(got.AlsoMatched, CodeContainerCrashed) {
+		t.Fatalf("got = %+v, ok = %v", got, ok)
+	}
+	if !strings.Contains(got.Cause, "file delivery of secrets needs a Linux host") || strings.Contains(got.LogExcerpt, "exited with code") {
+		t.Errorf("cause = %q, excerpt = %q", got.Cause, got.LogExcerpt)
+	}
+}
+
+func TestSecretFilesOffLinuxHasOneCause(t *testing.T) {
+	got, ok := Classify(Input{
+		Status:   "failed",
+		Error:    `create "web-1": secret files unavailable: file delivery of secrets needs a Linux host`,
+		LogLines: []string{"process exited with code 1"},
+	}, Options{})
+	if !ok || got.Code != CodeUnknown || len(got.AlsoMatched) != 0 {
+		t.Fatalf("got = %+v, ok = %v", got, ok)
+	}
+	if !strings.Contains(got.Cause, "needs a Linux host") || strings.Contains(got.LogExcerpt, "exited with code") {
+		t.Errorf("cause = %q, excerpt = %q", got.Cause, got.LogExcerpt)
 	}
 }

@@ -105,6 +105,7 @@ alerts.group_window_seconds
 alerts.include_previews
 alerts.mesh_link_hold
 alerts.notify_on_sleep
+alerts.notify_retry_after_max
 alerts.renotify_interval
 alerts.rule_action_cooldown_minutes
 alerts.rule_actions
@@ -239,6 +240,9 @@ backup.cloud_request_timeout
 backup.cloud_signin_ttl
 backup.cloud_token_check_interval
 backup.default_retention_hours
+backup.duration_regression_baseline
+backup.duration_regression_min_seconds
+backup.duration_regression_percent
 backup.hook_max_output_bytes
 backup.hook_timeout_seconds
 backup.local_keep
@@ -279,6 +283,7 @@ backup.storage_check_max_objects
 backup.storage_check_time_limit
 backup.storage_clean_max_items
 backup.storage_orphan_min_age
+backup.target_probe_interval
 backup.upload_kb_per_sec
 backup.volume_report_max_files
 backup.webdav_allow_private_networks
@@ -451,6 +456,8 @@ canvas.views_zoom_min_pct
 cdn.purge_coalesce_seconds
 cdn.purge_history
 certificates.weekly_issue_warn
+charts.note_max_offset_days
+charts.notes_max_per_app
 chat.command_apps
 chat.command_deploys
 cleanup.enabled
@@ -664,6 +671,9 @@ database_viewer.schedule_sample_bytes
 database_viewer.schedule_sample_rows
 database_viewer.schedule_timeout
 database_viewer.schema_max_rows
+database_viewer.usage_max_keys
+database_viewer.usage_timeout_seconds
+database_viewer.usage_top
 database_viewer.watch_max_per_database
 database_viewer.watch_max_rows
 database_viewer.watch_max_runs_per_pass
@@ -674,6 +684,7 @@ databases.advisor_cache_hit_min_ratio
 databases.advisor_cache_seconds
 databases.advisor_connection_percent
 databases.advisor_dead_tuple_ratio
+databases.advisor_id_used_percent
 databases.advisor_idle_in_tx_minutes
 databases.advisor_max_findings
 databases.advisor_seq_scan_min_rows
@@ -682,6 +693,7 @@ databases.advisor_slot_wal_bytes
 databases.advisor_slow_statement_ms
 databases.advisor_timeout_seconds
 databases.advisor_unused_index_min_bytes
+databases.advisor_xid_percent
 databases.audit_max_rows
 databases.audit_queue_size
 databases.audit_retention_days
@@ -704,6 +716,13 @@ databases.copy_slot_free_percent
 databases.copy_slot_max_wal_mb
 databases.crash_loop_restarts
 databases.crash_loop_window_seconds
+databases.deploy_queries_keep
+databases.deploy_queries_max_statements
+databases.deploy_queries_min_calls
+databases.deploy_queries_min_delta_ms
+databases.deploy_queries_sample_seconds
+databases.deploy_queries_slower_percent
+databases.deploy_queries_window_seconds
 databases.documentdb_upgrade_backup_max_age_hours
 databases.dynamodb.describe_tables_max
 databases.dynamodb.page_items
@@ -729,6 +748,9 @@ databases.pooler_default
 databases.pooler_image
 databases.promote_execute
 databases.promote_max_lag_seconds
+databases.redis_memory_stale_seconds
+databases.redis_memory_warn_percent
+databases.replica_lag_alert_seconds
 databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds
 databases.schema_history_check_seconds
@@ -929,6 +951,7 @@ domains.tuning_min_timeout_seconds
 domains.wait_poll
 domains.wait_timeout
 domains.www_mode
+downloads.mirror_url
 egress.broker_image
 egress.broker_memory_mib
 egress.broker_port
@@ -1037,6 +1060,7 @@ git.trigger_pattern_list_max_bytes
 git.trigger_pattern_max_length
 git.trigger_patterns_max
 git.trigger_ref_max_bytes
+git.webhook_silent_grace_hours
 git.writeback_branch_prefix
 git.writeback_max_file_bytes
 git.writeback_max_files
@@ -1235,6 +1259,9 @@ language_versions.repo_reads_per_hour
 language_versions.stale_after_days
 language_versions.warn_days
 linking.enabled
+load_check.duration_seconds
+load_check.max_concurrency
+load_check.max_rate
 log_files.copy_max_mb
 log_files.tail_max_kb
 log_rules.eval_interval
@@ -1506,6 +1533,8 @@ plugins.install_pull_minutes
 plugins.orphan_min_age_hours
 policy.backup_window_hours
 policy.error_budget_min_percent
+policy.exception_max_days
+policy.exception_warn_days
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds
 policy.image_trusted_signers
@@ -1513,6 +1542,8 @@ policy.proven_restore_window_hours
 policy.rehearsal_window_hours
 preview.browser_cpu_millis
 preview.browser_memory_mb
+preview.budget_cpu_millis
+preview.budget_memory_mib
 preview.compare_min_change_percent
 preview.compare_tolerance
 preview.compose_max_cpu_millis
@@ -1555,6 +1586,12 @@ projects.default_environment
 projects.default_environment_name
 projects.deploy.health_poll_seconds
 projects.deploy.health_timeout_seconds
+projects.drill_item_timeout_seconds
+projects.drill_keep
+projects.drill_min_every_hours
+projects.drill_overdue_grace_hours
+projects.drill_poll_seconds
+projects.drill_schedule_tick_seconds
 projects.group_members_max
 projects.group_name_max_length
 projects.groups_max
@@ -1665,6 +1702,7 @@ restart.backoff_base
 restart.backoff_max
 restart.quarantine_after
 restart.quarantine_window
+restore.failure_notice_days
 retention.ai_history_days
 retention.alert_history_days
 retention.app_history_days
@@ -1723,8 +1761,11 @@ scheduled_tasks.history_keep
 scheduled_tasks.import_max_bytes
 scheduled_tasks.import_max_lines
 scheduled_tasks.max_output_bytes
+schedules.disabled_task_days
 schedules.overview_days
 schedules.overview_per_item
+schedules.paused_backup_days
+schedules.paused_monitor_days
 schedules.spread_crowded
 schedules.spread_fixed
 schedules.spread_max_rows
@@ -1960,6 +2001,11 @@ threat.enabled
 threat.min_runtime
 threat.miner_names
 threat.pool_ports
+time_machine.enabled
+time_machine.keep_days
+time_machine.keep_max
+time_machine.retry_max_seconds
+time_machine.settle_seconds
 tls.calendar.alarm_days
 tls.calendar.rate_per_minute
 tls.digest.channel_ids

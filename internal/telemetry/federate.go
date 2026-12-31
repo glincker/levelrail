@@ -38,6 +38,7 @@ type LogsSource interface {
 type Federator struct {
 	metrics []MetricsSource
 	logs    []LogsSource
+	local   *DB
 }
 
 // NewFederator builds a Federator over an explicit source list, for
@@ -51,8 +52,13 @@ func NewFederator(metrics []MetricsSource, logs []LogsSource) *Federator {
 // process's own local DB. The single-node shape every control plane
 // runs today, until Phase 3 adds real remote agents.
 func NewLocalFederator(db *DB) *Federator {
-	return NewFederator([]MetricsSource{db}, []LogsSource{db})
+	f := NewFederator([]MetricsSource{db}, []LogsSource{db})
+	f.local = db
+	return f
 }
+
+// Local is the store this process writes to, nil when every source is remote.
+func (f *Federator) Local() *DB { return f.local }
 
 // QueryMetrics fans out to every metrics source and merges results,
 // sorted by timestamp ascending. A source erroring doesn't fail the

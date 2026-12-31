@@ -403,6 +403,9 @@ export function DeploymentsPage({
           onNeedsAttention={() => {
             setFilters({ ...filters, status: ['held', 'failed', 'refused'] })
           }}
+          onDay={(since, until) => {
+            setFilters({ ...filters, since, until })
+          }}
         />
       )}
 

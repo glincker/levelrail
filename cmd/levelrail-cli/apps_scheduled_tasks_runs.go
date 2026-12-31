@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -36,7 +37,7 @@ func runAppsScheduledTasksRuns(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("list runs of %q: %w", id, err))
 	}
 	return writeResult(stdout, stderr, outputFlags{format, *queryFlagP}, runs, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "RUN\tSTATUS\tSTARTED\tEXIT")
 		for _, r := range runs {
 			exit := "-"
@@ -46,6 +47,15 @@ func runAppsScheduledTasksRuns(prog string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, r.Status, r.StartedAt.Format(time.RFC3339), exit)
 		}
 		_ = tw.Flush()
+		newest := -1
+		for i, r := range runs {
+			if slices.Contains(jobRFFailedStatuses, string(r.Status)) && (newest < 0 || r.StartedAt.After(runs[newest].StartedAt)) {
+				newest = i
+			}
+		}
+		if newest >= 0 {
+			_, _ = fmt.Fprintf(stdout, "\nread why it failed: %s jobs logs %s %s --run %s\n", prog, appName, id, sanitizeServerText(runs[newest].ID))
+		}
 	})
 }
 

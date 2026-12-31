@@ -38,6 +38,12 @@ const HostHardeningPanel = lazy(() =>
   })),
 )
 
+const BrowserReportsPanel = lazy(() =>
+  import('../../components/security/BrowserReportsPanel').then((m) => ({
+    default: m.BrowserReportsPanel,
+  })),
+)
+
 const EncryptionPanel = lazy(() =>
   import('../../components/security/EncryptionPanel').then((m) => ({
     default: m.EncryptionPanel,
@@ -54,6 +60,7 @@ const TABS = [
   'exposure',
   'server',
   'encryption',
+  'reports',
 ] as const
 type SecurityTab = (typeof TABS)[number]
 
@@ -125,6 +132,9 @@ function SecurityCenterPage() {
             <TabsTrigger value="encryption">
               {t('page.tabs.encryption')}
             </TabsTrigger>
+          ) : null}
+          {isRoot ? (
+            <TabsTrigger value="reports">{t('page.tabs.reports')}</TabsTrigger>
           ) : null}
         </TabsList>
         <TabsContent value="checklist" className="space-y-6 pt-4">
@@ -201,6 +211,13 @@ function SecurityCenterPage() {
           <TabsContent value="encryption" className="pt-4">
             <Suspense fallback={<SettingsCardSkeleton rows={4} />}>
               <EncryptionPanel />
+            </Suspense>
+          </TabsContent>
+        ) : null}
+        {isRoot ? (
+          <TabsContent value="reports" className="pt-4">
+            <Suspense fallback={<SettingsCardSkeleton rows={3} />}>
+              <BrowserReportsPanel />
             </Suspense>
           </TabsContent>
         ) : null}

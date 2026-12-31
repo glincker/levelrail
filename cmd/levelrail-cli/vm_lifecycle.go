@@ -17,11 +17,16 @@ import (
 	"time"
 
 	"filippo.io/age"
-
 	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/internal/brand"
+	"github.com/glincker/levelrail/internal/buildernode"
+	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/databackup"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
+	"github.com/glincker/levelrail/internal/vmruntime/lastlog"
+	"github.com/glincker/levelrail/internal/vmruntime/leftovers"
+	"github.com/glincker/levelrail/internal/vmruntime/restore"
+	"github.com/glincker/levelrail/internal/vmruntime/upgradespace"
 )
 
 const (
@@ -66,10 +71,10 @@ func (e *vmEnv) requireRunning(ctx context.Context) error {
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `" + brand.DefaultClientCommand() + " vm init`")
+		return errors.New("no VM found; run `" + vmProg() + " vm init`")
 	}
 	if inst.Status != "Running" {
-		return errors.New("the VM is not running; run `" + brand.DefaultClientCommand() + " vm start`")
+		return errors.New("the VM is not running; run `" + vmProg() + " vm start`")
 	}
 	return nil
 }
@@ -106,15 +111,29 @@ func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Wri
 	var rec age.Recipient
 	if recipient != "" {
 		if rec, err = age.ParseX25519Recipient(strings.TrimSpace(recipient)); err != nil {
-			return fmt.Errorf("--encrypt wants an age X25519 public key (age1...): %w", err)
+			// The parse error repeats the whole key, which can be thousands of characters.
+			return errors.New("--encrypt supports only age X25519 public keys (age1...); post-quantum and other key types are not supported")
 		}
 	}
 	settings, err := os.ReadFile(e.settingsPath) //nolint:gosec // per-user settings file
 	if err != nil {
 		return fmt.Errorf("read settings: %w", err)
 	}
+	if err = e.refuseUnfinishedImport(); err != nil {
+		return err
+	}
+	if err = e.removeStaleStaging(); err != nil {
+		return fmt.Errorf("remove leftovers of an earlier run: %w", err)
+	}
 	if err = e.requireRunning(ctx); err != nil {
 		return err
+	}
+	var plan *databackup.Plan
+	var inv databackup.Inventory
+	if e.dataBackup != nil {
+		if plan, inv, err = e.planData(ctx, out, stdout); err != nil {
+			return err
+		}
 	}
 	// O_EXCL refuses to overwrite and fixes the mode before any data lands.
 	f, err := os.OpenFile(out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, vmFileMode) //nolint:gosec // user-chosen export path
@@ -130,21 +149,15 @@ func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Wri
 			_ = os.Remove(out) //nolint:gosec // operator-supplied output path
 		}
 	}()
-	tmp, err := os.CreateTemp(filepath.Dir(out), ".vm-export-*.tmp")
+	// Plain data is staged only in the private folder: the destination may be a shared or synced disk.
+	if err = os.MkdirAll(e.dataDir, 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(e.dataDir, ".vm-export-*.tmp")
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tmp.Close(); _ = os.Remove(tmp.Name()) }() //nolint:gosec // temp file we created
-	if err = e.tarGuestData(ctx, tmp, stdout); err != nil {
-		return err
-	}
-	size, err := tmp.Seek(0, io.SeekCurrent)
-	if err != nil {
-		return err
-	}
-	if _, err = tmp.Seek(0, io.SeekStart); err != nil {
-		return err
-	}
 	sum := sha256.New()
 	dst := io.Writer(io.MultiWriter(f, sum))
 	var aw io.WriteCloser
@@ -155,10 +168,23 @@ func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Wri
 		dst = aw
 	}
 	tw := tar.NewWriter(dst)
-	if err = putTar(tw, vmExportDataName, size, tmp); err != nil {
-		return err
+	// The server's own data goes first, taken while the server is stopped.
+	writeState := func(ctx context.Context) error {
+		if err := e.tarGuestData(ctx, tmp, stdout); err != nil {
+			return err
+		}
+		if err := putFile(tw, vmExportDataName, tmp); err != nil {
+			return err
+		}
+		return putTar(tw, vmExportSettings, int64(len(settings)), bytes.NewReader(settings))
 	}
-	if err = putTar(tw, vmExportSettings, int64(len(settings)), bytes.NewReader(settings)); err != nil {
+	if plan != nil {
+		e.exportPath = out
+		err = e.copyData(ctx, *plan, &inv, tw, e.dataDir, writeState, stdout)
+	} else {
+		err = writeState(ctx)
+	}
+	if err != nil {
 		return err
 	}
 	if err = tw.Close(); err != nil {
@@ -176,6 +202,11 @@ func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Wri
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Exported to %s\nsha256: %s\n", out, hex.EncodeToString(sum.Sum(nil)))
+	if plan == nil {
+		_, _ = fmt.Fprintln(stdout, "App volumes and databases are NOT included; use --with-data to copy them too.")
+	} else {
+		_, _ = fmt.Fprintf(stdout, "Included %d volumes. Not included: %s.\n", len(inv.Volumes), strings.Join(inv.LeftOut, ", "))
+	}
 	if rec == nil {
 		_, _ = fmt.Fprintln(stdout, "WARNING: the archive is NOT encrypted. It contains the control plane database and its credentials: keep it private (mode 0600) or re-run with --encrypt.")
 	} else {
@@ -233,17 +264,20 @@ type vmDeletion struct {
 }
 
 func (e *vmEnv) deletionPlan(uninstall, keepCreds bool) vmDeletion {
-	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, vmruntime.ProxyPath(e.dataDir), vmruntime.CompanyCAPath(e.dataDir), filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog), filepath.Join(e.dataDir, vmControlPlaneDir)}}
+	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, vmruntime.ProxyPath(e.dataDir), vmruntime.CompanyCAPath(e.dataDir), restore.StatePath(e.dataDir), filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog), filepath.Join(e.dataDir, vmControlPlaneDir), filepath.Join(e.dataDir, vmMemoryHistory), lastlog.Path(e.dataDir)}}
 	d.paths = append(d.paths, vmruntime.LockPath(e.settingsPath))
 	locks, _ := filepath.Glob(filepath.Join(e.dataDir, vmWatchLockPrefix+"*"))
 	d.paths = append(d.paths, locks...)
 	if uninstall {
-		d.paths = append(d.paths, e.limaDir())
+		d.paths = append(d.paths, e.limaDir(), leftovers.ImageRecordPath(e.dataDir))
 	}
 	if uninstall || !keepCreds {
 		d.paths = append(d.paths, e.adminPath())
 	} else {
 		d.notes = append(d.notes, "kept: "+e.adminPath()+" (first-admin credentials)")
+	}
+	if e.autostartOn() {
+		d.notes = append(d.notes, "turns off: start at login; `"+vmProg()+" vm autostart on` turns it on again after `"+vmProg()+" vm init`")
 	}
 	d.notes = append(d.notes, "kept: any archive made by `vm export`")
 	return d
@@ -260,41 +294,133 @@ func (e *vmEnv) printDeletion(w io.Writer, uninstall, keepCreds bool) {
 	}
 }
 
+// refuseForeignInstances stops an uninstall that would delete the Lima home with a VM in it that
+// is not ours to delete. It reads the folder itself, so it works without Lima and fails closed.
+func (e *vmEnv) refuseForeignInstances() error {
+	dir := e.limaDir()
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("cannot list the VMs in %s, so nothing was deleted: %w", dir, err)
+	}
+	// Disks made with `limactl disk create` live here; this install never makes one.
+	disks := filepath.Join(dir, "_disks")
+	if made, err := os.ReadDir(disks); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("cannot list %s, so nothing was deleted: %w", disks, err)
+	} else if len(made) > 0 {
+		return fmt.Errorf("there are Lima disks in %s, so nothing was deleted; move or delete them first", disks)
+	}
+	for _, d := range entries {
+		name := d.Name()
+		// Lima keeps its own settings in names starting with _ or a dot.
+		if name == vmInstance || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
+			continue
+		}
+		fi, err := os.Stat(filepath.Join(dir, name))
+		if err != nil {
+			return fmt.Errorf("cannot check %s, so nothing was deleted: %w", filepath.Join(dir, name), err)
+		}
+		if !fi.IsDir() {
+			continue
+		}
+		remove := "LIMA_HOME=" + shellQuote(dir) + " limactl delete --force " + name
+		if e.runner == nil {
+			remove = vmProg() + " vm lima install --yes` and then `" + remove
+		}
+		if name == buildernode.Instance {
+			return fmt.Errorf("the build node of this Mac (%s) is in %s, so nothing was deleted; end lending with `%s builder logout`, then remove its VM with `%s`. Or delete that folder once nothing uses it", name, dir, cliProg, remove)
+		}
+		return fmt.Errorf("another VM, %q, is in %s, so nothing was deleted; remove it first with `%s`, or delete that folder once nothing uses it", name, dir, remove)
+	}
+	return nil
+}
+
+// refuseRunningWithoutLima is the check before deleting files that Lima can no longer stop.
+func (e *vmEnv) refuseRunningWithoutLima(ctx context.Context) error {
+	if e.processes == nil {
+		return errors.New("no Lima was found and running processes cannot be listed, so nothing was deleted")
+	}
+	if _, err := e.staleHelperFiles(ctx); err != nil {
+		return fmt.Errorf("no Lima was found and the VM may still be running, so nothing was deleted; restart this Mac and run this again: %w", err)
+	}
+	return nil
+}
+
 // reset deletes the VM and its host state; uninstall also removes the Lima home and credentials.
 func (e *vmEnv) reset(ctx context.Context, uninstall, keepCreds bool, stdout io.Writer) error {
 	e.printDeletion(stdout, uninstall, keepCreds)
-	inst, err := e.instance(ctx)
-	if err != nil {
+	if uninstall {
+		if err := e.refuseForeignInstances(); err != nil {
+			return err
+		}
+	}
+	if e.runner == nil {
+		_, _ = fmt.Fprintln(stdout, "No Lima was found, so only the files are removed.")
+		if err := e.refuseRunningWithoutLima(ctx); err != nil {
+			return err
+		}
+	} else if err := e.deleteInstance(ctx); err != nil {
 		return err
 	}
-	if inst != nil {
-		if inst.Status == "Running" {
-			if _, err := e.runner.Run(ctx, "stop", "--force", vmInstance); err != nil {
-				return err
+	// The VM is gone, so one stuck path must not leave the rest behind.
+	var left []error
+	for _, p := range e.deletionPlan(uninstall, keepCreds).paths {
+		// Looked at again: another command may have made a VM there while ours was being stopped.
+		if uninstall && p == e.limaDir() {
+			if err := e.refuseForeignInstances(); err != nil {
+				left = append(left, fmt.Errorf("the Lima home was kept: %w", err))
+				continue
 			}
 		}
-		if _, err := e.runner.Run(ctx, "delete", "--force", vmInstance); err != nil {
-			return err
-		}
-	}
-	for _, p := range e.deletionPlan(uninstall, keepCreds).paths {
 		if err := os.RemoveAll(p); err != nil {
-			return err
+			left = append(left, fmt.Errorf("%s: %w", p, err))
 		}
 	}
 	e.removeDockerContext(ctx, stdout)
+	if removed, err := e.removeAutostart(); err != nil {
+		left = append(left, fmt.Errorf("the login item: %w", err))
+	} else if removed {
+		_, _ = fmt.Fprintln(stdout, "Removed the login item.")
+	}
 	if uninstall {
-		if removed, err := e.removeAutostart(); err != nil {
-			return err
-		} else if removed {
-			_, _ = fmt.Fprintln(stdout, "Removed the login item.")
-		}
 		// Only an empty data dir goes; a pinned limactl or an export in it stays.
 		_ = os.Remove(vmruntime.LifecyclePath(e.dataDir))
 		_ = os.Remove(e.dataDir)
+		e.printLeftovers(stdout)
+	}
+	if len(left) > 0 {
+		return fmt.Errorf("the VM is deleted, but these were not removed:\n%w", errors.Join(left...))
 	}
 	_, _ = fmt.Fprintln(stdout, "Done.")
 	return nil
+}
+
+func (e *vmEnv) deleteInstance(ctx context.Context) error {
+	inst, err := e.instance(ctx)
+	if err != nil || inst == nil {
+		return err
+	}
+	// After a power cut a saved pid can be another program's, which a forced delete would kill.
+	if inst.Status == vmStatusBroken && e.processes != nil {
+		stale, err := e.staleHelperFiles(ctx)
+		if err != nil {
+			return fmt.Errorf("the VM is reported broken and nothing was deleted: %w", err)
+		}
+		for _, f := range stale {
+			if err := os.Remove(f); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return err
+			}
+		}
+	}
+	if inst.Status == "Running" {
+		if _, err := e.runner.Run(ctx, "stop", "--force", vmInstance); err != nil {
+			return err
+		}
+	}
+	_, err = e.runner.Run(ctx, "delete", "--force", vmInstance)
+	return err
 }
 
 // guestChange is one guest file the upgrade rewrites.
@@ -356,7 +482,7 @@ func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, 
 }
 
 // upgrade swaps the guest control plane behind a health gate and rolls back on failure.
-func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, lookupEnv vmruntime.Lookup) (err error) {
+func (e *vmEnv) upgrade(ctx context.Context, bin, tag string, stdout io.Writer, lookupEnv vmruntime.Lookup) (err error) {
 	ctx, release := bootSignals(ctx)
 	defer release()
 	// A second interrupt must not kill the process in the middle of a rollback.
@@ -366,8 +492,19 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 			err = fmt.Errorf("interrupted; %w", err)
 		}
 	}()
-	if _, released := releaseTag(); bin == "" && !released {
+	if tag != "" {
+		if bin != "" {
+			return errors.New("use either --version or --control-plane-bin, not both")
+		}
+		if _, ok := parseSkewVersion(tag); !ok || !selfupgrade.ValidTag(tag) {
+			return fmt.Errorf("%q is not a release tag such as v1.2.3, nothing was changed", tag)
+		}
+	}
+	if _, released := releaseTag(); bin == "" && tag == "" && !released {
 		return errors.New("--control-plane-bin PATH is required (a linux build)")
+	}
+	if err := e.refuseUnfinishedImport(); err != nil {
+		return err
 	}
 	if bin != "" {
 		if fi, err := os.Stat(bin); err != nil || fi.IsDir() { //nolint:gosec // operator-chosen path
@@ -380,6 +517,9 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	s, err := e.load()
 	if err != nil {
 		return err
+	}
+	if s.Rebuilt {
+		return errors.New("the settings were rebuilt, so nothing was changed; run `" + cliProg + " vm restart` first, which keeps the old upgrade backups")
 	}
 	if b := s.UpgradeBackup; upgradeUnfinished(b) {
 		return fmt.Errorf("the last upgrade did not finish (%s), so nothing was changed: its backup %s in the guest may be the only good copy. Run `%s vm recover` to see both ways out", b.Result, b.Path, cliProg)
@@ -414,13 +554,17 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	if err != nil {
 		return err
 	}
-	if err := e.checkDowngrade(ctx, bin); err != nil {
+	if err := e.checkDowngrade(ctx, bin, tag); err != nil {
+		return err
+	}
+	// Before anything is touched or downloaded: a full disk would fail the backup with the server stopped.
+	if err := upgradespace.Check(ctx, e.guestRunner, vmGuestData, vmGuestBin, lookupEnv); err != nil {
 		return err
 	}
 	fetchedNow := bin == ""
 	if fetchedNow {
 		// Before the guest is touched, so a bad download changes nothing.
-		fetched, cleanup, ferr := e.fetchControlPlane(ctx, lookupEnv, stdout)
+		fetched, cleanup, ferr := e.fetchControlPlane(ctx, tag, lookupEnv, stdout)
 		if ferr != nil {
 			return ferr
 		}
@@ -509,7 +653,11 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		if err := e.recordUpgrade(rec); err != nil {
 			return err
 		}
-		_ = e.noteServerVersion(bin, fetchedNow)
+		if tag != "" {
+			_ = e.setServerVersion(tag)
+		} else {
+			_ = e.noteServerVersion(bin, fetchedNow)
+		}
 		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "!", "-exec", "test", "-e", "{}/"+vmBackupKeep, ";", "-exec", "rm", "-rf", "{}", "+")
 		_, _ = fmt.Fprintf(stdout, "Upgraded. Backup kept at %s in the guest.\n", backup)
 		return nil
@@ -725,7 +873,14 @@ func (e *vmEnv) beginOperation(name string) (func(), error) {
 	if errors.As(err, &busy) {
 		return nil, fmt.Errorf("%w. Nothing was changed: wait for it to finish, or force a stop with `"+cliProg+" vm stop --force`", err)
 	}
-	return release, err
+	if err != nil {
+		return nil, err
+	}
+	// Every start holds this lock, so a marker found on taking it was left by a killed one.
+	if s, lerr := e.load(); lerr == nil && s.StartingUntil != "" {
+		e.clearStarting()
+	}
+	return release, nil
 }
 
 func (e *vmEnv) exclusive(name string, fn func() error) error {
@@ -773,10 +928,10 @@ func (e *vmEnv) halt(ctx context.Context, force bool, stdout io.Writer) error {
 }
 
 // holdFor reports work in progress instead of a broken or openable VM.
-func (r *vmStatusReport) holdFor(op vmruntime.Operation, s vmruntime.Settings) {
+func (r *vmStatusReport) holdFor(op vmruntime.Operation, s vmruntime.Settings, inStart bool) {
 	r.DashboardURL, r.DashboardBlocked = "", ""
 	r.Operation, r.OperationSince = op.Name, op.Since
-	if starting(s) {
+	if inStart {
 		r.StartingUntil = s.StartingUntil
 		if r.Operation == "" {
 			r.Operation = "start"
@@ -791,4 +946,22 @@ func writeEarlyStatus(stdout io.Writer, jsonOut bool, op vmruntime.Operation) er
 	}
 	_, err := fmt.Fprintf(stdout, "State:      not created (%s in progress)\n", op.Name)
 	return err
+}
+
+// printLeftovers names what uninstall keeps on this Mac and how to remove each.
+func (e *vmEnv) printLeftovers(w io.Writer) {
+	var lines []string
+	add := func(path, what string) {
+		if _, err := os.Stat(path); err == nil {
+			lines = append(lines, fmt.Sprintf("  %s (%s): rm -rf %s", path, what, shellQuote(path)))
+		}
+	}
+	add(filepath.Join(e.homeDir, "Library", "Caches", "lima"), "downloaded guest images, shared with any other Lima VM")
+	add(filepath.Join(e.dataDir, "limactl-dist"), "the downloaded Lima")
+	if _, err := apiclient.ReadCredentialsFile(vmProg(), apiclient.LocalProfile); err == nil {
+		lines = append(lines, fmt.Sprintf("  profile %q with its sign in: %s profile remove %s", apiclient.LocalProfile, vmProg(), apiclient.LocalProfile))
+	}
+	if len(lines) > 0 {
+		_, _ = fmt.Fprintln(w, "Kept on this Mac:\n"+strings.Join(lines, "\n"))
+	}
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useUndoDeleteToast } from './apps/useUndoDeleteToast'
 import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
 import { useDeleteBackupGate } from './backups/useDeleteBackupGate'
@@ -29,6 +30,7 @@ export function DeleteDatabaseDialog({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const deleteDatabase = useDeleteDatabase()
+  const offerUndo = useUndoDeleteToast()
   const [deleteData, setDeleteData] = useState(false)
   const backup = useDeleteBackupGate(name, [{ kind: 'database', name }], open)
   const inUse =
@@ -119,6 +121,7 @@ export function DeleteDatabaseDialog({
                   }),
                 }),
               })
+              void offerUndo('database', name)
               void navigate({ to: '/databases' })
             },
           },

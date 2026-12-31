@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"golang.org/x/term"
 )
 
 const (
@@ -229,7 +228,7 @@ func runAuthUnlink(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitUsage
 	}
 	username, password, err := resolveLoginCredentials(*usernameP, *passwordP, stdin, stderr, func() (string, error) {
-		b, err := term.ReadPassword(int(os.Stdin.Fd()))
+		b, err := readHidden(int(os.Stdin.Fd()))
 		return string(b), err
 	})
 	if err != nil {
@@ -293,7 +292,7 @@ func runAuthDeleteAccount(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, newValidationError("--confirm EMAIL is required: this deletes your account for good"))
 	}
 	username, password, err := resolveLoginCredentials(*usernameP, *passwordP, stdin, stderr, func() (string, error) {
-		b, err := term.ReadPassword(int(os.Stdin.Fd()))
+		b, err := readHidden(int(os.Stdin.Fd()))
 		return string(b), err
 	})
 	if err != nil {

@@ -117,7 +117,7 @@ func printUnfinishedUploads(w io.Writer, uploads []apiclient.BucketUnfinishedUpl
 	if len(uploads) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STARTED\tSIZE\tKEY\tUPLOAD ID")
 	for _, u := range uploads {
 		size := "unknown"

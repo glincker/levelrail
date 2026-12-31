@@ -293,6 +293,7 @@
     "overview": {
       "title": "Status",
       "image": "Image",
+      "showErrors": "Error rate {{rate}}: show failed calls",
       "openApp": "Open as app",
       "invokeUrl": "Invoke URL",
       "curl": "Call it from a terminal"

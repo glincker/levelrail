@@ -268,7 +268,10 @@
     "pgvectorHint": "A pgvector database uses a version like \"17-pgvector\". Switching between plain and pgvector in place is refused: use the guarded major upgrade below, or restore a backup into a new database.",
     "documentdbHint": "DocumentDB version changes need a recently verified backup and cannot be undone in place.",
     "dropIntro": "These engine parameters do not work on that version:",
-    "dropContinue": "Drop these and continue"
+    "dropContinue": "Drop these and continue",
+    "downtime": "{{name}} stops and starts again on {{version}}, so it is unavailable until it is back.",
+    "majorRefused": "This is a major version change, which cannot be done in place. Plan a major upgrade, or restore a backup into a new database.",
+    "planMajor": "Plan major upgrade"
   },
   "existingVolume": {
     "title": "A deleted database with this name left its data behind",
@@ -927,6 +930,7 @@
     "colNode": "Node",
     "backupsOn": "Backups on",
     "backupsOff": "No backups",
+    "backupsPaused": "Backups paused",
     "emptyTitle": "No databases yet",
     "emptyBody": "Create a managed Postgres, MySQL or Redis database and connect an app to it. Credentials are injected for you.",
     "errorTitle": "Could not load databases",
@@ -1068,8 +1072,16 @@
     "noProject": "No project"
   },
   "slowQueries": {
+    "viewList": "List",
+    "viewGrouped": "Grouped",
+    "count": "Runs",
+    "totalMs": "Total time",
+    "maxMs": "Slowest",
+    "query": "Query",
+    "noGroups": "No slow queries in range",
     "tableLabel": "Slow queries",
-    "sortBy": "Sort by"
+    "sortBy": "Sort by",
+    "openInConsole": "Open in query console"
   },
   "wizard": {
     "back": "All starting points",
@@ -1467,6 +1479,8 @@
     "needsBackupWrite": "Backing up needs the write:sensitive ability.",
     "needsRoot": "Importing a dump needs the root ability.",
     "backup": {
+      "loadingTargets": "Loading backup targets...",
+      "targetsError": "Could not load backup targets: {{message}}",
       "title": "Back up now",
       "target": "Backup target",
       "action": "Back up now",
@@ -1480,7 +1494,10 @@
       "title": "Download dump",
       "action": "Download latest dump",
       "source": "Newest succeeded backup, taken {{when}}. Take a fresh backup first for current data.",
-      "none": "No succeeded backup yet. Run a backup first."
+      "none": "No succeeded backup yet. Run a backup first.",
+      "fresh": "Download fresh copy",
+      "freshRunning": "Backing up, then downloading...",
+      "freshFailed": "The backup failed, so nothing was downloaded."
     },
     "clone": {
       "title": "Clone",
@@ -1493,6 +1510,8 @@
       "failed": "Could not start the clone."
     },
     "import": {
+      "limit": "Upload limit: {{size}}",
+      "tooLarge": "This file is over the upload limit of {{size}}.",
       "title": "Import dump",
       "label": "Dump file",
       "action": "Import",
@@ -1574,7 +1593,11 @@
     "open": "Open",
     "copyConnection": "Copy connection string",
     "copied": "Connection string copied, password left out.",
-    "noBackupTarget": "Set up backups first"
+    "noBackupTarget": "Set up backups first",
+    "start": "Start",
+    "wake": "Wake",
+    "retrySetup": "Retry setup",
+    "retryStarted": "Retrying setup for \"{{name}}\"."
   },
   "params": {
     "title": "Engine parameters",
@@ -1714,6 +1737,7 @@
         "upgrades": "Upgrades"
       },
       "backupsOn": "On, schedule {{schedule}}",
+      "backupsPaused": "Paused, schedule {{schedule}}",
       "backupsOff": "No schedule set",
       "backupsNone": "Not supported by this engine",
       "networkPublic": "Published on port {{port}}",
@@ -1800,5 +1824,34 @@
     "stops": "New changes stop being archived, so you cannot restore to any moment after this.",
     "keeps": "Existing base backups and archived logs are kept.",
     "confirm": "Turn off"
+  },
+  "redisUsage": {
+    "title": "Memory report",
+    "run": "Run report",
+    "running": "Running...",
+    "intro": "Reads a sample of keys to show what uses memory. It can take a few seconds.",
+    "sample": "Sample: read {{scanned}} of {{total}} keys. Totals cover only those.",
+    "sampleUnknownTotal": "Sample: read {{scanned}} keys of an unknown total. Totals cover only those.",
+    "complete": "Read all keys: {{scanned}}.",
+    "measured": "Measured size: {{size}}.",
+    "dbZero": "Only database 0 is scanned.",
+    "memory": "Memory used: {{used}}. Limit: {{max}}. Eviction policy: {{policy}}.",
+    "noLimit": "none",
+    "unknown": "unknown",
+    "prefixes": "Key prefixes",
+    "prefix": "Prefix",
+    "keys": "Keys",
+    "size": "Size",
+    "noExpiryColumn": "No expiry",
+    "others": "Other prefixes: {{prefixes}}. Keys: {{keys}}. Size: {{size}}.",
+    "biggest": "Biggest keys",
+    "noExpiry": "Keys without expiry: {{keys}}, {{size}}.",
+    "noExpiryLargest": "Largest without expiry",
+    "suggested": "Suggested eviction policy: {{policy}}.",
+    "fix": "Set eviction to {{policy}}",
+    "confirmTitle": "Set eviction policy to {{policy}}?",
+    "confirmRestart": "This restarts {{name}}. Connections drop while it restarts.",
+    "cancel": "Cancel",
+    "staged": "A parameter change is already staged. Apply or discard it first:"
   }
 }

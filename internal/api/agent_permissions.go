@@ -92,6 +92,13 @@ var agentHostRoutes = []string{
 	"POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun",
 	"POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun",
 	agentRehearsalRoute,
+	// Policy bypasses, recorded server state, queue retries and who may connect to a domain.
+	"POST /api/v1/deploy-policies/exceptions",
+	"POST /api/v1/time-machine",
+	"PATCH /api/v1/time-machine/{id}",
+	"POST /api/v1/time-machine/{id}/plan",
+	"POST /api/v1/apps/{name}/queues/{database}/{queue}/retry",
+	"PUT /api/v1/apps/{name}/domains/{domain}/client-certificate",
 	"POST /api/v1/hetzner/servers/{id}/actions/{action}",
 	"POST /api/v1/digitalocean/droplets/{id}/actions/{action}",
 	"PUT /api/v1/hetzner/firewalls/{id}/rules",

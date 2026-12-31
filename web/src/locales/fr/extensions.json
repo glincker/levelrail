@@ -106,7 +106,8 @@
       "hours": "Appareil de confiance, {{n}} h",
       "warning": "Conservé chiffré dans ce navigateur jusqu'à expiration. À utiliser uniquement sur un appareil de confiance.",
       "restored": "Restauré depuis votre brouillon, expire dans {{n}} min",
-      "clear": "Effacer le brouillon"
+      "clear": "Effacer le brouillon",
+      "httpsOnly": "Les brouillons temporaires nécessitent HTTPS."
     }
   },
   "picker": {

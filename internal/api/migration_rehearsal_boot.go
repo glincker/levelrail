@@ -59,6 +59,8 @@ type bootRehearsal struct {
 	plan     *maskingPlan
 	check    store.ServiceProbe
 	wait     time.Duration
+	// restoreTook and startTook stay zero until the step ended.
+	restoreTook, startTook time.Duration
 }
 
 // bootHealthCheck is the app's readiness check, else its liveness check, else a connection to its port.
@@ -75,6 +77,9 @@ func bootHealthCheck(svc *store.DesiredService) (store.ServiceProbe, bool) {
 	}
 	return p, !p.NeedsPort() || svc.Port > 0
 }
+
+// errRehearsalRestore says the backup itself did not restore.
+var errRehearsalRestore = &rehearsalError{reason: "the backup could not be restored; the control plane log has the cause"}
 
 // errRehearsalLowDisk ends a run that would fill the server's disk.
 var errRehearsalLowDisk = &rehearsalError{reason: "the server ran low on disk space, so the rehearsal was stopped and its copy removed"}
@@ -120,23 +125,57 @@ func (rt *Router) startBootRehearsal(w http.ResponseWriter, r *http.Request, rs 
 	if !ok || !rt.authorizeDrillBackup(w, r, h) {
 		return
 	}
+	job, release, ok := rt.prepareBootRehearsal(w, r, bootLaunch{
+		store: rs, builder: builder, runtime: runtime, isolator: isolator, restorer: restorer,
+		svc: svc, req: req, database: database, backup: h, by: rt.accessActor(r).id, audit: r,
+	})
+	if !ok {
+		return
+	}
+	go func() { //nolint:gosec // the request ends long before the restore and the run do
+		defer release()
+		job.run(context.Background())
+	}()
+	writeJSON(w, http.StatusAccepted, toRehearsalResource(job.row, false))
+}
+
+// bootLaunch is a rehearsal the caller was already allowed to run; audit is nil for a background run.
+type bootLaunch struct {
+	store    migrationRehearsalStore
+	builder  debugCopyBuilder
+	runtime  docker.Runtime
+	isolator rehearsalIsolator
+	restorer rehearsalRestorer
+	svc      *store.DesiredService
+	req      migrationRehearsalRequest
+	database string
+	backup   store.BackupHistory
+	by       string
+	audit    *http.Request
+}
+
+// prepareBootRehearsal saves the run and reserves its slots; the caller runs the job and then calls release.
+// It makes no access check, a refusal is written to w.
+func (rt *Router) prepareBootRehearsal(w http.ResponseWriter, r *http.Request, l bootLaunch) (*bootRehearsal, func(), bool) {
+	rs, builder, runtime, isolator, restorer := l.store, l.builder, l.runtime, l.isolator, l.restorer
+	svc, req, database, h := l.svc, l.req, l.database, l.backup
 	db, err := rt.databases.GetDesiredDatabase(r.Context(), database)
 	if err != nil {
 		rt.internalError(w, "api: backup rehearsal: load database failed", err, slog.String("name", database))
-		return
+		return nil, nil, false
 	}
 	if db.Engine != store.EnginePostgres {
 		writeError(w, http.StatusConflict, "only a PostgreSQL backup can be booted against; restore it without boot to check that it restores")
-		return
+		return nil, nil, false
 	}
 	version, ok := rt.rehearsalVersion(w, r, rs, runtime, svc, req)
 	if !ok {
-		return
+		return nil, nil, false
 	}
 	check, ok := bootHealthCheck(&version)
 	if !ok {
 		writeError(w, http.StatusConflict, "this app has no port and no command health check, so there is nothing to check after the start")
-		return
+		return nil, nil, false
 	}
 	var command rehearsalArgv
 	source := rehearsalSourceRequest
@@ -144,53 +183,53 @@ func (rt *Router) startBootRehearsal(w http.ResponseWriter, r *http.Request, rs 
 		command = shellArgv(c)
 	} else if command, source, err = rt.appMigrationCommand(r.Context(), svc); err != nil {
 		rt.internalError(w, "api: backup rehearsal: read command failed", err, slog.String("name", svc.Name))
-		return
+		return nil, nil, false
 	}
 	plan, err := rt.maskingPlanFor(r.Context(), database)
 	if err != nil {
 		rt.internalError(w, "api: backup rehearsal: read masking rules failed", err, slog.String("name", database))
-		return
+		return nil, nil, false
 	}
 	mode := copyModeBackup
 	if plan != nil {
 		mode = copyModeBackupAnonymized
 		if rt.databaseMasker == nil {
 			writeError(w, http.StatusConflict, "this database has masking rules and this control plane cannot apply them, so its data is not booted against")
-			return
+			return nil, nil, false
 		}
 	}
 
 	if err := rt.diskGuard.RefuseBranch(h.SizeBytes, envFloat(envRehearsalSizeFactor, defaultRehearsalSizeFactor), true); err != nil {
 		writeError(w, http.StatusInsufficientStorage, err.Error())
-		return
+		return nil, nil, false
 	}
 
 	copyID, err := newDebugCopyID()
 	if err != nil {
 		rt.internalError(w, "api: backup rehearsal: generate id failed", err)
-		return
+		return nil, nil, false
 	}
 	suffix := strings.TrimPrefix(copyID, "dbg")
 	password, err := newDebugCopyID()
 	if err != nil {
 		rt.internalError(w, "api: backup rehearsal: generate password failed", err)
-		return
+		return nil, nil, false
 	}
 	target := bootCopy{host: builder.DebugCopyPrefix() + "rdb-" + suffix, database: database, password: password, liveHosts: []string{databaseContainerName(database)}}
 	env, refusal, err := buildBootEnv(&version, database, target, req.SkipEnv)
 	if err != nil {
 		rt.internalError(w, "api: backup rehearsal: build variables failed", err, slog.String("name", svc.Name))
-		return
+		return nil, nil, false
 	}
 	if refusal != "" {
 		writeError(w, http.StatusConflict, refusal)
-		return
+		return nil, nil, false
 	}
 
 	releaseSlot, ok := rehearsalSlots.acquire(svc.Name, 1)
 	if !ok {
 		writeError(w, http.StatusConflict, "a rehearsal of app "+svc.Name+" is already running")
-		return
+		return nil, nil, false
 	}
 	releaseDrill, err := restorer.ReserveRehearsal(h.ID)
 	if err != nil {
@@ -198,7 +237,7 @@ func (rt *Router) startBootRehearsal(w http.ResponseWriter, r *http.Request, rs 
 		if !rt.writeDrillStartError(w, err) {
 			rt.internalError(w, "api: backup rehearsal: reserve failed", err, slog.String("backup_id", h.ID))
 		}
-		return
+		return nil, nil, false
 	}
 	release := func() { releaseDrill(); releaseSlot() }
 
@@ -214,13 +253,13 @@ func (rt *Router) startBootRehearsal(w http.ResponseWriter, r *http.Request, rs 
 	row := store.MigrationRehearsal{
 		ID: rehearsalIDPrefix + suffix, AppName: svc.Name, DatabaseName: database, CopyMode: mode,
 		Image: version.Image, Command: secretmask.Mask(datamigrate.Redact(command.text)), CommandSource: source,
-		Status: store.MigrationRehearsalCopying, CreatedBy: rt.accessActor(r).id, CreatedAt: store.MigrationRehearsalTime(time.Now()),
+		Status: store.MigrationRehearsalCopying, CreatedBy: l.by, CreatedAt: store.MigrationRehearsalTime(time.Now()),
 		BackupID: h.ID, BackupStartedAt: h.StartedAt,
 	}
 	if err := rs.CreateMigrationRehearsal(r.Context(), row, envInt(envMigrationRehearsalKeep, defaultMigrationRehearsalKeep)); err != nil {
 		release()
 		rt.internalError(w, "api: backup rehearsal: save failed", err, slog.String("name", svc.Name))
-		return
+		return nil, nil, false
 	}
 	mask := bootMasker(env.env, &version, database)
 	mask.Add(password)
@@ -233,12 +272,8 @@ func (rt *Router) startBootRehearsal(w http.ResponseWriter, r *http.Request, rs 
 		restorer: restorer, backupID: h.ID, env: env, target: target, plan: plan, check: check, wait: wait,
 	}
 	job.body = job.execute
-	rt.auditRehearsal(r.Context(), r, auditActionRehearsalStart, row)
-	go func() { //nolint:gosec // the request ends long before the restore and the run do
-		defer release()
-		job.run(context.Background())
-	}()
-	writeJSON(w, http.StatusAccepted, toRehearsalResource(row, false))
+	rt.auditRehearsal(r.Context(), l.audit, auditActionRehearsalStart, row)
+	return job, release, true
 }
 
 // execute runs the steps and stops them when the disk gets low.
@@ -286,9 +321,11 @@ func (b *bootRehearsal) steps(ctx context.Context) error {
 	if !created {
 		return fmt.Errorf("network %q already exists", network)
 	}
+	began := time.Now()
 	if err := b.restore(ctx, network); err != nil {
 		return err
 	}
+	b.restoreTook = time.Since(began)
 	b.row.Status = store.MigrationRehearsalRunning
 	if err := b.store.UpdateMigrationRehearsal(ctx, b.row); err != nil {
 		return fmt.Errorf("mark running: %w", err)
@@ -310,7 +347,12 @@ func (b *bootRehearsal) steps(ctx context.Context) error {
 			return err
 		}
 	}
-	return b.boot(ctx, copyDB.ID)
+	began = time.Now()
+	err = b.boot(ctx, copyDB.ID)
+	if err == nil {
+		b.startTook = time.Since(began)
+	}
+	return err
 }
 
 func (b *bootRehearsal) restore(ctx context.Context, network string) error {
@@ -327,7 +369,7 @@ func (b *bootRehearsal) restore(ctx context.Context, network string) error {
 	err := b.restorer.RestoreRehearsalCopy(ctx, b.backupID, backup.RehearsalCopy{Name: b.target.host, Network: network, Password: b.target.password, Labels: labels})
 	if err != nil {
 		b.rt.logger.Error("api: backup rehearsal: restore failed", slog.String("stage", "restore"), slog.String("error", backup.FailureText(err)), slog.String("id", b.row.ID))
-		return rehearsalRefusal("the backup could not be restored; the control plane log has the cause")
+		return errRehearsalRestore
 	}
 	return nil
 }
@@ -368,7 +410,7 @@ func (b *bootRehearsal) maskCopy(ctx context.Context) error {
 func (b *bootRehearsal) containerFor(ctx context.Context, kind string, idle bool) (docker.ContainerSpec, error) {
 	svc := b.service
 	svc.Env, svc.SecretEnv, svc.VaultEnv, svc.DatabaseEnv, svc.DatabaseAttachment = nil, nil, nil, nil, nil
-	svc.InitContainers, svc.Sidecars, svc.InternalDNSNames = nil, nil, nil
+	svc.InitContainers, svc.Sidecars, svc.InternalDNSNames, svc.SecretFileEnv = nil, nil, nil, nil
 	ttl := b.total + rehearsalCleanupTimeout
 	memory := int64(b.rt.runtimeSettings.Int(ctx, runtimesettings.KeyDebugCopyMemoryLimitMB)) << 20
 	cpu := int64(b.rt.runtimeSettings.Int(ctx, runtimesettings.KeyDebugCopyCPULimitMillis)) * 1_000_000
@@ -381,7 +423,7 @@ func (b *bootRehearsal) containerFor(ctx context.Context, kind string, idle bool
 	}
 	spec.Name = b.builder.DebugCopyPrefix() + kind + "-" + strings.TrimPrefix(b.row.ID, rehearsalIDPrefix)
 	spec.Labels[scheduledtask.RehearsalLabel] = b.row.ID
-	spec.Env = maps.Clone(b.env.env)
+	spec.Env, spec.SecretFiles = maps.Clone(b.env.env), nil
 	if spec.Resources != nil {
 		spec.Resources.SwapMemoryBytes = spec.Resources.MemoryBytes
 	}

@@ -35,6 +35,9 @@ function engineLabel(database: DatabaseListEntry): string {
 export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
   const { t } = useTranslation('databases')
   const backupsOn = Boolean(database.backup_schedule)
+  const onLabel = database.backup_paused
+    ? t('list.backupsPaused')
+    : t('list.backupsOn')
   return (
     <div
       className={`${DATABASE_LIST_GRID} group/row relative h-full w-full border-b border-border px-4 py-3 transition-colors hover:bg-muted/60`}
@@ -109,7 +112,7 @@ export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
           }
         >
           <ClipReveal text={database.backup_schedule} />
-          {backupsOn ? t('list.backupsOn') : t('list.backupsOff')}
+          {backupsOn ? onLabel : t('list.backupsOff')}
         </span>
       </span>
 

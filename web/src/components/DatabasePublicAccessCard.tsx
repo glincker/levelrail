@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PortHolderHint } from './PortHolderHint'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
@@ -23,6 +24,7 @@ import {
 } from '../queries/databases'
 import type { DatabaseResource } from '../types/databaseDetail'
 import { PublishedPortError } from './PublishedPortError'
+import { SaveEffect } from './SaveEffect'
 
 // Toggle + port surfacing for PUT/DELETE
 // /api/v1/databases/{name}/public-access (internal/api/database_public_access.go):
@@ -170,6 +172,9 @@ export function DatabasePublicAccessCard({
           />
         </div>
 
+        {/* A switch saves on click, so there is no dirty state to wait for. */}
+        <SaveEffect setting="dbPublicAccess" dirty copies={1} />
+
         {!enabled && requiresNoAuthAck && (
           <>
             <Banner
@@ -208,6 +213,11 @@ export function DatabasePublicAccessCard({
             <FieldDescription>
               Leave blank to auto-assign a free port.
             </FieldDescription>
+            <PortHolderHint
+              port={portInput}
+              savedPort={database.public_port}
+              nodeId={database.node_id}
+            />
           </Field>
         )}
 

@@ -112,7 +112,7 @@ func runTeams(prog string, args []string, stdout, stderr io.Writer, lookupEnv lo
 }
 
 func printTeams(out io.Writer, teams []apiclient.TeamResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tYOUR ROLE\tMEMBERS\tDEFAULT")
 	for _, t := range teams {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%t\n", t.ID, t.Name, t.Role, t.MemberCount, t.Default)
@@ -192,7 +192,7 @@ func runTeamsRoles(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	roles, err := c.client.ListTeamRoles(context.Background())
 	return c.finish(stdout, stderr, roles, err, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ROLE\tABILITIES")
 		for _, r := range roles {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\n", r.Name, strings.Join(r.Abilities, ","))
@@ -222,7 +222,7 @@ func runTeamsEvents(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	events, err := c.client.ListTeamEvents(context.Background(), c.args[0], *limit)
 	return c.finish(stdout, stderr, events, err, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "WHEN\tWHO\tACTION\tSUBJECT\tDETAIL")
 		for _, e := range events {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.CreatedAt, e.ActorName, e.Action, e.Subject, e.Detail)

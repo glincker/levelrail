@@ -69,7 +69,7 @@ func runQuota(prog string, args []string, stdout, stderr io.Writer, lookupEnv lo
 
 func printQuota(out io.Writer, q apiclient.QuotaResource) {
 	_, _ = fmt.Fprintf(out, "%s %s (%s)\n", q.Scope, q.Name, q.ScopeID)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tUSED\tLIMIT")
 	cpu := func(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
 	limit := func(n string, unlimited bool) string {

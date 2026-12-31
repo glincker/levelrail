@@ -6,9 +6,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   isGaugeMetric,
+  isQueueMetric,
   type Autoscale,
   type AutoscalePolicyFields,
 } from '../../queries/autoscale'
+import { QueuePicker } from '../queues/QueuePicker'
 import { AutoscaleSchedules } from './AutoscaleSchedules'
 import {
   buildSchedules,
@@ -17,13 +19,15 @@ import {
 } from './scheduleDrafts'
 
 type MetricKind =
-  'cpu_percent' | 'memory_percent' | 'requests_per_replica' | 'gauge'
+  'cpu_percent' | 'memory_percent' | 'requests_per_replica' | 'gauge' | 'queue'
 const METRICS: MetricKind[] = [
   'cpu_percent',
   'memory_percent',
   'requests_per_replica',
   'gauge',
+  'queue',
 ]
+const QUEUE_TARGET = '10'
 const GAUGE_PREFIX = 'gauge:'
 const GAUGE_NAME = /^[a-zA-Z_:][a-zA-Z0-9_:]{0,127}$/
 const METRIC_KEYS = {
@@ -31,6 +35,7 @@ const METRIC_KEYS = {
   memory_percent: ['form.metricMemory', 'form.metricMemoryHelp'],
   requests_per_replica: ['form.metricRequests', 'form.metricRequestsHelp'],
   gauge: ['form.metricGauge', 'form.metricGaugeHelp'],
+  queue: ['form.metricQueue', 'form.metricQueueHelp'],
 } as const
 
 interface Draft {
@@ -38,6 +43,7 @@ interface Draft {
   max: string
   metric: MetricKind
   gaugeName: string
+  queue: string
   target: string
   upTolerance: string
   downTolerance: string
@@ -71,6 +77,7 @@ function toDraft(policy: Autoscale | null): Draft {
       max: '5',
       metric: 'cpu_percent',
       gaugeName: '',
+      queue: '',
       target: '60',
       ...emptyAdvanced,
     }
@@ -78,7 +85,12 @@ function toDraft(policy: Autoscale | null): Draft {
   return {
     min: String(policy.min_replicas),
     max: String(policy.max_replicas),
-    metric: isGaugeMetric(policy.metric) ? 'gauge' : policy.metric,
+    metric: isGaugeMetric(policy.metric)
+      ? 'gauge'
+      : isQueueMetric(policy.metric)
+        ? 'queue'
+        : policy.metric,
+    queue: isQueueMetric(policy.metric) ? policy.metric : '',
     gaugeName: isGaugeMetric(policy.metric)
       ? policy.metric.slice(GAUGE_PREFIX.length)
       : '',
@@ -109,14 +121,21 @@ function toSeconds(raw: string): number | null {
 
 type Build =
   | { fields: AutoscalePolicyFields }
-  | { error: 'replicas' | 'target' | 'gauge' | 'advanced' | 'schedules' }
+  | {
+      error:
+        'replicas' | 'target' | 'gauge' | 'queue' | 'advanced' | 'schedules'
+    }
 
 function build(d: Draft): Build {
   const min = whole(d.min, 1, 1000)
   const max = whole(d.max, 1, 1000)
   if (!min || !max || max < min) return { error: 'replicas' }
   const target = Number(d.target)
-  const unbounded = d.metric === 'requests_per_replica' || d.metric === 'gauge'
+  const unbounded =
+    d.metric === 'requests_per_replica' ||
+    d.metric === 'gauge' ||
+    d.metric === 'queue'
+  if (d.metric === 'queue' && !d.queue) return { error: 'queue' }
   const limit = unbounded ? Infinity : 100
   if (d.metric === 'gauge' && !GAUGE_NAME.test(d.gaugeName)) {
     return { error: 'gauge' }
@@ -149,7 +168,12 @@ function build(d: Draft): Build {
       ...(schedules.length > 0 ? { schedules } : {}),
       min_replicas: min,
       max_replicas: max,
-      metric: d.metric === 'gauge' ? `${GAUGE_PREFIX}${d.gaugeName}` : d.metric,
+      metric:
+        d.metric === 'gauge'
+          ? `${GAUGE_PREFIX}${d.gaugeName}`
+          : d.metric === 'queue'
+            ? (d.queue as `queue:${string}`)
+            : d.metric,
       target,
       scale_up_tolerance_pct: upTol,
       scale_down_tolerance_pct: downTol,
@@ -209,12 +233,17 @@ function Field({
 
 /** AutoscaleForm edits an app's policy; it validates locally and leaves the request to the caller. */
 export function AutoscaleForm({
+  appName,
+  initialQueue,
   policy,
   pending,
   serverError,
   onSave,
   onCancel,
 }: {
+  /** Enables the queue metric, filled from this app's queues. */
+  appName?: string
+  initialQueue?: string
   policy: Autoscale | null
   pending: boolean
   serverError: string | null
@@ -223,7 +252,16 @@ export function AutoscaleForm({
 }) {
   const { t } = useTranslation('autoscale')
   const { t: tSchedule } = useTranslation('autoscaleSchedule')
-  const [draft, setDraft] = useState(() => toDraft(policy))
+  const [draft, setDraft] = useState((): Draft => {
+    const base = toDraft(policy)
+    if (!initialQueue || base.queue === initialQueue) return base
+    return {
+      ...base,
+      metric: 'queue',
+      queue: initialQueue,
+      target: QUEUE_TARGET,
+    }
+  })
   const [error, setError] = useState<string | null>(null)
   const [advanced, setAdvanced] = useState(false)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
@@ -249,7 +287,9 @@ export function AutoscaleForm({
       ? t('form.perSecond')
       : draft.metric === 'gauge'
         ? t('form.gaugeUnit')
-        : '%'
+        : draft.metric === 'queue'
+          ? t('form.queueUnit')
+          : '%'
   const advancedValues = ADVANCED_KEYS.filter((k) => draft[k].trim() !== '')
     .map((k) => t(`form.summary.${k}`, { value: draft[k] }))
     .join(', ')
@@ -274,7 +314,7 @@ export function AutoscaleForm({
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('form.metric')}</legend>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {METRICS.map((m) => (
+          {METRICS.filter((m) => m !== 'queue' || appName).map((m) => (
             <label
               key={m}
               className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-2.5 text-sm has-[:checked]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
@@ -284,7 +324,14 @@ export function AutoscaleForm({
                 name="autoscale-metric"
                 value={m}
                 checked={draft.metric === m}
-                onChange={() => set({ metric: m })}
+                onChange={() =>
+                  set({
+                    metric: m,
+                    ...(m === 'queue' && draft.metric !== 'queue'
+                      ? { target: QUEUE_TARGET }
+                      : {}),
+                  })
+                }
                 className="mt-0.5"
               />
               <span className="min-w-0 space-y-0.5">
@@ -307,6 +354,16 @@ export function AutoscaleForm({
             help={t('form.gaugeNameHelp')}
             value={draft.gaugeName}
             onChange={(gaugeName) => set({ gaugeName })}
+          />
+        </div>
+      ) : null}
+      {draft.metric === 'queue' && appName ? (
+        <div className="max-w-xs">
+          <QueuePicker
+            appName={appName}
+            id="autoscale-queue"
+            value={draft.queue}
+            onChange={(queue) => set({ queue })}
           />
         </div>
       ) : null}

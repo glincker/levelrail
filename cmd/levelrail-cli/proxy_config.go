@@ -29,7 +29,7 @@ func runProxyConfig(prog string, args []string, stdout, stderr io.Writer, lookup
 		for _, r := range res.Routes {
 			_, _ = fmt.Fprintf(stdout, "%s\n\n", r.Snippet)
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tKIND\tCONTAINER\tHOST\tPROTO\tBIND")
 		for _, p := range res.Ports {
 			host := "auto"

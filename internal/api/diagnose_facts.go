@@ -7,14 +7,17 @@ import (
 	"net/http"
 	"os"
 	goruntime "runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/appaddr"
+	"github.com/glincker/levelrail/internal/certflow"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -36,6 +39,7 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 		OOMFactor:   envFloatOr(envDiagnoseOOMFactor, 0),
 		EnvKeys:     configuredEnvKeys(svc),
 		BuildFailed: buildFailed,
+		Databases:   rt.diagnoseDatabaseFacts(ctx, svc),
 	}
 	if svc.Health != nil && svc.Health.Readiness != nil {
 		f.HealthPath = svc.Health.Readiness.Path
@@ -50,6 +54,7 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 		rt.addBuildSourceFacts(ctx, svc.Name, &f)
 	}
 	if !buildFailed {
+		rt.addOriginFacts(ctx, svc, &f)
 		f.Addresses = rt.diagnoseAddressFacts(ctx, svc.Name)
 	}
 	if rt.execRuntime == nil || buildFailed {
@@ -90,6 +95,25 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 		f.ListeningPorts = rt.listeningPorts(pctx, runtime, container)
 	}
 	return f
+}
+
+// diagnoseDatabaseFacts names only the databases the app's own settings reference.
+func (rt *Router) diagnoseDatabaseFacts(ctx context.Context, svc *store.DesiredService) []diagnose.DatabaseFact {
+	var names []string
+	for _, ref := range svc.DatabaseEnv {
+		names = append(names, ref.Database)
+	}
+	if a := svc.DatabaseAttachment; a != nil {
+		names = append(names, a.DatabaseName)
+	}
+	slices.Sort(names)
+	var out []diagnose.DatabaseFact
+	for _, n := range slices.Compact(names) {
+		if host, ok := rt.linkedDatabaseHost(ctx, "", store.DatabaseEnvRef{Database: n}, svc.NodeID); ok {
+			out = append(out, diagnose.DatabaseFact{Name: n, Host: host})
+		}
+	}
+	return out
 }
 
 // diagnoseAddressFacts reads plain variables only, and names no other app:
@@ -200,6 +224,50 @@ func configuredEnvKeys(svc *store.DesiredService) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// provesOrigin accepts only a live certificate whose signer is known. A custom or unrecognized one may be
+// self-signed and its chain is not checked here, so it proves nothing about the domain.
+func provesOrigin(st domainCertStatusResource, now time.Time) bool {
+	return st.State == certFlowIssued && !st.Staging && st.Kind.Trusted() &&
+		st.Kind != certflow.KindCustom && st.Kind != certflow.KindOther &&
+		st.NotAfter != nil && st.NotAfter.After(now)
+}
+
+// addOriginFacts takes the public origin only from the app's configured domains,
+// and only one that serves a certificate from a public CA. Unknown means no origin.
+func (rt *Router) addOriginFacts(ctx context.Context, svc *store.DesiredService, f *diagnose.Facts) {
+	if rt.ingressSettings == nil || rt.certs == nil {
+		return
+	}
+	var origin string
+	for _, d := range svc.Domains {
+		if ingress.IsWildcardDomain(d) {
+			continue
+		}
+		st, err := rt.domainCertStatus(ctx, d)
+		if err == nil && provesOrigin(st, time.Now()) {
+			origin = "https://" + strings.ToLower(d)
+			break
+		}
+	}
+	if origin == "" {
+		return
+	}
+	if svc.ProjectID != "" && rt.projects != nil {
+		project, err := rt.projects.GetProject(ctx, svc.ProjectID)
+		if err != nil {
+			return
+		}
+		shared, err := rt.resolveEffectiveSharedEnv(ctx, project, store.Environment{ID: svc.EnvironmentID})
+		if err != nil {
+			return
+		}
+		for k := range shared {
+			f.SharedEnvKeys = append(f.SharedEnvKeys, k)
+		}
+	}
+	f.VerifiedOrigin = origin
 }
 
 func envFloatOr(key string, def float64) float64 {

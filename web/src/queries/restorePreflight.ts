@@ -1,4 +1,4 @@
-import { readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface RestorePreflightInput {
@@ -33,17 +33,11 @@ export interface RestorePreflightResult {
 async function restorePreflight(
   input: RestorePreflightInput,
 ): Promise<RestorePreflightResult> {
-  const res = await fetch('/api/v1/setup/restore-preflight', {
+  return apiRequest<RestorePreflightResult>('/api/v1/setup/restore-preflight', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'restore preflight failed',
   })
-  if (!res.ok) {
-    throw new Error(
-      await readErrorMessage(res, `restore preflight failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RestorePreflightResult
 }
 
 export function useRestorePreflight() {

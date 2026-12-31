@@ -10,7 +10,7 @@ trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/bin" "$t/second"
 
 # Pull the functions under test out of install.sh by name.
-for fn in fetch_binary fetch_from_source npm_source_dir; do
+for fn in mirror_release_base fetch_binary fetch_from_source npm_source_dir; do
 	awk -v n="$fn" '$0 == n "() {" { p = 1 } p { print } p && $0 == "}" { exit }' "$root/install.sh"
 done >"$t/funcs.sh"
 

@@ -45,7 +45,7 @@ func filterProof(all []apiclient.ServiceTemplateListItem, status string) []apicl
 }
 
 func printProofTable(w io.Writer, items []apiclient.ServiceTemplateListItem) {
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tPROOF\tPASSED\tAGE\tIMAGE\tFAILURE")
 	for _, t := range items {
 		age, size := "-", "-"

@@ -10,12 +10,14 @@ import { cn } from '@/lib/utils'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { formatFailureRate } from '../../lib/deploymentPresentation'
 import type { DeploymentsSummary as Summary } from '../../types/deployment'
+import { DeploysPerDay } from './DeploysPerDay'
 
 export interface DeploymentsSummaryProps {
   summary: Summary | undefined
   loading: boolean
   failed: boolean
   onNeedsAttention: () => void
+  onDay?: (since: string, until: string) => void
   /** Leads the row, such as the view switch. */
   lead?: ReactNode
   /** Extra metrics shown inside the disclosure. */
@@ -27,6 +29,7 @@ export function DeploymentsSummary({
   loading,
   failed,
   onNeedsAttention,
+  onDay,
   lead,
   metrics,
 }: DeploymentsSummaryProps) {
@@ -114,6 +117,7 @@ export function DeploymentsSummary({
           </Button>
         ) : null}
       </div>
+      {s && onDay ? <DeploysPerDay days={s.per_day} onDay={onDay} /> : null}
       {metrics ? (
         <DisclosurePanel id={panelId} open={open}>
           {metrics}

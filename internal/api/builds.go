@@ -370,6 +370,12 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	repoURL, err := rt.unmaskRepoURL(r.Context(), name, req.RepoURL)
+	if err != nil {
+		rt.internalError(w, "api: trigger build: resolve repo url failed", err, slog.String("name", name))
+		return
+	}
+	req.RepoURL = repoURL
 	if siteScopedRequest(r) {
 		if msg := rt.siteTokenBuildProblem(r.Context(), name, existing.Image, req); msg != "" {
 			writeError(w, http.StatusForbidden, msg)

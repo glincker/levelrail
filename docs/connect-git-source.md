@@ -29,7 +29,7 @@ lrail apps git-source plan web --repo https://gitlab.com/org/private --connectio
 lrail apps git-source set web --repo https://github.com/org/web --branch main --deploy
 
 # Build the connected branch again later
-lrail apps git-source deploy web
+lrail apps git-source deploy web   # waits for the result, --wait=false to return at once
 ```
 
 The plan output lists the other services of the app under `also in app`.

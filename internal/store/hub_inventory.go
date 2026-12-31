@@ -248,7 +248,7 @@ func (db *DB) ApplyHubSync(ctx context.Context, sc HubScope, kind string, items 
 			gone = append(gone, r)
 		}
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return c, fmt.Errorf("store: apply cloudflare sync: %w", err)
 	}
 	for _, r := range gone {

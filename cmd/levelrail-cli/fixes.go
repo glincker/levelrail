@@ -38,13 +38,13 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		sub, args = args[0], args[1:]
 	}
 	if sub != "list" && sub != "preview" && sub != "apply" && sub != "auto" {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s fixes list [--subject S] [--all]\n  %[1]s fixes preview <id>\n  %[1]s fixes apply <id> [--param k=v] [--yes]\n  %[1]s fixes auto [list|enable <id>|disable <id>]\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s fixes list [--subject S] [--all]\n  %[1]s fixes preview <id>\n  %[1]s fixes apply <id> [--param k=v] [--yes]\n  %[1]s fixes auto [list|enable <id>|enable --all [--yes]|disable <id>]\n", prog)
 		return exitUsage
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "fixes "+sub, "print the result as JSON to stdout and nothing else", stderr)
 	subject := fs.String("subject", "", "list: only fixes for this subject (mesh, disk, docker)")
-	all := fs.Bool("all", false, "list: include fixes whose check already passes")
-	yes := fs.Bool("yes", false, "apply: skip the confirmation prompt")
+	all := fs.Bool("all", false, "list: include fixes whose check already passes; auto enable: every safe fix that is off")
+	yes := fs.Bool("yes", false, "apply, auto enable --all: skip the confirmation prompt")
 	params := paramFlags{}
 	fs.Var(params, "param", "apply: fix parameter as key=value (repeatable)")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -59,7 +59,7 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	}
 	switch sub {
 	case "auto":
-		return runFixesAuto(ctx, client, rest, fixesOutput{stdout: stdout, stderr: stderr, jsonOut: jsonOut, format: of})
+		return runFixesAuto(ctx, client, rest, fixesOutput{stdout: stdout, stderr: stderr, jsonOut: jsonOut, format: of, all: *all, yes: *yes})
 	case "list":
 		fixes, err := client.ListFixes(ctx, *subject, *all)
 		if err != nil {
@@ -105,6 +105,9 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	}
 	code := finishRender(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s\n", res.Outcome, res.Detail)
+		if res.Outcome == "fixed" {
+			printAutoFixHint(ctx, client, prog, []string{rest[0]}, stderr)
+		}
 	})
 	if code == exitOK && rest[0] == logLimitFixID && res.Outcome != "fixed" && res.Outcome != "skipped" {
 		return exitCheckFailed
@@ -142,7 +145,7 @@ func printFixes(out io.Writer, fixes []apiclient.Fix) {
 		_, _ = fmt.Fprintln(out, "no fixes are needed right now")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKIND\tSTATE\tRISK\tTITLE")
 	for _, f := range fixes {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", f.ID, f.Kind, f.State, f.Risk, f.Title)

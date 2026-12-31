@@ -94,7 +94,11 @@ func checkLocalForward(ctx context.Context, port string) error {
 var localTokens sync.Map
 
 // localBinding is zero for the VM, whose token goes to the local dashboard name only.
-type localBinding struct{ origin, devDataDir string }
+type localBinding struct {
+	origin, devDataDir string
+	// ssh binds the token to origin while this user's ssh holds its port.
+	ssh bool
+}
 
 func originOf(u *url.URL) string { return strings.ToLower(u.Scheme + "://" + u.Host) }
 
@@ -128,12 +132,17 @@ func tokenBinding(req *http.Request) (localBinding, bool) {
 var (
 	errLocalTokenElsewhere = errors.New("refusing to send the local VM login to any address but its own " + localDashboardHost + " URL")
 	errDevTokenElsewhere   = errors.New("refusing to send the local dev login to any address but its own")
+	errSSHTokenElsewhere   = errors.New("refusing to send an ssh tunnel login to any address but its own")
 )
 
 // misdirectedLocalToken refuses a local login token on its way anywhere but its own origin.
 func misdirectedLocalToken(req *http.Request) error {
 	switch b, ok := tokenBinding(req); {
 	case !ok:
+	case b.ssh:
+		if originOf(req.URL) != b.origin {
+			return errSSHTokenElsewhere
+		}
 	case b.devDataDir == "":
 		if !isPinnedHost(req.URL.Hostname()) {
 			return errLocalTokenElsewhere

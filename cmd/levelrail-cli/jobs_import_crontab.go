@@ -43,7 +43,7 @@ func printCrontabPlan(w io.Writer, res crontabImportResult) {
 	}
 	_, _ = fmt.Fprintf(w, "plan for app %q: times are read in %s, new jobs are %s\n", res.App, res.Timezone, state)
 	if len(res.Jobs) > 0 {
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tSCHEDULE\tNEXT RUN\tNOTE\tCOMMAND")
 		for _, j := range res.Jobs {
 			var notes []string

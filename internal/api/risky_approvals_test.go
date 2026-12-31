@@ -169,6 +169,42 @@ func TestRiskyApprovals_DeleteWaitsForSecondAdmin(t *testing.T) {
 	}
 }
 
+// One person asking again from the CLI must not file a second request; another person still does.
+func TestRiskyApprovals_SamePersonSessionAndTokenShareOneRequest(t *testing.T) {
+	rt, db, cookie := riskyWebRouter(t)
+	ctx := context.Background()
+	enableRiskyProjects(t, rt, `["proj_1"]`)
+	del := func(req *http.Request) string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		var res deployTriggerResult
+		if rec.Code != http.StatusAccepted || json.Unmarshal(rec.Body.Bytes(), &res) != nil || res.PendingApproval == nil {
+			t.Fatalf("delete = %d %s", rec.Code, rec.Body.String())
+		}
+		return res.PendingApproval.ID
+	}
+	first := del(authedRequest(t, cookie, http.MethodDelete, "/api/v1/apps/web", ""))
+	rows := pendingApprovals(t, db, store.DeployApprovalActionDeleteApp)
+	if len(rows) != 1 || rows[0].RequesterUserID == "" {
+		t.Fatalf("pending = %+v", rows)
+	}
+	abilities := []string{AbilityRead, AbilityWrite, AbilityDeploy}
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "own-cli", Name: "own-cli", TokenHash: hashToken("tok-fake"), Abilities: abilities, OwnerUserID: rows[0].RequesterUserID}); err != nil {
+		t.Fatal(err)
+	}
+	if got := del(bearerRequest(http.MethodDelete, "/api/v1/apps/web", "", "tok-fake")); got != first {
+		t.Fatalf("token request = %s, want the pending %s", got, first)
+	}
+	other := storeUserWithAbilitiesForTest(t, db, "other@example.com", abilities)
+	if got := del(authedRequest(t, sessionCookieForTest(t, rt, other.ID), http.MethodDelete, "/api/v1/apps/web", "")); got == first {
+		t.Fatal("another person must get their own request")
+	}
+	if got := len(pendingApprovals(t, db, store.DeployApprovalActionDeleteApp)); got != 2 {
+		t.Fatalf("pending delete approvals = %d, want 2", got)
+	}
+}
+
 // riskyWebRouter has app "web" in the unprotected production environment of an opted-in project.
 func riskyWebRouter(t *testing.T) (*Router, *store.DB, *http.Cookie) {
 	t.Helper()

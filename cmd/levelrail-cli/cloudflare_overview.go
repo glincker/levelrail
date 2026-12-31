@@ -35,7 +35,7 @@ func printCloudflareOverview(w io.Writer, o apiclient.CloudflareOverview) {
 	_, _ = fmt.Fprintf(w, "health %s, token valid %t, last sync %s\n", o.Health.Status, o.Health.Token.Valid, orDash(derefString(o.Health.LastSyncAt)))
 	_, _ = fmt.Fprintf(w, "drift %d (dns %d, tunnel %d, access %d)\n", o.Drift.Total, o.Drift.ByKind.DNS, o.Drift.ByKind.Tunnel, o.Drift.ByKind.Access)
 	_, _ = fmt.Fprintf(w, "protect %s, apps open %d, protected %d\n", o.Protect.Posture, o.Protect.AppsOpen, o.Protect.AppsProtected)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "CERTS EXPIRING WITHIN %d DAYS\tKIND\tEXPIRES\n", o.Certs.WarnDays)
 	for _, c := range o.Certs.Expiring {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Hostname, c.Kind, c.ExpiresAt)

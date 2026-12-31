@@ -13,6 +13,7 @@ import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
+import { SaveEffect } from './SaveEffect'
 
 // Mirrors internal/spec.ReservedLabelPrefix (internal/spec/labels.go)
 // exactly: the platform's own reserved Docker label namespace, kept out
@@ -197,6 +198,7 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending ? t('saving') : t('save')}
             </Button>
+            <SaveEffect setting="appLabels" dirty={formState.isDirty} />
           </div>
           {updateApp.isError ? (
             <Alert variant="destructive">

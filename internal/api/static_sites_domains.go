@@ -78,7 +78,7 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 		var taken *store.ErrDomainTaken
 		switch {
 		case errors.As(err, &taken):
-			writeError(w, http.StatusConflict, taken.Error())
+			writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
 			return
 		case err != nil:
 			rt.internalError(w, "api: static site domain: attach failed", err, slog.String("name", name))

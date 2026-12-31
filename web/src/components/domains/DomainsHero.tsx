@@ -12,7 +12,8 @@ import { InfoTip } from '@/components/ui/info-tip'
 import { HeroStat, HeroStats, PageHero } from '@/components/ui/page-hero'
 import { usePublicIp } from '../../lib/publicIp'
 import { useAccessSetup } from '../../queries/accessSetup'
-import type { StatusFilter } from './domainStats'
+import type { ExpiryMark, StatusFilter } from './domainStats'
+import { ExpiryStrip } from './ExpiryStrip'
 
 // Four tiles share a phone width, so their icons would cover the labels.
 const STAT_ICON = '@max-md/hero:hidden'
@@ -90,6 +91,7 @@ export function DomainsHero({
   httpsOff,
   actions,
   help,
+  certificates = [],
 }: {
   total: number
   attention: number
@@ -97,6 +99,7 @@ export function DomainsHero({
   httpsOff: boolean | undefined
   actions: ReactNode
   help: ReactNode
+  certificates?: ExpiryMark[]
 }) {
   const { t } = useTranslation('domains')
   return (
@@ -138,6 +141,7 @@ export function DomainsHero({
       }
     >
       <DomainsHeading>{help}</DomainsHeading>
+      <ExpiryStrip marks={certificates} />
     </PageHero>
   )
 }

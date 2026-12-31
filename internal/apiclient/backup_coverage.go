@@ -197,6 +197,9 @@ type DeleteAppOptions struct {
 // DeleteAppWith calls DELETE /api/v1/apps/{name} with the given options.
 func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppOptions) (DeleteAppResult, error) {
 	out, err := c.DeleteAppCleaning(ctx, name, opts)
+	if err == nil && out.ApprovalID != "" {
+		return DeleteAppResult{}, parkedDelete(name, out.ApprovalID)
+	}
 	return out.DeleteAppResult, err
 }
 

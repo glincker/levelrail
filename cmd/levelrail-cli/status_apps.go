@@ -42,6 +42,8 @@ type statusAppRow struct {
 	URL        string           `json:"url,omitempty"`
 	URLs       []string         `json:"urls"`
 	Error      string           `json:"error,omitempty"`
+	// NextCommand is set when the app or its last deploy failed.
+	NextCommand string `json:"next_command,omitempty"`
 }
 
 // appPublicURLs lists an app's addresses, custom domains first, then the automatic URL.
@@ -179,8 +181,18 @@ func (d *statusAppDeploy) line(now time.Time) string {
 	return asciiName(d.Status, 16) + " " + statusAge(now, d.StartedAt)
 }
 
+func (r statusAppRow) fixCommand(prog string) string {
+	if r.State != "failed" && (r.LastDeploy == nil || r.LastDeploy.Status != "failed") {
+		return ""
+	}
+	return prog + " apps diagnose " + shellWord(r.App) + " --fix"
+}
+
 func (r statusAppRow) nextSteps(prog string) []string {
 	var next []string
+	if fix := r.fixCommand(prog); fix != "" {
+		next = append(next, fix)
+	}
 	if d := r.LastDeploy; d != nil && d.Status == "failed" {
 		next = append(next, prog+" deploys why "+shellWord(d.ID))
 	}
@@ -255,7 +267,7 @@ func printStatusApps(w io.Writer, st clistyle.Styler, prog string, rows []status
 	table.render(w, st, clistyle.UnicodeOK(clistyle.Lookup(rawLookupEnv)))
 	for _, r := range rows {
 		if r.State == "failed" {
-			_, _ = fmt.Fprintf(w, "%s\n", st.Hint("next: "+prog+" status "+shellWord(r.App)))
+			_, _ = fmt.Fprintf(w, "%s\n", st.Hint("next: "+r.fixCommand(prog)))
 			return
 		}
 	}
@@ -271,11 +283,15 @@ func runStatusApps(prog, name string, client *Client, wo *watchOpts, stdout, std
 			if err != nil {
 				return reportError(stdout, stderr, jsonOut, err)
 			}
+			row.NextCommand = row.fixCommand(prog)
 			return writeResult(stdout, stderr, of, row, func() { printStatusApp(stdout, st, prog, row, time.Now()) })
 		}
 		rows, err := collectStatusApps(ctx, client)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
+		}
+		for i := range rows {
+			rows[i].NextCommand = rows[i].fixCommand(prog)
 		}
 		return writeResult(stdout, stderr, of, rows, func() { printStatusApps(stdout, st, prog, rows, time.Now()) })
 	})

@@ -75,7 +75,7 @@ func writeJSONValue(out io.Writer, v any) error {
 	if err != nil {
 		return fmt.Errorf("encode json output: %w", err)
 	}
-	_, err = fmt.Fprintln(out, string(data))
+	_, err = fmt.Fprintln(out, string(escapeC1(data)))
 	return err
 }
 
@@ -85,8 +85,29 @@ func writeJSONLine(out io.Writer, v any) error {
 	if err != nil {
 		return fmt.Errorf("encode json line: %w", err)
 	}
-	_, err = fmt.Fprintln(out, string(data))
+	_, err = fmt.Fprintln(out, string(escapeC1(data)))
 	return err
+}
+
+// escapeC1 writes U+0080..U+009F as \u00XX: encoding/json passes them raw and terminals act on them.
+// They only occur inside JSON strings, so the document stays equivalent.
+func escapeC1(data []byte) []byte {
+	// In UTF-8 these are 0xC2 followed by 0x80..0x9F.
+	var out []byte
+	last := 0
+	for i := 0; i+1 < len(data); i++ {
+		if data[i] != 0xC2 || data[i+1] < 0x80 || data[i+1] > 0x9F {
+			continue
+		}
+		out = append(out, data[last:i]...)
+		out = fmt.Appendf(out, `\u%04x`, data[i+1])
+		i++
+		last = i + 1
+	}
+	if last == 0 {
+		return data
+	}
+	return append(out, data[last:]...)
 }
 
 // outputFormat is the resolved --output value.
@@ -194,6 +215,15 @@ func renderResult(stdout io.Writer, format outputFormat, query string, data any,
 	case format == outputTable && query == "", format == outputWide && query == "":
 		renderTable()
 		return nil
+	}
+	switch format {
+	case outputJSON, outputNDJSON, outputYAML:
+		// Encoders escape control characters themselves.
+	default:
+		stdout = termWriter(stdout)
+	}
+
+	switch {
 	case format == outputWide:
 		return writeQueriedTable(stdout, value)
 	case format == outputNDJSON:
@@ -292,7 +322,7 @@ func writeQueriedTable(out io.Writer, v any) error {
 		return writeJSONValue(out, v)
 	}
 
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	header := make([]string, len(cols))
 	for i, c := range cols {
 		header[i] = strings.ToUpper(c)
@@ -445,10 +475,10 @@ func printConditionsHuman(out io.Writer, conditions []conditionResource) {
 		_, _ = fmt.Fprintln(out, "no conditions reported yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TYPE\tSTATUS\tREASON\tMESSAGE\tLAST TRANSITION")
 	for _, c := range conditions {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.Type, c.Status, c.Reason, c.Message, c.LastTransitionTime.Format(time.RFC3339))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.Type, c.Status, c.Reason, flattenCell(c.Message), c.LastTransitionTime.Format(time.RFC3339))
 	}
 	_ = tw.Flush()
 }
@@ -522,7 +552,7 @@ func printDeployAttemptsHuman(out io.Writer, attempts []deployAttemptResource) {
 		_, _ = fmt.Fprintln(out, "no deploy attempts recorded yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tIMAGE\tDIGEST\tSOURCE\tSTATUS\tROLLOUT\tREASON\tFRAMEWORK\tSTARTED\tFINISHED\tTRIGGER\tBRANCH\tAUTHOR\tERROR")
 	for _, a := range attempts {
 		finished := "-"
@@ -699,7 +729,7 @@ func printMetricPointsHuman(out io.Writer, metric string, points []metricPointRe
 		_, _ = fmt.Fprintln(out, "no data points in range")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIMESTAMP\tVALUE\tCOUNT")
 	for _, p := range points {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\n", p.Timestamp.Format(time.RFC3339), strconv.FormatFloat(p.Value, 'g', -1, 64), p.Count)
@@ -714,10 +744,11 @@ func printSlowQueryEntriesHuman(out io.Writer, entries []slowQueryEntryResource,
 		return
 	}
 	_, _ = fmt.Fprintf(out, "showing %d of %d\n", len(entries), total)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIMESTAMP\tDURATION_MS\tROWS_EXAMINED\tQUERY")
 	for _, e := range entries {
-		query := e.Query
+		// A multi-line statement would break the table row.
+		query := strings.Join(strings.Fields(e.Query), " ")
 		const maxQueryLen = 80
 		if len(query) > maxQueryLen {
 			query = query[:maxQueryLen] + "..."
@@ -743,7 +774,7 @@ func printAppHookRunsHuman(out io.Writer, r appHookRunsResource) {
 		_, _ = fmt.Fprintf(out, "%s: %s (exit %d, %s)\n", label, status, run.ExitCode, run.RanAt.Format(time.RFC3339))
 		_, _ = fmt.Fprintf(out, "  command: %s\n", run.Command)
 		if run.Output != "" {
-			_, _ = fmt.Fprintf(out, "  output:\n%s\n", indentLines(run.Output, "    "))
+			_, _ = fmt.Fprintf(out, "  output:\n%s\n", indentLines(safeLogText(run.Output), "    "))
 		}
 	}
 	printOneHookRun("pre-deploy", r.PreDeploy)
@@ -767,7 +798,7 @@ func printAppGroupHuman(out io.Writer, g appGroupResource) {
 		_, _ = fmt.Fprintf(out, "app_id:  %s\n", g.AppID)
 	}
 	_, _ = fmt.Fprintf(out, "status:  %s\n", g.Status.Label)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tIMAGE\tPORT")
 	for _, s := range g.Services {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\n", s.Name, s.Image, s.Port)
@@ -780,7 +811,7 @@ func printAppGroupHuman(out io.Writer, g appGroupResource) {
 // deploy failed.
 func printDeploySpecResultHuman(out io.Writer, r deploySpecResult) {
 	_, _ = fmt.Fprintf(out, "app_id: %s\n", r.AppID)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVICE\tIMAGE\tERROR")
 	for _, s := range r.Services {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ServiceKey, s.Image, s.Error)
@@ -800,6 +831,7 @@ func printDatabaseHuman(out io.Writer, d databaseResource) {
 	if d.NodeID != "" {
 		_, _ = fmt.Fprintf(out, "node:     %s\n", d.NodeID)
 	}
+	printDatabaseState(out, d)
 	tls := "no"
 	if d.TLSEnabled {
 		tls = "yes"
@@ -823,6 +855,18 @@ func printDatabaseHuman(out io.Writer, d databaseResource) {
 		_, _ = fmt.Fprintf(out, "skipped:  %s: %s\n", d.BackupSkippedAt, d.BackupSkipReason)
 	}
 	printDatabaseProvision(out, d)
+}
+
+// printDatabaseState leaves failed and pending to printDatabaseProvision.
+func printDatabaseState(out io.Writer, d databaseResource) {
+	state := databaseListState(d)
+	if state == "-" || d.ProvisionState == "failed" || d.ProvisionState == "pending" {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "state:    %s\n", state)
+	if state == "stopped" {
+		_, _ = fmt.Fprintf(out, "start:    %s\n", nextCommand(normalizeProg(os.Args[0]), "databases", "start", d.Name))
+	}
 }
 
 // printDatabaseProvision says why a database never finished provisioning and what to do about it.
@@ -866,6 +910,11 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		table.add(databaseStateMark(d), d.Name, d.Engine, d.Version, databaseListState(d), node, tls, backups)
 	}
 	table.write(out)
+	for _, d := range dbs {
+		if d.ProvisionState == "failed" {
+			_, _ = fmt.Fprintf(out, "%s: %s\n", d.Name, nextCommand(normalizeProg(os.Args[0]), "databases", "provision-retry", d.Name))
+		}
+	}
 }
 
 // databaseState puts why a database is not running ahead of the health rollup.
@@ -978,7 +1027,7 @@ func firstDoctorFixCommand(prog string, checks []doctorCheckResource) string {
 		if c.Code == "disk_space" {
 			return prog + " cleanup list"
 		}
-		if _, ok := fixit.Explain(c.Code); ok {
+		if _, ok := fixit.Explain(c.Code, prog); ok {
 			return prog + " doctor explain " + c.Code
 		}
 	}
@@ -1024,7 +1073,7 @@ func printSystemDoctorNext(out io.Writer, prog string, checks []doctorCheckResou
 		}
 		next := prog + " cleanup list"
 		if c.Code != "disk_space" {
-			if _, ok := fixit.Explain(c.Code); !ok {
+			if _, ok := fixit.Explain(c.Code, prog); !ok {
 				continue
 			}
 			next = prog + " doctor explain " + c.Code

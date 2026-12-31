@@ -36,13 +36,14 @@ type Setup struct {
 	LastError string `json:"last_error,omitempty"`
 }
 
-// SetupIncomplete reports a guest that never finished setup, so it holds no apps or data.
-func (s Settings) SetupIncomplete() bool { return s.Setup != nil || s.Applied == nil }
+// SetupIncomplete reports a guest that never finished setup, so it holds no apps or data. Rebuilt
+// settings never claim that, since the VM may hold both.
+func (s Settings) SetupIncomplete() bool { return !s.Rebuilt && (s.Setup != nil || s.Applied == nil) }
 
 // RecreateAdvised reports that resuming has failed often enough, or the guest cannot be repaired.
 func (s Settings) RecreateAdvised(env Lookup) bool {
 	// ref: 7ca6bceb1c43
-	if s.Setup == nil {
+	if s.Setup == nil || s.Rebuilt {
 		return false
 	}
 	limit := s.SetupAttempts

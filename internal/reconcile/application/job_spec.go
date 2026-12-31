@@ -122,6 +122,9 @@ func (c *Controller) buildContainerSpec(ctx context.Context, desired *store.Desi
 			return JobSpec{}, err
 		}
 	}
+	if err := c.applySecretFiles(desired, &spec); err != nil {
+		return JobSpec{}, err
+	}
 	return JobSpec{Spec: spec, SecretValues: jobSecretValues(desired, env)}, nil
 }
 

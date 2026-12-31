@@ -62,6 +62,7 @@ const PREFERENCE_KEYS = new Set([
   'levelrail.deploySuggestions.dismissed.v1.',
   'levelrail.effects',
   'levelrail.iacStudio.view',
+  'levelrail.lastChoice.',
   'levelrail.logs.wrap',
   'levelrail.mail.tab',
   'levelrail.onboarding.',

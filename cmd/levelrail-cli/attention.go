@@ -19,6 +19,9 @@ import (
 
 func init() { attention.ClientCommand = brand.DefaultClientCommand() }
 
+// useCommandName makes hints repeat the binary name the user typed.
+func useCommandName(prog string) { attention.ClientCommand = prog }
+
 const attentionSeverityWidth = len("SEVERITY")
 
 const (
@@ -154,27 +157,44 @@ func printAttentionHuman(out io.Writer, items []attentionItem) {
 	st := styleFor(out)
 	// The severity column is padded by hand so ANSI bytes never reach tabwriter's width math.
 	var buf bytes.Buffer
-	tw := tabwriter.NewWriter(&buf, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(&buf), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tSUBJECT\tDETAIL\tNEXT\tRUN")
 	for _, it := range items {
-		detail := it.Detail
+		// One row per item: a newline or tab in a detail would break the severity column.
+		detail := flattenCell(it.Detail)
 		if it.Fixable {
 			detail += " [fixable: apps diagnose " + it.Subject + "]"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", it.Kind, it.Subject, detail, it.Action, orDash(it.Command))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", it.Kind, flattenCell(it.Subject), detail, flattenCell(it.Action), orDash(flattenCell(it.Command)))
 	}
 	_ = tw.Flush()
 	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
 	for i, line := range lines {
 		cell := "SEVERITY"
-		if i > 0 {
-			cell = items[i-1].Severity
+		if n := i - 1; n >= 0 && n < len(items) {
+			cell = items[n].Severity
 		}
 		_, _ = fmt.Fprintf(out, "%s  %s\n", severityCell(st, cell), line)
 	}
 	if n := countFixAll(items); n > 0 {
 		_, _ = fmt.Fprintf(out, "\n%d may be fixable: %s attention fix --all\n", n, cliProg)
 	}
+}
+
+func flattenCell(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+const errorCellWidth = 120
+
+// errorCell is a run error on one line, cut to errorCellWidth.
+func errorCell(s string) string { return cutRunes(flattenCell(s), errorCellWidth, "...") }
+
+// cutRunes returns s, or its first n-1 runes and mark when it has more than n.
+func cutRunes(s string, n int, mark string) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n-1]) + mark
 }
 
 // severityCell pads to a fixed visible width, then colors, so alignment ignores escape bytes.
@@ -208,7 +228,9 @@ Exit code is 1 if any item is critical, 0 otherwise.
 
 Each item carries a runnable command. "attention fix <id>" retries a failed
 deploy, starts an overdue backup, runs a failing scheduled task once (with
---yes) or applies a safe automatic fix; for anything
+--yes), resumes a paused monitor or backup schedule, enables a disabled task,
+runs a failed sleep action, rolls back after new errors (all with --yes) or
+applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output. "attention fix
 --all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
 plan; with --yes alone it asks first. Restore drills, base image rebuilds,

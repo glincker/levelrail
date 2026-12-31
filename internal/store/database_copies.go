@@ -278,7 +278,7 @@ func (db *DB) ListReplicaDatabaseCopies(ctx context.Context) ([]DatabaseCopy, er
 		}
 		names = append(names, n)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return nil, fmt.Errorf("store: list replica copies: %w", err)
 	}
 	var out []DatabaseCopy

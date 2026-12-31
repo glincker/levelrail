@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -143,7 +144,8 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 	})
 	fs.StringVar(&token, "token-secret", "", "personal access token for a private repo; empty on an update leaves the stored token unchanged")
 	fs.StringVar(&triggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published release")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. On an edit only the flags you pass change. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nFlags:\n", prog))
+	wait := registerGitDeployWait(fs)
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. On an edit only the flags you pass change. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nWith --deploy the command waits for the deploy and uses the exit codes of\n\"apps deploys wait\"; --wait=false returns once the build starts. With --json\nthe result is the git source plus a \"deploy\" field.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source set", "app name"}, lookupEnv)
 	if !ok {
@@ -155,34 +157,75 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 		fs.Usage()
 		return exitUsage
 	}
-	if onlyBuildFields(fields) {
-		gs, err := setGitSourceBuild(context.Background(), client, name, fields, static)
-		if err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source build for app %q: %w", name, err))
-		}
-		return writeResult(stdout, stderr, of, gs, func() { printGitSourceHuman(stdout, gs) })
-	}
-
-	if static.Infer {
+	buildOnly := onlyBuildFields(fields)
+	if !buildOnly && static.Infer {
 		return usageError(stderr, prog, "--infer-build needs a connected repo, connect first and then run it with the build flags only")
 	}
-	gs, err := client.UpdateGitSource(context.Background(), name, fields)
-	if err != nil {
+	var waitTimeout time.Duration
+	if deployNow && *wait.on {
+		d, err := parseOpTimeout(*wait.timeout)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		waitTimeout = d
+	}
+
+	var gs gitSourceResource
+	var err error
+	if buildOnly {
+		if gs, err = setGitSourceBuild(context.Background(), client, name, fields, static); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source build for app %q: %w", name, err))
+		}
+	} else if gs, err = client.UpdateGitSource(context.Background(), name, fields); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source for app %q: %w", name, err))
 	}
 
 	gs, withheld := withholdWebhookSecret(gs, showSecret)
-	if err := renderResult(stdout, of.Format, of.Query, gs, func() {
-		printGitSourceHuman(stdout, gs)
-		printWebhookSecretNotice(stdout, prog, name, gs.WebhookSecret, withheld)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	w := &deployWaiter{prog: prog, client: client, name: name, timeout: waitTimeout, stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of, lookupEnv: lookupEnv}
+	waiting := waitTimeout > 0
+	// Machine output is one document, so it is printed after the deploy ends.
+	deferred := waiting && !w.human()
+	render := func(value any) int {
+		if err := renderResult(stdout, of.Format, of.Query, value, func() {
+			printGitSourceHuman(stdout, gs)
+			printWebhookSecretNotice(stdout, prog, name, gs.WebhookSecret, withheld)
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return exitOK
 	}
-	if deployNow {
+	if !deferred {
+		if code := render(gs); code != exitOK {
+			return code
+		}
+	}
+	switch {
+	case !deployNow:
+		return exitOK
+	case !waiting:
 		return startGitSourceDeploy(client, name, branch, stdout, stderr, jsonOut)
 	}
-	return exitOK
+
+	out, code, err := deployGitSourceAndWait(w, branch)
+	doc := gitSourceSetDocument{gitSourceResource: gs, Deploy: &out}
+	if err != nil {
+		// The source is saved, so keep its document and report the failure inside it.
+		if deferred {
+			reportError(io.Discard, stderr, false, err)
+			doc.Deploy, doc.DeployError = nil, err.Error()
+		} else {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+	}
+	if !deferred {
+		printGitDeployOutcome(stdout, out, waitTimeout)
+		return code
+	}
+	if rcode := render(doc); rcode != exitOK {
+		return rcode
+	}
+	return code
 }
 
 // Rotate changes only the webhook secret and leaves repo and build config intact. The new secret is shown once.

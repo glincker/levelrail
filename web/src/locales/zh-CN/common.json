@@ -249,8 +249,10 @@
     "colP95": "p95",
     "colErrors": "错误",
     "colDeployed": "部署于",
+    "colCost": "本月费用",
     "colTls": "TLS",
     "tlsNone": "无域名",
+    "tlsNoCert": "尚无证书",
     "selectApp": "选择 {{name}}",
     "count_one": "{{count}} 个应用",
     "count_other": "{{count}} 个应用",
@@ -416,7 +418,12 @@
     "pendingTitle": "应用“{{name}}”已删除，清理待处理。",
     "pendingDescription": "其容器尚未移除（{{reason}}）。清理会自动重试。",
     "dependents": "以下应用依赖它，删除后可能无法工作：{{apps}}",
-    "dependentsUnknown": "无法检查哪些应用依赖它。"
+    "dependentsUnknown": "无法检查哪些应用依赖它。",
+    "cliNote": "请先导出副本，或在终端中删除。",
+    "cliTitle": "通过 CLI 删除",
+    "cliExport": "先导出应用",
+    "cliDelete": "删除应用",
+    "heldTitle": "删除 {{name}} 正在等待审批"
   },
   "cascadeDelete": {
     "label": "同时删除其中的所有内容",
@@ -578,7 +585,8 @@
         "team": "团队",
         "auditLog": "审计日志",
         "incidents": "事件",
-        "recover": "恢复"
+        "recover": "恢复",
+        "timeMachine": "时光机"
       }
     },
     "pins": {
@@ -2017,7 +2025,10 @@
     "replace": "新链接",
     "revoke": "撤销",
     "linkLabel": "日历订阅链接",
-    "shownOnce": "请立即复制，链接仅显示一次。任何拥有此链接的人都可以读取你的订阅内容。"
+    "shownOnce": "请立即复制，链接仅显示一次。任何拥有此链接的人都可以读取你的订阅内容。",
+    "replaceTitle": "替换日历链接？",
+    "revokeTitle": "撤销日历链接？",
+    "breaksSubscribers": "订阅当前链接的所有日历都将停止更新。"
   },
   "sheet": {
     "minimize": "最小化",
@@ -2227,5 +2238,61 @@
     "addTarget": "添加备份目标",
     "failed": "{{name}} 已创建，但备份未开启。请在其备份标签页中开启。"
   },
-  "addChannel": "添加渠道"
+  "addChannel": "添加渠道",
+  "whyDisabled": {
+    "name": "请输入名称。",
+    "nameTaken": "该名称已被使用。",
+    "nameInvalid": "请先修正名称。",
+    "url": "请输入 URL。",
+    "port": "请先修正端口。",
+    "env": "请先修正环境变量。",
+    "database": "请先修正数据库设置。",
+    "values": "请填写必填值。",
+    "acknowledge": "请先确认要求。",
+    "loading": "仍在加载。",
+    "recipients": "没有可邀请的新成员。"
+  },
+  "createCommand": {
+    "button": "复制为命令",
+    "copy": "复制",
+    "notInCommand": "此命令不包含以下内容，请在控制台中设置：",
+    "notes": {
+      "env": "环境变量 {{detail}}",
+      "secret": "密钥 {{detail}}",
+      "health": "健康检查的其他设置",
+      "project": "项目 {{detail}}",
+      "domains": "其他域名：{{detail}}",
+      "https": "HTTPS 证书（需要域名）",
+      "database": "新建并关联数据库：{{detail}}",
+      "link": "关联到应用 {{detail}}",
+      "repoConnection": "用于自动部署的代码仓库连接",
+      "timeZone": "时区 {{detail}}",
+      "buildType": "{{detail}} 构建",
+      "httpOrChained": "HTTP 任务和链式任务",
+      "setVariable": "运行前请先设置变量 {{detail}}",
+      "field": "{{detail}}",
+      "name": "名称",
+      "publishedPorts": "额外发布的端口",
+      "command": "启动命令",
+      "resources": "资源限制",
+      "registryCredential": "镜像仓库登录",
+      "timeout": "超时时间",
+      "retries": "重试",
+      "catchUp": "停机后的补跑",
+      "memory": "内存限制",
+      "cpu": "CPU 限制",
+      "warnAfter": "运行过慢提醒",
+      "alertOnFailure": "失败时告警",
+      "retention": "运行记录保留",
+      "heartbeat": "心跳地址",
+      "scheduledTask": "所监控的定时任务",
+      "resource": "所监控的资源",
+      "backupResource": "所监控的备份",
+      "slo": "服务级别目标"
+    }
+  },
+  "held": {
+    "message": "等待审批。目前尚未做任何更改。",
+    "link": "查看审批"
+  }
 }

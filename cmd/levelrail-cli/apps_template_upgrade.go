@@ -30,10 +30,7 @@ func tuText(s string) string {
 }
 
 func tuClip(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n-1] + "~"
+	return cutRunes(s, n, "~")
 }
 
 type tuAppList []string
@@ -123,7 +120,7 @@ func printTemplateUpgradeFleet(out io.Writer, f apiclient.TemplateUpgradeFleet) 
 		_, _ = fmt.Fprintln(out, "no template app has an upgrade available")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tTEMPLATE\tFROM\tTO\tRISK\tBULK")
 	eligible := 0
 	var notes []string

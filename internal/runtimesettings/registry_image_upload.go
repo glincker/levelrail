@@ -19,7 +19,7 @@ func init() {
 	Register(Definition{
 		Key: KeyImageUploadTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "30m",
 		Env: "APP_IMAGE_UPLOAD_TIMEOUT", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 6*time.Hour),
-		Title:       "Image upload time limit",
-		Description: "Longest one image upload and load may take.",
+		Title:       "Upload time limit",
+		Description: "Longest one upload may take, including loading an image archive. It applies to image, source, file and import uploads.",
 	})
 }

@@ -27,7 +27,7 @@
 #                            no root needed). Without PREFIX, completions and man
 #                            pages are skipped (with a notice) and the install
 #                            record sits next to the binary. PREFIX must also be absolute.
-#   With cosign installed and no signature bundle, releases from
+#   With no signature bundle, releases named by a mirror's /latest, and releases from
 #                            LEVELRAIL_SIGNED_FROM (default 0.2.0) up fail closed.
 #   LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1  test and recovery only: install on the
 #                            checksum alone when the signature bundle cannot be fetched.
@@ -113,6 +113,7 @@ else
 	MANIFEST="${INSTALL_DIR}/.levelrail-cli-installed-files"
 fi
 HTTPS_ONLY="=https"
+VERSION_FROM_MIRROR=0
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/main)\$"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
@@ -209,6 +210,7 @@ resolve_version() {
 		case "$VERSION" in
 		*[!A-Za-z0-9._+-]*) fatal "${mirror_base}/latest returned something that is not a version tag" ;;
 		esac
+		VERSION_FROM_MIRROR=1
 		return
 	fi
 	channel="${LEVELRAIL_CHANNEL:-}"
@@ -259,22 +261,36 @@ version_core() {
 	printf '%s' "${vc%%[-+]*}"
 }
 
-# True when the release tag is a plain x.y.z at or above SIGNED_FROM. Anything
-# unparsable is treated as unknown so a custom tag keeps the lenient path.
+# True for a plain x.y.z at or above SIGNED_FROM, or any tag a mirror chose. A
+# custom tag the user pinned keeps the lenient path.
 release_is_signed_era() {
+	[ "$VERSION_FROM_MIRROR" -eq 0 ] || return 0
 	core="$(version_core "$1")"
+	full="${1#v}"
+	full="${full%%+*}"
+	pre=0
+	[ "$core" = "$full" ] || pre=1
 	case "$core" in
 	[0-9]*.[0-9]*.[0-9]*) ;;
 	*) return 1 ;;
 	esac
-	awk -v a="$core" -v b="$(version_core "$SIGNED_FROM")" 'BEGIN {
+	awk -v a="$core" -v b="$(version_core "$SIGNED_FROM")" -v pre="$pre" 'BEGIN {
 		split(a, x, "."); split(b, y, ".")
 		for (i = 1; i <= 3; i++) {
 			if (x[i] + 0 > y[i] + 0) exit 0
 			if (x[i] + 0 < y[i] + 0) exit 1
 		}
-		exit 0
+		exit pre
 	}'
+}
+
+# Mirrors on hosts without cosign keep working, but say the signature went unchecked.
+mirror_without_cosign() {
+	[ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ] && ! command -v cosign >/dev/null 2>&1
+}
+
+warn_mirror_unverified() {
+	warn "the release signature was NOT verified: cosign is not installed and ${VERSION} comes from a mirror, so only the SHA-256 checksum is checked. Install cosign to verify it."
 }
 
 verify_signature() {
@@ -287,20 +303,30 @@ verify_signature() {
 	fi
 	if ! command -v cosign >/dev/null 2>&1; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY."
-		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
-		return 0
 	fi
 	bundle="${sums}.sigstore.json"
 	if ! curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "${base_url}/checksums.txt.sigstore.json" 2>/dev/null; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${VERSION} publishes no checksums.txt.sigstore.json"
+		if mirror_without_cosign; then
+			warn_mirror_unverified
+			return 0
+		fi
 		if release_is_signed_era "$VERSION"; then
 			if [ "${LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE:-}" = "1" ]; then
 				warn "UNSAFE: LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1, ${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched. Installing on the checksum alone, the release signature was NOT verified."
 				return 0
 			fi
-			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry in a moment or pick another release with LEVELRAIL_VERSION."
+			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, add the file to your mirror, pick another release with LEVELRAIL_VERSION, or override with APP_INSTALL_VERIFY=off."
 		fi
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
+		return 0
+	fi
+	if mirror_without_cosign; then
+		warn_mirror_unverified
+		return 0
+	fi
+	if ! command -v cosign >/dev/null 2>&1; then
+		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
 		return 0
 	fi
 	cosign verify-blob --bundle "$bundle" \
@@ -334,6 +360,7 @@ fetch_binary() {
 	resolve_version
 	asset="${BINARY_NAME}-${GOOS}-${GOARCH}"
 	base_url="${LEVELRAIL_RELEASE_BASE_URL:-https://github.com/${REPO}/releases/download/${VERSION}}"
+	base_url="${base_url%/}"
 	proto="$HTTPS_ONLY"
 	case "$base_url" in
 	https://*) ;;
@@ -343,6 +370,11 @@ fetch_binary() {
 		;;
 	*) fatal "LEVELRAIL_RELEASE_BASE_URL must start with https://" ;;
 	esac
+	# A mirror uses the documented <base>/<tag>/<asset> layout; a flat <base>/<asset> still works.
+	if [ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ] &&
+		curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o /dev/null "${base_url}/${VERSION}/checksums.txt" 2>/dev/null; then
+		base_url="${base_url}/${VERSION}"
+	fi
 	log "Downloading ${asset} ${VERSION}..."
 	curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 120 -o "$dest" "${base_url}/${asset}" ||
 		fatal "download failed: ${base_url}/${asset}. The release may not ship this binary; pick another with LEVELRAIL_VERSION."

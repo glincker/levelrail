@@ -35,7 +35,7 @@ func runUpdatesAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "updates "+sub, "print the result as JSON to stdout and nothing else", stderr)
 	mode := fs.String("mode", "any", "with enable: patch (same minor version only) or any (any eligible release on the channel)")
-	cron := fs.String("window-cron", "0 3 * * *", "with enable, when no window is set: maintenance window start as a cron `expression`")
+	cron := fs.String("window-cron", "0 3 * * *", "with enable, when no window is set: maintenance window start as a cron `expression`"+scheduleWordsHelp)
 	days := fs.Int("days", 0, "with disable: pause automatic updates for this many `days` instead of turning them off")
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s updates status\n  %[1]s updates enable [--mode any|patch]\n  %[1]s updates disable [--days N]\n  %[1]s updates channel <name>\n  %[1]s updates check [--now]\n  %[1]s updates history\n  %[1]s updates dismiss-notice\n\nAutomatic updates are on by default. \"check\" only looks for a newer release (--now skips the cache); it installs nothing. Every update is checksum and signature verified, backed up\nand health checked before it stays; a failed check keeps the running version and rolls back.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
@@ -64,6 +64,13 @@ func runUpdatesAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		return renderUpgradeResult(stdout, stderr, of, out, func() { printUpgradePolicy(stdout, out) }), true
 	}
+	words, werr := scheduleFromWords("window-cron", cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr), true
+	}
+	if !flagWasSet(fs, "window-cron") {
+		words = scheduleNote{}
+	}
 	cur, err := client.GetUpgradePolicy(ctx)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade policy: %w", err)), true
@@ -83,11 +90,12 @@ func runUpdatesAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 		MinReleaseAgeDays: cur.MinReleaseAgeDays, NotifyChannelIDs: cur.NotifyChannelIDs, Paused: cur.Paused,
 	}
 	zero := 0
+	var applied scheduleNote
 	switch sub {
 	case "enable":
 		req.Mode, req.Paused, req.PauseDays = *mode, false, &zero
 		if req.WindowCron == "" {
-			req.WindowCron = *cron
+			req.WindowCron, applied = *cron, words
 		}
 	case "disable":
 		if *days < 0 {
@@ -103,6 +111,7 @@ func runUpdatesAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s automatic updates: %w", sub, err)), true
 	}
+	applied.print(stderr, out.Timezone)
 	return renderUpgradeResult(stdout, stderr, of, out, func() { printUpgradePolicy(stdout, out) }), true
 }
 

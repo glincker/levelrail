@@ -21,6 +21,10 @@ import { cliOrigin, type CliStatus } from '../../lib/cliConnection'
 import { useAppListOptional } from '../../queries/apps'
 import { defaultInstallOS, installCommand } from './cliPlatform'
 import { CliInstallPicker } from './CliInstallPicker'
+import { AgentAccessNotice } from '../agents/AgentAccessNotice'
+import { AgentWayChooser, type AgentWay } from './AgentWayChooser'
+import { AgentCliSteps } from './AgentCliSteps'
+import { McpSetupPanel } from './McpSetupPanel'
 import { OpenInAppButton } from './OpenInAppButton'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import { platformFromParts } from '../../lib/clientPlatform'
@@ -309,6 +313,7 @@ export default function CliCommandCenter({
   const [rotateTarget, setRotateTarget] = useState<TokenResource | null>(null)
   const [setupOpen, setSetupOpen] = useState<boolean | null>(null)
   const [installOS, setInstallOS] = useState(defaultInstallOS)
+  const [way, setWay] = useState<AgentWay>('cli')
 
   const connected = (rows ?? []).filter((r) => r.status !== 'expired').length
   const hasRows = (rows?.length ?? 0) > 0
@@ -336,44 +341,62 @@ export default function CliCommandCenter({
     ...tryText.filter((l) => l.kind === 'command').map((l) => l.text),
   ].join('\n')
 
+  const serverUrl = p.pairing?.server_url ?? window.location.origin
   const setup = (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <FieldLabel>{t('cliModal.started.title')}</FieldLabel>
-        <TerminalCopyButton
-          text={allText}
-          label={t('cliModal.copyAll')}
-          variant="ghost"
+      <AgentWayChooser value={way} onChange={setWay} />
+      {way === 'cli' ? (
+        <AgentAccessNotice preset="observer" onlyRefused />
+      ) : null}
+      {way === 'mcp' ? (
+        <McpSetupPanel
+          serverKey={(brand.ShortName || clientName(brand)).toLowerCase()}
+          binary={`${brand.BinaryName}-mcp`}
+          apiURL={serverUrl}
         />
-      </div>
-      <Step
-        n={1}
-        title={t('cliModal.install.title')}
-        status={t(
-          connected > 0 ? 'cliModal.step.done' : 'cliModal.step.installUnknown',
-        )}
-      >
-        <CliInstallPicker selected={installOS} onSelect={setInstallOS} />
-        <p className="text-xs text-muted-foreground">
-          {t('cliModal.install.alias')}
-        </p>
-      </Step>
-      <Step
-        n={2}
-        title={t('cliModal.connect.title')}
-        status={t(
-          connected > 0
-            ? 'cliModal.step.connected'
-            : p.live
-              ? 'cliModal.step.ready'
-              : 'cliModal.step.notConnected',
-        )}
-      >
-        <OpenInAppButton serverUrl={p.pairing?.server_url} />
-        <div aria-live="polite">
-          <ConnectBlock p={p} />
-        </div>
-      </Step>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <FieldLabel>{t('cliModal.started.title')}</FieldLabel>
+            <TerminalCopyButton
+              text={allText}
+              label={t('cliModal.copyAll')}
+              variant="ghost"
+            />
+          </div>
+          <Step
+            n={1}
+            title={t('cliModal.install.title')}
+            status={t(
+              connected > 0
+                ? 'cliModal.step.done'
+                : 'cliModal.step.installUnknown',
+            )}
+          >
+            <CliInstallPicker selected={installOS} onSelect={setInstallOS} />
+            <p className="text-xs text-muted-foreground">
+              {t('cliModal.install.alias')}
+            </p>
+          </Step>
+          <Step
+            n={2}
+            title={t('cliModal.connect.title')}
+            status={t(
+              connected > 0
+                ? 'cliModal.step.connected'
+                : p.live
+                  ? 'cliModal.step.ready'
+                  : 'cliModal.step.notConnected',
+            )}
+          >
+            <OpenInAppButton serverUrl={p.pairing?.server_url} />
+            <div aria-live="polite">
+              <ConnectBlock p={p} />
+            </div>
+          </Step>
+          <AgentCliSteps cli={clientName(brand)} serverUrl={serverUrl} />
+        </>
+      )}
     </div>
   )
 

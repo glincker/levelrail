@@ -18,8 +18,8 @@ import (
 func formsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s forms list <app>
-  %[1]s forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
-  %[1]s forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL_ID,...]
+  %[1]s forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
+  %[1]s forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
   %[1]s forms snippet <app> <name>
   %[1]s forms fields get <app> <name>
   %[1]s forms fields set <app> <name> --file schema.json
@@ -59,7 +59,7 @@ func parseFormsCall(prog, label string, args []string, stderr io.Writer, lookupE
 	var c formsCall
 	fs.StringVar(&c.redirect, "redirect-url", "", "send browser posts here after a submission")
 	fs.StringVar(&c.honeypot, "honeypot", "", "name of the hidden spam-trap field")
-	fs.StringVar(&c.notify, "notify", "", "comma-separated notification channel ids to alert on new submissions")
+	fs.StringVar(&c.notify, "notify", "", "comma-separated notification channels, by id or name, to alert on new submissions")
 	fs.StringVar(&c.search, "search", "", "only submissions containing this text")
 	fs.StringVar(&c.spamIn, "spam", "", "only spam (true) or only non-spam (false) submissions")
 	fs.StringVar(&c.file, "file", "", "path to a schema JSON file (forms fields set)")
@@ -149,7 +149,7 @@ func runFormsList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			_, _ = fmt.Fprintln(stdout, "no forms yet; create one with: forms create <app> <name>")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tSUBMISSIONS\tSPAM\tENDPOINT")
 		for _, f := range res.Forms {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%s\n", f.Name, f.Submissions, f.SpamSubmissions, f.Endpoint)
@@ -168,6 +168,11 @@ func runFormsSave(prog, verb string, args []string, stdout, stderr io.Writer, lo
 	req := c.request()
 	var f apiclient.Form
 	var err error
+	if len(req.NotifyChannelIDs) > 0 {
+		if req.NotifyChannelIDs, err = resolveRefValues(bg(), c.client, refChannel, "notify", req.NotifyChannelIDs, stderr); err != nil {
+			return reportError(stdout, stderr, c.jsonO, err)
+		}
+	}
 	if verb == "create" {
 		req.Name = name
 		f, err = c.client.CreateForm(bg(), app, req)

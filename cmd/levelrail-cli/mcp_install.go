@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -421,7 +420,7 @@ func runMCPInstall(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return exitUsage
 		}
 		_, _ = fmt.Fprint(stderr, "Write this change? [y/N] ")
-		line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+		line, _ := readTyped(stdinSource)
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			_, _ = fmt.Fprintln(stderr, "cancelled")
 			return exitUsage

@@ -1,6 +1,6 @@
 # Levelrail Python SDK
 
-Python SDK for Levelrail, an open source self-hosted PaaS: deploy and manage apps on your own servers through the control plane API.
+Python SDK for Levelrail, an open source self-hosted PaaS: deploy and manage apps on your own servers through the control plane API. Levelrail is a Vercel, Heroku and Coolify alternative with git push deploys, preview environments, rollbacks, free HTTPS and managed databases.
 
 [Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com) &middot; [API reference](https://docs.levelrail.com/api-reference)
 

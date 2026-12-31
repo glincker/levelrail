@@ -1,6 +1,6 @@
 # Levelrail for VS Code
 
-VS Code extension for [Levelrail](https://levelrail.com), an open source self-hosted PaaS: list apps, deploy an image and tail deploy logs from the editor.
+VS Code extension for [Levelrail](https://levelrail.com), an open source self-hosted PaaS: list apps, deploy an image and tail deploy logs from the editor. Levelrail is a Vercel, Heroku and Coolify alternative with git push deploys, preview environments, rollbacks, free HTTPS and managed databases.
 
 [Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com)
 

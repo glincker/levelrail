@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "Backup target",
+  "cloneRestore": {
+    "openDatabase": "Open database"
+  },
   "appVolumes": {
     "title": "Volume backups",
     "volume": "Volume",
@@ -262,6 +266,11 @@
     "singleCopy": "Only one copy"
   },
   "coverage": {
+    "filter": {
+      "all": "All ({{n}})",
+      "unprotected": "Not protected ({{n}})",
+      "noneUnprotected": "Everything is protected."
+    },
     "state": {
       "verified": "Protected and verified",
       "unverified": "Protected, not verified",
@@ -1001,10 +1010,11 @@
     "lastError": "Last copy failed: {{error}}"
   },
   "scheduleForm": {
+    "targetsError": "Could not load backup targets, so the schedule cannot be shown.",
     "formLabel": "Backup schedule",
     "advanced": "Advanced",
     "timezoneLabel": "Time zone",
-    "timezoneHint": "Leave empty to use the server time zone.",
+    "timezoneHint": "Leave empty to use UTC.",
     "scheduleLabel": "Backup frequency",
     "retentionLabel": "How many backups to keep",
     "presets": {
@@ -1148,6 +1158,25 @@
   },
   "createdTest": {
     "ok": "\"{{name}}\" passed the connection test.",
-    "failed": "Saved \"{{name}}\", but the connection test failed: {{error}}. Use Test on the target to try again."
+    "failed": "Saved \"{{name}}\", but the connection test failed: {{error}}. Use Test on the target to try again.",
+    "backUpHere": "Back up a database here"
+  },
+  "scheduleWords": {
+    "use": "Use {{cron}}",
+    "hint": "You can also type English words, such as \"weekdays at 9:30\".",
+    "unreadable": "Cannot read that schedule. Try \"every 15 minutes\", \"weekdays at 9:30\" or \"monthly on the 1st at 2am\".",
+    "monthDay": "Not every month has that day. Nearest: \"monthly on the 28th\" or \"monthly on the 1st\".",
+    "interval": "Cron cannot do that exactly. Nearest: {{choices}}."
+  },
+  "outcome": {
+    "base": "Will back up {{name}} to {{target}}, next on {{when}} ({{zone}}).",
+    "count": "Copies kept: {{retain}}.",
+    "age": "Copies older than this many days are deleted: {{days}}.",
+    "all": "Every copy is kept."
+  },
+  "databaseHistory": {
+    "empty": "No backups yet for this database. Use \"{{action}}\" to take the first one.",
+    "backUpNow": "Back up now",
+    "failedOnly": "Failed only ({{count}})"
   }
 }

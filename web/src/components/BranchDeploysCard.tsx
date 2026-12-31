@@ -414,9 +414,21 @@ export function BranchDeploysCard({
         <div>
           <h3 className="text-sm font-medium">{t('list.title')}</h3>
           {query.isError ? (
-            <p role="alert" className="py-3 text-sm text-destructive">
-              {t('list.loadError')}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 py-3">
+              <p role="alert" className="text-sm text-destructive">
+                {t('list.loadError')}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={query.isFetching}
+                onClick={() => {
+                  void query.refetch()
+                }}
+              >
+                {t('common:actions.retry')}
+              </Button>
+            </div>
           ) : deploys.length === 0 && !query.isPending ? (
             <EmptyState
               compact

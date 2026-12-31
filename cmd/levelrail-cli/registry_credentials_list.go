@@ -37,7 +37,7 @@ func printRegistryCredentialsTable(out io.Writer, creds []registryCredentialReso
 		_, _ = fmt.Fprintln(out, "no registry credentials")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tREGISTRY HOST\tUSERNAME\tCREATED")
 	for _, c := range creds {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.ID, c.Name, c.RegistryHost, c.Username, c.CreatedAt)

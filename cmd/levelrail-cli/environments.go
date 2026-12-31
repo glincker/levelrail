@@ -100,7 +100,7 @@ func printGlobalEnvironmentsTable(out io.Writer, envs []apiclient.GlobalEnvironm
 		_, _ = fmt.Fprintln(out, "no environments")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tSCOPE\tPROTECTED\tAPPS\tDATABASES")
 	for _, e := range envs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%d\t%d\n", e.ID, e.Name, e.Kind, e.Scope, e.Protected, e.AppCount, e.DatabaseCount)

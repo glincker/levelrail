@@ -149,7 +149,7 @@ func (db *DB) ListForms(ctx context.Context, app string) ([]Form, map[string]For
 		}
 		out = append(out, f)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return nil, nil, fmt.Errorf("store: list forms for %q: %w", app, err)
 	}
 	counts := map[string]FormCounts{}

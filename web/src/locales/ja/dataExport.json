@@ -193,5 +193,14 @@
     "failed": "保存しましたが、{{name}} のテストに失敗しました",
     "retry": "再テスト",
     "close": "閉じる"
+  },
+  "paste": {
+    "label": "エクスポーター設定を貼り付け",
+    "accepts": "OTEL_EXPORTER_OTLP 変数、または Prometheus の remote_write ブロック",
+    "what": "{{kind}} の設定",
+    "headers": "リクエストヘッダー",
+    "signal": "トレースやメトリクスの場合は、先にその送信先を選んでください。",
+    "passwordFile": "パスワードはファイルにあります。下に入力してください。",
+    "several": "送信先が複数あります。1 つだけ貼り付けてください。"
   }
 }

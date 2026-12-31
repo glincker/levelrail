@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { apiRequest } from '@/lib/apiRequest'
 import { AppStatusPageCard } from './AppStatusPageCard'
 
 interface UptimeRow {
@@ -39,13 +40,11 @@ function UptimeFigures({ app }: Readonly<{ app: string }>) {
   const [month, setMonth] = useState(currentMonth)
   const report = useQuery({
     queryKey: ['status-page', 'uptime-report', month],
-    queryFn: async (): Promise<UptimeReport> => {
-      const res = await fetch(
+    queryFn: ({ signal }) =>
+      apiRequest<UptimeReport>(
         `/api/v1/status-page/uptime-report?month=${encodeURIComponent(month)}`,
-      )
-      if (!res.ok) throw new Error(`uptime report: ${res.status}`)
-      return (await res.json()) as UptimeReport
-    },
+        { signal, fallbackMessage: 'uptime report' },
+      ),
     retry: false,
   })
   if (report.isPending) return null

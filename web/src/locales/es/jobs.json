@@ -244,7 +244,9 @@
     "duplicateTitle": "Duplicar tarea",
     "duplicateHint": "La copia empieza desactivada, así que no se ejecuta junto a la original hasta que la actives.",
     "duplicateApp": "Crear en la app",
-    "duplicatedTo": "Tarea copiada a {{app}}."
+    "duplicatedTo": "Tarea copiada a {{app}}.",
+    "savedCommands": "Comandos guardados",
+    "useSavedCommand": "Usar el comando guardado {{name}}"
   },
   "delete": {
     "trigger": "Eliminar",
@@ -444,5 +446,26 @@
     "label": "Ejecuciones recientes de {{name}}",
     "run": "{{status}}, {{time}}. Ver registro"
   },
-  "commandWithheld": "Comando oculto: necesitas acceso a valores confidenciales"
+  "commandWithheld": "Comando oculto: necesitas acceso a valores confidenciales",
+  "whatHappens": {
+    "next": "{{app}} ejecutará \"{{command}}\" el {{when}} ({{zone}}); {{overlap}}, y {{missed}}.",
+    "after": "{{app}} ejecuta \"{{command}}\" cuando termina {{job}}; {{overlap}}.",
+    "off": "{{app}} no ejecutará \"{{command}}\" hasta que se active la tarea.",
+    "overlap": {
+      "allow": "una ejecución solapada arranca junto a la anterior",
+      "forbid": "se omite una ejecución mientras la anterior sigue en curso",
+      "replace": "una ejecución nueva sustituye a la que sigue en curso",
+      "queue": "las ejecuciones solapadas esperan su turno",
+      "queue-one": "solo una ejecución solapada espera"
+    },
+    "missed": {
+      "skip": "las ejecuciones perdidas se omiten",
+      "run_once": "una ejecución perdida se recupera una vez"
+    }
+  },
+  "created": {
+    "title": "La tarea {{name}} está lista.",
+    "seeRuns": "Ver ejecuciones",
+    "dismiss": "Descartar"
+  }
 }

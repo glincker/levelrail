@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/quota"
@@ -154,6 +156,42 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.changes.Publish(changeCompose, name)
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// refuseComposeNodeFull writes one 507 naming the node when any member lands on a critical one.
+// Members that already exist also get a refused attempt in their history.
+func (rt *Router) refuseComposeNodeFull(w http.ResponseWriter, r *http.Request, services []store.DesiredService, pins map[string]string, previous []store.DesiredService, revisionSource string) bool {
+	ctx := r.Context()
+	existing := make(map[string]store.DesiredService, len(previous))
+	for _, p := range previous {
+		existing[p.Name] = p
+	}
+	source := store.DeployAttemptSourceManual
+	if revisionSource == store.ComposeRevisionSourceGit {
+		source = store.DeployAttemptSourceWebhook
+	}
+	first := ""
+	for _, svc := range services {
+		prev, had := existing[svc.Name]
+		nodeID := cmp.Or(svc.NodeID, prev.NodeID)
+		if pin, pinned := pins[svc.Name]; pinned {
+			nodeID = pin
+		}
+		why := rt.nodeBlockReason(ctx, nodeID)
+		if why == "" {
+			continue
+		}
+		why = rt.nodeDisplayName(ctx, nodeID) + ": " + why
+		if had {
+			rt.recordRefusedAttempt(ctx, prev, svc.Image, source, "this node is out of room ("+why+")")
+		}
+		first = cmp.Or(first, why)
+	}
+	if first == "" {
+		return false
+	}
+	writeNodeFull(w, first)
+	return true
 }
 
 // deployComposeBody is the compose.yaml-to-running-services core both
@@ -420,6 +458,12 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 	}
 
+	// Suspended imports start nothing and a rollback is the way out, so neither is blocked.
+	if !opts.suspended && opts.source != store.ComposeRevisionSourceRollback &&
+		rt.refuseComposeNodeFull(w, r, services, nodePins, previousServices, opts.source) {
+		return composeDeployResponse{}, false
+	}
+
 	// After the foreign volume check, so teardown never records a volume this preview may not touch.
 	if opts.preview != nil {
 		if err := rt.refuseLocalImagesOfOthers(r.Context(), name, services, nodePins); err != nil {
@@ -459,6 +503,18 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	contractDone, cok := rt.envContractDeployGuardAll(w, r, previousServices)
 	if !cok {
 		return composeDeployResponse{}, false
+	}
+	mountCheck, err := rt.composeMountCheck(r, name, body)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return composeDeployResponse{}, false
+	}
+	// Asked here so a refusal writes nothing; the save asks again under the lock.
+	for _, svc := range services {
+		if err := mountCheck(r.Context(), svc); err != nil {
+			rt.writeGainedMounts(w, err, svc.Name)
+			return composeDeployResponse{}, false
+		}
 	}
 	if err := pending.flush(r.Context()); err != nil {
 		rt.logger.Error("api: deploy compose: save generated secrets failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -530,12 +586,22 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		if opts.suspended {
 			save = rt.appCompose.SaveSuspendedDesiredService
 		}
-		if err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices); err != nil {
+		releaseMounts := func() {}
+		if len(svc.BindMounts) > 0 {
+			// Held until the project is set, so shared env writes see the mounts.
+			releaseMounts = lockRunKeys()
+			defer releaseMounts()
+		}
+		if err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices, mountCheck); err != nil {
 			if !composeHadService(previousServices, svc.Name) {
 				rt.releaseImageRepoClaim(r.Context(), svc.Name)
 			}
 			if errors.Is(err, store.ErrServiceExists) {
 				writeError(w, http.StatusConflict, "an app named "+svc.Name+" already exists; rename the service in the compose file")
+				return composeDeployResponse{}, false
+			}
+			if errors.Is(err, deploy.ErrGainedMounts) {
+				rt.writeGainedMounts(w, err, svc.Name)
 				return composeDeployResponse{}, false
 			}
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
@@ -550,6 +616,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 				return composeDeployResponse{}, false
 			}
 		}
+		releaseMounts()
 		if nodeID, pinned := nodePins[svc.Name]; pinned {
 			if err := rt.apps.UpdateServiceNode(r.Context(), svc.Name, nodeID); err != nil {
 				rt.internalError(w, "api: deploy compose: assign node failed", err, slog.String("service", svc.Name), slog.String("node_id", nodeID))
@@ -751,7 +818,7 @@ func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string,
 			continue
 		}
 		rt.dropRotationPolicies(ctx, svc.Name)
-		rt.removePrunedService(svc.Name, svc.NodeID)
+		rt.removePrunedService(svc)
 		// A removed service must not leave encrypted values or its key behind.
 		if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
 			if err := rt.secrets.DeleteAll(ctx, svc.Name); err != nil {

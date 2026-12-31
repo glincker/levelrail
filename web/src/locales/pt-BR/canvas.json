@@ -698,7 +698,8 @@
     "headline": {
       "empty": "Nada foi implantado ainda",
       "ok": "Tudo parece saudável",
-      "attention": "Itens que precisam de atenção: {{total}}"
+      "attention": "Itens que precisam de atenção: {{total}}",
+      "unknown": "Algumas verificações não estão disponíveis"
     },
     "running": "Em execução: {{running}} de {{total}} apps e bancos de dados",
     "loading": "Carregando a visão geral...",
@@ -742,6 +743,7 @@
       "memory": "Memória",
       "disk": "Disco",
       "hint": "As porcentagens mostram o servidor mais cheio de cada lugar."
-    }
+    },
+    "retry": "Tentar novamente"
   }
 }

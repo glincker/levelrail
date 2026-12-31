@@ -112,5 +112,12 @@
   "recipient": {
     "privateKey": "Eso es una clave privada. Pega la clave pública (empieza por age1) y guarda la privada sin conexión.",
     "notAge": "\"{{value}}\" no es una clave pública age (empiezan por age1)."
+  },
+  "readiness": {
+    "label": "Estado de recuperación",
+    "off": "Desactivado: no hay copias externas configuradas",
+    "stale": "Desfasado: la última copia falló o va retrasada",
+    "unproven": "Sin probar: falta un simulacro completo y el depósito de claves",
+    "ready": "Listo: la restauración está probada"
   }
 }

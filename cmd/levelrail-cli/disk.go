@@ -54,22 +54,33 @@ func runDiskGC(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disk gc: %w", err))
 	}
-	return writeResult(stdout, stderr, of, rep, func() { printDiskGC(stdout, rep) })
+	code := writeResult(stdout, stderr, of, rep, func() { printDiskGC(stdout, prog, rep) })
+	if code != exitOK {
+		return code
+	}
+	for _, c := range rep.Categories {
+		if c.Error != "" {
+			return exitAPIError
+		}
+	}
+	return exitOK
 }
 
-func printDiskGC(out io.Writer, rep apiclient.DiskGCReport) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+func printDiskGC(out io.Writer, prog string, rep apiclient.DiskGCReport) {
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CATEGORY\tITEMS\tRECLAIMABLE\tRECLAIMED")
 	for _, c := range rep.Categories {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\n", c.Category, c.Count, humanBytes(c.ReclaimBytes), humanBytes(c.ReclaimedBytes))
 		if c.Error != "" {
-			_, _ = fmt.Fprintf(tw, "%s\tfailed\t\t%s\n", c.Category, c.Error)
+			_, _ = fmt.Fprintf(tw, "%s\tfailed\t\t%s\n", c.Category, errorCell(c.Error))
 		}
 	}
 	_ = tw.Flush()
 	switch {
 	case rep.Skipped != "":
 		_, _ = fmt.Fprintf(out, "nothing removed: %s (%.1f%% free, budget %.0f%%)\n", rep.Skipped, rep.FreePercent, rep.BudgetPercent)
+	case rep.DryRun && rep.TotalReclaimBytes > 0:
+		_, _ = fmt.Fprintf(out, "preview only, %s reclaimable; remove it with: %s disk gc --apply\n", humanBytes(rep.TotalReclaimBytes), prog)
 	case rep.DryRun:
 		_, _ = fmt.Fprintf(out, "preview only, %s reclaimable\n", humanBytes(rep.TotalReclaimBytes))
 	default:

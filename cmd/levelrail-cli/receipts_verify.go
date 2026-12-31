@@ -71,7 +71,7 @@ func runReceipts(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	body, _ := receiptsig.SignedBody(rec)
 	if jsonOut {
-		_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": true, "deploy_id": rec.DeployID, "key_id": rec.KeyID, "install_id": rec.InstallID,
+		_ = writeJSONLine(stdout, map[string]any{"ok": true, "deploy_id": rec.DeployID, "key_id": rec.KeyID, "install_id": rec.InstallID,
 			"signed_fields": strings.Split(string(body), "\n"), "unsigned_fields_checked": false, "key_trusted": !fetched})
 		return exitOK
 	}

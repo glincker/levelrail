@@ -171,7 +171,7 @@ func printWaitResults(w io.Writer, rs []appWaitResult) {
 }
 
 // finishStackWait renders a stack apply that waits, then maps the outcome to an exit code.
-func finishStackWait(ctx context.Context, c cliCall, wf *applyWaitFlags, lookupEnv func(string) (string, bool), res apiclient.StackApplyResponse) int {
+func finishStackWait(ctx context.Context, c cliCall, wf *applyWaitFlags, lookupEnv func(string) (string, bool), res apiclient.StackApplyResponse, verb string) int {
 	var waited []appWaitResult
 	if res.Result != nil && res.Result.OK() && res.Revision != nil && iac.RevisionStatus(res.Revision.Status) == iac.RevisionApplied {
 		waited = waitForApps(ctx, c, wf, lookupEnv, appsToWaitFor(*res.Result))
@@ -181,7 +181,7 @@ func finishStackWait(ctx context.Context, c cliCall, wf *applyWaitFlags, lookupE
 		Wait  []appWaitResult              `json:"wait"`
 	}{res, waited}
 	rc := c.render(out, func() {
-		printStackRun(c.stdout, res, "applied")
+		printStackRun(c.stdout, res, verb)
 		printWaitResults(c.stdout, waited)
 	})
 	if rc != exitOK {

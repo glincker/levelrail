@@ -41,6 +41,7 @@ import { domainsQueryOptions } from '../../queries/domains'
 import { EmptyState } from '../../components/ui/empty-state'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import { LoadError } from '@/components/LoadError'
 
 const AgentActivityPanel = lazy(
   () => import('../../components/audit/AgentActivityPanel'),
@@ -171,6 +172,9 @@ function AuditLogSettingsPage() {
   } = Route.useSearch()
   const [activeClientKind, setClientKind] = useState(clientFromLink)
   const [filterLoading, setFilterLoading] = useState(false)
+  // Set when the rows on screen do not match the filters, so they are hidden.
+  const [filterError, setFilterError] = useState<unknown>(null)
+  const [retryCount, setRetryCount] = useState(0)
   const [search, setSearch] = useState(queryFromLink ?? '')
   const [failedOnly, setFailedOnly] = useState(failedFromLink ?? false)
   const [agentView, setAgentView] = useState(false)
@@ -321,6 +325,7 @@ function AuditLogSettingsPage() {
     }
     let cancelled = false
     setLoadMoreError(null)
+    setFilterError(null)
     setFilterLoading(true)
     fetchAuditLog({
       clientKind: activeClientKind,
@@ -342,9 +347,7 @@ function AuditLogSettingsPage() {
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        setLoadMoreError(
-          err instanceof Error ? err.message : 'failed to filter audit log',
-        )
+        setFilterError(err)
       })
       .finally(() => {
         if (!cancelled) setFilterLoading(false)
@@ -364,6 +367,7 @@ function AuditLogSettingsPage() {
     until,
     activeActor,
     method,
+    retryCount,
   ])
 
   // Scroll fires faster than state updates, so a ref blocks double requests.
@@ -415,7 +419,7 @@ function AuditLogSettingsPage() {
           <AuditIntegrityBadge />
           <AuditVerifySheet />
           <PurgeAuditLogDialog />
-          {entries.length > 0 ? (
+          {entries.length > 0 && !filterError ? (
             <ExportAuditLogLink
               clientKind={activeClientKind}
               search={activeSearch}
@@ -555,6 +559,11 @@ function AuditLogSettingsPage() {
         </Suspense>
       ) : filterLoading ? (
         <TableSkeleton columnCount={8} rowCount={8} />
+      ) : filterError ? (
+        <LoadError
+          error={filterError}
+          onRetry={() => setRetryCount((n) => n + 1)}
+        />
       ) : entries.length === 0 ? (
         <EmptyState
           className="gap-2 border-0 bg-transparent py-4"
@@ -594,7 +603,7 @@ function AuditLogSettingsPage() {
         </Alert>
       ) : null}
 
-      {!exhausted && entries.length > 0 ? (
+      {!filterError && !exhausted && entries.length > 0 ? (
         <Button
           type="button"
           variant="outline"

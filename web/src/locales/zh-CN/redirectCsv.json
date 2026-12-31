@@ -1,0 +1,40 @@
+{
+  "open": "重定向 CSV",
+  "title": "域名重定向 CSV",
+  "description": "导出所有应用域名的重定向，或导入文件并在应用前检查。文件中未列出的重定向会保留。",
+  "export": "导出 CSV",
+  "exporting": "正在导出...",
+  "choose": "选择 CSV 文件",
+  "reading": "正在读取...",
+  "exported_other": "已导出 {{count}} 条重定向",
+  "blocked": "只要有任一行存在问题，就无法应用任何更改。",
+  "tableLabel": "重定向更改",
+  "line": "行",
+  "change": "更改",
+  "domain": "域名",
+  "target": "目标 URL",
+  "status": "状态码",
+  "action": {
+    "add": "添加",
+    "change": "修改",
+    "unchanged": "未更改"
+  },
+  "nothing": "文件与已保存的重定向一致，没有可应用的内容。",
+  "apply_other": "应用 {{count}} 项更改",
+  "applying": "正在应用...",
+  "applied_other": "已应用 {{count}} 条重定向",
+  "applyFailed": "已应用 {{applied}} 条后，第 {{line}} 行失败：{{message}}",
+  "needDeploy": "应用重定向需要部署权限。",
+  "problem": {
+    "header": "第一行必须是 app,domain,target_url,status_code",
+    "columns": "第 {{line}} 行：应有 4 列，实际为 {{got}} 列",
+    "status": "第 {{line}} 行：status_code 必须是 301、302、307 或 308",
+    "required": "第 {{line}} 行：app 和 domain 为必填项",
+    "target": "第 {{line}} 行：target_url 必须是完整的 http 或 https URL",
+    "repeated": "第 {{line}} 行：{{domain}} 已在第 {{first}} 行列出",
+    "notOwned": "第 {{line}} 行：{{domain}} 不是应用 {{app}} 的域名",
+    "self": "第 {{line}} 行：{{domain}} 不能重定向到自身",
+    "loop": "第 {{line}} 行：{{target}} 已重定向回 {{domain}}，会形成循环",
+    "tooLong": "第 {{line}} 行：从 {{domain}} 开始的重定向链过长"
+  }
+}

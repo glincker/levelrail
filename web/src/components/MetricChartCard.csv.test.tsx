@@ -23,7 +23,7 @@ it('downloads the plotted rows as CSV', () => {
     screen.getByRole('button', { name: 'Download Network I/O data as CSV' }),
   )
   expect(download).toHaveBeenCalledWith('network-i-o.csv', [
-    ['time', 'Received'],
+    ['time', 'Received (bytes)'],
     ['2026-08-30T00:00:00.000Z', '10'],
   ])
 })

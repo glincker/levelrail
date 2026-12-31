@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { tokenListQueryOptions } from '../../queries/tokens'
 import { useCliTokenRows } from '../../queries/myCredentials'
 import { TokenTable } from '../../components/TokenTable'
+import { LoadError } from '../../components/LoadError'
 import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
 import { useConnectedClientsEnabled } from '../../components/mcp/useConnectedClientsEnabled'
 import { EndpointsCatalogPanel } from '../../components/endpoints/EndpointsCatalogPanel'
@@ -82,7 +83,12 @@ function CliAccessPage() {
     'mcpConsent',
   ])
   const { data: requests } = useDeviceAuthRequests()
-  const { data: tokens } = useQuery(tokenListQueryOptions())
+  const {
+    data: tokens,
+    error: tokensError,
+    refetch: refetchTokens,
+  } = useQuery(tokenListQueryOptions())
+  const tokensFailed = !tokens && Boolean(tokensError)
   const { user_code: highlightUserCode } = Route.useSearch()
   const { data: identity } = useInstanceIdentity()
   const clientsEnabled = useConnectedClientsEnabled()
@@ -239,13 +245,24 @@ function CliAccessPage() {
           icon={<KeyGlassIcon size="1.4em" />}
           title={t('cliAccessPage.tokens.title')}
           info={t('cliAccessPage.tokens.body')}
-          description={t('cliAccessPage.sections.tokens.summary', {
-            ns: 'settingsSections',
-            count: ownTokens.length,
-          })}
+          description={
+            tokensFailed
+              ? undefined
+              : t('cliAccessPage.sections.tokens.summary', {
+                  ns: 'settingsSections',
+                  count: ownTokens.length,
+                })
+          }
         >
           <div className="px-4 py-3">
-            <TokenTable tokens={ownTokens} rotatableIds={rotatableIds} />
+            {tokensFailed ? (
+              <LoadError
+                error={tokensError}
+                onRetry={() => void refetchTokens()}
+              />
+            ) : (
+              <TokenTable tokens={ownTokens} rotatableIds={rotatableIds} />
+            )}
           </div>
         </SettingsSection>
 

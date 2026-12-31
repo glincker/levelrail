@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -271,7 +270,7 @@ func (m *profileLabelFlag) Set(v string) error { *m = append(*m, v); return nil 
 // readSecretLine reads one line without echo from a terminal; a pipe is not accepted so a passphrase never sits in a script.
 func readSecretLine(stderr io.Writer, label string) (string, error) {
 	if f, ok := providerStdin.(*os.File); ok && !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
-		line, err := bufio.NewReader(io.LimitReader(providerStdin, providerTokenMaxBytes)).ReadString('\n')
+		line, err := readTyped(io.LimitReader(providerStdin, providerTokenMaxBytes))
 		if err != nil && !errors.Is(err, io.EOF) {
 			return "", errors.New("could not read the passphrase from stdin")
 		}

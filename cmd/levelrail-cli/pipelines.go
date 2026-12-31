@@ -196,21 +196,25 @@ func runPipelinesList(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pipelines for app %q: %w", pos[0], err))
 	}
 	return c.write(of, list, func() {
-		if len(list) == 0 {
-			_, _ = fmt.Fprintln(stdout, emptyNextStep("pipelines", "pipelines save "+shellWord(pos[0])+" <file-or-repo-dir>"))
-			return
-		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "NAME\tENABLED\tTRIGGERS\tJOBS\tLAST RUN")
-		for _, p := range list {
-			last := "never"
-			if p.LastRun != nil {
-				last = fmt.Sprintf("#%d %s", p.LastRun.Number, p.LastRun.Status)
-			}
-			_, _ = fmt.Fprintf(tw, "%s\t%t\t%s\t%d\t%s\n", p.Name, p.Enabled, strings.Join(p.Triggers, ","), p.Jobs, last)
-		}
-		_ = tw.Flush()
+		printPipelineList(stdout, list, "pipelines save "+shellWord(pos[0])+" <file-or-repo-dir>")
 	})
+}
+
+func printPipelineList(out io.Writer, list []apiclient.PipelineResource, saveHint string) {
+	if len(list) == 0 {
+		_, _ = fmt.Fprintln(out, emptyNextStep("pipelines", saveHint))
+		return
+	}
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "NAME\tENABLED\tTRIGGERS\tJOBS\tLAST RUN")
+	for _, p := range list {
+		last := "never"
+		if p.LastRun != nil {
+			last = fmt.Sprintf("#%d %s", p.LastRun.Number, p.LastRun.Status)
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%t\t%s\t%d\t%s\n", p.Name, p.Enabled, strings.Join(p.Triggers, ","), p.Jobs, last)
+	}
+	_ = tw.Flush()
 }
 
 func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -392,6 +396,11 @@ func firstNonEmptyString(vals ...string) string {
 	return ""
 }
 
+func isHeldForApproval(err error) bool {
+	var ae *apiclient.APIError
+	return errors.As(err, &ae) && ae.Code == apiclient.CodeHeldForApproval
+}
+
 func isNotFound(err error) bool {
 	var ae *apiclient.APIError
 	return errors.As(err, &ae) && ae.StatusCode == 404
@@ -528,18 +537,20 @@ func runPipelinesRuns(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list runs for app %q: %w", pos[0], err))
 	}
-	return c.write(of, runs, func() {
-		if len(runs) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no runs")
-			return
-		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "ID\tPIPELINE\t#\tSTATUS\tTRIGGER\tREF\tSTARTED\tREPORTED\tREASON")
-		for _, r := range runs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", r.ID, r.PipelineName, r.Number, r.Status, triggerSummary(r), r.Ref, r.CreatedAt.Local().Format(time.DateTime), reportSummary(r.Report), r.Reason)
-		}
-		_ = tw.Flush()
-	})
+	return c.write(of, runs, func() { printPipelineRunTable(stdout, runs) })
+}
+
+func printPipelineRunTable(out io.Writer, runs []apiclient.PipelineRunResource) {
+	if len(runs) == 0 {
+		_, _ = fmt.Fprintln(out, "no runs")
+		return
+	}
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "ID\tPIPELINE\t#\tSTATUS\tTRIGGER\tREF\tSTARTED\tREPORTED\tREASON")
+	for _, r := range runs {
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", r.ID, r.PipelineName, r.Number, r.Status, triggerSummary(r), r.Ref, r.CreatedAt.Local().Format(time.DateTime), reportSummary(r.Report), r.Reason)
+	}
+	_ = tw.Flush()
 }
 
 func triggerSummary(r apiclient.PipelineRunResource) string {
@@ -617,7 +628,7 @@ func runPipelinesLogs(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return c.write(of, lines, func() {
 		for _, l := range lines {
-			_, _ = fmt.Fprintf(stdout, "[%s] %s\n", l.Job, l.Line)
+			_, _ = fmt.Fprintf(stdout, "[%s] %s\n", l.Job, safeLogText(l.Line))
 		}
 	})
 }

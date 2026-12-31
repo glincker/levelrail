@@ -36,6 +36,9 @@ func styleFor(w io.Writer) termStyle {
 	if v, ok := rawLookupEnv(envNoColor); ok && v != "" {
 		return termStyle{}
 	}
+	if p, ok := w.(*lazyPager); ok && !p.showsColor() {
+		return termStyle{}
+	}
 	return termStyle{color: stdoutIsTerminal(w)}
 }
 

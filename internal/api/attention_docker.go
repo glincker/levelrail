@@ -23,6 +23,9 @@ func (rt *Router) dockerDownAttentionItems(r *http.Request, abilities []string) 
 	}
 	// The ping error stays out: it can carry the socket path.
 	fix := localmode.DockerFix(runtime.GOOS, nil)
+	if vm, _ := managedVM(); vm {
+		fix = macVMRestartHint
+	}
 	it := feedItem(attention.Critical, attention.KindDockerDown, "docker",
 		"Docker is not reachable, so apps cannot be started or checked: "+fix, map[string]string{"fix": fix})
 	it.Link = "/settings/control-plane-health"

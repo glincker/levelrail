@@ -1,3 +1,5 @@
+import { isHeld } from '../../lib/heldAction'
+import { PendingApprovalNotice } from '../PendingApprovalNotice'
 import { Link } from '@tanstack/react-router'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -84,7 +86,9 @@ export function SampleTemplateCard({
           </>
         )}
       </div>
-      {install.isError ? (
+      {isHeld(install.error) ? (
+        <PendingApprovalNotice />
+      ) : install.isError ? (
         <Alert variant="destructive">
           <AlertDescription>
             {t('sampleTemplate.error', { message: install.error.message })}

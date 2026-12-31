@@ -1,0 +1,8 @@
+{
+  "menu": "API-Sammlung herunterladen",
+  "done_one": "Sammlung mit {{count}} Anfrage heruntergeladen",
+  "done_other": "Sammlung mit {{count}} Anfragen heruntergeladen",
+  "hint": "Sie enthält weder Token noch Beispielwerte. Zugangsdaten in Ihrem API-Client eintragen.",
+  "truncated": "Das gespeicherte API-Dokument wurde gekürzt, daher fehlen einige Operationen.",
+  "failed": "API-Sammlung konnte nicht heruntergeladen werden"
+}

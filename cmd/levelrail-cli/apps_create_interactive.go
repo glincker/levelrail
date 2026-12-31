@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"gopkg.in/yaml.v3"
@@ -53,6 +54,8 @@ type wizardAnswers struct {
 	// Only used by multi-service API deploys, which need an app name distinct from any service.
 	appName       string
 	imageRepoBase string
+	// wait comes from the command line, not from a question.
+	wait *stackWaitFlags
 }
 
 // Same fields as the primary service, minus the single-service-only repo fields.
@@ -161,6 +164,9 @@ func (a wizardAnswers) toCreatePlan() (createPlan, error) {
 type wizardPrompter struct {
 	scanner *bufio.Scanner
 	stderr  io.Writer
+	// Optional name lookups; nil skips the check.
+	appTaken      func(name string) bool
+	databaseTaken func(name string) bool
 }
 
 func newWizardPrompter(stdin io.Reader, stderr io.Writer) *wizardPrompter {
@@ -258,17 +264,49 @@ func (p *wizardPrompter) readChoice(prompt, def string, options ...string) (stri
 	}
 }
 
+// readDomain is optional; a bad domain re-asks with the reason.
+func (p *wizardPrompter) readDomain(prompt string) (string, error) {
+	for {
+		v, err := p.readLine(prompt)
+		if err != nil || v == "" {
+			return "", err
+		}
+		host := cleanDomain(v, p.stderr)
+		if _, verr := spec.ValidateAppDomain(host); verr != nil {
+			_, _ = fmt.Fprintln(p.stderr, verr)
+			continue
+		}
+		return host, nil
+	}
+}
+
+// readServiceName asks until the sanitized name is one taken does not report.
+func (p *wizardPrompter) readServiceName(prompt string, taken func(string) bool) (string, error) {
+	for {
+		raw, err := p.readRequired(prompt)
+		if err != nil {
+			return "", err
+		}
+		name := sanitizeServiceName(raw)
+		if name != strings.ToLower(strings.TrimSpace(raw)) {
+			_, _ = fmt.Fprintf(p.stderr, "using %q (sanitized to lowercase alphanumeric and hyphens, starting with a letter)\n", name)
+		}
+		if taken != nil && taken(name) {
+			_, _ = fmt.Fprintf(p.stderr, "the name %q is already taken, choose another\n", name)
+			continue
+		}
+		return name, nil
+	}
+}
+
 // detected seeds the repo URL default from the current checkout.
 func runInteractiveWizard(p *wizardPrompter, detected detectedGit) (wizardAnswers, error) {
 	var a wizardAnswers
 
-	rawName, err := p.readRequired("App name: ")
+	var err error
+	a.serviceName, err = p.readServiceName("App name: ", nil)
 	if err != nil {
 		return wizardAnswers{}, err
-	}
-	a.serviceName = sanitizeServiceName(rawName)
-	if a.serviceName != strings.ToLower(strings.TrimSpace(rawName)) {
-		_, _ = fmt.Fprintf(p.stderr, "using %q (sanitized to lowercase alphanumeric and hyphens, starting with a letter)\n", a.serviceName)
 	}
 
 	source, err := p.readChoice("Deploy from a git repository or an existing Docker image? [git/image] (default: git): ", "git", "git", "image")
@@ -331,6 +369,13 @@ func runInteractiveWizard(p *wizardPrompter, detected detectedGit) (wizardAnswer
 	a.outputMode = wizardOutputAPI
 
 	if len(a.extra) == 0 {
+		// The name only has to be free when the API creates the app.
+		if p.appTaken != nil && p.appTaken(a.serviceName) {
+			_, _ = fmt.Fprintf(p.stderr, "the name %q is already taken, choose another\n", a.serviceName)
+			if a.serviceName, err = p.readServiceName("App name: ", p.appTaken); err != nil {
+				return wizardAnswers{}, err
+			}
+		}
 		if a.sourceKind == wizardSourceGit {
 			imageRepo, err := p.readRequired("Image repository to push the build to, e.g. registry.example.com/org/app: ")
 			if err != nil {
@@ -342,11 +387,18 @@ func runInteractiveWizard(p *wizardPrompter, detected detectedGit) (wizardAnswer
 	}
 
 	// Multi-service creates go through deploy-spec, which needs a repo_url and ref even for image services.
-	appName, err := p.readRequired("App name (the app's identifier on the control plane, distinct from any one service's name): ")
-	if err != nil {
-		return wizardAnswers{}, err
+	for {
+		appName, err := p.readRequired("App name (the app's identifier on the control plane, distinct from any one service's name): ")
+		if err != nil {
+			return wizardAnswers{}, err
+		}
+		if p.appTaken != nil && p.appTaken(appName) {
+			_, _ = fmt.Fprintf(p.stderr, "the name %q is already taken, choose another\n", appName)
+			continue
+		}
+		a.appName = appName
+		break
 	}
-	a.appName = appName
 	if a.sourceKind != wizardSourceGit {
 		repo, err := p.readRequired("Git repository URL to build every service from (required for a multi-service deploy): ")
 		if err != nil {
@@ -387,7 +439,7 @@ func readCommonServiceAnswers(p *wizardPrompter, portPrompt, domainPrompt string
 	}
 	c.port = port
 
-	domain, err := p.readOptional(domainPrompt, "")
+	domain, err := p.readDomain(domainPrompt)
 	if err != nil {
 		return wizardCommonServiceAnswers{}, err
 	}
@@ -490,17 +542,26 @@ const wizardAppYAMLPath = "app.yaml"
 // runAppsCreateWizard is "apps create --interactive"'s I/O shell: run
 // the question loop, then either write app.yaml or create the app via
 // the API, per the wizard's own last answer.
-func runAppsCreateWizard(stdin io.Reader, stdout, stderr io.Writer, cf credentialFlags, of outputFlags, lookupEnv func(string) (string, bool), prog string) int {
+func runAppsCreateWizard(stdin io.Reader, stdout, stderr io.Writer, cf credentialFlags, wf *stackWaitFlags, of outputFlags, lookupEnv func(string) (string, bool), prog string) int {
 	jsonOut := of.Format == outputJSON
 	if err := requireInput("apps create --interactive", "pass --name and the other create flags, or an app.yaml"); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	p := newWizardPrompter(stdin, stderr)
+	p.appTaken = func(name string) bool {
+		// A failed lookup does not block: the create call reports the real error.
+		_, err := apiClientFromCredentialFlags(prog, cf, lookupEnv).GetApp(context.Background(), name)
+		return err == nil
+	}
 	answers, err := runInteractiveWizard(p, detectLocalGit())
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
+	answers.wait = wf
+	if *wf.on && (answers.outputMode == wizardOutputFile || len(answers.extra) == 0) {
+		_, _ = fmt.Fprintln(stderr, "note: --wait applies to multi-service deploys only")
+	}
 	if answers.outputMode == wizardOutputFile {
 		return runWizardWriteFile(answers, stdout, stderr, of)
 	}
@@ -548,7 +609,7 @@ func runWizardCreateViaAPI(a wizardAnswers, stdout, stderr io.Writer, cf credent
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create app %q: %w", plan.CreateBody.Name, err))
 	}
 
-	if buildErr := triggerCreatePlanBuild(ctx, client, created, plan, stderr, jsonOut); buildErr != nil {
+	if _, buildErr := triggerCreatePlanBuild(ctx, client, created, plan, stderr, jsonOut); buildErr != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("app %q was created but the build failed: %w", created.Name, buildErr))
 	}
 
@@ -564,17 +625,17 @@ func runWizardCreateMultiServiceViaAPI(a wizardAnswers, stdout, stderr io.Writer
 	}
 
 	client := apiClientFromCredentialFlags(prog, cf, lookupEnv)
+	wf := a.wait
+	if wf == nil {
+		wf = &stackWaitFlags{on: new(bool), timeout: new(time.Duration)}
+	}
+	if err := wf.snapshot(client, a.appName); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	result, err := client.DeploySpec(context.Background(), a.appName, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy spec to app %q: %w", a.appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printDeploySpecResultHuman(stdout, result) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	if of.Format == outputTable && !result.AllSucceeded {
-		return exitAPIError
-	}
-	return exitOK
+	return finishDeploySpec(client, wf, result, of, jsonOut, stdout, stderr, lookupEnv)
 }

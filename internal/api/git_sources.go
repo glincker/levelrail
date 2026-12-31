@@ -215,7 +215,7 @@ func (rt *Router) gitSourceWebhookURL(ctx context.Context, name string) string {
 func toGitSourceResource(g store.GitSource, hasToken bool, webhookURL string) gitSourceResource {
 	return gitSourceResource{
 		ServiceName:            g.ServiceName,
-		RepoURL:                g.RepoURL,
+		RepoURL:                maskRepoURL(g.RepoURL),
 		Branch:                 g.Branch,
 		BuildType:              g.BuildType,
 		BuildPath:              g.BuildPath,
@@ -588,7 +588,7 @@ func (rt *Router) handleListGitSources(w http.ResponseWriter, r *http.Request) {
 		if filtered && !canRead(s.ServiceName) {
 			continue
 		}
-		out = append(out, gitSourceSummaryResource{ServiceName: s.ServiceName, RepoURL: s.RepoURL, Branch: s.Branch})
+		out = append(out, gitSourceSummaryResource{ServiceName: s.ServiceName, RepoURL: maskRepoURL(s.RepoURL), Branch: s.Branch})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -664,6 +664,10 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "repo_url is required")
 		return
 	}
+	if req.RepoURL, err = rt.unmaskRepoURL(r.Context(), name, req.RepoURL); err != nil {
+		rt.internalError(w, "api: set git source failed", err, slog.String("name", name))
+		return
+	}
 	if err := requireHTTPOrHTTPSScheme(req.RepoURL); err != nil && !gitsshkey.IsSSHURL(req.RepoURL) {
 		writeError(w, http.StatusBadRequest, "repo_url must use http, https or ssh")
 		return
@@ -700,10 +704,6 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	if err := validateGitSourceStaticBuild(name, buildType, buildPath, req.BuildCommand, req.PublishDir); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
-	}
-	branch := req.Branch
-	if branch == "" {
-		branch = webhook.DefaultBranch
 	}
 	additionalServices, err := validateAdditionalServices(name, req.AdditionalServices)
 	if err != nil {
@@ -769,6 +769,10 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	branch := req.Branch
+	if branch == "" {
+		branch = rt.defaultGitSourceBranch(r.Context(), name, req.RepoURL, req.Token)
+	}
 	result, err := rt.connectGitSource(withRequestOrigin(r.Context(), r), name, connectGitSourceParams{
 		ConnectionID: req.ConnectionID,
 		RepoURL:      req.RepoURL, Branch: branch, BuildType: buildType, BuildPath: buildPath, BaseDirectory: baseDirectory, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, StaticSPA: req.StaticSPA, Token: req.Token,
@@ -804,6 +808,22 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.logger.Info("api: git source connected", slog.String("name", name), slog.String("repo_url", redactURLCredentials(req.RepoURL)), slog.Bool("creating", result.Creating))
 	writeJSON(w, status, result.Resource)
+}
+
+// defaultGitSourceBranch is the repository's default branch, or webhook.DefaultBranch when it cannot be read.
+// Only the request's own token is sent: a stored one must not follow a changed URL.
+func (rt *Router) defaultGitSourceBranch(ctx context.Context, name, repoURL, token string) string {
+	ctx, cancel := context.WithTimeout(ctx, gitAccessTimeout)
+	defer cancel()
+	refs, err := rt.remoteRefs(rt.gitAuthCtx(ctx, name, repoURL), repoURL, token)
+	if err != nil {
+		rt.logger.Warn("api: set git source: default branch lookup failed", slog.String("name", name), slog.String("error", redactURLCredentials(err.Error())))
+		return webhook.DefaultBranch
+	}
+	if refs.Default == "" {
+		return webhook.DefaultBranch
+	}
+	return refs.Default
 }
 
 // sendsGitCredential reports whether saving req leaves a token to be sent to its repository.

@@ -116,14 +116,20 @@ func (g *Guard) Close() { g.recorder.close() }
 func (g *Guard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	cp, err := canonicalize(r.URL.EscapedPath(), r.URL.Path)
 	if err != nil {
-		g.decide(w, r, Decision{Method: r.Method, Path: r.URL.Path, Violations: []Violation{violation(RulePathNoncanonical, "%s", err.Error())}}, nil)
+		d := Decision{Method: r.Method, Path: r.URL.Path, Violations: []Violation{violation(RulePathNoncanonical, "%s", err.Error())}}
+		if g.decide(w, r, d, nil) {
+			g.proxy.ServeHTTP(w, r)
+		}
 		return
 	}
 	d := Decision{Method: r.Method, Path: cp.Path}
 	ep, ok := matchEndpoint(r.Method, cp.Path)
 	if !ok {
 		d.Violations = []Violation{violation(RuleEndpointNotAllowed, "%s %s is not on the allowlist", r.Method, cp.Path)}
-		g.decide(w, r, d, nil)
+		if g.decide(w, r, d, nil) {
+			r.URL.Path, r.URL.RawPath = cp.Forward(), ""
+			g.proxy.ServeHTTP(w, r)
+		}
 		return
 	}
 	d.Pattern = ep.Pattern

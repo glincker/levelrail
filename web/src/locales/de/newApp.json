@@ -38,7 +38,10 @@
       "emptyBody": "Wir sehen in Ihren verbundenen Konten noch keine Repositorys. Aktualisieren Sie die Liste, nachdem Sie Zugriff gewährt haben, oder fügen Sie oben eine Repository-URL ein.",
       "failedTitle": "Ihre Repositorys konnten nicht aufgelistet werden",
       "failedBody": "Der Anbieter hat nicht geantwortet. Aktualisieren Sie, um es erneut zu versuchen, prüfen Sie die Verbindung in den Einstellungen oder fügen Sie oben eine Repository-URL ein.",
-      "crashed": "Die Repository-Liste konnte nicht angezeigt werden. Füge stattdessen oben eine Repository-URL ein."
+      "crashed": "Die Repository-Liste konnte nicht angezeigt werden. Füge stattdessen oben eine Repository-URL ein.",
+      "deployedAs": "Bereitgestellt als",
+      "openApp": "{{name}} öffnen",
+      "moreApps": "und {{count}} weitere: {{names}}"
     },
     "git": {
       "title": "Aus Git importieren",
@@ -236,7 +239,8 @@
       "image": "Geben Sie ein Image wie ghcr.io/you/app:latest ein.",
       "port": "Geben Sie einen Port von 1 bis 65535 ein.",
       "health": "Der Pfad muss mit einem einzelnen Schrägstrich beginnen."
-    }
+    },
+    "blockedName": "Wähle zum Bereitstellen einen anderen Namen."
   },
   "detection": {
     "title": "Wie wir dieses Repository gelesen haben",
@@ -449,6 +453,7 @@
     },
     "portFromImage": "Das Image deklariert Port {{ports}}.",
     "portNotExposed": "Das Image deklariert Port {{ports}}, nicht {{port}}. Prüfen Sie, ob Ihre App auf {{port}} lauscht.",
+    "useImagePort": "{{port}} verwenden",
     "registryAdd": "Registry-Anmeldung hinzufügen",
     "registryAttached": "Zum Laden dieses Images wird die Anmeldung {{name}} verwendet. Diese Prüfung liest anonym, daher kann die Warnung bleiben.",
     "nameFormat": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben.",
@@ -859,6 +864,26 @@
       "blocker": "Blocker",
       "changes-behavior": "Ändert das Verhalten",
       "ignored-safe": "Kann ignoriert werden"
+    }
+  },
+  "bulk": {
+    "action": "Mehrere Repositorys importieren",
+    "title": "Mehrere Repositorys importieren",
+    "hint": "Ein Repository pro Zeile, optional mit Branch (Standard: main). Höchstens {{max}}.",
+    "repos": "Repositorys",
+    "tooMany": "Senden Sie höchstens {{max}} Repositorys.",
+    "deploy": "Nach dem Erstellen bauen und bereitstellen",
+    "port": "Port",
+    "name": "App-Name",
+    "open": "App öffnen",
+    "close": "Schließen",
+    "check": "Prüfen",
+    "create": "Apps erstellen",
+    "retry": "Fehlgeschlagene wiederholen",
+    "status": {
+      "would_create": "Bereit zum Erstellen",
+      "created": "Erstellt",
+      "failed": "Fehlgeschlagen"
     }
   }
 }

@@ -327,5 +327,20 @@
       "custom_many": "{{count}} entradas do seu arquivo de lista",
       "custom_other": "{{count}} entradas do seu arquivo de lista"
     }
+  },
+  "securityReport": {
+    "set": "Definir",
+    "setLabel": "Definir {{name}} no formulário de cabeçalhos",
+    "inForm": "No formulário. Salve para aplicar.",
+    "title": "Verificação de cabeçalhos de segurança",
+    "help": "Cabeçalhos que este domínio retorna agora via HTTPS.",
+    "present": "Presente",
+    "missing": "Ausente",
+    "copy": "Copiar o comando que adiciona {{name}}",
+    "copied": "Comando copiado",
+    "recheck": "Verificar novamente",
+    "blocked": "Não verificado: o domínio resolve para um endereço bloqueado.",
+    "failed": "Não verificado: a requisição HTTPS para {{url}} falhou.",
+    "loadError": "Não foi possível verificar os cabeçalhos: {{message}}"
   }
 }

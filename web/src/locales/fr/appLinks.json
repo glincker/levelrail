@@ -12,5 +12,8 @@
   "limitReached": "Limite de liens atteinte. Supprimez-en un pour en ajouter un autre.",
   "notHttps": "Utilisez une URL en https://.",
   "added": "Lien ajouté",
-  "removed": "Lien supprimé"
+  "removed": "Lien supprimé",
+  "removeTitle": "Supprimer le lien {{label}} ?",
+  "removeBody": "Il disparaît de cette application pour tout le monde.",
+  "removeConfirm": "Supprimer"
 }

@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { AppDetail } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
+import { throwIfHeld } from '../lib/heldAction'
 
 // Mirrors internal/api/apps_compose.go's composeNoticeResult: a compose
 // keyword that parsed but doesn't behave the way it would under real
@@ -105,6 +106,7 @@ export async function deployCompose(
     throw new ApiError(res.status, message)
   }
   const body = (await res.json()) as ComposeDeployResponse
+  throwIfHeld(res.status, body)
   return { ...body, services: body.services ?? [] }
 }
 

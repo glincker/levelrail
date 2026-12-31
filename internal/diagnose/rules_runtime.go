@@ -230,7 +230,7 @@ func zodRequiredNear(lines []line, i int) bool {
 var (
 	pullNotFoundNeedles  = []string{"manifest unknown", "not found: manifest", "manifest for", "no such image", "repository does not exist", "name unknown"}
 	pullRateLimitNeedles = []string{"toomanyrequests", "rate limit", "too many requests"}
-	pullAuthNeedles      = []string{"unauthorized", "authentication required", "pull access denied", "requested access to the resource is denied", "denied:", "incorrect username or password", "no basic auth credentials"}
+	pullAuthNeedles      = []string{"unauthorized", "authentication required", "pull access denied", "requested access to the resource is denied", "denied:", "from registry: denied", "registry credential was sent", "incorrect username or password", "no basic auth credentials"}
 )
 
 func ruleImagePull(in Input, lines []line) *Cause {
@@ -238,6 +238,7 @@ func ruleImagePull(in Input, lines []line) *Cause {
 	if c := ruleGitSource(in, lines); c != nil {
 		return c
 	}
+	login := " Then run apps registry-login " + appArg(in) + " --username with your registry user name."
 	kinds := []struct {
 		needles []string
 		title   string
@@ -245,9 +246,9 @@ func ruleImagePull(in Input, lines []line) *Cause {
 		hint    string
 		conf    string
 	}{
-		{pullRateLimitNeedles, "Registry rate limit reached", "The registry refused the pull because too many anonymous or free-tier requests were made.", "Add registry credentials for this image so pulls are authenticated, or wait for the limit to reset and redeploy.", ConfidenceHigh},
+		{pullRateLimitNeedles, "Registry rate limit reached", "The registry refused the pull because too many anonymous or free-tier requests were made.", "Add registry credentials for this image so pulls are authenticated, or wait for the limit to reset and redeploy." + login, ConfidenceHigh},
 		// Auth first: a private registry also says the repository "does not exist".
-		{pullAuthNeedles, "Registry denied access", "The registry rejected the pull as unauthorized. For most registries this also appears when the image name is wrong.", "Add a registry credential for this image's registry, and double check the image name.", ConfidenceHigh},
+		{pullAuthNeedles, "Registry denied access", "The registry rejected the pull as unauthorized. For most registries this also appears when the image name is wrong.", "Add a registry credential for this image's registry, and double check the image name." + login, ConfidenceHigh},
 		{pullNotFoundNeedles, "Image or tag not found", "The registry has no image with this name and tag.", "Check the image name and tag for typos and confirm the tag was pushed.", ConfidenceHigh},
 	}
 	for _, k := range kinds {
@@ -401,7 +402,10 @@ func rulePermissionDenied(_ Input, lines []line) *Cause {
 	if !ok {
 		return nil
 	}
-	path := m[1]
+	path := "a path"
+	if namedPath(m[1]) {
+		path = m[1]
+	}
 	return &Cause{
 		Code:        CausePermissionDenied,
 		Title:       "Permission denied on a path",

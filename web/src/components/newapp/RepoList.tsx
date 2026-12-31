@@ -17,7 +17,9 @@ import type { NormalizedRepoOption } from '../../lib/gitRepoOptions'
 import { filterRepos } from '../../lib/repoFilter'
 import { hostBrand } from '../../lib/repoImport'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { RepoAccessLinks } from '../RepoAccessLinks'
+import { repoIdentity, useDeployedRepos } from '../../queries/gitSourceUse'
 
 const ROW_HEIGHT = 48
 
@@ -35,6 +37,47 @@ function lastPushLabel(iso: string | undefined, locale: string): string {
 function hostOf(url: string): string {
   const m = /^(?:[a-z+]+:\/\/(?:[^@/]+@)?|[\w.-]+@)([^/:]+)/i.exec(url)
   return m?.[1] ?? ''
+}
+
+const SHOWN_APPS = 2
+
+// Beside the row button, not inside it, so picking the repo still works.
+// A phone shows one name, so the repository name keeps most of the row.
+function DeployedAs({ apps }: { apps: string[] }) {
+  const { t } = useTranslation('newApp')
+  const all = apps.join(', ')
+  const rest = (shown: number, className: string) =>
+    apps.length > shown ? (
+      <span className={`shrink-0 ${className}`} title={all}>
+        <span aria-hidden="true">+{apps.length - shown}</span>
+        <span className="sr-only">
+          {t('source.repos.moreApps', {
+            count: apps.length - shown,
+            names: apps.slice(shown).join(', '),
+          })}
+        </span>
+      </span>
+    ) : null
+  return (
+    <span className="flex max-w-2/5 min-w-0 shrink-0 items-center gap-1.5 pr-3 text-xs text-muted-foreground sm:max-w-1/2">
+      <span className="shrink-0 max-sm:sr-only">
+        {t('source.repos.deployedAs')}
+      </span>
+      {apps.slice(0, SHOWN_APPS).map((name, i) => (
+        <Link
+          key={name}
+          to="/apps/$name"
+          params={{ name }}
+          aria-label={t('source.repos.openApp', { name })}
+          className={`min-w-0 rounded-sm font-medium text-foreground underline underline-offset-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${i > 0 ? 'max-sm:hidden' : ''}`}
+        >
+          <TruncatedText as="span" text={name} />
+        </Link>
+      ))}
+      {rest(SHOWN_APPS, 'max-sm:hidden')}
+      {rest(1, 'sm:hidden')}
+    </span>
+  )
 }
 
 /**
@@ -66,6 +109,7 @@ export function RepoList({
 }) {
   const { t, i18n } = useTranslation('newApp')
   const scrollRef = useRef<HTMLDivElement>(null)
+  const deployed = useDeployedRepos()
   const filtered = useMemo(
     () => filterRepos(repos, query, urlCandidate),
     [repos, query, urlCandidate],
@@ -181,11 +225,12 @@ export function RepoList({
               const repo = filtered[item.index]
               if (!repo) return null
               const pushed = lastPushLabel(repo.pushedAt, i18n.language)
+              const apps = deployed.get(repoIdentity(repo.cloneUrl)) ?? []
               return (
                 <div
                   key={repo.key}
                   role="listitem"
-                  className="absolute left-0 w-full border-b border-border"
+                  className="absolute left-0 flex w-full border-b border-border"
                   style={{
                     height: ROW_HEIGHT,
                     transform: `translateY(${String(item.start)}px)`,
@@ -196,7 +241,7 @@ export function RepoList({
                     onClick={() => {
                       onPick(repo)
                     }}
-                    className="flex h-full w-full items-center justify-between gap-3 px-3 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="flex h-full min-w-0 flex-1 items-center justify-between gap-3 px-3 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
@@ -231,6 +276,7 @@ export function RepoList({
                       <Badge variant="muted">{repo.language}</Badge>
                     ) : null}
                   </button>
+                  {apps.length > 0 ? <DeployedAs apps={apps} /> : null}
                 </div>
               )
             })}

@@ -194,7 +194,9 @@
       "servers": "Angerechnete Server ({{total}})",
       "serverPrice": "{{price}} pro Monat",
       "serversRestricted": "Nur Administratoren sehen die Server hinter dem Instanzbudget.",
-      "unpriced": "Server ohne bekannten Preis, nicht in der Summe: {{total}}"
+      "unpriced": "Server ohne bekannten Preis, nicht in der Summe: {{total}}",
+      "pickTeam": "Team auswählen",
+      "pickUser": "Benutzer auswählen"
     },
     "guidance": {
       "estimate": "Geschätzt {{hourly}}/h, etwa {{monthly}} im Monat",

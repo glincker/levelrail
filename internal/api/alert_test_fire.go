@@ -82,13 +82,8 @@ func (rt *Router) handleTestAlertRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := r.PathValue("name")
-	rule, err := rt.alertRules.GetRule(r.Context(), r.PathValue("id"))
-	if errors.Is(err, alerting.ErrRuleNotFound) || (err == nil && rule.ResourceID != resourceIDForApp(name)) {
-		writeError(w, http.StatusNotFound, "alert rule not found")
-		return
-	}
-	if err != nil {
-		rt.internalError(w, "api: test alert rule: load rule failed", err)
+	rule, ok := rt.loadOwnedAlertRule(w, r, "api: test alert rule: load rule failed")
+	if !ok {
 		return
 	}
 	limit := testFireDefaultPerMinute

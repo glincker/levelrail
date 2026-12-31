@@ -58,7 +58,7 @@ func printOrphanReport(out io.Writer, rep orphanReport, reaped bool) {
 	if len(rep.Findings) == 0 {
 		_, _ = fmt.Fprintln(out, "no orphans")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tNAME\tNODE\tREASON\tSTATUS")
 		for _, f := range rep.Findings {
 			node := f.NodeID

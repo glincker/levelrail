@@ -207,7 +207,7 @@ func printAppCDNResync(w io.Writer, r apiclient.AppCDNResync) {
 		_, _ = fmt.Fprintln(w, "no DNS records created by Levelrail for this app")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tTYPE\tRESULT\tNOTE")
 	for _, rec := range r.Records {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", rec.Domain, rec.Type, rec.Result, rec.Message)

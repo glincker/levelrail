@@ -308,6 +308,16 @@ levelrail-cli domains redirects alias my-app example.com --alias example.net --a
 levelrail-cli domains redirect set my-app example.com --preset apex-to-www
 ```
 
+### Move redirects as CSV
+
+```bash
+levelrail-cli domains redirects export --out redirects.csv
+levelrail-cli domains redirects import redirects.csv        # dry run
+levelrail-cli domains redirects import redirects.csv --yes
+```
+
+Columns are `app,domain,target_url,status_code`. This covers target redirects of app domains (`domains redirect set`), not the force HTTPS, canonical or slash settings. Duplicate rows, unknown domains and loops are named by line, and nothing is applied while any line has a problem. Redirects missing from the file are kept.
+
 ## Ports
 
 Raw TCP and UDP port forwards are app streams ([raw TCP streams](/domain-routing#raw-tcp-streams-forwarding-a-non-http-port)); the Ports tab and `domains ports show` list them for the domain's app with their target, who may reach them, and conflicts: another stream on the same port, the HTTP ingress port, or a container that already publishes the port.

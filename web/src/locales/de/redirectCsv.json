@@ -1,0 +1,43 @@
+{
+  "open": "Weiterleitungen (CSV)",
+  "title": "Domain-Weiterleitungen als CSV",
+  "description": "Exportieren Sie die Weiterleitungen aller App-Domains oder importieren Sie eine Datei und prüfen Sie sie vor dem Anwenden. Weiterleitungen, die in der Datei fehlen, bleiben erhalten.",
+  "export": "CSV exportieren",
+  "exporting": "Wird exportiert...",
+  "choose": "CSV-Datei wählen",
+  "reading": "Wird gelesen...",
+  "exported_one": "{{count}} Weiterleitung exportiert",
+  "exported_other": "{{count}} Weiterleitungen exportiert",
+  "blocked": "Solange eine Zeile ein Problem hat, kann nichts angewendet werden.",
+  "tableLabel": "Änderungen an Weiterleitungen",
+  "line": "Zeile",
+  "change": "Änderung",
+  "domain": "Domain",
+  "target": "Ziel-URL",
+  "status": "Status",
+  "action": {
+    "add": "Hinzufügen",
+    "change": "Ändern",
+    "unchanged": "Unverändert"
+  },
+  "nothing": "Die Datei entspricht den gespeicherten Weiterleitungen. Es gibt nichts anzuwenden.",
+  "apply_one": "{{count}} Änderung anwenden",
+  "apply_other": "{{count}} Änderungen anwenden",
+  "applying": "Wird angewendet...",
+  "applied_one": "{{count}} Weiterleitung angewendet",
+  "applied_other": "{{count}} Weiterleitungen angewendet",
+  "applyFailed": "Zeile {{line}} ist fehlgeschlagen, {{applied}} wurden zuvor angewendet: {{message}}",
+  "needDeploy": "Zum Anwenden von Weiterleitungen ist Deploy-Zugriff nötig.",
+  "problem": {
+    "header": "Die erste Zeile muss app,domain,target_url,status_code sein",
+    "columns": "Zeile {{line}}: 4 Spalten erwartet, {{got}} gefunden",
+    "status": "Zeile {{line}}: status_code muss 301, 302, 307 oder 308 sein",
+    "required": "Zeile {{line}}: app und domain sind erforderlich",
+    "target": "Zeile {{line}}: target_url muss eine absolute http- oder https-URL sein",
+    "repeated": "Zeile {{line}}: {{domain}} steht bereits in Zeile {{first}}",
+    "notOwned": "Zeile {{line}}: {{domain}} ist keine Domain der App {{app}}",
+    "self": "Zeile {{line}}: {{domain}} kann nicht auf sich selbst weiterleiten",
+    "loop": "Zeile {{line}}: {{target}} leitet bereits zurück zu {{domain}}, das ergäbe eine Schleife",
+    "tooLong": "Zeile {{line}}: die Weiterleitungskette ab {{domain}} ist zu lang"
+  }
+}

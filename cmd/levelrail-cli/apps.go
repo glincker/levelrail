@@ -61,6 +61,19 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsProcesses(prog, args[1:], stdout, stderr, lookupEnv)
 	case "hook-runs":
 		return runAppsHookRuns(prog, args[1:], stdout, stderr, lookupEnv)
+	case "api-collection":
+		return runAppsAPICollection(prog, args[1:], stdout, stderr, lookupEnv)
+	case "dockerfile":
+		return runAppsDockerfile(prog, args[1:], stdout, stderr, lookupEnv)
+	case "api-changes":
+		return runAppsAPIChanges(prog, args[1:], stdout, stderr, lookupEnv)
+	case "load-check":
+		return runAppsLoadCheck(prog, args[1:], stdout, stderr, lookupEnv)
+	case "queues":
+		if len(args) > 1 && args[1] == "history" {
+			return runAppsQueuesHistory(prog, args[2:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+		}
+		return runAppsQueues(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "rollback":
 		return runAppsRollback(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "freeze":
@@ -353,7 +366,7 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "set-environment":
 		return runAppsSetEnvironment(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as above
 	case "clear-environment":
-		return runAppsClearEnvironment(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+		return runAppsClearEnvironment(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as above
 	case "set-project":
 		return runAppsSetProject(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "clear-project":
@@ -372,6 +385,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsPreviews(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "preview-policy":
 		return runAppsPreviewPolicy(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "chart-notes":
+		return runAppsChartNotes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "env":
 		return runAppsEnv(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "secrets":
@@ -547,6 +562,12 @@ func appsUsage(prog string) string {
   %[1]s apps sbom-diff <name> [--from ID --to ID | --against APP] [--json]   packages and licenses a release brings in
   %[1]s apps vuln-fix <name> [--package P] [--deployment ID] [--json]   raise a vulnerable dependency by pull request
   %[1]s apps test-gate <name> [--apply store|pull_request|gate] [--gate] [--json]   run the tests before deploys
+  %[1]s apps load-check <name> [--status|--cancel]             short capped capacity check of its own domain
+  %[1]s apps queues <name> [QUEUE] [--failed] [--watch]   job queues in the linked Redis databases
+  %[1]s apps queues history <name> <database> <queue> [--window D]   depth and age of one queue over time
+  %[1]s apps api-collection <name> [--deploy ID] [--out FILE]   the app's own API as a request collection, no tokens
+  %[1]s apps dockerfile [path] [--print]                        write a starter Dockerfile, never overwrites
+  %[1]s apps api-changes <name> [--from ID] [--to ID] [--capture]   API document changes between deploys
   %[1]s apps rollback <name> [flags]   redeploy an older image (same endpoint as deploy)
   %[1]s apps freeze set|show|clear <name> [flags]   deploy freeze windows: hold automatic deploys on a cron schedule
   %[1]s apps lock|unlock <name> [flags]             pin the live release; new builds finish but wait, held
@@ -601,6 +622,8 @@ func appsUsage(prog string) string {
   %[1]s apps attestation <name> [--build ID] [--verify] [--json]   signed build attestation, verified against the instance key and image digest
   %[1]s apps deploys list <name> [flags]                          real, row-per-attempt deploy history, newest first
   %[1]s apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
+  %[1]s apps deploys slow-routes <name> [deploy-id]   routes slower after a deploy
+  %[1]s apps deploys page-check <name> [deploy-id] [--run]   http links and page weight of the start page
   %[1]s apps visual-compare <name> --from ID [--to ID] [flags]   compare the pictures of two deploys
   %[1]s apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--preview] [flags]   promote name's image onto a sibling app in another environment
   %[1]s apps restart <name> [flags]     recreate the running container, no image change
@@ -626,7 +649,7 @@ func appsUsage(prog string) string {
   %[1]s apps tree <name> [flags]     show what an app consists of as a tree (--watch to redraw)
   %[1]s apps open <name> [--print]   open the app's public URL in your browser
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
-  %[1]s apps diagnose <name> [--deploy ID] [--apply-fix N] [flags]   explain a failed deploy or crashloop, optionally apply a fix
+  %[1]s apps diagnose <name> [--deploy ID] [--fix [--yes] [--timeout D]] [--apply-fix N] [--input FIELD=VALUE] [flags]   explain a failed deploy or crashloop, optionally fix it
   %[1]s apps repair <name> [--session ID] [--approve N] [flags]   propose and apply a fix for a failed deploy
   %[1]s apps preflight <name> [--require-env A,B] [flags]   run pre-deploy checks (DNS, ports, disk, image, env)
   %[1]s apps resource-recommendation <name> [flags]   suggest memory/CPU limits from historical usage
@@ -639,6 +662,7 @@ func appsUsage(prog string) string {
   %[1]s apps metrics <name> --metric NAME [flags]   query an app's metric time series
   %[1]s apps requests <name> [flags]                show request rate, errors and latency from the ingress
   %[1]s apps requests start|stop|list|show|replay <name>   capture, inspect and replay single requests
+  %[1]s apps requests forward <name> --to localhost:PORT   send captured requests on to this machine
   %[1]s apps resource-usage [flags]   rank every app by latest CPU/memory/network usage
   %[1]s apps find-bad-release <name> [flags]     name the release where the app first got worse
   %[1]s apps overview [name ...] [flags]   CPU, memory, traffic and errors for every app in one request
@@ -683,6 +707,7 @@ func appsUsage(prog string) string {
   %[1]s apps previews <verb> [flags]   manage preview environments per pull request
   %[1]s apps preview-policy <verb> <app> [flags]   reveal or rotate the generated preview password
   %[1]s apps secrets <verb> [flags]   manage an app's encrypted secret values
+  %[1]s apps chart-notes <list|add|delete> <name>   your own notes on an app's charts
   %[1]s apps env <verb> [flags]   import a .env file into, or export (secret-free) from, an app's plain env vars
   %[1]s apps analyze <repo-url> [flags]  explain what is detected in a repo, creates nothing
   %[1]s apps git-source <verb> [flags]   connect a repo for auto-deploy-on-push

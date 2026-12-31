@@ -259,7 +259,7 @@ func splitRuntimeSettingList(raw string) []string {
 }
 
 func printRuntimeSettingsTable(out io.Writer, list runtimeSettingsListResource) {
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSOURCE\tAPPLY\tPENDING RESTART\tCHANGED")
 	changed := 0
 	for _, s := range list.Settings {

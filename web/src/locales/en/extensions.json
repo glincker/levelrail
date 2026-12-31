@@ -106,7 +106,8 @@
       "hours": "Trusted device, {{n}} h",
       "warning": "Kept encrypted in this browser until it expires. Use it only on a device you trust.",
       "restored": "Restored from your draft, expires in {{n}} min",
-      "clear": "Clear draft"
+      "clear": "Clear draft",
+      "httpsOnly": "Timed drafts need HTTPS."
     }
   },
   "picker": {

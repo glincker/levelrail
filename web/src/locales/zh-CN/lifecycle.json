@@ -1,5 +1,7 @@
 {
   "recentlyDeleted": {
+    "undo": "撤销",
+    "canRestore": "{{name}} 仍可恢复。",
     "title": "最近删除",
     "description": "已删除的应用和数据库可在撤销窗口结束前恢复。恢复时会一并还原 secret 值；部署来源、部署令牌、日志转发和集成则不会还原。",
     "kind": {
@@ -23,7 +25,8 @@
       "name": "名称",
       "deleted": "删除时间",
       "until": "可恢复至"
-    }
+    },
+    "restoreHeld": "恢复 {{name}} 正在等待审批"
   },
   "oom": {
     "title": "因内存耗尽被终止",

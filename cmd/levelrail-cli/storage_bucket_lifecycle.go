@@ -68,7 +68,7 @@ func bucketLifecycleDryRunCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 			res, err := c.DryRunBucketLifecycle(ctx, pos[0])
 			return res, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "RULE\tSIZE\tMODIFIED\tKEY")
 				for _, m := range res.Matches {
 					_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\n", m.RuleID, m.Size, m.LastModified.Local().Format(time.DateTime), m.Key)
@@ -82,7 +82,7 @@ func bucketLifecycleDryRunCommand() apiCmd {
 }
 
 func printBucketLifecycle(w io.Writer, lc apiclient.BucketLifecycle) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tPREFIX\tDAYS\tENABLED\tLAST RUN\tDELETED\tERROR")
 	for _, r := range lc.Rules {
 		ran := "-"

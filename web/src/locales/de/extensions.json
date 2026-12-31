@@ -106,7 +106,8 @@
       "hours": "Vertrautes Gerät, {{n}} h",
       "warning": "Verschlüsselt in diesem Browser bis zum Ablauf. Nur auf einem vertrauten Gerät nutzen.",
       "restored": "Aus deinem Entwurf wiederhergestellt, läuft in {{n}} Min. ab",
-      "clear": "Entwurf löschen"
+      "clear": "Entwurf löschen",
+      "httpsOnly": "Zeitlich begrenzte Entwürfe brauchen HTTPS."
     }
   },
   "picker": {

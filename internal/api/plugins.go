@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/plugin/egress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -71,6 +72,11 @@ type installPluginRequest struct {
 	ApproveAbilities []string `json:"approve_abilities,omitempty"`
 }
 
+// DownloadMirror is the live downloads.mirror_url setting.
+func (rt *Router) DownloadMirror(ctx context.Context) string {
+	return rt.runtimeSettings.String(ctx, runtimesettings.KeyDownloadsMirrorURL)
+}
+
 // installRequest resolves a manifest URL, if given, into manifest and signature text.
 func (rt *Router) installRequest(ctx context.Context, req installPluginRequest) (plugin.InstallRequest, error) {
 	manifest, signature := req.Manifest, strings.TrimSpace(req.Signature)
@@ -80,7 +86,7 @@ func (rt *Router) installRequest(ctx context.Context, req installPluginRequest) 
 		}
 		fetch := rt.pluginFetch
 		if fetch == nil {
-			fetch = plugin.Fetch
+			fetch = plugin.Mirrored(rt.DownloadMirror, plugin.Fetch)
 		}
 		var err error
 		if manifest, signature, err = plugin.LoadSource(ctx, fetch, req.ManifestURL, req.SignatureURL); err != nil {

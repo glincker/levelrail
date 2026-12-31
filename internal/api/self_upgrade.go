@@ -348,6 +348,9 @@ func (rt *Router) fillPlanHost(plan *selfUpgradePlanResource) {
 		plan.Disk = rt.selfUpgrade.container.Disk()
 		return
 	}
+	if localInstallKind() != "" {
+		return
+	}
 	plan.Backup.RestoreCommand = "sudo systemctl stop levelrail && sudo levelrail restore-db " + filepath.Join(plan.Backup.Dir, "NAME")
 }
 
@@ -373,7 +376,7 @@ func (rt *Router) fillPlanSchema(ctx context.Context, plan *selfUpgradePlanResou
 			plan.PendingMigrationList, plan.PendingMigrationSource, plan.PendingMigrationNote = mp.Pending, mp.Source, mp.Note
 		}
 	}
-	if rt.selfUpgrade.container != nil {
+	if rt.selfUpgrade.container != nil || localInstallKind() != "" {
 		return
 	}
 	plan.RollbackCommands = []string{
@@ -394,6 +397,12 @@ func (rt *Router) buildSelfUpgradePlan(ctx context.Context, target string) (self
 	ackFlag := " --ack "
 	if rt.selfUpgrade.container != nil {
 		plan.Command, ackFlag, plan.Steps = containerUpgradeCLI+" --version "+target, " --ack-breaking ", selfupgrade.ContainerSteps
+	}
+	switch localInstallKind() {
+	case installKindMacVM:
+		plan.Command = macVMUpgradeCommand
+	case installKindLocalDev:
+		plan.Command = localDevUpdateCommand
 	}
 	rt.fillPlanHost(&plan)
 	releases, fromFallback, err := rt.selfUpgrade.releasesWithSource(ctx)

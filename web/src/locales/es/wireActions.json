@@ -12,6 +12,8 @@
     "confirmBody": "Publica {{image}}, la imagen que la programación no desplegó."
   },
   "open": {
+    "restore": "Abrir restauración",
+    "move": "Abrir aplicación",
     "drive": "Abrir copias",
     "address": "Abrir homelab",
     "approval": "Abrir proyectos",
@@ -25,6 +27,7 @@
     "repo": "Abrir origen",
     "target": "Abrir destinos de copia",
     "disk": "Ampliar disco",
-    "scale": "Abrir escalado"
+    "scale": "Abrir escalado",
+    "promote": "Abrir la aplicación"
   }
 }

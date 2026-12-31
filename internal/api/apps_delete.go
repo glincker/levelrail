@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -32,8 +33,14 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
+	// An unreadable app must not skip the site check or the approval hold below.
+	svc, serr := rt.apps.GetDesiredService(r.Context(), name)
+	if serr != nil && !errors.Is(serr, store.ErrServiceNotFound) {
+		rt.internalError(w, "api: delete app: load failed", serr, slog.String("name", name))
+		return
+	}
 	// Checked for the requester; an approved replay has no caller of its own.
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && r.Context().Value(riskyApprovedKey{}) == nil {
+	if serr == nil && r.Context().Value(riskyApprovedKey{}) == nil {
 		if denied, derr := rt.siteDeniedWithApp(r, *svc); derr != nil {
 			rt.internalError(w, "api: delete app: check static sites failed", derr, slog.String("name", name))
 			return
@@ -43,16 +50,18 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	// The approval hold goes first so an opted-in project parks the delete; an approved replay skips both.
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp, rt.heldDeletePath(r, name, cleanupKinds)) {
+	if serr == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp, rt.heldDeletePath(r, name, cleanupKinds)) {
 		return
 	}
 	if r.Context().Value(riskyApprovedKey{}) == nil && rt.refuseIfProtectedEnvironment(w, r, name, hintDeleteProtected) {
 		return
 	}
-	if rt.removeK8sTargetApp(w, r, name) {
+	retained, err := rt.retainedDeployServicesStrict(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: delete app: list retained copies failed", err, slog.String("name", name))
 		return
 	}
-	if rt.retainedDeployServices(r.Context())[name] {
+	if retained[name] {
 		writeError(w, http.StatusConflict, "this is a retained copy of an earlier deploy that the platform manages; it is removed automatically")
 		return
 	}
@@ -64,8 +73,7 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: delete app not run", err, slog.String("name", name))
 		return
 	}
-	if err := rt.closeLANOpenForDelete(r.Context(), name); err != nil {
-		rt.internalError(w, "api: delete app: close network opening failed", err, slog.String("name", name))
+	if rt.detachAppForDelete(w, r, name) {
 		return
 	}
 	// Read while the app exists; nothing outside is touched before the delete succeeded.
@@ -77,7 +85,11 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	var undo *store.DesiredService
 	if !purge {
-		undo, _ = rt.apps.GetDesiredService(r.Context(), name)
+		// Without this read the delete would have no undo entry.
+		if undo, err = rt.apps.GetDesiredService(r.Context(), name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+			rt.internalError(w, "api: delete app: read for undo failed", err, slog.String("name", name))
+			return
+		}
 	}
 	// A closed tab must not stop the cleanup halfway and leave orphaned rows.
 	delCtx := context.WithoutCancel(r.Context())
@@ -92,7 +104,7 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	var willNotRestore []string
 	if st := rt.recentlyDeleted(); undo != nil && st != nil && rt.recentlyDeletedWindow(delCtx) > 0 {
 		willNotRestore = append(rt.undoLostCategories(delCtx, *undo), cleanup.undoCategories()...)
-		marks := appUndoMarks{Needs: willNotRestore, RemoveDNS: removeDNS, FirewallRules: rt.undoFirewallRules(delCtx, name)}
+		marks := appUndoMarks{Needs: willNotRestore, RemoveDNS: removeDNS, FirewallRules: rt.undoFirewallRules(delCtx, name), FunctionRoutes: rt.undoFunctionRoutes(delCtx, name), Sleep: rt.undoAppSleep(delCtx, name)}
 		if entry, ok := rt.deletedEntry(r, store.RecentlyDeletedApp, name, appUndoSnapshot{DesiredService: *undo, Undo: marks}, ""); ok {
 			// The reservation is written under the name lock, in deleteAppGuarded, before history is relied on.
 			if removeDNS {
@@ -101,7 +113,12 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 			delCtx = withSoftDelete(store.WithKeptRevisions(delCtx), func(c context.Context) error { return st.AddRecentlyDeleted(c, entry) })
 		}
 	}
-	teardownErr, err := rt.deleteApp(delCtx, name)
+	teardownErr, err := rt.deleteAppGuarded(delCtx, name, rt.approvedTargetGuard(delCtx))
+	var superseded *deployApprovalDecisionError
+	if errors.As(err, &superseded) {
+		writeError(w, superseded.status, superseded.reason)
+		return
+	}
 	if errors.Is(err, store.ErrServiceNotFound) {
 		if rt.repeatAppCleanup(w, r, name, cleanupKinds) {
 			return
@@ -137,7 +154,7 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	if teardownErr != nil {
 		answer(http.StatusAccepted, map[string]any{
-			"status":           "teardown_pending",
+			"status":           statusTeardownPending,
 			"message":          "app deleted, but its containers are not removed yet; teardown retries automatically",
 			"error":            teardownErr.Error(),
 			"will_not_restore": nonNilStrings(willNotRestore),
@@ -241,6 +258,31 @@ func releaseAppName(name string, l *appNameLock) func() {
 	}
 }
 
+// detachAppForDelete takes the cluster workload and the network opening away under the name lock, once
+// an approved replay proved the app is still the one it was filed for. true means the answer was written.
+func (rt *Router) detachAppForDelete(w http.ResponseWriter, r *http.Request, name string) bool {
+	defer lockAppName(name)()
+	if guard := rt.approvedTargetGuard(r.Context()); guard != nil {
+		if err := guard(store.DesiredService{Name: name}); err != nil {
+			var superseded *deployApprovalDecisionError
+			if errors.As(err, &superseded) {
+				writeError(w, superseded.status, superseded.reason)
+				return true
+			}
+			rt.internalError(w, "api: delete app: check approved target failed", err, slog.String("name", name))
+			return true
+		}
+	}
+	if rt.removeK8sTargetApp(w, r, name) {
+		return true
+	}
+	if err := rt.closeLANOpenForDelete(r.Context(), name); err != nil {
+		rt.internalError(w, "api: delete app: close network opening failed", err, slog.String("name", name))
+		return true
+	}
+	return false
+}
+
 // deleteApp removes name's desired state, tears its containers down and
 // drops its App row if it was the last member. A tombstone is written first
 // so a failed teardown (second return) is retried by the reconciler. Callers
@@ -257,6 +299,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	existing, err := rt.apps.GetDesiredService(ctx, name)
 	if err != nil {
 		return nil, fmt.Errorf("load app %q: %w", name, err)
+	}
+	// The single-app delete removes the cluster workload and its target first; no other path may drop such an app.
+	if err := rt.clusterDeleteBlock(ctx, name); err != nil {
+		return nil, err
 	}
 	if guard != nil {
 		if err := guard(*existing); err != nil {
@@ -318,8 +364,12 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 		return nil, fmt.Errorf("delete app %q: %w", name, err)
 	}
+	loadChecks.Drop(name)
+	// A second request approved after an undo must not delete the app again.
+	rt.closePendingApprovals(ctx, store.DeployApprovalActionDeleteApp, name)
 	// Under the name lock, so a same-name create cannot lose its own rules.
 	rt.removeAppFirewallRules(context.WithoutCancel(ctx), name, copies)
+	rt.removeAppFunctionRoutes(context.WithoutCancel(ctx), name, existing.Domains)
 	rt.markBranchDeploysRemoving(ctx, name)
 	// Previews are disposable, so a soft delete removes them too and undo does not bring them back.
 	previews := rt.markPRPreviewsRemoving(ctx, name)
@@ -345,6 +395,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	if soft == nil {
 		// Under the name lock, so the next app of this name starts unmuted. A soft delete keeps them for undo.
 		rt.forgetAppMutes(ctx, time.Now(), name)
+		rt.forgetDeployChecks(name)
 		rt.dropAppSourceMaps(ctx, name)
 	}
 	if vdb, ok := rt.vitalsDB(); ok {
@@ -440,7 +491,11 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	if existing.AppID != "" {
 		// Name lock covers the window where a same-name create has saved its row but not yet linked it.
 		unlockSweep := lockAppName(name)
-		groupName := rt.appGroupName(ctx, existing.AppID)
+		// The row is already gone: an unreadable group keeps its leftovers.
+		groupName, gerr := rt.appGroupName(ctx, existing.AppID)
+		if gerr != nil {
+			rt.logger.Warn("api: delete app: load app group failed", slog.String("error", gerr.Error()), slog.String("app_id", existing.AppID))
+		}
 		if groupName == name || isWholeAppDelete(ctx) {
 			rt.removeSitesOfEmptyApp(ctx, existing.AppID)
 		}
@@ -482,6 +537,22 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		teardownErr = fmt.Errorf("erase stored secrets of %q: %w", name, credErr)
 	}
 	return teardownErr, nil
+}
+
+// removePurgedAppNetwork retries the network removal a delete may have missed. A group that still
+// has services, or cannot be read, keeps its network.
+func (rt *Router) removePurgedAppNetwork(ctx context.Context, snapshot string) {
+	var svc store.DesiredService
+	finalizer := rt.deleteFinalizer()
+	if finalizer == nil || rt.appGroups == nil || json.Unmarshal([]byte(snapshot), &svc) != nil ||
+		svc.AppID == "" || !rt.appGroupEmpty(ctx, svc.AppID) {
+		return
+	}
+	nctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), rt.deleteTeardownTimeout())
+	defer cancel()
+	if err := finalizer.RemoveAppNetwork(nctx, svc.AppID, svc.NodeID); err != nil {
+		rt.logger.Warn("api: purge: remove app network failed, GC will retry", slog.String("error", err.Error()), slog.String("app_id", svc.AppID))
+	}
 }
 
 // removeAppCredentials erases the app's stored secrets, git source with its
@@ -657,8 +728,10 @@ func (rt *Router) teardownServiceContainers(name, nodeID string) {
 
 // removePrunedService stops a dropped compose service, then removes its image holders, rollback pins and images.
 // It runs in the background: the caller still holds the name lock and must not wait for a slow stop.
-func (rt *Router) removePrunedService(name, nodeID string) {
+func (rt *Router) removePrunedService(svc store.DesiredService) {
+	name, nodeID := svc.Name, svc.NodeID
 	rt.removeAppFirewallRules(context.Background(), name, nil)
+	rt.removeAppFunctionRoutes(context.Background(), name, svc.Domains)
 	finalizer := rt.deleteFinalizer()
 	if finalizer != nil {
 		if err := finalizer.Begin(context.Background(), name, nodeID); err != nil {
@@ -693,19 +766,22 @@ func (rt *Router) deleteComposeBackupsFor(ctx context.Context, app string) {
 	}
 }
 
-func (rt *Router) appGroupName(ctx context.Context, appID string) string {
+// appGroupName is "" for a group that does not exist; a failed read is an error, never "".
+func (rt *Router) appGroupName(ctx context.Context, appID string) (string, error) {
 	g, ok := rt.appGroups.(interface {
 		GetApp(ctx context.Context, id string) (store.App, error)
 	})
 	if !ok {
-		return ""
+		return "", nil
 	}
 	app, err := g.GetApp(ctx, appID)
-	if err != nil {
-		rt.logger.Warn("api: delete app: load app group failed", slog.String("error", err.Error()), slog.String("app_id", appID))
-		return ""
+	if errors.Is(err, store.ErrAppNotFound) {
+		return "", nil
 	}
-	return app.Name
+	if err != nil {
+		return "", fmt.Errorf("load app group %q: %w", appID, err)
+	}
+	return app.Name, nil
 }
 
 // appGroupEmpty reports whether appID has no member services left. An unreadable list counts as not empty.

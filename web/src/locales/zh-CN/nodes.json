@@ -63,13 +63,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "Agent 二进制文件",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "服务"
     },
     "podmanLabel": "使用 Podman 运行",
     "podmanHint": "Rootful Podman。agent 会挂载 /run/podman/podman.sock，因此必须先启用该 socket（见下方命令）。",
     "podmanSocketLabel": "Podman 前置条件（在新机器上运行一次）",
     "binaryLabel": "或者运行 agent 二进制文件",
     "binaryHint": "适用于 agent 容器无法运行 Docker 的机器，或者你自己管理服务的情况。",
+    "serviceLabel": "安装为 systemd 服务",
+    "serviceHint": "在新的 Linux 机器上依次运行这两行。脚本会在缺少 Docker 时安装它，下载 agent 并启动。",
     "tokenLabel": "加入令牌",
     "fallbackLabel": "注册命令",
     "fallbackHint": "此控制平面没有返回现成的命令，因此这一条是根据上面的地址生成的。",
@@ -1155,6 +1158,7 @@
       "fault": "硬件故障：",
       "ok": "未发现硬件故障。",
       "notRead": "未读取硬件状态",
+      "okPartial": "已读取的数据中未发现故障。部分磁盘无法检查。",
       "partial": "检查范围不完整（没有磁盘 SMART，或代理运行在容器中）。"
     },
     "title": "健康时间线",
@@ -1589,5 +1593,17 @@
     "unreadable": "目前无法读取。",
     "keptPrevious": "目前无法读取。保留已接受的副本。",
     "same": "与基线没有差异。"
+  },
+  "paste": {
+    "ssh": {
+      "label": "粘贴 SSH 命令",
+      "accepts": "ssh 命令、ssh:// 地址，以及 SSH 配置中的一个 Host 块",
+      "what": "SSH 目标",
+      "key": "已忽略密钥文件路径，请在下一步选择或粘贴密钥。",
+      "refused": {
+        "route": "ProxyJump、ProxyCommand 等选项会改变连接路径，暂不支持。",
+        "several": "包含多个 Host 块，请只粘贴一个。"
+      }
+    }
   }
 }

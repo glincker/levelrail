@@ -62,7 +62,7 @@ func printNotificationDeliveriesTable(out io.Writer, deliveries []notificationDe
 		_, _ = fmt.Fprintln(out, "no recorded deliveries")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tTRIGGER\tSTATUS\tERROR")
 	for _, d := range deliveries {
 		status := "ok"
@@ -78,6 +78,7 @@ func channelsDeliveriesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s channels deliveries <id> [flags]
   %[1]s channels deliveries retry <channel> <delivery> [flags]
+  %[1]s channels deliveries retry <channel> --failed [flags]
 
 Lists a channel's recorded send history (deploy outcomes, alert rules,
 and test sends), newest first.
@@ -95,21 +96,78 @@ Flags:
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
 }
 
+// retryScanLimit asks for every delivery the server will search on retry; it caps this itself.
+const retryScanLimit = 200
+
 func runChannelsDeliveriesRetry(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels deliveries retry", "print the result as JSON to stdout and nothing else", stderr)
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s channels deliveries retry <channel> <delivery> [flags]\n\nSends a failed delivery again.\n\nFlags:\n", prog))
+	var failed bool
+	fs.BoolVar(&failed, "failed", false, "send each failed delivery no retry has delivered again, oldest first")
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s channels deliveries retry <channel> <delivery> [flags]\n  %[1]s channels deliveries retry <channel> --failed [flags]\n\nSends a failed delivery again. --failed covers the newest %[2]d deliveries; one that\na later retry already delivered is skipped, though it stays listed as failed.\n\nFlags:\n", prog, retryScanLimit))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
-	pos, ok := requireArgs(fs, stderr, prog, "channels deliveries retry", "a channel id and a delivery id", 2)
+	want, label := 2, "a channel id and a delivery id"
+	if failed {
+		want, label = 1, "a channel id"
+	}
+	pos, ok := requireArgs(fs, stderr, prog, "channels deliveries retry", label, want)
 	if !ok {
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if failed {
+		return retryFailedDeliveries(context.Background(), client, pos[0], stdout, stderr, jsonOut, of)
+	}
 	if err := client.RetryNotificationDelivery(context.Background(), pos[0], pos[1]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("retry delivery %q: %w", pos[1], err))
 	}
 	res := map[string]string{"channel_id": pos[0], "delivery_id": pos[1], "status": "sent"}
 	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "delivery %s sent again\n", pos[1]) })
+}
+
+type retryFailedResult struct {
+	ChannelID string `json:"channel_id"`
+	Sent      int    `json:"sent"`
+	Failed    int    `json:"failed"`
+}
+
+func retryFailedDeliveries(ctx context.Context, client *Client, channel string, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+	deliveries, err := client.ListNotificationDeliveries(ctx, channel, retryScanLimit)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list notification deliveries for channel %q: %w", channel, err))
+	}
+	res := retryFailedResult{ChannelID: channel}
+	// An event is done once any retry of it succeeded, and is sent at most once per run.
+	done := map[string]bool{}
+	for _, d := range deliveries {
+		if d.Success && d.RetryOf != "" {
+			done[d.RetryOf] = true
+		}
+	}
+	// Oldest first: each retry records a new row, which pushes the oldest out of the server's search.
+	for i := len(deliveries) - 1; i >= 0; i-- {
+		d := deliveries[i]
+		if d.Success || d.Trigger == "alert-held" {
+			continue
+		}
+		event := d.RetryOf
+		if event == "" {
+			event = d.ID
+		}
+		if done[event] {
+			continue
+		}
+		done[event] = true
+		if err := client.RetryNotificationDelivery(ctx, channel, d.ID); err != nil {
+			res.Failed++
+			_, _ = fmt.Fprintf(stderr, "delivery %s failed again: %v\n", d.ID, err)
+			continue
+		}
+		res.Sent++
+	}
+	return partialExit(writeResult(stdout, stderr, of, res, func() {
+		_, _ = fmt.Fprintf(stdout, "%d sent again, %d failed again\n", res.Sent, res.Failed)
+	}), res.Failed)
 }

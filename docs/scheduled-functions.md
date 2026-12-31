@@ -49,6 +49,8 @@ the wall clock of the job's IANA time zone. A wall time skipped by a daylight
 saving jump runs once, an hour later. A wall time repeated by a fall-back runs
 once.
 
+`jobs list`, `jobs get` and `jobs next` also say the schedule in words with the time zone, for example `on Monday through Friday at 09:00 (America/New_York)`. A line that cannot be said plainly is shown only as cron.
+
 ## What a call looks like
 
 The control plane sends the method and path to the app's published port, with

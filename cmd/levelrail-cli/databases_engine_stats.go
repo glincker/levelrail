@@ -52,7 +52,7 @@ func runDatabasesEngineStats(prog string, args []string, stdout, stderr io.Write
 
 func printEngineStats(out io.Writer, st apiclient.DatabaseEngineStats) {
 	_, _ = fmt.Fprintf(out, "engine: %s    total: %d\n", safeTerminalText(st.Engine), st.Total)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	if len(st.Objects) > 0 {
 		_, _ = fmt.Fprintln(tw, "\nOBJECT\tCOUNT")
 		for _, o := range st.Objects {

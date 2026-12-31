@@ -56,7 +56,7 @@ func runAppsVisitors(prog string, args []string, stdout, stderr io.Writer, looku
 		if !v.OldestKept.IsZero() {
 			_, _ = fmt.Fprintf(stdout, "data since %s\n", v.OldestKept.UTC().Format("2006-01-02 15:04 UTC"))
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		pages, head := v.TopPaths, "REQUESTS"
 		if v.PagesOnly {
 			c := v.Classes

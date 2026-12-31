@@ -818,7 +818,14 @@
     }
   },
   "approvalPrompt": {
-    "title": "Deployment-Freigabe",
+    "title": "Freigabeanfrage",
+    "titleByAction": {
+      "deploy": "Deployment-Freigabe",
+      "promote": "Promotion-Freigabe",
+      "delete_app": "Lösch-Freigabe",
+      "restore_app": "Wiederherstellungs-Freigabe",
+      "release_group": "Release-Freigabe"
+    },
     "checking": "Anfrage wird geladen...",
     "loadError": "Die Anfrage konnte nicht geladen werden. Möglicherweise fehlt Ihnen der Zugriff.",
     "decided": "Über diese Anfrage wurde bereits entschieden oder sie ist abgelaufen.",
@@ -830,8 +837,9 @@
     "askedBy": "Angefragt von",
     "changes": "Änderung",
     "done": "Fertig",
-    "stepUpReason": "Das Genehmigen eines Deploys für {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
+    "stepUpReason": "Die Freigabe dieser Anfrage für {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
     "change": {
+      "release_group": "Gruppe freigeben",
       "deploy": "{{image}} deployen",
       "promote": "{{image}} promoten",
       "delete_app": "Die App löschen",
@@ -847,12 +855,18 @@
   "approvalBanner": {
     "approved": "Genehmigt: {{app}} zielt jetzt auf {{image}}.",
     "approveError": "Genehmigung nicht möglich.",
-    "rejected": "Deploy-Genehmigung abgelehnt.",
+    "rejected": "Anfrage abgelehnt.",
     "rejectError": "Ablehnung nicht möglich.",
     "titleDeploy": "Deploy nach",
     "titlePromote": "Übernahme nach",
     "awaiting": "wartet auf Genehmigung.",
     "requestedBy": "Angefordert von {{name}}. Diese Umgebung ist geschützt: Ein anderer, ausreichend berechtigter Benutzer muss sie genehmigen, bevor sie deployt wird.",
+    "requestedByAction": {
+      "delete_app": "Angefordert von {{name}}. Diese Umgebung ist geschützt: Ein anderer, ausreichend berechtigter Benutzer muss das Löschen genehmigen, bevor die App gelöscht wird.",
+      "restore_app": "Angefordert von {{name}}. Diese Umgebung ist geschützt: Ein anderer, ausreichend berechtigter Benutzer muss die Wiederherstellung genehmigen, bevor die App wiederhergestellt wird."
+    },
+    "progressAction": "Bisher {{received}} von {{required}} verschiedenen Genehmigern. Die Aktion läuft, wenn der letzte genehmigt.",
+    "approvedRestore": "Genehmigt: {{app}} wurde wiederhergestellt und ist gestoppt. Starte die App, wenn du bereit bist.",
     "reject": "Ablehnen",
     "approve": "Genehmigen",
     "approving": "Wird genehmigt...",
@@ -1314,5 +1328,13 @@
     "placeholder": "Kurze Notiz hinzufügen, z. B. nicht hierauf zurücksetzen",
     "save": "Notiz speichern",
     "failed": "Die Notiz konnte nicht gespeichert werden."
+  },
+  "perDay": {
+    "title": "Deploys pro Tag (UTC)",
+    "day": "{{date}}: {{succeeded}} erfolgreich, {{failed}} fehlgeschlagen"
+  },
+  "specResult": {
+    "failed": "Fehlgeschlagen",
+    "started": "Gestartet"
   }
 }

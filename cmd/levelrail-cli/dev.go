@@ -1,8 +1,8 @@
 package main
 
 import (
+	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -20,6 +20,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/fsacl"
 	"github.com/glincker/levelrail/internal/localmode"
+	"github.com/glincker/levelrail/internal/macosrt"
 )
 
 const (
@@ -43,12 +44,14 @@ type devOptions struct {
 	dataDir   string
 	noOpen    bool
 	reset     bool
-	bin       string
-	image     string
-	jsonOut   bool
-	helpOnly  bool
-	user      string
-	ttl       time.Duration
+	// freshEngine accepts an engine that does not hold the data.
+	freshEngine bool
+	bin         string
+	image       string
+	jsonOut     bool
+	helpOnly    bool
+	user        string
+	ttl         time.Duration
 }
 
 func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, error) {
@@ -69,6 +72,7 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 	fs.StringVar(&o.dataDir, "data-dir", "", "where the local instance keeps its data (default: a per-user directory, env "+envDevDataDir+")")
 	fs.BoolVar(&o.noOpen, "no-open", false, "do not open the dashboard in a browser")
 	fs.BoolVar(&o.reset, "reset", false, "delete the local instance's data and start fresh")
+	fs.BoolVar(&o.freshEngine, "fresh-engine", false, "start empty on an engine that does not hold this instance's data")
 	fs.StringVar(&o.bin, "bin", "", "control plane binary to run (default: next to this binary, then PATH, env "+envDevControlPlan+")")
 	fs.StringVar(&o.image, "image", "", "run this server image in Docker instead of a binary, macOS and Windows (default without a binary: the image of this CLI's version, env "+envDevImage+")")
 	fs.BoolVar(&o.jsonOut, "json", false, "status, login, login-link and reset-password: print the result as JSON")
@@ -120,6 +124,7 @@ Flags:
   --data-dir DIR    data directory (default: per-user, env %[2]s)
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
+  --fresh-engine    start empty on an engine that does not hold this instance's data
   --bin PATH        control plane binary (default: next to this binary, then PATH, env %[3]s)
   --image REF       run this server image in Docker (macOS and Windows, env %[4]s)
   --json            status, login, login-link and reset-password: print JSON
@@ -255,6 +260,9 @@ func runDev(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 			}
 		}
 	}
+	if rootGuard(stderr, prog, "dev", []string{cmp.Or(o.sub, "start")}, o.dataDir) {
+		return exitUsage
+	}
 	switch sub := o.sub; sub {
 	case "stop":
 		return devStop(prog, o, stdout, stderr)
@@ -279,6 +287,9 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev: %v%s\n", prog, err, devNoDockerHint(prog, runtime.GOOS, err, lookupEnv))
 		return exitValidation
+	}
+	if small := engineSizeWarning(context.Background(), sock, lookupEnv); small != "" {
+		_, _ = fmt.Fprintln(stderr, small)
 	}
 	bin, box, err := devServerFor(prog, o, sock, stdout, lookupEnv)
 	if err != nil {
@@ -310,7 +321,8 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 	defer stop()
 	ctx, halt := context.WithCancel(ctx)
 	defer halt()
-	sup := &devSupervisor{halt: halt, prog: prog, opts: o, bin: bin, box: box, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
+	sup := &devSupervisor{halt: halt, prog: prog, opts: o, bin: bin, box: box, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr, lookupEnv: lookupEnv}
+	sup.engineAnswered = strings.HasPrefix(engineHost(sock), "unix://") && localmode.PingEngine(ctx, sock) == nil
 	return sup.run(ctx)
 }
 
@@ -319,7 +331,7 @@ func devNoDockerHint(prog, goos string, err error, lookupEnv func(string) (strin
 	if goos != "darwin" || !errors.Is(err, localmode.ErrDockerUnreachable) {
 		return ""
 	}
-	return "\nOr run it without Docker in a private VM: " + vmCommand(prog, "init", lookupEnv)
+	return "\n" + macosrt.RemoteHint() + "\nOr run it without Docker in a private VM: " + vmCommand(prog, "init", lookupEnv)
 }
 
 type devSupervisor struct {
@@ -332,6 +344,8 @@ type devSupervisor struct {
 	change         *portSwitch
 	halt           context.CancelFunc // ends the run on a stop request file
 	stdout, stderr io.Writer
+	lookupEnv      func(string) (string, bool)
+	engineAnswered bool // the engine answered when the run began
 }
 
 func (s *devSupervisor) run(ctx context.Context) int {
@@ -460,6 +474,12 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 	werr := waitErr
 	if ctx.Err() != nil {
 		_, _ = fmt.Fprintln(s.stdout, "stopped")
+		return exitOK, false
+	}
+	if s.waitForEngine(ctx) {
+		return exitOK, true
+	}
+	if ctx.Err() != nil {
 		return exitOK, false
 	}
 	var ee *exec.ExitError
@@ -599,9 +619,7 @@ func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
 		res.Container = st.Container
 	}
 	if o.jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		if err := enc.Encode(res); err != nil {
+		if err := writeJSONValue(stdout, res); err != nil {
 			_, _ = fmt.Fprintf(stderr, "%s dev status: %v\n", prog, err)
 			return exitNetwork
 		}

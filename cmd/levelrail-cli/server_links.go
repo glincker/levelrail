@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"cmp"
 	"context"
 	"errors"
@@ -136,7 +135,7 @@ func (c *serverLinkCmd) list() int {
 			c.say("no links\n")
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tOTHER SERVER\tSTATE\tCONNECTION\tGRANTS\tCREATED")
 		for _, l := range res.Links {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\n", l.ID, sanitizeServerText(l.Name), sanitizeServerText(l.PeerName), l.State, connectionWord(l), len(l.Grants), l.CreatedAt.Local().Format(time.DateTime))
@@ -222,7 +221,7 @@ func (c *serverLinkCmd) status() int {
 			c.say("the other server shares no apps with this one\n")
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PROJECT\tAPP\tHEALTH\tVERSION\tLAST DEPLOY\tAT")
 		for _, a := range st.Apps {
 			at := "-"
@@ -358,7 +357,7 @@ func (c *serverLinkCmd) confirm() int {
 			return usageError(c.stderr, c.prog, "server-links confirm needs --phrase when there is no terminal")
 		}
 		_, _ = fmt.Fprint(c.stderr, "Type the phrase the OTHER server shows: ")
-		phrase, _ = bufio.NewReader(stdinSource).ReadString('\n')
+		phrase, _ = readTyped(stdinSource)
 		if phrase = strings.TrimSpace(phrase); phrase == "" {
 			return usageError(c.stderr, c.prog, "no phrase was typed; nothing was sent")
 		}

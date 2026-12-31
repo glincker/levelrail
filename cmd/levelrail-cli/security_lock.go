@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -64,7 +63,7 @@ func confirmLockWord(stdin io.Reader, stderr io.Writer, spec lockSpec, given str
 		return newValidationError("security %s needs the word %s typed out but input is disabled: pass --confirm %s (--yes does not replace it)", spec.verb, spec.word, spec.word)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s\nType %s to continue: ", spec.effect, spec.word)
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
+	line, _ := readTyped(stdin)
 	if strings.TrimSpace(line) != spec.word {
 		return newValidationError("cancelled: the word %s was not typed; nothing was sent", spec.word)
 	}

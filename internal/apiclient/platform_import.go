@@ -62,6 +62,27 @@ type PlatformImportReport struct {
 	Counts   map[string]int         `json:"counts"`
 	Notes    []string               `json:"notes,omitempty"`
 	Backups  *PlatformImportBackups `json:"backups,omitempty"`
+	// Journal lists the backup targets, schedules and channels an apply created, for undo.
+	Journal []PlatformImportRecord `json:"journal,omitempty"`
+}
+
+// PlatformImportRecord is one journal entry of an apply.
+type PlatformImportRecord struct {
+	Kind        string `json:"kind"`
+	Name        string `json:"name"`
+	ID          string `json:"id,omitempty"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	Cron        string `json:"cron,omitempty"`
+	PauseFailed bool   `json:"pause_failed,omitempty"`
+}
+
+// PlatformImportUndoItem is what undo did with one journal entry.
+type PlatformImportUndoItem struct {
+	Kind   string `json:"kind"`
+	Name   string `json:"name"`
+	ID     string `json:"id,omitempty"`
+	Action string `json:"action"`
+	Reason string `json:"reason,omitempty"`
 }
 
 // PlatformImportBackups is the schedule half of the backup plan.
@@ -91,4 +112,14 @@ func (c *Client) ApplyPlatformImport(ctx context.Context, req PlatformImportRequ
 	var out PlatformImportReport
 	err := c.do(ctx, http.MethodPost, "/api/v1/imports/platform/apply", req, &out)
 	return out, err
+}
+
+// UndoPlatformImport calls POST /api/v1/imports/platform/undo.
+func (c *Client) UndoPlatformImport(ctx context.Context, journal []PlatformImportRecord) ([]PlatformImportUndoItem, error) {
+	var out struct {
+		Items []PlatformImportUndoItem `json:"items"`
+	}
+	body := map[string][]PlatformImportRecord{"journal": journal}
+	err := c.do(ctx, http.MethodPost, "/api/v1/imports/platform/undo", body, &out)
+	return out.Items, err
 }

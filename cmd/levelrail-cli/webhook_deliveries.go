@@ -69,7 +69,7 @@ func runWebhookDeliveriesList(prog string, args []string, stdout, stderr io.Writ
 			_, _ = fmt.Fprintln(stdout, "no attempts logged")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tEVENT\tATTEMPT\tHTTP\tMS\tWHEN\tERROR")
 		for _, d := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%s\t%s\n", d.ID, d.Event, d.Attempt, d.StatusCode, d.DurationMS, d.CreatedAt, dash(d.Error))

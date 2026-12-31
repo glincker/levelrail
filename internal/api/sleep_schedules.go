@@ -467,17 +467,25 @@ func (rt *Router) runSleepSchedule(ctx context.Context, s store.SleepSchedule, a
 	return sleepPlanSummary(action, plan)
 }
 
-// sleepPlanSummary is the one line recorded as a schedule's last result.
+// sleepRunNowPrefix marks the recorded result of a run started by hand.
+const sleepRunNowPrefix = "run now: "
+
+// sleepPlanSummary is the one line recorded as a schedule's last result. It starts with
+// "<action> failed:" when an item failed, which sleepRunFailed reads back.
 func sleepPlanSummary(action string, plan sleepBulkPlan) string {
 	parts := make([]string, 0, len(plan.Items))
+	head := action + ": "
 	for _, it := range plan.Items {
+		if it.Status == bulkFailed || (it.Status == bulkSkipped && len(it.Reasons) > 0 && it.Reasons[len(it.Reasons)-1].Code == bulkReasonDatabaseNotReady) {
+			head = action + " failed: "
+		}
 		part := it.Name + " " + it.Status
 		if it.Status != bulkDone && len(it.Reasons) > 0 {
 			part += " (" + it.Reasons[len(it.Reasons)-1].Code + ")"
 		}
 		parts = append(parts, part)
 	}
-	return action + ": " + strings.Join(parts, ", ")
+	return head + strings.Join(parts, ", ")
 }
 
 // dueSleepAction returns the latest action that fell due in (after, now]; older ones are superseded.

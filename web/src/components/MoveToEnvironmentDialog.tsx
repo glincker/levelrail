@@ -72,11 +72,14 @@ export function MoveToEnvironmentDialog({
         confirm: targetProtected,
       },
       {
-        onSuccess: () => {
+        onSuccess: (result) => {
           setOpen(false)
+          const pending = 'pending_approval' in result
           toast.add({
-            title: t('tagEnv.saved', { name: appName }),
-            type: 'success',
+            title: t(pending ? 'tagEnv.pending' : 'tagEnv.saved', {
+              name: appName,
+            }),
+            type: pending ? 'info' : 'success',
           })
         },
       },

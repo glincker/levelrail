@@ -23,6 +23,7 @@ import {
 } from '../../components/domains/DomainsHero'
 import { DomainsNextAction } from '../../components/domains/DomainsNextAction'
 import {
+  expiryMarks,
   hostOf,
   isExpiring,
   isOwnDomain,
@@ -55,6 +56,7 @@ const AddDomainsDialog = lazy(() =>
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 import { CopyListView } from '../../components/CopyListView'
 import { DomainTools } from '../../components/domainMove/DomainTools'
+import { RedirectsCsvTools } from '../../components/domains/RedirectsCsvTools'
 import { PageTemplate } from '../../components/shell/PageTemplate'
 import { LazySourceFilterBar } from '../../components/cloudflareSource/lazy'
 import {
@@ -248,6 +250,7 @@ function DomainsPage() {
             attention={attention}
             expiring={expiring}
             httpsOff={httpsOff}
+            certificates={expiryMarks(domains, certByDomain)}
             help={help}
             actions={
               <>
@@ -321,6 +324,7 @@ function DomainsPage() {
                       partial={query !== '' || status !== 'all'}
                     />
                     <DomainTools domains={domains} apps={appChoices} />
+                    <RedirectsCsvTools />
                     <Suspense fallback={null}>
                       <SavedViewsMenu
                         list="domains"

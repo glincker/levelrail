@@ -92,7 +92,7 @@ func cloudflareWorkersCommands(pages bool) map[string]apiCmd {
 }
 
 func printCloudflareWorkers(w io.Writer, l apiclient.CloudflareWorkersList, pages bool) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	if pages {
 		_, _ = fmt.Fprintln(tw, "PROJECT\tBRANCH\tDOMAINS\tLATEST\tSTATUS")
 		for _, p := range l.Pages {
@@ -119,7 +119,7 @@ func printCloudflareWorkers(w io.Writer, l apiclient.CloudflareWorkersList, page
 }
 
 func printCloudflareDeployments(w io.Writer, l apiclient.CloudflareDeployments, pages bool) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCREATED\tBY\tMESSAGE\tACTIVE")
 	for _, d := range l.Deployments {
 		by := d.Author
@@ -130,7 +130,7 @@ func printCloudflareDeployments(w io.Writer, l apiclient.CloudflareDeployments, 
 		if d.Active {
 			active = "active"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.ID, d.CreatedAt, orDash(by), orDash(d.Message), orDash(active))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.ID, d.CreatedAt, orDash(by), orDash(flattenCell(d.Message)), orDash(active))
 	}
 	_ = tw.Flush()
 }

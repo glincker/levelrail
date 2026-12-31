@@ -94,7 +94,7 @@ func selectPurgeTargets(ctx context.Context, tx *sql.Tx, q purgeSelect, cutoff t
 		}
 		targets = append(targets, t)
 	}
-	if err := rows.Close(); err != nil {
+	if err := closeRows(rows); err != nil {
 		return nil, fmt.Errorf("store: purge tokens: close library rows: %w", err)
 	}
 	left := limit - len(targets)
@@ -114,7 +114,7 @@ func selectPurgeTargets(ctx context.Context, tx *sql.Tx, q purgeSelect, cutoff t
 		}
 		targets = append(targets, t)
 	}
-	if err := lrows.Close(); err != nil {
+	if err := closeRows(lrows); err != nil {
 		return nil, fmt.Errorf("store: purge tokens: close mirror rows: %w", err)
 	}
 	return targets, nil

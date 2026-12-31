@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -44,6 +45,7 @@ type rdapItem struct {
 	ok      bool
 	expires time.Time
 	at      time.Time
+	err     error
 }
 
 // RDAP looks up registrars through the IANA bootstrap. The client must be
@@ -73,8 +75,22 @@ func (r *RDAP) Registrar(ctx context.Context, domain string) (RegistrarHint, boo
 // Expiration returns the registrar expiration date, ok false when the lookup
 // failed or the registry publishes no expiration event.
 func (r *RDAP) Expiration(ctx context.Context, domain string) (time.Time, bool) {
+	at, err := r.ExpirationReason(ctx, domain)
+	return at, err == nil
+}
+
+// ExpirationReason is Expiration with why the date is unknown.
+func (r *RDAP) ExpirationReason(ctx context.Context, domain string) (time.Time, error) {
 	it, ok := r.item(ctx, domain)
-	return it.expires, ok && !it.expires.IsZero()
+	switch {
+	case !ok:
+		return time.Time{}, errors.New("rdap: not a registrable domain")
+	case it.err != nil:
+		return time.Time{}, it.err
+	case it.expires.IsZero():
+		return time.Time{}, errors.New("rdap: the registry publishes no expiration date")
+	}
+	return it.expires, nil
 }
 
 func (r *RDAP) item(ctx context.Context, domain string) (rdapItem, bool) {
@@ -93,23 +109,30 @@ func (r *RDAP) item(ctx context.Context, domain string) (rdapItem, bool) {
 		defer cancel()
 		it := r.lookup(lctx, domain)
 		it.at = time.Now()
-		r.mu.Lock()
-		r.m[domain] = it
-		r.mu.Unlock()
+		// A failed lookup is not cached, so the next check can succeed.
+		if it.err == nil {
+			r.mu.Lock()
+			r.m[domain] = it
+			r.mu.Unlock()
+		}
 		return it, nil
 	})
 	return v.(rdapItem), true
 }
 
 func (r *RDAP) lookup(ctx context.Context, domain string) rdapItem {
-	bases, err := r.bases(ctx, domain[strings.LastIndex(domain, ".")+1:])
-	if err != nil || len(bases) == 0 {
-		return rdapItem{}
+	tld := domain[strings.LastIndex(domain, ".")+1:]
+	bases, err := r.bases(ctx, tld)
+	if err != nil {
+		return rdapItem{err: fmt.Errorf("rdap: fetch the registry list: %w", err)}
+	}
+	if len(bases) == 0 {
+		return rdapItem{err: fmt.Errorf("rdap: no registry service for .%s", tld)}
 	}
 	base := strings.TrimSuffix(bases[0], "/")
 	body, err := r.get(ctx, base+"/domain/"+url.PathEscape(domain))
 	if err != nil {
-		return rdapItem{}
+		return rdapItem{err: fmt.Errorf("rdap: registry lookup: %w", err)}
 	}
 	var it rdapItem
 	it.hint, it.ok = ParseRDAPRegistrar(body)

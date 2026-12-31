@@ -17,7 +17,11 @@
     "slo_burn": "Taux de consommation du SLO",
     "version_skew": "Mise à jour de version disponible",
     "budget_threshold": "Seuil de budget",
-    "deploy_duration_regression": "Régression de la durée de déploiement"
+    "deploy_duration_regression": "Régression de la durée de déploiement",
+    "queue_backlog": "File en retard",
+    "queue_failures": "Échecs dans la file",
+    "replica_lag": "Retard de la copie de base de données",
+    "backup_duration": "Sauvegarde trop longue"
   },
   "comparators": {
     "gt": "> (supérieur à)",
@@ -48,6 +52,20 @@
     "addressRequired": "L'adresse de destination est obligatoire",
     "destinationRequired": "La destination est obligatoire",
     "email": "Doit être une adresse e-mail valide",
-    "url": "Doit être une URL valide"
+    "url": "Doit être une URL valide",
+    "chooseQueue": "Choisissez une file",
+    "zeroOrMore": "Saisissez un entier de 0 ou plus"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}} : plus de {{count}} tâches en attente pendant {{window}}",
+    "queue_failures": "{{queue}} : plus de {{count}} échecs en {{window}}",
+    "replica_lag": "Une copie en lecture d'une base de données dépasse la limite de retard (toute la plateforme)",
+    "backup_duration": "Une sauvegarde prend beaucoup plus de temps que d'habitude (toute la plateforme)"
+  },
+  "value": {
+    "queue_backlog": "{{count}} en attente",
+    "queue_failures": "{{count}} en échec",
+    "replica_lag": "Copies en retard : {{count}}",
+    "backup_duration": "Sauvegardes lentes : {{count}}"
   }
 }

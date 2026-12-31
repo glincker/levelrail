@@ -237,7 +237,7 @@ func onCallIssueText(i apiclient.OnCallIssue) string {
 }
 
 func printOnCallSpans(out io.Writer, spans []apiclient.OnCallSpan) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "FROM\tUNTIL\tON CALL\tREACHES\tWHY")
 	for _, sp := range spans {
 		why := make([]string, 0, len(sp.Issues))

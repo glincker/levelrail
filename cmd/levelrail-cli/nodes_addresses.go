@@ -48,7 +48,7 @@ func printNetworkRegister(out io.Writer, reg apiclient.NetworkRegister) {
 		_, _ = fmt.Fprintln(out, "nothing to show")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ADDRESS\tSCOPE\tSOURCE\tOWNER\tCONFLICT")
 	for _, a := range reg.Addresses {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\n", a.Address, a.Scope, strings.Join(a.Sources, ","), strings.Join(a.Owners, ","), a.Conflict)

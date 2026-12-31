@@ -1,5 +1,5 @@
 {
-  "intro": "This app may keep its data in a SQLite file. You can move it into a managed Postgres database.",
+  "intro": "If this app keeps its data in a SQLite file, you can move it into a managed Postgres database.",
   "open": "Move to Postgres",
   "title": "Move SQLite to Postgres",
   "description": "Plan, rehearse a copy into an empty database, then switch. The file is never changed.",

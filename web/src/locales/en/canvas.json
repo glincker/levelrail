@@ -687,7 +687,8 @@
     "headline": {
       "empty": "Nothing is deployed yet",
       "ok": "Everything looks healthy",
-      "attention": "Things that need attention: {{total}}"
+      "attention": "Things that need attention: {{total}}",
+      "unknown": "Some checks are unavailable"
     },
     "running": "Running: {{running}} of {{total}} apps and databases",
     "loading": "Loading the overview...",
@@ -731,6 +732,7 @@
       "memory": "Memory",
       "disk": "Disk",
       "hint": "Percentages show the fullest server in each place."
-    }
+    },
+    "retry": "Retry"
   }
 }

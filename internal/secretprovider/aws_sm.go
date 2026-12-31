@@ -123,9 +123,9 @@ func (r *Resolver) callAWS(ctx context.Context, cfg Config, token, target string
 	if err != nil {
 		return fmt.Errorf("%s: %w", cfg.Type, err)
 	}
-	secretmask.Add(creds.SecretAccessKey)
+	secretmask.AddOwned(cloudTokenMaskOwner(cfg), creds.SecretAccessKey)
 	if creds.SessionToken != "" {
-		secretmask.Add(creds.SessionToken)
+		secretmask.AddOwned(cloudTokenMaskOwner(cfg), creds.SessionToken)
 	}
 	base, selfHosted, err := r.endpoint(cfg)
 	if err != nil {

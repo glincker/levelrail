@@ -169,6 +169,31 @@
       "deniedCount": "Connexions refusées : {{total}}",
       "deniedHint": "Abandonnées selon l'adresse de destination, quelle que soit la façon dont l'app résout les noms.",
       "deniedTitle": "Connexions refusées"
+    },
+    "proposal": {
+      "toggle": "Proposer une liste d'autorisation d'après les hôtes observés",
+      "off": {
+        "query_log_off": "Le journal des requêtes DNS est désactivé ; aucun hôte à proposer.",
+        "privacy_counters_only": "Le journal ne conserve que des compteurs, pas les noms d'hôte.",
+        "persistence_off": "Le journal n'est pas enregistré, il n'y a pas d'historique.",
+        "unavailable": "Le journal des requêtes DNS n'est pas disponible."
+      },
+      "noData": "Aucun hôte externe observé pour le moment.",
+      "window": "Observé sur {{hours}} heures des {{days}} derniers jours.",
+      "cannotSee": "Les connexions vers des IP, les ports, les requêtes hors du DNS du maillage et les autres serveurs ne sont pas visibles.",
+      "watching": "Observation en cours. Proposition prête : {{when}}.",
+      "unknown": "plus tard",
+      "retentionShort": "Le journal ne garde que {{hours}} heures ; des hôtes rares peuvent manquer.",
+      "tick": "Autoriser {{host}}",
+      "portFor": "Ports pour {{host}}",
+      "allowed": "Déjà autorisé",
+      "lookups": "Requêtes DNS : {{total}}",
+      "truncated": "{{hidden}} hôtes supplémentaires ne sont pas affichés.",
+      "skipped": "Exclus : {{names}}",
+      "saveNote": "Le port 443 est une supposition, vérifiez chaque port. Enregistrer active la liste d'autorisation : le reste est bloqué.",
+      "early": "Enregistrer avant la fin de l'observation",
+      "save": "Autoriser les hôtes cochés",
+      "saved": "Liste d'autorisation enregistrée"
     }
   },
   "serviceMap": {

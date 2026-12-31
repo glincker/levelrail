@@ -2,10 +2,12 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
@@ -73,7 +75,76 @@ func (rt *Router) logDrainFixCommand(app string, d store.LogDrain) string {
 	return rt.cliName() + " apps log-drain set " + attention.ShellArg(app) + " " + flags
 }
 
-// logDrainAttentionItems warns for each visible app whose logs are not reaching their drain.
+// missedLogsItem warns about lines a recovered drain never received. Holes live in memory only.
+func (rt *Router) missedLogsItem(ctx context.Context, app string) (attention.Item, bool) {
+	v, ok := logDrainResenders.Load(rt)
+	if !ok {
+		return attention.Item{}, false
+	}
+	resender, ok := v.(*telemetry.DrainResender)
+	if !ok {
+		return attention.Item{}, false
+	}
+	dest, err := resender.Destination(ctx, app)
+	if errors.Is(err, telemetry.ErrResendNoDrain) {
+		return attention.Item{}, false
+	}
+	if err != nil {
+		rt.logger.Warn("api: attention feed: log drain destination failed", slog.String("app", app), slog.String("error", err.Error()))
+		return attention.Item{}, false
+	}
+	cutoff := time.Now().Add(-rt.runtimeSettings.Duration(ctx, runtimesettings.KeyLogsRetention))
+	gaps := resender.Gaps(app, dest.Incarnation, cutoff)
+	it, missed := missedLogsRow(app, gaps)
+	if missed && rt.missedLogsGone(ctx, resender, app, gaps) {
+		return attention.Item{}, false
+	}
+	return it, missed
+}
+
+// missedLogsGone is true only when none of the missed range is stored any more, so nothing can be
+// sent again. A failed lookup says the lines may still be there.
+func (rt *Router) missedLogsGone(ctx context.Context, resender *telemetry.DrainResender, app string, gaps []telemetry.DrainGap) bool {
+	window, err := rt.logResendWindow(ctx, app)
+	if err != nil {
+		if !errors.Is(err, errLogResendNoAge) {
+			rt.logger.Warn("api: attention feed: log resend window failed", slog.String("app", app), slog.String("error", err.Error()))
+		}
+		return false
+	}
+	spans := make([]telemetry.LogSpan, 0, len(gaps))
+	for _, g := range gaps {
+		spans = append(spans, telemetry.LogSpan{From: g.From, To: g.To})
+	}
+	for _, span := range clipLogSpans(spans, window.floor, time.Now()) {
+		n, _, _, err := resender.Count(ctx, app, span)
+		if err != nil {
+			rt.logger.Warn("api: attention feed: count missed logs failed", slog.String("app", app), slog.String("error", err.Error()))
+			return false
+		}
+		if n > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func missedLogsRow(app string, gaps []telemetry.DrainGap) (attention.Item, bool) {
+	var lines int64
+	for _, g := range gaps {
+		lines += g.Lines
+	}
+	if lines <= 0 {
+		return attention.Item{}, false
+	}
+	it := feedItem(attention.Warning, attention.KindLogDrainMissed, app, "The drain works again, these lines were not sent to it.", map[string]string{"app": app, "lines": strconv.FormatInt(lines, 10)})
+	it.Title = fmt.Sprintf("%d lines of %s never reached the drain", lines, app)
+	it.Action = "Send the stored lines again, some may arrive twice"
+	it.Link = "/apps/" + url.PathEscape(app) + "/integrations"
+	return it, true
+}
+
+// logDrainAttentionItems warns for each visible app whose logs are not reaching their drain, or missed some.
 func (rt *Router) logDrainAttentionItems(r *http.Request, abilities []string) []attention.Item {
 	if rt.logDrainHealth == nil || rt.runtimeSettings == nil || !hasAbility(abilities, AbilityRead) {
 		return nil
@@ -96,6 +167,9 @@ func (rt *Router) logDrainAttentionItems(r *http.Request, abilities []string) []
 		}
 		h, ok := rt.logDrainHealth.Health(logBudgetResourcePrefix + svc.Name)
 		if !ok || !h.Failing(after) {
+			if it, missed := rt.missedLogsItem(r.Context(), svc.Name); missed {
+				items = append(items, it)
+			}
 			continue
 		}
 		detail := fmt.Sprintf("Logs are not reaching the drain because %s; %d lines dropped.", h.LastError, h.DroppedLines)

@@ -92,7 +92,7 @@ func runDatabasesExtensionsVerb(prog, verb string, args []string, stdout, stderr
 }
 
 func printDatabaseExtensions(w io.Writer, res apiclient.DatabaseExtensions) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tDEFAULT\tINSTALLED\tCOMMENT")
 	for _, e := range res.Extensions {
 		inst := "-"

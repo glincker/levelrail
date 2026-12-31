@@ -33,6 +33,8 @@ type envApplyResource struct {
 	Changed    bool                  `json:"changed"`
 	EnvVersion int                   `json:"env_version"`
 	Plan       []store.EnvPlanChange `json:"plan"`
+	// Warnings are value findings that did not block the plan; they never contain a value.
+	Warnings []envrules.Issue `json:"warnings,omitempty"`
 }
 
 // Stable codes of the env apply endpoint, listed in docs/agent-plan-before-apply.md.
@@ -139,6 +141,12 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	out := envApplyResource{App: name, DryRun: req.DryRun, Changed: res.Changed, EnvVersion: res.Version, Plan: res.Changes}
 	if out.Plan == nil {
 		out.Plan = []store.EnvPlanChange{}
+	}
+	hosts := rt.appExistingEnv(r.Context(), svc).DatabaseHosts
+	for _, set := range []map[string]string{req.Set, req.SecretSet} {
+		for _, k := range slices.Sorted(maps.Keys(set)) {
+			out.Warnings = append(out.Warnings, envrules.Hints(k, set[k], hosts)...)
+		}
 	}
 	if !req.DryRun && res.Changed {
 		rt.afterEnvApply(r, name, req, res)

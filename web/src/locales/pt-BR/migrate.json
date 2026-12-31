@@ -126,7 +126,9 @@
     "targetCommand": "Comando de destino",
     "sourceResult": "Arquivos e bytes da origem",
     "targetResult": "Arquivos e bytes do destino",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "Bancos de dados vinculados",
+    "extraDatabases": "Outros bancos de dados a verificar"
   },
   "agent": {
     "safetyTitle": "Somente leitura, mas enxerga tudo o que o Docker enxerga",

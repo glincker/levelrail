@@ -72,7 +72,7 @@ func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Reque
 	}
 
 	var req triggerVolumeBackupRequest
-	if !decodeReq(w, r, &req) {
+	if !decodeOptionalReq(w, r, &req) {
 		return
 	}
 
@@ -93,6 +93,9 @@ func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Reque
 	if err != nil {
 		rt.internalError(w, "api: trigger volume backup: load schedule failed", err)
 		return
+	}
+	if req.TargetID == "" {
+		req.TargetID = assigned
 	}
 	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger volume backup", assigned)
 	if !ok {

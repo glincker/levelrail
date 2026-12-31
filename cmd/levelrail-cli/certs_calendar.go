@@ -78,7 +78,7 @@ func runCertsCalendarTokenList(prog string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintf(stdout, "no feed tokens, make one with: %s certs calendar token create --name N\n", prog)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tSCOPE\tCREATED\tLAST USED")
 		for _, t := range tokens {
 			used := "never"
@@ -147,7 +147,8 @@ func runCertsDigest(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return c.fail(fmt.Errorf("test digest: %w", err))
 	}
-	return c.render(res, func() {
+	code = c.render(res, func() {
 		_, _ = fmt.Fprintf(stdout, "sent to %d channels, %d failed\n", res.Sent, len(res.Failed))
 	})
+	return partialExit(code, len(res.Failed))
 }

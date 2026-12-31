@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import {
   ChevronDownGlassIcon,
   CountdownGlassIcon,
@@ -30,6 +31,18 @@ import { formatBytes, formatNanoCpus } from '../../lib/format'
 import { formatMonthlySaving } from './recommendationFormat'
 import type { AdvisorFinding } from '../../types/resourceAdvisor'
 import { formatDate } from '@/lib/formatDate'
+
+// Manual findings whose top consumers are listed on the node page.
+const NODE_PRESSURE_KINDS = [
+  'host_memory_pressure',
+  'swap_in_use',
+  'host_cpu_pressure',
+]
+
+// "local" is the advisor's placeholder for a server with no node record.
+function hasNodePage(f: AdvisorFinding): boolean {
+  return f.resource.name !== '' && f.resource.name !== 'local'
+}
 
 function useFindingTitle(f: AdvisorFinding): string {
   const { t } = useTranslation('resourceAdvisor')
@@ -239,7 +252,19 @@ export function FindingCard({ finding: f }: { finding: AdvisorFinding }) {
             {t('finding.apply')}
           </Button>
         ) : null}
-        {f.action?.type === 'prune_docker' ? <CleanUpDockerDialog /> : null}
+        {f.action?.type === 'prune_docker' || f.kind === 'disk_forecast' ? (
+          <CleanUpDockerDialog />
+        ) : null}
+        {NODE_PRESSURE_KINDS.includes(f.kind) && hasNodePage(f) ? (
+          <Button
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={<Link to="/nodes/$id" params={{ id: f.resource.name }} />}
+          >
+            {t('finding.openNode')}
+          </Button>
+        ) : null}
         {f.state ? (
           <Button
             size="sm"

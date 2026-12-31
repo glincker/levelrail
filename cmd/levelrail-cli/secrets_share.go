@@ -138,7 +138,7 @@ func runSecretsShareList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no pending shares")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tSOURCE\tEXPIRES")
 		for _, s := range res.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ID, s.Source, s.ExpiresAt)

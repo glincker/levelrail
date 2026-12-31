@@ -95,7 +95,7 @@ func printFwPreview(out io.Writer, p edgefw.Preview) {
 		return
 	}
 	_, _ = fmt.Fprintf(out, "matches %d of the last %d requests, from %d clients; %d of them were answered without an error\n", p.Matched, p.Scanned, p.Clients, p.MatchedOK)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	for _, s := range p.Samples {
 		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s%s\n", s.Count, s.Method, s.Host, s.Path)
 	}
@@ -160,7 +160,7 @@ func printFwVerified(out io.Writer, s apiclient.FirewallEdgeSettings) {
 		state = "on"
 	}
 	_, _ = fmt.Fprintf(out, "verified bots: %s\n", state)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tUSER AGENT\tPROOF\tSOURCE")
 	row := func(v edgefw.VerifiedClient, source string) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", v.Name, v.UserAgent, strings.Join(append(slices.Clone(v.DNSSuffixes), v.Ranges...), ", "), source)

@@ -56,7 +56,7 @@ export function MoreWays({
   open?: MoreWay
   onOpenChange?: (way: MoreWay) => void
 }) {
-  const { t } = useTranslation('newApp')
+  const { t } = useTranslation(['newApp', 'imageFile'])
   const navigate = useNavigate()
   const [localOpen, setLocalOpen] = useState<WayKey | null>(defaultOpen)
   const open: WayKey | null = onOpenChange
@@ -93,7 +93,7 @@ export function MoreWays({
       <div className={embedded ? 'sr-only' : undefined}>
         <SectionHeading id="new-app-more">{t('more.title')}</SectionHeading>
       </div>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-2">
         {WAYS.map(({ key, icon: WayIcon }) => (
           <li key={key}>
             <button
@@ -104,7 +104,7 @@ export function MoreWays({
                 setOpen(open === key ? null : key)
               }}
               data-selected={open === key}
-              className="glinr-lift flex h-full w-full items-start gap-2.5 p-2.5 pr-8 text-left outline-none"
+              className="glinr-lift flex h-full w-full items-start gap-2.5 p-2.5 pr-9 text-left outline-none"
             >
               <WayIcon
                 className={cn(
@@ -114,7 +114,7 @@ export function MoreWays({
                 aria-hidden="true"
               />
               {open === key ? <LiftCheck className="top-2 right-2" /> : null}
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-foreground">
                   {key === 'file'
                     ? t('imageFile:card.title')

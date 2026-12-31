@@ -1,7 +1,9 @@
 package secretmask_test
 
 import (
+	"bytes"
 	"fmt"
+	"log/slog"
 	"strings"
 	"sync"
 	"testing"
@@ -39,6 +41,22 @@ func TestOwnerQuotaNeverDropsAnotherOwnersValue(t *testing.T) {
 	}
 	if r.Len() != 4 {
 		t.Fatalf("Len = %d, want the noisy owner's 3 plus 1", r.Len())
+	}
+}
+
+func TestOwnerQuotaWarnsOncePerOwner(t *testing.T) {
+	t.Setenv("APP_SECRETMASK_MAX_VALUES_PER_OWNER", "2")
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+	r := secretmask.New()
+	for i := range 8 {
+		r.AddOwned("minted:a", fmt.Sprintf("minted-a-secret-%04d", i))
+		r.AddOwned("minted:b", fmt.Sprintf("minted-b-secret-%04d", i))
+	}
+	if got := strings.Count(buf.String(), "owner quota reached"); got != 2 {
+		t.Fatalf("warnings = %d, want one per owner:\n%s", got, buf.String())
 	}
 }
 

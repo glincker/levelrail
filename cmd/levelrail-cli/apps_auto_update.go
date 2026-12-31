@@ -63,7 +63,7 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 		fs.BoolVar(&applyCheck, "apply", false, "deploy the newer image when one is found; without it the check only reports")
 	}
 	if verb == "enable" {
-		fs.StringVar(&windowCron, "window-cron", "", "cron expression (UTC) when updates may apply, e.g. '0 3 * * *'")
+		fs.StringVar(&windowCron, "window-cron", "", "cron expression (UTC) when updates may apply, e.g. '0 3 * * *'"+scheduleWordsHelp)
 		fs.IntVar(&windowMinutes, "window-minutes", 0, "how many minutes the window stays open")
 		fs.StringVar(&versionRange, "range", "", "follow the newest release tag in a semver range such as '1.x', '^1.2.3' or '>=1.2.0 <2.0.0' (use '*' to clear)")
 		fs.BoolVar(&clearWindow, "clear-window", false, "remove the apply window so updates apply at once")
@@ -88,6 +88,10 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 		return writeResult(stdout, stderr, of, hook, func() {
 			printImageUpdateWebhook(stdout, client.PublicURL(ctx)+hook.Path, hook.SigningSecret)
 		})
+	}
+	words, werr := scheduleFromWords("window-cron", &windowCron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
 	}
 	var (
 		result imageAutoUpdateResource
@@ -116,6 +120,7 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("auto-update %s for app %q: %w", verb, appName, err))
 	}
+	words.print(stderr, "")
 	return writeResult(stdout, stderr, of, result, func() { printImageAutoUpdate(stdout, result) })
 }
 

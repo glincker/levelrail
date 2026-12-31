@@ -81,6 +81,10 @@ An upload is a one-off build: pushing to the repository afterwards does not depl
 
 The exit code is 0 for a healthy deploy, 7 when the deploy failed or rolled back and a timeout code when `--timeout` (default 15 minutes) ends before the deploy finishes. The deploy itself keeps running after a timeout.
 
+## Can I start with a Dockerfile? {#starter-dockerfile}
+
+`levelrail-cli apps dockerfile` writes a starter Dockerfile (Node.js, Go, Python or plain static files) from what is detected in the directory, plus a `.dockerignore` if there is none. It works offline and never changes an existing file. Use `--print` to see it first. Check the start command and port before you deploy.
+
 ## What is uploaded? {#what-is-uploaded}
 
 Everything in the directory except:

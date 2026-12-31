@@ -58,9 +58,13 @@ func runMoveEnv(prog, noun string, args []string, stdout, stderr io.Writer, look
 	}
 	return writeResult(stdout, stderr, of, res, func() {
 		if res.PendingApproval != nil {
-			_, _ = fmt.Fprintf(stdout, "move of %q is pending approval (id %s): a different, sufficiently privileged user must approve it\ncheck status: %s deploy-approvals get %s\n", name, res.PendingApproval.ID, prog, res.PendingApproval.ID)
+			writeMovePending(stdout, prog, name, res.PendingApproval.ID)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "%s %q moved to environment %q\n", noun, name, envID)
 	})
+}
+
+func writeMovePending(stdout io.Writer, prog, name, approvalID string) {
+	_, _ = fmt.Fprintf(stdout, "move of %q is pending approval (id %s): a different, sufficiently privileged user must approve it\ncheck status: %s deploy-approvals get %s\n", name, approvalID, prog, approvalID)
 }

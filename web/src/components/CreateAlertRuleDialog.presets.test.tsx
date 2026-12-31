@@ -82,4 +82,59 @@ describe('CreateAlertRuleDialog presets', () => {
       for_duration: '5m',
     })
   })
+
+  it('Database size preset fills the metric for the linked database', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const key = `${init?.method ?? 'GET'} ${urlOf(input)}`
+      if (key === 'POST /api/v1/apps/demo-app/alerts')
+        return json({ id: 'r' }, 201)
+      if (key === 'GET /api/v1/apps/demo-app')
+        return json({
+          name: 'demo-app',
+          database_attachment: { database_name: 'maindb' },
+        })
+      if (key === 'GET /api/v1/notification-channels') return json([])
+      if (key === 'GET /api/v1/apps/demo-app/jobs') return json([])
+      return Promise.reject(new Error(`unexpected fetch: ${key}`))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <CreateAlertRuleDialog appName="demo-app" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Create rule' }))
+    await screen.findByText('Create alert rule')
+    const popup = document.querySelector(
+      '[data-slot="dialog-content"]',
+    ) as HTMLElement
+
+    fireEvent.click(
+      await within(popup).findByRole('radio', { name: /Database size/ }),
+    )
+    fireEvent.click(within(popup).getByRole('button', { name: 'Create rule' }))
+
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(
+          (c) => urlOf(c[0]) === '/api/v1/apps/demo-app/alerts',
+        ),
+      ).toBe(true)
+    })
+    const call = fetchMock.mock.calls.find(
+      (c) => urlOf(c[0]) === '/api/v1/apps/demo-app/alerts',
+    )!
+    const body = JSON.parse((call[1] as RequestInit).body as string) as Record<
+      string,
+      unknown
+    >
+    expect(body).toMatchObject({
+      name: 'db-size',
+      kind: 'threshold',
+      resource_id: 'database:maindb',
+      metric: 'db_size_bytes.maindb',
+    })
+  })
 })

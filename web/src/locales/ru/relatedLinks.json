@@ -28,6 +28,7 @@
     "traffic": "Трафик",
     "vault": "Vault",
     "trustedCas": "Доверенные ЦС",
-    "ownCertificates": "Свои сертификаты"
+    "ownCertificates": "Свои сертификаты",
+    "timeMachine": "Машина времени"
   }
 }

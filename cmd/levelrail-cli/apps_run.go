@@ -165,7 +165,7 @@ func runAppsRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 // longer extends what was printed (the server cut the head) is not reprinted.
 func writeOutputDelta(w io.Writer, printed, output string) string {
 	if strings.HasPrefix(output, printed) {
-		_, _ = io.WriteString(w, output[len(printed):])
+		_, _ = io.WriteString(w, safeLogText(output[len(printed):]))
 		return output
 	}
 	return printed

@@ -13,7 +13,7 @@ func TestRun_AppsDeployOfflineNodeExitsNonZeroWithFix(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusConflict)
-		_, _ = w.Write([]byte(`{"error":"node worker-b is offline: bring the node back, or move the app with apps move","code":"node_offline"}`))
+		_, _ = w.Write([]byte(`{"error":"node worker-b is offline: bring the node back, or move the app with apps set-node <app> <node-id>","code":"node_offline"}`))
 	}))
 	defer srv.Close()
 	var stdout, stderr bytes.Buffer
@@ -21,7 +21,7 @@ func TestRun_AppsDeployOfflineNodeExitsNonZeroWithFix(t *testing.T) {
 	if got == exitOK {
 		t.Fatalf("exit = 0, want non-zero")
 	}
-	if !strings.Contains(stderr.String(), "worker-b") || !strings.Contains(stderr.String(), "apps move") {
+	if !strings.Contains(stderr.String(), "worker-b") || !strings.Contains(stderr.String(), "apps set-node") {
 		t.Errorf("stderr = %q, want node name and fix", stderr.String())
 	}
 }

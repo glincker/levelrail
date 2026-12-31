@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/addons"
 	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/internal/plugin"
 )
 
 // Same shapes the pack manifest enforces, checked again here so a request
@@ -66,15 +67,17 @@ func (rt *Router) addonStoreCtx(ctx context.Context) (*addons.Store, bool, error
 	// Age is skipped on purpose: a stale index still carries revocations that must hold after a restart.
 	revLim := lim
 	revLim.IndexMaxAge = 0
-	if idx, err := h.clientLocked(rt.dataDir).Cached(addons.Roots(addons.PinnedRoots(), cfg.TrustedRoots), revLim); err == nil {
+	if idx, err := h.clientLocked(rt.dataDir, rt.DownloadMirror).Cached(addons.Roots(addons.PinnedRoots(), cfg.TrustedRoots), revLim); err == nil {
 		st.SetIndex(idx)
 	}
 	return st, true, nil
 }
 
-func (h *addonsHolder) clientLocked(dataDir string) *addons.Client {
+func (h *addonsHolder) clientLocked(dataDir string, mirror plugin.MirrorBase) *addons.Client {
 	if h.client == nil {
-		h.client = addons.NewClient(dataDir)
+		c := addons.NewClient(dataDir)
+		c.FetchIndex, c.FetchFile = plugin.MirroredIndex(mirror, c.FetchIndex), plugin.Mirrored(mirror, c.FetchFile)
+		h.client = c
 	}
 	return h.client
 }

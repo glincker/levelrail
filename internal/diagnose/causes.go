@@ -1,11 +1,15 @@
 package diagnose
 
 import (
+	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Cause codes a typed diagnosis can carry.
@@ -29,6 +33,7 @@ const (
 
 	CauseWrongDockerfilePath = "WRONG_DOCKERFILE_PATH"
 	CauseLockfileOutdated    = "LOCKFILE_OUTDATED"
+	CauseDependencyConflict  = "DEPENDENCY_CONFLICT"
 	CauseScriptLineEndings   = "SCRIPT_LINE_ENDINGS"
 
 	CauseAppAddress = "APP_ADDRESS_WRONG"
@@ -94,6 +99,10 @@ type Facts struct {
 	ExposedPorts   []int
 	EnvKeys        []string
 	BuildFailed    bool
+	// VerifiedOrigin is https:// plus an app domain that serves a certificate from a known public signer.
+	VerifiedOrigin string
+	// SharedEnvKeys are names set by an organization, project or environment.
+	SharedEnvKeys []string
 	// BuildType, BuildPath and DockerfileCandidates describe the git source;
 	// candidates are repository-root-relative Dockerfile paths.
 	BuildType            string
@@ -101,6 +110,8 @@ type Facts struct {
 	DockerfileCandidates []string
 	// Addresses are variables that call a wrong app address.
 	Addresses []AddressFact
+	// Databases are the managed databases the app already references.
+	Databases []DatabaseFact
 	// KernelFault and ProviderOutage describe trouble outside the app.
 	KernelFault    string
 	ProviderOutage string
@@ -128,6 +139,7 @@ var rules = []rule{
 	ruleFileWatchLimit,
 	ruleBuildOutOfDisk,
 	ruleLockfile,
+	ruleDependencyConflict,
 	ruleLineEndings,
 	ruleWrongDockerfilePath,
 	ruleBuildStepFailed,
@@ -135,6 +147,15 @@ var rules = []rule{
 	ruleHostRejected,
 	ruleDatabaseAccess,
 	ruleDependency,
+	ruleLibcMismatch,
+	ruleIllegalInstruction,
+	ruleSegfault,
+	ruleConnectionLimit,
+	ruleHostNotResolved,
+	ruleAppKeyMissing,
+	ruleCSRFOrigin,
+	ruleReadOnlyFilesystem,
+	ruleUntrustedCert,
 	ruleProcessCrashed,
 	ruleExecFormat,
 	ruleCommandNotFound,
@@ -197,6 +218,19 @@ func (in Input) lines() []line {
 		}
 	}
 	return out
+}
+
+// logLines keeps the app's own log output, leaving out platform errors such as a failed image pull.
+func logLines(lines []line) []line {
+	return slices.DeleteFunc(slices.Clone(lines), func(l line) bool { return l.source != "logs" })
+}
+
+const maxNamedPathLen = 256
+
+// namedPath reports whether a path read from a log is safe to repeat in a headline.
+func namedPath(p string) bool {
+	return len(p) <= maxNamedPathLen && path.IsAbs(p) && utf8.ValidString(p) &&
+		!strings.ContainsFunc(p, func(r rune) bool { return !unicode.IsPrint(r) })
 }
 
 // firstMatch returns the first line matching re and its submatches.

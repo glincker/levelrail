@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,9 +26,14 @@ import (
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/localmode"
+	"github.com/glincker/levelrail/internal/macosrt"
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
+	"github.com/glincker/levelrail/internal/vmruntime/leftovers"
 	"github.com/glincker/levelrail/internal/vmruntime/lima"
+	"github.com/glincker/levelrail/internal/vmruntime/logargs"
+	"github.com/glincker/levelrail/internal/vmruntime/setupprogress"
+	"github.com/glincker/levelrail/internal/vmruntime/timemachine"
 )
 
 const (
@@ -54,9 +60,22 @@ const (
 var setupTokenRe = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`)
 
 // errLimactlMissing carries the install hint so every vm subcommand fails the same clear way.
-var errLimactlMissing = errors.New("limactl not found; run `" + brand.DefaultClientCommand() + " vm lima install` or `brew install lima`, then retry")
+var errLimactlMissing error = limaMissingError{}
 
-var errVMUnsupported = errors.New("the managed VM is not supported on this platform yet (macOS only for now; use `" + brand.DefaultClientCommand() + " dev` instead)")
+// limaMissingError words itself late, so it uses the command name the person typed.
+type limaMissingError struct{}
+
+func (limaMissingError) Error() string {
+	return "limactl not found; run `" + vmProg() + " vm init` (it offers to download Lima), `" + vmProg() + " vm lima install` or `brew install lima`"
+}
+
+// errCodeNotInstalled tells a script that the VM tooling is not set up yet.
+const errCodeNotInstalled = "not_installed"
+
+// vmProg is the command name the person typed.
+func vmProg() string { return cmp.Or(cliProg, brand.DefaultClientCommand()) }
+
+var errVMUnsupported = errors.New("the managed VM is not supported on this platform yet (macOS only for now; use `" + vmProg() + " dev` instead)")
 
 // vmRunner is the only door to limactl, so tests never boot a VM.
 type vmRunner interface {
@@ -66,7 +85,17 @@ type vmRunner interface {
 
 // vmEnv is everything a vm command reads from the host.
 type vmEnv struct {
-	runner       vmRunner
+	awake     func() func()       // keeps the Mac awake; nil skips
+	pressure  func() (int, error) // macOS memory pressure level; nil skips
+	announce  vmAnnounce          // says a long job ended; nil skips
+	runner    vmRunner
+	preflight func() error // refuses a Mac that cannot run the VM; nil skips
+	// processes lists pid and command line, for recovery after a crash; nil skips it.
+	processes func(ctx context.Context) (map[int]string, error)
+	routes    func(ctx context.Context) (string, error) // the Mac routing table; nil skips the clash check
+	tmutil    timemachine.Runner
+	// dataBackup is set when an export also copies app volumes and databases.
+	dataBackup   *dataBackup
 	settingsPath string
 	dataDir      string
 	homeDir      string
@@ -76,7 +105,8 @@ type vmEnv struct {
 	portFree     localmode.PortFree
 	holder       func(ctx context.Context, port int) string
 	input        func(stdout io.Writer) io.Reader // nil answers mean nobody to ask
-	strictPorts  bool                             // a start must use the stored ports or fail
+	freeDisk     func(string) (int64, error)
+	strictPorts  bool // a start must use the stored ports or fail
 	v6           func(ctx context.Context, port int) v6State
 	probe        func(ctx context.Context, port int) error
 	needsSetup   func(ctx context.Context, port int) (bool, error)
@@ -92,7 +122,10 @@ type vmEnv struct {
 	secretInput  func(stdout io.Writer) (string, error) // reads a proxy URL without echo
 	// verifyRelease checks a downloaded release's signature; nil requires a real one.
 	verifyRelease  func(ctx context.Context, checksumsPath, bundlePath string) (string, error)
-	stepTimeout    time.Duration // limit for one guest step in upgrade and recover; 0 is none
+	stepTimeout    time.Duration          // limit for one guest step in upgrade and recover; 0 is none
+	logOpts        logargs.Options        // unit, age, errors and follow of `vm logs`
+	exportPath     string                 // the archive being written
+	progress       *setupprogress.Emitter // script output for init, start and recreate; nil prints none
 	allowDowngrade bool
 }
 
@@ -105,141 +138,71 @@ func (e *vmEnv) limaDir() string {
 }
 func (e *vmEnv) instanceDir() string { return filepath.Join(e.limaDir(), vmInstance) }
 
-const vmUsage = `Usage:
-  %[1]s vm init [--memory MiB] [--cpus N] [--disk GiB] [--dashboard-port P] [--ingress-port P] [--control-plane-bin PATH] [--no-start] [--print-password]
-  %[1]s vm start [--control-plane-bin PATH] [--allow-downgrade]   (also finishes a setup that was cut off)
-  %[1]s vm recreate [--yes] [--control-plane-bin PATH]   (delete a half set up VM and create it again)
-  %[1]s vm stop [--force]
-  %[1]s vm autostart <on|off|status>   (start the VM when you log in)
-  %[1]s vm restart [--force] [--control-plane-bin PATH] [--allow-downgrade]   (stop and start; applies saved settings)
-  %[1]s vm status [--json]
-  %[1]s vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
-  %[1]s vm lima status|install   (download the pinned Lima when there is no limactl; see vm lima --help)
-  %[1]s vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
-  %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
-  (check and change ports with a restart and automatic restore: %[1]s ports, %[1]s ports set --runtime vm)
-  %[1]s vm set docker-socket <on|off>   (off by default; ISOLATION IS REDUCED while on)
-  %[1]s vm set private-hosts-max <N>
-  %[1]s vm set proxy <http://host:port|-|off>   (- reads the URL from standard input, needed when it has a password)
-  %[1]s vm set no-proxy <host,.domain,range|off>
-  %[1]s vm set ca-file <PEM file|off>   (company root certificates the VM should trust)
-  %[1]s vm egress add <host:port>   (let the VM reach one private host; everything else private stays blocked)
-  %[1]s vm egress rm <host:port>
-  %[1]s vm egress refresh   (look the names up again and take over changed addresses)
-  %[1]s vm egress list [--json]
-  %[1]s vm docker-context [--apply]
-  %[1]s vm recheck   (run the isolation check now; a failure stops the VM)
-  %[1]s vm watch     (recheck on the interval while host Docker access is on or a private host is open; vm start runs it)
-  %[1]s vm share add <folder> [--guest-path /mnt/shares/NAME]
-  %[1]s vm share rm <host folder|guest path>
-  %[1]s vm share list [--json]
-  %[1]s vm export [--encrypt AGE_RECIPIENT] <file>
-  %[1]s vm upgrade [--control-plane-bin PATH] [--allow-downgrade]   (default: download and verify the release matching this CLI)
-  %[1]s vm recover [--restore --yes | --keep] [--json]   (after an upgrade that did not finish; no flag only shows the state)
-  %[1]s vm reset --yes [--keep-credentials]
-  %[1]s vm uninstall --yes
-  %[1]s vm destroy --yes   (same as uninstall: deletes the VM and all its data)
-  %[1]s vm token (--check | --exchange --cookie-jar PATH) [--json]
-  %[1]s vm login [--json]   (save a short lived API token for this Mac as profile "this-mac")
-
-The first boot installs packages and may take long: it gets APP_VM_FIRST_BOOT_TIMEOUT (20m) and
-keeps waiting while the guest shows progress, up to APP_VM_FIRST_BOOT_MAX (45m). A VM whose setup
-failed APP_VM_SETUP_ATTEMPTS (3) times should be recreated. Later starts use APP_VM_BOOT_TIMEOUT.
-In every case a VM that has not passed the isolation check when its window ends is stopped.
-
-One of init, start, recreate, stop, restart, upgrade, recover, export, reset, uninstall and ports set runs at a time. A second
-one is refused and changes nothing; only vm stop --force interrupts the first.
-
-A new VM has no account: open the printed registration link (shown on a terminal; run vm start
-again to reprint it) and create the admin. Headless: set APP_ADMIN_PASSWORD (and optionally
-APP_ADMIN_USERNAME, default admin) at vm init to create the admin without registering.
-
-Runs Levelrail in a private Linux VM with no host folders mounted unless you share one (macOS, experimental).
-Shared folders are opt in, always read-only and apply on the next start.
-Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
-
-Work network: the VM reaches no private address until you name one with vm egress add. An entry is one
-exact host and TCP port. Names are looked up on this computer when added and pinned, so a later DNS
-change opens nothing until vm egress refresh. Loopback, link local, cloud metadata and this
-computer's own addresses are always refused. If an open address later becomes one of this computer's,
-the VM is cut off from it within isolation-recheck seconds. Egress changes apply at once; the proxy, no-proxy and
-CA apply on the next start, before the first download on a new VM. A proxy with a private address is
-opened by setting it, and apps can then reach whatever the proxy allows. HTTP_PROXY and similar
-variables on this computer are never copied into the VM. These settings live on this computer only:
-the dashboard and API inside the VM cannot change them.
-
-Host Docker access (docker-socket on) gives the docker command on this Mac the VM's engine through
-a private unix socket. Isolation is reduced while it is on: containers started that way skip
-Levelrail's deploy rules, and a privileged one can read VM data and remove the firewall that keeps
-the VM off this Mac and your network. The host rechecks isolation every isolation-recheck seconds
-(60 to 3600, default 300) and stops the VM on failure; a privileged container can still fake the
-result. docker-context never changes your current docker context.
-
-Flags:
-  --memory MiB             VM memory (env APP_VM_MEMORY_MIB, default 3072)
-  --cpus N                 VM CPUs (env APP_VM_CPUS, default 2)
-  --disk GiB               VM disk (env APP_VM_DISK_GIB, default 30)
-  --dashboard-port P       host loopback dashboard port (env APP_VM_DASHBOARD_PORT, default: first free)
-  --ingress-port P         host loopback app ingress port (env APP_VM_INGRESS_PORT, default: first free)
-  --control-plane-bin PATH linux control plane binary to copy into the guest (default: the signed release)
-  --no-start               init: create the VM but do not boot it
-  --force                  stop, restart: stop even while another operation is in progress
-  --print-password         init: deprecated, prints the registration link even when not on a terminal
-  --json                   status, login, recover: print JSON
-
-  --restore                recover: put the backup back (needs --yes)
-  --keep                   recover: keep what runs now if it passes the checks
-  --allow-downgrade        start, restart, upgrade: install even if older than the guest, or a version is unreadable
-  --apply                  docker-context: create the "levelrail" context with the docker on PATH
-  --encrypt RECIPIENT      export: encrypt with an age X25519 public key (age1...)
-  --yes                    reset, uninstall, destroy: confirm the deletion listed first
-  --keep-credentials       reset: keep the first-admin credentials file
-  --cookie-jar PATH        token --exchange: write the session cookie here (mode 0600)
-
-An export archive holds the control plane database and its secrets. Keep it private; without
---encrypt it is clear text. The token is never printed: --check tests it, --exchange uses it.
-
-Limits: APP_VM_SHARES_MAX (8, stored in the settings file, at most 32).
-vm login saves a token with read, write and deploy, plus database tunnels and database user
-creation; it cannot change or delete an existing database. It lasts APP_VM_LOGIN_TTL_DAYS days
-(default 1, which is 24h, at most APP_VM_LOGIN_TTL_MAX_DAYS, 30) and replaces this Mac's earlier
-one. The token is never printed, and is sent only while the VM forward holds the dashboard port.
-
-Seeds: APP_VM_DOCKER_SOCKET (off), APP_VM_ISOLATION_RECHECK_SEC (300), read at vm init only.
-Seeds: APP_VM_PRIVATE_HOSTS (host:port, comma separated), APP_VM_PRIVATE_HOSTS_MAX (16, at most 64),
-APP_VM_PROXY, APP_VM_NO_PROXY, APP_VM_CA_FILE, read at the first vm init only.
-Limits: APP_VM_GUEST_STEP_TIMEOUT (15m) bounds one guest step of vm upgrade and vm recover.
-Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
-Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
-the watcher stops a VM with host Docker access on.
-Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
-Limits: APP_VM_FIRST_BOOT_TIMEOUT (20m), APP_VM_FIRST_BOOT_MAX (45m), APP_VM_FIRST_BOOT_STALL (5m),
-APP_VM_SETUP_ATTEMPTS (3), all stored in the settings file at init.
-`
+func worksWithoutLima(args []string) bool {
+	switch args[0] {
+	case "uninstall", "destroy":
+		return true
+	case "autostart":
+		return len(args) > 1 && (args[1] == "off" || args[1] == "status")
+	}
+	return false
+}
 
 func runVM(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
-		_, _ = fmt.Fprintf(stdout, vmUsage, prog)
+	if printVMHelp(prog, args, stdout) {
 		return exitOK
+	}
+	if settings, err := vmruntime.DefaultPath(); err == nil && rootGuard(stderr, prog, "vm", args, filepath.Dir(settings)) {
+		return exitUsage
 	}
 	// Before newVMEnv, which needs the limactl this command installs.
 	if args[0] == "lima" {
 		return runVMLima(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	// Parse flags first so a bad flag reports itself even while the gate is closed.
-	f, _, err := parseVMFlags(prog, args[0], args[1:], stderr)
+	var f vmFlags
+	var err error
+	// import reads its own flags, which parseVMFlags does not know.
+	if args[0] != "import" {
+		f, _, err = parseVMFlags(prog, args[0], args[1:], stderr)
+	}
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
 		}
 		return exitUsage
 	}
-	if !vmExperimental(lookupEnv) {
-		return vmGateError(stdout, stderr, f.jsonOut, fmt.Sprintf("%s vm: experimental. Enable it with APP_VM_EXPERIMENTAL=on (for example `APP_VM_EXPERIMENTAL=on %s vm init`).", prog, prog))
+	if !vmEnabled(lookupEnv) {
+		return vmGateError(stdout, stderr, f.jsonOut, vmOffMessage(prog+" vm"))
 	}
 	env, err := newVMEnv(lookupEnv)
+	// Removing the VM and its login item must not first ask for the Lima that is already gone.
+	if errors.Is(err, errLimactlMissing) && worksWithoutLima(args) {
+		env, err = newVMEnvWithoutLima(lookupEnv)
+	}
+	if args[0] == "init" && errors.Is(err, errLimactlMissing) {
+		installed, oerr := offerLima(f, stdout, stderr, lookupEnv)
+		switch {
+		case oerr != nil:
+			err = oerr
+		case installed:
+			env, err = newVMEnv(lookupEnv)
+		}
+	}
+	if err == nil && args[0] == "init" {
+		var reload bool
+		if reload, err = refreshOldLima(prog, f, stdout, stderr, lookupEnv); err == nil && reload {
+			env, err = newVMEnv(lookupEnv)
+		}
+	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s vm: %v\n", prog, err)
+		if errors.Is(err, errLimactlMissing) && (f.jsonOut || errorsAsJSON) {
+			out := jsonError{Error: err.Error(), Code: errCodeNotInstalled, ExitCode: vmExitFail, Hint: "run " + prog + " vm init"}
+			if werr := writeJSONValue(stdout, out); werr != nil {
+				_, _ = fmt.Fprintln(stderr, werr)
+			}
+		}
 		return vmExitFail
 	}
 	return vmDispatch(context.Background(), env, prog, args, stdout, stderr, lookupEnv)
@@ -254,11 +217,25 @@ func vmExperimental(env vmruntime.Lookup) bool {
 	return false
 }
 
-// vmCommand is a vm command that runs as written: it carries the gate when this shell does not.
+// vmEnabled is true unless APP_VM_ENABLED turns the vm commands off.
+func vmEnabled(env vmruntime.Lookup) bool {
+	v, _ := env(vmruntime.EnvEnabled)
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "0", "off", "false", "no":
+		return false
+	}
+	return true
+}
+
+func vmOffMessage(what string) string {
+	return what + ": the managed VM is turned off by " + vmruntime.EnvEnabled + ". Unset it or set it to on."
+}
+
+// vmCommand is a vm command that runs as written, even when this shell turns the VM off.
 func vmCommand(prog, sub string, env vmruntime.Lookup) string {
 	cmd := prog + " vm " + sub
-	if !vmExperimental(env) {
-		cmd = vmruntime.EnvExperimental + "=on " + cmd
+	if !vmEnabled(env) {
+		cmd = vmruntime.EnvEnabled + "=on " + cmd
 	}
 	return cmd
 }
@@ -267,8 +244,12 @@ func vmCommand(prog, sub string, env vmruntime.Lookup) string {
 func vmGateError(stdout, stderr io.Writer, jsonOut bool, msg string) int {
 	_, _ = fmt.Fprintln(stderr, msg)
 	if jsonOut || errorsAsJSON {
+		gate := vmruntime.EnvEnabled
+		if strings.Contains(msg, vmruntime.EnvExperimental) {
+			gate = vmruntime.EnvExperimental
+		}
 		out := jsonError{Error: msg, Code: errCodeValidation, ExitCode: exitUsage,
-			Hint: "set " + vmruntime.EnvExperimental + "=on and run the same command again"}
+			Hint: "set " + gate + "=on and run the same command again"}
 		if err := writeJSONValue(stdout, out); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 		}
@@ -282,9 +263,14 @@ type vmFlags struct {
 	noStart, jsonOut, printPassword, force       bool
 	yes, keepCreds, check, exchange, apply       bool
 	restore, keep                                bool
-	encrypt, cookieJar                           string
-	allowDowngrade                               bool
+	encrypt, cookieJar, user                     string
+	verbose                                      bool
+	allowDowngrade, withData, allowLowDisk       bool
+	version                                      string
+	logOpts                                      logargs.Options
 }
+
+const vmVersionUsage = "release tag of the server to download, verify and install, such as v1.2.3"
 
 const allowDowngradeUsage = "install even if the guest runs a newer or unreadable version"
 
@@ -292,8 +278,14 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 	var f vmFlags
 	fs := flag.NewFlagSet(prog+" vm "+sub, flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	// The subcommand word comes before the flags, and flag parsing stops at it.
+	var words []string
+	if sub == "os-updates" && len(args) > 0 && args[0] == "status" {
+		words, args = args[:1], args[1:]
+	}
 	switch sub {
 	case "init":
+		fs.BoolVar(&f.jsonOut, "json", false, "print progress and the result as JSON lines")
 		fs.IntVar(&f.memory, "memory", 0, "VM memory in MiB (env APP_VM_MEMORY_MIB, default 3072)")
 		fs.IntVar(&f.cpus, "cpus", 0, "VM CPUs (env APP_VM_CPUS, default 2)")
 		fs.IntVar(&f.disk, "disk", 0, "VM disk in GiB (env APP_VM_DISK_GIB, default 30)")
@@ -301,11 +293,15 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.IntVar(&f.ingPort, "ingress-port", 0, "host loopback app ingress port (env APP_VM_INGRESS_PORT)")
 		fs.BoolVar(&f.printPassword, "print-password", false, "deprecated: print the registration link even when not on a terminal")
 		fs.BoolVar(&f.noStart, "no-start", false, "create the VM but do not boot it")
+		fs.BoolVar(&f.yes, "yes", false, "do not ask before installing Lima or rebuilding lost settings")
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
 	case "start":
+		fs.BoolVar(&f.jsonOut, "json", false, "print progress and the result as JSON lines")
+		fs.BoolVar(&f.allowLowDisk, "allow-low-disk", false, "start even when this Mac is nearly out of disk")
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
 		fs.BoolVar(&f.allowDowngrade, "allow-downgrade", false, allowDowngradeUsage)
 	case "recreate":
+		fs.BoolVar(&f.jsonOut, "json", false, "print progress and the result as JSON lines")
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary (default: the one saved at init)")
 		fs.BoolVar(&f.yes, "yes", false, "confirm deleting the half set up VM")
 	case "recover":
@@ -317,18 +313,29 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.BoolVar(&f.force, "force", false, "stop even while another operation is in progress, which will then fail")
 	case "restart":
 		fs.BoolVar(&f.force, "force", false, "stop even while another operation is in progress, which will then fail")
+		fs.BoolVar(&f.allowLowDisk, "allow-low-disk", false, "start even when this Mac is nearly out of disk")
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
 		fs.BoolVar(&f.allowDowngrade, "allow-downgrade", false, allowDowngradeUsage)
 	case "docker-context":
 		fs.BoolVar(&f.apply, "apply", false, "create the docker context (never switches to it)")
-	case "status":
+	case "status", "top", "speed", "os-updates":
+		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
+	case "clean":
+		fs.BoolVar(&f.yes, "yes", false, "remove what is listed")
 		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
 	case "logs":
 		fs.IntVar(&f.lines, "lines", 0, "number of log lines (env APP_VM_LOG_LINES, default 200)")
+		fs.BoolVar(&f.logOpts.Follow, "follow", false, "keep printing new lines until Control C")
+		fs.StringVar(&f.logOpts.Since, "since", "", "only lines newer than this, such as 10m")
+		fs.BoolVar(&f.logOpts.Errors, "errors", false, "only errors")
+		fs.StringVar(&f.logOpts.Unit, "unit", "server", "server or engine")
 	case "export":
 		fs.StringVar(&f.encrypt, "encrypt", "", "encrypt the archive to this age X25519 public key")
+		fs.BoolVar(&f.withData, "with-data", false, "also copy app volumes and databases; stops apps briefly")
+		fs.BoolVar(&f.yes, "yes", false, "with --with-data: do not ask before stopping apps")
 	case "upgrade":
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to install in the guest")
+		fs.StringVar(&f.version, "version", "", vmVersionUsage)
 		fs.BoolVar(&f.allowDowngrade, "allow-downgrade", false, allowDowngradeUsage)
 	case "reset":
 		fs.BoolVar(&f.yes, "yes", false, "confirm the deletion")
@@ -340,28 +347,49 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.BoolVar(&f.exchange, "exchange", false, "exchange the token for a dashboard session")
 		fs.StringVar(&f.cookieJar, "cookie-jar", "", "file that receives the session cookie (mode 0600)")
 		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
-	case "login", "reclaim":
+	case "reset-password":
+		fs.StringVar(&f.user, "user", "", "account to reset (default: env APP_ADMIN_USERNAME, else admin)")
+		fs.BoolVar(&f.yes, "yes", false, "do not ask before resetting")
+	case "reclaim":
+		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
+		fs.BoolVar(&f.verbose, "verbose", false, "also print the trim and usage output of the VM")
+	case "login", "open":
 		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
 	}
 	if err := fs.Parse(args); err != nil {
 		return f, nil, err
 	}
-	return f, fs.Args(), nil
+	return f, append(words, fs.Args()...), nil
 }
 
 func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	sub := args[0]
 	switch sub {
-	case "init", "start", "recreate", "stop", "restart", "autostart", "status", "logs", "shell", "set", "share", "egress", "export", "upgrade", "recover", "reset", "uninstall", "destroy", "token", "login", "docker-context", "recheck", "watch", "reclaim":
+	case "init", "start", "recreate", "stop", "restart", "autostart", "status", "logs", "shell", "set", "share", "egress", "export", "upgrade", "recover", "reset", "uninstall", "destroy", "token", "login", "docker-context", "recheck", "watch", "reclaim", "top", "speed", "os-updates", "clean", "open", "config", "import", "reset-password":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, restart, autostart, status, logs, shell, set, share, egress, export, upgrade, recover, reset, uninstall, destroy, token, login, docker-context, recheck, watch, reclaim)\n", prog, sub)
+		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, restart, autostart, status, logs, shell, set, share, egress, export, upgrade, recover, reset, uninstall, destroy, token, login, docker-context, recheck, watch, reclaim, top, speed, os-updates, clean, open, config, import, reset-password)\n", prog, sub)
 		return exitUsage
+	}
+	if env.awake != nil {
+		switch sub {
+		case "init", "recreate", "upgrade", "export", "import":
+			defer env.awake()()
+		}
 	}
 	if sub == "share" {
 		return env.share(ctx, prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	if sub == "egress" {
 		return env.egress(ctx, prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if sub == "import" {
+		return env.importCommand(ctx, prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	}
+	if sub == "config" {
+		return env.config(ctx, prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	}
+	if sub == "shell" && len(args) > 1 && args[1] == "--" {
+		return env.shellExit(ctx, prog, args[2:], stderr)
 	}
 	f, rest, err := parseVMFlags(prog, sub, args[1:], stderr)
 	if err != nil {
@@ -370,17 +398,42 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 		}
 		return exitUsage
 	}
-	if sub != "set" && sub != "export" && sub != "autostart" && len(rest) > 0 {
+	if sub != "set" && sub != "export" && sub != "autostart" && sub != "os-updates" && len(rest) > 0 {
 		_, _ = fmt.Fprintf(stderr, "%s vm %s: unexpected argument %q\n", prog, sub, rest[0])
 		return exitUsage
 	}
 	env.allowDowngrade = f.allowDowngrade
+	// Before restart stops the VM, so a refusal leaves it as it was.
+	if sub == "start" || sub == "restart" {
+		env.warnMemoryPressure(stderr)
+		if err := env.checkStartDisk(f.allowLowDisk, stderr, lookupEnv); err != nil {
+			_, _ = fmt.Fprintf(stderr, "%s vm %s: %v\n", prog, sub, err)
+			return vmExitFail
+		}
+	}
 	var code int
+	human := stdout
+	if f.jsonOut && (sub == "init" || sub == "start" || sub == "recreate") {
+		// Scripts read only JSON lines from stdout.
+		env.progress = &setupprogress.Emitter{W: stdout}
+		env.progress.Step(setupprogress.StepCheck)
+		human, stdout = stdout, stderr
+	}
+	started := time.Now()
+	defer func() { env.announceDone(sub, f.jsonOut, err, time.Since(started), stderr, lookupEnv) }()
 	switch sub {
+	case "open":
+		err = env.open(ctx, f.jsonOut, human)
 	case "init":
 		err = env.exclusive(sub, func() error { return env.init(ctx, f, stdout, lookupEnv) })
+		if err == nil && !f.noStart && !f.jsonOut && !ciMode && stdoutIsTerminal(stdout) {
+			printVMNextSteps(stdout)
+		}
 	case "start":
 		err = env.exclusive(sub, func() error { return env.start(ctx, f.bin, false, stdout, lookupEnv) })
+		if gone := loginItemBroken(); err == nil && gone != "" {
+			_, _ = fmt.Fprintf(stdout, "warning: %s.\n", autostartBrokenLine(gone))
+		}
 	case "recreate":
 		err = env.exclusive(sub, func() error { return env.recreate(ctx, f, stdout, lookupEnv) })
 		if errors.Is(err, errNotConfirmed) {
@@ -394,9 +447,12 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 	case "status":
 		err = env.status(ctx, f.jsonOut, stdout, lookupEnv)
 	case "logs":
+		env.logOpts = f.logOpts
 		err = env.logs(ctx, f.lines, stdout, lookupEnv)
+	case "reset-password":
+		err = env.exclusive(sub, func() error { return env.resetPassword(ctx, f.user, f.yes, stdout, lookupEnv) })
 	case "shell":
-		err = env.shell(ctx)
+		return env.shellExit(ctx, prog, nil, stderr)
 	case "autostart":
 		if len(rest) != 1 || (rest[0] != "on" && rest[0] != "off" && rest[0] != "status") {
 			_, _ = fmt.Fprintf(stderr, "%s vm autostart: want on, off or status\n", prog)
@@ -414,9 +470,12 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 			_, _ = fmt.Fprintf(stderr, "%s vm export: want <file>\n", prog)
 			return exitUsage
 		}
+		if f.withData {
+			env.dataBackup = &dataBackup{yes: f.yes, lookup: lookupEnv}
+		}
 		err = env.exclusive(sub, func() error { return env.export(ctx, rest[0], f.encrypt, stdout) })
 	case "upgrade":
-		err = env.exclusive(sub, func() error { return env.upgrade(ctx, f.bin, stdout, lookupEnv) })
+		err = env.exclusive(sub, func() error { return env.upgrade(ctx, f.bin, f.version, stdout, lookupEnv) })
 	case "recover":
 		err = env.exclusive(sub, func() error { return env.recover(ctx, f, stdout, lookupEnv) })
 		if errors.Is(err, errRestoreNotConfirmed) {
@@ -432,7 +491,7 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 		}
 		err = env.exclusive(sub, func() error { return env.reset(ctx, uninstall, f.keepCreds, stdout) })
 	case "reclaim":
-		err = env.exclusive(sub, func() error { return env.reclaim(ctx, f.jsonOut, stdout) })
+		err = env.exclusive(sub, func() error { return env.reclaim(ctx, f.jsonOut, f.verbose, stdout) })
 	case "token":
 		err = env.token(ctx, f, stdout)
 	case "login":
@@ -445,10 +504,29 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 		}
 	case "watch":
 		err = env.watch(ctx, stdout, lookupEnv)
+	case "top":
+		err = env.top(ctx, f.jsonOut, stdout, lookupEnv)
+	case "speed":
+		err = env.speed(ctx, f.jsonOut, stdout, lookupEnv)
+	case "os-updates":
+		if len(rest) != 1 || rest[0] != "status" {
+			_, _ = fmt.Fprintf(stderr, "%s vm os-updates: want status\n", prog)
+			return exitUsage
+		}
+		err = env.osUpdates(ctx, f.jsonOut, stdout, lookupEnv)
+	case "clean":
+		err = env.exclusive(sub, func() error { return env.clean(ctx, f.yes, f.jsonOut, stdout) })
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s vm %s: %v\n", prog, sub, err)
 		code = vmExitFail
+	}
+	if env.progress != nil {
+		if err == nil {
+			env.progress.Step(setupprogress.StepReady)
+		}
+		env.progress.W = human
+		code = env.progress.Done(err)
 	}
 	return code
 }
@@ -478,7 +556,13 @@ func (e *vmEnv) limits(lookupEnv vmruntime.Lookup) (lima.Limits, error) {
 func (e *vmEnv) load() (vmruntime.Settings, error) {
 	s, err := vmruntime.Load(e.settingsPath)
 	if errors.Is(err, vmruntime.ErrNotFound) {
-		return s, errors.New("not initialised; run `" + brand.DefaultClientCommand() + " vm init` first")
+		if _, serr := os.Stat(filepath.Join(e.instanceDir(), "lima.yaml")); serr == nil {
+			return s, errors.New("the VM exists but its settings file is missing; run `" + vmProg() + " vm init --yes` to rebuild it")
+		}
+		return s, errors.New("not initialised; run `" + vmProg() + " vm init` first")
+	}
+	if settingsDamaged(err) {
+		return s, fmt.Errorf("%w; run `%s vm init` to rebuild it from the VM's own config", err, vmProg())
 	}
 	return s, err
 }
@@ -641,7 +725,7 @@ func (e *vmEnv) printRegistration(ctx context.Context, port int, showLink bool, 
 		_, _ = fmt.Fprintf(stdout, "No account yet, and the setup code could not be read. Register at %s and %s.\n", login, manual)
 		return
 	}
-	_, _ = fmt.Fprintf(stdout, "No account yet. Run `"+cliProg+" vm start` in a terminal to print the registration link, or register at %s and %s.\n", login, manual)
+	_, _ = fmt.Fprintf(stdout, "No account yet. Register at %s (the one time link is left out of captured output). If asked for a setup code, %s.\n", login, manual)
 }
 
 // setupToken reads the code over the VM shell. Errors never carry command output.
@@ -684,24 +768,23 @@ func (e *vmEnv) installAdmin(ctx context.Context) error {
 // resumeInit starts a VM that is already there. It never deletes or recreates it or its data.
 func (e *vmEnv) resumeInit(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
 	s, err := vmruntime.Load(e.settingsPath)
-	if errors.Is(err, vmruntime.ErrNotFound) {
-		return fmt.Errorf("the VM exists but its settings file %s is missing; nothing was changed", e.settingsPath)
-	}
 	if err != nil {
-		return err
+		if s, err = e.rebuildSettings(ctx, f, err, stdout, lookupEnv); err != nil {
+			return err
+		}
 	}
 	_, _ = fmt.Fprintln(stdout, "The VM already exists, so it is kept.")
 	if f.memory > 0 || f.cpus > 0 || f.disk > 0 || f.dashPort > 0 || f.ingPort > 0 {
-		_, _ = fmt.Fprintln(stdout, "Size and port flags are ignored for an existing VM; change them with `"+brand.DefaultClientCommand()+" vm set`.")
+		_, _ = fmt.Fprintln(stdout, "Size and port flags are ignored for an existing VM; change them with `"+vmProg()+" vm set`.")
 	}
 	bin := f.bin
 	// On a finished VM a new binary is an upgrade, which needs its backup step.
 	if !s.SetupIncomplete() && bin != "" {
 		bin = ""
-		_, _ = fmt.Fprintln(stdout, "--control-plane-bin is ignored for a finished VM; use `"+brand.DefaultClientCommand()+" vm upgrade`.")
+		_, _ = fmt.Fprintln(stdout, "--control-plane-bin is ignored for a finished VM; use `"+vmProg()+" vm upgrade`.")
 	}
 	if f.noStart {
-		_, _ = fmt.Fprintln(stdout, "Not started. Boot it with `"+brand.DefaultClientCommand()+" vm start`.")
+		_, _ = fmt.Fprintln(stdout, "Not started. Boot it with `"+vmProg()+" vm start`.")
 		return nil
 	}
 	return e.start(ctx, bin, f.printPassword, stdout, lookupEnv)
@@ -717,6 +800,9 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	}
 	if inst != nil {
 		return e.resumeInit(ctx, f, stdout, lookupEnv)
+	}
+	if err := e.checkPreflight(); err != nil {
+		return err
 	}
 	warnImageOverride(stdout)
 	s, err := vmruntime.Load(e.settingsPath)
@@ -739,11 +825,18 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 		}
 	}
 	s.Applied = nil
+	next := vmProg() + " vm init"
+	if f.bin != "" {
+		next += " --control-plane-bin " + f.bin
+	}
 	// Fetched before anything is created, so a failed download leaves no half set up VM.
 	fetchedTag := ""
 	if tag, released := releaseTag(); f.bin == "" && released {
 		fetchedTag = tag
-		if f.bin, err = e.keepControlPlane(ctx, lookupEnv, stdout); err != nil {
+		if err := interruptible(ctx, next, func(ctx context.Context) (err error) {
+			f.bin, err = e.keepControlPlane(ctx, lookupEnv, stdout)
+			return err
+		}); err != nil {
 			return err
 		}
 	}
@@ -775,6 +868,8 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	// Only what init decides is written over a file that exists, so a `vm set` made meanwhile stays.
 	if err := vmruntime.Upsert(e.settingsPath, s, func(cur *vmruntime.Settings) {
 		cur.DashboardPort, cur.IngressPort, cur.Applied, cur.Setup = s.DashboardPort, s.IngressPort, nil, s.Setup
+		// A VM created now holds nothing, so nothing is unknown about it.
+		cur.Rebuilt = false
 		if f.memory > 0 {
 			cur.MemoryMiB = s.MemoryMiB
 		}
@@ -787,15 +882,47 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	}); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(stdout, "Creating the VM (%d MiB, %d CPUs, %d GiB disk)...\n", s.MemoryMiB, s.CPUs, s.DiskGiB)
-	if _, err := e.runner.Run(ctx, "create", "--tty=false", "--name="+vmInstance, tmpl); err != nil {
-		return err
-	}
-	if f.noStart {
-		_, _ = fmt.Fprintln(stdout, "Created. Boot it with `"+brand.DefaultClientCommand()+" vm start`.")
+	e.progress.Step(setupprogress.StepCreate)
+	return interruptible(ctx, next, func(ctx context.Context) error {
+		_, _ = fmt.Fprintf(stdout, "Creating the VM (%d MiB, %d CPUs, %d GiB disk)...\n", s.MemoryMiB, s.CPUs, s.DiskGiB)
+		e.printSetupNeeds(stdout)
+		// Before the download, or the cache entry would not count as ours.
+		e.claimImages(tmpl)
+		if _, err := e.runner.Run(ctx, "create", "--tty=false", "--name="+vmInstance, tmpl); err != nil {
+			if ctx.Err() != nil {
+				e.dropHalfCreated(ctx)
+			}
+			e.releaseImages()
+			return macosrt.ExplainLima(err)
+		}
+		if f.noStart {
+			_, _ = fmt.Fprintln(stdout, "Created. Boot it with `"+vmProg()+" vm start`.")
+			return nil
+		}
+		if err := e.start(ctx, f.bin, f.printPassword, stdout, lookupEnv); err != nil {
+			return err
+		}
+		e.printImageCache(stdout)
 		return nil
+	})
+}
+
+// interruptible lets Ctrl-C cancel fn's work, and says which command carries on from there.
+func interruptible(ctx context.Context, next string, fn func(context.Context) error) error {
+	ictx, release := bootSignals(ctx)
+	defer release()
+	err := fn(ictx)
+	if err != nil && errors.Is(ictx.Err(), context.Canceled) {
+		return fmt.Errorf("interrupted, nothing is left running; to continue run `%s`", next)
 	}
-	return e.start(ctx, f.bin, f.printPassword, stdout, lookupEnv)
+	return err
+}
+
+// dropHalfCreated removes what a cut off create left, so the next run does not take it for a VM.
+func (e *vmEnv) dropHalfCreated(ctx context.Context) {
+	dctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), vmCleanupTimeout)
+	defer cancel()
+	_, _ = e.runner.Run(dctx, "delete", "--force", vmInstance)
 }
 
 func (e *vmEnv) guestRead(ctx context.Context, path string) ([]byte, error) {
@@ -867,7 +994,16 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `" + brand.DefaultClientCommand() + " vm init`")
+		return errors.New("no VM found; run `" + vmProg() + " vm init`")
+	}
+	// The server is held until recovery, so a start would time out and stop the VM.
+	if err := e.refuseUnfinishedImport(); err != nil {
+		return err
+	}
+	if inst.Status == vmStatusBroken {
+		if inst, err = e.recoverUnclean(ctx, inst, stdout); err != nil {
+			return err
+		}
 	}
 	window, err := s.Window(lookupEnv)
 	if err != nil {
@@ -896,6 +1032,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	clock := e.newClock(window)
 	// fail stops the VM, first noting how far an unfinished setup got.
 	fail := func(cause, msg error) error {
+		e.saveServerLog(ctx, lookupEnv)
 		if !setup {
 			e.failClosed(ctx)
 			return msg
@@ -906,6 +1043,11 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			return msg
 		}
 		return e.noteSetupFailure(msg, cause, stage, lookupEnv)
+	}
+	// Trimmed here because launchd holds the autostart log open in append mode.
+	_ = leftovers.TrimLog(filepath.Join(e.dataDir, vmAutostartLogName), vmLogMaxBytes(lookupEnv))
+	if booting {
+		e.progress.Step(setupprogress.StepBoot)
 	}
 	switch {
 	case booting:
@@ -943,8 +1085,17 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		} else {
 			_, _ = fmt.Fprintln(stdout, "Starting the VM...")
 		}
-		if err := e.bootInstance(ctx, clock); err != nil {
-			return fail(err, fmt.Errorf("start failed, VM stopped: %w", err))
+		for _, w := range e.rangeWarnings(ctx, s) {
+			_, _ = fmt.Fprintf(stdout, "warning: %s\n", w)
+		}
+		if setup {
+			_, _ = fmt.Fprintln(stdout, "The first boot installs packages.")
+		}
+		beat := startHeartbeat(stdout, durationEnv(lookupEnv, envVMProgressEvery, defVMProgressEvery), clock.stage)
+		err := e.bootInstance(ctx, clock)
+		beat()
+		if err != nil {
+			return fail(err, fmt.Errorf("start failed, VM stopped: %w", macosrt.ExplainLima(err)))
 		}
 		if errors.Is(ctx.Err(), context.Canceled) {
 			e.failClosed(ctx)
@@ -975,19 +1126,35 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			return err
 		}
 	}
-	if err := e.waitCheck(ctx, clock); err != nil {
+	e.progress.Step(setupprogress.StepIsolate)
+	beat := startHeartbeat(stdout, durationEnv(lookupEnv, envVMProgressEvery, defVMProgressEvery), clock.stage)
+	err = e.waitCheck(ctx, clock)
+	beat()
+	if err != nil {
 		return fail(err, fmt.Errorf("%w; the VM was stopped (limit %s)", err, clock.limit()))
 	}
 	// A refused binary is not installed, but the VM still comes up on what it has.
 	var refused error
 	if given != "" {
-		if refused = e.checkDowngrade(ctx, given); refused != nil {
+		if refused = e.checkDowngrade(ctx, given, ""); refused != nil {
 			bin = ""
+		}
+	}
+	// With rebuilt settings a server in the guest is never swapped without a backup; only a missing one is filled in.
+	if s.Rebuilt && bin != "" {
+		have, err := e.guestTest(ctx, "-x", vmGuestBin)
+		if err != nil {
+			return fail(err, fmt.Errorf("%w; the VM was stopped", err))
+		}
+		if have {
+			bin = ""
+			_, _ = fmt.Fprintf(stdout, "--control-plane-bin is ignored until one start has completed with the rebuilt settings; then use `%s vm upgrade`.\n", cliProg)
 		}
 	}
 	fetchedNow := false
 	if bin == "" && refused == nil {
 		// Before the deadline below, so the download does not eat into the boot limit.
+		e.progress.Step(setupprogress.StepDownload)
 		fetched, cleanup, err := e.fetchForFreshGuest(ctx, setup, lookupEnv, stdout)
 		if err != nil {
 			return fail(err, fmt.Errorf("%w; the VM was stopped", err))
@@ -1026,6 +1193,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			return fmt.Errorf("%w; the VM was stopped", err)
 		}
 	}
+	e.progress.Step(setupprogress.StepInstall)
 	if err := e.installAdmin(bctx); err != nil {
 		return fail(err, fmt.Errorf("%w; the VM was stopped", err))
 	}
@@ -1040,6 +1208,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			return fmt.Errorf("%w; the VM was stopped", err)
 		}
 		e.dropKept(bin)
+		e.startFirstUpgrade(bctx)
 	}
 	// Before the dashboard wait, which can fail and leave the VM up: an open socket must not run unwatched.
 	if booting && e.socketActive(s, true) {
@@ -1054,7 +1223,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			e.failClosed(ctx)
 			return errors.New("start interrupted; the VM was stopped")
 		}
-		return fmt.Errorf("%w (the VM is running; check `"+brand.DefaultClientCommand()+" vm status`)", err)
+		return fmt.Errorf("%w (the VM is running; check `"+vmProg()+" vm status`)", err)
 	}
 	e.waitForward(bctx, s.DashboardPort)
 	if why := e.loopbackBlock(bctx, s.DashboardPort, true); why != "" {
@@ -1063,7 +1232,13 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	if why := e.loopbackBlock(bctx, s.IngressPort, true); why != "" {
 		_, _ = fmt.Fprintf(stdout, "warning: do not open apps yet: %s.\n", why)
 	}
-	_, _ = fmt.Fprintf(stdout, "Dashboard: %s\nDesktop token: %s (inside the VM, root only)\n", url, vmGuestToken)
+	if booting {
+		e.checkShares(bctx, s.Shares, stdout, lookupEnv)
+	}
+	if s.Rebuilt {
+		e.settleRebuilt(bctx, stdout)
+	}
+	_, _ = fmt.Fprintf(stdout, "Dashboard: %s\n", url)
 	e.printRegistration(bctx, s.DashboardPort, showLink, stdout)
 	if refused != nil {
 		return fmt.Errorf("the VM is running, but the control plane was not replaced: %w", refused)
@@ -1136,8 +1311,26 @@ func (e *vmEnv) prepareStart(ctx context.Context, s *vmruntime.Settings, l lima.
 }
 
 // failClosed stops the VM on its own context, since the boot one may be expired.
+// refuseUnfinishedImport stops work that would run over a half swapped data folder.
+func (e *vmEnv) refuseUnfinishedImport() error {
+	pending, err := e.importPending()
+	if err != nil {
+		return err
+	}
+	if pending {
+		return errors.New(unfinishedImportLine())
+	}
+	return nil
+}
+
+func unfinishedImportLine() string {
+	return "an import did not finish; run `" + vmProg() + " vm recover` first"
+}
+
+const vmCleanupTimeout = 2 * time.Minute
+
 func (e *vmEnv) failClosed(ctx context.Context) {
-	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
+	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), vmCleanupTimeout)
 	defer cancel()
 	_, _ = e.runner.Run(sctx, "stop", "--force", vmInstance)
 }
@@ -1228,12 +1421,13 @@ func (e *vmEnv) stop(ctx context.Context, stdout io.Writer) error {
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `" + brand.DefaultClientCommand() + " vm init`")
+		return errors.New("no VM found; run `" + vmProg() + " vm init`")
 	}
 	if inst.Status != "Running" {
 		_, _ = fmt.Fprintln(stdout, "The VM is not running.")
 		return nil
 	}
+	e.saveServerLog(ctx, os.LookupEnv)
 	if _, err := e.runner.Run(ctx, "stop", vmInstance); err != nil {
 		return err
 	}
@@ -1256,10 +1450,19 @@ func (e *vmEnv) logs(ctx context.Context, lines int, stdout io.Writer, lookupEnv
 	if err != nil {
 		return err
 	}
-	if inst == nil || inst.Status != "Running" {
-		return errors.New("the VM is not running; run `" + brand.DefaultClientCommand() + " vm start`")
+	o := e.logOpts
+	o.ServerUnit, o.Lines = vmGuestUnit, lines
+	argv, err := logargs.Command(o, time.Now())
+	if err != nil {
+		return err
 	}
-	out, err := e.runner.Run(ctx, "shell", vmInstance, "--", "sudo", "journalctl", "-u", vmGuestUnit, "-n", strconv.Itoa(lines), "--no-pager")
+	if inst == nil || inst.Status != "Running" {
+		return e.lastLogs(stdout)
+	}
+	if o.Follow {
+		return e.followLog(ctx, argv)
+	}
+	out, err := e.guestPlain(ctx, argv...)
 	if err != nil {
 		return err
 	}
@@ -1267,19 +1470,37 @@ func (e *vmEnv) logs(ctx context.Context, lines int, stdout io.Writer, lookupEnv
 	return nil
 }
 
-func (e *vmEnv) shell(ctx context.Context) error {
+// shellExit keeps the guest's exit code, and says nothing more: the command already spoke.
+func (e *vmEnv) shellExit(ctx context.Context, prog string, argv []string, stderr io.Writer) int {
+	err := e.shell(ctx, argv...)
+	var exit interface{ ExitCode() int }
+	switch {
+	case err == nil:
+		return exitOK
+	case errors.As(err, &exit) && exit.ExitCode() > 0:
+		return exit.ExitCode()
+	}
+	_, _ = fmt.Fprintf(stderr, "%s vm shell: %v\n", prog, err)
+	return vmExitFail
+}
+
+func (e *vmEnv) shell(ctx context.Context, argv ...string) error {
 	inst, err := e.instance(ctx)
 	if err != nil {
 		return err
 	}
 	if inst == nil || inst.Status != "Running" {
-		return errors.New("the VM is not running; run `" + brand.DefaultClientCommand() + " vm start`")
+		return errors.New("the VM is not running; run `" + vmProg() + " vm start`")
 	}
-	return e.runner.Interactive(ctx, "shell", vmInstance)
+	args := []string{"shell", vmInstance}
+	if len(argv) > 0 {
+		args = append(append(args, "--"), argv...)
+	}
+	return e.runner.Interactive(ctx, args...)
 }
 
 var vmNotes = []string{
-	"containers with network_mode host are denied in the VM (firewall output chain; deployer rejection is a follow-up)",
+	"an app with network_mode: host uses the VM's network, not the Mac's: its ports do not appear on the Mac, and like every app it reaches no private address you have not opened with vm egress add",
 	"the VM user has passwordless sudo inside the guest; the VM is the boundary",
 }
 
@@ -1315,6 +1536,12 @@ type vmStatusReport struct {
 	SetupStage      string `json:"setup_stage,omitempty"`
 	Next            string `json:"next,omitempty"`
 	Autostart       bool   `json:"autostart,omitempty"`
+	MemoryAdvice    string `json:"memory_advice,omitempty"`
+	// DesktopTokenPath is where the guest keeps the desktop token, readable by root only.
+	DesktopTokenPath string `json:"desktop_token_path"`
+	// PortChange is the last automatic port change, until a start keeps its ports.
+	PortChange       *vmruntime.PortChange `json:"port_change,omitempty"`
+	UnfinishedImport bool                  `json:"unfinished_import,omitempty"`
 }
 
 func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
@@ -1328,7 +1555,7 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 		return err
 	}
 	var guardErr error
-	if !busy && !starting(s) {
+	if !busy && !e.starting(s) {
 		guardErr = e.guardOwn(ctx, io.Discard)
 		if s, err = e.load(); err != nil {
 			return err
@@ -1343,11 +1570,14 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 		DashboardURL: vmruntime.DashboardURL(s.DashboardPort), IngressPort: s.IngressPort,
 		Forwards: []string{fmt.Sprintf("127.0.0.1:%d -> dashboard (%s)", s.DashboardPort, vmruntime.DashboardHost), fmt.Sprintf("127.0.0.1:%d -> app ingress", s.IngressPort)},
 		Shares:   shareLines(s, inst != nil && inst.Status == "Running"), Pending: s.Pending(), Isolation: "unknown (VM not running)",
-		ImageOverride: lima.ImageOverrideFromEnv() != "", Notes: vmNotes,
+		ImageOverride: lima.ImageOverrideFromEnv() != "", Notes: vmNotes, DesktopTokenPath: vmGuestToken, PortChange: s.PortChange,
 		LimaHomeShort: e.limaShort, UpgradeBackup: s.UpgradeBackup,
 		Network: networkStatus(s, inst != nil && inst.Status == "Running", lookupErr),
 	}
 	r.Autostart = e.autostartOn()
+	if clashes := e.rangeWarnings(ctx, s); len(clashes) > 0 {
+		r.Notes = append(slices.Clone(r.Notes), clashes...)
+	}
 	if r.Pending == nil {
 		r.Pending = []string{}
 	}
@@ -1375,10 +1605,12 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	if inst != nil {
 		r.State = strings.ToLower(inst.Status)
 	}
+	meminfo := ""
 	if inst != nil && inst.Status == "Running" {
 		r.Isolation = "no result"
 		if p, perr := e.probeGuest(ctx, vmStatusScript); perr == nil {
-			r.DiskUsage = strings.Join(strings.Fields(p.disk), " ")
+			meminfo = p.mem
+			r.DiskUsage = dfValues(p.disk)
 			if p.hasStatus {
 				if st, serr := guest.ParseStatus(p.status, p.boot); serr == nil {
 					r.Isolation = st.Result
@@ -1401,26 +1633,37 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	if err := e.dockerStatus(ctx, &r, s, inst != nil && inst.Status == "Running"); err != nil {
 		return err
 	}
-	if busy || starting(s) {
+	if busy || e.starting(s) {
 		// A missing record is expected until this start has finished; a failed change or lookup is not.
 		r.Network.Unknown = r.Network.Unknown && (lookupErr != nil || s.Applied != nil)
-		r.holdFor(op, s)
+		r.holdFor(op, s, e.starting(s))
 	} else {
 		e.guardStatus(ctx, &r, s, r.State == "running")
 	}
+	if r.Operation == "" && r.State == "running" {
+		r.MemoryAdvice = e.memoryAdvice(meminfo, s.MemoryMiB, lookupEnv)
+	}
 	r.Next = vmNext(r)
+	if pending, perr := e.importPending(); perr == nil && pending && r.Operation == "" {
+		r.UnfinishedImport, r.Next = true, "`"+vmProg()+" vm recover`"
+	}
 	if r.Operation == "" && r.State == "running" && upgradeUnfinished(r.UpgradeBackup) {
 		r.Next = "`" + cliProg + " vm recover`"
 	}
 	if r.Next == "" && r.Operation == "" && r.State == "running" && !r.SetupIncomplete {
 		r.Next = upgradeAdvice(s)
 	}
+	// Nothing is forwarded unless the VM runs.
+	if r.State != "running" {
+		r.Forwards = []string{}
+	}
 	if jsonOut {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		return enc.Encode(r)
+		return writeJSONValue(stdout, r)
 	}
 	_, _ = fmt.Fprintf(stdout, "State:      %s\nMemory:     %d MiB\nCPUs:       %d\nDisk:       %d GiB\nDashboard:  %s\nIsolation:  %s\n", r.State, r.MemoryMiB, r.CPUs, r.DiskGiB, r.dashboardLine(), r.Isolation)
+	if r.UnfinishedImport {
+		_, _ = fmt.Fprintf(stdout, "Import:     UNFINISHED, apps may be down; run `%s vm recover`\n", vmProg())
+	}
 	for _, c := range r.IsolationInfo {
 		_, _ = fmt.Fprintf(stdout, "  check %-24s %s\n", c.Name, c.Result)
 	}
@@ -1443,7 +1686,7 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 		_, _ = fmt.Fprintln(stdout, line)
 	}
 	if r.DiskUsage != "" {
-		_, _ = fmt.Fprintf(stdout, "Disk use:   %s\n", r.DiskUsage)
+		_, _ = fmt.Fprintf(stdout, "Disk use:   %s\n", diskLine(r.DiskUsage))
 	}
 	if b := r.UpgradeBackup; b != nil {
 		_, _ = fmt.Fprintf(stdout, "Upgrade:    %s at %s, backup %s\n", b.Result, b.At, b.Path)
@@ -1466,6 +1709,12 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	if r.Autostart {
 		_, _ = fmt.Fprintln(stdout, "Autostart:  on")
 	}
+	if c := r.PortChange; c != nil {
+		_, _ = fmt.Fprintf(stdout, "Port change: dashboard %d to %d, apps %d to %d (%s); update bookmarks and run `%s vm login`\n", c.FromDashboard, c.ToDashboard, c.FromIngress, c.ToIngress, c.At, cliProg)
+	}
+	if r.MemoryAdvice != "" {
+		_, _ = fmt.Fprintf(stdout, "Memory tip: %s\n", r.MemoryAdvice)
+	}
 	if r.Next != "" {
 		_, _ = fmt.Fprintf(stdout, "Next:       %s\n", r.Next)
 	}
@@ -1473,6 +1722,12 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 }
 
 func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
+	if key == "time-machine" {
+		return e.timeMachine(ctx, value, stdout)
+	}
+	if key == "package-mirror" {
+		return e.setPackageMirror(value, stdout)
+	}
 	s, err := e.load()
 	if err != nil {
 		return err
@@ -1513,8 +1768,25 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 	_, _ = fmt.Fprintf(stdout, "%s set to %d.\n", key, n)
 	e.printRestartHint(ctx, stdout)
 	if strings.HasSuffix(key, "-port") {
-		_, _ = fmt.Fprintln(stdout, "To apply a port now, with a health check and automatic restore, use `"+brand.DefaultClientCommand()+" ports set --runtime vm`.")
+		_, _ = fmt.Fprintln(stdout, "To apply a port now, with a health check and automatic restore, use `"+vmProg()+" ports set --runtime vm`.")
 	}
+	return nil
+}
+
+func (e *vmEnv) setPackageMirror(value string, stdout io.Writer) error {
+	v := strings.TrimSpace(value)
+	if v == "off" {
+		v = ""
+	} else if err := guest.CheckPackageMirror(v); err != nil {
+		return err
+	}
+	if err := e.mutate(func(cur *vmruntime.Settings) error {
+		cur.PackageMirror = v
+		return nil
+	}); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(stdout, "package-mirror set to %s; it applies on the next start. Security updates always come from Ubuntu.\n", cmp.Or(v, "off"))
 	return nil
 }
 
@@ -1549,7 +1821,7 @@ func applySetting(s *vmruntime.Settings, key string, n int) error {
 		}
 		s.RecheckSec = n
 	default:
-		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, private-hosts-max, docker-socket, isolation-recheck, proxy, no-proxy, ca-file)", key)
+		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, private-hosts-max, docker-socket, isolation-recheck, proxy, no-proxy, ca-file, time-machine, package-mirror)", key)
 	}
 	return nil
 }

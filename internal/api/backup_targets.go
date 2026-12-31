@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -1293,7 +1294,12 @@ func (rt *Router) handleDeleteBackupTarget(w http.ResponseWriter, r *http.Reques
 // history of deleted resources and records how many rows were detached.
 func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id, noun string) {
 	// A built-in bucket's hidden row goes only with its bucket.
-	if rt.isHiddenTarget(r.Context(), id) {
+	target, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
+	if err != nil && !errors.Is(err, store.ErrBackupTargetNotFound) {
+		rt.internalError(w, "api: delete "+noun+": load failed", err, slog.String("id", id))
+		return
+	}
+	if err == nil && target.Provider == store.ProviderBuiltin {
 		writeError(w, http.StatusNotFound, noun+" not found")
 		return
 	}
@@ -1438,8 +1444,10 @@ func (rt *Router) handleTestBackupTarget(w http.ResponseWriter, r *http.Request)
 
 	ctx, cancel := context.WithTimeout(r.Context(), backupTargetTestTimeout)
 	defer cancel()
-	if err := rt.backupTargetTester.TestTarget(ctx, id); err != nil {
-		writeError(w, http.StatusBadGateway, backupTargetTestErrorMessage(err))
+	err := rt.backupTargetTester.TestTarget(ctx, id)
+	rt.recordBackupTargetTest(r.Context(), id, err)
+	if err != nil {
+		writeBackupTargetTestError(w, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -1476,11 +1484,23 @@ func (rt *Router) handleProbeBackupTarget(w http.ResponseWriter, r *http.Request
 	ctx, cancel := context.WithTimeout(r.Context(), backupTargetTestTimeout)
 	defer cancel()
 	rep, err := prober.ProbeTarget(ctx, id)
+	rt.recordBackupTargetTest(r.Context(), id, err)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, backupTargetTestErrorMessage(err))
+		writeBackupTargetTestError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, rep)
+}
+
+// writeBackupTargetTestError answers 422 for a local folder fault, which the
+// caller fixes on the server, and 502 for a storage endpoint fault.
+func writeBackupTargetTestError(w http.ResponseWriter, err error) {
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		writeJSON(w, http.StatusUnprocessableEntity, apiError{Error: backupTargetTestErrorMessage(err), Code: errCodeBackupFolderUnusable, RequestID: w.Header().Get(requestIDHeader)})
+		return
+	}
+	writeError(w, http.StatusBadGateway, backupTargetTestErrorMessage(err))
 }
 
 // backupTargetTestErrorMessage classifies a failed TestTarget error into
@@ -1503,6 +1523,10 @@ func backupTargetTestErrorMessage(err error) string {
 		case http.StatusNotFound:
 			return "bucket not found at the configured endpoint: check the bucket name, region, and endpoint"
 		}
+	}
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		return "could not use the local backup folder: check it exists, is a directory and the server can write to it (" + pathErr.Err.Error() + ")"
 	}
 	if errors.Is(err, backup.ErrNotS3Endpoint) {
 		return "the endpoint did not answer like an S3 API: check that it is the S3 API address and port, not a web console"

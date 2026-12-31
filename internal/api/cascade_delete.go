@@ -298,7 +298,7 @@ func (rt *Router) cascadeAppBlock(r *http.Request, svc store.DesiredService) str
 	if env.Protected {
 		return "app is in a protected environment: " + hintDeleteProtected
 	}
-	if _, held := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
+	if _, held, _ := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
 		return "deleting this app needs approval: delete it directly with DELETE /api/v1/apps/{name} so it is held for approval"
 	}
 	return ""

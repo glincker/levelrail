@@ -338,5 +338,65 @@
     "name": "Nombre de la variable",
     "target": "Elija una dirección de app",
     "add": "Añadir"
+  },
+  "cli": {
+    "title": "Comandos CLI para variables",
+    "export": "Exportar a un archivo",
+    "import": "Importar un archivo",
+    "edit": "Editar en tu editor",
+    "history": "Ver el historial de cambios"
+  },
+  "check": {
+    "quotes": "Las comillas forman parte del valor.",
+    "whitespace": "Los espacios o saltos de línea al inicio o al final forman parte del valor.",
+    "localhost": "Dentro del contenedor esto es la propia aplicación. Usa la dirección del otro servicio o vincula una base de datos gestionada.",
+    "port": "La aplicación está configurada para el puerto {{port}}, este PORT no coincide.",
+    "placeholder": "Parece un marcador de posición sin rellenar.",
+    "clean": "Limpiar",
+    "url_unencoded": "La contraseña de esta URL necesita codificación porcentual.",
+    "encode": "Codificar URL"
+  },
+  "delivery": {
+    "label": "Entregar como",
+    "env": "Variable de entorno",
+    "file": "Archivo",
+    "path": "Ruta del archivo:",
+    "variable": "{{variable}} contiene esta ruta, salvo que la definas tú.",
+    "nextDeployFile": "A partir del próximo despliegue o reinicio, {{key}} ya no estará en el entorno. La app debe leer el archivo.",
+    "nextDeployEnv": "A partir del próximo despliegue o reinicio, {{key}} vuelve a ser una variable de entorno.",
+    "requirements": "El despliegue falla si el servidor no tiene un tmpfs con escritura para los archivos secretos, la app se ejecuta en un servidor remoto o Docker es rootless o usa espacios de nombres de usuario. El error del despliegue indica la causa.",
+    "docs": "Sobre los secretos entregados como archivos"
+  },
+  "warning": {
+    "title": "Guardado con advertencias",
+    "loopback_host": "Dirección de loopback. {{message}}",
+    "placeholder": "Parece un marcador de posición. Se guarda tal cual.",
+    "quoted": "Está entre comillas. Se guardan como parte del valor.",
+    "url_unencoded": "La contraseña de esta URL necesita codificación porcentual."
+  },
+  "lock": {
+    "badge": "Bloqueado",
+    "lock": "Bloquear",
+    "unlock": "Desbloquear",
+    "confirmTitle": "¿Desbloquear {{key}}?",
+    "confirmDescription": "Después se podrá reemplazar o eliminar sin confirmación adicional.",
+    "confirm": "Desbloquear secreto",
+    "pending": "Desbloqueando..."
+  },
+  "vaultRef": {
+    "open": "Desde Vault",
+    "saveFirst": "Primero guarda o descarta tus cambios",
+    "title": "Variable desde Vault",
+    "description": "El valor se lee de Vault cuando la app arranca. Aquí solo se guardan la ruta y el campo.",
+    "name": "Nombre de la variable",
+    "checking": "Comprobando la conexión con Vault...",
+    "notConnected": "Vault no está conectado.",
+    "connect": "Conectar Vault",
+    "saving": "Añadiendo...",
+    "done": "{{key}} ahora se lee de Vault.",
+    "removeTitle": "¿Quitar la referencia de Vault de {{key}}?",
+    "removeDescription": "La app dejará de recibir esta variable tras reiniciar o volver a desplegar. Nada cambia en Vault.",
+    "removeConfirm": "Quitar referencia",
+    "removing": "Quitando..."
   }
 }

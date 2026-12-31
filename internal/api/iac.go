@@ -49,6 +49,8 @@ type iacRequest struct {
 	Attachments      map[string]string `json:"attachments,omitempty"`
 	// confirmDestroy is derived server side from a stack request, never decoded.
 	confirmDestroy bool
+	// undone are the resources before brings back; only their part of the plan may differ after it.
+	undone []iac.ResourceRef
 }
 
 type iacPlanResponse struct {
@@ -191,51 +193,92 @@ func (rt *Router) handleIaCPlan(w http.ResponseWriter, r *http.Request) {
 }
 
 func (rt *Router) handleIaCApply(w http.ResponseWriter, r *http.Request) {
-	if !rt.refuseApplyDisabled(w, r) || rt.refuseIfEmergencyLocked(w, r) {
+	if rt.refuseApply(w, r) {
 		return
 	}
 	req, ok := decodeIaCRequest(w, r)
 	if !ok {
 		return
 	}
+	if out, ok := rt.applyIaCRequest(w, r, req, nil); ok {
+		writeJSON(w, http.StatusOK, iacApplyResponse{Result: &out})
+	}
+}
+
+// refuseApply answers when applying is off or the server is locked.
+func (rt *Router) refuseApply(w http.ResponseWriter, r *http.Request) bool {
+	return !rt.refuseApplyDisabled(w, r) || rt.refuseIfEmergencyLocked(w, r)
+}
+
+// applyIaCRequest is the one apply path, shared with the time machine restore.
+// before runs after every refusal and before the first write; false stops.
+// When ok is false the response is already written.
+func (rt *Router) applyIaCRequest(w http.ResponseWriter, r *http.Request, req iacRequest, before func() bool) (out iac.ApplyResult, ok bool) {
 	res, opts, issues := req.build()
 	opts = rt.belowRootOpts(r, opts)
 	if len(issues) > 0 {
 		writeIaCInvalid(w, issues)
-		return
+		return out, false
 	}
 	expected := req.ExpectedPlanHash
-	if ss := rt.stackStore(); ss != nil {
-		if !rt.refuseStackSource(w, r, ss, req.Source) {
-			return
+	ss := rt.stackStore()
+	if ss != nil && !rt.refuseStackSource(w, r, ss, req.Source) {
+		return out, false
+	}
+	var checked iac.Plan
+	if ss != nil || before != nil {
+		var ok bool
+		if checked, ok = rt.planNow(w, r, res, opts); !ok {
+			return out, false
 		}
-		st, err := iac.Load(r.Context(), rt.iacDoer(r), res, opts)
-		if err != nil {
-			rt.internalError(w, "api: iac apply failed", err)
-			return
-		}
-		plan := iac.PlanFor(st, res, opts)
-		if err := iac.CheckPlanHash(expected, plan); err != nil {
+		if err := iac.CheckPlanHash(expected, checked); err != nil {
 			if !writePlanHashError(w, err) {
 				rt.internalError(w, "api: iac apply failed", err)
 			}
-			return
+			return out, false
 		}
-		if !rt.refuseStackOwned(w, r, ss, res, plan) {
-			return
+		if ss != nil && !rt.refuseStackOwned(w, r, ss, res, checked) {
+			return out, false
 		}
 		// Pin the checked plan so Apply cannot run a different one.
-		expected = plan.Hash
+		expected = checked.Hash
+	}
+	if before != nil && !before() {
+		return out, false
+	}
+	if len(req.undone) > 0 {
+		after, ok := rt.planNow(w, r, res, opts)
+		if !ok {
+			return out, false
+		}
+		if !iac.SamePlanExcept(checked, after, req.undone) {
+			writePlanHashError(w, iac.ErrPlanChanged)
+			return out, false
+		}
+		if ss != nil && !rt.refuseStackOwned(w, r, ss, res, after) {
+			return out, false
+		}
+		expected = after.Hash
 	}
 	out, err := iac.Apply(r.Context(), rt.iacDoer(r), res, opts, expected)
 	if writePlanHashError(w, err) {
-		return
+		return out, false
 	}
 	if err != nil {
 		rt.internalError(w, "api: iac apply failed", err)
-		return
+		return out, false
 	}
-	writeJSON(w, http.StatusOK, iacApplyResponse{Result: &out})
+	return out, true
+}
+
+// planNow plans res against the live state. When ok is false the response is already written.
+func (rt *Router) planNow(w http.ResponseWriter, r *http.Request, res []*iac.Resource, opts iac.Options) (plan iac.Plan, ok bool) {
+	st, err := iac.Load(r.Context(), rt.iacDoer(r), res, opts)
+	if err != nil {
+		rt.internalError(w, "api: iac apply failed", err)
+		return plan, false
+	}
+	return iac.PlanFor(st, res, opts), true
 }
 
 // refuseStackSource keeps the legacy route off a stack's managed-by tag, so

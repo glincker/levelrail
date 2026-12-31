@@ -193,5 +193,14 @@
     "failed": "Gespeichert, aber der Test von {{name}} ist fehlgeschlagen",
     "retry": "Erneut testen",
     "close": "Schließen"
+  },
+  "paste": {
+    "label": "Exporter-Einstellungen einfügen",
+    "accepts": "OTEL_EXPORTER_OTLP-Variablen oder ein Prometheus-remote_write-Block",
+    "what": "{{kind}}-Einstellungen",
+    "headers": "Anfrage-Header",
+    "signal": "Für Traces oder Metriken zuerst dieses Ziel wählen.",
+    "passwordFile": "Das Passwort liegt in einer Datei, bitte unten eingeben.",
+    "several": "Hier sind mehrere Ziele genannt, bitte nur eines einfügen."
   }
 }

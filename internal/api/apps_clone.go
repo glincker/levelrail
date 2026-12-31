@@ -180,7 +180,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
-			writeError(w, http.StatusConflict, domainTaken.Error())
+			writeError(w, http.StatusConflict, rt.domainTakenMessage(r, domainTaken))
 			return
 		}
 		rt.internalError(w, "api: clone app failed", err, slog.String("name", name), slog.String("new_name", req.NewName))

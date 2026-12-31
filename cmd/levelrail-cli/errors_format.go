@@ -199,6 +199,13 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 	}
 	switch apiErr.StatusCode {
 	case http.StatusInsufficientStorage:
+		// Both commands clean the control plane only, so the cause says so.
+		if apiErr.Code == "node_capacity_critical" {
+			return "the app's server is out of room; disk gc cleans only the control plane server, free space on any other server there", []string{
+				prog + " disk gc",
+				prog + " disk gc --apply",
+			}, true
+		}
 		if apiErr.Code != "low_disk" {
 			return "", nil, false
 		}

@@ -95,6 +95,10 @@ func TestComposeDeployProtectedHeld(t *testing.T) {
 		if err != nil || len(approvals) != 1 || approvals[0].Action != store.DeployApprovalActionReplay {
 			t.Fatalf("approvals = %+v, %v; want one pending replay", approvals, err)
 		}
+		var body heldActionResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || !body.Held || body.Status != "held" || body.ApprovalID != approvals[0].ID {
+			t.Errorf("held body = %+v, %v; want approval %s", body, err, approvals[0].ID)
+		}
 		// The approved replay deploys exactly the held file.
 		req, ok := rt.heldRequestOf(context.Background(), approvals[0].HeldAttemptID)
 		if !ok || req.Kind != deploy.HeldKindCompose {

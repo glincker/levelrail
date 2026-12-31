@@ -322,5 +322,20 @@
       "custom_one": "{{count}} Eintrag aus Ihrer Listendatei",
       "custom_other": "{{count}} Einträge aus Ihrer Listendatei"
     }
+  },
+  "securityReport": {
+    "set": "Setzen",
+    "setLabel": "{{name}} im Header-Formular setzen",
+    "inForm": "Im Formular. Zum Anwenden speichern.",
+    "title": "Prüfung der Sicherheits-Header",
+    "help": "Header, die diese Domain derzeit über HTTPS zurückgibt.",
+    "present": "Vorhanden",
+    "missing": "Fehlt",
+    "copy": "Befehl zum Hinzufügen von {{name}} kopieren",
+    "copied": "Befehl kopiert",
+    "recheck": "Erneut prüfen",
+    "blocked": "Nicht geprüft: Die Domain wird zu einer gesperrten Adresse aufgelöst.",
+    "failed": "Nicht geprüft: Die HTTPS-Anfrage an {{url}} ist fehlgeschlagen.",
+    "loadError": "Header konnten nicht geprüft werden: {{message}}"
   }
 }

@@ -452,6 +452,8 @@ func errorNextStepFor(status int, msg string) string {
 	}
 	if status == http.StatusNotFound {
 		switch {
+		case strings.Contains(msg, "monitors are off"):
+			return ""
 		case strings.Contains(msg, "provider is not linked"):
 			return "check what is linked with " + cliProg + " auth linked"
 		case strings.Contains(msg, "template"):

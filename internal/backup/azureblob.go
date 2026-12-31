@@ -527,21 +527,21 @@ func (a *azureBlob) listPage(ctx context.Context, q url.Values) (azureListPage, 
 func (a *azureBlob) Probe(ctx context.Context) (TestReport, error) {
 	start := time.Now()
 	key := ".levelrail-probe-" + strconv.FormatInt(start.UnixNano(), 36)
+	remove, cleanup := probeRemover(ctx, func(ctx context.Context) error { return a.Delete(ctx, key) })
+	defer cleanup()
 	if err := a.Upload(ctx, key, strings.NewReader("ok")); err != nil {
 		return TestReport{}, err
 	}
 	rc, err := a.Download(ctx, key, 0)
 	if err != nil {
-		_ = a.Delete(ctx, key)
 		return TestReport{}, err
 	}
 	got, readErr := io.ReadAll(io.LimitReader(rc, 64))
 	_ = rc.Close()
 	if readErr != nil || string(got) != "ok" {
-		_ = a.Delete(ctx, key)
 		return TestReport{}, errors.New("backup: azure test: object read back did not match what was written")
 	}
-	if err := a.Delete(ctx, key); err != nil {
+	if err := remove(); err != nil {
 		return TestReport{}, err
 	}
 	return TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}, nil

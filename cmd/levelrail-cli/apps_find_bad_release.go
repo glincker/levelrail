@@ -42,7 +42,7 @@ func runAppsFindBadRelease(prog string, args []string, stdout, stderr io.Writer,
 func printBadReleaseReport(w io.Writer, prog string, rep apiclient.BadReleaseReport) {
 	_, _ = fmt.Fprintln(w, rep.Summary)
 	if len(rep.Releases) > 0 {
-		tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "\nDEPLOY\tLIVE FROM\tFOR\tRESTARTS/H\tNEW ERRORS/H\t5XX\tP95\tVERDICT")
 		for _, r := range rep.Releases {
 			errRate, p95 := "no data", "no data"

@@ -276,7 +276,7 @@ func runMonitorsImport(prog string, args []string, stdout, stderr io.Writer, loo
 	ctx := context.Background()
 	existing, err := c.client.ListMonitors(ctx)
 	if err != nil {
-		return c.fail(fmt.Errorf("list monitors: %w", err))
+		return c.fail(monitorsError(prog, "list monitors", err))
 	}
 	rep := planMonitorImport(sources, existing)
 	rep.DryRun = dryRun

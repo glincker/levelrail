@@ -31,6 +31,10 @@ const DeployTemplateCard = lazy(
   () => import('../../components/newapp/DeployTemplateCard'),
 )
 
+const BulkRepoImportDialog = lazy(
+  () => import('../../components/newapp/BulkRepoImportDialog'),
+)
+
 type NewAppSearch = Record<string, string>
 
 export const Route = createFileRoute('/apps/new')({
@@ -61,6 +65,7 @@ function NewAppPage() {
     [navigate],
   )
   const [linkOpen, setLinkOpen] = useState(false)
+  const [bulkOpen, setBulkOpen] = useState(false)
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
 
   if (prefill.active && prefill.template !== undefined) {
@@ -102,6 +107,17 @@ function NewAppPage() {
                 {t('deployLinkDialog.action')}
               </Button>
             </div>
+            <div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setBulkOpen(true)
+                }}
+              >
+                {t('bulk.action')}
+              </Button>
+            </div>
             <details className="group w-full">
               <Summary className="inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
                 {t('deployButton.title')}
@@ -134,6 +150,11 @@ function NewAppPage() {
       />
       {linkOpen && !prefill.active ? (
         <DeployLinkDialog open onOpenChange={setLinkOpen} />
+      ) : null}
+      {bulkOpen ? (
+        <Suspense fallback={null}>
+          <BulkRepoImportDialog onOpenChange={setBulkOpen} />
+        </Suspense>
       ) : null}
     </PageTemplate>
   )

@@ -32,7 +32,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -78,7 +78,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -124,7 +124,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -170,7 +170,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -216,7 +216,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -262,7 +262,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -308,7 +308,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -354,7 +354,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -400,7 +400,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -446,7 +446,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -492,7 +492,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list
@@ -538,7 +538,7 @@ Usage:
   levelrail-cli status-page group move <id> --position N
   levelrail-cli status-page group delete <id>
   levelrail-cli status-page incidents list
-  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID_OR_NAME]... [--starts TIME --ends TIME]
   levelrail-cli status-page incidents update <id> --status S --body TEXT
   levelrail-cli status-page incidents delete <id>
   levelrail-cli status-page templates list

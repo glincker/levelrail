@@ -1,6 +1,7 @@
 // Replaces an expiring app secret: value, then expiry date, then an optional restart.
 // The value is only ever an argument and one request body: never cached, logged or put in an error.
 
+import type { EnvWarning } from '../queries/appPreviewEnv'
 import { fetchApp, restartApp } from '../queries/apps'
 import { fetchPendingChanges } from '../queries/appTimeline'
 import { fetchDeployAttemptsPage } from '../queries/deployAttempts'
@@ -39,6 +40,7 @@ export type ReadBack = 'stored' | 'unchanged' | 'failed'
 
 export interface SaveResult {
   outcome: 'saved' | 'refused' | 'changed' | 'save_refused' | 'save_unclear'
+  warnings?: EnvWarning[]
   refusal?: Refusal
   detail?: string
   readBack?: ReadBack
@@ -147,8 +149,12 @@ export async function saveValue(
     return { outcome: 'changed' }
   }
   try {
-    await setSecret(app, { key: shown.key, value, overwriteLocked })
-    return { outcome: 'saved' }
+    const { warnings } = await setSecret(app, {
+      key: shown.key,
+      value,
+      overwriteLocked,
+    })
+    return { outcome: 'saved', warnings }
   } catch (err) {
     // A success other than 204 (e.g. 200) is only believed once a read shows the change.
     const odd = err instanceof ApiError && err.status >= 200 && err.status < 300

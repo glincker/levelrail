@@ -76,7 +76,8 @@
     "check": "Check connection",
     "checking": "Checking...",
     "checkNeedsSave": "Save the credential first, then check.",
-    "checkOk": "Connected. Regions available: {{total}}."
+    "checkOk": "Connected. Regions available: {{total}}.",
+    "needsHttps": "Generating a key needs HTTPS or localhost. Paste an existing private key into the form instead."
   },
   "session": {
     "modeLabel": "Credential type",

@@ -3,9 +3,13 @@ import type { AppListEntry } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import {
   buildAttentionItems,
+  coverDisk,
+  dropCovered,
   doctorSilenceKeys,
   silencedWithLegacy,
 } from './attention'
+import type { FailedDeploy } from '../queries/failedDeploys'
+import type { AttentionFeedItem } from '../queries/attentionFeed'
 import { summarizeAttention } from './attentionSummary'
 
 const app = (name: string, variant: 'success' | 'destructive' | 'muted') =>
@@ -196,5 +200,67 @@ describe('doctor silence keys', () => {
     expect(
       silencedWithLegacy([item], only('doctor:other'))('doctor:Alpha'),
     ).toBe(false)
+  })
+})
+
+describe('one failure, one item', () => {
+  const failing = (reason: string) =>
+    ({
+      name: 'web',
+      status: { label: 'x', variant: 'destructive', reason },
+    }) as unknown as AppListEntry
+  const failed = [
+    {
+      service_name: 'web',
+      image: 'web:1',
+      reason: 'ExitedDuringReadiness',
+      started_at: '2026-12-01T00:00:00Z',
+    },
+  ] as unknown as FailedDeploy[]
+  const none = () => false
+  const ids = (reason: string, isSnoozed: (id: string) => boolean = none) =>
+    dropCovered(
+      buildAttentionItems({
+        apps: [failing(reason)],
+        failedDeploys: failed,
+      }),
+      isSnoozed,
+    ).map((i) => i.id)
+
+  it('keeps the deploy item for the same attempt', () => {
+    expect(ids('ExitedDuringReadiness')).toEqual(['deploy:web'])
+  })
+
+  it('keeps an unrelated condition', () => {
+    expect(ids('CrashLoopBackOff')).toEqual(['app:web', 'deploy:web'])
+  })
+
+  it('shows the app again when the deploy item is muted', () => {
+    expect(ids('ExitedDuringReadiness', (id) => id === 'deploy:web')).toEqual([
+      'app:web',
+      'deploy:web',
+    ])
+  })
+
+  it('drops the disk item only for the local node', () => {
+    const disk = {
+      id: 'disk',
+      severity: 'critical' as const,
+      title: 'Disk almost full',
+      detail: '',
+      target: { kind: 'system' as const },
+    }
+    const node = (subject: string) => ({
+      id: `node_capacity:${subject}`,
+      kind: 'node_capacity',
+      subject,
+      severity: 'critical',
+      params: { cause: 'disk' },
+    })
+    const covered = (subject: string) =>
+      coverDisk([disk], [node(subject) as unknown as AttentionFeedItem])[0]
+        ?.coveredBy
+    expect(covered('local')).toBe('node_capacity:local')
+    expect(covered('worker')).toBeUndefined()
   })
 })

@@ -15,7 +15,7 @@ import (
 )
 
 // requestInspectorVerbs take an app after them; "apps requests <name>" alone stays the traffic series.
-var requestInspectorVerbs = []string{"start", "stop", "list", "show", "replay"}
+var requestInspectorVerbs = []string{"start", "stop", "list", "show", "replay", "forward"}
 
 func isRequestInspectorCall(args []string) bool {
 	// ref: 4918a58acac1
@@ -33,6 +33,7 @@ func appsRequestInspectorUsage(prog string) string {
   %[1]s apps requests list <app> [flags]                captured requests, newest first
   %[1]s apps requests show <app> <id> [flags]           headers and body of one request
   %[1]s apps requests replay <app> <id> [flags]         send one request to the app again
+  %[1]s apps requests forward <app> --to localhost:PORT [flags]   send new requests on to this machine
 
 Captures are off until started, held in memory only and lost on a control plane
 restart. Secret looking values are masked in every view. Replay goes to the same
@@ -42,6 +43,9 @@ unless the request_inspector.replay_credentials setting is on.
 }
 
 func runAppsRequestInspector(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if verb == "forward" {
+		return runAppsRequestForward(prog, args, stdout, stderr, lookupEnv)
+	}
 	label := "apps requests " + verb
 	var duration time.Duration
 	c, code, ok := parseCLICall(prog, label, appsRequestInspectorUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -114,7 +118,7 @@ func printRequestCapture(out io.Writer, res apiclient.RequestCapture) {
 		_, _ = fmt.Fprintln(out, "no requests captured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tMETHOD\tHOST\tPATH\tSTATUS\tMS\tBODY")
 	for _, r := range res.Requests {
 		path := r.Path

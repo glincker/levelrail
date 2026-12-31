@@ -229,7 +229,7 @@ func compareEnv(c *Comparison, t *Totals, sa SourceApp, ta TargetApp) {
 		case build[k]:
 			c.add(CatEnv, Warning, sa.Name, k, "build-time variable missing here", "set it again as a build variable before the next build")
 		default:
-			c.add(CatEnv, Blocking, sa.Name, k, "variable name missing here", "set "+k+" on the app (apps env set), values are never copied by this check")
+			c.add(CatEnv, Blocking, sa.Name, k, "variable name missing here", "run env set "+sa.Name+" "+k+"=VALUE, values are never copied by this check")
 		}
 	}
 	for _, k := range sortedKeys(have) {

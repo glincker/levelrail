@@ -714,6 +714,10 @@
       "own-certificates": {
         "title": "Certificats personnels",
         "description": "Vos certificats wildcard et de CA interne, servis à tous les hôtes couverts."
+      },
+      "time-machine": {
+        "title": "Machine à remonter le temps",
+        "description": "Chaque version de ce serveur, avec restauration."
       }
     },
     "search": "Rechercher dans les paramètres",
@@ -986,7 +990,9 @@
     },
     "expires": "expire {{when}}",
     "revoke": "Révoquer",
-    "revoked": "Appairage révoqué"
+    "revoked": "Appairage révoqué",
+    "revokeTitle": "Révoquer ce code d’appairage ?",
+    "revokeBody": "Le code {{id}} ne fonctionnera plus. La personne qui allait l’utiliser devra en obtenir un nouveau."
   },
   "securityPage": {
     "eyebrow": "Compte",
@@ -2386,7 +2392,7 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Connectez un agent IA à cette instance via MCP, et gérez les jetons qu'il utilise.",
+    "description": "Connectez un agent IA à cette instance avec la CLI ou MCP, et gérez les jetons qu'il utilise.",
     "connector": {
       "title": "Connecter un agent IA",
       "description": "Trois étapes : choisir votre outil, créer un jeton limité, voir la connexion.",
@@ -2687,7 +2693,9 @@
     "saved": "Registre de paquets « {{name}} » ajouté.",
     "test": "Tester",
     "remove": "Supprimer {{name}}",
-    "mountAs": "ID du secret {{id}}"
+    "mountAs": "ID du secret {{id}}",
+    "pickProject": "Choisir un projet",
+    "pickApp": "Choisir une application"
   },
   "storagePage": {
     "gcsHmacHint": "Utilisez une clé HMAC, et non le JSON d'un compte de service. Dans Google Cloud, ouvrez Cloud Storage, Paramètres, Interopérabilité, puis créez une clé pour un compte de service pouvant écrire dans le compartiment.",
@@ -2701,6 +2709,9 @@
     "logArchiveBody": "Envoie les journaux locaux au nœud vers une destination selon un calendrier. Les applications ayant leur propre politique (onglet Archive des journaux de l'application) restent séparées."
   },
   "doctorPage": {
+    "notApplicable_one": "{{count}} vérification ne s'applique pas à ce Mac",
+    "notApplicable_many": "{{count}} vérifications ne s'appliquent pas à ce Mac",
+    "notApplicable_other": "{{count}} vérifications ne s'appliquent pas à ce Mac",
     "title": "Diagnostic",
     "description": "Un contrôle de santé unique pour ce serveur : Docker, disque, ports, certificats, sauvegardes, nœuds et plus. La commande doctor de la CLI lance les mêmes vérifications.",
     "guide": "Guide du diagnostic",
@@ -4109,6 +4120,8 @@
     "credentialHint": "Un identifiant enregistré pour l’hôte du miroir. Utilisez un compte en lecture seule limité aux dépôts répliqués.",
     "anonymous": "Anonyme",
     "save": "Enregistrer le miroir",
+    "downloadLabel": "Miroir de téléchargement des plugins et modules",
+    "downloadHint": "Essayé en premier sous la forme base/hôte/chemin, puis l’adresse d’origine. HTTPS uniquement, aucun identifiant n’est envoyé.",
     "saved": "Miroir d'images enregistré",
     "error": "Impossible d'enregistrer le miroir d'images"
   },
@@ -4118,6 +4131,8 @@
     "description": "Derniers envois par ce canal, du plus récent au plus ancien.",
     "delivered": "Remis",
     "failed": "Échec",
+    "retryAll": "Réessayer tous les échecs ({{n}})",
+    "retryAllDone": "Renvoyés : {{sent}}. Nouveaux échecs : {{failed}}.",
     "failedOnly": "Échecs seulement ({{n}})",
     "empty": "Aucun envoi enregistré. Envoyez un test.",
     "sendTest": "Envoyer un test",

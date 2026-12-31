@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -17,6 +18,7 @@ export function AppLinksPanel({ appName }: { appName: string }) {
   const remove = useRemoveAppLink(appName)
   const [label, setLabel] = useState('')
   const [url, setUrl] = useState('')
+  const [removing, setRemoving] = useState<{ id: number; label: string }>()
 
   const list = links.data?.links ?? []
   const max = links.data?.max ?? 0
@@ -83,13 +85,7 @@ export function AppLinksPanel({ appName }: { appName: string }) {
                   className="size-7"
                   aria-label={t('remove', { label: l.label })}
                   disabled={remove.isPending}
-                  onClick={() =>
-                    remove.mutate(l.id, {
-                      onSuccess: () =>
-                        toast.add({ title: t('removed'), type: 'success' }),
-                      onError,
-                    })
-                  }
+                  onClick={() => setRemoving(l)}
                 >
                   <TrashGlassIcon className="size-4" />
                 </Button>
@@ -97,6 +93,27 @@ export function AppLinksPanel({ appName }: { appName: string }) {
             ))}
           </ul>
         )}
+        <ConfirmDialog
+          open={!!removing}
+          onOpenChange={(open) => {
+            if (!open) setRemoving(undefined)
+          }}
+          title={t('removeTitle', { label: removing?.label ?? '' })}
+          description={t('removeBody')}
+          confirmLabel={t('removeConfirm')}
+          tone="destructive"
+          pending={remove.isPending}
+          onConfirm={() => {
+            if (!removing) return
+            remove.mutate(removing.id, {
+              onSuccess: () => {
+                setRemoving(undefined)
+                toast.add({ title: t('removed'), type: 'success' })
+              },
+              onError,
+            })
+          }}
+        />
         <form
           onSubmit={onSubmit}
           className="flex flex-wrap items-end gap-2"

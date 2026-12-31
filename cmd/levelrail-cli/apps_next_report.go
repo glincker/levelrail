@@ -50,7 +50,7 @@ func runAppsNextAdvisor(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintln(stdout, "No findings.")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SEVERITY\tID\tTITLE\tFIX")
 		for _, f := range res.Findings {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", f.Severity, f.ID, f.Title, f.Fix)
@@ -84,7 +84,7 @@ func runAppsDeploysBuildReport(prog string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintln(stdout, "No Next.js build output found in this deploy's log.")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ROUTE\tKIND\tSIZE_KB\tFIRST_LOAD_KB")
 		for _, r := range res.Routes {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%.1f\t%.1f\n", r.Path, r.Kind, r.SizeKB, r.FirstLoadKB)

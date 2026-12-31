@@ -18,10 +18,21 @@ export function AppsFirstRun() {
     {
       key: 'template',
       to: '/templates',
+      search: {},
       Icon: LayoutGridGlassIcon,
     },
-    { key: 'git', to: '/apps/new', Icon: GitBranchGlassIcon },
-    { key: 'image', to: '/apps/new', Icon: PackageGlassIcon },
+    {
+      key: 'git',
+      to: '/apps/new',
+      search: { from: 'git' },
+      Icon: GitBranchGlassIcon,
+    },
+    {
+      key: 'image',
+      to: '/apps/new',
+      search: { from: 'image' },
+      Icon: PackageGlassIcon,
+    },
   ] as const
   return (
     <section aria-labelledby="apps-first-run" className="space-y-3">
@@ -34,9 +45,9 @@ export function AppsFirstRun() {
         </p>
       </div>
       <ul className="grid gap-3 md:grid-cols-3">
-        {paths.map(({ key, to, Icon }) => (
+        {paths.map(({ key, to, search, Icon }) => (
           <li key={key}>
-            <Link to={to} className={TILE}>
+            <Link to={to} search={search} className={TILE}>
               <span
                 aria-hidden="true"
                 className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"

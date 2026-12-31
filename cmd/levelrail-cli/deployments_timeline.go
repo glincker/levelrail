@@ -222,7 +222,7 @@ func followDeployTimeline(ctx context.Context, client *apiclient.Client, prog, i
 
 func printTimelineComparison(out io.Writer, c apiclient.DeployEventComparison) {
 	_, _ = fmt.Fprintf(out, "A %s (%s)   B %s (%s)\n", c.A.DeployID, c.A.Verdict, c.B.DeployID, c.B.Verdict)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PHASE\tA\tB\tDELTA")
 	ms := func(v *int64) string {
 		if v == nil {

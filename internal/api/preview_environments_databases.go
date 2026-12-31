@@ -253,7 +253,11 @@ func (rt *Router) teardownPreviewEphemeralDatabases(ctx context.Context, preview
 		rt.logger.Error("api: teardown ephemeral preview databases: list failed", slog.String("error", err.Error()), slog.String("preview_environment_id", previewEnvironmentID))
 		return []string{previewEnvironmentID + ":list-failed"}
 	}
+	return rt.teardownEphemeralDatabases(ctx, dbs)
+}
 
+// teardownEphemeralDatabases removes dbs and returns the names of those left undeleted.
+func (rt *Router) teardownEphemeralDatabases(ctx context.Context, dbs []store.PreviewEphemeralDatabase) []string {
 	var failed []string
 	for _, d := range dbs {
 		if err := rt.teardownOneEphemeralDatabase(ctx, d); err != nil {

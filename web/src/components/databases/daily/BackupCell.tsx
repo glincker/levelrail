@@ -20,8 +20,11 @@ export default function BackupCell({
     (r) => r.kind === 'database' && r.resource_name === database.name,
   )
   const failed = row?.last_attempt?.status === 'failed'
+  const onLabel = database.backup_paused
+    ? t('databases:list.backupsPaused')
+    : t('databases:list.backupsOn')
   const schedule = database.backup_schedule
-    ? t('databases:list.backupsOn')
+    ? onLabel
     : t('databases:list.backupsOff')
   return (
     <span className="flex flex-col text-xs">

@@ -41,7 +41,7 @@ func runAppsDeploy(prog string, args []string, stdout, stderr io.Writer, lookupE
 // runAppsDeployOrRollback is runAppsDeploy/runAppsRollback's shared
 // implementation: see runAppsDeploy's own doc comment for why there are
 // two commands over one underlying mechanism.
-func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader, cfg deployOrRollbackConfig) int {
+func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader, cfg deployOrRollbackConfig) (code int) {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, cfg.cmdLabel, "print the updated app as JSON to stdout and nothing else", stderr)
 	var image, idemKey, at, releaseID string
 	var confirm, diff bool
@@ -103,6 +103,13 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 			return reportError(stdout, stderr, jsonOut, derr)
 		}
 		waiter = &deployWaiter{prog: prog, client: client, name: name, timeout: d, stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of, lookupEnv: lookupEnv}
+		// Only "apps deploy" has a waiter, so a rollback is never offered a fix.
+		before := latestAttemptID(ctx, client, name)
+		defer func() {
+			if code == exitDeployNotHealthy && !jsonOut && waiter.human() {
+				code = offerFixAfterDeploy(ctx, waiter, before, confirm, stdin, code)
+			}
+		}()
 	}
 
 	// Only a source build reads the layer cache, so anything else would silently ignore the flag.
@@ -212,7 +219,8 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		}
 	}
 	if idemKey == "" {
-		idemKey = idempotencyKey(lookupEnv, time.Now(), cfg.errContext, name, image)
+		body := withRelease(extra.request(image, confirm), releaseID)
+		idemKey = idempotencyKey(lookupEnv, time.Now(), cfg.errContext, name, requestDigest(body))
 	}
 	ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
 	result, err := confirmProtectedEnvironment(confirm, stdin, stderr, func(confirm bool) (deployTriggerResult, error) {
@@ -248,7 +256,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	if waiter != nil && !waiter.human() {
 		render = func(io.Writer, io.Writer, outputFlags, any, func()) int { return exitOK }
 	}
-	code := render(stdout, stderr, of, updated, func() {
+	code = render(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stderr, cfg.successFormat, updated.Name, updated.Image, prog, updated.Name)
 		printAppHuman(stdout, updated)
 		if priorImage != "" && priorImage != updated.Image {
@@ -263,6 +271,28 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	}
 	if wait && code == exitOK {
 		return waitForAppRollout(client, name, priorAttempt, result.DeployID, waitTimeout, "rollback", stdout, stderr, jsonOut)
+	}
+	return code
+}
+
+// offerFixAfterDeploy gives a failed "apps deploy --wait" the offer "up" makes. The failed
+// exit code stays unless a fix was applied and its redeploy followed.
+func offerFixAfterDeploy(ctx context.Context, w *deployWaiter, before string, yes bool, stdin io.Reader, code int) int {
+	latest, err := w.client.GetDeploy(ctx, w.name, "latest")
+	// The same id means this run started no deploy, so there is nothing of its own to fix.
+	if err != nil || latest.ID == before {
+		return code
+	}
+	offer := findDeployFix(ctx, w.client, w.prog, w.name, latest.ID, latest.Outcome, "", "", nil, latest.Failure)
+	if offer == nil {
+		return code
+	}
+	var ask io.Reader
+	if deployFixAsks(stdin, yes, w.jsonOut) {
+		ask = stdin
+	}
+	if fixed, ran := offer.run(ctx, w.client, w.timeout, ask, w.stdout, w.stderr, nil); ran {
+		return fixed
 	}
 	return code
 }
@@ -319,7 +349,8 @@ func appsDeployUsage(prog string) string {
 
 Points an existing app's desired image at IMAGE and returns once accepted
 (--wait blocks until it finishes); the next reconcile converges the running
-container to it. Redeploying an
+container to it. A failed --wait names the one known fix, and on a terminal
+offers to apply it and redeploy. Redeploying an
 older, already-known image tag with this same command is what a
 rollback is (there is no separate rollback endpoint); "%[1]s apps
 rollback <name> --image <older-tag>" does exactly this, framed for that

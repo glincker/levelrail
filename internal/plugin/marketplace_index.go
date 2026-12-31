@@ -201,19 +201,19 @@ func (idx *Index) validate() error {
 }
 
 func (e *Entry) validate(keys map[string]bool) error {
-	if !namePattern.MatchString(e.ID) {
+	if !namePattern().MatchString(e.ID) {
 		return errors.New("id is not a valid plugin name")
 	}
 	if strings.TrimSpace(e.Name) == "" || len(e.Name) > 80 || strings.TrimSpace(e.Publisher) == "" || len(e.Publisher) > 80 {
 		return errors.New("name and publisher are required (80 characters at most)")
 	}
-	if !versionRegexp.MatchString(e.Version) {
+	if !versionRegexp().MatchString(e.Version) {
 		return errors.New("version is missing or malformed")
 	}
 	if len(e.Summary) > 300 || len(e.Changelog) > 4000 || len(e.Icon) > 64 {
 		return errors.New("summary, changelog or icon is too long")
 	}
-	if e.MinVersion != "" && !versionRegexp.MatchString(e.MinVersion) {
+	if e.MinVersion != "" && !versionRegexp().MatchString(e.MinVersion) {
 		return errors.New("min_version is malformed")
 	}
 	if !digestPattern.MatchString(e.Digest) {
@@ -252,7 +252,7 @@ func (e *Entry) validateLists() error {
 		}
 	}
 	for _, h := range e.OutboundHosts {
-		if !hostPattern.MatchString(h) {
+		if !hostPattern().MatchString(h) {
 			return fmt.Errorf("outbound host %q is not a bare hostname", h)
 		}
 	}

@@ -277,7 +277,16 @@ export function StatusHeader({
               </Stat>
               <Stat label={t('status.schedule')}>
                 {database.backup_schedule ? (
-                  <span className="font-mono">{database.backup_schedule}</span>
+                  <>
+                    <span className="font-mono">
+                      {database.backup_schedule}
+                    </span>
+                    {database.backup_paused ? (
+                      <span className="block text-xs text-muted-foreground">
+                        {t('list.backupsPaused')}
+                      </span>
+                    ) : null}
+                  </>
                 ) : (
                   <span className="text-muted-foreground">
                     {t('status.notScheduled')}

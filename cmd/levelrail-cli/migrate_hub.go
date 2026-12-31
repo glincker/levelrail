@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -295,8 +294,8 @@ func readPipedPassword(yes bool) (string, error) {
 	if f, ok := stdinSource.(*os.File); ok && term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
 		return "", newValidationError("--password-stdin reads a pipe, not a terminal: pipe the password in, for example from your password manager")
 	}
-	line, err := bufio.NewReader(stdinSource).ReadString('\n')
-	if err != nil && err != io.EOF {
+	line, err := readTyped(stdinSource)
+	if err != nil && !errors.Is(err, io.EOF) {
 		return "", fmt.Errorf("read password from stdin: %w", err)
 	}
 	p := strings.TrimRight(line, "\r\n")

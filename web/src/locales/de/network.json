@@ -169,6 +169,31 @@
       "deniedCount": "Abgewiesene Verbindungen: {{total}}",
       "deniedHint": "Nach Zieladresse verworfen, unabhängig davon, wie die App Namen auflöst.",
       "deniedTitle": "Abgewiesene Verbindungen"
+    },
+    "proposal": {
+      "toggle": "Allowlist aus gesehenen Hosts vorschlagen",
+      "off": {
+        "query_log_off": "Das DNS-Abfrageprotokoll ist aus, daher gibt es keine Vorschläge.",
+        "privacy_counters_only": "Das Abfrageprotokoll speichert nur Zähler, keine Hostnamen.",
+        "persistence_off": "Das Abfrageprotokoll wird nicht gespeichert, es gibt keinen Verlauf.",
+        "unavailable": "Das DNS-Abfrageprotokoll ist nicht verfügbar."
+      },
+      "noData": "Noch keine externen Hosts gesehen.",
+      "window": "Erfasst über {{hours}} Stunden der letzten {{days}} Tage.",
+      "cannotSee": "Verbindungen zu reinen IP-Adressen, Ports, Abfragen außerhalb des Mesh-DNS und andere Server sind nicht sichtbar.",
+      "watching": "Beobachtung läuft. Vorschlag bereit: {{when}}.",
+      "unknown": "später",
+      "retentionShort": "Das Protokoll hält nur {{hours}} Stunden; selten genutzte Hosts können fehlen.",
+      "tick": "{{host}} zulassen",
+      "portFor": "Ports für {{host}}",
+      "allowed": "Bereits zugelassen",
+      "lookups": "DNS-Abfragen: {{total}}",
+      "truncated": "{{hidden}} weitere Hosts werden nicht angezeigt.",
+      "skipped": "Ausgelassen: {{names}}",
+      "saveNote": "Port 443 ist eine Annahme, bitte jeden Port prüfen. Speichern schaltet auf Allowlist: alles Nichtgelistete wird blockiert.",
+      "early": "Trotz laufender Beobachtung speichern",
+      "save": "Ausgewählte Hosts zulassen",
+      "saved": "Egress-Allowlist gespeichert"
     }
   },
   "serviceMap": {

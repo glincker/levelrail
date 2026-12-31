@@ -151,7 +151,10 @@ func (p Policy) validateTarget() error {
 		if IsGaugeMetric(p.Metric) {
 			return validGaugeMetric(p.Metric)
 		}
-		return fmt.Errorf("metric must be %s, %s, %s or %s<name>", MetricCPUPercent, MetricMemoryPercent, MetricRequestsPerReplica, MetricGaugePrefix)
+		if IsQueueMetric(p.Metric) {
+			return validQueueMetric(p.Metric)
+		}
+		return fmt.Errorf("metric must be %s, %s, %s, %s<name> or queue:<database>/<queue>", MetricCPUPercent, MetricMemoryPercent, MetricRequestsPerReplica, MetricGaugePrefix)
 	}
 	return nil
 }

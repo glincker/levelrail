@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // PolicyDocument is an IAM policy document in the shape AWS accepts.
@@ -57,12 +58,12 @@ func DefaultPolicyOptions() PolicyOptions {
 // DefaultNamePrefix is the secret and parameter name prefix when the setting is unset or invalid.
 const DefaultNamePrefix = "levelrail"
 
-var namePrefixRe = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`)
+var namePrefixRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`) })
 
 // NormalizeNamePrefix trims slashes and falls back to the default for empty or unsafe values.
 func NormalizeNamePrefix(s string) string {
 	s = strings.Trim(strings.TrimSpace(s), "/")
-	if !namePrefixRe.MatchString(s) {
+	if !namePrefixRe().MatchString(s) {
 		return DefaultNamePrefix
 	}
 	return s
@@ -195,12 +196,16 @@ func marshalIndent(v any) (string, error) {
 }
 
 var (
-	externalIDRe = regexp.MustCompile(`^[A-Za-z0-9+=,.@:/_-]{2,1000}$`)
-	stackNameRe  = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]{0,127}$`)
-	hostedZoneRe = regexp.MustCompile(`^[A-Z0-9]{1,32}$`)
-	s3HostRe     = regexp.MustCompile(`^([a-z0-9][a-z0-9.-]{1,61}\.)?s3[.-]([a-z0-9-]+\.)?amazonaws\.com(\.cn)?$`)
-	roleNameRe   = regexp.MustCompile(`^[A-Za-z0-9+=,.@_-]{1,64}$`)
-	principalRe  = regexp.MustCompile(`^arn:aws[a-z-]*:iam::[0-9]{12}:(root|role/[A-Za-z0-9+=,.@_/-]+|user/[A-Za-z0-9+=,.@_/-]+)$`)
+	externalIDRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9+=,.@:/_-]{2,1000}$`) })
+	stackNameRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]{0,127}$`) })
+	hostedZoneRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Z0-9]{1,32}$`) })
+	s3HostRe     = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^([a-z0-9][a-z0-9.-]{1,61}\.)?s3[.-]([a-z0-9-]+\.)?amazonaws\.com(\.cn)?$`)
+	})
+	roleNameRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9+=,.@_-]{1,64}$`) })
+	principalRe = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^arn:aws[a-z-]*:iam::[0-9]{12}:(root|role/[A-Za-z0-9+=,.@_/-]+|user/[A-Za-z0-9+=,.@_/-]+)$`)
+	})
 )
 
 // TemplateInput is everything the generators need about one account link.
@@ -217,22 +222,22 @@ type TemplateInput struct {
 
 func (in TemplateInput) validate() (PolicyOptions, error) {
 	opt := PolicyOptions{Regions: in.Regions, BucketPrefix: in.BucketPrefix, NamePrefix: in.NamePrefix, RoleName: in.RoleName, HostedZoneIDs: in.HostedZoneIDs}.filled()
-	if !roleNameRe.MatchString(opt.RoleName) {
+	if !roleNameRe().MatchString(opt.RoleName) {
 		return opt, invalid("role name must be 1 to 64 IAM name characters")
 	}
-	if !principalRe.MatchString(in.TrustPrincipalARN) {
+	if !principalRe().MatchString(in.TrustPrincipalARN) {
 		return opt, invalid("trusted principal must be an IAM account, role or user ARN")
 	}
-	if !externalIDRe.MatchString(in.ExternalID) {
+	if !externalIDRe().MatchString(in.ExternalID) {
 		return opt, invalid("external id must be 2 to 1000 characters from [A-Za-z0-9+=,.@:/_-]")
 	}
 	for _, z := range in.HostedZoneIDs {
-		if !hostedZoneRe.MatchString(z) {
+		if !hostedZoneRe().MatchString(z) {
 			return opt, invalid("hosted zone id %q is not valid", z)
 		}
 	}
 	for _, r := range in.Regions {
-		if !awsRegionRe.MatchString(r) {
+		if !awsRegionRe().MatchString(r) {
 			return opt, invalid("region %q is not an AWS region", r)
 		}
 	}
@@ -349,13 +354,13 @@ func QuickCreateURL(in TemplateInput, templateURL, stackName, region string) (st
 	if _, err := in.validate(); err != nil {
 		return "", err
 	}
-	if !awsRegionRe.MatchString(region) {
+	if !awsRegionRe().MatchString(region) {
 		return "", invalid("region must be an AWS region")
 	}
-	if u, err := url.Parse(templateURL); err != nil || u.Scheme != "https" || !s3HostRe.MatchString(u.Host) || len(u.Path) < 2 {
+	if u, err := url.Parse(templateURL); err != nil || u.Scheme != "https" || !s3HostRe().MatchString(u.Host) || len(u.Path) < 2 {
 		return "", invalid("template url must be an https S3 object url")
 	}
-	if !stackNameRe.MatchString(stackName) {
+	if !stackNameRe().MatchString(stackName) {
 		return "", invalid("stack name must start with a letter and use letters, digits and hyphens, up to 128 characters")
 	}
 	q := url.Values{}

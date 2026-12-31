@@ -215,5 +215,6 @@ func (rt *Router) handleDomainDoctor(w http.ResponseWriter, r *http.Request) {
 		writeError(w, status, msg)
 		return
 	}
+	rt.addRegistrationCheck(r.Context(), &rep, nil)
 	writeJSON(w, http.StatusOK, rep)
 }

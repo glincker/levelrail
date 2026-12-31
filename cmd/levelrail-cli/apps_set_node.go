@@ -83,9 +83,14 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 
 	if !withVolumes {
+		// Read first for the warning below; a failed read is left to the move itself to report.
+		before, beforeErr := client.GetApp(ctx, name)
 		updated, err := client.SetAppNode(ctx, name, nodeID)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set node for app %q: %w", name, err))
+		}
+		if beforeErr == nil && len(before.Volumes) > 0 && before.NodeID != updated.NodeID {
+			printVolumesLeftBehind(stderr, prog, name, before, updated.NodeID)
 		}
 		return writeResult(stdout, stderr, of, updated, func() {
 			dest := updated.NodeID
@@ -124,6 +129,24 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 		_, _ = fmt.Fprintf(stdout, "app %q moved to node %q, volumes included\n", name, dest)
 		printKeptSource(stdout, move)
 	})
+}
+
+// printVolumesLeftBehind warns that a plain move left the data, with the commands to move back and then take it along.
+func printVolumesLeftBehind(w io.Writer, prog, name string, before apiclient.AppResource, to string) {
+	command := func(node string) string {
+		if node == "" {
+			return fmt.Sprintf("%s apps clear-node %s", prog, name)
+		}
+		return fmt.Sprintf("%s apps set-node %s %s", prog, name, node)
+	}
+	volumes := make([]string, 0, len(before.Volumes))
+	for _, v := range before.Volumes {
+		volumes = append(volumes, v.Name)
+	}
+	_, _ = fmt.Fprintf(w, "warning: volume data was not copied (%s): the new server does not have this data, so app %q starts empty there, "+
+		"or with older data if it ran there before; the data stays on the old one\n"+
+		"to move back: %s (data written on the new server since the move stays there)\nthen to move it with its data: %s --with-volumes\n",
+		strings.Join(volumes, ", "), name, command(before.NodeID), command(to))
 }
 
 // previewSetNode is previewMove plus the server's next command for a refusal.

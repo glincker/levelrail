@@ -783,7 +783,7 @@ Flags:
 			return rc
 		}
 	}
-	req.IdempotencyKey = stackIdemKey(*rf.idemKey, lookupEnv, "stack-apply", name, filesDigest(req.Files), req.ExpectedPlanHash)
+	req.IdempotencyKey = stackIdemKey(*rf.idemKey, lookupEnv, "stack-apply", name, filesDigest(req.Files), stackRequestDigest(req))
 	res, raw, err := c.client.ApplyStack(apiclient.WithIdempotencyKey(ctx, req.IdempotencyKey), name, req)
 	if err != nil {
 		return iacFail(c, err)
@@ -791,7 +791,7 @@ Flags:
 	if !*rf.wait.on {
 		return finishStackRun(c, raw, res, "applied")
 	}
-	return finishStackWait(ctx, c, rf.wait, lookupEnv, res)
+	return finishStackWait(ctx, c, rf.wait, lookupEnv, res, "applied")
 }
 
 // stackConfirmPlan prints the plan and asks. It pins the apply to the plan the
@@ -862,8 +862,12 @@ Applies the documents of revision n as a new revision. History is not rewritten.
 `+rollbackWarning+`
 
 Flags:
-  --dry-run                show what revision n would change against live state, apply nothing`+stackRunFlagsHelp), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+  --dry-run                show what revision n would change against live state, apply nothing
+  --wait                   poll the rolled back apps until each is running or failed
+  --ready-timeout D        how long --wait polls (default 5m)
+  --ready-interval D       pause between --wait polls (default 3s)`+stackRunFlagsHelp), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		rf = bindStackRunFlags(fs, false)
+		rf.wait = bindApplyWaitFlags(fs)
 		dryRun = fs.Bool("dry-run", false, "show the diff against live state and apply nothing")
 	})
 	if !ok {
@@ -897,12 +901,15 @@ Flags:
 	}
 	var req apiclient.StackRequest
 	rf.fill(&req, secrets, lookupEnv)
-	req.IdempotencyKey = stackIdemKey(*rf.idemKey, lookupEnv, "stack-rollback", pos[0], strconv.Itoa(n))
+	req.IdempotencyKey = stackIdemKey(*rf.idemKey, lookupEnv, "stack-rollback", pos[0], strconv.Itoa(n), stackRequestDigest(req))
 	res, raw, err := c.client.RollbackStack(apiclient.WithIdempotencyKey(context.Background(), req.IdempotencyKey), pos[0], n, req)
 	if err != nil {
 		return iacFail(c, err)
 	}
-	return finishStackRun(c, raw, res, "rolled back")
+	if !*rf.wait.on {
+		return finishStackRun(c, raw, res, "rolled back")
+	}
+	return finishStackWait(context.Background(), c, rf.wait, lookupEnv, res, "rolled back")
 }
 
 func stackApprove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -943,8 +950,9 @@ Flags:
 		return iacFail(c, err)
 	}
 	c = redactCall(c, secrets)
-	key := stackIdemKey(*idemKey, lookupEnv, "stack-approve", pos[0], strconv.Itoa(n))
-	res, raw, err := c.client.ApproveStack(apiclient.WithIdempotencyKey(context.Background(), key), pos[0], n, apiclient.StackApproveRequest{Secrets: secrets, ExpectedPlanHash: *expected, ConfirmDestroy: *confirmDestroy})
+	body := apiclient.StackApproveRequest{Secrets: secrets, ExpectedPlanHash: *expected, ConfirmDestroy: *confirmDestroy}
+	key := stackIdemKey(*idemKey, lookupEnv, "stack-approve", pos[0], strconv.Itoa(n), *expected, *confirmDestroy, strings.Join(secretNames(secrets), ","))
+	res, raw, err := c.client.ApproveStack(apiclient.WithIdempotencyKey(context.Background(), key), pos[0], n, body)
 	if err != nil {
 		return iacFail(c, err)
 	}
@@ -985,8 +993,8 @@ func stackIdemKey(flagVal string, lookup func(string) (string, bool), op string,
 	if flagVal != "" {
 		return flagVal
 	}
-	for _, k := range []string{"GITHUB_RUN_ID", "CI_PIPELINE_ID"} {
-		if v, _ := lookup(k); strings.TrimSpace(v) != "" {
+	for _, run := range ciRunVars {
+		if v, _ := lookup(run.env); strings.TrimSpace(v) != "" {
 			return idempotencyKey(lookup, time.Now(), op, parts...)
 		}
 	}
@@ -995,6 +1003,13 @@ func stackIdemKey(flagVal string, lookup func(string) (string, bool), op string,
 		return idempotencyKey(lookup, time.Now(), op, parts...)
 	}
 	return hex.EncodeToString(b[:])
+}
+
+// stackRequestDigest covers every flag in the request. Files have their own digest.
+func stackRequestDigest(req apiclient.StackRequest) string {
+	names := strings.Join(secretNames(req.Secrets), ",")
+	req.Files, req.Secrets = nil, nil
+	return requestDigest(req) + names
 }
 
 func filesDigest(files []apiclient.IaCFile) string {

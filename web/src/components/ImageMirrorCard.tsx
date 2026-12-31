@@ -13,6 +13,7 @@ export const MIRROR_PREFIX_SETTING = 'registry.mirror_prefix'
 export const MIRROR_ALL_SETTING = 'registry.mirror_all_pulls'
 export const MIRROR_RULES_SETTING = 'registry.mirror_rules'
 export const MIRROR_CREDENTIAL_SETTING = 'registry.mirror_credential'
+export const DOWNLOAD_MIRROR_SETTING = 'downloads.mirror_url'
 
 function lines(text: string): string[] {
   return text
@@ -34,12 +35,15 @@ export function ImageMirrorCard({
     MIRROR_ALL_SETTING,
     MIRROR_RULES_SETTING,
     MIRROR_CREDENTIAL_SETTING,
+    DOWNLOAD_MIRROR_SETTING,
   ])
   const save = useSetRuntimeSetting()
   const [prefix, setPrefix] = useState<string | null>(null)
   const [all, setAll] = useState<boolean | null>(null)
   const [rules, setRules] = useState<string | null>(null)
   const [credential, setCredential] = useState<string | null>(null)
+
+  const [download, setDownload] = useState<string | null>(null)
 
   const find = (key: string) => data?.settings.find((s) => s.key === key)
   const saved = {
@@ -60,7 +64,14 @@ export function ImageMirrorCard({
   const rulesText = rules ?? savedRules
   const credentialName = credential ?? String(saved.credential.value ?? '')
 
+  const downloadSetting = find(DOWNLOAD_MIRROR_SETTING)
+  const savedDownload = String(downloadSetting?.value ?? '')
+  const downloadText = download ?? savedDownload
+
   const changes: [string, RuntimeSettingWrite][] = []
+  if (downloadText.trim() !== savedDownload) {
+    changes.push([DOWNLOAD_MIRROR_SETTING, downloadText.trim()])
+  }
   if (prefixText.trim() !== String(saved.prefix.value ?? '')) {
     changes.push([MIRROR_PREFIX_SETTING, prefixText.trim()])
   }
@@ -84,6 +95,7 @@ export function ImageMirrorCard({
       setAll(null)
       setRules(null)
       setCredential(null)
+      setDownload(null)
       toast.add({ title: t('imageMirror.saved'), type: 'success' })
     } catch (error) {
       toast.add({
@@ -187,6 +199,30 @@ export function ImageMirrorCard({
           {t('imageMirror.credentialHint')}
         </p>
       </div>
+      {downloadSetting && (
+        <div className="space-y-1">
+          <label htmlFor="download-mirror" className="text-sm font-medium">
+            {t('imageMirror.downloadLabel')}
+          </label>
+          <Input
+            id="download-mirror"
+            type="url"
+            className="max-w-md"
+            placeholder="https://art.example.com/generic"
+            value={downloadText}
+            aria-describedby="download-mirror-hint"
+            onChange={(e) => {
+              setDownload(e.target.value)
+            }}
+          />
+          <p
+            id="download-mirror-hint"
+            className="text-xs text-muted-foreground"
+          >
+            {t('imageMirror.downloadHint')}
+          </p>
+        </div>
+      )}
       <Button
         type="submit"
         size="sm"

@@ -150,7 +150,7 @@ func (s *Service) runBackup(ctx context.Context, slot, started time.Time) (Manif
 		return Manifest{}, err
 	}
 	cipherPath := filepath.Join(tmp, "snapshot.db.age")
-	sl, err := seal(pl.path, cipherPath, recipients)
+	sl, err := seal(pl.path, cipherPath, recipients, bindingOf(Manifest{Key: dataKey, CreatedAt: started}))
 	if err != nil {
 		return Manifest{}, err
 	}
@@ -161,9 +161,7 @@ func (s *Service) runBackup(ctx context.Context, slot, started time.Time) (Manif
 		Compression: "gzip", Encryption: "age", RecipientCount: len(recipients),
 		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning, Certs: pl.certs,
 	}
-	if s.MasterFingerprint != nil {
-		m.MasterKeyFP = s.MasterFingerprint()
-	}
+	s.sign(&m)
 	if err := upload(ctx, bucket, dataKey, cipherPath, m); err != nil {
 		return Manifest{}, err
 	}
@@ -189,6 +187,19 @@ func confirmObject(ctx context.Context, b Bucket, key string, size int64) error 
 		return errors.New("stored object does not match what was sent")
 	}
 	return nil
+}
+
+// sign records which master key wrote m and authenticates it.
+func (s *Service) sign(m *Manifest) {
+	if s.ManifestSigner != nil {
+		fp, mac := s.ManifestSigner()
+		m.MasterKeyFP = fp
+		m.MAC = mac(macPayload(*m))
+		return
+	}
+	if s.MasterFingerprint != nil {
+		m.MasterKeyFP = s.MasterFingerprint()
+	}
 }
 
 func upload(ctx context.Context, b Bucket, dataKey, cipherPath string, m Manifest) error {

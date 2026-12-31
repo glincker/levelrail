@@ -101,7 +101,7 @@ func printDeployApprovalsTable(out io.Writer, approvals []deployApprovalResource
 		_, _ = fmt.Fprintln(out, "no matching deploy approvals")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tACTION\tSERVICE\tIMAGE\tSTATUS\tREQUESTED BY\tCREATED\tALSO REMOVES\tCOMPOSE")
 	for _, a := range approvals {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.ID, a.Action, a.ServiceName, a.Image, a.Status, a.RequestedByName, a.CreatedAt, orDash(approvalRemovesLine(a)), approvalComposeCell(a))
@@ -215,7 +215,15 @@ func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Wri
 		}
 		if result.Approval.Action == approvalActionDeleteApp {
 			_, _ = fmt.Fprintf(stdout, "approval %q approved: app %q deleted\n", id, sanitizeServerText(result.Approval.ServiceName))
+			if result.TeardownPending {
+				_, _ = fmt.Fprintln(stdout, "its containers are not removed yet; teardown retries automatically")
+			}
+			printVolumesKept(stdout, result.VolumesKept)
 			printRemovalResults(stdout, result.Cleanup)
+			return
+		}
+		if result.Approval.Action == approvalActionRestoreApp {
+			_, _ = fmt.Fprintf(stdout, "approval %q approved: %s\n", id, restoredNotice(prog, sanitizeServerText(result.Approval.ServiceName)))
 			return
 		}
 		_, _ = fmt.Fprintf(stderr, "approval %q approved; app %q now targets image %q; reconcile is asynchronous, check \"%s apps status %s\"\n", id, result.App.Name, result.App.Image, prog, result.App.Name)
@@ -223,6 +231,9 @@ func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Wri
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
+	}
+	if len(result.VolumesKept) > 0 {
+		return exitPartial
 	}
 	return cleanupExitCode(result.Cleanup)
 }
@@ -234,7 +245,7 @@ func deployApprovalsApproveUsage(prog string) string {
 Approves a pending deploy approval: the gated deploy/promote runs now,
 through the normal reconcile path. An approved delete also removes what
 "deploy-approvals get" lists under "also removes", and exits 9 when a
-part of that failed or was not confirmed. Fails with 403 if you are the same
+part of that failed or was not confirmed, or data it had to destroy was kept. Fails with 403 if you are the same
 user or token that requested it, or 409 if it is no longer pending.
 
 Flags:
@@ -308,7 +319,15 @@ Flags:
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
 }
 
-const approvalActionDeleteApp = "delete_app"
+const (
+	approvalActionDeleteApp  = "delete_app"
+	approvalActionRestoreApp = "restore_app"
+)
+
+// restoredNotice says a restored app stays stopped, which is intended, and how to start it.
+func restoredNotice(prog, app string) string {
+	return fmt.Sprintf("app %q is restored but stopped; start it with \"%s apps start %s\"", app, prog, app)
+}
 
 // approvalRemovesLine names what approving a parked delete removes besides the app.
 func approvalRemovesLine(a deployApprovalResource) string {

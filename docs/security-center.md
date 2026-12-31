@@ -196,6 +196,10 @@ levelrail-cli security policy set --max-token-lifetime-days 90 --disable-unused-
 
 `security.session_revoked`, `security.sessions_revoked`, `security.policy_updated`, `security.device_approval_changed`, `security.new_browser_sign_in`, `security.sign_in_disowned`, `security.token_unused_notice`, `security.token_unused_disabled` and `security.failed_logins`.
 
+## Browser reports
+
+The **Browser reports** tab of the Security page lists content security policy violations that browsers sent since the control plane started, by directive, blocked source and number of reports. API: `GET /api/v1/system/csp-reports` (root).
+
 ## Next steps
 
 <CardGroup cols={2}>

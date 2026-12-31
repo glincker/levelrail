@@ -40,6 +40,18 @@ Some states block on a person and used to be visible only if you went looking. T
 | Status webhook paused | A status page webhook paused itself after too many failed deliveries (instance admins only) | Fix the receiver, then resume the webhook |
 | Commit statuses not posted | The newest commit status posts of an app all failed, at least `APP_ATTENTION_FORGE_STATUS_FAILURES` in a row (default 3, at most 20). Rate limits are not counted. | Reconnect the git source or rotate its token so it may write commit statuses |
 | Autoscaling stuck | An app's autoscaler has been unable to act (no metrics, no capacity or a failed scale) for longer than `APP_ATTENTION_AUTOSCALE_STUCK_AFTER` (default 15m) | Open the app's autoscaling and fix the cause named in the item |
+| Sleep schedule failing | The last scheduled sleep or wake of an app failed | Read the last result and fix the cause |
+| Stack auto update failed | An automatic update of a Compose stack app failed | Open the app and check the update result |
+| Bucket webhook failing | The last delivery to a bucket webhook failed | Fix the receiver, then resend the failed deliveries |
+| Auto promote failed | The last auto promote of an app failed | Read the reason and promote again |
+| Backups paused | A backup schedule is paused. The row names the last successful backup. | Resume the schedule |
+| Backup target failing | A backup target failed its last connection test | Open the backup targets, fix the access keys or address and test it |
+| Load balancer backend down | A backend of a load balancer is down | Open the load balancer and check the backend |
+| Monitor blocked | A monitor's target resolves only to private addresses | Change the target of the monitor |
+| Monitor paused | A monitor is paused (informational) | Resume it |
+| Redis close to its memory limit | Used memory is above the warning share of `maxmemory` | Raise the limit or free keys |
+| Scheduled task turned off | A scheduled task of an app is disabled (informational) | Enable the task, or leave it off |
+| Git webhook never delivered | No delivery has arrived since the repository was connected | Add the webhook on the git provider with the values from the source page, or register it again |
 
 Existing items (failing apps, failed deploys, offline nodes, disk pressure, expiring certificates, doctor warnings, updates) appear in the same list. Items that wait on a person sort ahead of other warnings, critical items always come first, and informational items (resolved logins) come last.
 
@@ -87,6 +99,9 @@ Some rows on the Status page have a button that acts without leaving the page. T
 | Plugin source failing | **Check source again** |
 | Errors after a deploy | **Roll back** (restores the saved config as well as the image) |
 | Server running out of room | **Open server** |
+| Paused backups | **Resume backups** |
+| Paused monitor | **Resume monitor** |
+| Disabled scheduled task | **Enable task** |
 
 Buttons are hidden when your account lacks the ability the action needs.
 
@@ -103,6 +118,18 @@ Buttons are hidden when your account lacks the ability the action needs.
 | Apps behind their base image | Previews the rebuild, then rebuilds those apps with `--yes`. Protected, frozen and compose apps are skipped |
 | Agent certificate | Asks a connected server to renew. For an offline, expired or revoked one it prints the re-enroll command |
 | Agent out of date | Changes nothing. It shows why the update waits. Holds, maintenance windows and rollout waves stay in place |
+| Env changed, not live yet | Restarts the app to apply the saved changes, with `--yes`. Does nothing when nothing is pending |
+| Interrupted deploy, missed image schedule | Shows the current and new image, then deploys with `--yes`. Approval and protected environments still apply |
+| Failed preview | Redeploys the failed previews with `--yes` |
+| Failed pipeline, failed service backup, plugin source | Runs the pipeline again, starts the backup or refreshes the source, with `--yes` |
+| Stack sync failed or pending | Reads Git again with `--yes` and never applies. Stacks that apply on their own are left alone |
+| Paused monitor, paused backup schedule | Resumes it, with `--yes` |
+| Disabled scheduled task | Enables it, with `--yes`. A task that needs the root ability is refused without it |
+| Failing bucket webhook | Queues the failed deliveries again |
+| Failing sleep schedule | Runs the action that failed (sleep or wake) again, with `--yes` |
+| New errors after a deploy | Rolls back to the previous release, with `--yes`. A protected environment asks separately |
+
+`attention fix --all` runs none of the last five rows.
 
 A disk or orphaned Docker data cleanup deletes data, so `attention fix <id>` asks first, or needs `--yes`, and `attention fix --all` never runs it.
 

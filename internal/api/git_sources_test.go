@@ -74,7 +74,11 @@ func (f *fakeGitSourceSecrets) DeleteValue(_ context.Context, serviceName, envKe
 func newTestRouterWithGitSourceSecrets(t *testing.T, secrets GitSourceSecrets) (*Router, *store.DB) {
 	t.Helper()
 	db := openTestDB(t)
-	return NewRouter(discardLogger(), testBrand(), db, WithGitSourceSecrets(secrets)), db
+	rt := NewRouter(discardLogger(), testBrand(), db, WithGitSourceSecrets(secrets))
+	rt.listRemoteRefs = func(context.Context, string, string) (gitRemoteRefs, error) {
+		return gitRemoteRefs{}, errors.New("no remote in tests")
+	}
+	return rt, db
 }
 
 func TestHandleSetGitSource_NotConfigured(t *testing.T) {

@@ -64,7 +64,7 @@ func printFailedDeploysTable(out io.Writer, failed []failedDeployResource) {
 		_, _ = fmt.Fprintln(out, "no failed deploys")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tDEPLOY ID\tCAUSE\tIMAGE\tLAST GOOD IMAGE\tSTARTED\tERROR")
 	for _, f := range failed {
 		cause := ""

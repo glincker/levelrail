@@ -8,6 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { LoadError } from '@/components/LoadError'
+import { isHiddenLoadError } from '../../lib/apiError'
 import { RelativeTime } from '../kit/RelativeTime'
 import { useAgentSignInRequests } from '../../queries/agentSignIn'
 
@@ -19,7 +21,11 @@ export function AgentSignInRequestsCard({
   embedded?: boolean
 }) {
   const { t } = useTranslation('agentIdentities')
-  const { data } = useAgentSignInRequests()
+  const { data, error, refetch } = useAgentSignInRequests()
+  if (!data && error && !isHiddenLoadError(error)) {
+    const failure = <LoadError error={error} onRetry={() => void refetch()} />
+    return embedded ? <div className="px-4 py-3">{failure}</div> : failure
+  }
   if (!data || data.length === 0) return null
   const body = (
     <>

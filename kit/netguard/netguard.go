@@ -41,8 +41,11 @@ var extraBlocked = []netip.Prefix{
 
 var nat64Prefixes = []netip.Prefix{
 	netip.MustParsePrefix("64:ff9b::/96"),
-	netip.MustParsePrefix("64:ff9b:1::/48"),
 }
+
+// localNAT64 is the operator-chosen NAT64 range: the embedded IPv4 can sit at several offsets
+// (RFC 6052), so no address in it can be judged and all are refused.
+var localNAT64 = netip.MustParsePrefix("64:ff9b:1::/48")
 
 var sixToFour = netip.MustParsePrefix("2002::/16")
 
@@ -76,7 +79,7 @@ func Allowed(name string) bool {
 // must not reach unless AllowPrivateEnv is enabled.
 func IsBlocked(addr netip.Addr) bool {
 	addr = addr.Unmap()
-	if !addr.IsValid() || !addr.IsGlobalUnicast() || addr.IsPrivate() {
+	if !addr.IsValid() || !addr.IsGlobalUnicast() || addr.IsPrivate() || localNAT64.Contains(addr.WithZone("")) {
 		return true
 	}
 	for _, p := range extraBlocked {
@@ -90,11 +93,11 @@ func IsBlocked(addr netip.Addr) bool {
 	return false
 }
 
-// NeverAllowed reports whether addr is a link-local or cloud metadata address, which no
-// opt-in unlocks, also when it is tunneled in a NAT64 or 6to4 address.
+// NeverAllowed reports whether addr is a link-local, local NAT64 or cloud metadata address, which
+// no opt-in unlocks, also when it is tunneled in a NAT64 or 6to4 address.
 func NeverAllowed(addr netip.Addr) bool {
 	addr = addr.Unmap().WithZone("")
-	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || slices.Contains(metadataAddrs, addr) {
+	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || localNAT64.Contains(addr) || slices.Contains(metadataAddrs, addr) {
 		return true
 	}
 	embedded, ok := embeddedIPv4(addr)

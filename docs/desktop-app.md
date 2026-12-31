@@ -6,11 +6,11 @@ description: A macOS app for Apple silicon that runs Levelrail on your Mac, watc
 "og:url": "https://docs.levelrail.com/desktop-app"
 ---
 
-The desktop app runs Levelrail on your Mac and keeps an eye on your other Levelrail servers from the menu bar. This page describes version 0.1.0.
+The desktop app runs Levelrail on your Mac and keeps an eye on your other Levelrail servers from the menu bar.
 
 ## Download
 
-Get version 0.1.0 from the [release page](https://github.com/glincker/levelrail/releases/tag/desktop/v0.1.0). It needs a Mac with Apple silicon and macOS 13 or later. There is no published Windows or Intel Mac build yet. See [Windows](#windows).
+Get the latest version from the [download page](https://levelrail.com/download/) (latest version: ![Mac app version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flevelrail.com%2Fdownload%2Fdata.json&query=%24.release.version&label=Mac%20app)). It needs a Mac with Apple silicon and macOS 13 or later. There is no published Windows or Intel Mac build yet. See [Windows](#windows).
 
 The app is signed with an Apple Developer ID and notarized by Apple. Open the disk image and drag Levelrail into Applications. To check the download, compare it with the SHA-256 file on the same release page.
 
@@ -24,7 +24,7 @@ Until then, on Windows you can use the dashboard in a browser or [install the co
 
 ## This Mac
 
-The app can set up and run Levelrail in a private Linux VM on your Mac, called This Mac. See [Desktop runtime](/desktop-runtime) for what the VM does. It is experimental.
+The app can set up and run Levelrail in a private Linux VM on your Mac, called This Mac. See [Desktop runtime](/desktop-runtime) for what the VM does. It is a beta.
 
 - Start and stop it from the app or the menu bar.
 - Deploy a folder or a starter app.
@@ -59,7 +59,7 @@ The menu bar lists the servers behind each Levelrail you have connected to the a
 
 ## Updates
 
-The 0.1.0 download has no update feed set, so get new versions from the releases page. The app checks for its own updates only when both the feed URL and the public key below are set. The feed must use `https`, and each update is checked against the key before it installs.
+The downloaded app has no update feed set, so get new versions from the download page. The app checks for its own updates only when both the feed URL and the public key below are set. The feed must use `https`, and each update is checked against the key before it installs.
 
 ## Environment variables
 

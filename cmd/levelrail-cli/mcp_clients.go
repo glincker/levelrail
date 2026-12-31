@@ -65,7 +65,7 @@ func mcpClientsListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListMCPClients(ctx)
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "CLIENT ID\tNAME\tSCOPES\tREDIRECT URIS")
 				for _, m := range list {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", m.ID, m.Name, strings.Join(m.Scopes, " "), strings.Join(m.RedirectURIs, ","))

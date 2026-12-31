@@ -17,7 +17,6 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError } from '../lib/apiError'
 import { myCredentialsKey } from './myCredentials'
 import type {
   CreateTokenRequest,
@@ -25,19 +24,11 @@ import type {
   RotateTokenResponse,
   TokenResource,
 } from '../types/token'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '../lib/apiRequest'
 
 export const tokenKeys = {
   all: ['tokens'] as const,
   list: () => [...tokenKeys.all, 'list'] as const,
-}
-
-async function readErrorMessage(
-  res: Response,
-  fallback: string,
-): Promise<string> {
-  const body = (await res.json().catch(() => null)) as { error?: string } | null
-  return body?.error ?? fallback
 }
 
 // GET /api/v1/auth/tokens (internal/api/tokens.go's handleListTokens).
@@ -47,11 +38,11 @@ async function readErrorMessage(
 export async function fetchTokens(
   signal?: AbortSignal,
 ): Promise<TokenResource[]> {
-  const res = await fetch('/api/v1/auth/tokens', { signal: readSignal(signal) })
-  if (!res.ok) {
-    throw new Error(`fetch tokens failed: ${res.status}`)
-  }
-  return ((await res.json()) as TokenResource[] | null) ?? []
+  const body = await apiRequest<TokenResource[] | null>('/api/v1/auth/tokens', {
+    signal,
+    fallbackMessage: 'fetch tokens failed',
+  })
+  return body ?? []
 }
 
 export function tokenListQueryOptions() {
@@ -76,17 +67,11 @@ export function useTokens() {
 export async function createToken(
   req: CreateTokenRequest,
 ): Promise<CreateTokenResponse> {
-  const res = await fetch('/api/v1/auth/tokens', {
+  return apiRequest<CreateTokenResponse>('/api/v1/auth/tokens', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create token failed',
   })
-  if (!res.ok) {
-    throw new Error(
-      await readErrorMessage(res, `create token failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as CreateTokenResponse
 }
 
 export function useCreateToken() {
@@ -103,14 +88,10 @@ export function useCreateToken() {
 // DELETE /api/v1/auth/tokens/{id} (internal/api/tokens.go's
 // handleRevokeToken). 204 on success, no body to parse.
 export async function revokeToken(id: string): Promise<void> {
-  const res = await fetch(`/api/v1/auth/tokens/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/api/v1/auth/tokens/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    fallbackMessage: 'revoke token failed',
   })
-  if (!res.ok) {
-    throw new Error(
-      await readErrorMessage(res, `revoke token failed: ${res.status}`),
-    )
-  }
 }
 
 export function useRevokeToken() {
@@ -129,17 +110,10 @@ export function useRevokeToken() {
 // the caller and never written into a query cache. Errors keep their status:
 // 404 unknown, 403 platform token, 409 already revoked.
 export async function rotateToken(id: string): Promise<RotateTokenResponse> {
-  const res = await fetch(
+  return apiRequest<RotateTokenResponse>(
     `/api/v1/auth/tokens/${encodeURIComponent(id)}/rotate`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'rotate token failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `rotate token failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RotateTokenResponse
 }
 
 export function useRotateToken() {
@@ -159,20 +133,14 @@ export function useRotateToken() {
 export async function cleanupTokens(
   olderThanDays: number,
 ): Promise<{ deleted: number }> {
-  const res = await fetch('/api/v1/auth/tokens/cleanup', {
+  return apiRequest<{ deleted: number }>('/api/v1/auth/tokens/cleanup', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+    body: {
       older_than_days: olderThanDays,
       ...(olderThanDays === 0 ? { confirm: true } : {}),
-    }),
+    },
+    fallbackMessage: 'clean up tokens failed',
   })
-  if (!res.ok) {
-    throw new Error(
-      await readErrorMessage(res, `clean up tokens failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as { deleted: number }
 }
 
 export function useCleanupTokens() {
@@ -192,26 +160,14 @@ export async function setTokenNetworks(vars: {
   id: string
   networks: string[]
 }): Promise<string[]> {
-  const res = await fetch(
+  const body = await apiRequest<{ allowed_networks?: string[] } | null>(
     `/api/v1/auth/tokens/${encodeURIComponent(vars.id)}/networks`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ allowed_networks: vars.networks }),
+      body: { allowed_networks: vars.networks },
+      fallbackMessage: 'update token networks failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `update token networks failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json().catch(() => null)) as {
-    allowed_networks?: string[]
-  } | null
   return body?.allowed_networks ?? []
 }
 
@@ -230,19 +186,14 @@ export function useSetTokenConfirm() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (vars: { id: string; required: boolean }) => {
-      const res = await fetch(
+      await apiRequest<unknown>(
         `/api/v1/auth/tokens/${encodeURIComponent(vars.id)}/confirm`,
         {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ confirm_destructive: vars.required }),
+          body: { confirm_destructive: vars.required },
+          fallbackMessage: 'set confirmation failed',
         },
       )
-      if (!res.ok) {
-        throw new Error(
-          await readErrorMessage(res, `set confirmation failed: ${res.status}`),
-        )
-      }
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tokenKeys.all })

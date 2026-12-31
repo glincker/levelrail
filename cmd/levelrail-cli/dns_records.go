@@ -133,7 +133,7 @@ func runDNSRecords(prog string, args []string, stdout, stderr io.Writer, lookupE
 }
 
 func printDNSRecordSets(out io.Writer, sets []apiclient.DNSRecordSet) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tTYPE\tTTL\tVALUES\tROUTING\tPROXIED")
 	for _, s := range sets {
 		vals := strings.Join(s.Values, " | ")

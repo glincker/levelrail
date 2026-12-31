@@ -11,8 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"golang.org/x/term"
-
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
@@ -126,7 +124,7 @@ func firstEnv(lookupEnv func(string) (string, bool), key string) string {
 
 func promptSecret(stderr io.Writer, label string) (string, error) {
 	_, _ = fmt.Fprint(stderr, label)
-	b, err := term.ReadPassword(int(os.Stdin.Fd()))
+	b, err := readHidden(int(os.Stdin.Fd()))
 	_, _ = fmt.Fprintln(stderr)
 	if err != nil || len(b) == 0 {
 		return "", newValidationError("a value is required")

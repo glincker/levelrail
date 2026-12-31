@@ -64,7 +64,7 @@ func printSiteSubmissions(out io.Writer, rows []apiclient.SiteSubmission) {
 		_, _ = fmt.Fprintln(out, "no submissions yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tFORM\tWHEN\tSPAM\tFIELDS")
 	for _, r := range rows {
 		keys := make([]string, 0, len(r.Fields))

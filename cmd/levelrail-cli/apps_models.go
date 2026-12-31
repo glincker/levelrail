@@ -97,7 +97,7 @@ func printAppModelsHuman(out io.Writer, list []apiclient.AppModelResource) {
 		_, _ = fmt.Fprintln(out, "no models attached")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "MODEL\tNAME\tBASE_URL\tENV_VARS")
 	for _, m := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", m.Model, m.ModelRef, m.BaseURL, strings.Join(m.EnvVars, ","))

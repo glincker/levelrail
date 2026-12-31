@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -57,7 +56,7 @@ func printPagesSettings(out io.Writer, s apiclient.StaticSiteSettings) {
 		}
 		return v
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SETTING\tOVERRIDE\tSERVING")
 	_, _ = fmt.Fprintf(tw, "spa\t%s\t%t\n", tri(s.SPAFallback), s.Effective.SPA)
 	_, _ = fmt.Fprintf(tw, "clean-urls\t%s\t%t\n", tri(s.CleanURLs), s.Effective.CleanURLs)
@@ -164,7 +163,7 @@ func runPagesSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 			return reportError(stdout, stderr, jsonOut, newValidationError("--password is empty, use --clear-password to remove the gate"))
 		}
 	case *pwStdin:
-		line, rerr := bufio.NewReader(os.Stdin).ReadString('\n')
+		line, rerr := readTyped(os.Stdin)
 		pwValue = strings.TrimRight(line, "\r\n")
 		if (rerr != nil && line == "") || pwValue == "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--password-stdin found no password on stdin"))
@@ -212,7 +211,7 @@ func runStaticRoutesList(prog string, args []string, stdout, stderr io.Writer, l
 // printUIRedirects lists the dashboard rules; effective holds the rows the server
 // resolved, whose dashboard entries come first and in the same order.
 func printUIRedirects(out io.Writer, rules []staticroutes.UIRedirect, effective []apiclient.StaticSiteRuleRow) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "INDEX\tFROM\tTO\tSTATUS\tFORCE\tKIND")
 	for i, r := range rules {
 		kind := "route"

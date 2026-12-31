@@ -25,8 +25,10 @@ Pass `node` to read a connected agent's daemon. When a stream is faster than the
 levelrail volumes list
 levelrail volumes inspect app-web-data
 levelrail volumes rm app-old-data
-levelrail volumes rm app-web-data --force
+levelrail volumes rm app-web-data --force --yes
 ```
+
+`volumes rm` destroys the volume data, so it asks first. Without a terminal (scripts, CI), pass `--yes`.
 
 Removal rules:
 

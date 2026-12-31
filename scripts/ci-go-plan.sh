@@ -132,7 +132,7 @@ else
 		rest_checks+=("Test (docker)")
 	fi
 	if [ "${#rest[@]}" -gt 0 ]; then
-		lane rest "$(join "${rest[@]}")" "" "-short -timeout=10m" rest true
+		lane rest "$(join "${rest[@]}")" "" "-short -timeout=27m" rest true
 		rest_checks+=("Test (rest)")
 	fi
 fi

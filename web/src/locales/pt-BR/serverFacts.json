@@ -1,0 +1,28 @@
+{
+  "title": "Dados do servidor",
+  "description": "Só este servidor, não os outros servidores.",
+  "unsupported": "Não disponível neste servidor.",
+  "services": {
+    "title": "Serviços com falha",
+    "none": "Nenhum serviço com falha."
+  },
+  "conntrack": {
+    "title": "Rastreamento de conexões",
+    "use": "{{used}} de {{limit}} entradas usadas ({{percent}}%)."
+  },
+  "zombies": {
+    "title": "Processos zumbis",
+    "none": "Nenhum processo zumbi.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} não coletado(s)"
+  },
+  "folders": {
+    "title": "Maiores pastas",
+    "path": "Pasta para analisar",
+    "scan": "Analisar",
+    "scanning": "Analisando...",
+    "total": "{{path}} usa {{size}}.",
+    "partial": "A análise parou antes do fim, então esses tamanhos são mínimos.",
+    "unreadable_one": "{{count}} pasta não pôde ser aberta.",
+    "unreadable_other": "{{count}} pastas não puderam ser abertas."
+  }
+}

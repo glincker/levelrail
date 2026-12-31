@@ -28,6 +28,7 @@ var appKinds = map[Kind]bool{
 	KindScheduledTaskFailure: true, KindScheduledTaskMissed: true, KindScheduledTaskRunningLong: true, KindJobFailing: true,
 	KindLogPattern: true, KindLogLevelRate: true, KindBackupMissing: true,
 	KindDomainHealth: true, KindDomainNotResolving: true, KindDomainTrafficDrop: true,
+	KindQueueBacklog: true, KindQueueFailures: true,
 }
 
 // WatchesWholeServer reports whether r looks past the app it is filed under. A kind nobody classified counts as one that does.
@@ -156,14 +157,15 @@ func (db *DB) countOutcomes(ctx context.Context, from time.Time, out map[string]
 	return nil
 }
 
-// SetRuleLimit changes a threshold rule's limit only while it still has the limit the caller saw.
+// SetRuleLimit changes a threshold rule's limit only while it still has the limit and action the caller saw.
 // It returns false when the rule changed or is gone.
-func (db *DB) SetRuleLimit(ctx context.Context, id string, was, now Limit) (bool, error) {
+func (db *DB) SetRuleLimit(ctx context.Context, id, action string, was, now Limit) (bool, error) {
 	res, err := db.ExecContext(ctx, `
 		UPDATE alert_rules SET threshold = ?, for_duration_seconds = ?, updated_at = ?
-		WHERE id = ? AND kind = ? AND threshold = ? AND for_duration_seconds = ?`,
+		WHERE id = ? AND kind = ? AND threshold = ? AND for_duration_seconds = ?
+		AND COALESCE(action, '') = ?`,
 		now.Threshold, int64(now.ForDuration.Seconds()), time.Now().UTC().Format(time.RFC3339Nano),
-		id, string(KindThreshold), was.Threshold, int64(was.ForDuration.Seconds()))
+		id, string(KindThreshold), was.Threshold, int64(was.ForDuration.Seconds()), action)
 	if err != nil {
 		return false, fmt.Errorf("alerting: set limit of rule %q: %w", id, err)
 	}

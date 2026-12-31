@@ -6,6 +6,7 @@ import type { AppDetail } from '../types/appDetail'
 import { useUpdateApp } from '../queries/apps'
 import { useRegistryCredentialsOptional } from '../queries/registryCredentials'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
+import { RegistryLoginFix } from './diagnosis/RegistryLoginFix'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -128,6 +129,9 @@ export function AppRegistryLoginCard({ app }: { app: AppDetail }) {
             </Alert>
           ) : null}
         </form>
+        <div className="mt-2 empty:hidden">
+          <RegistryLoginFix appName={app.name} image={app.image} />
+        </div>
       </CardContent>
       {unsavedGuard}
     </Card>

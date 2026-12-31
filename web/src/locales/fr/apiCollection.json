@@ -1,0 +1,8 @@
+{
+  "menu": "Télécharger la collection d'API",
+  "done_one": "Collection téléchargée avec {{count}} requête",
+  "done_other": "Collection téléchargée avec {{count}} requêtes",
+  "hint": "Elle ne contient ni jeton ni valeur d'exemple. Ajoutez les identifiants dans votre client d'API.",
+  "truncated": "Le document d'API enregistré était tronqué, certaines opérations manquent.",
+  "failed": "Impossible de télécharger la collection d'API"
+}

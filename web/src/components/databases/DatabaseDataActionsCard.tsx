@@ -26,8 +26,10 @@ import {
   uploadDatabaseImport,
   useImportCheck,
 } from '../../queries/databasesData'
+import type { BackupHistoryRecord } from '../../types/backupHistory'
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatBytes } from '@/lib/format'
 
 const HostedImportDialog = lazy(() =>
   import('./HostedImportDialog').then((m) => ({
@@ -50,6 +52,12 @@ export function DatabaseDataActionsCard({
   const canDownload = can('read:sensitive')
   const canClone = can('write:sensitive')
   const canImport = can('root')
+  const targets = useBackupTargetsOptional()
+  const [picked, setPicked] = useState('')
+  const targetId = targets.data?.some((x) => x.id === picked)
+    ? picked
+    : targets.data?.[0]?.id
+  const running = history.data?.[0]?.status === 'running'
 
   return (
     <Card>
@@ -62,8 +70,10 @@ export function DatabaseDataActionsCard({
         </p>
         <BackupNowForm
           database={database}
-          running={history.data?.[0]?.status === 'running'}
+          running={running}
           allowed={canClone}
+          targetId={targetId}
+          onPick={setPicked}
         />
         <section aria-label={t('dataActions.download.title')}>
           <div className="flex flex-wrap items-center gap-2">
@@ -95,6 +105,14 @@ export function DatabaseDataActionsCard({
                   : t('dataActions.download.none')}
             </span>
           </div>
+          {canDownload && canClone ? (
+            <FreshDownload
+              database={database}
+              targetId={targetId}
+              running={running}
+              records={history.data}
+            />
+          ) : null}
         </section>
         <CloneForm
           database={database}
@@ -135,17 +153,19 @@ function BackupNowForm({
   database,
   running,
   allowed,
+  targetId,
+  onPick,
 }: {
   database: string
   running: boolean
   allowed: boolean
+  targetId: string | undefined
+  onPick: (id: string) => void
 }) {
   const { t } = useTranslation('databases')
   const targets = useBackupTargetsOptional()
   const list = targets.data ?? []
-  const [picked, setPicked] = useState('')
   const trigger = useTriggerBackup(database)
-  const targetId = list.some((x) => x.id === picked) ? picked : list[0]?.id
   const ready = allowed && !!targetId && !running && !trigger.isPending
 
   function submit(e: React.FormEvent) {
@@ -177,7 +197,7 @@ function BackupNowForm({
           id={`backup-target-${database}`}
           value={targetId ?? ''}
           disabled={!allowed || list.length === 0}
-          onChange={(e) => setPicked(e.target.value)}
+          onChange={(e) => onPick(e.target.value)}
         >
           {list.map((x) => (
             <option key={x.id} value={x.id}>
@@ -195,11 +215,76 @@ function BackupNowForm({
       <p className="w-full text-xs text-muted-foreground">
         {!allowed
           ? t('dataActions.needsBackupWrite')
-          : list.length === 0
-            ? t('dataActions.backup.noTarget')
-            : t('dataActions.backup.hint')}
+          : targets.data
+            ? list.length === 0
+              ? t('dataActions.backup.noTarget')
+              : t('dataActions.backup.hint')
+            : targets.isError
+              ? t('dataActions.backup.targetsError', {
+                  message: targets.error.message,
+                })
+              : t('dataActions.backup.loadingTargets')}
       </p>
     </form>
+  )
+}
+
+// Backs up, waits for that run to finish (history polls while running), then downloads it.
+function FreshDownload({
+  database,
+  targetId,
+  running,
+  records,
+}: {
+  database: string
+  targetId: string | undefined
+  running: boolean
+  records: BackupHistoryRecord[] | undefined
+}) {
+  const { t } = useTranslation('databases')
+  const trigger = useTriggerBackup(database)
+  const started = trigger.data
+  const record = records?.find((b) => b.id === started?.id) ?? started
+  const waiting = trigger.isPending || record?.status === 'running'
+  const readyId = record?.status === 'succeeded' ? record.id : undefined
+  const downloaded = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!readyId || downloaded.current === readyId) return
+    downloaded.current = readyId
+    const link = document.createElement('a')
+    link.href = backupDownloadURL(database, readyId)
+    link.download = ''
+    link.click()
+  }, [database, readyId])
+
+  const failure =
+    trigger.error?.message ??
+    (record && record.status !== 'running' && record.status !== 'succeeded'
+      ? (record.error ?? t('dataActions.download.freshFailed'))
+      : null)
+
+  return (
+    <div className="mt-2 space-y-2">
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={!targetId || running || waiting}
+        onClick={() => {
+          if (targetId) trigger.mutate(targetId)
+        }}
+      >
+        <DownloadGlassIcon className="size-4" aria-hidden="true" />
+        {waiting
+          ? t('dataActions.download.freshRunning')
+          : t('dataActions.download.fresh')}
+      </Button>
+      {failure ? (
+        <Alert variant="destructive">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      ) : null}
+    </div>
   )
 }
 
@@ -296,7 +381,10 @@ function ImportForm({
   const nonEmpty = check.data ? !check.data.empty : false
   const confirmed = !nonEmpty || confirm === database
   const uploading = progress !== null
-  const ready = allowed && !!file && !!check.data && confirmed && !uploading
+  const maxBytes = check.data?.max_bytes
+  const tooLarge = !!file && !!maxBytes && file.size > maxBytes
+  const ready =
+    allowed && !!file && !!check.data && !tooLarge && confirmed && !uploading
 
   async function runImport(e: React.FormEvent) {
     e.preventDefault()
@@ -381,6 +469,18 @@ function ImportForm({
         <p className="text-xs text-muted-foreground">
           {t('dataActions.needsRoot')}
         </p>
+      ) : null}
+      {maxBytes && !tooLarge ? (
+        <p className="text-xs text-muted-foreground">
+          {t('dataActions.import.limit', { size: formatBytes(maxBytes) })}
+        </p>
+      ) : null}
+      {tooLarge ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {t('dataActions.import.tooLarge', { size: formatBytes(maxBytes) })}
+          </AlertDescription>
+        </Alert>
       ) : null}
       {nonEmpty ? (
         <Alert variant="warning">

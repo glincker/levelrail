@@ -78,7 +78,11 @@ func (rt *Router) deleteDropsBranchDatabases(ctx context.Context, svc store.Desi
 	if svc.AppID == "" || rt.appGroups == nil {
 		return false
 	}
-	group := rt.appGroupName(ctx, svc.AppID)
+	group, err := rt.appGroupName(ctx, svc.AppID)
+	if err != nil {
+		rt.logger.Warn("api: delete app: load app group failed", slog.String("error", err.Error()), slog.String("app_id", svc.AppID))
+		return true
+	}
 	if group == "" || group == svc.Name {
 		return false
 	}
@@ -108,8 +112,11 @@ func (rt *Router) hasBranchDatabases(ctx context.Context, app string) bool {
 type appUndoMarks struct {
 	Needs []string `json:"needs,omitempty"`
 	// RemoveDNS records that the delete opted in to DNS cleanup when the undo window ends.
-	RemoveDNS     bool                 `json:"remove_dns,omitempty"`
-	FirewallRules []store.FirewallRule `json:"firewall_rules,omitempty"`
+	RemoveDNS      bool                  `json:"remove_dns,omitempty"`
+	FirewallRules  []store.FirewallRule  `json:"firewall_rules,omitempty"`
+	FunctionRoutes []parkedFunctionRoute `json:"function_routes,omitempty"`
+	// Sleep holds the sleep and function mode settings, which the delete drops with the app.
+	Sleep *store.AppSleep `json:"sleep,omitempty"`
 }
 
 // appUndoSnapshot is the snapshot of a deleted app; the store clears undo.remove_dns by name after a restore.
@@ -162,7 +169,8 @@ func (rt *Router) undoFixCommand(category, app string) string {
 	cli := rt.cliName()
 	switch category {
 	case undoGitSource:
-		return cli + " apps git-source connect " + app
+		// The token and webhook secret went with the delete, so only a new connect can rebuild from git.
+		return cli + " apps git-source set " + app + " --repo <repo-url> --deploy"
 	case undoLogDrain:
 		return cli + " apps log-drain set " + app
 	case undoIntegrations:

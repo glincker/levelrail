@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   MutationCache,
@@ -6,14 +6,16 @@ import {
   QueryClientProvider,
   useMutation,
 } from '@tanstack/react-query'
+import { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { toast } from '@/components/ui/toast'
 import i18n from '../i18n'
 import { inlineErrorMeta, type InlineErrorOptions } from './inlineError'
 import { ApiError } from './apiError'
 import { toastMutationError } from './mutationErrorToast'
 
-const toastAdd = vi.hoisted(() => vi.fn())
-vi.mock('@/components/ui/toast', () => ({ toast: { add: toastAdd } }))
+// Spy on the real manager so its error signal still runs.
+const toastAdd = vi.spyOn(toast, 'add')
 
 function fail(): Promise<void> {
   return Promise.reject(new Error('boom'))
@@ -129,6 +131,73 @@ describe('default mutation error toast', () => {
     const arg = toastAdd.mock.calls[0]?.[0] as { title: string }
     expect(arg.title).toBe('Too many requests')
   })
+
+  function CallerForm({
+    label,
+    perCall,
+  }: {
+    label: string
+    perCall: 'toast' | 'state' | 'catch' | 'none'
+  }) {
+    const save = useMutation({ mutationFn: fail })
+    const [message, setMessage] = useState('')
+    const own = () => toast.add({ title: label, type: 'error' })
+    function run() {
+      if (perCall === 'catch') void save.mutateAsync().catch(own)
+      else if (perCall === 'toast') save.mutate(undefined, { onError: own })
+      else if (perCall === 'state')
+        save.mutate(undefined, { onError: (e) => setMessage(e.message) })
+      else save.mutate()
+    }
+    return (
+      <div>
+        <button type="button" onClick={run}>
+          {label}
+        </button>
+        {message ? <p role="alert">{message}</p> : null}
+      </div>
+    )
+  }
+
+  function renderCached(node: React.ReactNode) {
+    const cache: MutationCache = new MutationCache({
+      onError: (error, _v, _c, m) => toastMutationError(error, m, cache),
+    })
+    const client = new QueryClient({ mutationCache: cache })
+    render(<QueryClientProvider client={client}>{node}</QueryClientProvider>)
+  }
+
+  function settle() {
+    return new Promise((resolve) => setTimeout(resolve, 30))
+  }
+
+  it.each(['toast', 'catch', 'state', 'none'] as const)(
+    'shows one popup when the caller handles it by %s',
+    async (perCall) => {
+      renderCached(<CallerForm label="save" perCall={perCall} />)
+      await userEvent.click(screen.getByRole('button', { name: 'save' }))
+      await settle()
+      expect(toastAdd).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it.each(['toast', 'none'] as const)(
+    'keeps one popup for each of two failed actions (second: %s)',
+    async (second) => {
+      renderCached(
+        <>
+          <CallerForm label="first" perCall="none" />
+          <CallerForm label="second" perCall={second} />
+        </>,
+      )
+      act(() => {
+        screen.getByRole('button', { name: 'first' }).click()
+        screen.getByRole('button', { name: 'second' }).click()
+      })
+      await settle()
+      expect(toastAdd).toHaveBeenCalledTimes(2)
+    },
+  )
 
   it('stays silent for a 401', () => {
     toastMutationError(new ApiError(401, 'no'), {

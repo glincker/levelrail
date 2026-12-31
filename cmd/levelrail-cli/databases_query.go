@@ -101,7 +101,7 @@ func printQueryResultHuman(out io.Writer, r apiclient.DatabaseQueryResult) {
 		_, _ = fmt.Fprintf(out, "ok (%d ms)\n", r.DurationMs)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, strings.Join(r.Columns, "\t"))
 	for _, row := range r.Rows {
 		cells := make([]string, len(row))
@@ -146,7 +146,7 @@ func printSchemaHuman(out io.Writer, s apiclient.DatabaseSchemaResource, columns
 		_, _ = fmt.Fprintln(out, "no user tables")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SCHEMA\tNAME\tKIND\tROWS (EST)\tSIZE")
 	for _, sc := range s.Schemas {
 		for _, t := range sc.Tables {
@@ -160,7 +160,7 @@ func printSchemaHuman(out io.Writer, s apiclient.DatabaseSchemaResource, columns
 	for _, sc := range s.Schemas {
 		for _, t := range sc.Tables {
 			_, _ = fmt.Fprintf(out, "\n%s.%s\n", sc.Name, t.Name)
-			ctw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+			ctw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 			for _, c := range t.Columns {
 				flags := ""
 				if c.PrimaryKey {

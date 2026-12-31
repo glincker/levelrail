@@ -133,6 +133,8 @@ function mockServer(overrides: Record<string, (call: Call) => Response> = {}) {
               },
             ]),
           )
+        case 'GET /api/v1/apps/demo/secret-files':
+          return Promise.resolve(json({ mount_dir: '/run/secrets', keys: [] }))
         case 'GET /api/v1/apps/demo/env/bound':
           return Promise.resolve(json([]))
         case 'GET /api/v1/apps/demo/env/settings':
@@ -393,5 +395,19 @@ describe('EnvironmentEditor', () => {
       'aria-checked',
       'true',
     )
+  })
+
+  it('offers CLI commands that name the app and no value', async () => {
+    mockServer()
+    const user = userEvent.setup()
+    renderEditor()
+    await screen.findByText('API_SECRET')
+    await user.click(
+      screen.getByRole('button', { name: 'CLI commands for variables' }),
+    )
+    const hints = await screen.findByTestId('cli-hints')
+    expect(hints).toHaveTextContent('apps env export demo')
+    expect(hints).not.toHaveTextContent('a.example')
+    expect(hints).not.toHaveTextContent(MASKED_VALUE)
   })
 })

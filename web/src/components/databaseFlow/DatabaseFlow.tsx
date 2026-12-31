@@ -125,7 +125,9 @@ export function DatabaseFlow({
   const nameFree = useDatabaseNameFree(values.name, !errors.name)
   const serverTaken = nameFree === false
   const nameError = errors.name ?? (serverTaken ? 'taken' : undefined)
-  const showName = attempted || nameBlurred || nameError === 'taken'
+  const badFormat = errors.name === 'format'
+  const showName =
+    attempted || nameBlurred || badFormat || nameError === 'taken'
   const showVersion = attempted && errors.version
 
   const needBytes = presetResources(values.preset).memory_bytes ?? 0
@@ -475,6 +477,7 @@ export function DatabaseFlow({
                 type="submit"
                 disabled={
                   pending ||
+                  badFormat ||
                   problem !== null ||
                   placementBlocksCreate(values.placement)
                 }

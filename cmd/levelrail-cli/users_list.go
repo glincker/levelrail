@@ -32,7 +32,7 @@ func printUsersTable(out io.Writer, users []userResource) {
 		_, _ = fmt.Fprintln(out, "no users visible: listing every account needs a root token")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tEMAIL\tROLE\tABILITIES\tSTATE\tLAST SIGN-IN\tCREATED")
 	for _, u := range users {
 		role := u.Role

@@ -478,6 +478,7 @@ func (c *Client) InspectExitState(ctx context.Context, name string) (*ExitState,
 	return &ExitState{
 		FinishedAt:   finished,
 		Running:      resp.State.Running,
+		Restarting:   resp.State.Restarting,
 		OOMKilled:    resp.State.OOMKilled,
 		ExitCode:     resp.State.ExitCode,
 		RestartCount: resp.RestartCount,
@@ -640,7 +641,20 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 
 	runImage := c.runRef(ctx, spec.Image)
 	labels := mirrorLabels(c.workloadLabels(spec.Labels), spec.Image, runImage)
-	release := c.declare(spec)
+	var secrets *stagedSecrets
+	var secretSources []string
+	if len(spec.SecretFiles) > 0 {
+		if secrets, err = c.stageSecretFiles(ctx, spec); err != nil {
+			return "", fmt.Errorf("docker: create container %q: %w", spec.Name, err)
+		}
+		secretSources = secrets.sources
+		hostConfig.Mounts = append(hostConfig.Mounts, secrets.mounts...)
+		if labels == nil {
+			labels = map[string]string{}
+		}
+		labels[secretDirLabel] = secrets.dir
+	}
+	release := c.declare(spec, secretSources...)
 	defer release()
 	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{
 		Config: &container.Config{
@@ -663,7 +677,16 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 		Name:             spec.Name,
 	})
 	if err != nil {
+		secrets.discard()
 		return "", fmt.Errorf("docker: create container %q: %w", spec.Name, err)
+	}
+	if secrets != nil {
+		if err := c.ownSecretFiles(ctx, resp.ID, spec, secrets); err != nil {
+			c.removeQuietly(resp.ID)
+			secrets.discard()
+			return "", fmt.Errorf("docker: create container %q: %w", spec.Name, err)
+		}
+		sweepSecretDirs(SecretFilesDir(), spec.Name, secrets.dir)
 	}
 	if err := c.chownFreshVolumes(ctx, resp.ID, spec.Image, spec.User, spec.Volumes); err != nil {
 		slog.Warn("docker: could not fix ownership of a new volume for a non-root image", slog.String("container", spec.Name), slog.String("error", err.Error()))
@@ -671,6 +694,7 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 	if len(spec.Files) > 0 {
 		if err := c.writeFilesBeforeStart(ctx, resp.ID, spec.Files); err != nil {
 			c.removeQuietly(resp.ID)
+			secrets.discard()
 			return "", fmt.Errorf("docker: create container %q: %w", spec.Name, err)
 		}
 	}
@@ -769,6 +793,12 @@ var ErrNodeSlow = errors.New("agent: node is not answering in time")
 // agent transport flattened it to a string.
 func IsNetworkInUse(err error) bool {
 	return err != nil && (errors.Is(err, ErrNetworkInUse) || strings.Contains(err.Error(), ErrNetworkInUse.Error()))
+}
+
+// IsNoSuchContainer reports a stop or remove that found the container already gone,
+// including one that crossed the agent transport as text.
+func IsNoSuchContainer(err error) bool {
+	return err != nil && (cerrdefs.IsNotFound(err) || strings.Contains(err.Error(), "No such container"))
 }
 
 // RemoveNetwork implements Runtime. It force-disconnects only containers this
@@ -1219,6 +1249,11 @@ func (c *Client) Start(ctx context.Context, id string) error {
 		return err
 	}
 	if _, err := c.cli.ContainerStart(ctx, id, dockerclient.ContainerStartOptions{}); err != nil {
+		if dir := c.secretDirOf(ctx, id); dir != "" {
+			if _, serr := os.Stat(dir); errors.Is(serr, os.ErrNotExist) {
+				return fmt.Errorf("docker: start container %s: %w", id, ErrSecretFilesMissing)
+			}
+		}
 		return fmt.Errorf("docker: start container %s: %w", id, err)
 	}
 	return nil
@@ -1259,15 +1294,22 @@ func (c *Client) remove(ctx context.Context, id string, force, volumes bool) err
 	if err := c.guardExternal(ctx, id); err != nil {
 		return err
 	}
+	secretDir := c.secretDirOf(ctx, id)
 	if force && c.isPodman(ctx) {
-		return c.removePodman(ctx, id)
+		err := c.removePodman(ctx, id)
+		if err == nil {
+			dropSecretDir(secretDir)
+		}
+		return err
 	}
 	if _, err := c.cli.ContainerRemove(ctx, id, dockerclient.ContainerRemoveOptions{Force: force, RemoveVolumes: volumes}); err != nil {
 		if strings.Contains(err.Error(), "already in progress") && c.waitContainerGone(ctx, id) {
+			dropSecretDir(secretDir)
 			return nil
 		}
 		return fmt.Errorf("docker: remove container %s: %w", id, err)
 	}
+	dropSecretDir(secretDir)
 	return nil
 }
 

@@ -182,5 +182,20 @@
     "nameRequired": "O nome é obrigatório",
     "destinationRequired": "O destino é obrigatório",
     "interactiveUnsupported": "Aprovações interativas só funcionam com Slack ou Discord"
+  },
+  "usage": {
+    "line": "Últimos 7 dias: usual {{usual}}, pico {{peak}}. Sugestão: acima de {{suggested}}",
+    "use": "Usar",
+    "tooLittle": "Ainda não há histórico suficiente para sugerir um limite."
+  },
+  "outcome": {
+    "above": "{{app}} {{metric}} passar de {{value}}",
+    "below": "{{app}} {{metric}} cair abaixo de {{value}}",
+    "held": "{{when}} e permanecer assim por {{duration}}",
+    "crashloop": "{{app}} reiniciar {{count}} vezes em {{window}}",
+    "other": "esta regra disparar",
+    "message": "Você recebe uma mensagem em {{channel}} quando {{when}}, e outra quando normalizar.",
+    "noChannel": "Nenhum canal vinculado: ninguém é avisado quando {{when}}.",
+    "disabled": "A regra está desativada e não envia nada até você ativá-la."
   }
 }

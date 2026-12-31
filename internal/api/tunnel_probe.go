@@ -105,6 +105,9 @@ func (rt *Router) dashboardHostRival(ctx context.Context, host, primary string) 
 	}
 	for _, c := range claims {
 		if c.domain == host || (host != primary && wildcardCovers(c.domain, host)) {
+			if c.app != "" && appLabelFor(ctx, c.app) == hiddenAppLabel {
+				return hiddenAppLabel, nil
+			}
 			return c.label, nil
 		}
 	}

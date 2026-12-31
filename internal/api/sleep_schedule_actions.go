@@ -208,7 +208,7 @@ func (rt *Router) handleRunSleepSchedule(w http.ResponseWriter, r *http.Request)
 		return doer.Do(ctx, http.MethodPost, bulkPath(pattern, it.Name), nil, nil)
 	})
 	cur.LastRunAt = time.Now().UTC().Format(time.RFC3339)
-	cur.LastResult = "run now: " + sleepPlanSummary(req.Action, plan)
+	cur.LastResult = sleepRunNowPrefix + sleepPlanSummary(req.Action, plan)
 	if err := st.SetSleepScheduleResult(r.Context(), cur.ID, cur.LastRunAt, cur.LastResult); err != nil {
 		rt.internalError(w, "api: run sleep schedule: record result", err)
 		return

@@ -131,7 +131,15 @@ export function CanvasOverview({
     nodes,
   )
   const empty = resources.length === 0
-  const ok = risks.length === 0
+  // No risks is only good news once every check has answered.
+  const unchecked =
+    failed.isError ||
+    failed.data === undefined ||
+    model.coverage.isError ||
+    model.coverage.data === undefined
+  const unknown = !empty && risks.length === 0 && unchecked
+  const ok = risks.length === 0 && !unknown
+  const retryable = failed.isError || model.coverage.isError
   const counts = backupCounts(rows)
   const used = model.zones
     .map((zone) => ({
@@ -197,7 +205,7 @@ export function CanvasOverview({
           <HeroIcon
             className={cn(
               'size-12 shrink-0',
-              empty
+              empty || unknown
                 ? 'text-muted-foreground'
                 : ok
                   ? TONE.success.text
@@ -215,9 +223,11 @@ export function CanvasOverview({
             >
               {empty
                 ? t('overview.headline.empty')
-                : ok
-                  ? t('overview.headline.ok')
-                  : t('overview.headline.attention', { total: risks.length })}
+                : unknown
+                  ? t('overview.headline.unknown')
+                  : ok
+                    ? t('overview.headline.ok')
+                    : t('overview.headline.attention', { total: risks.length })}
             </p>
             {empty ? null : (
               <p
@@ -233,6 +243,20 @@ export function CanvasOverview({
               </p>
             )}
           </div>
+          {unknown && retryable && !wall ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="max-sm:h-11"
+              onClick={() => {
+                void failed.refetch()
+                void model.coverage.refetch()
+              }}
+            >
+              {t('overview.retry')}
+            </Button>
+          ) : null}
         </div>
 
         {model.loadError ? (
@@ -242,7 +266,7 @@ export function CanvasOverview({
         ) : null}
 
         <div className="grid gap-3 lg:grid-cols-2">
-          {ok ? null : (
+          {risks.length === 0 ? null : (
             <Panel
               title={t('overview.attention')}
               action={drill('map', t('overview.seeMap'))}

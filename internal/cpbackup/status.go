@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
@@ -65,6 +66,8 @@ type Status struct {
 	DrillRunning            bool        `json:"drill_running"`
 	Checklist               Checklist   `json:"checklist"`
 	Warnings                []Warning   `json:"warnings"`
+	// Readiness is off, stale, unproven or ready.
+	Readiness string `json:"readiness"`
 	// Copy is set only when a second destination is configured.
 	Copy *CopyStatus `json:"copy,omitempty"`
 	// IncludeCerts says whether backups carry the certificate store and ACME account.
@@ -169,6 +172,7 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 		rs := s.Replica.Status()
 		st.Replica = &rs
 	}
+	st.Readiness = s.readiness(cfg, eff, st.Configured, now)
 	return st, nil
 }
 
@@ -272,12 +276,43 @@ func (s *Service) Problem(now time.Time) string {
 		return "control plane off-box backup is overdue"
 	case s.copyProblem(cfg, now) != "":
 		return s.copyProblem(cfg, now)
+	case s.replicaProblem(now) != "":
+		return s.replicaProblem(now)
 	case !cfg.LastDrillAt.IsZero() && !cfg.LastDrillOK:
 		return "control plane restore drill failed: " + cfg.LastDrillDetail
 	case overdue(eff.DrillSchedule, cfg.LastDrillAt, now, s.Opts.Grace):
 		return "control plane restore drill is overdue"
 	}
 	return ""
+}
+
+// readiness gathers the facts the recovery judge reads.
+func (s *Service) readiness(cfg store.CPDRSettings, eff Effective, configured bool, now time.Time) string {
+	return core.Recovery().Readiness(core.RecoveryFacts{
+		Enabled: cfg.Enabled && configured,
+		Behind: cfg.LastBackupAt.IsZero() || cfg.LastBackupError != "" ||
+			overdue(eff.Schedule, cfg.LastBackupAt, now, s.Opts.Grace) ||
+			s.copyProblem(cfg, now) != "" || s.replicaProblem(now) != "",
+		DrillPassed: !cfg.LastDrillAt.IsZero() && cfg.LastDrillOK && !cfg.LastDrillPartial &&
+			!overdue(eff.DrillSchedule, cfg.LastDrillAt, now, s.Opts.Grace),
+		EscrowStored: !cfg.EscrowAckedAt.IsZero() && !s.escrowStale(cfg),
+	})
+}
+
+// replicaProblem reports changes the replica still lacks after one interval plus the grace.
+func (s *Service) replicaProblem(now time.Time) string {
+	if s.Replica == nil || s.Replica.Interval <= 0 {
+		return ""
+	}
+	st := s.Replica.Status()
+	if st.PendingSince == nil || now.Sub(*st.PendingSince) <= s.Replica.Interval+s.Opts.Grace {
+		return ""
+	}
+	msg := "control plane replica is behind"
+	if st.LastError != "" {
+		msg += ": " + st.LastError
+	}
+	return msg
 }
 
 // DRProblem lets the stale-backup alert rule fire on off-box failures and failed drills.

@@ -24,6 +24,7 @@ Requires Go 1.24 or newer. Import a single package, for example `github.com/glin
 | `diskspace` | Free and total bytes for a path on Unix and Windows, plus byte formatting. |
 | `ticker` | Runs a function on an interval until its context is cancelled, logging errors. |
 | `dockerhub` | Minimal client for Docker Hub repository search and tag listing. |
+| `dockerlint` | Offline checks and safe fixes for common Dockerfile problems (root user, unpinned base image, missing `.dockerignore`). |
 | `stackdetect` | Detects a project's framework and build method from its files. |
 | `firewall` | Reconciles prefix-tagged ufw rules against a desired set, with lockout-safety checks. |
 | `semver` | Compares release version strings by semantic-versioning precedence. |

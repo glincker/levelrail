@@ -1,0 +1,25 @@
+{
+  "choose": "Wie soll sich Ihr Coding-Agent verbinden?",
+  "cli": {
+    "title": "CLI",
+    "badge": "Empfohlen",
+    "tradeoff": "Erreicht jeden Befehl und braucht keinen Serverspeicher. Funktioniert mit einem eingeschränkten oder schreibgeschützten Token."
+  },
+  "mcp": {
+    "title": "MCP",
+    "badge": "Optional",
+    "tradeoff": "Typisierte Werkzeuge mit Bestätigungsabfragen.",
+    "client": "MCP-Client",
+    "localTitle": "Lokales MCP",
+    "localBody": "{{binary}} läuft auf Ihrem Computer und braucht keinen Serverspeicher. Nichts zu aktivieren. Setzen Sie das Token in APP_API_TOKEN.",
+    "localLabel": "Lokale MCP-Konfiguration"
+  },
+  "steps": {
+    "login": "Melden Sie sich selbst an. Dieses Token hat Ihre Rechte, geben Sie dem Agenten daher unten ein eigenes.",
+    "loginLabel": "Anmeldebefehl",
+    "agent": "Der Agent fordert ein schreibgeschütztes Token an. Eine Person genehmigt es im Dashboard.",
+    "agentLabel": "Anmeldebefehl für den Agenten",
+    "skills": "Installieren Sie die Agent-Skills, damit er die Befehle kennt.",
+    "skillsLabel": "Befehl zum Installieren der Skills"
+  }
+}

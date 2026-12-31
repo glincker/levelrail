@@ -1,0 +1,27 @@
+{
+  "title": "服务器信息",
+  "description": "仅此服务器，不包括其他服务器。",
+  "unsupported": "此服务器不支持。",
+  "services": {
+    "title": "失败的服务",
+    "none": "没有失败的服务。"
+  },
+  "conntrack": {
+    "title": "连接跟踪",
+    "use": "已使用 {{limit}} 个条目中的 {{used}} 个（{{percent}}%）。"
+  },
+  "zombies": {
+    "title": "僵尸进程",
+    "none": "没有僵尸进程。",
+    "parent": "{{name}}（PID {{pid}}）：{{count}} 个未回收"
+  },
+  "folders": {
+    "title": "占用空间最大的文件夹",
+    "path": "要扫描的文件夹",
+    "scan": "扫描",
+    "scanning": "正在扫描...",
+    "total": "{{path}} 占用 {{size}}。",
+    "partial": "扫描提前停止，因此这些大小为下限值。",
+    "unreadable_other": "有 {{count}} 个文件夹无法打开。"
+  }
+}

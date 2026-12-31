@@ -330,7 +330,7 @@ func (ip *importInproc) handleApplyPlatformImport(w http.ResponseWriter, r *http
 		if !rt.policyGateNewApps(w, r, rt.importPolicyCandidates(r.Context(), plan.Apps)) {
 			return
 		}
-		report = platformimport.Apply(r.Context(), plan, &importApplier{rt: rt, providerRefs: rt.callerHasAbility(r, AbilityRoot), canSee: rt.databaseCanSee(r)})
+		report = platformimport.Apply(r.Context(), plan, &importApplier{rt: rt, providerRefs: rt.callerHasAbility(r, AbilityRoot), canSee: rt.databaseCanSee(r), canSeeApp: rt.appCanSee(r)})
 	}
 	resp := platformImportResponse{Report: report}
 	resp.Backups, resp.Channels = importExtras(r.Context(), req, disc)
@@ -396,6 +396,8 @@ type importApplier struct {
 	links        map[string][]appimport.EnvLink
 	// canSee scopes collision messages to databases the caller may read; nil sees nothing.
 	canSee func(string) bool
+	// canSeeApp does the same for the app that holds a wanted domain.
+	canSeeApp func(string) bool
 }
 
 func (a *importApplier) projectID(ctx context.Context, name string) (string, error) {
@@ -573,7 +575,7 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 	err = rt.apps.SaveDesiredService(ctx, desired)
 	var taken *store.ErrDomainTaken
 	if errors.As(err, &taken) {
-		warnings = append(warnings, "domains were not attached: "+taken.Error())
+		warnings = append(warnings, "domains were not attached: "+domainTakenText(a.canSeeApp, taken))
 		desired.Domains = nil
 		err = rt.apps.SaveDesiredService(ctx, desired)
 	}
@@ -600,10 +602,13 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 	if _, err := rt.ensureAppLinked(ctx, p.Name, p.Name); err != nil {
 		return warnings, fmt.Errorf("link app: %w", err)
 	}
-	unlockName()
+	// Staging keeps the lock: its env writes must not race a delete or a host mount added by another caller.
+	if a.sessionID == "" {
+		unlockName()
+	}
 	warnings = append(warnings, a.createImportedJobs(ctx, p.Name, p.Crons)...)
 	if a.sessionID != "" {
-		staged, err := a.finishStaging(ctx, p)
+		staged, err := a.finishStaging(ctx, p, unlockName)
 		warnings = append(warnings, staged...)
 		if err != nil {
 			return warnings, err

@@ -35,7 +35,7 @@ func runAppVolumeBackupsSchedule(prog string, args []string, stdout, stderr io.W
 
 func appVolumeBackupsScheduleUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [flags]   configure a recurring backup
+  %[1]s app-volume-backups schedule set <app> <volume> [--target ID] --cron EXPR [flags]   configure a recurring backup
   %[1]s app-volume-backups schedule pause|resume <app> <volume> [flags]
   %[1]s app-volume-backups schedule clear <app> <volume> [flags]                        remove a recurring backup
 
@@ -50,12 +50,12 @@ func runAppVolumeBackupsScheduleSet(prog string, args []string, stdout, stderr i
 	var continuous bool
 	fs.StringVar(&zone, "timezone", "", `IANA time zone the cron is read in, e.g. Europe/Berlin (default UTC; omit to keep the saved one, "" for UTC)`)
 	fs.BoolVar(&continuous, "continuous", false, "also copy the SQLite database when it changed, so a restore loses up to N minutes of writes (needs --sqlite-path; --continuous=false turns it off)")
-	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required)")
-	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)")
+	fs.StringVar(&targetID, "target", "", "backup target id to back up to (default: the only target)")
+	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)"+scheduleWordsHelp)
 	fs.IntVar(&retain, "retain", 0, "number of backups to keep (0: the server default, backups.schedule_retain_default)")
 	fs.IntVar(&retainDays, "retain-days", 0, "delete backups older than this many days (0: no limit), independent of --retain")
 	fs.StringVar(&sqlitePath, "sqlite-path", "", "path within the volume to a SQLite .db file: backs it up via sqlite3 .backup instead of a raw volume archive")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [flags]\n\nConfigures a recurring backup, replacing any previously configured\nschedule for <app>/<volume>.\n\nFlags:\n", prog))
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s app-volume-backups schedule set <app> <volume> [--target ID] --cron EXPR [flags]\n\nConfigures a recurring backup, replacing any previously configured\nschedule for <app>/<volume>.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -75,6 +75,10 @@ func runAppVolumeBackupsScheduleSet(prog string, args []string, stdout, stderr i
 		return reportError(stdout, stderr, jsonOut, newValidationError("--cron is required"))
 	}
 
+	words, werr := scheduleFromWords("cron", &cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	var continuousFlag *bool
@@ -119,6 +123,7 @@ func runAppVolumeBackupsScheduleSet(prog string, args []string, stdout, stderr i
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set backup schedule for %s/%s: %w", name, volume, err))
 	}
 
+	words.print(stderr, schedule.Timezone)
 	return writeResult(stdout, stderr, of, schedule, func() {
 		suffix := ""
 		if schedule.SqlitePath != "" {

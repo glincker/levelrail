@@ -17,8 +17,10 @@ const FILTER_LEVEL: Record<Exclude<LogLevelFilter, 'all'>, LogLevel> = {
   debug: 'debug',
 }
 
-export function isErrorLine(l: LogLine): boolean {
-  return l.stream === 'stderr' || detectLogLevel(l.line) === 'error'
+// Many servers (nginx "[notice]") log to stderr, so a stated level wins.
+export function isErrorLine(l: { line: string; stream?: string }): boolean {
+  const level = detectLogLevel(l.line)
+  return level ? level === 'error' : l.stream === 'stderr'
 }
 
 function matchesLevel(l: LogLine, level: LogLevelFilter): boolean {

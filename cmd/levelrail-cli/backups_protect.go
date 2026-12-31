@@ -17,7 +17,7 @@ func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, loo
 	var dryRun, runNow bool
 	var recipes repeatedFlag
 	c.fs.StringVar(&req.TargetID, "target", "", "backup target ID")
-	c.fs.StringVar(&req.Schedule, "schedule", "", "cron schedule")
+	c.fs.StringVar(&req.Schedule, "schedule", "", "cron schedule"+scheduleWordsHelp)
 	c.fs.IntVar(&req.Retain, "retain", 0, "number of backups to keep")
 	c.fs.IntVar(&req.RetainDays, "retain-days", 0, "maximum backup age in days")
 	c.fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
@@ -36,6 +36,10 @@ func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, loo
 		}
 		req.Recipes = append(req.Recipes, rec)
 	}
+	words, werr := scheduleFromWords("schedule", &req.Schedule)
+	if werr != nil {
+		return c.fail(werr)
+	}
 	call := c.client.ApplyBackupProtect
 	if dryRun {
 		call = c.client.PlanBackupProtect
@@ -44,6 +48,7 @@ func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return c.fail(fmt.Errorf("backup protect: %w", err))
 	}
+	words.print(stderr, "")
 	var out any = res
 	var runs []backupFirstRun
 	if runNow && res.Applied {
@@ -145,7 +150,7 @@ func printBackupProtect(out io.Writer, res apiclient.BackupProtectReport) {
 	if len(res.Items) == 0 {
 		_, _ = fmt.Fprintln(out, "no schedule or drill to create")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "RESOURCE\tACTION\tSTATUS\tDETAIL")
 		for _, it := range res.Items {
 			detail := it.Reason

@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:fr -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail par GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail par GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail : un PaaS open source auto-hébergé, une alternative à Vercel et Coolify</h3>
 <p><strong>Votre propre cloud, sur vos propres serveurs : livrez des apps, des bases de données et des outils d'IA avec un seul git push.</strong><br>
 HTTPS gratuit, bases de données managées, environnements de prévisualisation, rollbacks et 740+ apps en un clic dans un seul binaire Go.</p>
@@ -11,6 +11,9 @@ HTTPS gratuit, bases de données managées, environnements de prévisualisation,
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="Dernière version"></a>
   <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Formule Homebrew"></a>
   <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Serveur MCP Levelrail sur Glama" height="20"></a>
+</p>
+<p>
+  <a href="https://trendshift.io/repositories/281889?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-281889" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/281889/daily?language=Go" alt="glincker/levelrail on Trendshift" width="250" height="55"></a>
 </p>
 <p>
   <a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=nav">Site web</a> &middot;
@@ -27,7 +30,7 @@ HTTPS gratuit, bases de données managées, environnements de prévisualisation,
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Installez le serveur sous Linux</b>, ou <a href="https://demo.levelrail.com">essayez la démo en ligne</a> :</p>
 ```sh
@@ -43,7 +46,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail est votre propre plateforme d'auto-hébergement pour les apps, les bases de données, les outils d'IA et les domaines.</strong><br />
 Installez-le sur votre serveur, faites un <code>git push</code> ou choisissez une app en un clic, et elle est en ligne en HTTPS. Un seul binaire Go open source (Apache 2.0), piloté depuis le tableau de bord, la CLI, l'API, Terraform ou MCP.</p>
 
-<p align="center">740+ apps en un clic, 15 moteurs de base de données, 282 outils MCP, 348 Mio de RAM au repos, 0 $ par utilisateur</p>
+<p align="center">740+ apps en un clic, 15 moteurs de base de données, 282 outils MCP, environ 288 Mio de RAM au repos (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), 0 $ par utilisateur</p>
 
 <table>
   <tr>
@@ -108,9 +111,11 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
+* Time machine: see what changed on the server and put it back after showing the plan
+* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
+* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -191,7 +196,7 @@ terraform {
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/fedora/default.svg" alt="Fedora" width="18" height="18"> | <a id="install-fedora"></a>Fedora, RHEL | Agent de nœud `.rpm` | [amd64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm), [arm64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.rpm) |
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/archlinux/default.svg" alt="Arch Linux" width="18" height="18"> | <a id="install-arch"></a>Arch Linux | PKGBUILD de la CLI | [PKGBUILD](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-bin.PKGBUILD) |
 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/nixos/default.svg" alt="Nix" width="18" height="18"> | <a id="install-nix"></a>Nix | Flake de la CLI | [flake.nix](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" width="18" height="18"></picture> | <a id="install-desktop"></a>Bureau | Application pour les Mac Apple silicon | [DMG](https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" width="18" height="18"></picture> | <a id="install-desktop"></a>Bureau | Application pour les Mac Apple silicon | [DMG](https://levelrail.com/download/) |
 
 <details>
 <summary>Commandes à copier-coller pour les images, les paquets et l'application de bureau</summary>
@@ -213,13 +218,15 @@ curl -fsSL -o PKGBUILD https://github.com/glincker/levelrail/releases/latest/dow
 mkdir levelrail-cli && cd levelrail-cli && curl -fsSL -o flake.nix https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix && nix --extra-experimental-features 'nix-command flakes' profile install path:.
 
 # macOS desktop app
-curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg && open Levelrail_0.1.0_arm64.dmg
+curl -fL -o Levelrail.dmg https://levelrail.com/download/mac/latest && open Levelrail.dmg
 
 # Node agent on macOS
 brew install glincker/tap/levelrail-agent
 ```
 
 </details>
+
+<p><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flevelrail.com%2Fdownload%2Fdata.json&amp;query=%24.release.version&amp;label=Mac%20app" alt="Version de l'app Mac"></p>
 
 </details>
 
@@ -340,7 +347,7 @@ Do not write any token or password to a file or into this chat.
 | **[N'importe quel cloud, plusieurs serveurs](../../docs/node-provisioning.md)** | Créez des nœuds chez 6 clouds ou rejoignez n'importe quel hôte Linux. Les agents initient la connexion en mTLS, même derrière un NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[Observabilité](../../docs/observability.md)** | Métriques, recherche dans les journaux, moniteurs de disponibilité, alertes, ingestion OTLP et une page de statut sans pile séparée | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[Mise en veille au repos](../../docs/sleep-when-idle.md)** | Les apps inactives n'utilisent ni mémoire ni CPU et se réveillent à la requête suivante | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Plan de contrôle léger](../../docs/performance.md)** | Un seul binaire Go avec SQLite, à 348 Mio au repos, pour que votre mémoire serve à vos apps | CLI, API HTTP, Terraform, OpenTofu |
+| **[Plan de contrôle léger](../../docs/performance.md)** | Un seul binaire Go avec SQLite, à environ 288 Mio au repos (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), pour que votre mémoire serve à vos apps | CLI, API HTTP, Terraform, OpenTofu |
 | **[Migration facile](../../docs/migrate-to-levelrail.md)** | Des importateurs et des guides pour la plateforme que vous utilisez aujourd'hui, [comparées côte à côte](../../docs/comparison.md) | Coolify, Heroku, Vercel et d'autres |
 | **Une seule édition** | Apache 2.0, aucune offre payante et aucun prix par utilisateur | |
 
@@ -470,7 +477,7 @@ v2.x. Levelrail fonctionne avec les clusters Kubernetes et les comptes cloud que
 
 ### Est-ce une alternative à Coolify, Dokku ou Dokploy ?
 
-Ils résolvent le même problème : déployer des apps sur vos propres serveurs. Levelrail est un seul binaire Go dont le plan de contrôle consomme 348 Mio au repos (v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28), et il est livré avec des bases de données (sauvegardes et branches), des environnements de prévisualisation, un agent multi-nœud et un serveur MCP. Côte à côte : [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
+Ils résolvent le même problème : déployer des apps sur vos propres serveurs. Levelrail est un seul binaire Go dont le plan de contrôle consomme environ 288 Mio au repos (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), et il est livré avec des bases de données (sauvegardes et branches), des environnements de prévisualisation, un agent multi-nœud et un serveur MCP. Côte à côte : [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
 
 ### Peut-il remplacer Heroku, Vercel, Netlify ou Railway ?
 

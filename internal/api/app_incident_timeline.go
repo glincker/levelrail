@@ -1,11 +1,12 @@
 package api
 
 import (
-	"log/slog"
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/glincker/levelrail/internal/incident"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const incidentTimelineDefaultWindow = "6h"
@@ -43,39 +44,55 @@ func (rt *Router) handleGetIncidentTimeline(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	svc, err := rt.apps.GetDesiredService(ctx, name)
-	if err != nil {
+	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	}
+	if err != nil {
+		rt.internalError(w, "api: incident timeline app lookup failed", err)
+		return
+	}
+	// A missing source would skew the probable cause, so any failed read fails the request.
 	var all []incident.TimelineEntry
 	if s := rt.appEvents(); s != nil {
-		if evs, err := s.ListAppEvents(ctx, name, nil, from, nil, 500); err == nil {
-			for _, e := range evs {
-				all = append(all, incident.TimelineEntry{At: e.CreatedAt.UTC(), Source: incident.TimelineEvent, Title: e.Title, Detail: e.Detail})
-			}
-		} else {
-			rt.logger.Warn("api: incident timeline events failed", slog.String("app", name), slog.String("error", err.Error()))
+		evs, err := s.ListAppEvents(ctx, name, nil, from, nil, 500)
+		if err != nil {
+			rt.internalError(w, "api: incident timeline events failed", err)
+			return
+		}
+		for _, e := range evs {
+			all = append(all, incident.TimelineEntry{At: e.CreatedAt.UTC(), Source: incident.TimelineEvent, Title: e.Title, Detail: e.Detail, Trouble: troubleAppEvent(e.Kind)})
 		}
 	}
-	if attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name); err == nil {
-		for _, a := range attempts {
-			all = append(all, incident.TimelineEntry{At: a.StartedAt.UTC(), Source: incident.TimelineDeploy, Title: "Deploy " + a.Status, Detail: a.Image})
-		}
+	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil {
+		rt.internalError(w, "api: incident timeline deploys failed", err)
+		return
+	}
+	for _, a := range attempts {
+		all = append(all, incident.TimelineEntry{At: a.StartedAt.UTC(), Source: incident.TimelineDeploy, Title: "Deploy " + a.Status, Detail: a.Image,
+			Trouble: a.Status == store.DeployAttemptStatusFailed || a.Status == store.DeployAttemptStatusRefused})
 	}
 	if rt.incidents != nil {
-		if list, err := rt.incidents.ListAlertIncidents(ctx, from); err == nil {
-			for _, i := range list {
-				if _, app, _ := incident.ParseAlertRef(i.SourceRef); app == name {
-					all = append(all, incident.TimelineEntry{At: i.StartsAt.UTC(), Source: incident.TimelineAlert, Title: i.Title, Detail: i.InternalState})
-				}
+		list, err := rt.incidents.ListAlertIncidents(ctx, from)
+		if err != nil {
+			rt.internalError(w, "api: incident timeline alerts failed", err)
+			return
+		}
+		for _, i := range list {
+			if _, app, _ := incident.ParseAlertRef(i.SourceRef); app == name {
+				all = append(all, incident.TimelineEntry{At: i.StartsAt.UTC(), Source: incident.TimelineAlert, Title: i.Title, Detail: i.InternalState, Trouble: true})
 			}
 		}
 	}
 	if lister, ok := rt.nodes.(nodeStatusEventLister); ok && svc.NodeID != "" {
-		if evs, err := lister.ListNodeStatusEvents(ctx, svc.NodeID, 200); err == nil {
-			for _, e := range evs {
-				all = append(all, incident.TimelineEntry{At: e.CreatedAt.UTC(), Source: incident.TimelineNode, Title: "Node " + string(e.ToStatus), Detail: svc.NodeID})
-			}
+		evs, err := lister.ListNodeStatusEvents(ctx, svc.NodeID, 200)
+		if err != nil {
+			rt.internalError(w, "api: incident timeline node events failed", err)
+			return
+		}
+		for _, e := range evs {
+			all = append(all, incident.TimelineEntry{At: e.CreatedAt.UTC(), Source: incident.TimelineNode, Title: "Node " + string(e.ToStatus), Detail: svc.NodeID, Trouble: e.ToStatus == store.NodeStatusOffline})
 		}
 	}
 	entries, probable := incident.BuildTimeline(all, from, to)
@@ -83,4 +100,13 @@ func (rt *Router) handleGetIncidentTimeline(w http.ResponseWriter, r *http.Reque
 		entries = []incident.TimelineEntry{}
 	}
 	writeJSON(w, http.StatusOK, incidentTimelineResponse{App: name, From: from, To: to, Entries: entries, ProbableCause: probable})
+}
+
+func troubleAppEvent(kind string) bool {
+	switch kind {
+	case store.AppEventDeployInterrupted, store.AppEventWakeFailed, store.AppEventReservedSecretOwner,
+		store.AppEventDatabaseRefRefused, store.AppEventLegacyVaultPathRefused, store.AppEventImageLost, store.AppEventSelfHeal:
+		return true
+	}
+	return false
 }

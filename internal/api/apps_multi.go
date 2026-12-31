@@ -298,7 +298,10 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		ProjectID:         scopeProject,
 		AuthorizeProject:  rt.authorizeProjectAssignment,
 		AllowBindMounts:   rt.callerHasAbility(r, AbilityRoot),
-		TrackService:      rt.trackSpecService,
+		LiveRoot:          rt.callerHasAbility(r, AbilityRoot),
+		TrackService: func(ctx context.Context, req deploy.Request) deploy.ServiceTrack {
+			return rt.trackSpecService(ctx, req, store.DeployAttemptSourceManual)
+		},
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -359,15 +362,15 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, status, resp)
 }
 
-// trackSpecService records one deploy-spec service in the deploy history. History never blocks
+// trackSpecService records one fanned-out service in the deploy history. History never blocks
 // the deploy: without a row the service deploys as before.
-func (rt *Router) trackSpecService(ctx context.Context, req deploy.Request) deploy.ServiceTrack {
+func (rt *Router) trackSpecService(ctx context.Context, req deploy.Request, source string) deploy.ServiceTrack {
 	svc, err := deploy.ToDesiredService(req.ServiceName, req.ImageRepo+":"+req.CommitSHA, req.Service)
 	if err != nil {
 		rt.logger.Warn("api: deploy spec: build deploy snapshot failed", slog.String("name", req.ServiceName), slog.String("error", err.Error()))
 		svc = store.DesiredService{Name: req.ServiceName}
 	}
-	id, progress, finish, _ := rt.beginBuildDeployAttempt(ctx, req, svc, store.DeployAttemptSourceManual, "")
+	id, progress, finish, _ := rt.beginBuildDeployAttempt(ctx, req, svc, source, "")
 	t := deploy.ServiceTrack{Ctx: ctx, AttemptID: id, Progress: progress, Finish: finish}
 	if id == "" {
 		return t

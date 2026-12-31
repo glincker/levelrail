@@ -1,3 +1,5 @@
+import { isHeld } from '../lib/heldAction'
+import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -39,22 +41,16 @@ import { TemplateDeployProgress } from './templates/TemplateDeployProgress'
 import { useTranslation } from 'react-i18next'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { defaultCreateProject } from '../lib/createProject'
-
-// Same app-name shape validateAppResource (internal/api/apps.go)
-// ultimately enforces server-side; this is fast client-side feedback
-// only, same reasoning createAppSchema's own comment (CreateAppFields)
-// gives.
-const APP_NAME_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
+import { appNameProblem, isAppName } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
 
 const createComposeSchema = z.object({
   name: z
     .string()
     .trim()
     .min(1, 'Name is required')
-    .regex(
-      APP_NAME_PATTERN,
-      'Use lowercase letters, numbers, and hyphens only',
-    ),
+    // AppNameHint shows the reason, so the issue needs no message of its own.
+    .refine((name) => name === '' || appNameProblem(name) === null),
   compose: z.string().trim().min(1, 'A compose.yaml body is required'),
 })
 
@@ -285,7 +281,7 @@ export function CreateComposeFields({
 
   const typedName = useDebouncedValue(watch('name').trim(), NAME_CHECK_MS)
   const existing = useComposeStack(
-    open && APP_NAME_PATTERN.test(typedName) ? typedName : undefined,
+    open && isAppName(typedName) ? typedName : undefined,
   )
   const taken =
     existing.data && typedName === watch('name').trim()
@@ -464,7 +460,15 @@ export function CreateComposeFields({
         <FieldHint>
           Groups every service in this compose file under one app name.
         </FieldHint>
-        <FieldError errors={[formState.errors.name]} />
+        <AppNameHint
+          value={watch('name')}
+          onUse={(name) => {
+            setValue('name', name, { shouldValidate: true })
+          }}
+        />
+        {appNameProblem(watch('name')) ? null : (
+          <FieldError errors={[formState.errors.name]} />
+        )}
       </Field>
       {taken ? (
         <ComposeNameTakenNotice
@@ -525,8 +529,10 @@ export function CreateComposeFields({
         }}
       />
 
-      {deployCompose.isError &&
-      !(deployCompose.error instanceof MissingVariablesError) ? (
+      {isHeld(deployCompose.error) ? (
+        <PendingApprovalNotice />
+      ) : deployCompose.isError &&
+        !(deployCompose.error instanceof MissingVariablesError) ? (
         <PublishedPortError error={deployCompose.error} />
       ) : null}
 

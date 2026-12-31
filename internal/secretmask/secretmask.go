@@ -53,9 +53,11 @@ type Registry struct {
 	owners   map[string][]string
 	held     map[string]int
 	perOwner int
-	warned   atomic.Bool
-	dirty    atomic.Bool
-	sorted   atomic.Pointer[[]string]
+	// quotaWarned holds the owners already logged as over quota.
+	quotaWarned map[string]bool
+	warned      atomic.Bool
+	dirty       atomic.Bool
+	sorted      atomic.Pointer[[]string]
 	// maxNL is the longest registered value containing a newline, zero if none.
 	maxNL  atomic.Int64
 	nlList atomic.Pointer[[]string]
@@ -67,7 +69,8 @@ func New() *Registry {
 	r := &Registry{
 		primaries: make(map[string]struct{}), forms: make(map[string]string), formRefs: make(map[string]int),
 		pinned: make(map[string]struct{}), owners: make(map[string][]string), held: make(map[string]int),
-		max: envLimit(maxValuesEnv, defaultMaxPrimaries), perOwner: envLimit(maxPerOwnerEnv, defaultMaxPerOwner),
+		quotaWarned: make(map[string]bool),
+		max:         envLimit(maxValuesEnv, defaultMaxPrimaries), perOwner: envLimit(maxPerOwnerEnv, defaultMaxPerOwner),
 	}
 	empty := []string{}
 	r.sorted.Store(&empty)
@@ -142,8 +145,11 @@ func (r *Registry) addOwned(owner, v string) {
 		old := list[0]
 		list = list[1:]
 		r.release(old)
-		slog.Warn("secretmask: owner quota reached, its oldest value is no longer masked",
-			slog.String("owner", owner), slog.Int("quota", r.perOwner))
+		if !r.quotaWarned[owner] {
+			r.quotaWarned[owner] = true
+			slog.Warn("secretmask: owner quota reached, its oldest values are no longer masked",
+				slog.String("owner", owner), slog.Int("quota", r.perOwner))
+		}
 	}
 	r.owners[owner] = list
 }
@@ -443,6 +449,13 @@ func (r *Registry) maxLen() int {
 func (r *Registry) maxMultiLineLen() int {
 	r.snapshot()
 	return int(r.maxNL.Load())
+}
+
+// Owned reports whether v is registered under owner, so it can be evicted.
+func (r *Registry) Owned(owner, v string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Contains(r.owners[owner], v)
 }
 
 // Len reports how many values are registered.

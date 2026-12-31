@@ -45,6 +45,9 @@ func TestHandleCreateInvite_ReturnsLinkEvenWithoutEmailConfigured(t *testing.T) 
 	if resp.Email != "new@example.com" || resp.Role != RoleOperator {
 		t.Errorf("resp = %+v, want email/role echoed back", resp)
 	}
+	if resp.EmailQueued {
+		t.Error("EmailQueued = true with no email configured")
+	}
 }
 
 func TestHandleCreateInvite_SendsEmailWhenConfigured(t *testing.T) {
@@ -56,6 +59,14 @@ func TestHandleCreateInvite_SendsEmailWhenConfigured(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/invites", createInviteBody("new@example.com", RoleViewer)))
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusCreated, rec.Body.String())
+	}
+
+	var resp createInviteResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("unmarshal response: %v", err)
+	}
+	if !resp.EmailQueued {
+		t.Error("EmailQueued = false with email configured")
 	}
 
 	call := waitForSend(t, sender.calls)

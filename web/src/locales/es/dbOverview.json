@@ -24,6 +24,7 @@
   "appDialogTitle": "Conectar una app",
   "appDialogBody": "Elige la app. Recibe la cadena de conexión como variable de entorno al reiniciarse o desplegarse.",
   "appDialogEnv": "Déjalo vacío para usar el nombre por defecto, {{name}}.",
+  "appUseEnvVar": "Usar {{name}}",
   "appPick": "App",
   "appPickPlaceholder": "Elige una app",
   "appEnvVar": "Nombre de la variable (opcional)",
@@ -88,7 +89,23 @@
       "needs_reseed": "Necesita una copia nueva",
       "removing": "Quitando",
       "removing_forced": "Quitando"
-    }
+    },
+    "addNote": "Añade una copia completa de {{name}} en {{server}}. La base principal se reinicia una vez si aún no está compartida con otros servidores.",
+    "promote": "Promover",
+    "promoting": "Promoviendo...",
+    "cancel": "Cancelar",
+    "promoteTitle": "¿Promover la copia en {{server}}?",
+    "promoteBody": "La copia pasa a ser la primaria de {{name}}.",
+    "loss": "Ventana de pérdida de datos: pueden perderse las escrituras de los últimos {{seconds}} s.",
+    "lossUnknown": "La ventana de pérdida de datos es desconocida. Pueden perderse escrituras recientes.",
+    "proofLegend": "Estado de la primaria actual",
+    "proof": {
+      "holder-stopped": "Detuve la primaria actual",
+      "holder-lost": "La primaria actual se perdió"
+    },
+    "executeOff": "La ejecución de promociones está desactivada: solo se registra una solicitud y la copia sigue siendo una réplica. Activa primero {{setting}}.",
+    "executeOffLink": "Abrir el ajuste",
+    "promoted": "La copia en {{server}} ahora es la primaria"
   },
   "figures": {
     "title": "Estado actual",

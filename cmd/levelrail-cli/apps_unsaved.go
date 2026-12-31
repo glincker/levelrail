@@ -243,7 +243,7 @@ func unsavedSize(bytes int64, atLeast bool) string {
 }
 
 func printUnsavedFleet(out io.Writer, prog string, f apiclient.UnsavedDataFleet) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tRESULT\tFOLDERS\tSIZE\tCHECKED")
 	for _, it := range f.Items {
 		size, result := "-", strings.ReplaceAll(it.Status, "_", " ")
@@ -287,7 +287,7 @@ func printUnsavedFolders(out io.Writer, folders []apiclient.UnsavedFolder) {
 	if len(folders) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "FOLDER\tKIND\tFILES\tSIZE\tLAST WRITE\tNOTE")
 	for _, f := range folders {
 		note := ""

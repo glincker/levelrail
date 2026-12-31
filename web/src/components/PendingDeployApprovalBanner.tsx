@@ -148,14 +148,19 @@ export function DeployApprovalNotice({
           })
           return
         }
+        const done = {
+          delete_app: () =>
+            tLifecycle('removal.approvedDelete', { app: appName }),
+          restore_app: () =>
+            t('approvalBanner.approvedRestore', { app: appName }),
+        }[current.action as string]
         toast.add({
-          title:
-            current.action === 'delete_app'
-              ? tLifecycle('removal.approvedDelete', { app: appName })
-              : t('approvalBanner.approved', {
-                  app: appName,
-                  image: current.image,
-                }),
+          title: done
+            ? done()
+            : t('approvalBanner.approved', {
+                app: appName,
+                image: current.image,
+              }),
           type: 'success',
         })
       },
@@ -225,9 +230,12 @@ export function DeployApprovalNotice({
             </p>
           ) : null}
           <p className="text-muted-foreground">
-            {t('approvalBanner.requestedBy', {
-              name: approval.requested_by_name,
-            })}
+            {t(
+              destructive
+                ? `approvalBanner.requestedByAction.${approval.action}`
+                : 'approvalBanner.requestedBy',
+              { name: approval.requested_by_name },
+            )}
           </p>
           <ApprovalRemoves approval={approval} />
           <HeldStateNote approval={approval} />
@@ -246,10 +254,15 @@ export function DeployApprovalNotice({
           ) : null}
           {(approval.approvals_required ?? 0) > 1 ? (
             <p className="text-muted-foreground">
-              {t('approvalBanner.progress', {
-                received: approval.approvals_received ?? 0,
-                required: approval.approvals_required,
-              })}
+              {t(
+                destructive
+                  ? 'approvalBanner.progressAction'
+                  : 'approvalBanner.progress',
+                {
+                  received: approval.approvals_received ?? 0,
+                  required: approval.approvals_required,
+                },
+              )}
             </p>
           ) : null}
         </div>

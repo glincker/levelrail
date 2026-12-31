@@ -76,7 +76,7 @@ func runDoctorPaths(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	res := buildDoctorPaths(lookupEnv, func(p string) bool { _, err := os.Stat(p); return err == nil })
 	if err := renderResult(stdout, of.Format, of.Query, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, cat.render("paths_header"))
 		for _, p := range res.Paths {
 			found := "no"

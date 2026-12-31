@@ -16,7 +16,8 @@
       "exposure": "Exposição",
       "advisories": "Avisos de segurança",
       "server": "Servidor",
-      "encryption": "Criptografia"
+      "encryption": "Criptografia",
+      "reports": "Relatórios do navegador"
     },
     "loadError": "Não foi possível carregar a central de segurança.",
     "retry": "Tentar novamente"
@@ -710,5 +711,14 @@
       "db_external_plain": "Altere o modo TLS do banco externo.",
       "backup_seal_unproven": "Execute um backup de banco para este destino."
     }
+  },
+  "reports": {
+    "hint": "Violações da política de segurança de conteúdo enviadas por navegadores desde que o plano de controle iniciou.",
+    "failed": "Não foi possível carregar os relatórios do navegador.",
+    "loading": "Carregando relatórios",
+    "empty": "Nenhuma violação relatada.",
+    "directive": "Diretiva",
+    "blocked": "Origem bloqueada",
+    "count": "Relatos"
   }
 }

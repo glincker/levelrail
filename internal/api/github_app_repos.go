@@ -18,6 +18,11 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// githubMintMaskOwner owns the masks of one installation's rotating tokens, so a busy one evicts only its own.
+func githubMintMaskOwner(installationID int64) string {
+	return "minted:github:" + strconv.FormatInt(installationID, 10)
+}
+
 // errGitHubAppNotConnected and errGitHubAppNotInstalled are
 // mintGitHubAppInstallationToken's sentinels, mapped to 409 by
 // writeGitHubAppTokenError below.
@@ -69,7 +74,7 @@ func (rt *Router) mintGitHubAppInstallationToken(ctx context.Context) (instanceU
 	if err != nil {
 		return "", "", rt.gitConnRecordFailure(ctx, gitProviderGitHub, gitProviderGitHub, fmt.Errorf("mint github app installation token: %w", err), true)
 	}
-	secretmask.Add(tok.Token)
+	secretmask.AddOwned(githubMintMaskOwner(*conn.InstallationID), tok.Token)
 	return instanceURL, tok.Token, nil
 }
 
@@ -117,7 +122,7 @@ func (rt *Router) mintGitHubAppInstallationTokenForOwner(ctx context.Context, ow
 	if err != nil {
 		return "", "", rt.gitConnRecordFailure(ctx, gitProviderGitHub, gitProviderGitHub, fmt.Errorf("mint github app installation token: %w", err), true)
 	}
-	secretmask.Add(tok.Token)
+	secretmask.AddOwned(githubMintMaskOwner(matched.InstallationID), tok.Token)
 	return instanceURL, tok.Token, nil
 }
 
@@ -193,7 +198,7 @@ func (rt *Router) mintGitHubAppRepoToken(ctx context.Context, owner, repo string
 		if mintErr != nil {
 			return "", fmt.Errorf("mint github app installation token: %w", mintErr)
 		}
-		secretmask.Add(tok.Token)
+		secretmask.AddOwned(githubMintMaskOwner(installationID), tok.Token)
 		return tok.Token, nil
 	}
 	body, err := json.Marshal(cloneTokenRequest{Repositories: []string{repo}, Permissions: perms})
@@ -222,7 +227,7 @@ func (rt *Router) mintGitHubAppRepoToken(ctx context.Context, owner, repo string
 	if out.Token == "" {
 		return "", errors.New("mint github app clone token: empty token in response")
 	}
-	secretmask.Add(out.Token)
+	secretmask.AddOwned(githubMintMaskOwner(installationID), out.Token)
 	return out.Token, nil
 }
 

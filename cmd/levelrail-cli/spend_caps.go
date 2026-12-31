@@ -365,7 +365,7 @@ func spendCapsPaused(ctx context.Context, client *Client, stdout, stderr io.Writ
 			_, _ = fmt.Fprintln(stdout, "no apps are stopped by a spend cap")
 			return
 		}
-		w := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		w := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "APP\tPERIOD\tUSED\tSINCE")
 		for _, a := range apps {
 			_, _ = fmt.Fprintf(w, "%s\t%s\t%.0f%%\t%s\n", a.App, a.Period, a.Pct, a.Since.Format("2006-01-02 15:04"))
@@ -388,7 +388,7 @@ func spendCapsList(ctx context.Context, client *Client, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stdout, "no spend caps set")
 			return
 		}
-		w := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		w := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "SCOPE\tNAME\tUSED\tPROJECTED\tGUARD\tSTATE")
 		for _, c := range apps.Caps {
 			proj := "-"
@@ -410,7 +410,7 @@ func printSpendDryRun(out io.Writer, r apiclient.SpendDryRun) {
 		_, _ = fmt.Fprintln(out, "no apps in scope")
 		return
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "APP\tREPLICAS\tPER DAY\tEST. SAVING")
 	for _, a := range r.Apps {
 		_, _ = fmt.Fprintf(w, "%s\t%d\t%.2f\t%.2f\n", a.Name, a.Replicas, a.DailyRunRate, a.EstimatedSaving)

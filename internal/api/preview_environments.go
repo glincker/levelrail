@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploycontext"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
@@ -228,9 +229,25 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	if forkSecretsApproved(ctx) {
 		policy.AllowForkSecrets = true
 	}
+	policy, forkNotes := forkSafePreviewPolicy(ev.IsFork(), policy)
 	vars := previewEnvVars{PRNumber: ev.Number, Branch: ev.HeadRef, HeadSHA: ev.HeadSHA, Fork: ev.IsFork(), Policy: policy, Siblings: rt.siblingPreviewURLs(ctx, appName, gs, ev)}
 	current := *preview
 	vars.StillCurrent = func(ctx context.Context) error { return rt.previewStillCurrent(ctx, current) }
+	var held []store.DesiredService
+	if vars.Fork {
+		err := rt.secureForkPreview(ctx, current)
+		if err == nil && !previewInheritsEnv(true, policy) {
+			err = rt.untagForkPreview(ctx, current)
+		}
+		if err == nil {
+			held, err = rt.unsecuredForkServices(ctx, current)
+		}
+		if err != nil {
+			rt.logger.Error("api: pull request webhook: secure fork preview failed", slog.String("error", err.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
+			rt.finishPreviewFailed(ctx, gs, preview, "what an earlier deploy of this fork preview could reach was not fully removed, so nothing was deployed")
+			return http.StatusInternalServerError, "deploy failed\n"
+		}
+	}
 
 	var (
 		usedDomain     string
@@ -278,6 +295,10 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		rt.reportSupersededPreview(ctx, gs, current)
 		return http.StatusOK, "ignored: " + deployErr.Error() + "\n"
 	}
+	// Also after a failed deploy: it can have replaced some of the services.
+	if err := rt.startSecuredForkServices(ctx, held); err != nil && deployErr == nil {
+		deployErr = err
+	}
 	if deployErr != nil {
 		rt.logger.Error("api: pull request webhook: deploy failed", slog.String("error", deployErr.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
 		rt.finishPreviewFailed(ctx, gs, preview, deployErr.Error())
@@ -287,15 +308,21 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	var seedNotes []string
 	if len(gs.Databases) > 0 && !static {
 		var provisioned []store.PreviewEphemeralDatabase
-		provisioned, seedNotes = rt.provisionEphemeralDatabases(ctx, appName, preview.ID, previewName, gs.Databases)
+		databases := forkSafeDatabases(vars.Fork, gs.Databases)
+		provisioned, seedNotes = rt.provisionEphemeralDatabases(ctx, appName, preview.ID, previewName, databases)
 		if len(gs.Services) == 0 && len(provisioned) == 1 {
 			rt.attachEphemeralDatabase(ctx, previewName, provisioned[0])
 		}
-		rt.provisionDatabaseIsolations(ctx, preview.ID, previewName, gs.Databases)
+		rt.provisionDatabaseIsolations(ctx, preview.ID, previewName, databases)
 	}
 
+	// The environment's variables reach every service tagged with it, so a fork without the app's env gets no tag.
+	inheritsEnv := previewInheritsEnv(vars.Fork, vars.Policy)
+	if !inheritsEnv {
+		preview.EnvironmentID = ""
+	}
 	// A static preview has no service row to tag with an environment.
-	if !static {
+	if !static && inheritsEnv {
 		if _, environmentID, envErr := rt.ensurePreviewEnvironmentTier(ctx, appName); envErr != nil {
 			rt.logger.Error("api: pull request webhook: ensure preview environment tier failed", slog.String("error", envErr.Error()), slog.String("app_name", appName))
 		} else if tagErr := rt.tagPreviewWithEnvironment(ctx, previewName, gs, environmentID); tagErr != nil {
@@ -341,6 +368,9 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		notes = append(notes, seedNotes...)
 		strategyNotes, createdDB, migrateErr := rt.applyPreviewDatabaseStrategyReady(ctx, preview, appName, previewName, gs, policy, policy.MigrateCommand != "")
 		notes = append(notes, strategyNotes...)
+		if vars.Fork {
+			rt.markForkDatabases(ctx, preview.ID)
+		}
 		var migrateNote string
 		if migrateErr == nil {
 			migratePolicy := policy
@@ -371,7 +401,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		notes = append(notes, rt.startPreviewWorkers(ctx, preview, appName, previewName, gs, vars)...)
 	}
 
-	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
+	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(append(notes, forkNotes...), "; ")
 	statusCode := http.StatusOK
 	if domainConflict {
 		preview.StatusReason = fmt.Sprintf("domain %q was already in use, preview deployed without a domain", wantDomain)
@@ -572,7 +602,7 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 			return "", false, fmt.Errorf("load deploy contexts for %q: %w", appName, err)
 		}
 		unsized := svcSpec
-		applyContextConfig(&svcSpec, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.Branch, contexts)
+		applyContextConfig(&svcSpec, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.configBranch(), vars.usableContexts(contexts))
 		reclampPreview(&svcSpec, vars.Policy)
 		if err := rt.admitPreviewSizing(ctx, appName, []previewSizing{{previewName, unsized, svcSpec}}); err != nil {
 			return "", false, err
@@ -585,11 +615,20 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 			// The caller picks a folder preview's name, so a pattern must not hand it a branch's secret.
 			branchOverrides = slices.DeleteFunc(branchOverrides, func(o store.ServiceBranchEnvOverride) bool { return o.Secret })
 		}
-		if err := applyBranchEnvOverrides(ctx, &svcSpec, appName, vars.Branch, branchOverrides, rt.secrets); err != nil {
+		if err := applyBranchEnvOverrides(ctx, &svcSpec, appName, vars.configBranch(), branchOverrides, rt.secrets); err != nil {
 			return "", false, fmt.Errorf("apply branch env overrides for %q: %w", appName, err)
 		}
 		if err := rt.applyPRPreviewEnv(ctx, &svcSpec, appName, vars.PRNumber); err != nil {
 			return "", false, fmt.Errorf("apply pr env overrides for %q: %w", appName, err)
+		}
+		if vars.Fork {
+			explicit, err := rt.explicitPreviewEnv(ctx, appName, prod.PreviewEnvOverrides, gs, vars)
+			if err != nil {
+				return "", false, err
+			}
+			if err := rt.checkForkPreviewEnv(ctx, appName, previewName, svcSpec, explicit); err != nil {
+				return "", false, err
+			}
 		}
 	}
 	svcSpec.Domains = domainSlice(wantDomain)
@@ -614,7 +653,7 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 
 	defer func() {
 		if err != nil {
-			rt.adoptFailedPreview(ctx, appName, previewName, previewName)
+			rt.adoptFailedPreview(ctx, appName, previewName, previewInheritsEnv(vars.Fork, vars.Policy), previewName)
 		}
 	}()
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
@@ -641,13 +680,18 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	return usedDomain, domainConflict, nil
 }
 
-// adoptFailedPreview links and tags the services a failed deploy still saved, so the teardown finds
-// them. A service that was never saved is skipped.
-func (rt *Router) adoptFailedPreview(ctx context.Context, appName, previewName string, services ...string) {
+// adoptFailedPreview links the services a failed deploy still saved, so the teardown finds them, and
+// tags them when tag is set. A service that was never saved is skipped.
+func (rt *Router) adoptFailedPreview(ctx context.Context, appName, previewName string, tag bool, services ...string) {
 	ctx = context.WithoutCancel(ctx)
-	_, environmentID, envErr := rt.ensurePreviewEnvironmentTier(ctx, appName)
-	if envErr != nil {
-		rt.logger.Error("api: failed preview deploy: ensure environment tier failed", slog.String("error", envErr.Error()), slog.String("app_name", appName))
+	environmentID := ""
+	if tag {
+		_, id, envErr := rt.ensurePreviewEnvironmentTier(ctx, appName)
+		if envErr != nil {
+			rt.logger.Error("api: failed preview deploy: ensure environment tier failed", slog.String("error", envErr.Error()), slog.String("app_name", appName))
+		} else {
+			environmentID = id
+		}
 	}
 	for _, name := range services {
 		if _, err := rt.apps.GetDesiredService(ctx, name); errors.Is(err, store.ErrServiceNotFound) {
@@ -659,7 +703,7 @@ func (rt *Router) adoptFailedPreview(ctx context.Context, appName, previewName s
 		if _, err := rt.ensureAppLinked(ctx, previewName, name); err != nil {
 			rt.logger.Error("api: failed preview deploy: link service failed", slog.String("error", err.Error()), slog.String("service", name))
 		}
-		if envErr != nil {
+		if environmentID == "" {
 			continue
 		}
 		if err := rt.environments.SetServiceEnvironment(ctx, name, environmentID); err != nil {
@@ -697,6 +741,15 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	if mail != nil {
 		shape = func(s *spec.Service) { s.Env = catchPreviewMailEnv(s.Env, mail.shared) }
 	}
+	if vars.Fork {
+		mailShape := shape
+		shape = func(s *spec.Service) {
+			if mailShape != nil {
+				mailShape(s)
+			}
+			s.Labels = withLabel(s.Labels, forkSecuredLabel)
+		}
+	}
 	var sized []previewSizing
 	for k, svc := range services {
 		domain := ""
@@ -707,12 +760,23 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		if previewInheritsEnv(vars.Fork, vars.Policy) {
 			unsized := svc
 			contextName := deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs))
-			applyContextConfig(&svc, contextName, vars.Branch, specContexts(svc.Contexts))
-			applyStoredSizing(&svc, contextName, vars.Branch, stored)
+			contexts := vars.usableContexts(specContexts(svc.Contexts))
+			applyContextConfig(&svc, contextName, vars.configBranch(), contexts)
+			applyStoredSizing(&svc, contextName, vars.configBranch(), vars.usableContexts(stored))
 			reclampPreview(&svc, vars.Policy)
 			sized = append(sized, previewSizing{previewName + "-" + k, unsized, svc})
 			if err := rt.applyPRPreviewEnv(ctx, &svc, appName, vars.PRNumber); err != nil {
 				return "", false, fmt.Errorf("apply pr env overrides for %q: %w", appName, err)
+			}
+			if vars.Fork {
+				var set spec.Service
+				applyContextConfig(&set, contextName, vars.configBranch(), contexts)
+				if err := rt.applyPRPreviewEnv(ctx, &set, appName, vars.PRNumber); err != nil {
+					return "", false, fmt.Errorf("apply pr env overrides for %q: %w", appName, err)
+				}
+				if err := rt.checkForkPreviewEnv(ctx, appName, previewName+"-"+k, svc, set.Env); err != nil {
+					return "", false, err
+				}
 			}
 		}
 		svc.Env = injectPreviewEnv(svc.Env, vars, rt.previewURLFor(ctx, domain))
@@ -781,7 +845,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	}, nil)
 	defer func() {
 		if err != nil {
-			rt.adoptFailedPreview(ctx, appName, previewName, slices.Sorted(maps.Keys(admittedNames))...)
+			rt.adoptFailedPreview(ctx, appName, previewName, previewInheritsEnv(vars.Fork, vars.Policy), slices.Sorted(maps.Keys(admittedNames))...)
 		}
 	}()
 	if err != nil {
@@ -790,6 +854,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 
 	var failed []string
 	primaryFailed := false
+	var missingImage error
 	for _, o := range outcomes {
 		if o.Err == nil {
 			// A failed service keeps its old labels, so its restart is due on the deploy that succeeds.
@@ -806,12 +871,20 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 			continue
 		}
 		failed = append(failed, o.ServiceKey)
+		if errors.Is(o.Err, docker.ErrImageNotFound) {
+			missingImage = docker.ErrImageNotFound
+		}
 		if o.ServiceKey == primaryKey {
 			primaryFailed = true
 		}
 	}
 	if len(failed) == len(outcomes) {
-		return "", false, fmt.Errorf("every service in the preview fan-out failed: %s", strings.Join(failed, ", "))
+		err := fmt.Errorf("every service in the preview fan-out failed: %s", strings.Join(failed, ", "))
+		if missingImage != nil {
+			// Only the sentinel is kept, so registry text never reaches the message.
+			err = fmt.Errorf("%w: %w", err, missingImage)
+		}
+		return "", false, err
 	}
 	if len(failed) == 0 {
 		return wantDomain, false, nil

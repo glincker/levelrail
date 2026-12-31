@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
@@ -375,6 +376,7 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 		secrets[s.Name] = true
 	}
 	out.SecretEnv = append([]store.SecretEnvRef(nil), src.SecretEnv...)
+	out.SecretFileEnv = slices.Clone(src.SecretFileEnv)
 	out.Env = map[string]string{}
 	copied := 0
 	for k, v := range src.Env {

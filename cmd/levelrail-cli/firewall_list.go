@@ -29,10 +29,10 @@ func runFirewallList(prog string, args []string, stdout, stderr io.Writer, looku
 
 func printFirewallRulesTable(out io.Writer, rules []firewallRuleResource) {
 	if len(rules) == 0 {
-		_, _ = fmt.Fprintln(out, "no firewall rules")
+		_, _ = fmt.Fprintln(out, emptyNextStep("firewall rules", "firewall allow --port N"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tACTION\tPORT\tPROTOCOL\tSOURCE\tLABEL")
 	for _, r := range rules {
 		source := r.SourceCIDR

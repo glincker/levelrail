@@ -28,3 +28,22 @@ func TestLockfile(t *testing.T) {
 		})
 	}
 }
+
+func TestDependencyConflict(t *testing.T) {
+	cases := []struct{ name, log, evidence string }{
+		{"npm", "npm error code ERESOLVE\nnpm error Could not resolve dependency:\nnpm error peer react@\"^17.0.0\" from some-lib@1.0.0", "some-lib@1.0.0"},
+		{"pip", "The conflict is caused by:\n    requests 2.20.0 depends on urllib3<1.25\nERROR: ResolutionImpossible: for help visit", "depends on urllib3"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := ruleDependencyConflict(Input{}, Input{RecentLogLines: logs(c.log)}.lines())
+			if got == nil || got.Code != CauseDependencyConflict || !strings.Contains(got.Evidence[0].Excerpt, c.evidence) {
+				t.Fatalf("cause = %+v, want %s naming %q", got, CauseDependencyConflict, c.evidence)
+			}
+		})
+	}
+	warn := Input{RecentLogLines: logs("npm warn ERESOLVE overriding peer dependency")}.lines()
+	if ruleDependencyConflict(Input{}, warn) != nil {
+		t.Error("an override warning is not a conflict")
+	}
+}

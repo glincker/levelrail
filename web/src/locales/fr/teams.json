@@ -55,6 +55,7 @@
     "removeTitle": "Retirer le membre",
     "removeConfirm": "Retirer {{email}} de cette équipe ? Cette personne perd l’accès à ses projets.",
     "leaveConfirm": "Quitter cette équipe ? Vous perdez l’accès à ses projets jusqu’à une nouvelle invitation.",
+    "lastOwner": "Vous êtes le seul propriétaire. Nommez un autre propriétaire avant de partir.",
     "search": "Rechercher par e-mail ou nom",
     "filterLabel": "Filtrer les membres",
     "all": "Tous",

@@ -50,12 +50,13 @@ value "list" prints (host/owner/repo) or the repository URL.
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("tear down preview group: %w", err))
 		}
-		return writeResult(stdout, stderr, of, result, func() {
+		code := writeResult(stdout, stderr, of, result, func() {
 			_, _ = fmt.Fprintf(stdout, "removed %d preview(s)\n", len(result.Removed))
 			for app, why := range result.Failed {
 				_, _ = fmt.Fprintf(stdout, "%s: %s\n", app, why)
 			}
 		})
+		return partialExit(code, len(result.Failed))
 	}
 
 	groups, err := client.ListPreviewGroups(context.Background())
@@ -67,7 +68,7 @@ value "list" prints (host/owner/repo) or the repository URL.
 			_, _ = fmt.Fprintln(stdout, "no preview groups")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "REPO\tPR\tAPP\tSTATUS\tDOMAIN")
 		for _, g := range groups {
 			for _, p := range g.Previews {

@@ -31,7 +31,7 @@ func runDomainsWWWPlan(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	return writeResult(stdout, stderr, of, plan, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: mode %s, canonical %s\n", plan.Domain, plan.Mode, plan.Canonical)
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		for _, r := range plan.Records {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%ds\t%s\n", r.Name, r.Type, r.Value, r.TTLSeconds, r.Outcome)
 		}

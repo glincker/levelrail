@@ -12,5 +12,8 @@
   "limitReached": "链接数量已达上限。移除一个后才能再添加。",
   "notHttps": "请使用 https:// URL。",
   "added": "链接已添加",
-  "removed": "链接已移除"
+  "removed": "链接已移除",
+  "removeTitle": "要移除链接 {{label}} 吗？",
+  "removeBody": "所有人在此应用中都将看不到它。",
+  "removeConfirm": "移除"
 }

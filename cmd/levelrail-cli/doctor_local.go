@@ -13,12 +13,11 @@ import (
 	"strings"
 	"time"
 
-	dockerclient "github.com/moby/moby/client"
-
 	"github.com/glincker/levelrail/internal/cliupdate"
 	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/neterr"
 	"github.com/glincker/levelrail/kit/diskspace"
+	dockerclient "github.com/moby/moby/client"
 )
 
 const (
@@ -38,6 +37,15 @@ func localDoctorReport(ctx context.Context, lookupEnv func(string) (string, bool
 		localSwapCheck(lookupEnv),
 		localPortCheck(ctx, 80),
 		localPortCheck(ctx, 443),
+	}
+	checks = append(checks, localEngineChecks(ctx, lookupEnv)...)
+	if runtime.GOOS == "darwin" {
+		if c, ok := hostLocalNamesCheck(ctx, lookupEnv); ok {
+			checks = append(checks, c)
+		}
+	}
+	if c, ok := localCopiesCheck(lookupEnv); ok {
+		checks = append(checks, c)
 	}
 	ok := true
 	for _, c := range checks {
@@ -66,7 +74,8 @@ func doctorDockerEnv(goos string, lookupEnv func(string) (string, bool)) localmo
 func unixEngineCheck(ctx context.Context, c doctorCheckResource, env localmode.DockerEnv) doctorCheckResource {
 	fail := func(err error) doctorCheckResource {
 		c.Status, c.Message, c.Evidence = "fail", "cannot reach the Docker daemon", err.Error()
-		c.Fix = localmode.DockerFix(env.GOOS, nil)
+		lookup := func(k string) (string, bool) { v := env.Getenv(k); return v, v != "" }
+		c.Fix = macNoDocker(errors.New(localmode.DockerFix(env.GOOS, nil)), env.GOOS, lookup).Error()
 		return c
 	}
 	sock, err := localmode.DetectDocker(env)

@@ -126,7 +126,9 @@
     "targetCommand": "目标命令",
     "sourceResult": "来源的文件数和字节数",
     "targetResult": "目标的文件数和字节数",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "已关联的数据库",
+    "extraDatabases": "其他要检查的数据库"
   },
   "agent": {
     "safetyTitle": "只读，但能看到 Docker 能看到的一切",

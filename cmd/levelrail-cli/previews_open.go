@@ -21,12 +21,17 @@ func previewOpenURL(domain string, toURL func(string) string) string {
 	return toURL(domain)
 }
 
+type previewURLResult struct {
+	URL string `json:"url"`
+}
+
 func appsPreviewsOpenUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps previews open <app-name> <pr-number> [--print] [flags]
 
 Opens the preview's URL in your browser. With --print (or when no browser can
-be launched) the URL is written to stdout instead.
+be launched) the URL is written to stdout instead. --json, --output and
+--query print the URL in that form and open nothing.
 `, prog)
 }
 
@@ -35,7 +40,7 @@ func runAppsPreviewsOpen(prog string, args []string, stdout, stderr io.Writer, l
 	printOnly := fs.Bool("print", false, "print the URL instead of opening a browser")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsOpenUsage(prog)) }
 
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
@@ -62,9 +67,8 @@ func runAppsPreviewsOpen(prog string, args []string, stdout, stderr io.Writer, l
 		if url == "" {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview for app %q pr #%d has no URL yet (status %s)", positional[0], prNumber, p.Status))
 		}
-		if jsonOut {
-			_, _ = fmt.Fprintf(stdout, "{\"url\":%q}\n", url)
-			return exitOK
+		if of.Query != "" || (of.Format != outputTable && of.Format != "") {
+			return writeResult(stdout, stderr, of, previewURLResult{URL: url}, func() {})
 		}
 		if *printOnly || openBrowser(context.Background(), url) != nil {
 			_, _ = fmt.Fprintln(stdout, url)

@@ -91,7 +91,7 @@ func printSLOPreview(out io.Writer, p *apiclient.SLOPreviewResource) {
 		return
 	}
 	_, _ = fmt.Fprintf(out, "budget remaining: %.1f%% (over %.0f requests)\n", p.BudgetRemaining*100, p.BudgetRequests)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\nTIER\tBURN (long/short)\tTHRESHOLD\tSTATE")
 	for _, t := range p.Tiers {
 		kind := "ticket"

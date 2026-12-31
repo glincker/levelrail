@@ -220,7 +220,7 @@ func writeImageJobOutput(stdout, stderr io.Writer, job apiclient.ImageJob, shown
 	if job.OutputStart > shown {
 		_, _ = fmt.Fprintf(stderr, "[%d bytes of output are not shown, the server keeps only the end]\n", job.OutputStart-shown)
 	}
-	_, _ = io.WriteString(stdout, job.Output[from:])
+	_, _ = io.WriteString(stdout, safeLogText(job.Output[from:]))
 	return end
 }
 
@@ -342,7 +342,7 @@ func printImageJobs(out io.Writer, jobs []apiclient.ImageJob) {
 		_, _ = fmt.Fprintln(out, "no image jobs yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tEXIT\tIMAGE\tCOMMAND\tCREATED")
 	for _, j := range jobs {
 		exit := "-"
@@ -358,5 +358,5 @@ func imageJobCommandCell(command string, withheld bool) string {
 	if withheld {
 		return "(hidden: needs read_sensitive)"
 	}
-	return command
+	return flattenCell(command)
 }

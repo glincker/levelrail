@@ -21,6 +21,7 @@ import { toast } from '@/components/ui/toast'
 import { certLifecycle } from './brand/certLifecycle'
 import { useExpiryWarnDays } from './certificates/certHealth'
 import { CertMessages } from './certificates/CertMessages'
+import { LoadError } from './LoadError'
 import { useCompactSettings } from './domains/compactSettings'
 import { SettingSummary } from './domains/SettingSummary'
 import {
@@ -45,7 +46,12 @@ export function DomainTLSCertControl({
 }) {
   const { t } = useTranslation('domainProxy')
   const compact = useCompactSettings()
-  const { data: cert, isLoading } = useDomainTLSCert(appName, domain)
+  const {
+    data: cert,
+    isLoading,
+    error,
+    refetch,
+  } = useDomainTLSCert(appName, domain)
   const [open, setOpen] = useState(false)
   const [certPEM, setCertPEM] = useState('')
   const [keyPEM, setKeyPEM] = useState('')
@@ -65,6 +71,10 @@ export function DomainTLSCertControl({
         <Skeleton className="h-7 w-32" />
       </div>
     )
+  }
+
+  if (!cert && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
 
   const uploaded = cert?.enabled ?? false

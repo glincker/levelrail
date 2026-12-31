@@ -46,6 +46,7 @@ import {
   parseEgressPorts,
 } from '../lib/egressRules'
 import { AppEgressLogPreview } from './AppEgressLogPreview'
+import { EgressProposalPanel } from './EgressProposalPanel'
 
 // original keeps fields this form does not edit, so saving never drops them.
 type RuleRow = { host: string; ports: string; original?: EgressAllowRule }
@@ -131,6 +132,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
   const [rows, setRows] = useState<RuleRow[]>([{ host: '', ports: '' }])
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
+  const [proposalOpen, setProposalOpen] = useState(false)
   // Stored rules the open form already accounts for.
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set())
   const stored = policyQuery.data?.allow
@@ -391,6 +393,25 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
               {t('egress.log.toggle')}
             </Button>
             {logOpen ? <AppEgressLogPreview appName={appName} /> : null}
+          </div>
+        ) : null}
+
+        {!editing ? (
+          <div className="space-y-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={proposalOpen}
+              onClick={() => setProposalOpen((open) => !open)}
+            >
+              <ChevronDownGlassIcon
+                aria-hidden="true"
+                className={proposalOpen ? 'size-4' : 'size-4 -rotate-90'}
+              />
+              {t('egress.proposal.toggle')}
+            </Button>
+            {proposalOpen ? <EgressProposalPanel appName={appName} /> : null}
           </div>
         ) : null}
 

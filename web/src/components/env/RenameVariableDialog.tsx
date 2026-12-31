@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast'
 import { applyEnv, EnvLockedSecretError } from '../../queries/envApply'
 import { appKeys } from '../../queries/apps'
 import { secretKeys } from '../../queries/secrets'
+import { useEnvWarningToast } from '../../hooks/useEnvWarningToast'
 
 /** Renames one variable; the value stays on the server and is never shown. */
 export default function RenameVariableDialog({
@@ -25,6 +26,7 @@ export default function RenameVariableDialog({
   const [next, setNext] = useState(name)
   const target = next.trim()
   const queryClient = useQueryClient()
+  const showWarnings = useEnvWarningToast()
   const rename = useMutation({
     meta: { errorToast: false },
     mutationFn: (overwriteLocked: boolean) =>
@@ -32,7 +34,8 @@ export default function RenameVariableDialog({
         rename: { [name]: target },
         ...(overwriteLocked ? { overwrite_locked: true } : {}),
       }),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      showWarnings(result.warnings)
       void queryClient.invalidateQueries({ queryKey: appKeys.detail(app) })
       void queryClient.invalidateQueries({ queryKey: secretKeys.list(app) })
       toast.add({

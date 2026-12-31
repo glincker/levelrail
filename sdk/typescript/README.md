@@ -1,6 +1,6 @@
 # Levelrail TypeScript SDK
 
-TypeScript SDK for Levelrail, an open source self-hosted PaaS: a typed API client to deploy and manage apps on your own servers.
+TypeScript SDK for Levelrail, an open source self-hosted PaaS: a typed API client to deploy and manage apps on your own servers. Levelrail is a Vercel, Heroku and Coolify alternative with git push deploys, preview environments, rollbacks, free HTTPS and managed databases.
 
 [Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com) &middot; [API reference](https://docs.levelrail.com/api-reference)
 

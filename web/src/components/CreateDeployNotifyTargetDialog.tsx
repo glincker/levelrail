@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { rememberChoice, useDefaultChoice } from '../hooks/useDefaultChoice'
 import { CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -46,6 +47,8 @@ export function CreateDeployNotifyTargetDialog({
   const createTarget = useCreateDeployNotifyTarget(appName)
   const { t } = useTranslation('alertUi')
 
+  useDefaultChoice('deployNotify', channels, channelId, setChannelId, open)
+
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
@@ -77,6 +80,7 @@ export function CreateDeployNotifyTargetDialog({
     if (!channelId) {
       return
     }
+    rememberChoice('deployNotify', channelId)
     createTarget.mutate(
       { channel_id: channelId, enabled },
       {

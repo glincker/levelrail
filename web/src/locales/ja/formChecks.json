@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "CA バンドルは 1 つ以上の PEM 証明書である必要があります"
+  },
+  "paste": {
+    "status": "認識しました: {{what}}。入力した項目: {{fields}}。",
+    "undo": "元に戻す",
+    "fill": "入力",
+    "failed": "認識できません。対応している形式: {{accepts}}。",
+    "undone": "元に戻しました。フォームは以前の状態です。",
+    "field": {
+      "engine": "エンジン",
+      "host": "ホスト",
+      "port": "ポート",
+      "user": "ユーザー",
+      "password": "パスワード",
+      "database": "データベース",
+      "tls": "TLS モード",
+      "name": "名前",
+      "url": "URL",
+      "kind": "種類",
+      "bucket": "バケット",
+      "region": "リージョン",
+      "endpoint": "エンドポイント",
+      "provider": "プロバイダー",
+      "accessKey": "アクセスキー",
+      "secretKey": "シークレットキー",
+      "accountId": "アカウント ID",
+      "type": "タイプ",
+      "ttl": "TTL",
+      "values": "値",
+      "destination": "送信先"
+    },
+    "db": {
+      "label": "接続文字列を貼り付け",
+      "accepts": "postgres、mysql、mariadb、mongodb、mongodb+srv、redis、rediss の URL",
+      "what": "{{engine}} の接続文字列",
+      "firstHost": "一覧の最初のホストのみを使用しました。",
+      "why": {
+        "scheme": "対応していないデータベースのスキームです。",
+        "host": "ホストを読み取れませんでした。",
+        "malformed": "URL が正しくありません。パスワードの特殊文字はパーセントエンコードしてください。"
+      }
+    },
+    "bucket": {
+      "label": "バケット URL を貼り付け",
+      "accepts": "s3:// アドレス、または AWS、R2、B2、Wasabi、Google Cloud Storage、DigitalOcean、Hetzner、Scaleway、OVHcloud、Vultr、MinIO のバケット URL",
+      "what": "{{provider}} のバケット URL",
+      "preview": "プロバイダー {{provider}}、エンドポイント {{endpoint}}、バケット {{bucket}}、リージョン {{region}}",
+      "split": "項目に分割"
+    },
+    "storage": {
+      "label": "バケット URL または認証情報を貼り付け",
+      "accepts": "AWS_ACCESS_KEY_ID 形式の行、AWS 認証情報ブロック、または一覧にあるプロバイダーのバケット URL",
+      "what": "ストレージの認証情報"
+    },
+    "monitor": {
+      "label": "アドレスを貼り付け",
+      "accepts": "http と https の URL、host:port、tcp:// と tls:// のアドレス、ホスト名または IP アドレス",
+      "what": "{{kind}} の監視対象",
+      "offer": "{{kind}} の監視対象のようです。",
+      "apply": "使用する"
+    },
+    "channel": {
+      "label": "Webhook URL を貼り付け",
+      "accepts": "Slack、Discord、Telegram、ntfy などの Webhook URL",
+      "what": "{{kind}} の Webhook",
+      "whatUrl": "Webhook URL"
+    },
+    "dns": {
+      "label": "レコードを貼り付け",
+      "accepts": "ゾーンファイルの 1 行、コピーした表の行、IP アドレス、または SPF、DKIM、サイト確認の値",
+      "what": "{{type}} レコード",
+      "refused": {
+        "ttl": "このプロバイダーではその TTL を指定できないため、変更していません。",
+        "apexCname": "このプロバイダーはゾーン頂点の CNAME に対応していません。",
+        "apexNs": "ゾーン頂点の NS レコードは編集できません。"
+      }
+    }
   }
 }

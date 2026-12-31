@@ -80,7 +80,7 @@ func resolvePushApp(ctx context.Context, src AppDomainSource, resourceID string)
 
 func alertPushLink(ctx context.Context, r Rule) PushLink {
 	path := "/alerts"
-	if app, ok := strings.CutPrefix(r.ResourceID, "service:"); ok {
+	if app, ok := strings.CutPrefix(r.subjectResource(), "service:"); ok {
 		if resolved, set := ctx.Value(pushAppKey{}).(string); set {
 			app = resolved
 		}

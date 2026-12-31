@@ -56,7 +56,7 @@ func run(prog string, args []string, lookupEnv func(string) (string, bool), logg
 	token := resolveToken(tokenFlag, lookupEnv, prog, profile)
 	apiURL := resolveAPIURL(apiURLFlag, lookupEnv, prog, profile)
 	apiclient.SetScope(apiclient.ResolveScope(apiclient.Scope{Team: f.team, Project: f.project}, lookupEnv, prog, profile))
-	client := apiclient.NewClient(apiURL, token, apiclient.WithUserAgent("levelrail-mcp/"+version.Version))
+	client := apiclient.NewClient(apiURL, token, apiclient.WithUserAgent("levelrail-mcp/"+version.Version), signInFix(token))
 	if f.readonly || envTrue(lookupEnv, envReadonly) {
 		if err := enforceReadonly(client); err != nil {
 			return err
@@ -118,6 +118,15 @@ func run(prog string, args []string, lookupEnv func(string) (string, bool), logg
 	default:
 		return fmt.Errorf("unknown --transport %q, want %q or %q", transportFlag, transportStdio, transportHTTP)
 	}
+}
+
+// signInFix names the next step on a 401 and never echoes the token itself.
+func signInFix(token string) apiclient.Option {
+	step := fmt.Sprintf("run \"levelrail-cli auth login\" or set %s, then restart this MCP server", apiclient.EnvAPIToken)
+	if token == "" {
+		return apiclient.WithNoCredentialsFix("no API token: " + step)
+	}
+	return apiclient.WithRejectedCredentialFix("The API token may be expired or revoked: " + step)
 }
 
 func resolveOptions(modeFlag, toolsetsFlag, toolProfileFlag string, lookupEnv func(string) (string, bool)) (mcptools.Options, error) {

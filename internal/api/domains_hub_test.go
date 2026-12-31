@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -154,5 +155,13 @@ func TestDetachRemovesManagedRecord(t *testing.T) {
 	rec := doPolicy(t, rt, cookie, http.MethodPost, "/api/v1/domains/detach", `{"app_id":"web","hostname":"api.example.com","remove_dns":true}`)
 	if rec.Code != http.StatusOK || f.deletes.Load() != 1 || !strings.Contains(rec.Body.String(), `"detached"`) {
 		t.Fatalf("managed = %d %s deletes=%d", rec.Code, rec.Body, f.deletes.Load())
+	}
+}
+
+func TestAttachServerIPSkipsNonPublicAndPrefersIPv4(t *testing.T) {
+	rt, _, _ := hubDBFixture(t)
+	rt.detectPublicIPs = func(context.Context) []string { return []string{"::1", "2600:1f18::1", "192.168.1.4", "24.160.19.9"} }
+	if got := rt.attachServerIP(context.Background()); got != "24.160.19.9" {
+		t.Fatalf("attachServerIP = %q", got)
 	}
 }

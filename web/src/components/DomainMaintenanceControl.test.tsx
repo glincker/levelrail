@@ -132,3 +132,29 @@ describe('DomainMaintenanceControl enforcement', () => {
     expect(screen.queryByText('Saved, not enforced')).toBeNull()
   })
 })
+
+describe('DomainMaintenanceControl failed load', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('offers a retry and never reports maintenance as off', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <I18nextProvider i18n={testI18n}>
+          <DomainMaintenanceControl appName="web" domain={DOMAIN} />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    expect(
+      await screen.findByRole('button', { name: /retry/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(domainsEn.maintenance.off),
+    ).not.toBeInTheDocument()
+  })
+})

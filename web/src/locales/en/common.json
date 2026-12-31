@@ -249,8 +249,10 @@
     "colP95": "p95",
     "colErrors": "Errors",
     "colDeployed": "Deployed",
+    "colCost": "Cost MTD",
     "colTls": "TLS",
     "tlsNone": "No domain",
+    "tlsNoCert": "No certificate yet",
     "selectApp": "Select {{name}}",
     "count_one": "{{count}} app",
     "count_other": "{{count}} apps",
@@ -416,7 +418,12 @@
     "pendingTitle": "App \"{{name}}\" deleted, cleanup pending.",
     "pendingDescription": "Its containers are not removed yet ({{reason}}). Cleanup retries automatically.",
     "dependents": "These apps depend on it and may stop working: {{apps}}",
-    "dependentsUnknown": "Could not check which apps depend on it."
+    "dependentsUnknown": "Could not check which apps depend on it.",
+    "cliNote": "Export a copy first, or delete from the terminal.",
+    "cliTitle": "Delete from the CLI",
+    "cliExport": "Export the app first",
+    "cliDelete": "Delete the app",
+    "heldTitle": "Deleting {{name}} waits for approval"
   },
   "cascadeDelete": {
     "label": "Also delete everything inside",
@@ -578,7 +585,8 @@
         "team": "Team",
         "auditLog": "Audit log",
         "incidents": "Incidents",
-        "recover": "Recover"
+        "recover": "Recover",
+        "timeMachine": "Time machine"
       }
     },
     "pins": {
@@ -2018,7 +2026,10 @@
     "replace": "New link",
     "revoke": "Revoke",
     "linkLabel": "Calendar feed link",
-    "shownOnce": "Copy it now, it is shown only once. Anyone with this link can read your feed."
+    "shownOnce": "Copy it now, it is shown only once. Anyone with this link can read your feed.",
+    "replaceTitle": "Replace the calendar link?",
+    "revokeTitle": "Revoke the calendar link?",
+    "breaksSubscribers": "Every calendar subscribed to the current link stops updating."
   },
   "sheet": {
     "minimize": "Minimize",
@@ -2228,5 +2239,61 @@
     "addTarget": "Add a backup target",
     "failed": "{{name}} was created, but backups were not turned on. Turn them on from its Backups tab."
   },
-  "addChannel": "Add a channel"
+  "addChannel": "Add a channel",
+  "whyDisabled": {
+    "name": "Enter a name.",
+    "nameTaken": "That name is already taken.",
+    "nameInvalid": "Fix the name first.",
+    "url": "Enter a URL.",
+    "port": "Fix the port first.",
+    "env": "Fix the environment variables first.",
+    "database": "Fix the database settings first.",
+    "values": "Fill in the required values.",
+    "acknowledge": "Confirm the requirements first.",
+    "loading": "Still loading.",
+    "recipients": "No one new to invite."
+  },
+  "createCommand": {
+    "button": "Copy as command",
+    "copy": "Copy",
+    "notInCommand": "Not in this command, set it in the dashboard:",
+    "notes": {
+      "env": "environment variables {{detail}}",
+      "secret": "secret {{detail}}",
+      "health": "other health check settings",
+      "project": "project {{detail}}",
+      "domains": "more domains: {{detail}}",
+      "https": "an HTTPS certificate (needs a domain)",
+      "database": "a new database, linked: {{detail}}",
+      "link": "link to app {{detail}}",
+      "repoConnection": "the repository connection for automatic deploys",
+      "timeZone": "time zone {{detail}}",
+      "buildType": "{{detail}} builds",
+      "httpOrChained": "HTTP and chained jobs",
+      "setVariable": "before running it, set the variable {{detail}}",
+      "field": "{{detail}}",
+      "name": "the name",
+      "publishedPorts": "extra published ports",
+      "command": "the start command",
+      "resources": "resource limits",
+      "registryCredential": "registry sign-in",
+      "timeout": "time limit",
+      "retries": "retries",
+      "catchUp": "catch-up after downtime",
+      "memory": "memory limit",
+      "cpu": "CPU limit",
+      "warnAfter": "slow run warning",
+      "alertOnFailure": "alert on failure",
+      "retention": "run history retention",
+      "heartbeat": "heartbeat addresses",
+      "scheduledTask": "the scheduled job it watches",
+      "resource": "the resource it watches",
+      "backupResource": "the backup it watches",
+      "slo": "the service level objective"
+    }
+  },
+  "held": {
+    "message": "Waiting for approval. Nothing has changed yet.",
+    "link": "View approvals"
+  }
 }

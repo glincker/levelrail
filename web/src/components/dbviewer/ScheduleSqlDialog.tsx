@@ -13,6 +13,7 @@ import {
   useUpdateSqlSchedule,
   type SqlSchedule,
 } from '../../queries/sqlSchedules'
+import { parseCron } from '../../lib/cronNext'
 import { CronPreview } from '../CronPreview'
 
 const PRESETS = [
@@ -85,9 +86,10 @@ function ScheduleSqlForm({
   const error = create.error ?? update.error
   const writeAllowed = canScheduleWrites && isRoot
   const writes = !schedule && changesData
+  const cronValid = parseCron(cron) !== null
   const ready =
     name.trim() !== '' &&
-    cron.trim() !== '' &&
+    cronValid &&
     (!writes || (writeAllowed && typed === databaseName))
 
   function saved(result: SqlSchedule) {
@@ -140,6 +142,7 @@ function ScheduleSqlForm({
           <Input
             value={cron}
             className="font-mono"
+            aria-invalid={!cronValid}
             autoComplete="off"
             spellCheck={false}
             onChange={(e) => {

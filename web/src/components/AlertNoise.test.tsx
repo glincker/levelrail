@@ -28,6 +28,20 @@ describe('alert noise UI', () => {
     vi.restoreAllMocks()
   })
 
+  it('offers no rule silence for a platform row', () => {
+    renderWithClient(
+      <SilenceRuleMenu
+        appName="web"
+        ruleId="r1"
+        ruleName="high cpu"
+        resourceId="platform"
+      />,
+    )
+    expect(
+      screen.queryByRole('button', { name: /silence high cpu/i }),
+    ).toBeNull()
+  })
+
   it('quick silence posts the chosen duration for the rule', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn<

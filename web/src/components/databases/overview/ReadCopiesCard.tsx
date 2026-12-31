@@ -15,6 +15,7 @@ import {
   useRemoveDatabaseReadCopy,
   type DatabaseCopy,
 } from '../../../queries/databaseReadCopies'
+import { PromoteCopyDialog } from './PromoteCopyDialog'
 import { useNodeListOptional } from '../../../queries/nodes'
 
 export function ReadCopiesCard({
@@ -31,6 +32,7 @@ export function ReadCopiesCard({
   const remove = useRemoveDatabaseReadCopy(name)
   const [picked, setPicked] = useState('')
   const [removing, setRemoving] = useState<DatabaseCopy | null>(null)
+  const [promoting, setPromoting] = useState<DatabaseCopy | null>(null)
   const selectId = useId()
 
   if (copies.data === null) return null
@@ -100,7 +102,22 @@ export function ReadCopiesCard({
                     <span className="text-muted-foreground">
                       {t('copies.lag', { lag: lag(c) })}
                     </span>
-                    <span className="ml-auto">
+                    <span className="ml-auto flex gap-1">
+                      <RoleGate ability="root">
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          disabled={
+                            c.state !== 'streaming' && c.state !== 'lagging'
+                          }
+                          onClick={() => {
+                            setPromoting(c)
+                          }}
+                        >
+                          {t('copies.promote')}
+                        </Button>
+                      </RoleGate>
                       {/* Database admin is enforced by the server only. */}
                       <RoleGate ability="root">
                         <Button
@@ -182,6 +199,11 @@ export function ReadCopiesCard({
             {t('copies.noServer')}
           </p>
         )}
+        {picked ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('copies.addNote', { name, server: serverName(picked) })}
+          </p>
+        ) : null}
         {add.isError ? (
           <p className="text-sm text-destructive" role="alert">
             {add.error.message}
@@ -193,6 +215,16 @@ export function ReadCopiesCard({
           </p>
         ))}
       </CardContent>
+      {promoting ? (
+        <PromoteCopyDialog
+          name={name}
+          copy={promoting}
+          server={serverName(promoting.node_id)}
+          onClose={() => {
+            setPromoting(null)
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => {

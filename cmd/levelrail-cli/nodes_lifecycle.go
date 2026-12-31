@@ -84,7 +84,7 @@ func printServersWithoutNode(ctx context.Context, out io.Writer, prog string, cl
 		return
 	}
 	_, _ = fmt.Fprintln(out, "\nCloud servers without a node:")
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PROVISION\tNAME\tPROVIDER\tSTATE\tCREATED")
 	for _, p := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", p.ID, p.Name, p.Provider, lifecycleLabel(p.Lifecycle), p.CreatedAt.Format(time.RFC3339))

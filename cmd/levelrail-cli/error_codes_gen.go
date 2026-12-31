@@ -11,6 +11,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "app_not_found", Source: "api", Why: "", Fix: ""},
 	{Code: "apply_disabled", Source: "plan and apply", Why: "Applying changes through this API is switched off on this server.", Fix: ""},
 	{Code: "approval_pending", Source: "deploy", Why: "The deploy is waiting for an approval before it can proceed.", Fix: "Ask an approver to approve or reject the pending deploy approval, then the deploy continues."},
+	{Code: "backup_folder_unusable", Source: "api", Why: "", Fix: ""},
 	{Code: "backup_not_found", Source: "api", Why: "", Fix: ""},
 	{Code: "build_config_error", Source: "deploy", Why: "The build could not work out what to build or run: a script the build calls is missing, or no start command was detected.", Fix: "Add the missing script to package.json, or set an explicit start command (or a Dockerfile) in the app spec, then redeploy."},
 	{Code: "build_engine_unsupported", Source: "deploy", Why: "This container engine (Podman) has no BuildKit. Deploy a prebuilt image, or run Docker for source builds. See {docs}/container-runtimes.", Fix: "Deploy a prebuilt image from a registry, or run the build node on Docker. Source builds (Dockerfile and Railpack) need BuildKit, which Podman does not provide. See {docs}/container-runtimes."},

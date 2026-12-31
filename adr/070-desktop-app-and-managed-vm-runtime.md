@@ -270,7 +270,7 @@ not a supported backup.
 ### 5. Release engineering
 
 - **Channel order.** First the `vm` commands ship in the normal CLI release
-  behind `APP_VM_EXPERIMENTAL=on`. Then an unsigned, experimental tray app
+  (behind a flag at first, on by default on macOS since the beta). Then an unsigned, experimental tray app
   installed by the install script, not a downloaded disk image, so the
   first channel needs no signing spend. Signed and notarized installers
   come only after the owner approves the spend and usage justifies it.
@@ -459,7 +459,10 @@ Further validation is tracked privately.
 
 ## Kill switch
 
-- `APP_VM_EXPERIMENTAL` gates the `vm` commands until the beta ends.
+- The `vm` commands are on by default on macOS; `APP_VM_ENABLED=off` turns
+  them off. `vm init` and `vm recreate` refuse a Mac that cannot run the VM
+  (Apple silicon, macOS version, hypervisor, disk, memory) and point to a
+  remote server. `APP_VM_EXPERIMENTAL` now gates only the build-only node.
 - The channel manifest's halt flag stops all updates and shows a message;
   removing the manifest stops new installs from the app.
 - Neither deletes user data. `vm export` keeps working.

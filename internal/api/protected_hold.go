@@ -133,13 +133,13 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		ComposeVariablesSealed: sealed,
 	}
 	actor := ApprovalActor{Type: actorType, ID: actorID, Name: actorName}
-	_, status, msg := rt.holdIfProtected(r.Context(), name, hr, name+":compose", store.DeployAttemptSourceCompose, actor)
+	approvalID, status, msg := rt.holdResolvedProtected(r.Context(), env, name, hr, name+":compose", store.DeployAttemptSourceCompose, actor, time.Time{})
 	msg = strings.TrimSpace(msg)
 	if status != http.StatusAccepted {
 		writeError(w, status, msg)
 		return false
 	}
-	writeJSON(w, http.StatusAccepted, map[string]string{"status": "held", "message": msg})
+	writeJSON(w, http.StatusAccepted, heldActionResponse{Held: true, ApprovalID: approvalID, Status: "held", Message: msg})
 	return false
 }
 
@@ -287,34 +287,28 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.
 func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (handled bool, status int, msg string) {
-	_, handled, status, msg = rt.holdProtected(ctx, name, hr, image, source, actor, time.Time{})
-	return handled, status, msg
-}
-
-// holdProtected is holdIfProtected that also returns the approval id it filed; a non-zero
-// supersedeBefore keeps approvals filed after it decidable.
-func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
 	env, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
-		return "", true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
+		return true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
 	}
 	if !protected {
-		return "", false, 0, ""
+		return false, 0, ""
 	}
-	return rt.holdResolvedProtected(ctx, env, name, hr, image, source, actor, supersedeBefore)
+	_, status, msg = rt.holdResolvedProtected(ctx, env, name, hr, image, source, actor, time.Time{})
+	return true, status, msg
 }
 
 // holdResolvedProtected parks for approval using an environment the caller already read as protected,
 // so one read decides both the gate and the hold.
-func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
+func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, status int, msg string) {
 	var barred []string
 	if hr.Kind == deploy.HeldKindGit || hr.Kind == deploy.HeldKindPush {
 		// Read before older holds expire, so a failed read leaves them decidable.
 		profiles, err := rt.repoDeployProfiles(ctx, name)
 		if err != nil {
 			rt.logger.Error("api: hold protected deploy: load compose profiles failed", slog.String("name", name), slog.String("error", err.Error()))
-			return "", true, http.StatusServiceUnavailable, "deferred: the compose profiles could not be read, retry later\n"
+			return "", http.StatusServiceUnavailable, "deferred: the compose profiles could not be read, retry later\n"
 		}
 		hr.Profiles = profiles
 		if hr.Kind == deploy.HeldKindGit {
@@ -324,7 +318,7 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 		barred, err = rt.composeChangersOf(ctx, name, hr)
 		if err != nil {
 			rt.logger.Error("api: hold protected deploy: load compose changes failed", slog.String("name", name), slog.String("error", err.Error()))
-			return "", true, http.StatusServiceUnavailable, "deferred: the last compose changes could not be read, retry later\n"
+			return "", http.StatusServiceUnavailable, "deferred: the last compose changes could not be read, retry later\n"
 		}
 	}
 	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
@@ -332,7 +326,7 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor, barred...)
 	if err != nil {
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
-		return "", true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
+		return "", http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
 	}
 	state := "is protected"
 	if !env.Protected {
@@ -345,7 +339,7 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 	if len(hr.Profiles) > 0 {
 		what += " with profiles " + strings.Join(hr.Profiles, ", ")
 	}
-	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, %s awaits approval %s\n", env.Name, state, what, id)
+	return id, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, %s awaits approval %s\n", env.Name, state, what, id)
 }
 
 // newerPendingHold reports whether a pending replay approval for name was filed after since.

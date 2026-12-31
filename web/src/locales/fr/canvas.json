@@ -698,7 +698,8 @@
     "headline": {
       "empty": "Rien n'est encore déployé",
       "ok": "Tout semble en bon état",
-      "attention": "Points à traiter : {{total}}"
+      "attention": "Points à traiter : {{total}}",
+      "unknown": "Certaines vérifications sont indisponibles"
     },
     "running": "En service : {{running}} sur {{total}} applications et bases de données",
     "loading": "Chargement de la vue d'ensemble...",
@@ -742,6 +743,7 @@
       "memory": "Mémoire",
       "disk": "Disque",
       "hint": "Les pourcentages indiquent le serveur le plus rempli de chaque lieu."
-    }
+    },
+    "retry": "Réessayer"
   }
 }

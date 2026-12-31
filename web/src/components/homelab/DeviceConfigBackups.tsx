@@ -31,6 +31,7 @@ import {
   type DeviceConfigSource,
   type NewDeviceConfig,
 } from '../../queries/deviceConfigs'
+import { LoadError } from '../LoadError'
 
 const KIND_LABEL: Record<DeviceConfigKind, string> = {
   opnsense: 'OPNsense',
@@ -216,6 +217,14 @@ function Versions({ id }: Readonly<{ id: string }>) {
   const versions = useDeviceConfigVersions(id)
   const [open, setOpen] = useState<string | null>(null)
   const diff = useDeviceConfigDiff(id, open)
+  if (!versions.data && versions.error) {
+    return (
+      <LoadError
+        error={versions.error}
+        onRetry={() => void versions.refetch()}
+      />
+    )
+  }
   return (
     <ul className="space-y-1 text-sm">
       {(versions.data ?? []).map((v) => (

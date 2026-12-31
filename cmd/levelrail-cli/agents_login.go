@@ -92,7 +92,7 @@ func runAgentsLogin(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, true, err)
 		}
-		_, _ = fmt.Fprintf(stdout, "%s\n", b)
+		_, _ = fmt.Fprintf(stdout, "%s\n", escapeC1(b))
 	}
 	_, _ = fmt.Fprintf(stderr, "Ask a person signed in to the dashboard to open:\n\n  %s\n\nand check the code %s, then choose what this agent may do.\nThe request expires in %d minutes. Waiting for approval...\n", link, started.UserCode, (started.ExpiresIn+59)/60)
 

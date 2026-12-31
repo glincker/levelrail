@@ -85,5 +85,6 @@
     "zone": "区域",
     "use": "使用 {{host}}",
     "available": "可用"
-  }
+  },
+  "addToApp": "将域名添加到应用"
 }

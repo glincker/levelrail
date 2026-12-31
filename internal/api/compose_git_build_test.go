@@ -113,7 +113,7 @@ func TestComposeGitSourceBuildClaimsImageRepos(t *testing.T) {
 	// Another app builds to the repo this stack would tag, so nothing is built.
 	squatRepo(t, db, "stack-jobs")
 	_, _, a := pushCompose(t, rt, db, gs, string(pushPayload("bbb")))
-	if a.Status != store.DeployAttemptStatusFailed || !strings.Contains(a.Error, "already used by app holder") || len(b.reqs) != 0 {
+	if a.Status != store.DeployAttemptStatusFailed || !strings.Contains(a.Error, "already used by another app") || len(b.reqs) != 0 {
 		t.Fatalf("attempt = %+v, builds %d", a, len(b.reqs))
 	}
 	if owner, _ := db.ImageRepoOwner(ctx, normalizeImageRepo("stack-api")); owner != "" {

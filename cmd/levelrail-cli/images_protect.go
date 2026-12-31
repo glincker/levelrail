@@ -49,7 +49,7 @@ func runImagesProtect(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, "no protected tags")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SCOPE\tPATTERN")
 		for _, r := range res.Rules {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\n", r.Scope, r.Pattern)

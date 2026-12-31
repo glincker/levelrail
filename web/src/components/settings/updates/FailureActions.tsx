@@ -161,7 +161,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
           <p className="font-medium">{t('selfUpgrade.failure.cliSummary')}</p>
           <p>{t('selfUpgrade.failure.cliHint')}</p>
           <CliCommandBox
-            command={`${activeClient()} ${f.cli} ${attempt.id}${leadWithSkip ? ' --skip-restore-check' : ''}`}
+            command={`${activeClient()} ${f.cli} ${attempt.id}${leadWithSkip ? ' --skip-restore-check' : ''}${f.cli === 'upgrade rollback' ? ' --yes' : ''}`}
           />
         </div>
       ) : null}

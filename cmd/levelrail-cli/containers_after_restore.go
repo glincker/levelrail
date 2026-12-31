@@ -365,7 +365,7 @@ func printAfterRestore(out io.Writer, prog string, rev apiclient.AfterRestoreRev
 }
 
 func printAfterRestoreRows(out io.Writer, items []apiclient.AfterRestoreItem) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSERVER\tIMAGE\tCREATED\tVOLUMES\tDECISION")
 	for _, it := range items {
 		created, volumes, decision := "unknown", "unknown", "undecided"

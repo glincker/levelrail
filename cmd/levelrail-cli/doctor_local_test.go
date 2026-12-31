@@ -32,6 +32,9 @@ func TestLocalDockerFindsColimaSocket(t *testing.T) {
 
 	for _, goos := range []string{"darwin", "linux"} {
 		env := doctorDockerEnv(goos, vmEnvMap(map[string]string{"HOME": home}))
+		// The host's own /var/run/docker.sock ranks first, so hide everything outside the temp home.
+		exists := env.Exists
+		env.Exists = func(p string) bool { return strings.HasPrefix(p, home) && exists(p) }
 		c := unixEngineCheck(context.Background(), doctorCheckResource{}, env)
 		if c.Status != "ok" || !strings.Contains(c.Message, sock) {
 			t.Errorf("%s: %+v", goos, c)

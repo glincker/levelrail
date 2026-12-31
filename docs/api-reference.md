@@ -183,6 +183,8 @@ System endpoints for:
 | GET | `/api/v1/system/volumes/{name}/fs-snapshots/prune` | AbilityRoot | handlePreviewVolumePrune |
 | POST | `/api/v1/system/volumes/{name}/fs-snapshots/prune` | AbilityRoot | handleVolumePrune |
 | GET | `/api/v1/system/prune/plan` | AbilityRoot | handleSystemPrunePlan |
+| GET | `/api/v1/system/host-facts` | AbilityRoot | handleGetHostFacts |
+| GET | `/api/v1/system/disk/folders` | AbilityRoot | handleGetDiskFolders |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -1197,6 +1199,28 @@ Endpoints for:
 | POST | `/api/v1/apps/{name}/containers/{id}/restart` | AbilityDeploy | handleRestartAppContainer |
 | POST | `/api/v1/apps/{name}/lockdown` | AbilityWriteSensitive | handleApplyAppLockdown |
 | GET | `/api/v1/apps/{name}/supply-chain/vex` | AbilityRead | handleScanExceptionsVEX |
+| GET | `/api/v1/apps/{name}/deploys/{deployId}/rollback-data` | AbilityRead | handleRollbackData |
+| POST | `/api/v1/apps/{name}/deploys/{deployId}/rollback-data/refresh` | AbilityWrite | handleRefreshRollbackData |
+| GET | `/api/v1/apps/{name}/queues` | AbilityRead | handleAppQueues |
+| GET | `/api/v1/apps/{name}/queues/{database}/{queue}/failed` | AbilityRead | handleAppQueueFailed |
+| GET | `/api/v1/apps/{name}/deploys/{deployId}/queries` | AbilityReadSensitive | handleGetDeployQueries |
+| GET | `/api/v1/apps/{name}/egress-proposal` | AbilityRead | handleAppEgressProposal |
+| GET | `/api/v1/apps/{name}/connection-budget` | AbilityRead | handleGetAppConnectionBudget |
+| GET | `/api/v1/apps/{name}/queues/{database}/{queue}/history` | AbilityRead | handleGetQueueHistory |
+| POST | `/api/v1/apps/{name}/queues/{database}/{queue}/retry` | AbilityRoot | handleAppQueueRetry |
+| POST | `/api/v1/apps/{name}/load-check` | AbilityWrite | handleStartAppLoadCheck |
+| GET | `/api/v1/apps/{name}/load-check` | AbilityRead | handleGetAppLoadCheck |
+| POST | `/api/v1/apps/{name}/load-check/cancel` | AbilityWrite | handleCancelAppLoadCheck |
+| GET | `/api/v1/apps/{name}/chart-notes` | AbilityRead | handleListChartNotes |
+| POST | `/api/v1/apps/{name}/chart-notes` | AbilityWrite | handleCreateChartNote |
+| DELETE | `/api/v1/apps/{name}/chart-notes/{noteId}` | AbilityWrite | handleDeleteChartNote |
+| GET | `/api/v1/apps/{name}/deploys/{deployId}/slow-routes` | AbilityRead | handleGetDeploySlowRoutes |
+| GET | `/api/v1/apps/{name}/api-changes` | AbilityRead | handleGetAPIChanges |
+| GET | `/api/v1/apps/{name}/api-document` | AbilityRead | handleGetAPIDocument |
+| GET | `/api/v1/apps/{name}/deploys/{deployId}/page-check` | AbilityRead | handleGetPageCheck |
+| POST | `/api/v1/apps/{name}/api-changes/capture` | AbilityDeploy | handleCaptureAPIContract |
+| POST | `/api/v1/apps/{name}/page-check/run` | AbilityDeploy | handleRunPageCheck |
+| GET | `/api/v1/apps/{name}/secret-files` | AbilityRead | handleListSecretFiles |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1273,6 +1297,7 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/previews/idle` | AbilityRead | handlePreviewIdleReport |
 | POST | `/api/v1/apps/{name}/previews/{number}/reset-data` | AbilityDeploy | handleResetPreviewData |
 | POST | `/api/v1/apps/{name}/previews/{number}/replay` | AbilityWriteSensitive | handlePreviewReplay |
+| PUT | `/api/v1/apps/{name}/secrets/{key}/delivery` | AbilityWriteSensitive | handleSetSecretDelivery |
 
 ## Telemetry
 
@@ -1446,6 +1471,7 @@ Endpoints for:
 | GET | `/api/v1/databases/{name}/redis/info` | AbilityReadSensitive | handleGetRedisInfo |
 | GET | `/api/v1/databases/{name}/redis/slowlog` | AbilityReadSensitive | handleGetRedisSlowlog |
 | GET | `/api/v1/databases/{name}/redis/clients` | AbilityReadSensitive | handleGetRedisClients |
+| GET | `/api/v1/databases/{name}/redis/usage` | AbilityReadSensitive | handleGetRedisUsage |
 | GET | `/api/v1/databases/{name}/branches` | AbilityReadSensitive | handleListDatabaseBranches |
 | GET | `/api/v1/databases/{name}/branch-capabilities` | AbilityReadSensitive | handleBranchCapabilities |
 | GET | `/api/v1/databases/{name}/branches/{branch}` | AbilityReadSensitive | handleGetDatabaseBranch |
@@ -1701,6 +1727,13 @@ Endpoints for:
 | GET | `/api/v1/projects/{id}/image-jobs/{jobId}` | AbilityRead | handleGetImageJob |
 | POST | `/api/v1/projects/{id}/image-jobs/{jobId}/cancel` | AbilityWrite | handleCancelImageJob |
 | GET | `/api/v1/projects/{id}/environments/settings-diff` | AbilityRead | handleEnvironmentSettingsDiff |
+| GET | `/api/v1/projects/{id}/drills/plan` | AbilityRead | handlePlanProjectDrill |
+| GET | `/api/v1/projects/{id}/drills` | AbilityRead | handleListProjectDrills |
+| GET | `/api/v1/projects/{id}/drills/{drillId}` | AbilityRead | handleGetProjectDrill |
+| POST | `/api/v1/projects/{id}/drills` | AbilityWriteSensitive | handleStartProjectDrill |
+| POST | `/api/v1/projects/{id}/drills/{drillId}/cancel` | AbilityWriteSensitive | handleCancelProjectDrill |
+| GET | `/api/v1/projects/{id}/drill-schedule` | AbilityRead | handleGetProjectDrillSchedule |
+| PUT | `/api/v1/projects/{id}/drill-schedule` | AbilityWriteSensitive | handlePutProjectDrillSchedule |
 
 ## Nodes
 
@@ -1913,6 +1946,7 @@ Endpoints for:
 | POST | `/api/v1/settings/ingress/https` | AbilityRoot | handleEnableHTTPS |
 | GET | `/api/v1/apps/{name}/domains/{domain}/search-visibility` | AbilityRead | handleGetDomainSearchVisibility |
 | PUT | `/api/v1/apps/{name}/domains/{domain}/search-visibility` | AbilityDeploy | handleSetDomainSearchVisibility |
+| GET | `/api/v1/apps/{name}/domains/{domain}/security-headers` | AbilityRead | handleGetDomainSecurityHeaders |
 | GET | `/api/v1/apps/{name}/domains/{domain}/headers` | AbilityRead | handleGetDomainPolicy |
 | PUT | `/api/v1/apps/{name}/domains/{domain}/headers` | AbilityDeploy | handleSetDomainPolicy |
 | DELETE | `/api/v1/apps/{name}/domains/{domain}/headers` | AbilityDeploy | handleDeleteDomainPolicy |
@@ -1997,6 +2031,9 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/domains/{domain}/well-known` | AbilityRead | handleGetDomainWellKnown |
 | PUT | `/api/v1/apps/{name}/domains/{domain}/well-known/{kind}` | AbilityWriteSensitive | handleSetDomainWellKnown |
 | DELETE | `/api/v1/apps/{name}/domains/{domain}/well-known/{kind}` | AbilityWriteSensitive | handleDeleteDomainWellKnown |
+| GET | `/api/v1/apps/{name}/domains/{domain}/client-certificate` | AbilityRead | handleGetDomainClientCert |
+| PUT | `/api/v1/apps/{name}/domains/{domain}/client-certificate` | AbilityRoot | handleSetDomainClientCert |
+| DELETE | `/api/v1/apps/{name}/domains/{domain}/client-certificate` | AbilityRoot | handleClearDomainClientCert |
 
 </Accordion>
 
@@ -4015,6 +4052,21 @@ Routes that do not fit an existing group.
 | POST | `/ofrep/v1/evaluate/flags` | AbilityRead | handleOFREPEvaluateAll |
 | POST | `/api/v1/sso/saml/connections/{id}/identities` | AbilityRoot | handleBindSAMLIdentity |
 | POST | `/api/v1/storage/buckets/{id}/copy` | AbilityWriteSensitive | handleCopyStorageBucket |
+| GET | `/api/v1/drift` | AbilityRead | handleDrift |
+| GET | `/api/v1/deploy-policies/presets` | AbilityRead | handlePolicyPresets |
+| GET | `/api/v1/deploy-policies/compliance` | AbilityRead | handlePolicyCompliance |
+| POST | `/api/v1/deploy-policies/fixes` | AbilityWrite | handlePolicyFix |
+| GET | `/api/v1/deploy-policies/exceptions` | AbilityRead | handleListPolicyExceptions |
+| POST | `/api/v1/deploy-policies/exceptions` | AbilityRoot | handleAddPolicyException |
+| DELETE | `/api/v1/deploy-policies/exceptions/{id}` | AbilityRoot | handleDeletePolicyException |
+| GET | `/api/v1/time-machine` | AbilityRoot | handleTimeMachineList |
+| POST | `/api/v1/time-machine` | AbilityRoot | handleTimeMachineSave |
+| GET | `/api/v1/time-machine/{id}` | AbilityRoot | handleTimeMachineGet |
+| PATCH | `/api/v1/time-machine/{id}` | AbilityRoot | handleTimeMachinePatch |
+| GET | `/api/v1/time-machine/{id}/diff` | AbilityRoot | handleTimeMachineDiff |
+| POST | `/api/v1/time-machine/{id}/plan` | AbilityRoot | handleTimeMachinePlan |
+| POST | `/api/v1/time-machine/{id}/restore` | AbilityRoot | handleTimeMachineRestore |
+| POST | `/api/v1/monitors/test` | AbilityWrite | handleTestMonitor |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

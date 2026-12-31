@@ -37,53 +37,55 @@ const defaultSLOBurnApprovalTTL = 24 * time.Hour
 
 // MaybeAutoRollbackOnSLOBurn applies the app's SLO burn auto-rollback mode (auto, dry_run or pause_for_human) when a KindSLOBurn rule fires.
 // Failures are logged, never returned, so one rule cannot block evaluation of the rest.
-func MaybeAutoRollbackOnSLOBurn(ctx context.Context, st SLOAutoRollbackStore, history SLOBurnHistoryRecorder, nudger deploy.ReconcileNudger, tracker *AutoRollbackTracker, r Rule, notice string, logger *slog.Logger) {
+// It returns the warning to notify when the release rolled back to may break against a database.
+func MaybeAutoRollbackOnSLOBurn(ctx context.Context, st SLOAutoRollbackStore, history SLOBurnHistoryRecorder, nudger deploy.ReconcileNudger, tracker *AutoRollbackTracker, r Rule, notice string, logger *slog.Logger) (warning string) {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
 	name, ok := domainHealthAppName(r.ResourceID)
 	if !ok || name == "" {
-		return
+		return ""
 	}
 
 	svc, err := st.GetDesiredService(ctx, name)
 	if err != nil {
 		logger.Error("alerting: slo burn auto-rollback: load app failed", slog.String("name", name), slog.String("error", err.Error()))
-		return
+		return ""
 	}
 	mode := svc.AutoRollbackOnSLOBurn
 	if mode == "" || mode == store.AutoRollbackSLOBurnOff {
-		return
+		return ""
 	}
 	if tracker.alreadyHandled(r.ResourceID, svc.Image) {
-		return
+		return ""
 	}
 
 	attempts, err := st.ListDeployAttempts(ctx, name)
 	if err != nil {
 		logger.Error("alerting: slo burn auto-rollback: list deploy attempts failed", slog.String("name", name), slog.String("error", err.Error()))
-		return
+		return ""
 	}
 	// The image is tagged, and PruneDanglingImages only removes untagged images, so this rollback target stays available.
 	image, ok := deploy.PreviousKnownGoodImage(attempts, svc.Image)
 	if !ok {
 		logger.Warn("alerting: slo burn auto-rollback: no older known-good image to fall back to, leaving SLO burn to alert only", slog.String("name", name), slog.String("image", svc.Image))
-		return
+		return ""
 	}
 
 	switch mode {
 	case store.AutoRollbackSLOBurnAuto:
 		if newestIsAutoRollback(attempts) {
 			logger.Warn("alerting: slo burn auto-rollback: release is already an automatic rollback, leaving it for an operator", slog.String("name", name), slog.String("image", svc.Image))
-			return
+			return ""
 		}
+		warning = rollbackSchemaWarning(ctx, st, *svc, attempts, image, logger)
 		if _, err := deploy.TriggerImageDeploy(ctx, st, nudger, deploy.RollbackProcesses(*svc, attempts, "", image), image, store.DeployAttemptSourceAutoRollback, logger); err != nil {
 			logger.Error("alerting: slo burn auto-rollback: trigger deploy failed", slog.String("name", name), slog.String("image", image), slog.String("error", err.Error()))
-			return
+			return ""
 		}
 		tracker.record(r.ResourceID, image)
-		auditAutoRollback(ctx, st, name, svc.Image, image, "slo burn", logger)
+		auditAutoRollback(ctx, st, name, svc.Image, image, "slo burn", warning, logger)
 		logger.Warn("alerting: slo burn auto-rollback: rolled back to prior image", slog.String("name", name), slog.String("from_image", svc.Image), slog.String("to_image", image))
 
 	case store.AutoRollbackSLOBurnDryRun:
@@ -93,7 +95,7 @@ func MaybeAutoRollbackOnSLOBurn(ctx context.Context, st SLOAutoRollbackStore, hi
 	case store.AutoRollbackSLOBurnPauseForHuman:
 		if err := requestSLOBurnRollbackApproval(ctx, st, r, *svc, image); err != nil {
 			logger.Error("alerting: slo burn auto-rollback: create pending approval failed", slog.String("name", name), slog.String("image", image), slog.String("error", err.Error()))
-			return
+			return ""
 		}
 		tracker.record(r.ResourceID, svc.Image)
 		logger.Warn("alerting: slo burn auto-rollback: opened pending approval for rollback", slog.String("name", name), slog.String("from_image", svc.Image), slog.String("to_image", image))
@@ -101,6 +103,7 @@ func MaybeAutoRollbackOnSLOBurn(ctx context.Context, st SLOAutoRollbackStore, hi
 	default:
 		logger.Warn("alerting: slo burn auto-rollback: unknown mode, skipping", slog.String("name", name), slog.String("mode", mode))
 	}
+	return warning
 }
 
 // recordSLOBurnDryRun logs a would-have-rolled-back event. Failures are logged, not propagated, so evaluation continues.

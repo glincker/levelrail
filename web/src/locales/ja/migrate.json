@@ -126,7 +126,9 @@
     "targetCommand": "移行先のコマンド",
     "sourceResult": "移行元のファイル数とバイト数",
     "targetResult": "移行先のファイル数とバイト数",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "連携しているデータベース",
+    "extraDatabases": "その他の確認するデータベース"
   },
   "agent": {
     "safetyTitle": "読み取り専用ですが、Dockerから見えるものはすべて見えます",

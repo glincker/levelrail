@@ -95,7 +95,7 @@ func printJanitorStatus(out io.Writer, prog string, st apiclient.JanitorStatus) 
 		_, _ = fmt.Fprintf(out, "keep volumes: %s\n", strings.Join(st.Policy.KeepVolumes, ", "))
 	}
 	if len(st.Quarantine) > 0 {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "QUARANTINED VOLUME\tSIZE\tDELETABLE AT")
 		for _, q := range st.Quarantine {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", q.Name, humanBytes(q.SizeBytes), q.DeletableAt.Format("2006-01-02"))
@@ -179,7 +179,7 @@ func printDaysBought(out io.Writer, h apiclient.DiskHistory, reclaimed int64) {
 }
 
 func printJanitorReport(out io.Writer, rep apiclient.JanitorReport) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STAGE\tACTION\tITEM\tSIZE\tNOTE")
 	for _, s := range rep.Stages {
 		if s.Status == "skipped" {
@@ -336,7 +336,7 @@ func printJanitorRuns(out io.Writer, runs []apiclient.JanitorReport) {
 		_, _ = fmt.Fprintln(out, "no cleanup has run yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STARTED\tTRIGGER\tMODE\tFREED\tERROR")
 	for _, r := range runs {
 		mode := "removed"

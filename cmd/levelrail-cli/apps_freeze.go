@@ -110,7 +110,7 @@ func runAppsFreezeVerb(prog, verb string, args []string, stdout, stderr io.Write
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the freeze state as JSON to stdout and nothing else", stderr)
 	var win apiclient.FreezeWindowResource
 	if verb == "set" {
-		fs.StringVar(&win.Cron, "cron", "", "5-field cron expression for when each window starts (required)")
+		fs.StringVar(&win.Cron, "cron", "", "5-field cron expression for when each window starts (required)"+scheduleWordsHelp)
 		fs.StringVar(&win.Duration, "duration", "", "how long each window lasts, e.g. 2h or 64h (required)")
 		fs.StringVar(&win.Timezone, "timezone", "UTC", "IANA timezone the cron expression is evaluated in")
 		fs.StringVar(&win.Reason, "reason", "", "shown on held deploys")
@@ -129,6 +129,10 @@ func runAppsFreezeVerb(prog, verb string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, newValidationError("--cron and --duration are required"))
 	}
 
+	words, werr := scheduleFromWords("cron", &win.Cron)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	var (
@@ -146,6 +150,7 @@ func runAppsFreezeVerb(prog, verb string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
+	words.print(stderr, win.Timezone)
 	return writeResult(stdout, stderr, of, res, func() { printDeployFreezeHuman(stdout, res) })
 }
 

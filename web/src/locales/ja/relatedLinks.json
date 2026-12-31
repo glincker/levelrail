@@ -28,6 +28,7 @@
     "traffic": "トラフィック",
     "vault": "Vault",
     "trustedCas": "信頼するCA",
-    "ownCertificates": "独自の証明書"
+    "ownCertificates": "独自の証明書",
+    "timeMachine": "タイムマシン"
   }
 }

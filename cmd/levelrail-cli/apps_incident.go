@@ -33,10 +33,13 @@ func runAppsIncident(prog string, args []string, stdout, stderr io.Writer, looku
 			return
 		}
 		if c := res.ProbableCause; c != nil {
-			_, _ = fmt.Fprintf(stdout, "probable cause (earliest): %s %s\n\n", c.Source, c.Title)
+			_, _ = fmt.Fprintf(stdout, "probable cause (first failure): %s %s\n\n", c.Source, c.Title)
 		}
 		for _, e := range res.Entries {
 			_, _ = fmt.Fprintf(stdout, "%s  %-6s %s  %s\n", e.At.Format(time.RFC3339), e.Source, e.Title, e.Detail)
+		}
+		if res.ProbableCause != nil {
+			_, _ = fmt.Fprintf(stdout, "\nnext: %s apps diagnose %s --fix\n", prog, pos[0])
 		}
 	})
 }

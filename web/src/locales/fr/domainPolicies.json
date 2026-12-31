@@ -327,5 +327,20 @@
       "custom_other": "{{count}} entrées de votre fichier de liste",
       "custom_many": "{{count}} entrées de votre fichier de liste"
     }
+  },
+  "securityReport": {
+    "set": "Définir",
+    "setLabel": "Définir {{name}} dans le formulaire des en-têtes",
+    "inForm": "Dans le formulaire. Enregistrez pour appliquer.",
+    "title": "Vérification des en-têtes de sécurité",
+    "help": "En-têtes que ce domaine renvoie actuellement en HTTPS.",
+    "present": "Présent",
+    "missing": "Absent",
+    "copy": "Copier la commande qui ajoute {{name}}",
+    "copied": "Commande copiée",
+    "recheck": "Vérifier à nouveau",
+    "blocked": "Non vérifié : le domaine pointe vers une adresse bloquée.",
+    "failed": "Non vérifié : la requête HTTPS vers {{url}} a échoué.",
+    "loadError": "Impossible de vérifier les en-têtes : {{message}}"
   }
 }

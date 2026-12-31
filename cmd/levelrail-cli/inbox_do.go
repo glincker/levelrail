@@ -190,6 +190,9 @@ func inboxDeployDecision(ctx context.Context, c *Client, prog string, stderr io.
 		return actionOutput(actionResult{ID: id, Status: actionPending,
 			Detail: fmt.Sprintf("recorded: %d of %d approvers, nothing deployed yet", res.Approval.ApprovalsReceived, res.Approval.ApprovalsRequired)})
 	}
+	if a.Action == approvalActionRestoreApp {
+		return actionOutput(actionResult{ID: id, Status: actionDone, Detail: "approved: " + restoredNotice(prog, sanitizeServerText(a.ServiceName))})
+	}
 	if a.Action == approvalActionDeleteApp {
 		printRemovalResults(stderr, res.Cleanup)
 		detail := "approved, the app is deleted"

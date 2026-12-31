@@ -62,7 +62,7 @@ func registerMapTools(server *mcp.Server, client *apiclient.Client) {
 		Description: "Read the map: topology, groups, health, changes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getMapInput) (*mcp.CallToolResult, getMapOutput, error) {
 		out := getMapOutput{View: in.View}
-		if in.Target != "" && !appNamePattern.MatchString(in.Target) {
+		if in.Target != "" && !appNamePattern().MatchString(in.Target) {
 			return nil, out, fmt.Errorf("target %q is not a valid app name or project id", in.Target)
 		}
 		switch in.View {

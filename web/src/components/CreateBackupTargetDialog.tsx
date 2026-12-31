@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
 import { ApiError } from '../lib/apiError'
 import {
   useCreateBackupTarget,
@@ -41,10 +41,15 @@ import { BackupProviderTile } from './BackupProviderTile'
 import { R2BackupTargetDialog } from './R2BackupTargetDialog'
 import { SavedKeyPicker } from './backups/SavedKeyPicker'
 import {
+  parseBucketUrl,
   presetBrand,
   presetForEndpoint,
   presetStorage,
+  type BucketUrl,
 } from './backups/targetPresets'
+import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
+import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
+import { usePasteT } from './forms/usePasteT'
 import type { BackupProvider } from '../types/backupTarget'
 
 // SFTP and share helpers load on demand, to keep the page chunk in budget.
@@ -237,7 +242,12 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
 // handles ability-gated actions (queries/nodes.ts's own comment: the
 // dashboard's session is never scoped down, a 403 is a real, surfaced
 // error, not something the UI pre-empts by hiding buttons).
-export function CreateBackupTargetDialog() {
+export function CreateBackupTargetDialog({
+  onBackUpHere,
+}: Readonly<{
+  /** Offered on the tested toast; pages that already show a schedule form omit it. */
+  onBackUpHere?: () => void
+}> = {}) {
   const { t: tKey } = useTranslation()
   // Keys come from the server registry, so they cannot be checked at compile time.
   const t = tKey as (key: string) => string
@@ -254,11 +264,20 @@ export function CreateBackupTargetDialog() {
   const createBackupTarget = useCreateBackupTarget()
   const formId = useId()
   const testTarget = useTestBackupTarget()
-  const { control, register, handleSubmit, formState, reset, setValue, watch } =
-    useForm<CreateBackupTargetFormValues>({
-      resolver: zodResolver(createBackupTargetSchema),
-      defaultValues,
-    })
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState,
+    reset,
+    setValue,
+    getValues,
+    watch,
+  } = useForm<CreateBackupTargetFormValues>({
+    resolver: zodResolver(createBackupTargetSchema),
+    defaultValues,
+  })
+  const tp = usePasteT()
   const watchedProvider = watch('provider')
   // The server rejects these without an endpoint, so it is not shown as optional.
   const needsEndpoint = watchedProvider === 'r2' || watchedProvider === 'custom'
@@ -300,6 +319,71 @@ export function CreateBackupTargetDialog() {
     setValue(key as keyof CreateBackupTargetFormValues, value, {
       shouldValidate: formState.isSubmitted,
     })
+  }
+
+  function fillFromBucketUrl(url: BucketUrl): PasteFilled {
+    const before = getValues()
+    const wasMore = showMore
+    const provider =
+      url.preset === 'aws' || url.preset === 'r2' ? url.preset : 'custom'
+    const name = before.name || url.bucket
+    setShowMore(false)
+    setValue('provider', provider)
+    setValue('endpoint', url.endpoint)
+    if (url.bucket) setField('bucket', url.bucket)
+    if (url.region) setField('region', url.region)
+    if (name !== before.name) setField('name', name)
+    const filled = [
+      'provider',
+      url.endpoint && 'endpoint',
+      url.bucket && 'bucket',
+      url.region && 'region',
+      name !== before.name && 'name',
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: tp('bucket.what', { provider: STORAGE_PRESET_LABEL[url.preset] }),
+      fields: filled.map((f) => tp(`field.${f}`)),
+      undo: () => {
+        setShowMore(wasMore)
+        for (const key of [
+          'provider',
+          'endpoint',
+          'bucket',
+          'region',
+          'name',
+        ] as const) {
+          setValue(key, before[key])
+        }
+      },
+    }
+  }
+
+  // Shown before anything is applied, so typed values change only on the click.
+  function splitOffer(endpoint: string) {
+    const url = parseBucketUrl(endpoint)
+    if (!url?.bucket) return null
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <p className="min-w-0 break-all">
+          {tp('bucket.preview', {
+            provider: STORAGE_PRESET_LABEL[url.preset],
+            endpoint: url.endpoint || '-',
+            bucket: url.bucket,
+            region: url.region || '-',
+          })}
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            fillFromBucketUrl(url)
+          }}
+        >
+          {tp('bucket.split')}
+        </Button>
+      </div>
+    )
   }
 
   function handleOpenChange(next: boolean) {
@@ -351,6 +435,9 @@ export function CreateBackupTargetDialog() {
             name: created.name,
           }),
           type: 'success',
+          actionProps: onBackUpHere
+            ? toastAction(tb('createdTest.backUpHere'), onBackUpHere)
+            : undefined,
         })
       },
       (error: Error) => {
@@ -494,6 +581,13 @@ export function CreateBackupTargetDialog() {
             }}
             className="space-y-4"
           >
+            <PasteToFill
+              label={tp('bucket.label')}
+              accepts={tp('bucket.accepts')}
+              placeholder="https://my-bucket.s3.eu-central-1.amazonaws.com"
+              parse={parseBucketUrl}
+              fill={fillFromBucketUrl}
+            />
             {descriptors.length === 0 ? (
               <Alert variant="destructive">
                 <AlertDescription>
@@ -509,6 +603,11 @@ export function CreateBackupTargetDialog() {
                 optionalLabel="(optional)"
                 errors={errorMessages}
                 onChange={setField}
+                fieldExtra={(f) =>
+                  f.key === 'endpoint' && needsEndpoint
+                    ? splitOffer(watch('endpoint') ?? '')
+                    : null
+                }
                 placeholder={(f) =>
                   f.key === 'endpoint' && f.id === 's3.endpoint'
                     ? ENDPOINT_PLACEHOLDER[watchedProvider]

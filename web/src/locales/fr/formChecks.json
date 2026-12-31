@@ -62,5 +62,81 @@
   },
   "dav": {
     "pem": "Le bundle CA doit contenir un ou plusieurs certificats PEM"
+  },
+  "paste": {
+    "status": "Reconnu : {{what}}. Champs remplis : {{fields}}.",
+    "undo": "Annuler",
+    "fill": "Remplir",
+    "failed": "Non reconnu. Formats acceptés : {{accepts}}.",
+    "undone": "Annulé. Le formulaire est comme avant.",
+    "field": {
+      "engine": "moteur",
+      "host": "hôte",
+      "port": "port",
+      "user": "utilisateur",
+      "password": "mot de passe",
+      "database": "base de données",
+      "tls": "mode TLS",
+      "name": "nom",
+      "url": "URL",
+      "kind": "genre",
+      "bucket": "bucket",
+      "region": "région",
+      "endpoint": "point de terminaison",
+      "provider": "fournisseur",
+      "accessKey": "clé d'accès",
+      "secretKey": "clé secrète",
+      "accountId": "ID de compte",
+      "type": "type",
+      "ttl": "TTL",
+      "values": "valeurs",
+      "destination": "destination"
+    },
+    "db": {
+      "label": "Coller une chaîne de connexion",
+      "accepts": "URL postgres, mysql, mariadb, mongodb, mongodb+srv, redis et rediss",
+      "what": "chaîne de connexion {{engine}}",
+      "firstHost": "Seul le premier hôte de la liste a été utilisé.",
+      "why": {
+        "scheme": "Ce schéma ne correspond à aucune base de données prise en charge.",
+        "host": "L'hôte est illisible.",
+        "malformed": "L'URL n'est pas valide. Encodez en pourcentage les caractères spéciaux du mot de passe."
+      }
+    },
+    "bucket": {
+      "label": "Coller une URL de bucket",
+      "accepts": "adresses s3:// et URL de bucket AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr ou MinIO",
+      "what": "URL de bucket {{provider}}",
+      "preview": "Fournisseur {{provider}}, point de terminaison {{endpoint}}, bucket {{bucket}}, région {{region}}",
+      "split": "Répartir dans les champs"
+    },
+    "storage": {
+      "label": "Coller une URL de bucket ou des identifiants",
+      "accepts": "des lignes du type AWS_ACCESS_KEY_ID, un bloc d'identifiants AWS ou une URL de bucket d'un fournisseur proposé ici",
+      "what": "identifiants de stockage"
+    },
+    "monitor": {
+      "label": "Coller une adresse",
+      "accepts": "URL http et https, hôte:port, adresses tcp:// et tls://, noms d'hôte ou adresses IP",
+      "what": "cible {{kind}}",
+      "offer": "Ceci ressemble à une cible {{kind}}.",
+      "apply": "Utiliser"
+    },
+    "channel": {
+      "label": "Coller une URL de webhook",
+      "accepts": "URL de webhook Slack, Discord, Telegram, ntfy et autres",
+      "what": "webhook {{kind}}",
+      "whatUrl": "URL de webhook"
+    },
+    "dns": {
+      "label": "Coller un enregistrement",
+      "accepts": "une ligne de fichier de zone, une ligne de tableau copiée, une adresse IP ou une valeur SPF, DKIM ou de vérification",
+      "what": "enregistrement {{type}}",
+      "refused": {
+        "ttl": "Ce fournisseur n'accepte pas ce TTL, il est resté inchangé.",
+        "apexCname": "Ce fournisseur n'autorise pas de CNAME à la racine de la zone.",
+        "apexNs": "Les enregistrements NS à la racine de la zone ne sont pas modifiables."
+      }
+    }
   }
 }

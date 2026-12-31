@@ -1,0 +1,109 @@
+{
+  "title": "恢复演练",
+  "run": "运行恢复演练",
+  "never": "尚未运行过演练。",
+  "nothing": "暂无可验证内容：此项目没有可从备份恢复的资源。",
+  "limits": "应用逐个测试，而非一起测试。不包括 DNS、证书和外部服务。不会触碰正在运行的项目。",
+  "unknown": "尚不清楚",
+  "steps": "演练步骤",
+  "history": "历次演练",
+  "historyRow": "{{when}}：{{status}}，已验证 {{proven}}，失败 {{failed}}，未验证 {{notProven}}",
+  "copy": "复制报告",
+  "copied": "已复制",
+  "status": {
+    "running": "进行中",
+    "passed": "通过",
+    "failed": "失败",
+    "cancelled": "已取消",
+    "interrupted": "已中断"
+  },
+  "itemState": {
+    "waiting": "等待中",
+    "running": "进行中",
+    "proven": "已验证",
+    "failed": "失败",
+    "not_proven": "未验证"
+  },
+  "kind": {
+    "app": "应用",
+    "database": "数据库",
+    "volume": "存储卷"
+  },
+  "reason": {
+    "unknown": "未给出原因",
+    "no_backup": "没有备份",
+    "backup_target_not_drillable": "备份目标无法测试",
+    "no_health_check": "没有健康检查",
+    "external_database": "外部数据库",
+    "other_server": "运行在其他服务器上",
+    "no_access": "您无权运行",
+    "engine_unsupported": "不支持该引擎",
+    "nothing_to_restore": "没有可恢复内容",
+    "rehearsal_unavailable": "无法在此服务器上试启动该应用",
+    "low_disk": "可用磁盘空间不足",
+    "busy": "另一次演练正在占用服务器",
+    "restore_failed": "无法恢复备份",
+    "unhealthy": "已启动，但未进入健康状态",
+    "run_error": "演练出错",
+    "timed_out": "耗时过长",
+    "cancelled": "已取消",
+    "interrupted": "因重启而中断"
+  },
+  "hours_one": "{{count}} 小时",
+  "hours_other": "{{count}} 小时",
+  "sentence": {
+    "running": "演练进行中：已完成 {{done}}/{{total}}。",
+    "back": "{{total}} 项中 {{back}} 项在 {{time}} 内恢复（逐项测量）。",
+    "backUnknownTime": "{{total}} 项中 {{back}} 项已恢复，耗时尚不清楚。",
+    "age": "最新数据将是 {{age}} 之前的。",
+    "ageUnknown": "数据时效尚不清楚。",
+    "cancelled": "上次演练在恢复 {{back}}/{{total}} 后被取消。",
+    "interrupted": "上次演练在恢复 {{back}}/{{total}} 后被中断。",
+    "failed": "失败：{{names}}。",
+    "notProven": "未验证：{{names}}。",
+    "allProven": "没有未验证的项目。",
+    "hidden": "您看不到的项目：{{count}}。"
+  },
+  "report": {
+    "title": "恢复演练：{{project}}",
+    "restore": "恢复 {{time}}",
+    "start": "启动 {{time}}",
+    "backup": "备份时间 {{at}}"
+  },
+  "plan": {
+    "title": "恢复演练计划",
+    "subtitle": "哪些会被验证，哪些无法验证。",
+    "cost": "所需磁盘：{{disk}}。大致耗时：{{time}}。",
+    "method": {
+      "rehearsal": "通过从最新备份启动隔离副本来验证。",
+      "backup_drill": "通过备份演练验证。"
+    },
+    "notProven": "未验证：{{reason}}",
+    "start": "开始演练",
+    "cancel": "关闭"
+  },
+  "blocked": {
+    "nothing_to_prove": "尚无可验证项。请先设置备份或健康检查。",
+    "drill_running": "此项目已有演练在进行。",
+    "drill_running_elsewhere": "此服务器上正在运行其他演练。",
+    "no_access": "您无权运行此演练的所有项目。请让管理员启动。"
+  },
+  "schedule": {
+    "label": "重复",
+    "off": "关闭",
+    "7d": "每 7 天",
+    "30d": "每 30 天",
+    "next": "下次运行：{{when}}",
+    "stopped": "上次计划运行：{{reason}}"
+  },
+  "cancel": {
+    "button": "取消演练",
+    "title": "要取消此次演练吗？",
+    "body": "将在当前项目进行中或完成后停止。未执行的项目记为未验证。",
+    "keep": "继续运行"
+  },
+  "fix": {
+    "healthCheck": "为 {{name}} 添加健康检查",
+    "backup": "为 {{name}} 设置备份"
+  }
+}

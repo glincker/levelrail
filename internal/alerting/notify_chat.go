@@ -97,10 +97,14 @@ func sendChatText(ctx context.Context, client *http.Client, kind NotifyKind, tar
 		if lastErr == nil || attempt == notifyMaxAttempts || !isRetryableNotifyError(lastErr) {
 			return lastErr
 		}
+		wait, ok := notifyRetryDelay(lastErr, delay)
+		if !ok {
+			return lastErr
+		}
 		select {
 		case <-ctx.Done():
 			return lastErr
-		case <-time.After(delay):
+		case <-time.After(wait):
 		}
 		delay *= 2
 	}
@@ -157,7 +161,7 @@ func doChatRequest(ctx context.Context, client *http.Client, build func(context.
 	defer func() { _ = resp.Body.Close() }()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return &notifyHTTPError{statusCode: resp.StatusCode}
+		return &notifyHTTPError{statusCode: resp.StatusCode, retryAfter: parseRetryAfter(resp.Header)}
 	}
 	return nil
 }

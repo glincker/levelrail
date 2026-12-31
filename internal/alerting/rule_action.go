@@ -31,6 +31,8 @@ func ActionNeedsApp(a string) bool { return a == ActionRestartApp || a == Action
 // A refusal (protected app, freeze) is an outcome, not an error.
 type ActionRunner interface {
 	RunRuleAction(ctx context.Context, action, resourceID, ruleID string) (outcome string, err error)
+	// LastRuleAction is when the rule's action last ran, zero when never, so the cooldown outlives a restart.
+	LastRuleAction(ctx context.Context, ruleID string) (time.Time, error)
 }
 
 // ruleActions gates the runner behind a live switch and a per-rule cooldown.
@@ -56,7 +58,16 @@ func (e *Engine) runRuleAction(ctx context.Context, r Rule) {
 	}
 	now := e.now()
 	a.mu.Lock()
-	if prev, ok := a.last[r.ID]; ok && now.Sub(prev) < a.cooldown(ctx) {
+	prev, ok := a.last[r.ID]
+	if !ok {
+		var err error
+		if prev, err = a.run.LastRuleAction(ctx, r.ID); err != nil {
+			a.mu.Unlock()
+			e.logger.Error("alerting: rule action skipped, its last run is unknown", slog.String("rule_id", r.ID), slog.String("error", err.Error()))
+			return
+		}
+	}
+	if !prev.IsZero() && now.Sub(prev) < a.cooldown(ctx) {
 		a.mu.Unlock()
 		return
 	}

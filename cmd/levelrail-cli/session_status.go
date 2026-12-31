@@ -377,7 +377,7 @@ func printProfileRows(out io.Writer, rows []profileRow) {
 	style, unicode := outputStyler(out)
 	var table bytes.Buffer
 	var cells []string
-	tw := tabwriter.NewWriter(&table, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(&table), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSERVER\tAPI URL\tACTIVE\tTOKEN\tEXPIRES\tVERIFIED\tIDENTITY")
 	for _, r := range rows {
 		verified := "not checked"

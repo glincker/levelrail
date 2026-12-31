@@ -16,6 +16,7 @@ import { DemoSampleEnvSaved } from './demo/DemoSampleResults'
 import { EnvExportButton } from './EnvExportButton'
 import { EnvPasteDialog } from './EnvPasteDialog'
 import { EnvPendingDiff } from './EnvPendingDiff'
+import { EnvValueWarning } from './env/EnvValueWarning'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -183,7 +184,15 @@ export function EnvVarsForm({
     values: syncedValues,
     resetOptions: { keepDirtyValues: true },
   })
-  const { control, register, handleSubmit, formState, getValues, reset } = form
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState,
+    getValues,
+    setValue,
+    reset,
+  } = form
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
   const watchedVars = useWatch({ control, name: 'vars' })
   const { fields, append, remove, replace, update, insert } = useFieldArray({
@@ -368,32 +377,43 @@ export function EnvVarsForm({
                       </div>
                     ) : null}
                   </div>
-                  <div className="flex flex-1 items-start gap-2">
-                    <Input
-                      {...register(`vars.${index}.value`)}
-                      className="flex-1 font-mono"
-                      placeholder="value"
-                      aria-label="Variable value"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => {
-                        const removed = getValues(`vars.${index}`)
-                        remove(index)
-                        toastUndo({
-                          title: tc('undo.envRemoved'),
-                          undoLabel: tc('undo.action'),
-                          // The row is only form state until saved, so undo re-inserts it.
-                          onCommit: () => undefined,
-                          onUndo: () => insert(index, removed),
+                  <div className="flex-1">
+                    <div className="flex items-start gap-2">
+                      <Input
+                        {...register(`vars.${index}.value`)}
+                        className="flex-1 font-mono"
+                        placeholder="value"
+                        aria-label="Variable value"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => {
+                          const removed = getValues(`vars.${index}`)
+                          remove(index)
+                          toastUndo({
+                            title: tc('undo.envRemoved'),
+                            undoLabel: tc('undo.action'),
+                            // The row is only form state until saved, so undo re-inserts it.
+                            onCommit: () => undefined,
+                            onUndo: () => insert(index, removed),
+                          })
+                        }}
+                      >
+                        <XGlassIcon size="1.4em" />
+                        <span className="sr-only">Remove variable</span>
+                      </Button>
+                    </div>
+                    <EnvValueWarning
+                      envKey={watchedVars[index]?.key ?? ''}
+                      value={watchedVars[index]?.value ?? ''}
+                      onClean={(next) => {
+                        setValue(`vars.${index}.value`, next, {
+                          shouldDirty: true,
                         })
                       }}
-                    >
-                      <XGlassIcon size="1.4em" />
-                      <span className="sr-only">Remove variable</span>
-                    </Button>
+                    />
                   </div>
                 </Field>
               ))}

@@ -56,8 +56,11 @@ func TestRun_AppsDeploysWait(t *testing.T) {
 			if !strings.Contains(stdout.String(), tc.wantOut) {
 				t.Errorf("stdout %q missing %q", stdout.String(), tc.wantOut)
 			}
-			if len(paths) > 1 && paths[1] != "/api/v1/apps/web/deploys/dep_9" {
-				t.Errorf("latest not pinned to the concrete id: %v", paths)
+			// The fix lookup and the freeze check are app level; every other follow-up reads dep_9.
+			for _, p := range paths[min(1, len(paths)):] {
+				if !strings.HasSuffix(p, "/diagnose") && !strings.HasSuffix(p, "/deploy-freeze") && p != "/api/v1/apps/web/deploys/dep_9" {
+					t.Errorf("latest not pinned to the concrete id: %v", paths)
+				}
 			}
 		})
 	}

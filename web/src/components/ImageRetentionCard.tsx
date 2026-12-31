@@ -18,6 +18,7 @@ import {
   useSetImageRetention,
 } from '../queries/imageRetention'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LoadError } from './LoadError'
 
 // Per-app image keep-last count. Saving is only offered after a dry run.
 export function ImageRetentionCard({ appName }: { appName: string }) {
@@ -47,6 +48,12 @@ export function ImageRetentionCard({ appName }: { appName: string }) {
           type: 'error',
         }),
     })
+  }
+
+  if (!current.data && current.error) {
+    return (
+      <LoadError error={current.error} onRetry={() => void current.refetch()} />
+    )
   }
 
   return (

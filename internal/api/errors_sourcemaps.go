@@ -97,6 +97,7 @@ func (rt *Router) handlePutSourceMap(w http.ResponseWriter, r *http.Request) {
 	}
 	settings := rt.changesSettings()
 	limit := int64(settings.Limit(r.Context(), runtimesettings.KeyErrorsSourceMapMaxBytes))
+	rt.extendUploadDeadline(w, r)
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
 	var tooBig *http.MaxBytesError
 	if errors.As(err, &tooBig) {

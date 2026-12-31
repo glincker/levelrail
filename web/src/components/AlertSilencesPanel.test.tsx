@@ -63,3 +63,58 @@ describe('AlertSilencesPanel new silence dialog', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
+
+describe('AlertSilencesPanel extend', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('creates the longer replacement before ending the old silence', async () => {
+    const user = userEvent.setup()
+    const calls: [string, unknown][] = []
+    const row = {
+      id: 's1',
+      matchers: { apps: ['web'] },
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: '2026-01-01T01:00:00Z',
+      created_by: 'dana',
+      created_at: '2026-01-01T00:00:00Z',
+      reason: 'migration',
+      status: 'active',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+        const method = init?.method ?? 'GET'
+        if (method !== 'GET') {
+          calls.push([
+            method,
+            method === 'POST' ? JSON.parse(init?.body as string) : null,
+          ])
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify(method === 'GET' ? [row] : row)),
+        )
+      }),
+    )
+    renderWithQueryI18n(<AlertSilencesPanel />)
+    const [button] = await screen.findAllByRole('button', {
+      name: /extend 1h/i,
+    })
+    await user.click(button as HTMLElement)
+    await waitFor(() => {
+      expect(calls).toHaveLength(2)
+    })
+    expect(calls).toEqual([
+      [
+        'POST',
+        {
+          matchers: { apps: ['web'] },
+          reason: 'migration',
+          ends_at: '2026-01-01T02:00:00.000Z',
+        },
+      ],
+      ['DELETE', null],
+    ])
+  })
+})

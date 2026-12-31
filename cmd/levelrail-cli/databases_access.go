@@ -88,7 +88,7 @@ func runDatabasesAccessList(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stdout, "no active temporary logins")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tROLE\tPRESET\tCREATED BY\tEXPIRES")
 		for _, t := range out.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", t.ID, t.Role, t.Preset, t.CreatedBy, t.ExpiresAt)
@@ -121,7 +121,7 @@ func runDatabasesAccessWho(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func printDatabaseWho(out io.Writer, w apiclient.DatabaseWho) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TYPE\tNAME\tABILITIES\tVIA")
 	for _, p := range w.Principals {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", p.Type, p.Name, strings.Join(p.Effective, ","), strings.Join(p.Via, "; "))

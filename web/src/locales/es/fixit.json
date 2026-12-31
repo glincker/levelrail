@@ -299,5 +299,25 @@
     "warn": "Advertencia",
     "fail": "Con errores",
     "unknown": "Sin comprobar"
+  },
+  "actions": {
+    "redeploy": "Volver a desplegar",
+    "redeployStarted": "Redespliegue iniciado.",
+    "addLogin": "Añadir acceso al registro",
+    "loginSet": "Acceso al registro {{name}} asignado a esta app.",
+    "loginReplaces": "Esto reemplaza el acceso {{current}} de esta app.",
+    "loginChanged": "El acceso {{name}} se guardó, pero no se asignó: el acceso de la app cambió mientras tanto.",
+    "loginNotSet": "El acceso {{name}} se guardó, pero no se asignó a esta app: {{error}}",
+    "poolerButton": "Activar pooler",
+    "poolerTitle": "¿Activar el pooler para {{database}}?",
+    "poolerBody": "Muchos clientes compartirán unas pocas conexiones del servidor. Vuelve a desplegar la app después.",
+    "poolerConfirm": "Activar",
+    "poolerOn": "Pooler activado para {{database}}.",
+    "poolerAlready": "El pooler ya está activado para {{database}}.",
+    "cancel": "Cancelar",
+    "generateKey": "Generar {{name}} y guardar como secreto",
+    "keySaved": "{{name}} guardado como secreto. Consérvalo: cambiarlo más tarde invalida las sesiones y los datos cifrados.",
+    "keyExists": "{{name}} ya está definido, así que no se ha reemplazado.",
+    "addVolume": "Añadir un volumen en {{path}}"
   }
 }

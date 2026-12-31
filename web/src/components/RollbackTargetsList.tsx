@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useTranslation } from 'react-i18next'
 import { PinGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
@@ -27,6 +28,7 @@ function PinnedRollbackButton({
   const { t: tc } = useTranslation('common')
   const { can } = useAbilities()
   const rollback = useRollbackToDeploy(appName)
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const ref = target.commit_sha?.slice(0, 8) ?? target.deploy_id
   if (!can('deploy')) return null
 
@@ -44,6 +46,7 @@ function PinnedRollbackButton({
       confirmLabel={t('rollbackConfirm.confirm')}
       pendingLabel={t('rollbackOffer.pending')}
       pending={rollback.isPending}
+      confirmDisabled={schemaBlocked}
       error={rollback.error?.message ?? null}
       onOpenChange={(open) => {
         if (!open) rollback.reset()
@@ -66,6 +69,7 @@ function PinnedRollbackButton({
       }}
     >
       <RollbackImpactPanel
+        onBlockedChange={setSchemaBlocked}
         appName={appName}
         targetDeployId={target.deploy_id}
         enabled

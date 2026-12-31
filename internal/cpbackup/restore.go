@@ -125,6 +125,10 @@ type RestoreOptions struct {
 	BeforeInstall func() error
 	// MasterKey, when set, is checked against the snapshot's wrapped data keys.
 	MasterKey *KeyCheck
+	// ClockSkew bounds how far in the future a manifest time may be; zero means DefaultClockSkew.
+	ClockSkew time.Duration
+	// Pin, when set, is the manifest that was confirmed; any difference is refused before fetching.
+	Pin *ManifestPin
 
 	hook func(stage string) error
 }
@@ -139,6 +143,10 @@ type RestoreReport struct {
 	PreRestore    string   `json:"pre_restore,omitempty"`
 	// PreRestoreAlerting is where the previous alerting.db was kept, when one was replaced.
 	PreRestoreAlerting string `json:"pre_restore_alerting,omitempty"`
+	// Authenticated is true when the manifest signature was checked and matched.
+	Authenticated bool `json:"authenticated"`
+	// Skipped lists copies passed over when this one was picked from a prefix.
+	Skipped []string `json:"skipped,omitempty"`
 }
 
 // Restore downloads, verifies and decrypts a backup, then swaps it in
@@ -150,6 +158,9 @@ func Restore(ctx context.Context, src Source, opts RestoreOptions) (RestoreRepor
 	if err != nil {
 		return rep, err
 	}
+	if err := opts.Pin.check(m); err != nil {
+		return rep, err
+	}
 	rep.Manifest = m
 	rep.Checks = append(rep.Checks, Check{Name: "manifest", OK: true, Detail: fmt.Sprintf("install %s, schema %d, binary %s", m.InstallID, m.SchemaVersion, m.BinaryVersion)})
 
@@ -157,47 +168,16 @@ func Restore(ctx context.Context, src Source, opts RestoreOptions) (RestoreRepor
 	if err := os.MkdirAll(dir, 0o750); err != nil { //nolint:gosec // operator-controlled data dir
 		return rep, fmt.Errorf("create data dir: %w", err)
 	}
-	work, err := os.MkdirTemp(dir, ".restore-work-*")
+	work, err := os.MkdirTemp(dir, restoreWorkPrefix+"*")
 	if err != nil {
 		return rep, fmt.Errorf("create work dir: %w", err)
 	}
 	defer func() { _ = os.RemoveAll(work) }()
 
-	restored, restoredAlerting, err := fetchAndVerify(ctx, src, m, work, opts.Identities, &rep)
+	restored, restoredAlerting, err := verifyBackup(ctx, src, m, work, opts, &rep)
 	if err != nil {
 		return rep, err
 	}
-	if restoredAlerting != "" {
-		if err := checkIntegrity(ctx, restoredAlerting); err != nil {
-			return rep, fmt.Errorf("restored alerting database failed integrity check: %w", err)
-		}
-		rep.Checks = append(rep.Checks, Check{Name: "alerting", OK: true, Detail: "alerting.db integrity_check ok"})
-	} else {
-		rep.Checks = append(rep.Checks, Check{Name: "alerting", OK: true, Detail: "alerting.db not in backup, current file kept"})
-	}
-	version, err := store.InspectSnapshot(ctx, restored)
-	if err != nil {
-		return rep, fmt.Errorf("restored database failed integrity check: %w", err)
-	}
-	rep.SchemaVersion = version
-	rep.Checks = append(rep.Checks, Check{Name: "integrity", OK: true, Detail: "integrity_check ok"})
-	rep.Checks = append(rep.Checks, certCheck(ctx, restored))
-	latest, err := store.MaxSchemaVersion()
-	if err != nil {
-		return rep, err
-	}
-	if version > latest {
-		return rep, fmt.Errorf("%w: backup is at version %d, this binary supports up to %d", ErrNewerSchema, version, latest)
-	}
-	rep.Checks = append(rep.Checks, Check{Name: "schema_version", OK: true, Detail: fmt.Sprintf("version %d, this binary supports up to %d", version, latest)})
-	if opts.MasterKey != nil {
-		rep.Checks = append(rep.Checks, checkMasterKey(ctx, m, restored, *opts.MasterKey))
-	}
-	if err := checkInstall(ctx, m, restored, opts); err != nil {
-		return rep, err
-	}
-	rep.Checks = append(rep.Checks, Check{Name: "install_id", OK: true, Detail: "backup set id matches"})
-	rep.Checks = append(rep.Checks, instanceCheck(ctx, m, restored, opts.LivePath))
 	if opts.DryRun {
 		return rep, nil
 	}
@@ -260,6 +240,60 @@ func Restore(ctx context.Context, src Source, opts RestoreOptions) (RestoreRepor
 	return rep, nil
 }
 
+// verifyBackup runs every check a restore makes before it touches anything. Prefix
+// selection runs the same ones, so it never picks a copy that Restore would refuse.
+func verifyBackup(ctx context.Context, src Source, m Manifest, work string, opts RestoreOptions, rep *RestoreReport) (restored, restoredAlerting string, err error) {
+	skew := opts.ClockSkew
+	if skew <= 0 {
+		skew = DefaultClockSkew
+	}
+	if m.CreatedAt.After(nowUTC(opts).Add(skew)) {
+		return "", "", fmt.Errorf("%w: %s", ErrFutureBackup, m.CreatedAt.UTC().Format(time.RFC3339))
+	}
+	origin, authenticated, err := originCheck(m, opts.MasterKey)
+	if err != nil {
+		return "", "", err
+	}
+	rep.Authenticated = authenticated
+	rep.Checks = append(rep.Checks, origin)
+	restored, restoredAlerting, err = fetchAndVerify(ctx, src, m, work, opts.Identities, rep)
+	if err != nil {
+		return "", "", err
+	}
+	if restoredAlerting != "" {
+		if err := checkIntegrity(ctx, restoredAlerting); err != nil {
+			return "", "", fmt.Errorf("restored alerting database failed integrity check: %w", err)
+		}
+		rep.Checks = append(rep.Checks, Check{Name: "alerting", OK: true, Detail: "alerting.db integrity_check ok"})
+	} else {
+		rep.Checks = append(rep.Checks, Check{Name: "alerting", OK: true, Detail: "alerting.db not in backup, current file kept"})
+	}
+	version, err := store.InspectSnapshot(ctx, restored)
+	if err != nil {
+		return "", "", fmt.Errorf("restored database failed integrity check: %w", err)
+	}
+	rep.SchemaVersion = version
+	rep.Checks = append(rep.Checks, Check{Name: "integrity", OK: true, Detail: "integrity_check ok"})
+	rep.Checks = append(rep.Checks, certCheck(ctx, restored))
+	latest, err := store.MaxSchemaVersion()
+	if err != nil {
+		return "", "", err
+	}
+	if version > latest {
+		return "", "", fmt.Errorf("%w: backup is at version %d, this binary supports up to %d", ErrNewerSchema, version, latest)
+	}
+	rep.Checks = append(rep.Checks, Check{Name: "schema_version", OK: true, Detail: fmt.Sprintf("version %d, this binary supports up to %d", version, latest)})
+	if opts.MasterKey != nil {
+		rep.Checks = append(rep.Checks, checkMasterKey(ctx, m, restored, *opts.MasterKey))
+	}
+	if err := checkInstall(ctx, m, restored, opts); err != nil {
+		return "", "", err
+	}
+	rep.Checks = append(rep.Checks, Check{Name: "install_id", OK: true, Detail: "backup set id matches"})
+	rep.Checks = append(rep.Checks, instanceCheck(ctx, m, restored, opts.LivePath))
+	return restored, restoredAlerting, nil
+}
+
 func fetchAndVerify(ctx context.Context, src Source, m Manifest, work string, ids []age.Identity, rep *RestoreReport) (restored, alerting string, err error) {
 	cipherPath := filepath.Join(work, "backup.db.age")
 	if err := src.Fetch(ctx, cipherPath, m.SizeBytes); err != nil {
@@ -283,6 +317,9 @@ func fetchAndVerify(ctx context.Context, src Source, m Manifest, work string, id
 	}
 	if got.PlainSHA256 != m.PlainSHA256 || got.PlainSize != m.PlainSizeBytes {
 		return "", "", fmt.Errorf("%w: decrypted database differs from the manifest", ErrChecksumMismatch)
+	}
+	if err := checkBinding(got.Comment, m); err != nil {
+		return "", "", err
 	}
 	rep.Checks = append(rep.Checks, Check{Name: "decrypt", OK: true, Detail: "decrypted and plaintext checksum matches"})
 	switch m.Bundle {
@@ -309,6 +346,8 @@ type KeyCheck struct {
 	// Problem says why the key in place could not be opened here, such as a
 	// wrapped key whose key service is not reachable from this shell.
 	Problem string
+	// MAC signs a manifest payload under this key; nil when no key is usable.
+	MAC func([]byte) string
 	// Unwraps returns how many of wrapped unwrap under the key.
 	Unwraps func(wrapped [][]byte) int
 }
@@ -426,6 +465,8 @@ func readInstallID(ctx context.Context, path string) string {
 	return id
 }
 
+const asideSuffix = ".restore-aside"
+
 // swapPlan is a restored file staged beside its live path. Hard links keep the
 // live name in place until commit, so there is no moment without a database.
 type swapPlan struct {
@@ -448,7 +489,7 @@ func stageSwap(restored, live string, opts RestoreOptions) (swapPlan, error) {
 		}
 		return opts.hook(name)
 	}
-	staged, err := os.CreateTemp(dir, ".restore-*.tmp")
+	staged, err := os.CreateTemp(dir, restoreStagePrefix+"*.tmp")
 	if err != nil {
 		return swapPlan{}, fmt.Errorf("stage restored database: %w", err)
 	}
@@ -490,15 +531,29 @@ func stageSwap(restored, live string, opts RestoreOptions) (swapPlan, error) {
 }
 
 func (p *swapPlan) commit() error {
+	// The old WAL must not be replayed onto the new database, nor lost if the swap fails.
+	var moved []string
+	putBack := func() error {
+		var errs []error
+		for _, suffix := range moved {
+			errs = append(errs, os.Rename(p.live+suffix+asideSuffix, p.live+suffix))
+		}
+		return errors.Join(errs...)
+	}
 	for _, suffix := range []string{"-wal", "-shm"} {
-		if err := os.Remove(p.live + suffix); err != nil && !os.IsNotExist(err) {
-			return fmt.Errorf("remove stale %s file: %w", suffix, err)
+		if err := os.Rename(p.live+suffix, p.live+suffix+asideSuffix); err == nil {
+			moved = append(moved, suffix)
+		} else if !os.IsNotExist(err) {
+			return errors.Join(fmt.Errorf("set aside stale %s file: %w", suffix, err), putBack())
 		}
 	}
 	if err := os.Rename(p.staged, p.live); err != nil {
-		return fmt.Errorf("put restored database in place: %w", err)
+		return errors.Join(fmt.Errorf("put restored database in place: %w", err), putBack())
 	}
 	p.staged, p.committed = "", true
+	for _, suffix := range moved {
+		_ = os.Remove(p.live + suffix + asideSuffix)
+	}
 	syncDir(filepath.Dir(p.live))
 	return nil
 }
@@ -565,3 +620,6 @@ func syncDir(dir string) {
 		_ = d.Close()
 	}
 }
+
+// LocalInstallID is the backup set id of the database at path, empty when there is none.
+func LocalInstallID(ctx context.Context, path string) string { return readInstallID(ctx, path) }

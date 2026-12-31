@@ -817,7 +817,14 @@
     }
   },
   "approvalPrompt": {
-    "title": "デプロイの承認",
+    "title": "承認リクエスト",
+    "titleByAction": {
+      "deploy": "デプロイの承認",
+      "promote": "プロモートの承認",
+      "delete_app": "削除の承認",
+      "restore_app": "復元の承認",
+      "release_group": "リリースの承認"
+    },
     "checking": "リクエストを読み込んでいます...",
     "loadError": "このリクエストを読み込めませんでした。アクセス権がない可能性があります。",
     "decided": "このリクエストはすでに処理されたか、期限切れです。",
@@ -829,8 +836,9 @@
     "askedBy": "依頼者",
     "changes": "変更内容",
     "done": "完了",
-    "stepUpReason": "{{app}} のデプロイを承認するには、本人確認が必要です。",
+    "stepUpReason": "{{app}} のこのリクエストを承認するには、本人確認が必要です。",
     "change": {
+      "release_group": "グループをリリース",
       "deploy": "{{image}} をデプロイ",
       "promote": "{{image}} をプロモート",
       "delete_app": "アプリを削除",
@@ -846,12 +854,18 @@
   "approvalBanner": {
     "approved": "承認しました: {{app}} は {{image}} を対象にするようになりました。",
     "approveError": "承認できませんでした。",
-    "rejected": "デプロイの承認を却下しました。",
+    "rejected": "承認リクエストを却下しました。",
     "rejectError": "却下できませんでした。",
     "titleDeploy": "デプロイ先:",
     "titlePromote": "プロモーション先:",
     "awaiting": "は承認待ちです。",
     "requestedBy": "{{name}} がリクエストしました。この環境は保護されています。デプロイするには、別の、十分な権限を持つユーザーが承認する必要があります。",
+    "requestedByAction": {
+      "delete_app": "{{name}} がリクエストしました。この環境は保護されています。アプリを削除するには、別の、十分な権限を持つユーザーが承認する必要があります。",
+      "restore_app": "{{name}} がリクエストしました。この環境は保護されています。アプリを復元するには、別の、十分な権限を持つユーザーが承認する必要があります。"
+    },
+    "progressAction": "これまでに {{required}} 人中 {{received}} 人の異なる承認者が承認しました。最後の承認者が承認すると操作が実行されます。",
+    "approvedRestore": "承認しました: {{app}} は復元され、停止しています。準備ができたら起動してください。",
     "reject": "却下",
     "approve": "承認",
     "approving": "承認中...",
@@ -1313,5 +1327,13 @@
     "placeholder": "短いメモを追加（例: このデプロイには戻さない）",
     "save": "メモを保存",
     "failed": "メモを保存できませんでした。"
+  },
+  "perDay": {
+    "title": "1日あたりのデプロイ (UTC)",
+    "day": "{{date}}: 成功 {{succeeded}}、失敗 {{failed}}"
+  },
+  "specResult": {
+    "failed": "失敗",
+    "started": "開始済み"
   }
 }

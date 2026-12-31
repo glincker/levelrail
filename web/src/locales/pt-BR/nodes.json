@@ -65,13 +65,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "Binário do agent",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "Serviço"
     },
     "podmanLabel": "Executar com Podman",
     "podmanHint": "Podman rootful. O agent monta /run/podman/podman.sock, então o socket precisa ser ativado antes (comando abaixo).",
     "podmanSocketLabel": "Pré-requisito do Podman (execute uma vez na nova máquina)",
     "binaryLabel": "Ou execute o binário do agent",
     "binaryHint": "Para uma máquina em que o container do agent não pode rodar o Docker, ou quando você mesmo gerencia o serviço.",
+    "serviceLabel": "Instalar como serviço systemd",
+    "serviceHint": "Execute as duas linhas na nova máquina Linux. O script instala o Docker se faltar, baixa o agent e o inicia.",
     "tokenLabel": "Token de adesão",
     "fallbackLabel": "Comando de registro",
     "fallbackHint": "Este plano de controle não retornou comandos prontos, então este foi montado a partir do endereço acima.",
@@ -1187,6 +1190,7 @@
       "fault": "Falha de hardware:",
       "ok": "Nenhuma falha de hardware encontrada.",
       "notRead": "Estado do hardware não lido",
+      "okPartial": "Nenhuma falha encontrada no que foi lido. Alguns discos não puderam ser verificados.",
       "partial": "A cobertura é parcial (sem SMART de disco ou agente em contêiner)."
     },
     "title": "Histórico de saúde",
@@ -1622,5 +1626,17 @@
     "unreadable": "Não é possível ler agora.",
     "keptPrevious": "Não é possível ler agora. A cópia aceita é mantida.",
     "same": "Nada difere da referência."
+  },
+  "paste": {
+    "ssh": {
+      "label": "Cole um comando SSH",
+      "accepts": "comandos ssh, endereços ssh:// e um bloco Host de uma configuração SSH",
+      "what": "destino SSH",
+      "key": "O caminho do arquivo de chave foi ignorado, escolha ou cole a chave no próximo passo.",
+      "refused": {
+        "route": "ProxyJump, ProxyCommand e opções semelhantes mudam a rota e não são compatíveis.",
+        "several": "Há vários blocos Host, cole apenas um."
+      }
+    }
   }
 }

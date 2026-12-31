@@ -98,7 +98,7 @@ Usage:
   levelrail-cli logs saved run <id> [--limit N]
   levelrail-cli logs saved delete <id>
   levelrail-cli logs alert-from <app>[,<app>...] --name NAME (--count N | --per-minute R) [--q T] [--regex RE] [--level L] [--field k=v]...
-        [--window 5m] [--cooldown 15m] [--severity S] [--channel ID | --notify-url URL --notify-kind K]
+        [--window 5m] [--cooldown 15m] [--severity S] [--channel ID|NAME | --notify-url URL --notify-kind K]
 
 signatures clusters similar error lines (numbers, ids and timestamps are
 normalised away) and prints the top clusters with counts. --new compares with

@@ -67,6 +67,18 @@ A failed drill fires the platform-wide `restore_drill_failed` alert rule. Create
 
 While any resource is failing, the drill history card shows a **Fix the failing restore drill** action. It re-checks the latest drill of every resource and, from the first failure's error, says which of these it is: rejected credentials (update the access key on the backup target), an unreachable destination (check the endpoint and use **Test connection**), a full host disk (use **Clean up unused Docker data**), a missing or damaged object (take a new backup), or something else (open the failed drill for its stage and error). **Re-check** clears it once the next drill passes. The same fix is listed by `levelrail-cli fixes list --subject backup`.
 
+## Check the restored data
+
+A drill proves the backup loads. An assertion also proves it holds what you expect: each drill runs your query against the restored copy and fails when the result does not match. `--op` is `true`, `equals` or `at_least`.
+
+```bash
+levelrail-cli databases drill-assert mydb --sql "SELECT count(*) FROM users" --op at_least --expected 1
+levelrail-cli databases drill-assert mydb          # show it
+levelrail-cli databases drill-assert mydb --clear  # remove it
+```
+
+In the dashboard, set it on the drill schedule in the database's **Backups** section.
+
 ## Prove one app's restore
 
 `levelrail-cli apps drill <app>` runs a restore drill for every volume and database the app owns, one after another, on each resource's newest succeeded backup. It exits `0` when every drill passes and `1` when any fails or has no backup to drill. `--timeout` (default 30 minutes) caps the wait, and `--json` prints `{app, passed, resources, proof}`.

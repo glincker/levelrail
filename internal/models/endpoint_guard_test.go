@@ -105,3 +105,16 @@ func TestEndpointTransportOptOutStopsPooledConnection(t *testing.T) {
 		t.Fatalf("GET after opting out = %v, want ErrEndpointPrivate", err)
 	}
 }
+
+func TestEndpointDialControlRefusesThisServer(t *testing.T) {
+	t.Setenv(EndpointAllowPrivateEnv, "false")
+	t.Setenv("APP_NOTIFY_ALLOW_PRIVATE_NETWORKS", "false")
+	t.Setenv("APP_OUTBOUND_ALLOW_SERVER_ADDRESS", "")
+	t.Setenv("APP_PUBLIC_HOST", "203.0.112.7")
+	if err := endpointDialControl("tcp", "203.0.112.7:5432", nil); !errors.Is(err, ErrEndpointPrivate) {
+		t.Errorf("own address: err = %v, want ErrEndpointPrivate", err)
+	}
+	if err := endpointDialControl("tcp", "203.0.112.7:443", nil); err != nil {
+		t.Errorf("own ingress port: %v", err)
+	}
+}

@@ -133,7 +133,7 @@ func TestAutoHostHistorySurvivesRestart(t *testing.T) {
 
 	rt := boot("192.0.2.10", "192.0.2.10")
 	const old = "web.198-51-100-7.sslip.io"
-	if got := rt.standaloneDomainOwner(ctx, old); got == "" {
+	if got := rt.standaloneDomainOwner(ctx, old, nil); got == "" {
 		t.Error("an earlier automatic name must stay claimed for standalone domains")
 	}
 	claims, err := rt.routeClaims(ctx)

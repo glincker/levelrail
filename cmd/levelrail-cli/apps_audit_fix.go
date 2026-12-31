@@ -97,7 +97,7 @@ func pickMemoryLimits(plan *apiclient.FleetMemoryPlan, names []string) ([]apicli
 }
 
 func printMemoryPlan(out io.Writer, plan apiclient.FleetMemoryPlan) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tNOW\tP95\tP99\tPEAK\tHISTORY\tCONFIDENCE\tNEW LIMIT\tNOTE")
 	for _, a := range plan.Apps {
 		usage := func(n int64) string {

@@ -78,7 +78,7 @@ func printExportTable(out io.Writer, dests []apiclient.ExportDestinationResource
 		_, _ = fmt.Fprintln(out, "no export destinations")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tENABLED\tSENT\tDROPPED\tQUEUE\tCIRCUIT\tLAST SUCCESS\tLAST ERROR")
 	for _, d := range dests {
 		circuit := "closed"

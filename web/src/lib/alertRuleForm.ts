@@ -110,6 +110,10 @@ export const ALERT_KIND_OPTIONS: AlertKindOption[] = [
   labeled('deploy_duration_regression', GaugeGlassIcon),
   { value: 'secret_expiring', Icon: ShieldAlertGlassIcon },
   { value: 'cost_anomaly', Icon: GaugeGlassIcon },
+  labeled('queue_backlog', GaugeGlassIcon),
+  labeled('queue_failures', GaugeGlassIcon),
+  labeled('replica_lag', ArchiveGlassIcon),
+  labeled('backup_duration', ArchiveGlassIcon),
 ]
 
 function comparatorOption(value: Comparator, key: string) {
@@ -134,6 +138,16 @@ const requiredNumber = {
 
 // One flat form model for every kind: fields stay registered and only the
 // selected kind's fields are validated and sent.
+const DATABASE_RESOURCE_PREFIX = 'database:'
+
+const databaseResourceId = (name: string | undefined) =>
+  name ? DATABASE_RESOURCE_PREFIX + name : undefined
+
+const databaseFromResourceId = (id: string | undefined) =>
+  id?.startsWith(DATABASE_RESOURCE_PREFIX)
+    ? id.slice(DATABASE_RESOURCE_PREFIX.length)
+    : ''
+
 export const alertRuleFormSchema = z
   .object({
     name: z
@@ -179,6 +193,10 @@ export const alertRuleFormSchema = z
       'deploy_duration_regression',
       'secret_expiring',
       'cost_anomaly',
+      'queue_backlog',
+      'queue_failures',
+      'replica_lag',
+      'backup_duration',
     ]),
     metric: z.string().trim(),
     comparator: z.enum(['>', '<', '>=', '<=']),
@@ -187,6 +205,7 @@ export const alertRuleFormSchema = z
     restartCountThreshold: z.coerce.number(requiredNumber),
     restartWindow: z.string().trim(),
     trafficDomain: z.string().trim(),
+    thresholdDatabase: z.string().optional(),
     scheduledTaskId: z.string(),
     backupResourceKind: z.enum(['database', 'volume', '']),
     backupDatabaseName: z.string(),
@@ -225,8 +244,37 @@ export const alertRuleFormSchema = z
       data.kind === 'deploy_duration_regression' ||
       data.kind === 'secret_expiring' ||
       data.kind === 'cost_anomaly' ||
-      data.kind === 'budget_threshold'
+      data.kind === 'budget_threshold' ||
+      data.kind === 'replica_lag' ||
+      data.kind === 'backup_duration'
     ) {
+      return
+    }
+
+    if (data.kind === 'queue_backlog' || data.kind === 'queue_failures') {
+      if (!data.metric.startsWith('queue:')) {
+        ctx.addIssue({
+          code: 'custom',
+          message: alertLibT('validation.chooseQueue'),
+          path: ['metric'],
+        })
+      }
+      if (!Number.isInteger(data.threshold) || data.threshold < 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: alertLibT('validation.zeroOrMore'),
+          path: ['threshold'],
+        })
+      }
+      // Failures are counted within a window, so it cannot be left empty.
+      const needed = data.kind === 'queue_failures' || data.forDuration !== ''
+      if (needed && !GO_DURATION_REGEX.test(data.forDuration)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: alertLibT('validation.duration', { example: '5m, 10m' }),
+          path: ['forDuration'],
+        })
+      }
       return
     }
 
@@ -446,6 +494,7 @@ export const ALERT_RULE_DEFAULT_VALUES: AlertRuleFormInput = {
   restartCountThreshold: 5,
   restartWindow: '5m',
   trafficDomain: '',
+  thresholdDatabase: '',
   scheduledTaskId: '',
   backupResourceKind: '',
   backupDatabaseName: '',
@@ -478,7 +527,16 @@ export function buildAlertRuleRequest(
     req.restart_count_threshold = values.restartCountThreshold
   } else if (isDaysOnlyKind(values.kind)) {
     req.threshold = values.threshold
+  } else if (
+    values.kind === 'queue_backlog' ||
+    values.kind === 'queue_failures'
+  ) {
+    req.metric = values.metric
+    req.threshold = values.threshold
+    req.for_duration = values.forDuration.trim() || undefined
   } else if (values.kind === 'threshold') {
+    // Kept when undefined: an edit sends it as empty, moving the rule back to the app.
+    req.resource_id = databaseResourceId(values.thresholdDatabase)
     req.metric = values.metric.trim()
     req.comparator = values.comparator
     req.threshold = values.threshold
@@ -533,6 +591,7 @@ export function alertRuleToFormValues(rule: AlertRule): AlertRuleFormInput {
     restartCountThreshold: rule.restart_count_threshold,
     restartWindow: rule.restart_window ?? '',
     trafficDomain: domainFromResourceId(rule.resource_id),
+    thresholdDatabase: databaseFromResourceId(rule.resource_id),
     scheduledTaskId: rule.scheduled_task_id ?? '',
     backupResourceKind: rule.backup_resource_kind ?? '',
     backupDatabaseName: rule.backup_database_name ?? '',

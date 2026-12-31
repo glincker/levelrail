@@ -34,7 +34,7 @@ func runDeploymentsCalendar(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stdout, "nothing in this range")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "START\tEND\tKIND\tAPP\tSTATUS\tTITLE")
 		for _, e := range cal.Events {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", e.Start.Format(time.RFC3339), e.End.Format(time.RFC3339),

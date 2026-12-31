@@ -249,8 +249,10 @@
     "colP95": "p95",
     "colErrors": "エラー",
     "colDeployed": "デプロイ日時",
+    "colCost": "今月のコスト",
     "colTls": "TLS",
     "tlsNone": "ドメインなし",
+    "tlsNoCert": "証明書は未発行です",
     "selectApp": "{{name}}を選択",
     "count_one": "{{count}} 件のアプリ",
     "count_other": "{{count}}件のアプリ",
@@ -416,7 +418,12 @@
     "pendingTitle": "アプリ「{{name}}」を削除しました。クリーンアップは保留中です。",
     "pendingDescription": "コンテナはまだ削除されていません({{reason}})。クリーンアップは自動的に再試行されます。",
     "dependents": "次のアプリはこのアプリに依存しており、動作しなくなる可能性があります: {{apps}}",
-    "dependentsUnknown": "依存しているアプリを確認できませんでした。"
+    "dependentsUnknown": "依存しているアプリを確認できませんでした。",
+    "cliNote": "先にコピーをエクスポートするか、ターミナルから削除できます。",
+    "cliTitle": "CLIから削除",
+    "cliExport": "先にアプリをエクスポート",
+    "cliDelete": "アプリを削除",
+    "heldTitle": "{{name}} の削除は承認待ちです"
   },
   "cascadeDelete": {
     "label": "中のすべても削除する",
@@ -578,7 +585,8 @@
         "team": "チーム",
         "auditLog": "監査ログ",
         "incidents": "インシデント",
-        "recover": "復旧"
+        "recover": "復旧",
+        "timeMachine": "タイムマシン"
       }
     },
     "pins": {
@@ -2017,7 +2025,10 @@
     "replace": "新しいリンク",
     "revoke": "取り消す",
     "linkLabel": "カレンダーフィードのリンク",
-    "shownOnce": "表示は一度だけなので、今すぐコピーしてください。このリンクを知っている人は誰でもフィードを閲覧できます。"
+    "shownOnce": "表示は一度だけなので、今すぐコピーしてください。このリンクを知っている人は誰でもフィードを閲覧できます。",
+    "replaceTitle": "カレンダーのリンクを置き換えますか？",
+    "revokeTitle": "カレンダーのリンクを取り消しますか？",
+    "breaksSubscribers": "現在のリンクを購読しているすべてのカレンダーが更新されなくなります。"
   },
   "sheet": {
     "minimize": "最小化",
@@ -2227,5 +2238,61 @@
     "addTarget": "バックアップ先を追加",
     "failed": "{{name}} は作成されましたが、バックアップは有効になりませんでした。バックアップタブで有効にしてください。"
   },
-  "addChannel": "チャンネルを追加"
+  "addChannel": "チャンネルを追加",
+  "whyDisabled": {
+    "name": "名前を入力してください。",
+    "nameTaken": "その名前は使用されています。",
+    "nameInvalid": "先に名前を修正してください。",
+    "url": "URL を入力してください。",
+    "port": "先にポートを修正してください。",
+    "env": "先に環境変数を修正してください。",
+    "database": "先にデータベース設定を修正してください。",
+    "values": "必須の値を入力してください。",
+    "acknowledge": "先に要件を確認してください。",
+    "loading": "読み込み中です。",
+    "recipients": "招待する新しい相手がいません。"
+  },
+  "createCommand": {
+    "button": "コマンドとしてコピー",
+    "copy": "コピー",
+    "notInCommand": "このコマンドに含まれない項目（ダッシュボードで設定してください）:",
+    "notes": {
+      "env": "環境変数 {{detail}}",
+      "secret": "シークレット {{detail}}",
+      "health": "ヘルスチェックのその他の設定",
+      "project": "プロジェクト {{detail}}",
+      "domains": "その他のドメイン: {{detail}}",
+      "https": "HTTPS 証明書（ドメインが必要）",
+      "database": "新しいデータベースの作成と接続: {{detail}}",
+      "link": "アプリ {{detail}} への接続",
+      "repoConnection": "自動デプロイ用のリポジトリ接続",
+      "timeZone": "タイムゾーン {{detail}}",
+      "buildType": "{{detail}} ビルド",
+      "httpOrChained": "HTTP ジョブと連結ジョブ",
+      "setVariable": "実行前に変数 {{detail}} を設定してください",
+      "field": "{{detail}}",
+      "name": "名前",
+      "publishedPorts": "追加の公開ポート",
+      "command": "起動コマンド",
+      "resources": "リソース上限",
+      "registryCredential": "レジストリのログイン",
+      "timeout": "時間制限",
+      "retries": "再試行",
+      "catchUp": "停止後の追いつき実行",
+      "memory": "メモリ上限",
+      "cpu": "CPU 上限",
+      "warnAfter": "実行遅延の警告",
+      "alertOnFailure": "失敗時のアラート",
+      "retention": "実行履歴の保持",
+      "heartbeat": "ハートビートの URL",
+      "scheduledTask": "監視対象のスケジュールジョブ",
+      "resource": "監視対象のリソース",
+      "backupResource": "監視対象のバックアップ",
+      "slo": "サービスレベル目標"
+    }
+  },
+  "held": {
+    "message": "承認待ちです。まだ何も変更されていません。",
+    "link": "承認一覧を見る"
+  }
 }

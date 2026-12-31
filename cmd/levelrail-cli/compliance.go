@@ -202,7 +202,7 @@ func runEvidenceList(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no evidence packs")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tFROM\tTO\tSIZE\tCREATED")
 		for _, p := range packs {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\n", p.ID, p.Status, p.RangeFrom, p.RangeTo, p.SizeBytes, p.CreatedAt)
@@ -292,7 +292,7 @@ func runReviewList(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stdout, "no access reviews")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tDUE\tOVERDUE\tDECIDED\tREVOKE")
 		for _, r := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%d/%d\t%d\n", r.ID, r.Name, r.Status, r.DueAt, r.Overdue, r.Decided, r.Total, r.ToRevoke)
@@ -311,7 +311,7 @@ func runReviewShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return c.fail(fmt.Errorf("get access review: %w", err))
 	}
 	return c.render(d, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ITEM\tKIND\tSUBJECT\tROLE\tLAST ACTIVE\tDECISION")
 		for _, it := range d.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Kind, it.Label, it.Role, it.LastActiveAt, it.Decision)

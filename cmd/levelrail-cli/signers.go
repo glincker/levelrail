@@ -102,7 +102,7 @@ func printSigners(out io.Writer, list []apiclient.TrustedSigner) {
 		_, _ = fmt.Fprintln(out, "no trusted signers")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tLABEL\tISSUER\tSUBJECT")
 	for _, s := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", s.Kind, s.Label, s.Issuer, s.Subject)

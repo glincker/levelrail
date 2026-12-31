@@ -76,6 +76,32 @@ func TestDomainChecks(t *testing.T) {
 	}
 }
 
+func TestChecksHideInternalDetails(t *testing.T) {
+	dialErr := errors.New("dial tcp 10.1.2.3:5000: connect: connection refused")
+	for _, publicIP := range []string{"203.0.113.9", ""} {
+		env := Env{
+			LookupHost: func(context.Context, string) ([]string, error) { return []string{"10.1.2.3", "8.8.8.8"}, nil },
+			PublicIP: func(context.Context) (string, error) {
+				if publicIP == "" {
+					return "", errors.New("offline")
+				}
+				return publicIP, nil
+			},
+			Image: fakeImage{err: dialErr},
+			Git:   fakeGit{fmt.Errorf("clone: %w", dialErr)},
+		}
+		rep := Run(context.Background(), Request{Domains: []string{"a.example.com"}, Image: "acme/web:1", GitURL: "https://x/y.git"}, env)
+		if c := find(t, rep, "dns:a.example.com"); !strings.Contains(c.Reason, "a private address") || !strings.Contains(c.Reason, "8.8.8.8") {
+			t.Errorf("dns reason = %q", c.Reason)
+		}
+		for _, id := range []string{"dns:a.example.com", "image", "git"} {
+			if c := find(t, rep, id); strings.Contains(c.Reason, "10.1.2.3") || strings.Contains(c.Reason, "refused") {
+				t.Errorf("%s leaks internal detail: %q", id, c.Reason)
+			}
+		}
+	}
+}
+
 func TestHostPort(t *testing.T) {
 	env := Env{HostPortHolder: func(_ context.Context, _ string, p int) (string, bool, error) {
 		return "app web", p == 8080, nil
@@ -325,5 +351,35 @@ func TestSmartHTTPChecker(t *testing.T) {
 	}
 	if err := c.Check(ctx, "git@github.com:a/b.git", ""); !errors.Is(err, ErrGitUnverifiable) {
 		t.Fatalf("ssh: %v", err)
+	}
+}
+
+type notFoundTransport struct{}
+
+func (notFoundTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody, Request: req}, nil
+}
+
+func TestRegistryInspectorBoundsCache(t *testing.T) {
+	t.Setenv("APP_PREFLIGHT_IMAGE_CACHE_MAX_REF_LEN", "16")
+	t.Setenv("APP_PREFLIGHT_IMAGE_CACHE_MAX_ENTRIES", "2")
+	lim := LimitsFromEnv()
+	insp := &RegistryInspector{
+		Client: &http.Client{Transport: notFoundTransport{}}, TTL: time.Minute,
+		MaxRefLen: lim.ImageCacheMaxRefLen, MaxEntries: lim.ImageCacheMaxEntries,
+	}
+	for _, ref := range []string{"a", "b", "c", "this-ref-is-longer-than-sixteen"} {
+		if _, err := insp.Inspect(context.Background(), ref); !errors.Is(err, ErrImageNotFound) {
+			t.Fatalf("Inspect(%q) = %v, want not found", ref, err)
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if len(insp.cache) != 2 {
+		t.Fatalf("cached = %d, want 2", len(insp.cache))
+	}
+	for _, ref := range []string{"b", "c"} {
+		if _, ok := insp.cache[ref]; !ok {
+			t.Fatalf("%q evicted, want the oldest gone", ref)
+		}
 	}
 }

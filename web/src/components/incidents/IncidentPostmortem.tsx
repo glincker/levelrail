@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -6,13 +7,17 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { formatAbsoluteTime } from '@/lib/relativeTime'
+import { copyText } from '@/lib/clipboard'
+import { incidentMarkdown } from '../../lib/incidentMarkdown'
 import {
   useDraftPostmortem,
   usePostmortem,
   usePublishPostmortem,
   useSavePostmortem,
 } from '../../queries/incidentPostmortem'
+import { downloadIncidentCase } from '../../queries/incidents'
 import type {
+  Incident,
   IncidentPostmortem as Postmortem,
   PostmortemEditInput,
 } from '../../types/incident'
@@ -223,11 +228,43 @@ function Editor({ pm }: { pm: Postmortem }) {
 }
 
 // Shown for resolved incidents only; every text field renders as plain text.
-export function IncidentPostmortem({ id }: { id: string }) {
+export function IncidentPostmortem({
+  id,
+  incident,
+}: {
+  id: string
+  incident?: Incident
+}) {
   const { t } = useTranslation('monitors')
   const query = usePostmortem(id)
   const draft = useDraftPostmortem(id)
+  const download = useMutation({ mutationFn: downloadIncidentCase })
   const pm = query.data
+  const copyMarkdown = (saved: Postmortem, inc: Incident) => {
+    const field = (f: TextField) => ({
+      title: t(`incidents.postmortem.fields.${f}`),
+      body: saved[f],
+    })
+    const text = incidentMarkdown({
+      title: inc.title,
+      window: t('incidents.postmortem.window', {
+        start: formatAbsoluteTime(saved.impact_start),
+        end: saved.impact_end
+          ? formatAbsoluteTime(saved.impact_end)
+          : t('incidents.postmortem.ongoing'),
+      }),
+      sections: FIELDS.map(field),
+      timelineTitle: t('incidents.timeline'),
+      timeline: (inc.timeline ?? []).map((e) => ({
+        at: formatAbsoluteTime(e.created_at),
+        author: e.author,
+        body: e.body,
+      })),
+      actionsTitle: t('incidents.postmortem.fields.action_items'),
+      actions: saved.action_items,
+    })
+    void copyText(text, undefined, { title: t('incidents.postmortem.copied') })
+  }
   return (
     <section
       aria-labelledby={`pm-title-${id}`}
@@ -242,7 +279,37 @@ export function IncidentPostmortem({ id }: { id: string }) {
             {t(`incidents.postmortem.state.${pm.state}`)}
           </Badge>
         ) : null}
+        {pm && incident ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="ml-auto"
+            onClick={() => {
+              copyMarkdown(pm, incident)
+            }}
+          >
+            {t('incidents.postmortem.copyMarkdown')}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className={pm && incident ? undefined : 'ml-auto'}
+          disabled={download.isPending}
+          onClick={() => {
+            download.mutate(id)
+          }}
+        >
+          {t('incidents.postmortem.downloadCase')}
+        </Button>
       </div>
+      {download.error ? (
+        <p role="alert" className="text-xs text-destructive">
+          {download.error.message}
+        </p>
+      ) : null}
       {query.isError ? (
         <p role="alert" className="text-xs text-destructive">
           {query.error.message}

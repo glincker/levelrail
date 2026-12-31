@@ -17,7 +17,11 @@
     "slo_burn": "Tasa de consumo del SLO",
     "version_skew": "Actualización de versión disponible",
     "budget_threshold": "Umbral de presupuesto",
-    "deploy_duration_regression": "Regresión en la duración del despliegue"
+    "deploy_duration_regression": "Regresión en la duración del despliegue",
+    "queue_backlog": "Cola acumulada",
+    "queue_failures": "Fallos en la cola",
+    "replica_lag": "Retraso de la copia de base de datos",
+    "backup_duration": "Copia de seguridad demasiado lenta"
   },
   "comparators": {
     "gt": "> (mayor que)",
@@ -48,6 +52,20 @@
     "addressRequired": "La dirección de destino es obligatoria",
     "destinationRequired": "El destino es obligatorio",
     "email": "Debe ser una dirección de correo válida",
-    "url": "Debe ser una URL válida"
+    "url": "Debe ser una URL válida",
+    "chooseQueue": "Elija una cola",
+    "zeroOrMore": "Introduzca un entero de 0 o más"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: más de {{count}} trabajos en espera durante {{window}}",
+    "queue_failures": "{{queue}}: más de {{count}} trabajos fallidos en {{window}}",
+    "replica_lag": "Una copia de lectura de una base de datos supera el límite de retraso (toda la plataforma)",
+    "backup_duration": "Una copia de seguridad tarda mucho más de lo habitual (toda la plataforma)"
+  },
+  "value": {
+    "queue_backlog": "{{count}} en espera",
+    "queue_failures": "{{count}} fallidos",
+    "replica_lag": "Copias retrasadas: {{count}}",
+    "backup_duration": "Copias de seguridad lentas: {{count}}"
   }
 }

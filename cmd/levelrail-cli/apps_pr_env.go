@@ -76,7 +76,7 @@ func printPREnvHuman(stdout io.Writer, overrides []apiclient.PRPreviewEnvOverrid
 		_, _ = fmt.Fprintln(stdout, "no pull request env overrides")
 		return
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKEY\tVALUE\tSECRET")
 	for _, o := range overrides {
 		value := o.Value

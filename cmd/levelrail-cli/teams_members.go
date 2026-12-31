@@ -39,7 +39,7 @@ func runMembers(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		}
 		members, err := c.client.ListTeamMembers(context.Background(), c.args[0])
 		return c.finish(stdout, stderr, members, err, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "USER ID\tEMAIL\tNAME\tROLE")
 			for _, m := range members {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", m.UserID, m.Email, m.DisplayName, m.Role)
@@ -82,6 +82,7 @@ func teamInvitesUsage(prog string) string {
   %[1]s teams invites list <team>
   %[1]s teams invites create <team> --role ROLE [--email ADDR] [--expires-in-hours N] [--project P1,P2] [--expires 72h]
         no --email makes a single use link anyone holding it can redeem
+        get <team> from "teams list"; the default team is org_default
   %[1]s teams invites resend <team> <invite-id>    new link for a pending or expired invite
   %[1]s teams invites revoke <team> <invite-id>
   %[1]s teams invites accept <token>               join with the signed in profile's account
@@ -109,7 +110,7 @@ func runTeamInvites(prog string, args []string, stdout, stderr io.Writer, lookup
 	case "create":
 		var req apiclient.CreateTeamInviteRequest
 		var projects, expires string
-		c, code, ok := parseTeamsCmd(prog, "teams invites create", "teams invites create <team> --role ROLE [--email ADDR] [--project P1,P2] [--expires 72h]", 1, rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		c, code, ok := parseTeamsCmd(prog, "teams invites create", "teams invites create <team> --role ROLE [--email ADDR] [--project P1,P2] [--expires 72h]\n\nGet <team> from the teams list command; the default team is org_default.", 1, rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
 			fs.StringVar(&projects, "project", "", "landing project only, the role applies to the whole team (comma separated ids, first one first)")
 			fs.StringVar(&expires, "expires", "", "shorter expiry such as 72h (rounded up to whole hours)")
 			fs.StringVar(&req.Role, "role", "developer", "admin, developer or viewer")
@@ -168,6 +169,8 @@ func printNewTeamInvite(out io.Writer, inv apiclient.TeamInviteResource) {
 	_, _ = fmt.Fprintf(out, "\nShare once, it is not shown again:\n  %s\n", inviteShareText(inv))
 	if inv.EmailQueued {
 		_, _ = fmt.Fprintf(out, "The link is also being emailed to %s.\n", inv.Email)
+	} else if inv.Email != "" {
+		_, _ = fmt.Fprintf(out, "Not emailed: send it to %s yourself.\n", inv.Email)
 	}
 }
 
@@ -179,7 +182,7 @@ func inviteShareText(inv apiclient.TeamInviteResource) string {
 }
 
 func printTeamInvites(out io.Writer, invites []apiclient.TeamInviteResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tEMAIL\tROLE\tSTATUS\tEXPIRES")
 	for _, i := range invites {
 		email := i.Email

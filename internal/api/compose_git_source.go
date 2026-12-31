@@ -380,6 +380,12 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "repo_url is required")
 		return
 	}
+	repoURL, err := rt.unmaskRepoURL(r.Context(), name, req.RepoURL)
+	if err != nil {
+		rt.internalError(w, "api: compose git source failed", err, slog.String("name", name))
+		return
+	}
+	req.RepoURL = repoURL
 	if err := requireHTTPOrHTTPSScheme(req.RepoURL); err != nil && !gitsshkey.IsSSHURL(req.RepoURL) {
 		writeError(w, http.StatusBadRequest, "repo_url must use http, https or ssh")
 		return

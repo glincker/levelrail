@@ -114,7 +114,7 @@ func printAccessDone(w io.Writer, dry bool, verb, id string) {
 }
 
 func printCloudflareAccess(w io.Writer, l apiclient.CloudflareAccessList) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tDOMAIN\tTYPE\tSESSION\tMANAGED\tWHO")
 	for _, a := range l.Apps {
 		var who []string

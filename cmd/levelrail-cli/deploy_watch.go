@@ -51,6 +51,32 @@ func sanitizeServerText(s string) string {
 	}, s)
 }
 
+// safeLogText is sanitizeServerText for log output: line breaks and tabs stay.
+func safeLogText(s string) string {
+	lines := strings.Split(s, "\n")
+	for i, l := range lines {
+		cells := strings.Split(l, "\t")
+		for j, c := range cells {
+			cells[j] = sanitizeServerText(c)
+		}
+		lines[i] = strings.Join(cells, "\t")
+	}
+	return strings.Join(lines, "\n")
+}
+
+// termWriter strips terminal controls from everything written through it, so server
+// text cannot drive the terminal. Never wrap JSON output or our own colored text.
+func termWriter(w io.Writer) io.Writer { return termSafe{w} }
+
+type termSafe struct{ w io.Writer }
+
+func (t termSafe) Write(p []byte) (int, error) {
+	if _, err := io.WriteString(t.w, safeLogText(string(p))); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
 // watchPhase is one phase of a deploy folded from its events.
 type watchPhase struct {
 	Code   string

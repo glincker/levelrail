@@ -18,6 +18,8 @@ import {
   StaleFixError,
   envBinding,
   patchApp,
+  readyEnvChanges,
+  stillOffered,
   type EnvBinding,
 } from '../lib/diagnosisFix'
 import { createAppConnection, appConnectionKeys } from './appConnections'
@@ -103,8 +105,9 @@ export interface ApplyDiagnosisFixInput {
 
 // Applies a fix client side through the ordinary app update path: fetch the
 // current app, patch the fields the fix names, PUT it back with the caller's
-// own permissions, then optionally redeploy.
-export function useApplyDiagnosisFix(appName: string) {
+// own permissions, then optionally redeploy. deployId is the attempt the fix
+// was diagnosed for.
+export function useApplyDiagnosisFix(appName: string, deployId?: string) {
   const queryClient = useQueryClient()
   const warnImage = useImageWarningToast()
   return useMutation({
@@ -119,6 +122,13 @@ export function useApplyDiagnosisFix(appName: string) {
           redeploy,
         )
         return
+      }
+      const ready = readyEnvChanges(fix.changes)
+      if (ready.length > 0) {
+        const now = await fetchDiagnosis(appName, deployId)
+        const gone = ready.find((c) => !stillOffered(now, c))
+        if (gone)
+          throw new StaleFixError(`${gone.field} is no longer suggested`)
       }
       const current = await fetchApp(appName)
       const saved = await updateApp(patchApp(current, fix.changes, inputs))

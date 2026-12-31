@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"reflect"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -19,26 +21,69 @@ import (
 // AuditActionAlertAction is the audit action for an alert rule running its action.
 const AuditActionAlertAction = "alert.action"
 
-// authorizeRuleAction gates who may attach an action: it is a deploy or root level
-// change, so a write token cannot use an alert rule to escalate. prev is the stored action.
-func (rt *Router) authorizeRuleAction(w http.ResponseWriter, r *http.Request, app string, rule alerting.Rule, prev string) bool {
+// authorizeRuleAction gates who may attach an action or change when it runs, so a write
+// token cannot use an alert rule to escalate. stored is the saved rule, nil for a new one.
+func (rt *Router) authorizeRuleAction(w http.ResponseWriter, r *http.Request, app string, rule alerting.Rule, stored *alerting.Rule) bool {
 	// ref: c3c1aa55189b
-	if rule.Action == "" || rule.Action == prev {
+	if rule.Action == "" || (stored != nil && firesNoMoreThan(rule, *stored)) {
 		return true
 	}
-	if alerting.ActionNeedsApp(rule.Action) && rule.ResourceID != app {
+	if alerting.ActionNeedsApp(rule.Action) && rule.ResourceID != resourceIDForApp(app) {
 		writeError(w, http.StatusBadRequest, "an app action needs a rule scoped to this app")
 		return false
 	}
-	need := AbilityDeploy
-	if rule.Action == alerting.ActionRunCleanup {
-		need = AbilityRoot
+	refusal, err := rt.ruleActionRefusal(r, app, rule.Action)
+	if err != nil {
+		rt.internalError(w, "api: authorize alert rule action", err, slog.String("name", app))
+		return false
 	}
-	if !rt.callerHasAbility(r, need) {
-		writeError(w, http.StatusForbidden, "attaching "+rule.Action+" to a rule needs the "+need+" ability")
+	if refusal != "" {
+		writeError(w, http.StatusForbidden, refusal)
 		return false
 	}
 	return true
+}
+
+// ruleActionRefusal says why the caller may not have action run from a rule of app, or ""
+// when a direct deploy of that app (and for cleanup, root) would be allowed.
+func (rt *Router) ruleActionRefusal(r *http.Request, app, action string) (string, error) {
+	if action == "" {
+		return "", nil
+	}
+	if action == alerting.ActionRunCleanup && !rt.callerHasAbility(r, AbilityRoot) {
+		return "a rule with " + action + " needs the root ability", nil
+	}
+	if app == "" {
+		// A server wide rule has no app to judge, so only root may decide.
+		if !rt.callerHasAbility(r, AbilityRoot) {
+			return "a rule with " + action + " needs the root ability", nil
+		}
+		return "", nil
+	}
+	denied, err := rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(app)})
+	if err != nil {
+		return "", err
+	}
+	if denied != nil {
+		return "a rule with " + action + " needs the deploy ability on this app", nil
+	}
+	return rt.agentTargetRefusal(r, refKindApp, AbilityDeploy, app)
+}
+
+// firesNoMoreThan is true when next runs its action exactly when stored did, or was only
+// switched off. Fields not listed here count as a change, so a new one is refused by default.
+func firesNoMoreThan(next, stored alerting.Rule) bool {
+	if next.Enabled && !stored.OwnEnabled {
+		return false
+	}
+	stored.Enabled, stored.OwnEnabled = next.Enabled, next.OwnEnabled
+	stored.Name, stored.Runbook = next.Name, next.Runbook
+	stored.Severity, stored.Labels = next.Severity, next.Labels
+	stored.NotifyURL, stored.NotifyKind = next.NotifyURL, next.NotifyKind
+	stored.EscalateChannelID, stored.EscalateAfter = next.EscalateChannelID, next.EscalateAfter
+	stored.PendingSince, stored.Firing, stored.FiringSince = next.PendingSince, next.Firing, next.FiringSince
+	stored.LastEvaluatedAt, stored.LastValue = next.LastEvaluatedAt, next.LastValue
+	return reflect.DeepEqual(next, stored)
 }
 
 // RunRuleAction implements alerting.ActionRunner through the same lifecycle and janitor paths as the manual calls.
@@ -47,7 +92,11 @@ func (rt *Router) RunRuleAction(ctx context.Context, action, resourceID, ruleID 
 	var err error
 	switch action {
 	case alerting.ActionRestartApp, alerting.ActionRedeployApp:
-		outcome, err = rt.runAppRuleAction(ctx, action, resourceID)
+		if app, ok := strings.CutPrefix(resourceID, resourceIDForApp("")); ok {
+			outcome, err = rt.runAppRuleAction(ctx, action, app)
+		} else {
+			outcome = "skipped: not an app rule"
+		}
 	case alerting.ActionRunCleanup:
 		outcome, err = rt.runCleanupRuleAction(ctx)
 	default:
@@ -172,12 +221,30 @@ func (rt *Router) auditRuleAction(ctx context.Context, action, resourceID, ruleI
 	body, _ := json.Marshal(detail)
 	entry := store.AuditEntry{
 		ID: id, ActorType: "system", ActorID: "alert-rule", ActorName: "alert rule " + ruleID, Ability: AbilityDeploy,
-		Method: http.MethodPost, Path: "/api/v1/alert-rules/" + ruleID + "/action", StatusCode: status,
+		Method: http.MethodPost, Path: ruleActionAuditPath(ruleID), StatusCode: status,
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "system", Action: AuditActionAlertAction, Detail: string(body),
 	}
 	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
 		rt.logger.Warn("api: save alert action audit failed", slog.String("rule_id", ruleID), slog.String("error", err.Error()))
 	}
+}
+
+func ruleActionAuditPath(ruleID string) string { return "/api/v1/alert-rules/" + ruleID + "/action" }
+
+// LastRuleAction implements alerting.ActionRunner from the audit row every run leaves.
+func (rt *Router) LastRuleAction(ctx context.Context, ruleID string) (time.Time, error) {
+	if rt.auditLog == nil {
+		return time.Time{}, nil
+	}
+	rows, err := rt.auditLog.ListAuditEntries(ctx, 1, nil, store.AuditEntryFilter{Path: ruleActionAuditPath(ruleID), Action: AuditActionAlertAction})
+	if err != nil || len(rows) == 0 {
+		return time.Time{}, err
+	}
+	at, err := time.Parse(time.RFC3339Nano, rows[0].CreatedAt)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("parse last rule action time: %w", err)
+	}
+	return at, nil
 }
 
 // RuleActionsEnabled reads the live switch.

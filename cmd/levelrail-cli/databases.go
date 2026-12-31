@@ -173,6 +173,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesMongo(prog, rest, stdout, stderr, lookupEnv)
 	case "rows":
 		return runDatabasesRows(prog, rest, stdout, stderr, lookupEnv)
+	case "redis-usage":
+		return runDatabasesRedisUsage(prog, rest, stdout, stderr, lookupEnv)
 	case "redis":
 		return runDatabasesRedis(prog, rest, stdout, stderr, lookupEnv)
 	case "audit":
@@ -294,11 +296,12 @@ func databasesUsage(prog string) string {
   %[1]s databases diff <database> <other> [--sql] [--exit-code] [flags]  compare two PostgreSQL schemas and print the SQL that makes the first match the second (never run)
   %[1]s databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
   %[1]s databases index-fix <name> [--drop <index>|--add|--undo <id>]   apply or undo an index change
-  %[1]s databases advisor <name> [--severity warn] [--sql] [--refresh] [flags]  read-only Postgres performance findings and suggested fixes, --sql prints only the SQL (needs query access)
+  %[1]s databases advisor <name> [--severity warn] [--sql] [--refresh] [flags]  read-only performance findings and suggested fixes (Postgres, MySQL, MariaDB, MongoDB), --sql prints only the SQL (needs query access)
   %[1]s databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits
   %[1]s databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items
   %[1]s databases mongo collections|find <name> ...  read-only MongoDB collections and documents
   %[1]s databases redis info|slowlog|clients <name> [flags]  INFO sections, slow commands and connected clients of a Redis-family database
+  %[1]s databases redis-usage <name> [flags]  memory by key prefix, biggest keys, keys without expiry and the eviction policy
   %[1]s databases redis write <name> delete|expire|persist|set <key> --yes [flags]  change one Redis key (root)
   %[1]s databases rows edit <name> <schema> <table> --changes FILE|- (--dry-run | --yes)  update, insert or delete table rows (root)
   %[1]s databases audit <name> [--principal ID] [--action A] [--since 24h] [flags]  explorer statement audit (root)
@@ -317,7 +320,7 @@ func databasesUsage(prog string) string {
   %[1]s databases versions <engine> [--refresh]  versions with channel and end-of-life date, live lookup
   %[1]s databases catalog status|refresh|set  where the version catalog comes from and how fresh it is
   %[1]s databases upgrade-policy <name>|--platform [flags]  automatic patch/minor upgrades in a maintenance window
-  %[1]s databases upgrade-now <name> <version> [flags]  backup, upgrade, health check, revert on failure, now
+  %[1]s databases upgrade-now <name> <version> [--wait] [flags]  backup, upgrade, health check, revert on failure, now
 
 Run "%[1]s databases <subcommand> -h" for a subcommand's own flags.
 `, prog)

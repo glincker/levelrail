@@ -1,0 +1,25 @@
+{
+  "title": "Noch nicht aktiv",
+  "open": "Öffnen",
+  "openApp": "App {{name}} öffnen",
+  "loadFailed": "Abweichungen konnten nicht geprüft werden.",
+  "reason": {
+    "env_pending": "Gespeicherte Variablen weichen vom laufenden Container ab.",
+    "secret_pending": "Ein Secret wurde nach dem Start des Containers geändert.",
+    "config_pending": "Gespeicherte Einstellungen weichen vom laufenden Container ab.",
+    "route_missing": "Der Proxy hat keine Routendatei für diese Domain.",
+    "route_stale": "Die Routendatei des Proxys weicht von den gespeicherten Einstellungen ab.",
+    "route_error": "Die Proxy-Route kann nicht geschrieben oder gelesen werden.",
+    "check_failed": "Dies konnte nicht geprüft werden und gilt daher nicht als synchron."
+  },
+  "apply": {
+    "label": "Änderungen anwenden",
+    "title": "Änderungen auf {{name}} anwenden?",
+    "consequence": "Der Container der App wird neu erstellt."
+  },
+  "syncRoutes": {
+    "label": "Routen synchronisieren",
+    "title": "Proxy-Routen synchronisieren?",
+    "consequence": "Alle verwalteten Routendateien werden aus den gespeicherten Einstellungen neu geschrieben."
+  }
+}

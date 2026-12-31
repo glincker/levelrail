@@ -13,7 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
-// dbStatsSource lists Postgres databases whose container runs on this node. Databases placed on remote nodes are
+// dbStatsSource lists Postgres and Redis compatible databases whose container runs on this node. Databases placed on remote nodes are
 // skipped for now: their exec would have to go through the node agent, which this slice does not wire.
 type dbStatsSource struct {
 	db      *store.DB
@@ -31,7 +31,7 @@ func (s dbStatsSource) RunningDatabases(ctx context.Context) ([]dbstats.Target, 
 	var out []dbstats.Target
 	listing := &tickListing{rt: s.runtime}
 	for _, d := range databases {
-		if d.Suspended || d.Engine != store.EnginePostgres || runtimeNodeID(deps, d.NodeID) != "" {
+		if d.Suspended || !dbstats.Sampled(d.Engine) || runtimeNodeID(deps, d.NodeID) != "" {
 			continue
 		}
 		cs, err := listing.byName(ctx, "db-"+d.Name)
@@ -48,7 +48,7 @@ func (s dbStatsSource) RunningDatabases(ctx context.Context) ([]dbstats.Target, 
 	return out, nil
 }
 
-// startDBStats runs the Postgres statistics collector. Levelrail has no multi-instance leader election yet, so the
+// startDBStats runs the database statistics collector. Levelrail has no multi-instance leader election yet, so the
 // single control plane process owns it. It stops with the boot context.
 func (s *bootState) startDBStats(out *telemetry.DB) {
 	if s.apiRouter == nil || s.client == nil {

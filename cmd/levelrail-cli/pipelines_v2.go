@@ -87,7 +87,7 @@ func printArtifacts(out io.Writer, list []apiclient.PipelineArtifact) {
 		_, _ = fmt.Fprintln(out, "this run stored no artifacts")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "JOB\tSIZE\tSHA256\tEXPIRES")
 	for _, a := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\n", a.Job, a.SizeBytes, a.SHA256, a.ExpiresAt.Local().Format(time.DateTime))
@@ -187,7 +187,7 @@ func printDeliveries(out io.Writer, list []apiclient.PipelineWebhookDelivery) {
 		_, _ = fmt.Fprintln(out, "no deliveries yet")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tOUTCOME\tSTATUS\tRUN\tREASON")
 	for _, d := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", d.ID, d.ReceivedAt.Local().Format(time.DateTime), d.Outcome, d.StatusCode, d.RunID, d.Reason)

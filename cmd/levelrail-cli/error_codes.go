@@ -41,6 +41,7 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"git_connection_not_found":             {"No single git connection has that name.", "Connect the git account in the git settings, or rename the connection so the name is unique."},
 	"git_source_refused":                   {"The declared repository does not fit the live git connection.", "Read the reason on the plan line, then fix source.connection or leave out source to keep the live setup."},
 	"backup_not_found":                     {"No backup has that id, it may have been pruned.", "Run {prog} backups list and pick an id that is still listed."},
+	"backup_folder_unusable":               {"The server cannot use the local backup folder.", "Check that the folder exists on the server and that the control plane can write to it, then test the target again."},
 	"port_invalid":                         {"The port is outside the range 1 to 65535.", "Use a port number from 1 to 65535."},
 	"quota_exceeded":                       {"The write would take the bucket over its quota.", "Delete objects or raise the bucket quota, then upload again."},
 	"telemetry_not_configured":             {"Telemetry storage is not set up on this control plane.", "Turn telemetry storage on in the control plane settings, then retry."},
@@ -165,7 +166,7 @@ func unknownErrorCode(prog, arg string, asJSON bool, stdout, stderr io.Writer) (
 
 func listErrorCodes(prog string, asJSON bool, stdout, stderr io.Writer) int {
 	rows := make([]map[string]string, 0, len(registeredErrorCodes))
-	tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 	for _, name := range knownErrorCodes() {
 		exp, _ := lookupErrorCode(prog, name)
 		rows = append(rows, map[string]string{"code": name, "title": firstSentence(exp.Why)})

@@ -65,13 +65,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "Binaire de l'agent",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "Service"
     },
     "podmanLabel": "Exécuter avec Podman",
     "podmanHint": "Podman en mode root. L'agent monte /run/podman/podman.sock, le socket doit donc être activé d'abord (commande ci-dessous).",
     "podmanSocketLabel": "Prérequis Podman (à exécuter une fois sur la nouvelle machine)",
     "binaryLabel": "Ou exécutez le binaire de l'agent",
     "binaryHint": "Pour une machine où le conteneur de l'agent ne peut pas exécuter Docker, ou quand vous gérez vous-même le service.",
+    "serviceLabel": "Installer comme service systemd",
+    "serviceHint": "Exécutez les deux lignes sur la nouvelle machine Linux. Le script installe Docker s'il manque, télécharge l'agent et le démarre.",
     "tokenLabel": "Token d'adhésion",
     "fallbackLabel": "Commande d'enrôlement",
     "fallbackHint": "Ce control plane n'a pas renvoyé de commandes prêtes à l'emploi, celle-ci est donc construite à partir de l'adresse ci-dessus.",
@@ -1187,6 +1190,7 @@
       "fault": "Panne matérielle :",
       "ok": "Aucune panne matérielle détectée.",
       "notRead": "État du matériel non lu",
+      "okPartial": "Aucune panne détectée dans les données lues. Certains disques n'ont pas pu être vérifiés.",
       "partial": "La couverture est partielle (pas de SMART disque ou agent en conteneur)."
     },
     "title": "Historique de santé",
@@ -1622,5 +1626,17 @@
     "unreadable": "Lecture impossible pour le moment.",
     "keptPrevious": "Lecture impossible pour le moment. La copie acceptée est conservée.",
     "same": "Aucune différence avec la référence."
+  },
+  "paste": {
+    "ssh": {
+      "label": "Coller une commande SSH",
+      "accepts": "des commandes ssh, des adresses ssh:// et un bloc Host d'une configuration SSH",
+      "what": "cible SSH",
+      "key": "Le chemin du fichier de clé a été ignoré, choisissez ou collez la clé à l'étape suivante.",
+      "refused": {
+        "route": "ProxyJump, ProxyCommand et les options similaires changent l'itinéraire et ne sont pas prises en charge.",
+        "several": "Il y a plusieurs blocs Host, n'en collez qu'un."
+      }
+    }
   }
 }

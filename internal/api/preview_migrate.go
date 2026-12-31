@@ -252,6 +252,11 @@ func (rt *Router) checkPreviewDatabaseIsolation(ctx context.Context, appName, pr
 	if err != nil {
 		return err
 	}
+	return rt.checkPreviewEnvValues(ctx, *svc, attached, explicit)
+}
+
+// checkPreviewEnvValues refuses env that could name production's database, unless the copy's own attachment or an override set it.
+func (rt *Router) checkPreviewEnvValues(ctx context.Context, svc store.DesiredService, attached string, explicit map[string]spec.EnvVar) error {
 	var unknown, unreadable []string
 	check := func(key, value string) {
 		// The mail catcher's own URL, as in MAILER_DSN, is not a database.
@@ -370,12 +375,12 @@ func (rt *Router) explicitPreviewEnv(ctx context.Context, appName string, overri
 	if err != nil {
 		return nil, fmt.Errorf("load deploy contexts: %w", err)
 	}
-	applyContextConfig(&set, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.Branch, contexts)
+	applyContextConfig(&set, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.configBranch(), vars.usableContexts(contexts))
 	branch, err := rt.apps.ListServiceBranchEnvOverrides(ctx, appName)
 	if err != nil {
 		return nil, fmt.Errorf("load branch env overrides: %w", err)
 	}
-	if err := applyBranchEnvOverrides(ctx, &set, appName, vars.Branch, branch, rt.secrets); err != nil {
+	if err := applyBranchEnvOverrides(ctx, &set, appName, vars.configBranch(), branch, rt.secrets); err != nil {
 		return nil, fmt.Errorf("apply branch env overrides: %w", err)
 	}
 	if err := rt.applyPRPreviewEnv(ctx, &set, appName, vars.PRNumber); err != nil {

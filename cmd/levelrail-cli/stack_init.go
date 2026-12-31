@@ -48,7 +48,7 @@ func stackTemplates(prog string, args []string, stdout, stderr io.Writer) int {
 		rows = append(rows, map[string]string{"name": t.Name, "description": t.Description, "image": t.Image})
 	}
 	return writeResult(stdout, stderr, of, rows, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TEMPLATE\tDESCRIPTION")
 		for _, t := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\n", t.Name, t.Description)

@@ -1,6 +1,6 @@
 # Levelrail
 
-> Levelrail is an open-source, self-hosted, lightweight deployment platform (the control plane idles at 348 MiB of RAM, v2.1.4 pre-release build on a 2 vCPU x86 VPS, measured 2026-12-28, one Go control plane binary): an
+> Levelrail is an open-source, self-hosted, lightweight deployment platform (the control plane uses about 288 MiB RAM at idle, v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on, one Go control plane binary): an
 > alternative to Heroku, Vercel, and Railway for teams who run their own
 > Linux servers instead of renting one. A single Go control plane binary
 > and a single Go node agent binary drive Docker's own Engine API
@@ -113,6 +113,8 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Network topology](https://docs.levelrail.com/network-topology): the whole-mesh view of nodes, apps, databases, and how they connect.
 - [Build node routing](https://docs.levelrail.com/build-node-routing): which node a deploy's build runs on, and how to dedicate build-only nodes.
 - [Managing databases](https://docs.levelrail.com/managing-databases): managed Postgres, Redis, MySQL, MongoDB, and other engines.
+- [Workers and queues](https://docs.levelrail.com/queues): job queues of an app, failed jobs and why a queue is not moving.
+- [Load check](https://docs.levelrail.com/load-check): a short, capped capacity check of one app.
 - [Database upgrades](https://docs.levelrail.com/database-upgrades): available versions with security and end-of-life status, automatic patch upgrades in a maintenance window, automatic revert.
 - [Connecting apps to databases](https://docs.levelrail.com/connecting-apps-to-databases): connect an app to one or more managed databases and read its reachability badges.
 - [Backups and storage](https://docs.levelrail.com/backups-and-storage): backup targets, registry credentials, and app volume and database backups.
@@ -184,6 +186,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Import a repository](https://docs.levelrail.com/import-a-repo): from a git repository to a running app, with detection that explains itself.
 - [Import Kubernetes manifests](https://docs.levelrail.com/import-kubernetes): convert Kubernetes YAML into Levelrail apps, text only.
 - [Doctor and import from the command line](https://docs.levelrail.com/doctor-and-import): server checks, safe fixes, and planning apps from the CLI.
+- [Server facts after a crash](https://docs.levelrail.com/server-facts): failed services, connection tracking use, zombie processes, and the biggest folders on the server.
 - [Migration wizard](https://docs.levelrail.com/migration-wizard): the guided, resumable job for moving off Coolify, Dokploy, CapRover or an old server, with a safe-to-delete gate.
 - [Coolify exit gap report](https://docs.levelrail.com/coolify-exit-gap-report): what the Coolify importer moves, reports or cannot see, and what is not proven.
 

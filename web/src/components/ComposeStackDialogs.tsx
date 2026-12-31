@@ -1,3 +1,5 @@
+import { isHeld } from '../lib/heldAction'
+import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -196,7 +198,9 @@ export function ComposeRollbackDialog({
             />
           ) : null}
           <ComposeLockNotice services={services} />
-          {rollback.isError ? (
+          {isHeld(rollback.error) ? (
+            <PendingApprovalNotice />
+          ) : rollback.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
                 className="text-tone-warning"

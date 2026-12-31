@@ -31,7 +31,8 @@ func runVolumesOrphanedCleanup(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cleanup orphaned volumes: %w", err))
 	}
 
-	return writeResult(stdout, stderr, of, result, func() { printCleanupOrphanedVolumesHuman(stdout, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printCleanupOrphanedVolumesHuman(stdout, result) })
+	return partialExit(code, len(result.Errors))
 }
 
 func printCleanupOrphanedVolumesHuman(out io.Writer, r cleanupOrphanedVolumesResult) {

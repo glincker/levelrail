@@ -11,9 +11,11 @@ import {
   classifyEgressLog,
   type EgressLogEntry,
 } from '../lib/egressLog'
+import { isHiddenLoadError } from '../lib/apiError'
 import { formatDateTime } from '../lib/formatDate'
 import { useAppEgressLog } from '../queries/appEgress'
 import { useAppEgressReport } from '../queries/appEgressReport'
+import { LoadError } from './LoadError'
 
 const BUCKETS = 32
 const BAR_HEIGHT = 40
@@ -33,6 +35,17 @@ function DeniedConnections({ appName }: { appName: string }) {
   const { t } = useTranslation('network')
   const log = useAppEgressLog(appName)
   const denied = log.data?.denied ?? []
+  // A failed read must not look like "nothing blocked".
+  if (!log.data && log.error && !isHiddenLoadError(log.error)) {
+    return (
+      <LoadError
+        error={log.error}
+        onRetry={() => {
+          void log.refetch()
+        }}
+      />
+    )
+  }
   if (denied.length === 0) return null
   return (
     <div className="space-y-2">
@@ -87,6 +100,8 @@ function LookupLog({ appName }: { appName: string }) {
   const [blockedOnly, setBlockedOnly] = useState(true)
 
   const error = log.error ?? report.error
+  // DeniedConnections already shows this failure with a retry.
+  if (!log.data && log.error && !isHiddenLoadError(log.error)) return null
   if (error) {
     return (
       <Alert variant="destructive">

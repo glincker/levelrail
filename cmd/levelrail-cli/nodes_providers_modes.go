@@ -26,7 +26,7 @@ var readPluginSecretField = func(stderr io.Writer, label string) (string, error)
 // readPluginPlainField reads one non secret value from a terminal prompt or a piped line.
 var readPluginPlainField = func(stderr io.Writer, label string) (string, error) {
 	_, _ = fmt.Fprint(stderr, label+": ")
-	line, err := nodeProviderStdinReader.ReadString('\n')
+	line, err := typedLine(nodeProviderStdinReader)
 	if err != nil && line == "" {
 		return "", newValidationError("read %s: %v", label, err)
 	}
@@ -214,7 +214,7 @@ func printProviderModes(out io.Writer, p nodeProviderResource) {
 		if m.DocsURL != "" {
 			_, _ = fmt.Fprintf(out, "  docs: %s\n", m.DocsURL)
 		}
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		for _, f := range m.Fields {
 			kind := "text"
 			if f.Secret {

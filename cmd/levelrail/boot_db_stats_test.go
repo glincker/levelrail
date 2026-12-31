@@ -17,7 +17,7 @@ func TestDBStatsSourceLocalRunningPostgresOnly(t *testing.T) {
 		{Name: "main", Engine: store.EnginePostgres, Version: "16"},
 		{Name: "stopped", Engine: store.EnginePostgres, Version: "16"},
 		{Name: "remote", Engine: store.EnginePostgres, Version: "16"},
-		{Name: "cache", Engine: store.EngineValkey, Version: "8"},
+		{Name: "cache", Engine: store.EngineMySQL, Version: "8"},
 	} {
 		if err := db.SaveDesiredDatabase(ctx, d); err != nil {
 			t.Fatal(err)

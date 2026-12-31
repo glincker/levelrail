@@ -128,7 +128,7 @@ func (m *Manifest) linkHosts() ([]string, error) {
 	out := append([]string{}, m.OutboundHosts...)
 	for i, d := range m.LinkDomains {
 		d = strings.ToLower(strings.TrimSpace(d))
-		if !hostPattern.MatchString(d) || strings.Count(d, ".") != 1 || isSharedSuffix(d) {
+		if !hostPattern().MatchString(d) || strings.Count(d, ".") != 1 || isSharedSuffix(d) {
 			return nil, invalid("link_domain %q must be a registrable domain such as example.com", d)
 		}
 		m.LinkDomains[i] = d

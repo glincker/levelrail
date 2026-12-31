@@ -177,4 +177,40 @@ describe('LogSearchPanel level filter', () => {
     const last = searches().at(-1) ?? ''
     expect(fromOf(last)).toBe(0)
   })
+
+  it('searches from the last successful deploy', async () => {
+    const started = '2026-09-25T08:00:00.000Z'
+    const fetchMock = vi.fn<
+      (input: string, init?: RequestInit) => Promise<Response>
+    >((url) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve(
+            url.includes('/api/v1/deployments?')
+              ? { items: [{ started_at: started }] }
+              : { entries: ENTRIES, total: 5 },
+          ),
+      } as unknown as Response),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <I18nextProvider i18n={buildLogsI18n}>
+          <LogSearchPanel appName="web" />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Since last deploy' }),
+    )
+    await vi.waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([url]) =>
+          url.includes(`from=${encodeURIComponent(started)}`),
+        ),
+      ).toBe(true)
+    })
+  })
 })

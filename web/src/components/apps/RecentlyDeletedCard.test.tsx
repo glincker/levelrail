@@ -107,4 +107,33 @@ describe('RecentlyDeletedCard', () => {
       })
     })
   })
+
+  it('shows only the asked kind', async () => {
+    const row = (kind: string, name: string) => ({
+      kind,
+      name,
+      deleted_at: '2026-11-20T10:00:00Z',
+      expires_at: '2026-11-27T10:00:00Z',
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve([row('app', 'web'), row('database', 'orders')]),
+        }),
+      ),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <I18nextProvider i18n={i18n}>
+          <RecentlyDeletedCard kind="database" />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    expect((await screen.findAllByText('orders')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('web')).not.toBeInTheDocument()
+  })
 })

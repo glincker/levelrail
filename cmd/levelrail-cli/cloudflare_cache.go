@@ -101,7 +101,7 @@ func printCloudflareCache(w io.Writer, s apiclient.CloudflareCacheStatus) {
 	}
 	_, _ = fmt.Fprintf(w, "zone %s\ncache level %s, browser ttl %ds, development mode %s, always online %t, tiered cache %t\n",
 		s.ZoneID, orDash(s.CacheLevel), s.BrowserTTL, dev, s.AlwaysOnline, s.TieredCache)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "AT\tBY\tKIND\tCOUNT\tSOURCE")
 	for _, p := range s.RecentPurges {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", p.At, orDash(p.By), p.Kind, p.Count, p.Source)
@@ -110,7 +110,7 @@ func printCloudflareCache(w io.Writer, s apiclient.CloudflareCacheStatus) {
 }
 
 func printCloudflareAnalytics(w io.Writer, a apiclient.CloudflareAnalytics) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tREQUESTS\tCACHED\tBYTES\tTHREATS\t4XX\t5XX")
 	for _, p := range a.Series {
 		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\t%d\t%d\n", p.T, p.Requests, p.CachedRequests, p.Bytes, p.Threats, p.Status4xx, p.Status5xx)

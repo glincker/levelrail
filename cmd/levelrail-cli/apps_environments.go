@@ -200,7 +200,7 @@ func printEnvironmentsTable(out io.Writer, prog, projectID string, envs []enviro
 		_, _ = fmt.Fprintf(out, "no environments\ncreate one: %s apps environments create %s --name staging\n", prog, projectID)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPROTECTED\tCREATED")
 	for _, e := range envs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", e.ID, e.Name, e.Protected, e.CreatedAt)
@@ -409,7 +409,7 @@ func printEnvironmentCompareHuman(w io.Writer, cmp environmentCompareResource) {
 	}
 
 	_, _ = fmt.Fprint(w, "\ndiff:\n")
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KEY\tSTATUS\tA\tB")
 	for _, d := range cmp.Diff {
 		a, b := d.A, d.B

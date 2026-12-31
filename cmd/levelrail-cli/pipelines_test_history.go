@@ -95,7 +95,7 @@ func printPipelineTests(out io.Writer, p apiclient.PipelineTestPage) {
 	if r := p.LatestRun; r != nil {
 		_, _ = fmt.Fprintf(out, "latest run #%d on %s\n", r.Number, terminalSafe(r.Ref))
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tJOB\tTEST\tRUNS\tFAILED\tLAST\tNOTE")
 	for _, t := range p.Tests {
 		var notes []string
@@ -127,7 +127,7 @@ func printPipelineTestDetail(out io.Writer, d apiclient.PipelineTestDetail) {
 	if m := d.Test.Mute; m != nil {
 		_, _ = fmt.Fprintf(out, "muted until %s (mute %d): %s\n", m.ExpiresAt.Format(time.RFC3339), m.ID, terminalSafe(m.Reason))
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RUN\tREF\tCOMMIT\tRESULT\tMS")
 	for _, r := range d.Results {
 		status := r.Status

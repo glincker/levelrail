@@ -138,6 +138,36 @@ func TestRun_AppsDeploySpec_PartialFailure(t *testing.T) {
 	}
 }
 
+func TestRun_AppsDeploySpec_PartialFailureJSON(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusMultiStatus)
+		_ = json.NewEncoder(w).Encode(deploySpecResult{
+			AppID: "myapp",
+			Services: []deploySpecServiceResult{
+				{ServiceKey: "web", ServiceName: "myapp-web", Image: "myapp-web:abc"},
+				{ServiceKey: "worker", ServiceName: "myapp-worker", Error: "build failed"},
+			},
+		})
+	}))
+	defer srv.Close()
+
+	file := writeDeploySpecFixture(t, multiServiceYAML)
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "deploy-spec", "myapp", "--file", file, "--repo-url", "https://github.com/you/app.git", "--ref", "main", "--api-url", srv.URL, "--json"}, &stdout, &stderr, envMap())
+	if got != exitAPIError {
+		t.Fatalf("exit = %d, want %d, stdout=%q", got, exitAPIError, stdout.String())
+	}
+	var doc deploySpecResult
+	if err := json.Unmarshal(stdout.Bytes(), &doc); err != nil {
+		t.Fatalf("stdout is not one JSON document: %v, %q", err, stdout.String())
+	}
+	if !strings.Contains(stderr.String(), "worker: build failed") {
+		t.Errorf("stderr = %q, want the failed service named", stderr.String())
+	}
+}
+
 func TestRun_AppsDeploySpec_MissingFile(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test", []string{"apps", "deploy-spec", "myapp", "--repo-url", "https://github.com/you/app.git", "--ref", "main"}, &stdout, &stderr, envMap())

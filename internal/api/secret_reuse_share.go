@@ -161,6 +161,9 @@ func (rt *Router) applySecretShare(w http.ResponseWriter, r *http.Request, call 
 	}
 	var created []byte
 	if !place.Exists {
+		// Released before the copies move: that takes app name locks.
+		release := rt.holdRunKeys(r, []string{place.Key})
+		defer release()
 		if rt.refuseSharedRunKeys(w, r, place.Kind, place.ID, []string{place.Key}) {
 			return false
 		}
@@ -177,6 +180,7 @@ func (rt *Router) applySecretShare(w http.ResponseWriter, r *http.Request, call 
 			return fail("seal failed", err)
 		}
 		err = call.st.CreateSharedSecret(ctx, place.Kind, place.ID, place.Key, sealed)
+		release()
 		if errors.Is(err, store.ErrSharedKeyTaken) {
 			writeCodedError(w, http.StatusConflict, secretReuseCodePlanChanged, "the plan changed since it was shown; review it again")
 			return false

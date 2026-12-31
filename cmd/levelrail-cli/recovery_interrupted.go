@@ -207,7 +207,7 @@ func listInterrupted(ctx context.Context, c cliCall, prog, app string) int {
 			_, _ = fmt.Fprintln(c.stdout, "no app was left stopped by a cut off move or restore")
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tSINCE\tWHAT HAPPENED")
 		for _, it := range list.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", sanitizeServerText(it.App), sanitizeServerText(it.StartedAt), sanitizeServerText(it.Summary))

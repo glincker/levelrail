@@ -63,6 +63,48 @@ func Fetch(ctx context.Context, rawURL string, limit int64) ([]byte, error) {
 	return body, nil
 }
 
+// MirrorBase returns the live download mirror, empty for none.
+type MirrorBase func(context.Context) string
+
+// MirrorURL maps an https URL to <base>/<host><path>. URLs carrying userinfo or
+// a query (possible credentials) are never rewritten.
+func MirrorURL(base, rawURL string) (string, bool) {
+	b, err := url.Parse(strings.TrimSpace(base))
+	if err != nil || b.Scheme != "https" || b.Host == "" || b.User != nil || b.RawQuery != "" {
+		return "", false
+	}
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || strings.EqualFold(u.Host, b.Host) {
+		return "", false
+	}
+	return strings.TrimRight(b.String(), "/") + "/" + u.Host + u.EscapedPath(), true
+}
+
+// Mirrored tries the mirror, then the original. Only the original's error is
+// returned, so a mirror 404 can never make a signed package look unsigned.
+func Mirrored(base MirrorBase, fetch FetchFunc) FetchFunc {
+	return func(ctx context.Context, rawURL string, limit int64) ([]byte, error) {
+		if alt, ok := MirrorURL(base(ctx), rawURL); ok {
+			if body, err := fetch(ctx, alt, limit); err == nil {
+				return body, nil
+			}
+		}
+		return fetch(ctx, rawURL, limit)
+	}
+}
+
+// MirroredIndex is Mirrored for signed index downloads.
+func MirroredIndex(base MirrorBase, fetch IndexFetchFunc) IndexFetchFunc {
+	return func(ctx context.Context, rawURL string, limit int64, etag string) (IndexFetchResult, error) {
+		if alt, ok := MirrorURL(base(ctx), rawURL); ok {
+			if res, err := fetch(ctx, alt, limit, etag); err == nil {
+				return res, nil
+			}
+		}
+		return fetch(ctx, rawURL, limit, etag)
+	}
+}
+
 // LoadSource turns a manifest URL (and optional signature URL, default
 // <manifest>.sig) into manifest and signature text. A missing .sig file is not
 // an error: the package is then treated as unsigned.

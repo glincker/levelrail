@@ -57,21 +57,42 @@ func runAppsDeploysWait(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	return waitAndReport(prog, client, deployWaitTarget{name: name, deployID: deployID, implicitLatest: implicitLatest, timeout: timeout, poll: poll}, stdout, stderr, jsonOut, of, lookupEnv)
+	return waitAndReport(prog, client, deployWaitTarget{name: name, deployID: deployID, implicitLatest: implicitLatest, timeout: timeout, poll: poll, offerFix: true}, stdout, stderr, jsonOut, of, lookupEnv)
 }
 
 type deployWaitTarget struct {
 	name, deployID string
 	implicitLatest bool
 	timeout, poll  time.Duration
+	// offerFix prints a failed deploy's known fix without asking; "apps deploy --wait" makes its own offer.
+	offerFix bool
 }
 
 // waitAndReport blocks on one deploy and prints the result; "apps deploys wait" and "apps deploy --wait" share it.
 func waitAndReport(prog string, client *Client, t deployWaitTarget, stdout, stderr io.Writer, jsonOut bool, of outputFlags, lookupEnv func(string) (string, bool)) int {
+	out, waitCode, err := resolveDeployWait(prog, client, t, stderr, lookupEnv)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	writeCIOutputs(client, out, stderr, lookupEnv)
+	if code := writeResult(stdout, stderr, of, out, func() { printDeploysWaitHuman(stdout, out, t.timeout.String()) }); code != exitOK {
+		return code
+	}
+	if t.offerFix && waitCode == exitDeployNotHealthy && of.Query == "" && (of.Format == outputTable || of.Format == "") {
+		ctx := context.Background()
+		if o := findDeployFix(ctx, client, prog, t.name, out.DeployID, out.Status, "", "", nil, out.Failure); o != nil {
+			o.run(ctx, client, t.timeout, nil, stdout, stderr, nil)
+		}
+	}
+	return waitCode
+}
+
+// resolveDeployWait blocks on one deploy and returns its result and exit code without printing the result.
+func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr io.Writer, lookupEnv func(string) (string, bool)) (deploysWaitResult, int, error) {
 	name, timeout := t.name, t.timeout
 	res, err := client.WaitForDeploy(context.Background(), name, t.deployID, apiclient.WaitOptions{Interval: t.poll, Window: timeout, Progress: deployProgress(stderr, name, lookupEnv)})
 	if err != nil && !errors.Is(err, context.Canceled) {
-		return reportError(stdout, stderr, jsonOut, err)
+		return deploysWaitResult{}, exitCodeForError(err), err
 	}
 
 	frozenReason := ""
@@ -90,17 +111,13 @@ func waitAndReport(prog string, client *Client, t deployWaitTarget, stdout, stde
 		out.Status = "blocked"
 		_, _ = fmt.Fprintf(stderr, "%s: deploys of %q are frozen (%s), so a deploy you just requested was likely refused; %s is the previous deploy, not a new one. Pass its id to wait on it anyway.\n", prog, name, frozenReason, res.Deploy.ID)
 	}
-	code := writeResult(stdout, stderr, of, out, func() { printDeploysWaitHuman(stdout, out, timeout.String()) })
-	if code != exitOK {
-		return code
-	}
 	switch {
 	case !res.Done:
-		return exitDeployTimeout
+		return out, exitDeployTimeout, nil
 	case out.Status == apiclient.DeployOutcomeHealthy:
-		return exitOK
+		return out, exitOK, nil
 	default:
-		return exitDeployNotHealthy
+		return out, exitDeployNotHealthy, nil
 	}
 }
 
@@ -116,6 +133,10 @@ func deployProgress(w io.Writer, name string, lookupEnv func(string) (string, bo
 	start := time.Now()
 	last, lastAt := "", start
 	return func(d apiclient.DeployAttemptResource) {
+		// The ended state is the result, which the caller prints.
+		if d.Outcome != "" && d.Outcome != apiclient.DeployOutcomeInProgress {
+			return
+		}
 		state := d.Status
 		if d.Phase != "" && d.Phase != d.Status {
 			state += ", phase " + d.Phase
@@ -146,6 +167,7 @@ type deployWaiter struct {
 	jsonOut   bool
 	of        outputFlags
 	lookupEnv func(string) (string, bool)
+	offerFix  bool
 }
 
 func (w *deployWaiter) human() bool {
@@ -154,25 +176,35 @@ func (w *deployWaiter) human() bool {
 
 // wait follows deployID. Machine output carries only this result, so stdout stays one document.
 func (w *deployWaiter) wait(deployID string) int {
-	return waitAndReport(w.prog, w.client, deployWaitTarget{name: w.name, deployID: deployID, timeout: w.timeout, poll: deployWaitPoll}, w.stdout, w.stderr, w.jsonOut, w.of, w.lookupEnv)
+	return waitAndReport(w.prog, w.client, deployWaitTarget{name: w.name, deployID: deployID, timeout: w.timeout, poll: deployWaitPoll, offerFix: w.offerFix}, w.stdout, w.stderr, w.jsonOut, w.of, w.lookupEnv)
 }
 
 // waitNewer waits for the attempt an image deploy creates after priorID, then follows it.
 func (w *deployWaiter) waitNewer(priorID string) int {
+	id, left, ok := w.awaitNewer(priorID)
+	if !ok {
+		writeCIOutputs(w.client, deploysWaitResult{App: w.name, Status: "timeout"}, w.stderr, w.lookupEnv)
+		return exitDeployTimeout
+	}
+	next := *w
+	next.timeout = left
+	return next.wait(id)
+}
+
+// awaitNewer polls for an attempt other than priorID and returns it with the time left to follow it.
+func (w *deployWaiter) awaitNewer(priorID string) (string, time.Duration, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), w.timeout)
 	defer cancel()
 	start := time.Now()
 	for {
 		attempts, err := w.client.ListDeployAttempts(ctx, w.name)
 		if err == nil && len(attempts) > 0 && attempts[0].ID != priorID {
-			left := *w
-			left.timeout = max(w.timeout-time.Since(start), time.Second)
-			return left.wait(attempts[0].ID)
+			return attempts[0].ID, max(w.timeout-time.Since(start), time.Second), true
 		}
 		select {
 		case <-ctx.Done():
 			_, _ = fmt.Fprintf(w.stderr, "timed out after %s waiting for a new deploy of %q to appear\n", w.timeout, w.name)
-			return exitDeployTimeout
+			return "", 0, false
 		case <-time.After(deployWaitPoll):
 		}
 	}

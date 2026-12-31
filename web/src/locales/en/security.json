@@ -16,7 +16,8 @@
       "exposure": "Exposure",
       "advisories": "Advisories",
       "server": "Server",
-      "encryption": "Encryption"
+      "encryption": "Encryption",
+      "reports": "Browser reports"
     },
     "loadError": "Could not load the security center.",
     "retry": "Try again"
@@ -709,5 +710,14 @@
       "db_external_plain": "Change the TLS mode of the external database.",
       "backup_seal_unproven": "Run a database backup to this target."
     }
+  },
+  "reports": {
+    "hint": "Content security policy violations sent by browsers since the control plane started.",
+    "failed": "Could not load browser reports.",
+    "loading": "Loading reports",
+    "empty": "No violations reported.",
+    "directive": "Directive",
+    "blocked": "Blocked source",
+    "count": "Reports"
   }
 }

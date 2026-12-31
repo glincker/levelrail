@@ -24,6 +24,12 @@ import {
 } from '@/components/ui/field'
 import { hostProblem, sshUserProblem } from '../lib/formChecks'
 import {
+  parseSshTarget,
+  sshTargetProblem,
+  type SshTarget,
+} from '../lib/sshTarget'
+import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -89,6 +95,28 @@ export function SSHEnrollFields({
   const portValid = portNumber >= 1 && portNumber <= 65535
   const userIssue = sshUserProblem(username)
 
+  const fillFromSsh = (target: SshTarget): PasteFilled => {
+    const before = { host, port, username }
+    setHost(target.host)
+    setPort(target.port)
+    if (target.username) setUsername(target.username)
+    const filled = [
+      t('wizard.ssh.host'),
+      t('wizard.ssh.port'),
+      target.username && t('wizard.ssh.username'),
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: t('paste.ssh.what'),
+      fields: filled,
+      note: target.keyIgnored ? t('paste.ssh.key') : undefined,
+      undo: () => {
+        setHost(before.host)
+        setPort(before.port)
+        setUsername(before.username)
+      },
+    }
+  }
+
   const backToTarget = () => {
     setConfirmed(false)
     setFingerprint('')
@@ -142,6 +170,17 @@ export function SSHEnrollFields({
       <>
         {header}
         <div className="space-y-4">
+          <PasteToFill
+            label={t('paste.ssh.label')}
+            accepts={t('paste.ssh.accepts')}
+            placeholder="ssh root@203.0.113.9 -p 22"
+            parse={parseSshTarget}
+            explain={(text) => {
+              const why = sshTargetProblem(text)
+              return why ? t(`paste.ssh.refused.${why}`) : null
+            }}
+            fill={fillFromSsh}
+          />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field className="sm:col-span-2">
               <FieldLabel htmlFor="ssh-host">{t('wizard.ssh.host')}</FieldLabel>

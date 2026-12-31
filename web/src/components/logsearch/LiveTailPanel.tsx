@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import { logTone } from '@/lib/logTone'
 import { formatTime } from '@/lib/formatDate'
+import { LoadError } from '../LoadError'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Input } from '../ui/input'
@@ -79,6 +81,16 @@ export default function LiveTailPanel() {
 
   return (
     <Card className="gap-0 pb-0">
+      {appList.isError && !appList.data ? (
+        <div className="px-(--card-spacing) py-2">
+          <LoadError
+            error={appList.error}
+            onRetry={() => {
+              void appList.refetch()
+            }}
+          />
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2">
         <NativeSelect
           value=""
@@ -194,27 +206,31 @@ export default function LiveTailPanel() {
                 : t('waiting')}
           </p>
         ) : (
-          visible.map((l) => (
-            <div key={l.id} className="flex gap-3 py-0.5">
-              <span className="shrink-0 text-muted-foreground tabular-nums">
-                {formatTime(l.at)}
-              </span>
-              <span
-                className={cn('shrink-0 font-semibold', colorOf.get(l.app))}
-              >
-                {l.app}
-              </span>
-              <span
-                className={cn(
-                  'min-w-0 break-all whitespace-pre-wrap',
-                  l.stream === 'stderr' && 'text-destructive',
-                  l.stream === 'system' && 'text-muted-foreground italic',
-                )}
-              >
-                {l.line}
-              </span>
-            </div>
-          ))
+          visible.map((l) => {
+            const tone = logTone(l.stream, l.line)
+            return (
+              <div key={l.id} className="flex gap-3 py-0.5">
+                <span className="shrink-0 text-muted-foreground tabular-nums">
+                  {formatTime(l.at)}
+                </span>
+                <span
+                  className={cn('shrink-0 font-semibold', colorOf.get(l.app))}
+                >
+                  {l.app}
+                </span>
+                <span
+                  className={cn(
+                    'min-w-0 break-all whitespace-pre-wrap',
+                    tone === 'error' && 'text-destructive',
+                    tone === 'warning' && 'text-tone-warning',
+                    tone === 'system' && 'text-muted-foreground italic',
+                  )}
+                >
+                  {l.line}
+                </span>
+              </div>
+            )
+          })
         )}
       </div>
     </Card>

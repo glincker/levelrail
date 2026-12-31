@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -99,7 +98,7 @@ func confirmTrust(prog string, req apiclient.TrustRequest, assumeYes, interactiv
 			return fmt.Errorf("confirm the fingerprint above and re-run with --yes (or set %s=yes), or run \"%s auth trust-server --profile %s\"", envTrustServer, prog, req.Profile)
 		}
 		_, _ = fmt.Fprint(stderr, "Does this fingerprint match the one shown by the server? Trust it? [y/N] ")
-		line, _ := bufio.NewReader(in).ReadString('\n')
+		line, _ := readTyped(in)
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			return errors.New("declined")
 		}
@@ -239,7 +238,7 @@ func confirmPin(creds credentials, info instanceInfo, yes bool, stdin io.Reader,
 		return errors.New("not a terminal: pass --yes to pin without asking")
 	}
 	_, _ = fmt.Fprint(stderr, "Pin this server for the profile? [y/N] ")
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
+	line, _ := readTyped(stdin)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return errors.New("declined")
 	}

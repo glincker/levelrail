@@ -194,3 +194,20 @@ func TestSatisfies(t *testing.T) {
 		}
 	}
 }
+
+func TestEvaluateThreshold_DatabaseSizeRuleFiresOnSeededSeries(t *testing.T) {
+	r := Rule{
+		ID: "r1", Kind: KindThreshold, ResourceID: "database:maindb", Metric: telemetry.MetricDBSizePrefix + "maindb",
+		Comparator: GreaterThan, Threshold: 10 << 30, Enabled: true,
+	}
+	now := time.Now()
+	source := &fakeMetricsSource{samples: []telemetry.Sample{{ResourceID: r.ResourceID, Metric: r.Metric, Timestamp: now, Value: 11 << 30}}}
+
+	got, err := EvaluateThreshold(context.Background(), source, r, now)
+	if err != nil {
+		t.Fatalf("EvaluateThreshold() error = %v", err)
+	}
+	if !got.Firing {
+		t.Errorf("got = %+v, want firing above the size threshold", got)
+	}
+}

@@ -27,7 +27,7 @@ func databasesUpgradesUsage(prog string) string {
       --revert=false           leave a failed upgrade in place instead of reverting
       --notify chn_a,chn_b     notification channel ids
       --inherit                drop the database's own policy, use the platform default
-  %[1]s databases upgrade-now <name> <version> [--confirm <name>] [--drop-incompatible-params] [flags]
+  %[1]s databases upgrade-now <name> <version> [--confirm <name>] [--drop-incompatible-params] [--wait] [--timeout 5m] [flags]
       Back up, verify the backup, upgrade, health check, and revert on failure, now.
       Works for a database on any connected server. If that server disconnects, the run waits for it.
 `, prog)
@@ -61,7 +61,7 @@ func runDatabasesUpgrades(prog string, args []string, stdout, stderr io.Writer, 
 }
 
 func printUpgradeSummary(out io.Writer, sum apiclient.DBUpgradeSummary) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DATABASE\tENGINE\tVERSION\tSUPPORT\tEOL\tSECURITY\tTARGETS\tLAST RUN")
 	for _, it := range sum.Items {
 		sec := "-"
@@ -98,7 +98,7 @@ func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 	}
 
 	_, _ = fmt.Fprintln(out, "\nTargets:")
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "VERSION\tKIND\tSECURITY\tAUTOMATIC\tEOL")
 	for _, t := range r.Advice.Targets {
 		sec := "-"
@@ -132,7 +132,7 @@ func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 		return
 	}
 	_, _ = fmt.Fprintln(out, "\nHistory:")
-	tw = tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw = tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tFROM\tTO\tKIND\tSOURCE\tSTATE\tREVERT\tBACKUP\tREASON")
 	for _, h := range r.History {
 		state := h.State
@@ -265,6 +265,7 @@ func runDatabasesUpgradeNow(prog string, args []string, stdout, stderr io.Writer
 	var confirm string
 	fs.StringVar(&confirm, "confirm", "", "must equal the database name to skip the interactive prompt")
 	dropParams := fs.Bool("drop-incompatible-params", false, "remove running engine parameters the new version refuses instead of failing")
+	waitP, timeoutP := opWaitFlags(fs, "upgrade")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, databasesUpgradesUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -277,6 +278,10 @@ func runDatabasesUpgradeNow(prog string, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	name, version := rest[0], rest[1]
+	waitTimeout, terr := opWaitLimit(waitP, timeoutP)
+	if terr != nil {
+		return reportError(stdout, stderr, jsonOut, terr)
+	}
 	warn := fmt.Sprintf("Database %q restarts on version %s after a fresh, verified backup. A failed upgrade is reverted automatically when the policy allows it.", name, version)
 	if err := confirmDatabaseName(name, confirm, warn, os.Stdin, stderr); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
@@ -289,7 +294,34 @@ func runDatabasesUpgradeNow(prog string, args []string, stdout, stderr io.Writer
 	if run.ParamsPending {
 		_, _ = fmt.Fprintf(stderr, "note: staged engine parameters are not applied by the upgrade; run \"%s databases params apply %s\" to apply them\n", prog, name)
 	}
+	if *waitP {
+		return finishWait(stdout, stderr, jsonOut, of, waitTimeout, run, upgradeRunView(client, prog, name, run))
+	}
 	return writeResult(stdout, stderr, of, run, func() {
 		_, _ = fmt.Fprintf(stdout, "upgrade %s of database %q from %s to %s started; follow it with \"%s databases upgrades %s\"\n", run.ID, name, run.FromVersion, run.ToVersion, prog, name)
 	})
+}
+
+// upgradeRunView reads one upgrade run out of the database's upgrade history.
+func upgradeRunView(client *Client, prog, name string, started apiclient.DBUpgradeRun) waitView[apiclient.DBUpgradeRun] {
+	return waitView[apiclient.DBUpgradeRun]{
+		label: "upgrade", id: started.ID, resume: prog + " databases upgrades " + name,
+		status: func(r apiclient.DBUpgradeRun) string { return r.State },
+		detail: func(r apiclient.DBUpgradeRun) string { return r.Reason },
+		fetch: func(ctx context.Context) (apiclient.DBUpgradeRun, bool, error) {
+			res, err := client.GetDatabaseUpgrades(ctx, name)
+			if err != nil {
+				return started, false, err
+			}
+			if res.Active != nil && res.Active.ID == started.ID {
+				return *res.Active, true, nil
+			}
+			for _, r := range res.History {
+				if r.ID == started.ID {
+					return r, true, nil
+				}
+			}
+			return started, false, nil
+		},
+	}
 }

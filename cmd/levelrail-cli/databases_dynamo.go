@@ -75,7 +75,7 @@ func runDynamoTables(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no tables")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TABLE\tSTATUS\tITEMS (estimate)\tSIZE BYTES\tKEY")
 		for _, raw := range res.Tables {
 			var r dynamoTableRow
@@ -135,8 +135,8 @@ func runDynamoRead(prog, op string, args []string, stdout, stderr io.Writer, loo
 	return c.result(res, func() {
 		for _, it := range res.Items {
 			s := safeTerminalText(string(it))
-			if width > 0 && len(s) > width {
-				s = s[:width] + "..."
+			if width > 0 {
+				s = cutRunes(s, width+1, "...")
 			}
 			_, _ = fmt.Fprintln(stdout, s)
 		}

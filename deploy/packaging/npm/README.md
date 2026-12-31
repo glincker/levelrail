@@ -8,7 +8,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/glincker/levelrail/badge)](https://scorecard.dev/viewer/?uri=github.com/glincker/levelrail)
 [![GitHub stars](https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github)](https://github.com/glincker/levelrail)
 
-Levelrail CLI: deploy, roll back and inspect apps from your terminal with [Levelrail](https://levelrail.com), an open source self-hosted PaaS and Vercel and Coolify alternative for your own servers.
+Levelrail CLI: deploy, roll back and inspect apps from your terminal with [Levelrail](https://levelrail.com), an open source self-hosted PaaS and Vercel and Coolify alternative for your own servers. Git push deploys, preview environments, rollbacks, free HTTPS and managed databases, on your own VPS or home server.
 
 [Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com)
 
@@ -39,6 +39,7 @@ levelrail-cli auth login --device
 - `logs`, `env`, `domains`: inspect and configure an app
 - `db`, `backup`, `restore`: databases and their backups
 - `apps`: everything else about apps
+- `time-machine`, `drift`, `backups readiness`: what changed, what is out of sync, and whether you could restore today
 
 Full reference: [CLI reference](https://docs.levelrail.com/cli-reference).
 

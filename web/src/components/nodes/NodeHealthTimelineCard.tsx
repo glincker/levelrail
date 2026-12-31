@@ -78,9 +78,11 @@ function HardwareLine({ nodeId }: { nodeId: string }) {
   }
   return (
     <p className="text-sm text-muted-foreground">
-      {data.status === 'ok'
-        ? t('timeline.hardware.ok')
-        : t('timeline.hardware.notRead')}
+      {data.status !== 'ok'
+        ? t('timeline.hardware.notRead')
+        : data.partial
+          ? t('timeline.hardware.okPartial')
+          : t('timeline.hardware.ok')}
       {data.partial ? (
         <span className="block">{t('timeline.hardware.partial')}</span>
       ) : null}

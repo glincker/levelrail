@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DataTableCard } from '@/components/ui/data-table-card'
+import { LoadError } from '@/components/LoadError'
 import {
   Select,
   SelectContent,
@@ -54,7 +55,7 @@ export function TempAccessCard({
   onCredential: (c: DatabaseCredential) => void
 }) {
   const { t } = useTranslation('databaseAccess')
-  const { data } = useDatabaseTemp(databaseName)
+  const { data, error, refetch } = useDatabaseTemp(databaseName)
   const issue = useIssueTemp(databaseName)
   const revoke = useRevokeTemp(databaseName)
   const [preset, setPreset] = useState<TempPreset>('read_only')
@@ -181,7 +182,11 @@ export function TempAccessCard({
         <h3 className="px-(--card-spacing) pt-(--card-spacing) pb-2 text-xs font-medium">
           {t('temp.activeTitle')}
         </h3>
-        {items.length === 0 ? (
+        {error && !data ? (
+          <div className="px-(--card-spacing) pb-(--card-spacing)">
+            <LoadError error={error} onRetry={() => void refetch()} />
+          </div>
+        ) : items.length === 0 ? (
           <p className="px-(--card-spacing) pb-(--card-spacing) text-xs text-muted-foreground">
             {t('temp.emptyActive')}
           </p>

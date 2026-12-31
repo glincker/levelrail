@@ -75,7 +75,7 @@ func printResources(out io.Writer, list apiclient.ConsoleList) {
 		_, _ = fmt.Fprintln(out, "no resources match")
 		return
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "KIND\tNAME\tDETAIL\tTAGS")
 	for _, r := range list.Items {
 		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", r.Kind, r.Name, r.Detail, strings.Join(r.Tags, ","))
@@ -129,7 +129,7 @@ func printBulkTag(out io.Writer, resp apiclient.ConsoleBulkTagResponse) {
 	if resp.DryRun {
 		_, _ = fmt.Fprintln(out, "dry run, nothing was changed")
 	}
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	for _, r := range resp.Results {
 		_, _ = fmt.Fprintf(w, "%s:%s\t%s\t%s\n", r.Kind, r.Name, r.Status, r.Message)
 	}
@@ -194,7 +194,7 @@ func runResourcesViews(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(stdout, "no saved views")
 			return
 		}
-		w := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		w := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "ID\tNAME\tQUERY")
 		for _, v := range views {
 			_, _ = fmt.Fprintf(w, "%s\t%s\t%s\n", v.ID, v.Name, v.Query)

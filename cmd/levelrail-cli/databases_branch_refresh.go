@@ -85,7 +85,7 @@ func printBranchRefresh(w io.Writer, res apiclient.BranchRefresh) {
 		_, _ = fmt.Fprintln(w, "no refreshes yet")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STARTED\tBY\tSTATUS\tTOOK\tREASON")
 	for _, r := range res.Runs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", sqlScheduleTime(&r.StartedAt), safeTerminalText(r.StartedBy), safeTerminalText(r.Status), time.Duration(r.DurationMs)*time.Millisecond, oneLine(r.Reason, 200))
@@ -118,7 +118,7 @@ func runBranchRefreshSet(prog string, args []string, stdout, stderr io.Writer, l
 	var set *flag.FlagSet
 	c, code, ok := parseBranchRefresh(prog, "set", "--cron \"0 3 * * 1\" [--timezone Z] --confirm <branch> ", args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		set = fs
-		fs.StringVar(&req.Cron, "cron", "", "five field cron expression, such as \"0 3 * * 1\"")
+		fs.StringVar(&req.Cron, "cron", "", "five field cron expression, such as \"0 3 * * 1\""+scheduleWordsHelp)
 		fs.StringVar(&req.Timezone, "timezone", "UTC", "timezone of the cron expression, such as Europe/Berlin")
 		fs.StringVar(&req.Confirm, "confirm", "", "the branch name again")
 	})
@@ -127,6 +127,10 @@ func runBranchRefreshSet(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	if req.Cron == "" {
 		return c.fail(errors.New("--cron is required"))
+	}
+	words, werr := scheduleFromWords("cron", &req.Cron)
+	if werr != nil {
+		return c.fail(werr)
 	}
 	if req.Confirm != c.rest[1] {
 		return c.fail(errBranchRefreshConfirm(c.rest[1]))
@@ -145,6 +149,7 @@ func runBranchRefreshSet(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return c.fail(fmt.Errorf("schedule refresh of branch %q: %w", c.rest[1], err))
 	}
+	words.print(stderr, req.Timezone)
 	return c.result(res, func() { _, _ = fmt.Fprintln(stdout, branchRefreshScheduleLine(res.Schedule)) })
 }
 

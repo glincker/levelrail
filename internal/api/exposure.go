@@ -354,7 +354,7 @@ func (rt *Router) exposureProbeNode(ctx context.Context, ref exposureNodeRef, n 
 		if endpoint == "" {
 			endpoint = defaultDoctorPublicIPEndpoint
 		}
-		ip, err := doctorFetchPublicIP(pctx, rt.doctorHTTPClientOrDefault(), endpoint)
+		ip, err := doctorFetchPublicIP(pctx, rt.doctorPublicIPClient(), endpoint)
 		if err == nil {
 			host = ip
 		}

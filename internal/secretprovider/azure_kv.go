@@ -99,7 +99,7 @@ func (r *Resolver) azureToken(ctx context.Context, cfg Config, cred string, t Tu
 	if out.AccessToken == "" || out.ExpiresIn <= 0 {
 		return "", fmt.Errorf("%s: sign in returned no usable token", cfg.Type)
 	}
-	secretmask.Add(out.AccessToken)
+	secretmask.AddOwned(cloudTokenMaskOwner(cfg), out.AccessToken)
 	life := time.Duration(min(out.ExpiresIn, maxIdentityLifeSeconds)) * time.Second * 9 / 10
 	r.mu.Lock()
 	r.idents[key] = identEntry{cred: cred, access: out.AccessToken, expires: r.now().Add(life)}

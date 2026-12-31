@@ -30,7 +30,7 @@ func printUnused(out io.Writer, prog string, rep apiclient.UnusedReport) {
 		printKeptDatabases(out, rep)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tDETAIL")
 	for _, a := range rep.Apps {
 		_, _ = fmt.Fprintf(tw, "app\t%s\tstopped %d days\n", a.Name, a.IdleDays)

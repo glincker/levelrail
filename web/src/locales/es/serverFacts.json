@@ -1,0 +1,28 @@
+{
+  "title": "Datos del servidor",
+  "description": "Solo este servidor, no otros servidores.",
+  "unsupported": "No disponible en este servidor.",
+  "services": {
+    "title": "Servicios con fallos",
+    "none": "No hay servicios con fallos."
+  },
+  "conntrack": {
+    "title": "Seguimiento de conexiones",
+    "use": "{{used}} de {{limit}} entradas usadas ({{percent}} %)."
+  },
+  "zombies": {
+    "title": "Procesos zombi",
+    "none": "No hay procesos zombi.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} sin recoger"
+  },
+  "folders": {
+    "title": "Carpetas más grandes",
+    "path": "Carpeta a analizar",
+    "scan": "Analizar",
+    "scanning": "Analizando...",
+    "total": "{{path}} usa {{size}}.",
+    "partial": "El análisis se detuvo antes de tiempo, así que estos tamaños son mínimos.",
+    "unreadable_one": "{{count}} carpeta no se pudo abrir.",
+    "unreadable_other": "{{count}} carpetas no se pudieron abrir."
+  }
+}

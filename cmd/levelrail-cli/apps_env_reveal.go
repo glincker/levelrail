@@ -22,7 +22,7 @@ var promptHidden = func(stderr io.Writer, label string) (string, error) {
 		return "", errors.New("this asks for your password interactively (--reveal, --step-up) and needs a terminal; it never reads one from flags or the environment")
 	}
 	_, _ = fmt.Fprint(stderr, label)
-	b, err := term.ReadPassword(fd)
+	b, err := readHidden(fd)
 	_, _ = fmt.Fprintln(stderr)
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", strings.TrimSuffix(label, ": "), err)

@@ -183,7 +183,7 @@ func usersOffboardPrintPlan(out io.Writer, doc usersOffboardDoc) {
 			return
 		}
 		_, _ = fmt.Fprintf(out, "\n%s\n", title)
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		for _, l := range lines {
 			_, _ = fmt.Fprintf(tw, "  %s\n", l)
 		}
@@ -257,7 +257,7 @@ func usersOffboardItems(items []apiclient.OffboardingItem) []string {
 }
 
 func usersOffboardPrintResult(out io.Writer, res apiclient.OffboardUserResult) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STEP\tRESULT\tCOUNT\tDETAIL")
 	for _, s := range res.Steps {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\n", usersOffboardWord(s.Step), usersOffboardWord(s.Status), s.Count, sanitizeServerText(s.Error))

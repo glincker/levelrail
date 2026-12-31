@@ -73,6 +73,7 @@ func (s *bootState) openStore() error {
 	}
 	s.db = db
 	dataDir := dataDirFromEnv()
+	cpbackup.SweepRestoreWork(dataDir)
 	s.integrity = integrity.NewService(db.DB, dataDir, cpbackup.NewManager(db, dataDir), logger)
 	quick, full := integrity.IntervalsFromEnv(os.Getenv)
 	go s.integrity.Run(ctx, quick, full)

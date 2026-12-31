@@ -59,4 +59,24 @@ out="$(run nosums LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM=1)"
 echo "$out" | grep -q "UNSAFE:" || fail "override did not warn loudly" "$out"
 [ -x "$t/prefix/bin/levelrail-cli" ] || fail "override did not install" "$out"
 
+mkdir -p "$t/fakecosign" "$t/rel/tagged/v0.1.0"
+printf '#!/bin/sh\nexit 0\n' >"$t/fakecosign/cosign"
+chmod 755 "$t/fakecosign/cosign"
+cp "$t/rel/good/$asset" "$t/rel/good/checksums.txt" "$t/rel/tagged/v0.1.0/"
+out="$(run tagged)"
+echo "$out" | grep -q "Checksum verified" || fail "<base>/<tag>/<asset> mirror layout not read" "$out"
+
+if ! command -v cosign >/dev/null 2>&1; then
+	out="$(run good LEVELRAIL_VERSION=v9.9.9)"
+	echo "$out" | grep -q "signature was NOT verified" || fail "cosign-less mirror install must warn" "$out"
+	[ -x "$t/prefix/bin/levelrail-cli" ] || fail "cosign-less mirror install must still work" "$out"
+fi
+
+out="$(run good LEVELRAIL_VERSION=v9.9.9 PATH="$t/fakecosign:$PATH")"
+echo "$out" | grep -q "should publish checksums.txt.sigstore.json" || fail "signed-era release without a bundle accepted" "$out"
+[ ! -e "$t/prefix/bin/levelrail-cli" ] || fail "unsigned binary was installed" "$out"
+
+out="$(run good LEVELRAIL_VERSION=v9.9.9 APP_INSTALL_VERIFY=off)"
+[ -x "$t/prefix/bin/levelrail-cli" ] || fail "APP_INSTALL_VERIFY=off did not install" "$out"
+
 echo "install-cli verify checks passed"

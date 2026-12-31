@@ -74,7 +74,54 @@
     "controlPlane": "Control Plane",
     "locations": "Prüfen von",
     "locationsHint": "Ausgefallen nur, wenn die meisten antwortenden Standorte fehlschlagen. Unbekannt, wenn höchstens die Hälfte antwortet.",
-    "locationsRequired": "Wählen Sie mindestens einen Standort."
+    "locationsRequired": "Wählen Sie mindestens einen Standort.",
+    "api": "API-Schritte",
+    "steps": {
+      "name": "Schrittname",
+      "method": "Methode",
+      "headers": "Header, je Zeile \"Name: Wert\"",
+      "body": "Anfragetext",
+      "expect": "Erwarteter Status, z. B. 200-299, 404",
+      "contains": "Antwort enthält",
+      "json": "JSON-Prüfungen, je Zeile \"pfad = wert\"",
+      "capture": "Erfassen, je Zeile \"name = json|header|cookie:schlüssel\"",
+      "stored": "Gespeichert, leer lassen zum Behalten",
+      "headerNames": "Gespeicherte Header: {{names}}. Neue Zeilen ersetzen alle.",
+      "clearHeaders": "Gespeicherte Header entfernen",
+      "clearBody": "Gespeicherten Text entfernen",
+      "step": "Schritt {{n}}",
+      "add": "Schritt hinzufügen",
+      "remove": "Schritt {{n}} entfernen",
+      "hint": "Schritte laufen nacheinander. Mit {{example}} verwenden Sie einen erfassten Wert in URL-Pfad oder Query, Headern, Text oder JSON-Wert. Umbenennen verwirft die gespeicherten Header und den Text.",
+      "error": {
+        "header": "Schritt {{n}}: Header als Name: Wert angeben.",
+        "expect": "Schritt {{n}}: Status wie 200-299, 404 angeben.",
+        "json": "Schritt {{n}}: Jede JSON-Prüfung braucht einen Pfad.",
+        "capture": "Schritt {{n}}: Erfassung als name = json:pfad, header:schlüssel oder cookie:schlüssel angeben."
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "Schreiben Sie jeden Header als Name: Wert.",
+    "checks": {
+      "match": "Vergleich",
+      "present": "Ist vorhanden",
+      "equals": "Ist gleich",
+      "value": "Erwarteter Wert",
+      "remove": "Zeile {{n}} aus {{list}} entfernen",
+      "jsonTitle": "Prüfungen von JSON-Feldern",
+      "path": "Feldpfad",
+      "addJson": "JSON-Prüfung hinzufügen",
+      "headerTitle": "Prüfungen von Antwort-Headern",
+      "headerName": "Header-Name",
+      "addHeader": "Header-Prüfung hinzufügen",
+      "noSecrets": "Erwartete Werte kann jeder lesen, der den Monitor sehen darf. Geben Sie keine Geheimnisse ein."
+    },
+    "test": "Jetzt testen",
+    "testing": "Wird getestet...",
+    "testOk": "Prüfung in {{ms}} ms bestanden.",
+    "testFailed": "Prüfung nach {{ms}} ms fehlgeschlagen.",
+    "testCode": "Code {{code}}.",
+    "testError": "Test nicht möglich: {{message}}"
   },
   "delete": {
     "action": "{{name}} löschen",
@@ -197,7 +244,10 @@
         "root_cause": "Ursache",
         "resolution": "Lösung",
         "action_items": "Maßnahmen"
-      }
+      },
+      "downloadCase": "Als Testfall herunterladen",
+      "copyMarkdown": "Als Markdown kopieren",
+      "copied": "Vorfall kopiert"
     },
     "page": {
       "allStates": "Alle Status",

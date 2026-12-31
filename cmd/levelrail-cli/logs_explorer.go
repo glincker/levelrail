@@ -23,7 +23,7 @@ func logsExplorerUsage(prog string) string {
   %[1]s logs saved run <id> [--limit N]
   %[1]s logs saved delete <id>
   %[1]s logs alert-from <app>[,<app>...] --name NAME (--count N | --per-minute R) [--q T] [--regex RE] [--level L] [--field k=v]...
-        [--window 5m] [--cooldown 15m] [--severity S] [--channel ID | --notify-url URL --notify-kind K]
+        [--window 5m] [--cooldown 15m] [--severity S] [--channel ID|NAME | --notify-url URL --notify-kind K]
 
 signatures clusters similar error lines (numbers, ids and timestamps are
 normalised away) and prints the top clusters with counts. --new compares with
@@ -92,7 +92,7 @@ func printLogSignatures(w io.Writer, r apiclient.LogSignatures) {
 		_, _ = fmt.Fprintln(w, "no error signatures in this window")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCOUNT\tFIRST SEEN\tLAST SEEN\tNEW\tSIGNATURE")
 	for _, s := range r.Signatures {
 		isNew := ""
@@ -130,7 +130,7 @@ func printSavedLogQueries(w io.Writer, list []apiclient.SavedLogQuery) {
 		_, _ = fmt.Fprintln(w, "no saved log queries")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tAPP\tSHARED\tPINNED\tQUERY")
 	for _, q := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%t\t%s\n", q.ID, q.Name, q.App, q.Visibility == "instance", q.Pinned, describeLogSpec(q.Spec))
@@ -260,7 +260,7 @@ func logsAlertFromCommand() apiCmd {
 			fs.StringVar(&cooldown, "cooldown", "", "suppress re-firing for this long after a firing")
 			fs.StringVar(&forDur, "for", "", "how long the condition must hold before firing")
 			fs.StringVar(&severity, "severity", "", "info, warning or critical")
-			fs.StringVar(&channel, "channel", "", "notification channel id")
+			fs.StringVar(&channel, "channel", "", "notification channel id or name")
 			fs.StringVar(&notifyURL, "notify-url", "", "webhook URL when no channel is attached")
 			fs.StringVar(&notifyKind, "notify-kind", "", "payload shape for --notify-url")
 		},

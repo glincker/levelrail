@@ -16,5 +16,7 @@
   "servers": "Servers",
   "apps": "Apps",
   "backups": "Backups",
-  "alerts": "Firing alerts"
+  "alerts": "Firing alerts",
+  "revokeTitle": "Revoke the link for {{name}}?",
+  "revokeBody": "Any screen using this link goes blank. You cannot restore the link."
 }

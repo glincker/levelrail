@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -51,7 +50,7 @@ func runMigrateServer(prog string, args []string, stdin io.Reader, stdout, stder
 	}
 	switch v, has := lookupEnv(envMigrateSourcePassword); {
 	case passwordStdin:
-		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		line, _ := readTyped(stdin)
 		src.Password = strings.TrimRight(line, "\r\n")
 	case has:
 		src.Password = v
@@ -142,7 +141,7 @@ func waitForSession(ctx context.Context, client *Client, sess apiclient.HubSessi
 
 func printHubSession(w io.Writer, s apiclient.HubSession, listOnly bool) {
 	_, _ = fmt.Fprintf(w, "Session %s: %s %s on %s:%d (step: %s)\n\n", s.ID, s.Engine, s.ServerVersion, s.Host, s.Port, s.Step)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SOURCE\tSIZE\tTABLES\tEXTENSIONS\tTARGET\tVERSION\tPLAN\tSTATUS")
 	for _, it := range s.Items {
 		plan := "skip"
@@ -186,7 +185,7 @@ func runMigrateLocal(prog string, f dataFlags, nodeID string, stdout, stderr io.
 	if f.jsonOut {
 		return printJSONOrFail(stdout, stderr, list)
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CONTAINER\tENGINE\tNETWORK\tADDRESS\tNOTE")
 	for _, s := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s:%d\t%s\n", s.Container, s.Engine, s.Network, s.Host, s.Port, s.Problem)

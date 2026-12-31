@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -139,7 +138,7 @@ func resolveTunnelToken(flagValue string, fromStdin bool, stdin io.Reader, looku
 		if flagValue != "" {
 			return "", errors.New("use either --token-stdin or --cf-tunnel-token, not both")
 		}
-		line, err := bufio.NewReader(stdin).ReadString('\n')
+		line, err := readTyped(stdin)
 		if err != nil && !errors.Is(err, io.EOF) {
 			return "", fmt.Errorf("read token from stdin: %w", err)
 		}
@@ -181,7 +180,7 @@ func printCloudflareTunnelLogs(out io.Writer, r cloudflareTunnelLogsResource) {
 		_, _ = fmt.Fprintln(out, "no connector container: the tunnel is off or has not started yet")
 		return
 	}
-	_, _ = fmt.Fprintln(out, strings.TrimRight(r.Logs, "\n"))
+	_, _ = fmt.Fprintln(out, safeLogText(strings.TrimRight(r.Logs, "\n")))
 }
 
 func runCloudflareTunnelDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

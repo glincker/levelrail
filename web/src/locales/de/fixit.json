@@ -299,5 +299,25 @@
     "warn": "Warnung",
     "fail": "Fehlgeschlagen",
     "unknown": "Nicht geprüft"
+  },
+  "actions": {
+    "redeploy": "Neu bereitstellen",
+    "redeployStarted": "Neubereitstellung gestartet.",
+    "addLogin": "Registry-Anmeldung hinzufügen",
+    "loginSet": "Registry-Anmeldung {{name}} für diese App gesetzt.",
+    "loginReplaces": "Dies ersetzt die Anmeldung {{current}} für diese App.",
+    "loginChanged": "Anmeldung {{name}} wurde gespeichert, aber nicht gesetzt: Die Anmeldung der App hat sich inzwischen geändert.",
+    "loginNotSet": "Anmeldung {{name}} wurde gespeichert, aber nicht für diese App gesetzt: {{error}}",
+    "poolerButton": "Pooler einschalten",
+    "poolerTitle": "Pooler für {{database}} einschalten?",
+    "poolerBody": "Viele Clients teilen sich wenige Serververbindungen. Stellen Sie die App danach neu bereit.",
+    "poolerConfirm": "Einschalten",
+    "poolerOn": "Pooler für {{database}} eingeschaltet.",
+    "poolerAlready": "Der Pooler für {{database}} ist bereits eingeschaltet.",
+    "cancel": "Abbrechen",
+    "generateKey": "{{name}} erzeugen und als Secret speichern",
+    "keySaved": "{{name}} als Secret gespeichert. Behalten Sie ihn: Eine spätere Änderung macht Sitzungen und verschlüsselte Daten ungültig.",
+    "keyExists": "{{name}} ist bereits gesetzt und wurde nicht ersetzt.",
+    "addVolume": "Volume unter {{path}} hinzufügen"
   }
 }

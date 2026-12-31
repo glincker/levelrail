@@ -199,6 +199,8 @@ back day runs once.
 
 ## Spread work that starts together
 
+On the **Schedules** page, backup and job rows you are allowed to run show **Run now**. It needs the same permission as editing that schedule and is recorded in the audit log. **View result** then opens the page with the run.
+
 Presets tend to pick the same time, so backups, jobs, restarts and redeploys can all start in one minute. The **Schedules** page shows a "Crowded start times" card when that happens. **Spread them out** lists each schedule with its old and new time, and you choose which to move. **Undo** puts back the ones that still hold the new time.
 
 ```sh
@@ -219,6 +221,8 @@ The window, the crowded count and the gap between times are the `schedules.sprea
 ## Stopped apps
 
 While an app is stopped, its runs are recorded as **Skipped, app stopped** (`skipped_stopped`). They do not count as failures and do not alert, and the schedule resumes when you start the app. A run you start by hand is skipped the same way, except for a fresh-container job, which runs in its own container. A sleeping app is not treated as stopped.
+
+A task that stays disabled for more than 14 days shows up as a needs attention item (`schedules.disabled_task_days` runtime setting).
 
 ## History and logs
 

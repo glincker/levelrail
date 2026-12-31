@@ -14,6 +14,11 @@
     "copied": "Copiado"
   },
   "preflight": {
+    "localCommand": "Ejecuta esto en este Mac",
+    "local": {
+      "mac_vm": "Actualiza en la app para Mac o ejecuta esto en Terminal.",
+      "local_dev": "Actualiza la CLI en este Mac."
+    },
     "cardTitle": "Verificación previa a la actualización",
     "cardDescription": "Comprobaciones de solo lectura antes de actualizar.",
     "running": "Ejecutando comprobaciones previas...",

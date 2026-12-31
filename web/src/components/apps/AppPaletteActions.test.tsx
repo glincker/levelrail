@@ -44,6 +44,17 @@ const targets = {
     { deploy_id: 'd1', image: 'web:1', live: false },
   ] as { deploy_id: string; image: string; live: boolean }[] | undefined,
 }
+vi.mock('../../queries/rollbackData', () => ({
+  useRollbackData: () => ({
+    data: { verdict: 'none', databases: [] },
+    isPending: false,
+  }),
+  useRefreshRollbackData: () => ({
+    isPending: false,
+    isError: false,
+    mutate: vi.fn(),
+  }),
+}))
 vi.mock('../../queries/deployGate', () => ({
   useRollbackTargets: () => targets,
 }))

@@ -722,6 +722,10 @@
       "own-certificates": {
         "title": "Certificados próprios",
         "description": "Seus certificados curinga e de CA interna, servidos a todos os hosts cobertos."
+      },
+      "time-machine": {
+        "title": "Máquina do tempo",
+        "description": "Cada versão deste servidor, com restauração."
       }
     },
     "search": "Buscar configurações",
@@ -995,7 +999,9 @@
     },
     "expires": "expires {{when}}",
     "revoke": "Revoke",
-    "revoked": "Pairing revoked"
+    "revoked": "Pairing revoked",
+    "revokeTitle": "Revogar este código de pareamento?",
+    "revokeBody": "O código {{id}} deixa de funcionar. Quem ia usá-lo precisará de um novo."
   },
   "securityPage": {
     "eyebrow": "Conta",
@@ -2410,7 +2416,7 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Conecte um agent de IA a esta instância por MCP e gerencie os tokens que ele usa.",
+    "description": "Conecte um agent de IA a esta instância pela CLI ou por MCP e gerencie os tokens que ele usa.",
     "connector": {
       "title": "Conectar um agente de IA",
       "description": "Três passos: escolha a ferramenta, crie um token limitado e veja a conexão.",
@@ -2711,7 +2717,9 @@
     "saved": "Registry de pacotes \"{{name}}\" adicionado.",
     "test": "Testar",
     "remove": "Remover {{name}}",
-    "mountAs": "ID do segredo {{id}}"
+    "mountAs": "ID do segredo {{id}}",
+    "pickProject": "Selecione um projeto",
+    "pickApp": "Selecione um app"
   },
   "storagePage": {
     "gcsHmacHint": "Use uma chave HMAC, não o JSON de uma conta de serviço. No Google Cloud, abra Cloud Storage, Settings, Interoperability e crie uma chave para uma conta de serviço que possa gravar no bucket.",
@@ -2725,6 +2733,9 @@
     "logArchiveBody": "Envia logs locais do node para um destino em um agendamento. Apps com política própria (aba Logs, Arquivo do app) são mantidos separados."
   },
   "doctorPage": {
+    "notApplicable_one": "{{count}} verificação não se aplica a este Mac",
+    "notApplicable_many": "{{count}} verificações não se aplicam a este Mac",
+    "notApplicable_other": "{{count}} verificações não se aplicam a este Mac",
     "title": "Doctor",
     "description": "Uma única verificação de saúde deste servidor: Docker, disco, portas, certificados, backups, nodes e mais. O comando doctor da CLI executa as mesmas verificações.",
     "guide": "Guia do Doctor",
@@ -4143,6 +4154,8 @@
     "credentialHint": "Uma credencial salva para o host do espelho. Use uma conta somente leitura limitada aos repositórios espelhados.",
     "anonymous": "Anônimo",
     "save": "Salvar espelho",
+    "downloadLabel": "Espelho de download de plugins e complementos",
+    "downloadHint": "Tentado primeiro como base/host/caminho e depois o endereço original. Somente HTTPS, nenhuma credencial é enviada.",
     "saved": "Espelho de imagens salvo",
     "error": "Não foi possível salvar o espelho de imagens"
   },
@@ -4152,6 +4165,8 @@
     "description": "Envios recentes por este canal, do mais novo ao mais antigo.",
     "delivered": "Entregue",
     "failed": "Falhou",
+    "retryAll": "Repetir todas as falhas ({{n}})",
+    "retryAllDone": "Reenviadas: {{sent}}. Falharam de novo: {{failed}}.",
     "failedOnly": "Só falhas ({{n}})",
     "empty": "Nenhum envio ainda. Envie um teste.",
     "sendTest": "Enviar teste",

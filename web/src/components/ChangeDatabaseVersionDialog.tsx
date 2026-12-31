@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { PencilGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,12 @@ function refusedParams(message: string): string[] {
   if (!message.includes('drop_incompatible_params')) return []
   const list = /^engine parameters (.+?) are not valid/.exec(message)?.[1]
   return list ? list.split(', ') : []
+}
+
+const MAJOR_UPGRADE_ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
+
+function leadingMajor(version: string): number {
+  return Number.parseInt(version.replace(/^v/, ''), 10)
 }
 
 // PUT /api/v1/databases/{name}/version: the API refuses a major change with
@@ -46,6 +53,14 @@ export function ChangeDatabaseVersionDialog({
     error && setDatabaseVersion.variables.version === version.trim()
       ? refusedParams(error.message)
       : []
+
+  // The server's refusal names the major-upgrade endpoint.
+  const needsMajorUpgrade =
+    !!error &&
+    MAJOR_UPGRADE_ENGINES.has(engine) &&
+    error.message.includes('major-upgrade') &&
+    leadingMajor(setDatabaseVersion.variables.version) >
+      leadingMajor(currentVersion)
 
   function submit(dropIncompatibleParams: boolean) {
     const next = version.trim()
@@ -100,10 +115,36 @@ export function ChangeDatabaseVersionDialog({
                 : 'version.pgvectorHint',
             )}
           </p>
+          {!unchanged && version.trim() !== '' ? (
+            <p className="text-sm" role="status">
+              {t('version.downtime', { name, version: version.trim() })}
+            </p>
+          ) : null}
           {setDatabaseVersion.isError ? (
             <p className="text-sm text-destructive" role="alert">
-              {setDatabaseVersion.error.message}
+              {needsMajorUpgrade
+                ? t('version.majorRefused')
+                : setDatabaseVersion.error.message}
             </p>
+          ) : null}
+          {needsMajorUpgrade ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="justify-self-start"
+              nativeButton={false}
+              render={
+                <Link
+                  to="/databases/$name/upgrades"
+                  params={{ name }}
+                  onClick={() => {
+                    handleOpenChange(false)
+                  }}
+                />
+              }
+            >
+              {t('version.planMajor')}
+            </Button>
           ) : null}
           {refused.length > 0 ? (
             <div className="space-y-2 rounded-md border border-border p-3 text-sm">

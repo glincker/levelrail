@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -83,7 +82,7 @@ func runSettingsHeartbeatVerb(prog, verb string, args []string, stdout, stderr i
 	switch verb {
 	case "set":
 		if pingURL == "-" || silenceURL == "-" {
-			line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+			line, _ := readTyped(os.Stdin)
 			line = strings.TrimSpace(line)
 			if pingURL == "-" {
 				pingURL = line

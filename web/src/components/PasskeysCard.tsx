@@ -43,11 +43,13 @@ export function PasskeysRow({
   const [addOpen, setAddOpen] = useState(false)
   const test = useTestPasskey()
   const options = useQuery(loginOptionsQueryOptions())
-  const blocked = passkeyBlock(
-    options.data,
-    window.location.hostname,
-    window.isSecureContext,
-  )
+  // Plain HTTP hides WebAuthn, so say HTTPS rather than "unsupported browser".
+  const blocked =
+    passkeyBlock(
+      options.data,
+      window.location.hostname,
+      window.isSecureContext,
+    ) ?? (window.isSecureContext === false ? 'insecure' : null)
   const supported = isPasskeySupported()
   const usable = supported && !blocked
   const count = passkeys.length

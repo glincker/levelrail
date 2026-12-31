@@ -105,7 +105,7 @@ func printArchiveList(out io.Writer, list apiclient.ArchiveList) {
 	if len(list.Bundles) == 0 {
 		_, _ = fmt.Fprintln(out, "no archive bundles")
 	} else {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tKIND\tROWS\tSIZE\tCREATED\tVERIFIED")
 		for _, b := range list.Bundles {
 			v := "never"

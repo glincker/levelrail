@@ -76,7 +76,8 @@
     "check": "Comprobar conexion",
     "checking": "Comprobando...",
     "checkNeedsSave": "Guarda primero la credencial y luego comprueba.",
-    "checkOk": "Conectado. Regiones disponibles: {{total}}."
+    "checkOk": "Conectado. Regiones disponibles: {{total}}.",
+    "needsHttps": "Para generar una clave se necesita HTTPS o localhost. Pega en su lugar una clave privada existente en el formulario."
   },
   "session": {
     "modeLabel": "Tipo de credencial",

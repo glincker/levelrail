@@ -1,4 +1,5 @@
-import { APP_NAME_PATTERN, editsFromAnalysis, type NewAppEdits } from './newApp'
+import { isAppName } from './appName'
+import { editsFromAnalysis, type NewAppEdits } from './newApp'
 import type { ImportAnalysis } from '../queries/importAnalyze'
 
 const REPO_URL =
@@ -56,7 +57,7 @@ export function freeAppName(base: string, taken: ReadonlySet<string>) {
 
 export function validateAppName(name: string, taken: ReadonlySet<string>) {
   if (name.trim() === '') return 'required'
-  if (!APP_NAME_PATTERN.test(name)) return 'format'
+  if (!isAppName(name)) return 'format'
   if (taken.has(name)) return 'taken'
   return null
 }

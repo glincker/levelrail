@@ -317,5 +317,20 @@
       "shipped_other": "{{count}} 个内置条目",
       "custom_other": "来自你的列表文件的 {{count}} 个条目"
     }
+  },
+  "securityReport": {
+    "set": "设置",
+    "setLabel": "在标头表单中设置 {{name}}",
+    "inForm": "已加入表单，保存后生效。",
+    "title": "安全标头检查",
+    "help": "该域名当前通过 HTTPS 返回的标头。",
+    "present": "已设置",
+    "missing": "缺失",
+    "copy": "复制添加 {{name}} 的命令",
+    "copied": "命令已复制",
+    "recheck": "重新检查",
+    "blocked": "未检查：该域名解析到被阻止的地址。",
+    "failed": "未检查：对 {{url}} 的 HTTPS 请求失败。",
+    "loadError": "无法检查标头：{{message}}"
   }
 }

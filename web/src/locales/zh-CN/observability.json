@@ -237,6 +237,9 @@
     "noContainer": "无容器"
   },
   "databaseRule": {
+    "scope": "监控对象",
+    "scopeApp": "此应用",
+    "scopeHint": "数据库指标仅存在于此应用所链接的数据库。请在此处选择，否则规则永远不会触发。",
     "kind": {
       "database_disk_high": "数据库磁盘占用高",
       "database_connections_high": "数据库连接数高",
@@ -583,5 +586,21 @@
   "grafanaBundle": {
     "download": "下载 Grafana 文件",
     "hint": "数据源、Prometheus 远程读取配置片段和应用仪表盘。文件中不包含任何令牌。"
+  },
+  "export": {
+    "csv": "导出 CSV",
+    "json": "导出 JSON",
+    "empty": "此时间范围内没有可导出的数据。",
+    "failed": "导出失败。"
+  },
+  "chartNotes": {
+    "label": "图表备注",
+    "placeholder": "为这些图表添加备注，例如：促销开始",
+    "addNow": "立即添加备注",
+    "addSelected": "在所选时间添加备注",
+    "tooltip": "备注：{{text}}（{{author}}，{{time}}）",
+    "byline": "{{author}}，{{time}}",
+    "delete": "删除",
+    "deleteNote": "删除备注：{{text}}"
   }
 }

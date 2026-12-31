@@ -17,5 +17,7 @@
   "apps": "Apps",
   "backups": "Copias de seguridad",
   "count_many": "{{count}} enlaces",
-  "alerts": "Alertas activas"
+  "alerts": "Alertas activas",
+  "revokeTitle": "¿Revocar el enlace de {{name}}?",
+  "revokeBody": "Las pantallas que usen este enlace quedarán en blanco. No se puede restaurar el enlace."
 }

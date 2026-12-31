@@ -257,8 +257,12 @@ func (rt *Router) siteDeniedWithServices(r *http.Request, appID string, going ma
 // siteDeniedWithApp is siteDeniedWithServices for a delete of svc alone, which takes the sites only
 // when svc has its app group's name.
 func (rt *Router) siteDeniedWithApp(r *http.Request, svc store.DesiredService) (string, error) {
-	if svc.AppID == "" || rt.appGroupName(r.Context(), svc.AppID) != svc.Name {
+	if svc.AppID == "" {
 		return "", nil
+	}
+	group, err := rt.appGroupName(r.Context(), svc.AppID)
+	if err != nil || group != svc.Name {
+		return "", err
 	}
 	return rt.siteDeniedWithServices(r, svc.AppID, map[string]bool{svc.Name: true})
 }

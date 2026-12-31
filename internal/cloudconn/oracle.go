@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/ocisign"
@@ -32,11 +33,13 @@ const (
 )
 
 var (
-	ocidRe        = regexp.MustCompile(`^ocid1\.([a-z]+)\.oc[0-9]+\.[a-z0-9-]*\.[a-z0-9]{8,}$`)
-	ociRegionRe   = regexp.MustCompile(`^[a-z]{2,}(-[a-z]+)+-[0-9]+$`)
-	fingerprintRe = regexp.MustCompile(`^([0-9a-fA-F]{2}:){15}[0-9a-fA-F]{2}$`)
-	policyNameRe  = regexp.MustCompile(`^[A-Za-z0-9._-]{1,100}$`)
-	namespaceRe   = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
+	ocidRe = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^ocid1\.([a-z]+)\.oc[0-9]+\.[a-z0-9-]*\.[a-z0-9]{8,}$`)
+	})
+	ociRegionRe   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z]{2,}(-[a-z]+)+-[0-9]+$`) })
+	fingerprintRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^([0-9a-fA-F]{2}:){15}[0-9a-fA-F]{2}$`) })
+	policyNameRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9._-]{1,100}$`) })
+	namespaceRe   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`) })
 )
 
 func envIntDefault(name string, def int) int {
@@ -113,7 +116,7 @@ func SealOracleSecret(ctx context.Context, s SealedSetter, namespace, key string
 	if s == nil {
 		return "", invalid("no sealed secret store")
 	}
-	if !namespaceRe.MatchString(namespace) || !namespaceRe.MatchString(key) {
+	if !namespaceRe().MatchString(namespace) || !namespaceRe().MatchString(key) {
 		return "", invalid("namespace and key must be short names")
 	}
 	if _, err := validateOracleSecret(sec); err != nil {
@@ -151,7 +154,7 @@ func OracleFromTarget(t Target) (OracleCredential, error) {
 }
 
 func checkOCID(field, want, v string) error {
-	m := ocidRe.FindStringSubmatch(v)
+	m := ocidRe().FindStringSubmatch(v)
 	if len(v) > 255 || m == nil || m[1] != want {
 		return invalid("%s must be an OCI %s OCID", field, want)
 	}
@@ -165,7 +168,7 @@ func validateOracleSettings(tenancy, compartment, region string) error {
 	if err := checkOCID("compartment", "compartment", compartment); err != nil {
 		return err
 	}
-	if !ociRegionRe.MatchString(region) || len(region) > 64 {
+	if !ociRegionRe().MatchString(region) || len(region) > 64 {
 		return invalid("region must look like us-phoenix-1")
 	}
 	return nil
@@ -191,7 +194,7 @@ func validateOracleSecret(s OracleSecret) (*rsa.PrivateKey, error) {
 	if err := checkOCID("user", "user", s.UserOCID); err != nil {
 		return nil, err
 	}
-	if !fingerprintRe.MatchString(s.Fingerprint) {
+	if !fingerprintRe().MatchString(s.Fingerprint) {
 		return nil, invalid("fingerprint must be 16 colon separated hex pairs")
 	}
 	key, err := parseOracleKey(s.key)
@@ -498,12 +501,12 @@ func (p OracleProvider) ListRegions(ctx context.Context, t Target) ([]string, er
 // oracleScope renders the compartment part of a policy statement; the tenancy is never accepted.
 func oracleScope(compartment string) (string, error) {
 	switch {
-	case ocidRe.MatchString(compartment):
+	case ocidRe().MatchString(compartment):
 		if err := checkOCID("compartment", "compartment", compartment); err != nil {
 			return "", err
 		}
 		return "compartment id " + compartment, nil
-	case policyNameRe.MatchString(compartment) && !strings.EqualFold(compartment, "tenancy") && !strings.EqualFold(compartment, "root"):
+	case policyNameRe().MatchString(compartment) && !strings.EqualFold(compartment, "tenancy") && !strings.EqualFold(compartment, "root"):
 		return "compartment " + compartment, nil
 	}
 	return "", invalid("compartment must be a compartment OCID or name, never the tenancy")
@@ -512,7 +515,7 @@ func oracleScope(compartment string) (string, error) {
 // PolicyStatements returns the least privilege OCI IAM policy the user applies themselves.
 // Every statement is scoped to one compartment; Levelrail never creates IAM.
 func PolicyStatements(compartment, group string) ([]string, error) {
-	if !policyNameRe.MatchString(group) {
+	if !policyNameRe().MatchString(group) {
 		return nil, invalid("group must be a plain OCI group name")
 	}
 	scope, err := oracleScope(compartment)
@@ -541,7 +544,7 @@ func OpenOracleSealed(ctx context.Context, r SealedReader, c Connection) (Oracle
 		return OracleCredential{}, invalid("connection is not a static oracle connection")
 	}
 	ns, key, ok := strings.Cut(c.CredentialRef, "/")
-	if !ok || !namespaceRe.MatchString(ns) || !namespaceRe.MatchString(key) {
+	if !ok || !namespaceRe().MatchString(ns) || !namespaceRe().MatchString(key) {
 		return OracleCredential{}, invalid("connection has no sealed credential reference")
 	}
 	raw, err := r.Resolve(ctx, ns, key)

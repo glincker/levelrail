@@ -36,7 +36,8 @@ func runSystemPrune(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("prune system: %w", err))
 	}
 
-	return writeResult(stdout, stderr, of, result, func() { printSystemPruneResultHuman(stdout, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printSystemPruneResultHuman(stdout, result) })
+	return partialExit(code, len(result.Errors))
 }
 
 func printSystemPrunePlan(out io.Writer, p systemPruneResult) {

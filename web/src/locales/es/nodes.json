@@ -65,13 +65,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "Binario del agente",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "Servicio"
     },
     "podmanLabel": "Ejecutar con Podman",
     "podmanHint": "Podman con root. El agente monta /run/podman/podman.sock, así que primero hay que habilitar el socket (comando de abajo).",
     "podmanSocketLabel": "Requisito de Podman (ejecútalo una vez en la máquina nueva)",
     "binaryLabel": "O ejecuta el binario del agente",
     "binaryHint": "Para una máquina sin acceso de ejecución de Docker para el contenedor del agente, o cuando administras el servicio tú mismo.",
+    "serviceLabel": "Instalar como servicio systemd",
+    "serviceHint": "Ejecuta las dos líneas en la nueva máquina Linux. El script instala Docker si falta, descarga el agente y lo inicia.",
     "tokenLabel": "Token de unión",
     "fallbackLabel": "Comando de registro",
     "fallbackHint": "Este plano de control no devolvió comandos listos, así que este se arma a partir de la dirección de arriba.",
@@ -1173,6 +1176,7 @@
       "fault": "Fallo de hardware:",
       "ok": "No se han encontrado fallos de hardware.",
       "notRead": "Estado del hardware no leído",
+      "okPartial": "No se encontraron fallos en lo leído. Algunas unidades no se pudieron comprobar.",
       "partial": "La cobertura es parcial (sin SMART de disco o agente en contenedor)."
     },
     "title": "Historial de salud",
@@ -1608,5 +1612,17 @@
     "unreadable": "No se puede leer ahora.",
     "keptPrevious": "No se puede leer ahora. Se conserva la copia aceptada.",
     "same": "Nada difiere de la referencia."
+  },
+  "paste": {
+    "ssh": {
+      "label": "Pega un comando SSH",
+      "accepts": "comandos ssh, direcciones ssh:// y un bloque Host de una configuración SSH",
+      "what": "destino SSH",
+      "key": "Se ignoró la ruta del archivo de clave, elige o pega la clave en el siguiente paso.",
+      "refused": {
+        "route": "ProxyJump, ProxyCommand y opciones similares cambian la ruta, y no se admiten.",
+        "several": "Hay varios bloques Host, pega solo uno."
+      }
+    }
   }
 }

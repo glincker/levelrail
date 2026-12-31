@@ -132,7 +132,7 @@ func runContextList(prog string, args []string, stdout, stderr io.Writer, lookup
 		rows = append(rows, buildContextInfo(prog, p.Name, current, lookupEnv))
 	}
 	return renderContext(stdout, stderr, of, rows, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "CURRENT\tNAME\tPROTECTED\tSERVER\tTEAM\tPROJECT")
 		for _, r := range rows {
 			mark, prot := "", ""

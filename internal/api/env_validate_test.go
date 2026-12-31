@@ -5,10 +5,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/envrules"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type envFixtureCase struct {
@@ -78,5 +80,25 @@ func TestSecretSetRefusesBadKeysAndKeepsWarningsOnEnvPut(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/env", `{"set":{"A":" pad"}}`))
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"code":"whitespace"`) {
 		t.Fatalf("want 200 with a whitespace warning, got %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestLinkedDatabaseHostsUseTheExternalAddress(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := t.Context()
+	if err := db.CreateExternalDatabase(ctx, store.ExternalDatabase{Name: "ledger", Engine: store.EnginePostgres, Host: "db.example.com", Port: 5432}); err != nil {
+		t.Fatal(err)
+	}
+	svc := &store.DesiredService{Name: "web", DatabaseEnv: map[string]store.DatabaseEnvRef{
+		"DATABASE_URL": {Database: "ledger"},
+		"OTHER_URL":    {Database: "missing"},
+	}}
+	want := []string{"db.example.com"}
+	if got := rt.appExistingEnv(ctx, svc).DatabaseHosts; !slices.Equal(got, want) {
+		t.Errorf("hint hosts = %v, want %v", got, want)
+	}
+	facts := rt.diagnoseDatabaseFacts(ctx, svc)
+	if len(facts) != 1 || facts[0].Name != "ledger" || facts[0].Host != want[0] {
+		t.Errorf("diagnosis facts = %+v, want ledger on %s", facts, want[0])
 	}
 }

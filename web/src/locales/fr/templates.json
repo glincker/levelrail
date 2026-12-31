@@ -535,7 +535,8 @@
       "installing": "Installation",
       "done": "Installé",
       "failed": "Échec",
-      "setup": "Configuration requise"
+      "setup": "Configuration requise",
+      "held": "En attente d'approbation"
     },
     "setUp": "Configurer",
     "open": "Ouvrir l'application"
@@ -592,5 +593,9 @@
     "title": "Déployer {{name}}",
     "invalidName": "Utilisez uniquement des minuscules, des chiffres et des tirets",
     "cancel": "Annuler"
+  },
+  "nodeFull": {
+    "freeDisk": "Libérer de l'espace disque",
+    "scope": "Le nettoyage ne concerne que ce serveur."
   }
 }

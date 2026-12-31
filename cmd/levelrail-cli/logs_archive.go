@@ -173,10 +173,10 @@ func runLogsArchiveStatus(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no log archive policies")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SCOPE\tTARGET\tEVERY\tRETENTION\tENABLED\tLAST SUCCESS\tLAST ERROR")
 		for _, p := range policies {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%dd\t%t\t%s\t%s\n", scopeName(p.AppName), p.TargetID, p.Interval, p.RetentionDays, p.Enabled, p.LastSuccessAt, p.LastError)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%dd\t%t\t%s\t%s\n", scopeName(p.AppName), p.TargetID, p.Interval, p.RetentionDays, p.Enabled, p.LastSuccessAt, errorCell(p.LastError))
 		}
 		_ = tw.Flush()
 	})
@@ -299,7 +299,7 @@ func runLogsLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return c.fail(fmt.Errorf("list archived logs: %w", err))
 	}
 	return c.render(page, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tSIZE\tMODIFIED")
 		for _, o := range page.Objects {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\n", o.Key, o.Size, o.LastModified)

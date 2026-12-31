@@ -494,5 +494,11 @@
     "rejected": "{{service}} will reject mail from {{domain}}: you cannot verify that domain there.",
     "verify": "Verify your domain at {{service}}",
     "preview": "How the inbox shows it"
+  },
+  "paste": {
+    "label": "Paste SMTP settings",
+    "accepts": "SMTP_HOST style lines or an smtp:// or smtps:// URL",
+    "what": "SMTP settings",
+    "fromLater": "The From address is asked on the next step."
   }
 }

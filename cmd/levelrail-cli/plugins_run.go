@@ -120,7 +120,7 @@ func printPluginWidget(out io.Writer, w apiclient.PluginWidgetView) {
 }
 
 func printPluginTable(out io.Writer, w apiclient.PluginWidgetView) {
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	heads := make([]string, 0, len(w.Columns))
 	for _, c := range w.Columns {
 		heads = append(heads, strings.ToUpper(c.Label))

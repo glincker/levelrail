@@ -105,7 +105,7 @@ func printNetworkDevices(out io.Writer, sub, id string, devices []apiclient.Netw
 		_, _ = fmt.Fprintf(out, "removed %s\n", id)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tADDRESS\tSTATUS\tCHECKED\tCERTIFICATE")
 	for _, d := range devices {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.ID, d.Name, d.Kind, d.Address, d.Status, d.LastCheckedAt, networkDeviceCert(d))

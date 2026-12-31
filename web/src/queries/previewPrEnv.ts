@@ -5,6 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import type { EnvWarning } from './appPreviewEnv'
 
 export interface PrPreviewEnvOverride {
   id: string
@@ -12,6 +13,7 @@ export interface PrPreviewEnvOverride {
   value: string
   secret: boolean
   updated_at: string
+  warnings?: EnvWarning[]
 }
 
 export interface SetPrPreviewEnvInput {

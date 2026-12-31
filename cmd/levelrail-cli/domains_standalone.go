@@ -167,7 +167,7 @@ func printDNSRecords(out io.Writer, addr apiclient.ServerAddress) {
 		return
 	}
 	_, _ = fmt.Fprintln(out, "create this DNS record at your DNS provider:")
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	for _, r := range addr.Records {
 		note := ""
 		if r.Alternative {
@@ -197,7 +197,7 @@ func runDomainsStandaloneList(prog string, args []string, stdout, stderr io.Writ
 			_, _ = fmt.Fprintln(stdout, "no standalone domains")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DOMAIN\tTARGET\tHOST\tWEBSOCKET")
 		for _, d := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\n", d.Domain, d.TargetURL, d.HostHeader, d.WebSocket)

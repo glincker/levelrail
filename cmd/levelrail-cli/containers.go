@@ -128,7 +128,7 @@ func runContainersClaim(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func printContainersHuman(out io.Writer, prog string, containers []containerResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tNAME\tMANAGED\tIMAGE\tPORTS")
 	var unmanaged []string
 	for _, c := range containers {

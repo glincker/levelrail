@@ -14,6 +14,7 @@ import { InfoTip } from '@/components/kit'
 import { SettingsPanelGrid } from '@/components/settingsKit/settingsPage'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { DoctorGroupCard } from '@/components/doctor/DoctorGroupCard'
+import { DoctorNotApplicable } from '@/components/doctor/DoctorNotApplicable'
 import { DoctorSummary } from '@/components/doctor/DoctorSummary'
 import { DoctorToolbar } from '@/components/doctor/DoctorToolbar'
 import { ReachabilityCard } from '@/components/doctor/ReachabilityCard'
@@ -31,7 +32,12 @@ import { DiskResilienceCard } from '../../components/DiskResilienceCard'
 import { ResilienceReportCard } from '../../components/ResilienceReportCard'
 import { useDiagnosticsBundle } from '../../queries/diagnosticsBundle'
 import { useDoctorStream } from '../../hooks/useDoctorStream'
-import { allChecks, countSeverity, groupChecks } from '../../lib/doctorModel'
+import {
+  allChecks,
+  countSeverity,
+  groupChecks,
+  hiddenChecks,
+} from '../../lib/doctorModel'
 
 // The one Doctor: the same registered checks the CLI's doctor command runs,
 // streamed so the page paints as each check finishes.
@@ -145,6 +151,7 @@ function DoctorPage() {
           {t('doctorPage.noMatches')}
         </p>
       ) : null}
+      <DoctorNotApplicable checks={hiddenChecks(state)} />
       <SettingsPanelGrid>
         {groups.map((g) => (
           <DoctorGroupCard key={g.id} group={g} recheck={recheck} />

@@ -52,7 +52,7 @@ func printCloneRestoresTable(out io.Writer, history []cloneRestoreResource) {
 		_, _ = fmt.Fprintln(out, "no restore-as-new attempts")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNEW DATABASE\tBACKUP\tSTATUS\tSTARTED\tFINISHED\tERROR")
 	for _, h := range history {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.NewDatabaseName, h.BackupHistoryID, h.Status, h.StartedAt, dashIfEmpty(h.FinishedAt), dashIfEmpty(h.Error))
@@ -65,7 +65,7 @@ func printVolumeCloneRestoresTable(out io.Writer, history []volumeCloneRestoreRe
 		_, _ = fmt.Fprintln(out, "no restore-as-new attempts")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNEW VOLUME\tBACKUP\tSTATUS\tSTARTED\tFINISHED\tERROR")
 	for _, h := range history {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.NewVolumeName, h.BackupHistoryID, h.Status, h.StartedAt, dashIfEmpty(h.FinishedAt), dashIfEmpty(h.Error))

@@ -151,7 +151,7 @@ func printLiveRows(out io.Writer, rows []domainLiveRow) {
 		_, _ = fmt.Fprintln(out, "no domains to check")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "DOMAIN\tDNS\tCERTIFICATE\tSITE\tNEXT STEP")
 	for _, r := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.Domain, r.DNS, r.Certificate, r.Site, r.Next)

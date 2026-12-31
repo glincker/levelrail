@@ -27,9 +27,9 @@ const (
 )
 
 var (
-	eksRegionRe  = regexp.MustCompile(`^[a-z]{2}(-[a-z]+)+-[0-9]$`)
-	eksClusterRe = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z_-]{0,99}$`)
-	eksKeyIDRe   = regexp.MustCompile(`^[A-Z0-9]{16,128}$`)
+	eksRegionRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z]{2}(-[a-z]+)+-[0-9]$`) })
+	eksClusterRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z_-]{0,99}$`) })
+	eksKeyIDRe   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Z0-9]{16,128}$`) })
 )
 
 const eksSecretMaxLen = 4096
@@ -46,11 +46,11 @@ type EKSCredentials struct {
 // Validate checks shapes only, and its errors never repeat a value.
 func (c EKSCredentials) Validate() error {
 	switch {
-	case !eksRegionRe.MatchString(c.Region):
+	case !eksRegionRe().MatchString(c.Region):
 		return errors.New("k8sconn: eks region is not a valid aws region")
-	case !eksClusterRe.MatchString(c.ClusterName):
+	case !eksClusterRe().MatchString(c.ClusterName):
 		return errors.New("k8sconn: eks cluster name is not valid")
-	case !eksKeyIDRe.MatchString(c.KeyID):
+	case !eksKeyIDRe().MatchString(c.KeyID):
 		return errors.New("k8sconn: aws access key id is not valid")
 	case c.Secret == "" || len(c.Secret) > eksSecretMaxLen || strings.ContainsAny(c.Secret, " \r\n\t"):
 		return errors.New("k8sconn: aws secret access key is missing or malformed")

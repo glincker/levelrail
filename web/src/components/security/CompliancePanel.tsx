@@ -28,10 +28,11 @@ import {
 import { formatDate } from '../../lib/format'
 import { AccessReviewDetailView } from './AccessReviewDetail'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LoadError } from '../LoadError'
 
 function ReviewsCard() {
   const { t } = useTranslation('compliance')
-  const { data } = useQuery(accessReviewsQueryOptions())
+  const { data, error, refetch } = useQuery(accessReviewsQueryOptions())
   const start = useStartAccessReview()
   const [name, setName] = useState('')
   const [dueDays, setDueDays] = useState('14')
@@ -94,7 +95,9 @@ function ReviewsCard() {
             {t('review.start')}
           </Button>
         </form>
-        {(data ?? []).length === 0 ? (
+        {!data && error ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : (data ?? []).length === 0 ? (
           <EmptyState
             icon={
               <ShieldCheckGlassIcon
@@ -158,7 +161,7 @@ function isoDay(offsetDays: number): string {
 
 function PacksCard() {
   const { t } = useTranslation('compliance')
-  const { data } = useEvidencePacks()
+  const { data, error, refetch } = useEvidencePacks()
   const create = useCreatePack()
   const verify = useVerifyPack()
   const [from, setFrom] = useState(isoDay(-90))
@@ -212,7 +215,9 @@ function PacksCard() {
             {t('packs.generate')}
           </Button>
         </form>
-        {(data ?? []).length === 0 ? (
+        {!data && error ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : (data ?? []).length === 0 ? (
           <EmptyState
             icon={<FileArchiveGlassIcon size="1.4em" />}
             title={t('packs.title')}

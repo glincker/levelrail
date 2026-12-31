@@ -41,6 +41,37 @@ type slowQueriesResponse struct {
 	Total int `json:"total"`
 }
 
+type slowQueryGroupResource struct {
+	Query   string  `json:"query"`
+	Count   int     `json:"count"`
+	TotalMs float64 `json:"total_ms"`
+	MaxMs   float64 `json:"max_ms"`
+}
+
+type slowQueryGroupsResponse struct {
+	Groups []slowQueryGroupResource `json:"groups"`
+	// Total is the number of groups before limit/offset.
+	Total int `json:"total"`
+}
+
+func dialectForEngine(engine string) slowquery.Dialect {
+	if engine == store.EnginePostgres {
+		return slowquery.Postgres
+	}
+	return slowquery.MySQL
+}
+
+func writeSlowQueryGroups(w http.ResponseWriter, groups []slowquery.QueryGroup, offset, limit int) {
+	total := len(groups)
+	groups = groups[min(offset, total):]
+	groups = groups[:min(limit, len(groups))]
+	out := make([]slowQueryGroupResource, len(groups))
+	for i, g := range groups {
+		out[i] = slowQueryGroupResource{Query: g.Query, Count: g.Count, TotalMs: g.TotalMs, MaxMs: g.MaxMs}
+	}
+	writeJSON(w, http.StatusOK, slowQueryGroupsResponse{Groups: out, Total: total})
+}
+
 // handleQueryDatabaseSlowQueries handles GET
 // /api/v1/databases/{name}/slow-queries. Postgres, MySQL, and MariaDB
 // (same wire format as MySQL) only; every other engine returns 400.
@@ -80,6 +111,11 @@ func (rt *Router) handleQueryDatabaseSlowQueries(w http.ResponseWriter, r *http.
 		return
 	}
 	if !ok {
+		return
+	}
+
+	if r.URL.Query().Get("group") == "true" {
+		writeSlowQueryGroups(w, slowquery.Group(parsed, dialectForEngine(desired.Engine)), offset, limit)
 		return
 	}
 

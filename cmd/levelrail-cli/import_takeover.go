@@ -185,7 +185,7 @@ func takeoverRollbackCmd(ctx context.Context, c *apiclient.Client, f importTakeo
 
 func printTakeoverPlan(w io.Writer, p apiclient.TakeoverPlan) {
 	_, _ = fmt.Fprintf(w, "Port takeover: %s (listening on %s and %s now, %s and %s after)\n\n", p.Verdict, p.CurrentHTTP, p.CurrentHTTPS, p.TargetHTTP, p.TargetHTTPS)
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tCHECK\tDETAIL")
 	for _, c := range p.Checks {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Status, c.Title, c.Detail)
@@ -227,7 +227,7 @@ func printTakeoverRun(stdout, stderr io.Writer, jsonOut bool, r apiclient.Takeov
 	if r.Error != "" {
 		_, _ = fmt.Fprintf(stdout, "  %s\n", r.Error)
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STEP\tSTATE\tDETAIL")
 	for _, s := range r.Steps {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ID, s.State, s.Detail)

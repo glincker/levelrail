@@ -116,7 +116,11 @@ func TestRun_AppsProjectsRestart_PartialFailure(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "projects", "restart", "proj_1", "--api-url", srv.URL})
+	var out, errOut bytes.Buffer
+	if got := run("levelrail-cli-test", []string{"apps", "projects", "restart", "proj_1", "--api-url", srv.URL}, &out, &errOut, envMap()); got != exitCheckFailed {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitCheckFailed, errOut.String())
+	}
+	stdout := out.String()
 	if !strings.Contains(stdout, `1 app(s) restart requested`) {
 		t.Errorf("stdout = %q, want a restart-count confirmation", stdout)
 	}

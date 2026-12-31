@@ -94,6 +94,8 @@ levelrail-cli import platform coolify --url https://coolify.example.com --only w
 
 The token is sent to this control plane in the request body, used in memory for the duration of the request, and never stored, logged, written to the audit log, or returned in a response. Any error text is scrubbed of it. Prefer `APP_IMPORT_SOURCE_TOKEN` or `--token-stdin`: `--token` works but warns, because it lands in shell history and the process list.
 
+To remove the backup targets, schedules and channels the last import on this machine created, run `levelrail-cli import platform undo` (add `--yes` to skip the question, or `--journal FILE` for another record). Only items unchanged since the import are removed, and a record from another server is refused. Imported apps and databases are not removed.
+
 ## Flags
 
 | Flag | Meaning |

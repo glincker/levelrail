@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -38,6 +39,7 @@ export function CloudAccountAccess({
   const [actions, setActions] = useState<string[]>(['view'])
   const [expires, setExpires] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [revoking, setRevoking] = useState<{ id: string; name: string }>()
 
   if (!canShare) {
     return (
@@ -180,11 +182,8 @@ export function CloudAccountAccess({
                 disabled={revoke.isPending}
                 aria-label={t('access.revokeNamed', { name: g.principal_id })}
                 onClick={() => {
-                  revoke.mutate(g.id, {
-                    onError: (e) => {
-                      setError(messageOf(e))
-                    },
-                  })
+                  setError(null)
+                  setRevoking({ id: g.id, name: g.principal_id })
                 }}
               >
                 {t('access.revoke')}
@@ -193,6 +192,30 @@ export function CloudAccountAccess({
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={!!revoking}
+        onOpenChange={(open) => {
+          if (!open) setRevoking(undefined)
+        }}
+        title={t('access.revokeTitle', { name: revoking?.name ?? '' })}
+        description={t('access.revokeBody', { name: revoking?.name ?? '' })}
+        confirmLabel={t('access.revoke')}
+        tone="destructive"
+        pending={revoke.isPending}
+        error={error}
+        onConfirm={() => {
+          if (!revoking) return
+          setError(null)
+          revoke.mutate(revoking.id, {
+            onSuccess: () => {
+              setRevoking(undefined)
+            },
+            onError: (e) => {
+              setError(messageOf(e))
+            },
+          })
+        }}
+      />
     </div>
   )
 }

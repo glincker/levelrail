@@ -1,0 +1,55 @@
+{
+  "slow": {
+    "title": "Routes plus lentes",
+    "state": {
+      "too_few_requests": "Trop peu de requêtes pour comparer. Une route en demande au moins {{value}} avant et après.",
+      "waiting": "Les requêtes après le déploiement sont encore en cours de collecte.",
+      "unavailable": "Les données de requêtes sont indisponibles, les routes n’ont pas été comparées."
+    },
+    "compared": "Routes comparées : {{value}}. Trop peu de requêtes : {{skipped}}.",
+    "noneFound": "Aucune route comparée n’a ralenti.",
+    "percent": "{{value}} % plus lente",
+    "times": "De {{before}} ms à {{after}} ms.",
+    "requests": "Requêtes : {{before}} avant, {{after}} après."
+  },
+  "api": {
+    "title": "Changements de l’API",
+    "notRead": "Aucun document d’API n’a été lu pour ce déploiement.",
+    "read": "Lire maintenant",
+    "reading": "Lecture en cours",
+    "side": {
+      "no_document": "L’application ne publie aucun document d’API.",
+      "unreachable": "Impossible de joindre l’application.",
+      "none": "Rien n’a été lu."
+    },
+    "breakingCount": "Incompatibles : {{value}}",
+    "breaking": "Incompatible",
+    "noChanges": "Le document d’API n’a pas changé.",
+    "truncated": "Le document est trop volumineux pour être comparé en entier.",
+    "kind": {
+      "endpoint_removed": "Point de terminaison supprimé",
+      "endpoint_added": "Point de terminaison ajouté",
+      "required_added": "Entrée obligatoire ajoutée",
+      "required_removed": "Entrée obligatoire supprimée",
+      "response_removed": "Réponse supprimée",
+      "response_added": "Réponse ajoutée"
+    },
+    "download": "Télécharger le document d'API",
+    "downloading": "Téléchargement"
+  },
+  "page": {
+    "title": "Vérification de la page d’accueil",
+    "run": "Vérifier maintenant",
+    "running": "Vérification en cours",
+    "state": {
+      "none": "Ce déploiement n’a pas encore de vérification de page.",
+      "not_html": "La page d’accueil n’est pas une page HTML.",
+      "unreachable": "Impossible de joindre la page d’accueil."
+    },
+    "insecure": "Adresses http non sécurisées sur une page https : {{value}}",
+    "size": "Page et ses propres fichiers : {{total}} non compressés, dont HTML {{html}}.",
+    "partial": "Tous les fichiers n’ont pas été mesurés. Externes : {{external}}, ignorés : {{skipped}}.",
+    "files": "Fichiers chargés : {{value}}",
+    "notMeasured": "non mesuré"
+  }
+}

@@ -51,6 +51,7 @@
     "removeTitle": "移除成员",
     "removeConfirm": "将 {{email}} 从此团队移除？其将失去对团队项目的访问权限。",
     "leaveConfirm": "退出此团队？在再次被邀请之前，你将无法访问其项目。",
+    "lastOwner": "你是唯一的所有者。退出前请先将其他成员设为所有者。",
     "search": "按邮箱或名称搜索",
     "filterLabel": "筛选成员",
     "all": "全部",

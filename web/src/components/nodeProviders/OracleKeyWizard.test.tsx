@@ -31,9 +31,27 @@ void testI18n.use(initReactI18next).init({
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('OracleKeyWizard', () => {
+  it('explains that generating needs HTTPS', async () => {
+    vi.stubGlobal('isSecureContext', false)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nextProvider i18n={testI18n}>
+          <OracleKeyWizard connected={false} onUseKey={vi.fn()} />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /guided api key/i }))
+    const button = await screen.findByRole('button', {
+      name: 'Generate key pair',
+    })
+    expect(button.hasAttribute('disabled')).toBe(true)
+    expect(screen.getByText(/needs HTTPS or localhost/)).toBeTruthy()
+  })
+
   it('hands the private key to the form only and never persists it', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
     const onUseKey = vi.fn()

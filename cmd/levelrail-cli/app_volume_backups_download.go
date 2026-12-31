@@ -24,6 +24,11 @@ func runAppVolumeBackupsDownload(prog string, args []string, stdout, stderr io.W
 	}
 	name, volume, backupID := rest[0], rest[1], rest[2]
 
+	if stdoutIsTerminal(stdout) {
+		return reportError(stdout, stderr, jsonOut, downloadToTerminalError(prog, name+"-"+backupID+".tar",
+			apiURLFlag, profileFlag, "app-volume-backups", "download", name, volume, backupID))
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	data, err := client.DownloadVolumeBackup(context.Background(), name, volume, backupID)

@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // AgentNamespace is where the cluster agent runs; it is the only namespace the manifest creates.
 const AgentNamespace = "levelrail-agent"
 
-var reImageDigest = regexp.MustCompile(`^[a-z0-9][a-zA-Z0-9._:/-]{0,200}@sha256:[0-9a-f]{64}$`)
+var reImageDigest = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^[a-z0-9][a-zA-Z0-9._:/-]{0,200}@sha256:[0-9a-f]{64}$`)
+})
 
 // ManifestInput is everything the install manifest needs. JoinToken is a one-time credential:
 // callers print the manifest to the operator once and never log or store it.
@@ -26,15 +29,15 @@ type ManifestInput struct {
 // Validate refuses anything that could widen scope or smuggle YAML.
 func (in ManifestInput) Validate() error {
 	switch {
-	case !reDNSLabel.MatchString(in.Cluster):
+	case !reDNSLabel().MatchString(in.Cluster):
 		return errors.New("k8srelay: invalid cluster name")
-	case !reImageDigest.MatchString(in.Image):
+	case !reImageDigest().MatchString(in.Image):
 		return errors.New("k8srelay: agent image must be pinned by digest")
-	case !reManifestToken.MatchString(in.ControlPlaneAddr):
+	case !reManifestToken().MatchString(in.ControlPlaneAddr):
 		return errors.New("k8srelay: invalid control plane address")
-	case in.CAFingerprint != "" && !reManifestToken.MatchString(in.CAFingerprint):
+	case in.CAFingerprint != "" && !reManifestToken().MatchString(in.CAFingerprint):
 		return errors.New("k8srelay: invalid ca fingerprint")
-	case !reManifestToken.MatchString(in.JoinToken):
+	case !reManifestToken().MatchString(in.JoinToken):
 		return errors.New("k8srelay: invalid join token")
 	case len(in.Config.Namespaces) == 0:
 		return errors.New("k8srelay: at least one namespace is required")
@@ -47,7 +50,7 @@ func (in ManifestInput) Validate() error {
 	return in.Config.Validate()
 }
 
-var reManifestToken = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,256}$`)
+var reManifestToken = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9._:-]{1,256}$`) })
 
 // RenderManifest returns the multi-document YAML the operator applies with their own kubectl.
 func RenderManifest(in ManifestInput) (string, error) {

@@ -99,6 +99,23 @@ describe('credential drafts', () => {
     expect(await store.load('scaleway', 'default')).toBeNull()
   })
 
+  it('without WebCrypto a timed draft is tab only and keeps no secret', async () => {
+    const local = new Mem()
+    const session = new Mem()
+    const store = createDraftStore({
+      local,
+      session,
+      keys: { get: () => Promise.resolve(null), put: () => Promise.resolve() },
+      now: () => 0,
+      user: () => 'dana',
+    })
+    await store.save('alibaba', 'ram-user', 30, VALUES, SENSITIVE)
+    expect(local.length).toBe(0)
+    expect((await store.load('alibaba', 'ram-user'))?.values).toEqual({
+      id: 'LTAIfake',
+    })
+  })
+
   it('Off wipes every stored draft immediately', async () => {
     const { store } = rig()
     store.setChoice(30)

@@ -250,6 +250,14 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		}
 		res.Files, res.Bytes = len(plan.Files), plan.Total
 		printUploadPlan(stderr, jsonOut, inf, plan, dryRun)
+		ask := !jsonOut && !yes && isTerminal(stdin)
+		if err := fetchICloudFiles(ctx, stderr, stdin, ask, dryRun, plan); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if !jsonOut {
+			printCaseWarnings(ctx, stderr, plan, lookupEnv)
+			printLockWarnings(stderr, plan, lookupEnv)
+		}
 		if preview.on {
 			say("  preview %q: the app itself is not changed", preview.name)
 		}
@@ -545,7 +553,7 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 			defer close(logDone)
 			_ = client.StreamDeployLog(followCtx, name, trig.ID, func(e apiclient.LogStreamEntry) error {
 				touch()
-				_, _ = fmt.Fprintln(stderr, stampTrace(e.Line, time.Since(buildStart)))
+				_, _ = fmt.Fprintln(stderr, stampTrace(safeLogText(e.Line), time.Since(buildStart)))
 				return nil
 			})
 		}()

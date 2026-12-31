@@ -19,6 +19,8 @@ winget, `go install` and a direct download give you only `levelrail-cli`. To add
 - **A machine for the CLI:** macOS (Intel or Apple silicon), Linux (`amd64` or `arm64`), or Windows. On Windows you can use PowerShell or WSL.
 - **A way to sign in:** a pairing code from the dashboard, a device login, or an API token for CI and scripts.
 
+On an Intel Mac the CLI works; the desktop app and the VM need Apple silicon.
+
 ## Installing just the CLI
 
 `levelrail-cli` is a separate, small client binary for your own laptop or a CI runner, the same shape as `aws` or `gh`. The dashboard prints these same steps under **Settings, CLI access**, with a copy button on each command.

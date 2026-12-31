@@ -14,7 +14,7 @@ func composeServicePolicyChanged(prev, next store.DesiredService) bool {
 	a, b := deployPolicySubject(prev), deployPolicySubject(next)
 	return composeConfigChanged(prev, next) ||
 		a.Image != b.Image || max(a.Replicas, 1) != max(b.Replicas, 1) || a.MemoryBytes != b.MemoryBytes ||
-		a.NanoCPUs != b.NanoCPUs || a.HasReadiness != b.HasReadiness ||
+		a.NanoCPUs != b.NanoCPUs || a.HasReadiness != b.HasReadiness || !sameHardening(a, b) ||
 		!slices.Equal(a.HostMounts, b.HostMounts) ||
 		!jsonEqual(prev.Volumes, next.Volumes) ||
 		!jsonEqual(prev.DatabaseAttachment, next.DatabaseAttachment)

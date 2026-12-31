@@ -195,6 +195,8 @@ func (rt *Router) doOAuthOwner(r *http.Request) (string, bool) {
 	return "", false
 }
 
+func doOAuthMaskOwner(accountID string) string { return "minted:do-oauth:" + accountID }
+
 // doOAuthBundle is the single sealed value that holds both tokens and the expiry.
 type doOAuthBundle struct {
 	Access    string `json:"access"`
@@ -202,13 +204,13 @@ type doOAuthBundle struct {
 	ExpiresAt int64  `json:"expires_at"`
 }
 
-func newDOOAuthBundle(t doauth.Tokens, keepRefresh string) doOAuthBundle {
+func newDOOAuthBundle(accountID string, t doauth.Tokens, keepRefresh string) doOAuthBundle {
 	b := doOAuthBundle{Access: t.Access, Refresh: t.Refresh, ExpiresAt: time.Now().Add(t.ExpiresIn).Unix()}
 	if b.Refresh == "" {
 		b.Refresh = keepRefresh
 	}
-	secretmask.Add(b.Access)
-	secretmask.Add(b.Refresh)
+	secretmask.AddOwned(doOAuthMaskOwner(accountID), b.Access)
+	secretmask.AddOwned(doOAuthMaskOwner(accountID), b.Refresh)
 	return b
 }
 
@@ -221,7 +223,7 @@ func (rt *Router) saveDOOAuthBundle(ctx context.Context, ref string, b doOAuthBu
 }
 
 func (rt *Router) saveDOOAuthTokens(ctx context.Context, a store.CloudAccount, t doauth.Tokens) error {
-	return rt.saveDOOAuthBundle(ctx, cloudAccountSecretRef(a), newDOOAuthBundle(t, ""))
+	return rt.saveDOOAuthBundle(ctx, cloudAccountSecretRef(a), newDOOAuthBundle(a.ID, t, ""))
 }
 
 // loadDOOAuthBundle reads the sealed bundle and still understands the older three value layout.
@@ -293,7 +295,7 @@ func (rt *Router) doOAuthAccessToken(ctx context.Context, a store.CloudAccount) 
 	if err != nil {
 		return "", errors.New("the DigitalOcean authorization could not be refreshed, connect the account again")
 	}
-	next := newDOOAuthBundle(tok, cur.Refresh)
+	next := newDOOAuthBundle(a.ID, tok, cur.Refresh)
 	if !rt.doOAuthAccountLive(dctx, a.ID) {
 		return "", errors.New("the cloud account is disabled")
 	}

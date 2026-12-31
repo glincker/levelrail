@@ -39,8 +39,12 @@ type Deps struct {
 	MinFreeGiB    int
 	MinMacOSMajor int
 	Ports         []int
-	// VMEnvPrefix goes before suggested vm commands, which are gated by env.
+	// VMEnvPrefix goes before suggested vm commands when env turns them off.
+	// VMExists changes the advice: an existing disk cannot shrink.
+	VMExists    bool
 	VMEnvPrefix string
+	// AllowIntel lets an Intel Mac try the VM, which is untested there.
+	AllowIntel bool
 }
 
 const bytesPerGiB = int64(1) << 30
@@ -60,11 +64,16 @@ func Run(d Deps) []Result {
 
 func archCheck(d Deps) Result {
 	r := Result{Code: "macos_arch", Name: "CPU architecture"}
-	switch d.GOARCH {
-	case "arm64", "amd64":
-		r.Status, r.Message = StatusOK, d.GOARCH
-	default:
+	switch {
+	case appleChip(d):
+		r.Status, r.Message = StatusOK, "arm64"
+	case d.GOARCH != "amd64":
 		r.Status, r.Message = StatusFail, "unsupported architecture "+d.GOARCH
+	case d.AllowIntel:
+		r.Status, r.Message = StatusWarn, "Intel Mac, the VM is untested here"
+	default:
+		r.Status, r.Message = StatusFail, "this Mac has an Intel chip, the VM needs Apple silicon"
+		r.Fix = "Run `" + brand.DefaultClientCommand() + " dev` with a container engine you already have. " + RemoteHint()
 	}
 	return r
 }
@@ -115,6 +124,9 @@ func vzCheck(d Deps) Result {
 	return r
 }
 
+// DiskCheck is the free space check on its own.
+func DiskCheck(d Deps) Result { return diskCheck(d) }
+
 func diskCheck(d Deps) Result {
 	r := Result{Code: "macos_disk", Name: "Disk space for the VM"}
 	free, err := d.FreeBytes(d.DataDir)
@@ -124,10 +136,20 @@ func diskCheck(d Deps) Result {
 	}
 	need := int64(d.MinFreeGiB) * bytesPerGiB
 	g := free / bytesPerGiB
+	if free < need && d.VMExists {
+		cmd := d.VMEnvPrefix + brand.DefaultClientCommand()
+		r.Status, r.Message = StatusWarn, fmt.Sprintf("%d GiB free; the VM disk grows into this space", g)
+		r.Fix = "free disk space, or run " + cmd + " vm reclaim and " + cmd + " vm clean"
+		return r
+	}
 	if free < need {
 		r.Status = StatusWarn
 		r.Message = fmt.Sprintf("%d GiB free, below the %d GiB needed to create the VM disk", g, d.MinFreeGiB)
-		r.Fix = "free disk space or lower the VM disk with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm set disk <GiB>"
+		// An existing VM disk can only grow, so only a new one can be made smaller.
+		r.Fix = "free disk space"
+		if !d.VMExists {
+			r.Fix += " or make a smaller VM with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm init --disk <GiB>"
+		}
 		return r
 	}
 	r.Status, r.Message = StatusOK, fmt.Sprintf("%d GiB free", g)
@@ -142,5 +164,8 @@ func portCheck(d Deps, port int) Result {
 	}
 	r.Status, r.Message = StatusWarn, "in use, expected if the VM is already running"
 	r.Fix = "change it with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm set dashboard-port <port> (or ingress-port)"
+	if !d.VMExists {
+		r.Fix = "pick another with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm init --dashboard-port <port> (or --ingress-port)"
+	}
 	return r
 }

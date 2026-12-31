@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -64,7 +63,7 @@ func runSetupRestorePreflight(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("restore preflight: %w", err))
 	}
 	if *jsonOut {
-		if err := json.NewEncoder(stdout).Encode(res); err != nil {
+		if err := writeJSONLine(stdout, res); err != nil {
 			return reportError(stdout, stderr, true, err)
 		}
 		return exitOK
@@ -78,7 +77,7 @@ func printRestorePreflight(w io.Writer, res apiclient.RestorePreflightResult) {
 	if res.Truncated {
 		_, _ = fmt.Fprintln(w, "warning: the listing was cut off, newer backups may be missing; narrow --prefix to one install")
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "CREATED\tAGE\tSIZE\tSCHEMA\tKEY")
 	for _, s := range res.Snapshots {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", s.CreatedAt.Format(time.RFC3339), (time.Duration(s.AgeSeconds) * time.Second).String(), s.SizeBytes, s.Schema, s.Key)

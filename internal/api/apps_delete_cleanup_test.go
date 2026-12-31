@@ -238,6 +238,12 @@ func TestDeleteAppRemovesRollbackImagesAndUploads(t *testing.T) {
 	if _, err := os.Stat(upDir); !os.IsNotExist(err) {
 		t.Errorf("uploads dir still present: %v", err)
 	}
+	if len(inv.removed) != 0 {
+		t.Fatalf("removed %v inside the undo window, restore needs them", inv.removed)
+	}
+	if _, err := rt.SweepRecentlyDeleted(ctx, time.Now().Add(400*24*time.Hour)); err != nil {
+		t.Fatalf("sweep: %v", err)
+	}
 	if pins, err := db.ListRollbackPins(ctx, "site"); err != nil || len(pins) != 0 {
 		t.Errorf("pins = %v, err = %v", pins, err)
 	}

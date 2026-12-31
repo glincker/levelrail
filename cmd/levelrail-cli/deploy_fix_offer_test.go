@@ -163,7 +163,7 @@ func TestDeployFixKeepsPendingImage(t *testing.T) {
 	if err := o.canRedeploy(context.Background(), client); err != nil {
 		t.Fatalf("canRedeploy: %v", err)
 	}
-	if _, err := client.ApplyDiagnosisFix(context.Background(), "shop", o.fix, nil, false); err != nil {
+	if _, err := client.ApplyDiagnosisFix(context.Background(), "shop", o.deployID, o.fix, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, sent := put["image"]; sent || put == nil {

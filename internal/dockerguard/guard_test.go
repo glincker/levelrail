@@ -150,6 +150,21 @@ func TestGuardAuditForwardsAndDedups(t *testing.T) {
 	}
 }
 
+func TestGuardAuditForwardsUnlistedAndNoncanonicalPaths(t *testing.T) {
+	h := startGuard(t, ModeAudit)
+	for _, path := range []string{"/v1.47/plugins/pull", "/v1.47/containers/../plugins"} {
+		before := len(h.daemon.requests())
+		resp, err := h.raw().Do(rawRequest(t, http.MethodPost, path, ""))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if len(h.daemon.requests()) != before+1 {
+			t.Fatalf("%s did not reach the daemon", path)
+		}
+	}
+}
+
 func TestGuardEnforceForwardsReencodedBody(t *testing.T) {
 	h := startGuard(t, ModeEnforce)
 	body := `{"Image":"alpine","NotARealField":"x","HostConfig":{"Privileged":false,"CapDrop":["ALL"]}}`

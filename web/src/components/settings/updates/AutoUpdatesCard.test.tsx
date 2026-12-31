@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import updatesEn from '../../../locales/en/updates.json'
+import { toast } from '@/components/ui/toast'
 import { AutoUpdatesCard } from './AutoUpdatesCard'
 
 const testI18n = i18next.createInstance()
@@ -168,4 +170,52 @@ describe('AutoUpdatesCard', () => {
     expect(screen.getByText(/dial tcp: timeout/)).toBeTruthy()
     expect(screen.getByText('3')).toBeTruthy()
   })
+
+  it.each(['switch', 'schedule'])(
+    'reports a failed settings write from the %s without claiming success',
+    async (from) => {
+      const add = vi.spyOn(toast, 'add')
+      const off = { ...settings, auto_update_enabled: false }
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((url: string, init?: RequestInit) => {
+          if (url.includes('/updates/auto')) {
+            const mode = from === 'switch' ? 'off' : 'patch'
+            return Promise.resolve(Response.json({ ...policy, mode }))
+          }
+          if (url.endsWith('/updates/settings')) {
+            return Promise.resolve(
+              init?.method === 'PUT'
+                ? Response.json({ error: 'settings broke' }, { status: 500 })
+                : Response.json({
+                    ...off,
+                    offered_channels: ['stable', 'beta'],
+                  }),
+            )
+          }
+          return Promise.resolve(Response.json({}))
+        }),
+      )
+      renderCard()
+      if (from === 'switch') {
+        fireEvent.click(
+          await screen.findByRole('switch', { name: 'Automatic updates' }),
+        )
+      } else {
+        fireEvent.click(await screen.findByRole('button', { name: /Schedule/ }))
+        const user = userEvent.setup()
+        await user.click(screen.getByRole('combobox', { name: /channel/i }))
+        await user.click(await screen.findByRole('option', { name: /beta/i }))
+        fireEvent.click(screen.getByRole('button', { name: 'Save schedule' }))
+      }
+      await waitFor(() =>
+        expect(add).toHaveBeenCalledWith({
+          title: 'Could not save: settings broke',
+          type: 'error',
+        }),
+      )
+      expect(add).toHaveBeenCalledTimes(1)
+      add.mockRestore()
+    },
+  )
 })

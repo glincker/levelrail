@@ -29,7 +29,7 @@ func printAppsOverviewTable(out io.Writer, rows []appMetricsSummary) {
 		_, _ = fmt.Fprintln(out, "no apps")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tCPU\tMEMORY\tREQ/S\t5XX\tP95")
 	for _, r := range rows {
 		reqs, errs, p95 := "-", "-", "-"

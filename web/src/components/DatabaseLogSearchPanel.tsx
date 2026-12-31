@@ -1,3 +1,4 @@
+import { logTone, type LogTone } from '../lib/logTone'
 import { useMemo, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
@@ -29,6 +30,12 @@ import { formatNumber, formatTime } from '@/lib/formatDate'
 // hook and endpoint differ.
 
 const ROW_HEIGHT_PX = 22
+const TONE_CLASS: Record<LogTone, string> = {
+  error: 'text-glinr-code-log-error',
+  warning: 'text-glinr-code-log-warn',
+  system: 'text-glinr-code-muted italic',
+  normal: 'text-glinr-code-fg',
+}
 const SEARCH_DEBOUNCE_MS = 300
 
 // Log-line-shaped placeholder for the search's own in-flight window,
@@ -39,11 +46,14 @@ const SKELETON_ROW_WIDTHS = ['w-3/4', 'w-1/2', 'w-5/6', 'w-2/3', 'w-1/3']
 function LogSearchSkeleton() {
   return (
     <div
-      className="space-y-1.5 rounded-lg border border-neutral-800 bg-neutral-950 p-3"
+      className="space-y-1.5 rounded-lg border border-glinr-code-border bg-glinr-code-bg p-3"
       aria-hidden="true"
     >
       {SKELETON_ROW_WIDTHS.map((width, i) => (
-        <Skeleton key={i} className={`h-3 ${width} bg-neutral-800`} />
+        <Skeleton
+          key={i}
+          className={`h-3 ${width} bg-glinr-code-line-highlight`}
+        />
       ))}
     </div>
   )
@@ -199,7 +209,7 @@ export function DatabaseLogSearchPanel({
             </p>
             <div
               ref={setScrollEl}
-              className="h-[50vh] overflow-auto rounded-lg border border-neutral-800 bg-neutral-950 font-mono text-xs leading-5 text-neutral-200"
+              className="h-[50vh] overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg font-mono text-xs leading-5 text-glinr-code-fg"
             >
               <div
                 style={{
@@ -212,6 +222,10 @@ export function DatabaseLogSearchPanel({
                   if (!entry) {
                     return null
                   }
+                  const text = entry.structured
+                    ? formatStructuredFields(entry.fields, entry.message)
+                    : entry.message
+                  const tone = logTone(entry.stream, text)
                   return (
                     <div
                       key={virtualRow.key}
@@ -227,33 +241,29 @@ export function DatabaseLogSearchPanel({
                       }}
                       className="flex items-baseline gap-2 truncate px-3"
                     >
-                      <span className="shrink-0 text-neutral-500">
+                      <span className="shrink-0 text-glinr-code-log-timestamp">
                         {formatTime(new Date(entry.timestamp))}
                       </span>
                       <span
                         className={`shrink-0 rounded px-1 text-[0.65rem] uppercase ${
-                          entry.stream === 'stderr'
-                            ? 'bg-red-900/40 text-red-300'
-                            : 'bg-neutral-800 text-neutral-400'
+                          tone === 'error'
+                            ? 'bg-glinr-code-log-error-bg text-glinr-code-log-error'
+                            : 'bg-glinr-code-line-highlight text-glinr-code-muted'
                         }`}
                       >
                         {entry.stream}
                       </span>
                       {entry.structured ? (
-                        <span className="shrink-0 rounded bg-sky-900/40 px-1 text-[0.65rem] uppercase text-sky-300">
+                        <span className="shrink-0 rounded bg-tone-info-soft px-1 text-[0.65rem] uppercase text-tone-info">
                           json
                         </span>
                       ) : null}
                       <span
                         className={`truncate whitespace-pre ${
-                          entry.stream === 'stderr'
-                            ? 'text-red-400'
-                            : 'text-neutral-200'
+                          TONE_CLASS[tone]
                         }`}
                       >
-                        {entry.structured
-                          ? formatStructuredFields(entry.fields, entry.message)
-                          : entry.message}
+                        {text}
                       </span>
                     </div>
                   )

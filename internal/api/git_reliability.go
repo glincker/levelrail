@@ -285,7 +285,7 @@ func (rt *Router) registerGitSourceWebhookAt(ctx context.Context, name string, g
 	}
 	host, path := repoHostAndPath(gs.RepoURL)
 	if host == "" || path == "" {
-		return fmt.Errorf("cannot read host and path from %q", gs.RepoURL)
+		return fmt.Errorf("cannot read host and path from %q", maskRepoURL(gs.RepoURL))
 	}
 	if err := rt.createGitSourceHook(ctx, gs, host, path, base+gitSourceWebhookPath(name), secret); err != nil {
 		return err

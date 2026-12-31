@@ -327,7 +327,7 @@ func (rt *Router) handleTriggerComposeDBBackup(w http.ResponseWriter, r *http.Re
 		return
 	}
 	var req composeDBBackupTriggerRequest
-	if !decodeReq(w, r, &req) {
+	if !decodeOptionalReq(w, r, &req) {
 		return
 	}
 	if req.TargetID == "" {

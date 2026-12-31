@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRightGlassIcon,
+  PencilGlassIcon,
   SettingsGlassIcon,
   TrashGlassIcon,
   UnlinkGlassIcon,
@@ -14,8 +15,9 @@ import {
   MoveDomainDialog,
   ParkDomainDialog,
 } from './DomainLifecycleDialogs'
+import { RenameDomainDialog } from './RenameDomainDialog'
 
-type Tool = 'park' | 'move' | 'delete'
+type Tool = 'rename' | 'park' | 'move' | 'delete'
 
 // Compact action row for one saved domain on the per-app page. In an
 // environment tab (environment set) only park and move apply, the row's own
@@ -58,6 +60,19 @@ export function DomainRowTools({
           {t('page.row.details')}
         </Button>
       )}
+      {hideDetails ? null : (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setTool('rename')
+          }}
+        >
+          <PencilGlassIcon size="1.4em" aria-hidden="true" />
+          {t('page.row.rename')}
+        </Button>
+      )}
       <Button
         type="button"
         size="sm"
@@ -93,6 +108,14 @@ export function DomainRowTools({
           {t('page.row.delete')}
         </Button>
       )}
+      {tool === 'rename' ? (
+        <RenameDomainDialog
+          app={appName}
+          domain={domain}
+          open
+          onOpenChange={close}
+        />
+      ) : null}
       {tool === 'park' ? (
         <ParkDomainDialog
           app={appName}

@@ -118,7 +118,7 @@ func (rt *Router) editAppEnvironmentDomains(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	case errors.As(err, &taken):
-		writeError(w, http.StatusConflict, taken.Error())
+		writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
 		return
 	case err != nil:
 		rt.internalError(w, "api: edit environment domains failed", err, slog.String("name", name), slog.String("environment", env.ID))

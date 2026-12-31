@@ -96,6 +96,7 @@ One or more checks failed. See above.
 | Network | `port_80`, `port_443` | Who holds the ingress ports |
 | | `firewall` | Host firewall rules for ports 80 and 443 |
 | | `public_ip`, `external_reachability_*`, `acme_reachability`, `clock_skew` | Outbound and inbound reachability, ACME, clock |
+| | `dns_resolver` | Whether this server can look up public registry and git host names; fails when none resolve, warns when some do not. Containers use the same upstream name servers |
 | | `dns_domains` | Whether each configured domain resolves (summary only; use `domains doctor DOMAIN` for the full diagnosis) |
 | | `certificates` | Expired or stalled certificates that need an operator |
 | | `dashboard_url_https` | Dashboard URL still on plain http with certificates available, with an auto fix |

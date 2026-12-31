@@ -53,7 +53,7 @@ func runNodesDisks(prog string, args []string, stdout, stderr io.Writer, lookupE
 			}
 			return strconv.FormatInt(*v, 10)
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DISK\tREALLOCATED\tPENDING\tMEDIA ERRORS\tWEAR %\tGROWING\tSELF TEST")
 		for _, d := range res.Disks {
 			if len(d.Readings) == 0 {

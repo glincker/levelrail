@@ -173,7 +173,7 @@ func printFwRules(out io.Writer, rules []apiclient.FirewallEdgeRule) {
 		_, _ = fmt.Fprintln(out, "no ingress firewall rules")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "POS\tID\tON\tACTION\tSCOPE\tNAME\tWHEN\tHITS")
 	for _, r := range rules {
 		scope := r.Scope
@@ -221,7 +221,7 @@ func runFwBans(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 				_, _ = fmt.Fprintln(stdout, "no active bans")
 				return
 			}
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "IP\tREASON\tSTARTED\tENDS\tBLOCKED")
 			for _, b := range bans {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\n", b.IP, b.Reason, b.Started, b.Ends, b.Hits)

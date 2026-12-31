@@ -304,6 +304,8 @@ type agentRequest struct {
 	ProjectPathID         string
 	// PassChecked marks a second target of a request the task pass already covered.
 	PassChecked bool
+	// beforeHold runs before a hold reads the body, so an upload gets its longer read time.
+	beforeHold func()
 }
 
 func newAgentRequest(r *http.Request, required string) agentRequest {
@@ -416,7 +418,11 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 	}
 	status := http.StatusForbidden
 	if allowed {
-		verdict, berr := rt.agentBudgetRefusal(ctx, rec, newAgentRequest(r, required), r)
+		budgetReq := newAgentRequest(r, required)
+		if isBodyUpload(r) {
+			budgetReq.beforeHold = func() { rt.extendUploadDeadline(w, r) }
+		}
+		verdict, berr := rt.agentBudgetRefusal(ctx, rec, budgetReq, r)
 		if berr != nil {
 			rt.internalError(w, "api: agent budget check failed", berr, slog.String("token_id", rec.ID))
 			return true

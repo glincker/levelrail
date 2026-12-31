@@ -91,7 +91,7 @@ func runNASList(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list nas hosts: %w", err))
 	}
 	return renderNAS(stdout, stderr, of, hosts, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "HOST\tPORT\tUSERNAME\tAUTH\tPRIVACY")
 		for _, h := range hosts {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%s\n", h.Host, h.Port, h.Username, h.AuthProtocol, h.PrivProtocol)
@@ -177,7 +177,7 @@ func printNASHealth(out io.Writer, h apiclient.NASHealth) {
 		_, _ = fmt.Fprintln(out, h.Message)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	for _, d := range h.Disks {
 		_, _ = fmt.Fprintf(tw, "disk\t%s\t%s\t%s\t%d C\t%s\n", d.Name, d.Status, d.Health, d.TemperatureC, d.Level)
 	}
@@ -203,7 +203,7 @@ func runNASHistory(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read nas history %q: %w", host, err))
 	}
 	return renderNAS(stdout, stderr, of, samples, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "CHECKED\tSTATUS\tDISK TEMP\tVOLUME USE\tPROBLEMS")
 		for _, s := range samples {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d C\t%d%%\t%s\n", s.CheckedAt, s.Status, s.MaxDiskTempC, s.MaxVolumeUsedPercent, strings.Join(s.Problems, "; "))

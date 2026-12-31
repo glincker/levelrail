@@ -47,7 +47,7 @@ func cloudflareGrantCommands() map[string]apiCmd {
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 				out, err := c.ListCloudflareGrants(ctx, f.team, f.scope)
 				return out, func(w io.Writer) {
-					tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+					tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 					_, _ = fmt.Fprintln(tw, "ID\tTEAM\tSCOPE\tACTIONS\tEXPIRES")
 					for _, g := range out.Grants {
 						exp := "never"

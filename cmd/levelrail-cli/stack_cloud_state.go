@@ -60,7 +60,7 @@ unresolved every further cloud plan and apply of the stack is refused.
 			_, _ = fmt.Fprintf(c.stdout, "stack %s has no quarantined cloud state\n", pos[0])
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tACCOUNT\tFENCE\tCREATED\tREASON")
 		for _, q := range list.Quarantine {
 			_, _ = fmt.Fprintf(tw, "%d\t%s\t%d\t%s\t%s\n", q.ID, q.Account, q.Fence, q.CreatedAt, q.Reason)

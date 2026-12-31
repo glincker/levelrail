@@ -70,3 +70,24 @@ func (db *DB) ListAutoComposeUpdatePolicies(ctx context.Context) ([]string, erro
 	}
 	return out, nil
 }
+
+// ListFailedComposeUpdatePolicies returns the enabled stacks whose last unattended run failed.
+func (db *DB) ListFailedComposeUpdatePolicies(ctx context.Context) ([]ComposeUpdatePolicy, error) {
+	rows, err := db.QueryContext(ctx, `SELECT app_id, last_result, last_run_at FROM compose_update_policies WHERE auto_apply = 1 AND last_result LIKE 'failed: %' ORDER BY app_id`)
+	if err != nil {
+		return nil, fmt.Errorf("list failed compose updates: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []ComposeUpdatePolicy
+	for rows.Next() {
+		p := ComposeUpdatePolicy{Auto: true}
+		if err := rows.Scan(&p.AppID, &p.LastResult, &p.LastRunAt); err != nil {
+			return nil, fmt.Errorf("list failed compose updates: %w", err)
+		}
+		out = append(out, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list failed compose updates: %w", err)
+	}
+	return out, nil
+}

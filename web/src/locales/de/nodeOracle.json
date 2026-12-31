@@ -76,7 +76,8 @@
     "check": "Verbindung pruefen",
     "checking": "Pruefung laeuft...",
     "checkNeedsSave": "Speichere zuerst die Zugangsdaten und pruefe dann.",
-    "checkOk": "Verbunden. Verfuegbare Regionen: {{total}}."
+    "checkOk": "Verbunden. Verfuegbare Regionen: {{total}}.",
+    "needsHttps": "Zum Erzeugen eines Schlüssels ist HTTPS oder localhost nötig. Füge stattdessen einen vorhandenen privaten Schlüssel in das Formular ein."
   },
   "session": {
     "modeLabel": "Zugangsart",

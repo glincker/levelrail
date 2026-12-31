@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import jobsEn from '../locales/en/jobs.json'
 import wireJobsEn from '../locales/en/wireJobs.json'
 import { JobRunsPanel } from './JobRunsPanel'
-import type { JobRun } from '../types/scheduledTasks'
+import type { JobRun, ScheduledTask } from '../types/scheduledTasks'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('../hooks/useAbilities', () => ({
@@ -235,5 +235,41 @@ describe('JobRunsPanel re-run variables', () => {
       )
       expect(call?.[1]?.body).toContain('"env":{"MODE":"dry"}')
     })
+  })
+})
+
+describe('JobRunsPanel empty state', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const task: ScheduledTask = {
+    id: 'sct_1',
+    name: 'nightly',
+    command: ['true'],
+    schedule: '0 3 * * *',
+    enabled: true,
+    consecutive_failures: 0,
+  } as ScheduledTask
+
+  it.each([
+    ['sct_1', 1],
+    ['', 0],
+  ])('offers Run now for selected job %j: %i', async (jobId, count) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse([]))),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <JobRunsPanel
+          appName="demo-app"
+          jobs={[{ id: 'sct_1', label: 'nightly', task }]}
+          jobId={jobId}
+        />
+      </QueryClientProvider>,
+    )
+    await screen.findByText('No runs yet. Use Run now to start one.')
+    expect(screen.queryAllByRole('button', { name: 'Run now' })).toHaveLength(
+      count,
+    )
   })
 })

@@ -221,6 +221,7 @@ func selfUpgradeSigner(mode, repo, dataDir, target string, logger *slog.Logger, 
 		IdentityRegexp: selfupgrade.ReleaseIdentityRegexp(repo),
 		Issuer:         cosignOIDCIssuer,
 		Pinned:         pinned,
+		Version:        target,
 		TUFCacheDir:    selfupgrade.TUFCacheDir(dataDir),
 		OnVerified: func() {
 			if pinned {

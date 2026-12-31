@@ -48,7 +48,7 @@ func runNodesStoragePools(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no ZFS or Btrfs pools found on this server")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "POOL\tTYPE\tSTATE\tERRORS\tUSED GIB\tSIZE GIB\tSCRUB")
 		for _, p := range res.Pools {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%d\t%s\n", p.Name, p.Kind, p.State, p.Errors, p.UsedBytes>>30, p.SizeBytes>>30, p.Scrub)

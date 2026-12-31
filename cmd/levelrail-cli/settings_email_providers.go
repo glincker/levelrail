@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -195,7 +194,7 @@ var promptProviderSecret = func(stderr io.Writer) (string, error) {
 		return "", errors.New("--prompt-secret needs a terminal; use --secret-stdin to pipe the credential")
 	}
 	_, _ = fmt.Fprint(stderr, "Credential (input hidden): ")
-	b, err := term.ReadPassword(fd)
+	b, err := readHidden(fd)
 	_, _ = fmt.Fprintln(stderr)
 	return string(b), err
 }
@@ -204,7 +203,7 @@ var promptProviderSecret = func(stderr io.Writer) (string, error) {
 func readProviderSecret(f *emailProviderFlags, promptByDefault bool, stdin io.Reader, stderr io.Writer) (string, error) {
 	switch {
 	case f.secretStdin:
-		line, err := bufio.NewReader(stdin).ReadString('\n')
+		line, err := readTyped(stdin)
 		if err != nil && !errors.Is(err, io.EOF) {
 			return "", fmt.Errorf("read credential from stdin: %w", err)
 		}
@@ -376,7 +375,7 @@ func printEmailProviderList(out io.Writer, l apiclient.EmailProviderList) {
 		_, _ = fmt.Fprintln(out, "no email providers configured")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tROLE\tBACKEND\tNAME\tENABLED\tCREDENTIAL\tLAST OK")
 	for _, p := range l.Providers {
 		lastOK := "-"

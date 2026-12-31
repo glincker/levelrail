@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/toast'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { randomId } from '../lib/randomId'
 
 export type ScheduledDeployStatus =
   | 'pending'
@@ -106,7 +107,7 @@ export function useCreateScheduledDeploy(appName: string) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Idempotency-Key': crypto.randomUUID(),
+          'Idempotency-Key': randomId(),
         },
         body: JSON.stringify(input),
       })

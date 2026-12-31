@@ -1,0 +1,106 @@
+{
+  "title": "キュー",
+  "unknown": "不明",
+  "pausedUnknown": "一時停止: 不明",
+  "addWorker": "ワーカーを追加",
+  "declare": "ワーカーを追加するには、アプリ定義ファイルの processes に記述します。",
+  "count": {
+    "waiting": "待機: {{value}}",
+    "active": "実行中: {{value}}",
+    "delayed": "遅延: {{value}}",
+    "failed": "失敗: {{value}}",
+    "waiting_children": "子ジョブ待ち: {{value}}",
+    "kept_completed": "保持している完了ジョブ: {{value}}",
+    "workers": "ワーカー: {{value}}",
+    "oldest": "最も古い待機: {{value}}"
+  },
+  "status": {
+    "paused": "一時停止中のため、ジョブは取得されません。",
+    "no_worker": "稼働中のワーカーがありません。",
+    "not_processing": "処理中のジョブがありません。",
+    "has_failures": "失敗したジョブがあります。"
+  },
+  "state": {
+    "partial": "キーの一部のみ読み取ったため、キューや数値が欠けている可能性があります。",
+    "suspended": "データベースは停止中のため、キューは読み取りません。",
+    "unreachable": "データベースに接続できませんでした。",
+    "unreadable": "キューを読み取れませんでした。",
+    "no_access": "このデータベースへのアクセス権がありません。",
+    "external": "外部データベースのため、キューは読み取りません。"
+  },
+  "failures": {
+    "title": "{{queue}} の失敗ジョブ",
+    "none": "失敗したジョブはありません。",
+    "hidden": "失敗の詳細を表示する権限がありません。",
+    "noReason": "原因不明",
+    "meta": "試行回数: {{attempts}}、失敗日時: {{when}}"
+  },
+  "failedKept_one": "失敗ジョブ {{count}} 件を保持",
+  "failedKept_other": "失敗ジョブ {{count}} 件を保持",
+  "picker": {
+    "label": "キュー",
+    "choose": "キューを選択",
+    "none": "このアプリには選択できるキューがまだありません。"
+  },
+  "actions": {
+    "scale": "このキューでスケール",
+    "scaleNamed": "キュー {{queue}} でスケール",
+    "scaleSaved": "スケール設定を保存しました",
+    "alert": "通知する",
+    "alertNamed": "キュー {{queue}} を通知"
+  },
+  "alert": {
+    "queue_backlog": {
+      "threshold": "待機ジョブ数が超えたら",
+      "duration": "継続時間"
+    },
+    "queue_failures": {
+      "threshold": "新規失敗が超えたら",
+      "duration": "集計する期間"
+    }
+  },
+  "retry": {
+    "all": "失敗分を再試行",
+    "allNamed": "{{queue}} の失敗ジョブを再試行",
+    "one": "再試行",
+    "oneNamed": "ジョブ {{id}} を再試行",
+    "titleOne": "ジョブ {{id}} を再試行",
+    "titleAll": "{{queue}} の失敗ジョブを再試行",
+    "subtitle": "下のコマンドをアプリの一時コピーで実行します。確認するまで何も実行されません。",
+    "cap": "1 回の実行で最大 {{count}} 件の失敗ジョブを再試行します。",
+    "env": "接続用の変数: {{names}}",
+    "command": "コマンド",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "confirm": "再試行を実行",
+    "running": "再試行を実行中...",
+    "run": "実行 {{id}}",
+    "numbers": "再試行: {{retried}}。エラー: {{errors}}。残りの失敗: {{remaining}}。",
+    "result": {
+      "done": "再試行が完了しました。",
+      "nothing_failed": "失敗ジョブはありませんでした。",
+      "library_missing": "アプリのイメージにキューライブラリがないため、何も再試行されませんでした。",
+      "job_not_found": "ジョブはもう存在しません。",
+      "job_not_failed": "ジョブはもう失敗状態ではありません。",
+      "connect_failed": "アプリがキューのデータベースに接続できませんでした。",
+      "failed": "再試行に失敗しました。",
+      "unknown": "結果なしで実行が終了しました。再試行する前に実行内容を確認してください。"
+    }
+  },
+  "history": {
+    "title": "履歴",
+    "window": "期間",
+    "windows": {
+      "1h": "1 時間",
+      "6h": "6 時間",
+      "24h": "24 時間",
+      "168h": "7 日間"
+    },
+    "empty": "まだ測定値がありません。",
+    "depth": "ジョブ数の推移",
+    "waiting": "待機中",
+    "active": "実行中",
+    "failed": "失敗",
+    "age": "最も長い待機 (秒)"
+  }
+}

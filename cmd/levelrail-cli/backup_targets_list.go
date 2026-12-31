@@ -33,7 +33,7 @@ func printBackupTargetsTable(out io.Writer, targets []backupTargetResource) {
 		_, _ = fmt.Fprintln(out, emptyNextStep("backup targets", "backup-targets create --name NAME --provider PROVIDER --bucket BUCKET"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPROVIDER\tLOCATION\tREGION\tCREATED")
 	for _, t := range targets {
 		loc := t.Bucket

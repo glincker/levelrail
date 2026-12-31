@@ -159,7 +159,7 @@ func runAdvisorSummary(prog string, args []string, stdout, stderr io.Writer, loo
 		if res.MonthlySavings != nil {
 			_, _ = fmt.Fprintf(stdout, "estimated monthly savings: %.2f\n", *res.MonthlySavings)
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		for _, f := range res.TopSavings {
 			_, _ = fmt.Fprintf(tw, "  %s\t%s\n", rightsizing.FormatMemory(f.Impact.SavingMemoryBytes+f.Impact.SavingDiskBytes), f.Title)
 		}

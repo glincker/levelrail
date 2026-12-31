@@ -97,7 +97,7 @@ func (rt *Router) handlePutAppEnv(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseModelOwned(w, r, name, slices.Collect(maps.Keys(req.Set))...) {
 		return
 	}
-	warnings, ok := rt.checkEnvWrite(r.Context(), w, req.Set, existingEnv(existing), envrules.Options{Multiline: true})
+	warnings, ok := rt.checkEnvWrite(r.Context(), w, req.Set, rt.appExistingEnv(r.Context(), existing), envrules.Options{Multiline: true})
 	if !ok {
 		return
 	}

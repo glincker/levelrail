@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/objectstore/objectstoretest"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -34,7 +35,8 @@ type drFixture struct {
 func newDRFixture(t *testing.T) drFixture {
 	t.Helper()
 	ctx := context.Background()
-	src, err := store.Open(ctx, filepath.Join(t.TempDir(), storeFilename))
+	srcPath := filepath.Join(t.TempDir(), storeFilename)
+	src, err := store.Open(ctx, srcPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,9 +55,16 @@ func newDRFixture(t *testing.T) drFixture {
 	if err := svc.UpdateConfig(ctx, cpbackup.ConfigUpdate{Enabled: true, TargetID: "t", Recipients: []string{id.Recipient}}); err != nil {
 		t.Fatal(err)
 	}
-	m, err := svc.RunBackup(ctx, time.Time{})
+	m, err := svc.RunBackup(ctx, time.Now().Add(-time.Hour))
 	if err != nil {
 		t.Fatal(err)
+	}
+	// The standby copy and the replica land in the same bucket, as on a live server.
+	for _, prefix := range []string{cpbackup.StandbyPrefix, cpbackup.ReplicaPrefix} {
+		rep := &cpbackup.Replicator{Svc: svc, DBPath: srcPath, Interval: time.Minute, TargetID: "t", Prefix: prefix}
+		if ok, err := rep.Tick(ctx); err != nil || !ok {
+			t.Fatalf("ship %s: ok=%v err=%v", prefix, ok, err)
+		}
 	}
 	idFile := filepath.Join(t.TempDir(), "identity.txt")
 	if err := os.WriteFile(idFile, []byte(id.Secret+"\n"), 0o600); err != nil {
@@ -72,6 +81,95 @@ func s3Env(k string) (string, bool) {
 		return "s", true
 	}
 	return "", false
+}
+
+func TestRunRestore_FromStandbyPrefix(t *testing.T) {
+	f := newDRFixture(t)
+	for _, from := range []string{"s3://bk/cp-standby/", "s3://bk/cp-replica/"} {
+		var out bytes.Buffer
+		err := runRestore(context.Background(), []string{"--from", from, "--identity", f.identity, "--endpoint", f.srv.URL, "--dry-run"}, t.TempDir(), &out, s3Env)
+		if err != nil {
+			t.Fatalf("%s: %v\n%s", from, err, out.String())
+		}
+		if !strings.Contains(out.String(), "source: "+strings.TrimPrefix(from, "s3://bk/")) || !strings.Contains(out.String(), "ago") {
+			t.Fatalf("%s: source and age not printed:\n%s", from, out.String())
+		}
+	}
+}
+
+func TestRunRestore_CopyNeedsConfirmation(t *testing.T) {
+	f := newDRFixture(t)
+	dataDir := t.TempDir()
+	run := func(extra ...string) (string, error) {
+		var out bytes.Buffer
+		args := append([]string{"--from", "s3://bk/cp-standby/", "--identity", f.identity, "--endpoint", f.srv.URL}, extra...)
+		err := runRestore(context.Background(), args, dataDir, &out, s3Env)
+		return out.String(), err
+	}
+	out, err := run("--yes")
+	if err == nil || !strings.Contains(err.Error(), "--install-id") || !strings.Contains(out, "unverified") && !strings.Contains(out, "install id: ") {
+		t.Fatalf("empty server without an install id: %v\n%s", err, out)
+	}
+	_, rest, _ := strings.Cut(out, "install id: ")
+	id, _, _ := strings.Cut(rest, "\n")
+	if _, err := run("--install-id", id); err == nil || !strings.Contains(err.Error(), "--yes") {
+		t.Fatalf("no confirmation: %v", err)
+	}
+	f.srv.Put("cp-standby/"+id+"/slot-b.db.age", []byte("half"), time.Now())
+	out, err = run("--install-id", id, "--yes", "--json")
+	if err == nil || !strings.Contains(err.Error(), "--allow-skipped") || !strings.Contains(out, `"skipped":["cp-standby/`) {
+		t.Fatalf("skipped copy: %v\n%s", err, out)
+	}
+	if _, statErr := os.Stat(filepath.Join(dataDir, storeFilename)); statErr == nil {
+		t.Fatal("a refused restore wrote the database")
+	}
+	out, err = run("--install-id", id, "--yes", "--allow-skipped")
+	if err != nil || !strings.Contains(out, "origin and time are unverified") {
+		t.Fatalf("confirmed restore: %v\n%s", err, out)
+	}
+}
+
+func TestRunRestore_UnsignedCopyWithKeyLoaded(t *testing.T) {
+	f := newDRFixture(t)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("APP_MASTER_KEY", mk.String())
+	dataDir := t.TempDir()
+	run := func(from string, extra ...string) (string, error) {
+		var out bytes.Buffer
+		args := append([]string{"--from", from, "--identity", f.identity, "--endpoint", f.srv.URL}, extra...)
+		err := runRestore(context.Background(), args, dataDir, &out, s3Env)
+		return out.String(), err
+	}
+	out, err := run("s3://bk/cp-standby/", "--dry-run")
+	_, rest, _ := strings.Cut(out, "install id: ")
+	id, _, _ := strings.Cut(rest, "\n")
+	if err != nil || !strings.Contains(out, "NOT SIGNED") {
+		t.Fatalf("dry run: %v\n%s", err, out)
+	}
+	if _, err := run("s3://bk/cp-standby/", "--install-id", id, "--yes"); err == nil || !strings.Contains(err.Error(), "--allow-unsigned") {
+		t.Fatalf("unsigned pick not refused: %v", err)
+	}
+	if out, err := run("s3://bk/cp-standby/", "--install-id", id, "--yes", "--allow-unsigned"); err != nil {
+		t.Fatalf("allowed: %v\n%s", err, out)
+	}
+	if out, err := run("s3://bk/" + f.key); err != nil || !strings.Contains(out, "WARNING: NOT SIGNED") {
+		t.Fatalf("explicit key: %v\n%s", err, out)
+	}
+}
+
+func TestRunRestore_BucketRootNamesNewerCopy(t *testing.T) {
+	f := newDRFixture(t)
+	var out bytes.Buffer
+	args := []string{"--from", "s3://bk", "--identity", f.identity, "--endpoint", f.srv.URL, "--dry-run"}
+	if err := runRestore(context.Background(), args, t.TempDir(), &out, s3Env); err != nil {
+		t.Fatalf("restore: %v\n%s", err, out.String())
+	}
+	if !strings.Contains(out.String(), "--from s3://bk/cp-standby/") || !strings.Contains(out.String(), "dry run complete") {
+		t.Fatalf("newer copy not named:\n%s", out.String())
+	}
 }
 
 func TestRunRestore_FromS3PrefixAndKey(t *testing.T) {

@@ -99,7 +99,7 @@ func runComposeList(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stdout, emptyNextStep("compose stacks", "compose deploy <app> -f compose.yaml"))
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tPHASE\tSERVICES\tREVISION\tDEPLOYED")
 		for _, s := range stacks {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%s\n", s.AppID, s.Phase, s.Services, s.Revision, orDash(s.DeployedAt))
@@ -259,7 +259,7 @@ func runComposePreview(prog string, args []string, stdout, stderr io.Writer, loo
 }
 
 func printComposePreview(out io.Writer, res apiclient.ComposePreview) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVICE\tIMAGE\tPORT\tVOLUMES\tDEPENDS ON\tGENERATED\tREQUIRED")
 	for _, s := range res.Services {
 		var gen, req []string
@@ -305,10 +305,10 @@ func runComposeStatus(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return renderCompose(stdout, stderr, cmd, st, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s (revision %d)\n", st.AppID, st.Phase, st.Revision)
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SERVICE\tREADY\tREASON\tIMAGE\tDEPENDS ON\tMESSAGE")
 		for _, s := range st.Services {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, s.Ready, dashIfEmpty(s.Reason), s.Image, dashJoin(s.DependsOn), s.Message)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, s.Ready, dashIfEmpty(s.Reason), s.Image, dashJoin(s.DependsOn), flattenCell(s.Message))
 		}
 		_ = tw.Flush()
 		for _, s := range st.Services {
@@ -329,7 +329,7 @@ func runComposeRevisions(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("compose revisions %q: %w", cmd.args[0], err))
 	}
 	return renderCompose(stdout, stderr, cmd, revs, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "REVISION\tSOURCE\tCREATED\tBY\tPROFILES")
 		for _, r := range revs {
 			_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\n", r.Revision, r.Source, r.CreatedAt, dashIfEmpty(r.CreatedBy), dashJoin(r.Profiles))

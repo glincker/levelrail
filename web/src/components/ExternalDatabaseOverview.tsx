@@ -29,6 +29,8 @@ import type { ExternalDatabase } from '../types/externalDatabase'
 import { EditExternalDatabaseDialog } from './EditExternalDatabaseDialog'
 import { ExternalHealthBadge } from './ExternalHealthBadge'
 import { formatDateTime } from '@/lib/formatDate'
+import { useAbilities } from '../hooks/useAbilities'
+import { ConnectAppDialog } from './databases/overview/ConnectAppDialog'
 
 const CONFLICT_STATUS = 409
 
@@ -137,6 +139,9 @@ export function ExternalDatabaseOverview({ db }: { db: ExternalDatabase }) {
   const probe = useProbeExternalDatabase()
   const reveal = useRevealExternalPassword()
   const [shown, setShown] = useState<string | null>(null)
+  const { t: tOverview } = useTranslation('dbOverview')
+  const { can } = useAbilities()
+  const [connecting, setConnecting] = useState(false)
   const status = db.health?.status ?? 'unknown'
 
   return (
@@ -177,6 +182,24 @@ export function ExternalDatabaseOverview({ db }: { db: ExternalDatabase }) {
               : t('external.overview.recheck')}
           </Button>
           <EditExternalDatabaseDialog db={db} />
+          {can('write') ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setConnecting(true)
+              }}
+            >
+              {tOverview('appCta')}
+            </Button>
+          ) : null}
+          {connecting ? (
+            <ConnectAppDialog
+              database={db.name}
+              engine={db.engine}
+              onOpenChange={setConnecting}
+            />
+          ) : null}
           <span className="text-xs text-muted-foreground">
             {db.health?.checked_at
               ? t('external.overview.lastChecked', {

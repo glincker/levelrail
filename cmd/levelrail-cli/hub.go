@@ -54,7 +54,7 @@ func runHub(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 }
 
 func printHub(stdout io.Writer, h apiclient.Hub) {
-	tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tAPP\tRUN\tSTATUS\tTIME\tCACHE\tNODE")
 	for _, r := range h.Runs {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", r.Kind, r.App, hubRunLabel(r), r.Status,
@@ -63,7 +63,7 @@ func printHub(stdout io.Writer, h apiclient.Hub) {
 	_ = tw.Flush()
 	if len(h.Nodes) > 0 {
 		_, _ = fmt.Fprintln(stdout)
-		nw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		nw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(nw, "NODE\tSTATUS\tSLOTS\tWAITING\tPRESSURE\tDRIVERS")
 		for _, n := range h.Nodes {
 			name := n.Name

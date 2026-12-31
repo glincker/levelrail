@@ -1,8 +1,15 @@
 package main
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestUpWaitsForHealthyDeploy(t *testing.T) {
@@ -58,5 +65,36 @@ func TestUpFirstRunShowsStackAndEndsWithURL(t *testing.T) {
 	}
 	if !strings.HasSuffix(errOut, "\"shop\" is live at:\n") {
 		t.Errorf("the URL is not introduced last:\n%s", errOut)
+	}
+}
+
+// A healthy deploy whose certificate is still pending is held until it is issued.
+func TestWaitUpDeployWaitsForPendingCert(t *testing.T) {
+	var reads atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/cert/status"):
+			state := certIssued
+			if reads.Add(1) == 1 {
+				state = certPending
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"state": state})
+		case strings.HasSuffix(r.URL.Path, "/deploys/dep_1"):
+			_, _ = w.Write([]byte(`{"id":"dep_1","outcome":"healthy"}`))
+		case r.URL.Path == "/api/v1/apps/web":
+			_ = json.NewEncoder(w).Encode(map[string]any{"name": "web", "domains": []string{"web.test"}})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	client := apiClientFromFlags("levelrail-cli-test", srv.URL, "t", "", envMap())
+	result := upResult{App: "web", DeployID: "dep_1"}
+	var stderr bytes.Buffer
+	if err := waitUpDeploy(context.Background(), client, &result, time.Minute, &stderr, true); err != nil {
+		t.Fatal(err)
+	}
+	if result.Certificate != certIssued || stderr.Len() != 0 {
+		t.Errorf("certificate = %q, stderr = %q; want issued and silent in JSON mode", result.Certificate, stderr.String())
 	}
 }

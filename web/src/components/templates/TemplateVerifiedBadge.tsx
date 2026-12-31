@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { BadgeCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { useServiceTemplates } from '../../queries/serviceTemplates'
 
 /** TemplateVerifiedBadge marks a template with a fresh live smoke pass, dated when known. */
 export function TemplateVerifiedBadge({
@@ -42,4 +43,32 @@ export function TemplateFailedBadge({
       {t('lastTestFailed')}
     </Badge>
   )
+}
+
+/** TemplateProofState shows the pass date or failure reason; only the list response carries the proof. */
+export function TemplateProofState({
+  id,
+  verified,
+}: {
+  id: string
+  verified?: boolean
+}) {
+  const { data } = useServiceTemplates()
+  const entry = data?.find((tpl) => tpl.id === id)
+  if (entry?.proof_status === 'failed') {
+    return (
+      <>
+        <TemplateFailedBadge reason={entry.fail_reason} />
+        {entry.fail_reason ? (
+          <span className="text-xs wrap-anywhere text-muted-foreground">
+            {entry.fail_reason}
+          </span>
+        ) : null}
+      </>
+    )
+  }
+  if (entry?.proven_on) {
+    return <TemplateVerifiedBadge date={entry.proven_on} />
+  }
+  return verified ? <TemplateVerifiedBadge /> : null
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
+import { Display } from '@/components/ui/typography'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
@@ -124,6 +125,9 @@ function BackupsPage() {
         </div>
       ) : data.targets.length === 0 ? (
         <>
+          <Display as="h2" size="section" id="readiness-title">
+            {t('readiness.title')}
+          </Display>
           <FirstRunSetup unprotected={data.summary.total} />
           <NotBackedUpCard
             coverage={data}
@@ -171,7 +175,12 @@ function BackupsPage() {
               <CopyPlacesSection rows={data.resources} targets={data.targets} />
             </Suspense>
           )}
-          {isEmpty ? null : (
+          {/* The palette links here, so the anchor exists before anything is backed up. */}
+          {isEmpty ? (
+            <Display as="h2" size="section" id="readiness-title">
+              {t('readiness.title')}
+            </Display>
+          ) : (
             <Suspense fallback={<Skeleton className="h-24 w-full" />}>
               <ReadinessSection />
             </Suspense>

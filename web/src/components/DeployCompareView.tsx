@@ -12,6 +12,7 @@ import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { DeployDiffPanel } from './DeployDiffPanel'
 import { DeployCompareCommitsCard } from './DeployCompareCommitsCard'
 import { DeployWhatChanged } from './DeployWhatChanged'
+import { ApiChangesCard } from './deployChanges/ApiChangesCard'
 import { DeployRefLine } from './deploy/DeployRefLine'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -83,6 +84,14 @@ export function DeployCompareView({
       <DeployDiffPanel compare={compare} />
 
       <DeployWhatChanged compare={compare} />
+
+      {compare.from.deploy_id && compare.to.deploy_id ? (
+        <ApiChangesCard
+          appName={appName}
+          from={compare.from.deploy_id}
+          to={compare.to.deploy_id}
+        />
+      ) : null}
 
       <DeployCompareCommitsCard appName={appName} compare={compare} />
 

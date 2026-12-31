@@ -166,5 +166,63 @@
   "capacity": {
     "open": "Abrir servidor",
     "label": "Abrir o servidor {{name}}"
+  },
+  "restartPending": {
+    "button": "Reiniciar para aplicar",
+    "label": "Reiniciar {{name}} para aplicar as alterações salvas",
+    "started": "Reinício iniciado"
+  },
+  "rehearsal": {
+    "button": "Executar ensaio",
+    "started": "Ensaio iniciado",
+    "running": "Já existe um ensaio em andamento"
+  },
+  "unusedToken": {
+    "button": "Revogar",
+    "label": "Revogar o token sem uso {{name}}",
+    "confirmTitle": "Revogar o token {{name}}?",
+    "confirmBody": "O token {{id}} para de funcionar na hora. O que ainda o usar será rejeitado."
+  },
+  "pausedBackup": {
+    "button": "Retomar backups",
+    "label": "Retomar os backups de {{name}}"
+  },
+  "pausedMonitor": {
+    "button": "Retomar monitor",
+    "label": "Retomar o monitor {{name}}"
+  },
+  "disabledTask": {
+    "button": "Ativar tarefa",
+    "label": "Ativar a tarefa de {{name}}"
+  },
+  "sleepRun": {
+    "button": "Executar novamente",
+    "label": "Executar {{name}} novamente",
+    "title": "Executar {{name}} novamente?",
+    "description": "Os apps da programação serão parados agora. Eles ficam parados até serem acordados."
+  },
+  "bucketResend": {
+    "button": "Reenviar falhas",
+    "label": "Reenviar entregas com falha de {{name}}"
+  },
+  "logBudget": {
+    "button": "Dobrar o limite",
+    "label": "Dobrar o limite de logs de {{name}}",
+    "title": "Dobrar o limite de logs de {{name}}?",
+    "description": "O limite passa de {{from}} MiB para {{to}} MiB. Nenhum log é cortado."
+  },
+  "swap": {
+    "button": "Adicionar swap"
+  },
+  "missedLogs": {
+    "button": "Enviar linhas perdidas",
+    "label": "Enviar as linhas perdidas de {{name}}",
+    "title": "Enviar as linhas perdidas de {{name}}?",
+    "description_one": "{{count}} linha será enviada para {{host}}. Algumas linhas podem chegar duas vezes.",
+    "description_many": "{{count}} linhas serão enviadas para {{host}}. Algumas linhas podem chegar duas vezes.",
+    "description_other": "{{count}} linhas serão enviadas para {{host}}. Algumas linhas podem chegar duas vezes.",
+    "descriptionNoHost_one": "{{count}} linha será enviada ao destino de logs. Algumas linhas podem chegar duas vezes.",
+    "descriptionNoHost_many": "{{count}} linhas serão enviadas ao destino de logs. Algumas linhas podem chegar duas vezes.",
+    "descriptionNoHost_other": "{{count}} linhas serão enviadas ao destino de logs. Algumas linhas podem chegar duas vezes."
   }
 }

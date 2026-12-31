@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -10,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -136,5 +139,106 @@ func TestSweepRecentlyDeleted_OldEntryWarnsAboutKeptDNS(t *testing.T) {
 		if strings.Contains(logs.String(), d) {
 			t.Errorf("log names %s: %s", d, logs.String())
 		}
+	}
+}
+
+type failListDeletedStore struct{ *store.DB }
+
+func (failListDeletedStore) ListRecentlyDeleted(context.Context) ([]store.RecentlyDeleted, error) {
+	return nil, errors.New("list failed")
+}
+
+func TestSweepRecentlyDeleted_ListFailurePurgesNothing(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	old := store.RecentlyDeleted{Kind: store.RecentlyDeletedApp, Name: "old", Snapshot: "{}", DeletedAt: time.Now().Add(-30 * 24 * time.Hour)}
+	if err := db.AddRecentlyDeleted(ctx, old); err != nil {
+		t.Fatalf("add: %v", err)
+	}
+	rt.apps = failListDeletedStore{db}
+	if n, err := rt.SweepRecentlyDeleted(ctx, time.Now()); err == nil || n != 0 {
+		t.Fatalf("sweep = %d, %v, want 0 and an error", n, err)
+	}
+	if _, err := db.GetRecentlyDeleted(ctx, store.RecentlyDeletedApp, "old"); err != nil {
+		t.Fatalf("expired entry purged despite the failed list: %v", err)
+	}
+}
+
+type purgeNetRuntime struct {
+	docker.Runtime
+	present []docker.NetworkDetail
+	removed []string
+}
+
+func (f *purgeNetRuntime) DescribeNetworks(context.Context, string) ([]docker.NetworkDetail, error) {
+	return f.present, nil
+}
+
+func (f *purgeNetRuntime) RemoveNetworkIfEmpty(_ context.Context, name string) (bool, error) {
+	f.removed = append(f.removed, name)
+	return true, nil
+}
+
+func (f *purgeNetRuntime) NetworkPoolUsage(context.Context) (docker.PoolUsage, error) {
+	return docker.PoolUsage{}, nil
+}
+
+func TestRecentlyDeleted_PurgeRemovesAppNetwork(t *testing.T) {
+	t.Parallel()
+	name := application.NetworkName("", "app-web")
+	for _, tt := range []struct {
+		label    string
+		attached int
+		sibling  bool
+		want     int
+		sweep    bool
+	}{
+		{"empty network", 0, false, 1, false},
+		{"container attached", 1, false, 0, false},
+		{"group still has a service", 0, true, 0, false},
+		{"expired sweep, empty network", 0, false, 1, true},
+		{"expired sweep, container attached", 1, false, 0, true},
+	} {
+		t.Run(tt.label, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			cookie := loginTestSession(t, rt, db)
+			ctx := context.Background()
+			if err := db.SaveApp(ctx, store.App{ID: "app-web", Name: "web"}); err != nil {
+				t.Fatalf("seed app: %v", err)
+			}
+			if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000, AppID: "app-web"}); err != nil {
+				t.Fatalf("seed: %v", err)
+			}
+			do := func(method, target string) *httptest.ResponseRecorder {
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, target, `{"confirm":"web"}`))
+				return rec
+			}
+			if rec := do(http.MethodDelete, "/api/v1/apps/web"); rec.Code != http.StatusNoContent {
+				t.Fatalf("delete status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+			if tt.sibling {
+				if err := db.SaveApp(ctx, store.App{ID: "app-web", Name: "web"}); err != nil {
+					t.Fatalf("seed app again: %v", err)
+				}
+				if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web-db", Image: "levelrail/db:1", Port: 5432, AppID: "app-web"}); err != nil {
+					t.Fatalf("seed sibling: %v", err)
+				}
+			}
+			// The network is what the delete left behind.
+			fake := &purgeNetRuntime{present: []docker.NetworkDetail{{Name: name, Attached: tt.attached}}}
+			rt.execRuntime = func(string) (docker.Runtime, error) { return fake, nil }
+			if tt.sweep {
+				if _, err := rt.SweepRecentlyDeleted(ctx, time.Now().AddDate(10, 0, 0)); err != nil {
+					t.Fatalf("sweep: %v", err)
+				}
+			} else if rec := do(http.MethodDelete, "/api/v1/recently-deleted/app/web"); rec.Code != http.StatusOK {
+				t.Fatalf("purge status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+			if len(fake.removed) != tt.want {
+				t.Fatalf("removed = %v, want %d", fake.removed, tt.want)
+			}
+		})
 	}
 }

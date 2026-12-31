@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail: a lightweight, self-hosted deployment platform" width="720"></p>
 
-Levelrail CLI: deploy apps from your terminal with [Levelrail](https://levelrail.com), an open source self-hosted PaaS and Vercel and Coolify alternative for your own servers.
+Levelrail CLI: deploy apps from your terminal with [Levelrail](https://levelrail.com), an open source self-hosted PaaS and Vercel and Coolify alternative for your own servers. Git push deploys, preview environments, rollbacks, free HTTPS and managed databases, on your own VPS or home server.
 
 ```
 npx levelrail help

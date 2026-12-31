@@ -39,7 +39,7 @@ func printVolumeUsage(stdout io.Writer, rows []apiclient.VolumeStatus) {
 		return
 	}
 	const gib = float64(1 << 30)
-	w := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "APP\tVOLUME\tSTATUS\tUSED\tPERCENT\tGROWTH/DAY\tFULL IN")
 	for _, v := range rows {
 		used, pct, growth, full := "-", "-", "-", "-"

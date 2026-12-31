@@ -58,7 +58,7 @@ func runComposeSchedules(prog string, args []string, stdout, stderr io.Writer, l
 			return reportError(stdout, stderr, cmd.json, fmt.Errorf("compose schedule runs: %w", err))
 		}
 		return renderCompose(stdout, stderr, cmd, runs, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "RUN\tTRIGGER\tSTATUS\tEXIT\tSTARTED\tDURATION\tMESSAGE")
 			for _, r := range runs {
 				exit := "-"
@@ -110,7 +110,7 @@ func runComposeScheduleAdd(prog string, args []string, stdout, stderr io.Writer,
 	var schedule, name, timezone string
 	var paused bool
 	cmd, code, ok := parseComposeCmd(prog, "compose schedules add", "compose schedules add <app> <service> --schedule CRON [--name N] -- CMD...", args, 2, stderr, lookupEnv, func(fs *flag.FlagSet) {
-		fs.StringVar(&schedule, "schedule", "", "cron expression or @hourly style macro")
+		fs.StringVar(&schedule, "schedule", "", "cron expression or @hourly style macro"+scheduleWordsHelp)
 		fs.StringVar(&name, "name", "", "schedule name, unique within the service")
 		fs.StringVar(&timezone, "timezone", "", "IANA zone the schedule is evaluated in (default UTC)")
 		fs.BoolVar(&paused, "paused", false, "create it paused")
@@ -121,21 +121,26 @@ func runComposeScheduleAdd(prog string, args []string, stdout, stderr io.Writer,
 	if schedule == "" || len(command) == 0 {
 		return usageError(stderr, prog, "compose schedules add needs --schedule and a command after --")
 	}
+	words, werr := scheduleFromWords("schedule", &schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, cmd.json, werr)
+	}
 	req := apiclient.ScheduledTaskRequest{Command: command, Schedule: schedule, Enabled: !paused, Name: name, Timezone: timezone}
 	task, err := cmd.client.CreateComposeSchedule(context.Background(), cmd.args[0], cmd.args[1], req)
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("compose schedules add: %w", err))
 	}
+	words.print(stderr, task.Timezone)
 	return renderCompose(stdout, stderr, cmd, task, func() {
 		_, _ = fmt.Fprintf(stdout, "created %s on %s: %s runs %s\n", task.ID, cmd.args[1], task.Schedule, strings.Join(task.Command, " "))
 	})
 }
 
 func printComposeSchedules(out io.Writer, list []apiclient.ComposeSchedule) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVICE\tID\tNAME\tSCHEDULE\tENABLED\tLAST STATUS\tCOMMAND")
 	for _, s := range list {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\n", s.Service, s.ID, dashIfEmpty(s.Name), s.Schedule, s.Enabled, dashIfEmpty(s.LastRunStatus), strings.Join(s.Command, " "))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\n", s.Service, s.ID, dashIfEmpty(s.Name), s.Schedule, s.Enabled, dashIfEmpty(s.LastRunStatus), flattenCell(strings.Join(s.Command, " ")))
 	}
 	_ = tw.Flush()
 }

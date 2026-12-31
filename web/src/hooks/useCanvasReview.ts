@@ -1,3 +1,4 @@
+import { HeldError } from '../lib/heldAction'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueries, useQueryClient } from '@tanstack/react-query'
 import {
@@ -295,7 +296,12 @@ export function useCanvasReview(
       const removed =
         iacClean && stepsClean
           ? await runRemovalSteps(removals, {
-              removeApp: (name) => gated(name, () => deleteApp(name)),
+              removeApp: (name) =>
+                gated(name, async () => {
+                  const result = await deleteApp(name)
+                  if (result.pendingApproval) throw new HeldError()
+                  return result
+                }),
               removeDatabase: (name) =>
                 gated(name, () => deleteDatabase({ name })),
             })

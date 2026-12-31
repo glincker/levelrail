@@ -28,8 +28,9 @@ function HeaderStatus() {
   const { t } = useTranslation('settings')
   const providers = useAiProviders()
   const config = useAiConfig()
-  if (providers.isPending) return null
-  const list = providers.data ?? []
+  // A failed read is not an empty list: claim no status without one.
+  const list = providers.data
+  if (!list) return null
   const state = deriveHeader(list, config.data)
   if (state.kind === 'ready') {
     const owner = list.find((p) => p.id === state.active.provider)

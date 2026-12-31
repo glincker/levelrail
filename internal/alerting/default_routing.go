@@ -50,9 +50,21 @@ func (db *DB) RouteDefaultRules(ctx context.Context, adminEmail string) (int, er
 	var errs []error
 	routed := 0
 	for _, r := range pending {
-		r.ChannelID, r.NotifyKind = DefaultAdminEmailChannelID, NotifyEmail
-		if err := db.SaveRule(ctx, r); err != nil {
+		_, saved, err := db.editRule(ctx, r.ID, func(cur *Rule) bool {
+			if cur.ChannelID != "" || cur.NotifyURL != "" {
+				return false
+			}
+			cur.ChannelID, cur.NotifyKind = DefaultAdminEmailChannelID, NotifyEmail
+			return true
+		})
+		if errors.Is(err, ErrRuleNotFound) {
+			continue
+		}
+		if err != nil {
 			errs = append(errs, fmt.Errorf("alerting: route default rule %q: %w", r.ID, err))
+			continue
+		}
+		if !saved {
 			continue
 		}
 		if _, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO alert_default_seeds (key, rule_id, seeded_at) VALUES (?, ?, ?)`,
@@ -96,16 +108,19 @@ func (db *DB) SetCertExpiryEmail(ctx context.Context, address string, on bool) e
 		if r.Kind != KindCertExpiry {
 			continue
 		}
-		switch {
-		case on:
-			r.ChannelID, r.NotifyKind = DefaultAdminEmailChannelID, NotifyEmail
-		case r.ChannelID == DefaultAdminEmailChannelID:
-			r.ChannelID, r.NotifyKind, r.NotifyURL = "", "", ""
-		default:
-			continue
-		}
-		r.Enabled = r.OwnEnabled
-		if err := db.SaveRule(ctx, r); err != nil {
+		_, _, err := db.editRule(ctx, r.ID, func(cur *Rule) bool {
+			switch {
+			case on:
+				cur.ChannelID, cur.NotifyKind = DefaultAdminEmailChannelID, NotifyEmail
+			case cur.ChannelID == DefaultAdminEmailChannelID:
+				cur.ChannelID, cur.NotifyKind, cur.NotifyURL = "", "", ""
+			default:
+				return false
+			}
+			cur.Enabled = cur.OwnEnabled
+			return true
+		})
+		if err != nil && !errors.Is(err, ErrRuleNotFound) {
 			errs = append(errs, fmt.Errorf("alerting: set cert expiry email on %q: %w", r.ID, err))
 		}
 	}

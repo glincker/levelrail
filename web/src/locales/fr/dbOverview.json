@@ -24,6 +24,7 @@
   "appDialogTitle": "Connecter une app",
   "appDialogBody": "Choisissez l'app. Elle reçoit la chaîne de connexion comme variable d'environnement au prochain redémarrage ou déploiement.",
   "appDialogEnv": "Laissez vide pour utiliser le nom par défaut, {{name}}.",
+  "appUseEnvVar": "Utiliser {{name}}",
   "appPick": "App",
   "appPickPlaceholder": "Choisir une app",
   "appEnvVar": "Nom de la variable (facultatif)",
@@ -88,7 +89,23 @@
       "needs_reseed": "Nouvelle copie nécessaire",
       "removing": "Retrait en cours",
       "removing_forced": "Retrait en cours"
-    }
+    },
+    "addNote": "Ajoute une copie complète de {{name}} sur {{server}}. La base principale redémarre une fois si elle n'est pas encore partagée avec d'autres serveurs.",
+    "promote": "Promouvoir",
+    "promoting": "Promotion...",
+    "cancel": "Annuler",
+    "promoteTitle": "Promouvoir la copie sur {{server}} ?",
+    "promoteBody": "La copie devient la base primaire de {{name}}.",
+    "loss": "Fenêtre de perte de données : les écritures des {{seconds}} dernières secondes peuvent être perdues.",
+    "lossUnknown": "La fenêtre de perte de données est inconnue. Des écritures récentes peuvent être perdues.",
+    "proofLegend": "État de la base primaire actuelle",
+    "proof": {
+      "holder-stopped": "J'ai arrêté la base primaire actuelle",
+      "holder-lost": "La base primaire actuelle est perdue"
+    },
+    "executeOff": "L'exécution des promotions est désactivée : seule une demande est enregistrée et la copie reste un réplica. Activez d'abord {{setting}}.",
+    "executeOffLink": "Ouvrir le réglage",
+    "promoted": "La copie sur {{server}} est maintenant la base primaire"
   },
   "figures": {
     "title": "État actuel",

@@ -90,7 +90,7 @@ func runErrorsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stdout, "no errors in that window")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "FINGERPRINT\tSTATUS\tLEVEL\tCOUNT\tLAST SEEN\tTITLE")
 		for _, i := range issues {
 			status := i.Status

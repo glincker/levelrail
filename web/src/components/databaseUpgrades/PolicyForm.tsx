@@ -28,6 +28,8 @@ import {
   type WindowPreset,
 } from './upgradeHelpers'
 import { NoChannelsLink } from '../NoChannelsLink'
+import { CronPreview } from '../CronPreview'
+import { parseCron } from '../../lib/cronNext'
 
 const AUTO_LEVELS: AutoUpgradeLevel[] = ['off', 'patch', 'minor']
 const PRESETS: WindowPreset[] = ['daily', 'sundays', 'custom']
@@ -176,6 +178,9 @@ export function PolicyForm({
           />
         </Field>
       </div>
+      {parseCron(draft.cron) ? (
+        <CronPreview cron={draft.cron} timezone={draft.timezone} />
+      ) : null}
 
       <div className="space-y-3">
         <div className="space-y-0.5">

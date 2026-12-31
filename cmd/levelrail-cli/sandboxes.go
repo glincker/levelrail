@@ -129,7 +129,7 @@ func runSandboxesList(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, emptyNextStep("sandboxes", "sandboxes create --app NAME --ref REF"))
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tREF\tSTATUS\tEXPIRES\tURL")
 		now := time.Now()
 		for _, s := range list {

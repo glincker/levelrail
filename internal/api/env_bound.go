@@ -71,7 +71,7 @@ func isSecretBucketSuffix(suffix string) bool {
 // boundEnvEntries lists the injected variables of svc. Secret values are blank and Masked unless
 // reveal covers them; a value that cannot be resolved here stays masked.
 func (rt *Router) boundEnvEntries(ctx context.Context, svc *store.DesiredService, reveal boundReveal) []boundEnvEntry {
-	var out []boundEnvEntry
+	out := []boundEnvEntry{}
 	for key, ref := range databaseEnvRefs(svc) {
 		e := boundEnvEntry{Key: key, Source: boundSourceDatabase, SourceName: ref.Database, Field: ref.Field}
 		value, ok := rt.boundDatabaseValue(ctx, ref, reveal.databases[ref.Database].ok)

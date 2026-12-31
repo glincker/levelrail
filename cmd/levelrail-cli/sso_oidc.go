@@ -12,7 +12,7 @@ import (
 
 func (c cliCtx) printOIDCPolicies(ps ...apiclient.OAuthSSOPolicy) func() {
 	return func() {
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PROVIDER\tENABLED\tJIT\tSYNC ROLES\tDEFAULT ROLE\tGROUPS CLAIM\tDOMAINS")
 		for _, p := range ps {
 			_, _ = fmt.Fprintf(tw, "%s\t%t\t%t\t%t\t%s\t%s\t%s\n", p.Provider, p.Enabled, p.JITProvisioning, p.SyncRoles,

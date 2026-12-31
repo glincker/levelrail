@@ -264,6 +264,8 @@
     "title": "Offene Vorschauen",
     "liveOfLimit": "{{live}} von {{max}} Vorschauen aktiv",
     "liveNoLimit": "{{live}} Vorschauen aktiv, kein Plattformlimit",
+    "budgetMemory": "Speicherbudget für Vorschauen: {{used}} von {{budget}} MiB reserviert",
+    "budgetCpu": "CPU-Budget für Vorschauen: {{used}} von {{budget}} Millicores reserviert",
     "emptyTitle": "Keine offenen Vorschauen",
     "emptyDescription": "Öffne einen Pull Request in einem verbundenen Repo mit aktivierten Vorschauen.",
     "row": "{{app}} PR #{{number}}",
@@ -348,7 +350,8 @@
         "remove_one": "{{count}} Vorschau entfernt",
         "remove_other": "{{count}} Vorschauen entfernt"
       }
-    }
+    },
+    "budgetChange": "Vorschau-Budgets ändern"
   },
   "share": {
     "button": "Teilen",

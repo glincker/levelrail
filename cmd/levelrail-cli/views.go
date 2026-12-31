@@ -184,7 +184,7 @@ func printViews(out io.Writer, views []apiclient.SavedView) {
 		_, _ = fmt.Fprintln(out, "no saved views")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tLIST\tNAME\tSHARED\tOWNER\tFILTER")
 	for _, v := range views {
 		owner := "you"

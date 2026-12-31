@@ -65,7 +65,9 @@ printf '%s' '<join token>' | sudo sh install-agent.sh --server <host>:9443 --ca-
 
 The control plane does not serve the script itself, so the download is a separate step. The token goes through stdin so it never appears in the process list, and it is removed from the env file once the node has enrolled.
 
-Options: `--mesh` (sets `APP_MESH_ENABLED=1` and adds `CAP_NET_ADMIN` and `/dev/net/tun` to the unit), `--version vX.Y.Z`, `--wait SECONDS` (default 60), `--token-file FILE`, and `--dry-run` to print every action without changing anything. Re-running it on an enrolled node upgrades the binary and needs no token.
+Options: `--mesh` (sets `APP_MESH_ENABLED=1` and adds `CAP_NET_ADMIN` and `/dev/net/tun` to the unit), `--version vX.Y.Z`, `--wait SECONDS` (default 60), `--token-file FILE`, and `--dry-run` to print every action without changing anything. Re-running it on an enrolled node upgrades the binary and needs no token. A token given on such a re-run is not used: the node keeps its identity unless you add `--reenroll`, which renames the old identity to `identity.json.old-<time>` and enrolls again.
+
+Before installing anything, the script checks that `--server` accepts a TCP connection and stops with the port to open if it does not (on an upgrade it only warns). `--dry-run` lists the check without running it.
 
 - Logs: `journalctl -u levelrail-agent -f`
 - A second agent on the same host: pass `--unit-name NAME` (or set `LEVELRAIL_AGENT_UNIT_NAME`). The unit, `/etc/NAME` and `/var/lib/NAME` follow it; the default stays `levelrail-agent`.

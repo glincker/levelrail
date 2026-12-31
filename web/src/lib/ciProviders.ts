@@ -41,9 +41,9 @@ export function jobSnippet(
 ): CIJobSnippet {
   const url = apiUrl === '' ? PLACEHOLDER_URL : apiUrl
   const cli = activeClient()
+  // One step, so the wait follows the deploy it started, not an earlier one.
   const deploy = [
-    `${cli} apps deploy ${app} --image "$DEPLOY_IMAGE"`,
-    `${cli} apps wait ${app} --timeout 5m`,
+    `${cli} apps deploy ${app} --image "$DEPLOY_IMAGE" --wait --timeout 5m`,
   ]
   switch (provider) {
     case 'gitlab':

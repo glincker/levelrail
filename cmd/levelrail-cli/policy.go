@@ -19,6 +19,12 @@ func policyUsage(prog string) string {
   %[1]s policy list
   %[1]s policy set <org|project:ID|environment:ID> (--rule RULE=MODE[:VALUE] ... | --clear)
   %[1]s policy check [--app NAME] [--scope <org|project:ID|environment:ID> --rule ...] [--fail]
+  %[1]s policy presets
+  %[1]s policy compliance [--project ID] [--fail-on enforce|warn]
+  %[1]s policy fix APP CODE [--yes]
+  %[1]s policy allow APP RULE --until DATE --reason TEXT
+  %[1]s policy exceptions [--app NAME]
+  %[1]s policy unallow ID
 
 Deploy guardrails. MODE is enforce, warn or off. Rules:
   allowed_registries=enforce:ghcr.io,docker.io    require_readiness_probe=warn
@@ -26,17 +32,30 @@ Deploy guardrails. MODE is enforce, warn or off. Rules:
   forbid_privileged=enforce                       forbid_host_mounts=enforce[:/srv/data,/mnt]
   required_labels=warn:team,cost-center           max_replicas=enforce:5
   require_error_budget=enforce[:MIN_PERCENT_LEFT] require_recent_backup=enforce[:HOURS]
+  require_read_only_root=warn                      require_egress_policy=warn
 set replaces the whole scope; the most specific scope wins per rule. check is a dry run
 against current apps and never changes anything. --fail exits non-zero when any app would fail.
+compliance judges current apps by the saved rules; --fail-on makes it a CI gate. fix shows
+the change first and applies it after you confirm, or with --yes. allow waives one rule for
+one app until a date and needs the root ability.
 `, prog)
 }
 
 func runPolicy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 {
+		switch args[0] {
+		case "compliance":
+			return runPolicyCompliance(prog, args[1:], stdout, stderr, lookupEnv)
+		case "fix":
+			return runPolicyFix(prog, args[1:], stdout, stderr, lookupEnv)
+		}
+	}
 	return dispatchSub(prog, "policy", policyUsage, policyCommands(), args, stdout, stderr, lookupEnv)
 }
 
 func policyCommands() map[string]apiCmd {
-	return map[string]apiCmd{"list": policyListCommand(), "set": policySetCommand(), "check": policyCheckCommand()}
+	return map[string]apiCmd{"list": policyListCommand(), "set": policySetCommand(), "check": policyCheckCommand(),
+		"presets": policyPresetsCommand(), "allow": policyAllowCommand(), "exceptions": policyExceptionsCommand(), "unallow": policyUnallowCommand()}
 }
 
 type ruleFlags []string
@@ -172,7 +191,7 @@ func printPolicies(out io.Writer, list []apiclient.DeployPolicy) {
 		_, _ = fmt.Fprintln(out, "no deploy policies")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SCOPE\tRULE\tMODE\tVALUE")
 	for _, p := range list {
 		ids := make([]string, 0, len(p.Rules))

@@ -264,6 +264,8 @@
     "title": "Open previews",
     "liveOfLimit": "{{live}} of {{max}} previews live",
     "liveNoLimit": "{{live}} previews live, no platform limit",
+    "budgetMemory": "Preview memory budget: {{used}} of {{budget}} MiB reserved",
+    "budgetCpu": "Preview CPU budget: {{used}} of {{budget}} millicores reserved",
     "emptyTitle": "No open previews",
     "emptyDescription": "Open a pull request on a connected repo with previews enabled.",
     "row": "{{app}} PR #{{number}}",
@@ -348,7 +350,8 @@
         "remove_one": "{{count}} preview removed",
         "remove_other": "{{count}} previews removed"
       }
-    }
+    },
+    "budgetChange": "Change the preview budgets"
   },
   "share": {
     "button": "Share",

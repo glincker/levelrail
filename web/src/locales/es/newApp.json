@@ -38,7 +38,10 @@
       "emptyBody": "Tus cuentas conectadas aún no tienen repositorios que podamos ver. Actualiza la lista después de conceder acceso, o pega arriba la URL de un repositorio.",
       "failedTitle": "No se pudieron listar tus repositorios",
       "failedBody": "El proveedor no respondió. Actualiza para reintentar, revisa la conexión en Ajustes o pega arriba la URL de un repositorio.",
-      "crashed": "No se pudo mostrar la lista de repositorios. Pega la URL de un repositorio arriba."
+      "crashed": "No se pudo mostrar la lista de repositorios. Pega la URL de un repositorio arriba.",
+      "deployedAs": "Desplegado como",
+      "openApp": "Abrir {{name}}",
+      "moreApps": "y {{count}} más: {{names}}"
     },
     "git": {
       "title": "Importar desde Git",
@@ -236,7 +239,8 @@
       "image": "Escribe una imagen como ghcr.io/you/app:latest.",
       "port": "Escribe un puerto de 1 a 65535.",
       "health": "La ruta debe empezar con una sola barra."
-    }
+    },
+    "blockedName": "Elige otro nombre para desplegar."
   },
   "detection": {
     "title": "Cómo leímos este repositorio",
@@ -449,6 +453,7 @@
     },
     "portFromImage": "La imagen declara el puerto {{ports}}.",
     "portNotExposed": "La imagen declara el puerto {{ports}}, no el {{port}}. Comprueba que tu app escucha en {{port}}.",
+    "useImagePort": "Usar {{port}}",
     "registryAdd": "Añadir acceso al registro",
     "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir.",
     "nameFormat": "Usa letras minúsculas, dígitos y guiones, empezando por una letra.",
@@ -860,6 +865,26 @@
       "blocker": "Bloqueante",
       "changes-behavior": "Cambia el comportamiento",
       "ignored-safe": "Se puede ignorar"
+    }
+  },
+  "bulk": {
+    "action": "Importar varios repositorios",
+    "title": "Importar varios repositorios",
+    "hint": "Un repositorio por línea, con rama opcional (por defecto main). Hasta {{max}}.",
+    "repos": "Repositorios",
+    "tooMany": "Envía como máximo {{max}} repositorios.",
+    "deploy": "Compilar y desplegar al crear",
+    "port": "Puerto",
+    "name": "Nombre de la app",
+    "open": "Abrir app",
+    "close": "Cerrar",
+    "check": "Comprobar",
+    "create": "Crear apps",
+    "retry": "Reintentar fallidos",
+    "status": {
+      "would_create": "Listo para crear",
+      "created": "Creada",
+      "failed": "Error"
     }
   }
 }

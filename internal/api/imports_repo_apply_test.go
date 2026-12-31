@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/quota"
 	"github.com/glincker/levelrail/internal/repoplan"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -268,5 +269,35 @@ func TestImportOrder_DependenciesFirstAndCyclesBreak(t *testing.T) {
 	}
 	if len(order) != len(results) || pos["packages/ui"] > pos["apps/web"] || pos["packages/a"] > pos["packages/ui"] {
 		t.Fatalf("order = %v", pos)
+	}
+}
+
+func TestImportRepoApply_EnvironmentPendingApprovalIsNotAFailure(t *testing.T) {
+	rt, db, cookie := newApplyRouter(t)
+	ctx := context.Background()
+	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	if _, err := rt.runtimeSettings.Set(ctx, runtimesettings.KeyApprovalsRiskyProjects, json.RawMessage(`["proj_1"]`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "my-saas"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_prod", ProjectID: "proj_1", Name: "production"}); err != nil {
+		t.Fatal(err)
+	}
+
+	r := authedRequest(t, cookie, http.MethodPost, "/api/v1/imports/repo/apply", "")
+	plan := repoplan.Plan{RepoURL: "https://github.com/org/mono.git", Branch: "main"}
+	port := 8080
+	row := repoplan.Row{Directory: "api", BuildKind: repoplan.KindDockerfile, Dockerfile: "api/Dockerfile", Port: &port, PackageName: "api"}
+	pkg := importApplyPackage{Package: "api", Name: "held-api", ProjectID: "proj_1", EnvironmentID: "env_prod", Deploy: true}
+	res := importApplyResult{Package: "api", Name: "held-api"}
+	rt.createImportApp(r, plan, row, importApplyRequest{}, pkg, &res)
+
+	if res.Status != importStatusCreated || res.Code != importCodeEnvironmentPending || !strings.Contains(res.Message, "approval ") {
+		t.Fatalf("res = %+v, want created with a pending approval", res)
+	}
+	if res.DeployID != "" || res.DeployError != "" {
+		t.Fatalf("res = %+v, want no deploy while the move is held", res)
 	}
 }

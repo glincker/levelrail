@@ -673,7 +673,8 @@
     "headline": {
       "empty": "尚未部署任何内容",
       "ok": "一切运行正常",
-      "attention": "需要处理的事项：{{total}}"
+      "attention": "需要处理的事项：{{total}}",
+      "unknown": "部分检查不可用"
     },
     "running": "运行中：{{total}} 个应用和数据库中的 {{running}} 个",
     "loading": "正在加载概览...",
@@ -717,6 +718,7 @@
       "memory": "内存",
       "disk": "磁盘",
       "hint": "百分比显示各位置中占用最高的服务器。"
-    }
+    },
+    "retry": "重试"
   }
 }

@@ -1,4 +1,5 @@
 // POST /api/v1/apps/{name}/env/code-scan (internal/api/env_code_scan.go) and the one click fixes.
+import type { EnvWarning } from './appPreviewEnv'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
@@ -48,22 +49,28 @@ export function useScanEnvCode(app: string) {
 }
 
 export function useFixEnvCode(app: string) {
-  return useApiMutation<void, EnvCodeFix>({
+  return useApiMutation<EnvWarning[] | undefined, EnvCodeFix>({
     // A secret value must not linger in the mutation cache.
     gcTime: 0,
     invalidate: [appKeys.detail(app)],
     fn: async (fix) => {
       const secretURL = `${appPath(app)}/secrets/${encodeURIComponent(fix.key)}`
       if (fix.action === 'add') {
-        await (fix.secret
+        const res = await (fix.secret
           ? send(secretURL, 'PUT', { value: fix.value })
           : send(`${appPath(app)}/env`, 'PUT', {
               set: { [fix.key]: fix.value },
             }))
+        if (res.status === 204) return undefined
+        const body = (await res.json().catch(() => null)) as {
+          warnings?: EnvWarning[]
+        } | null
+        return body?.warnings
       } else {
         await (fix.secret
           ? send(secretURL, 'DELETE')
           : send(`${appPath(app)}/env`, 'PUT', { unset: [fix.key] }))
+        return undefined
       }
     },
   })

@@ -38,7 +38,7 @@ func printBackupVerificationsTable(out io.Writer, verifications []backupVerifica
 		_, _ = fmt.Fprintln(out, "no verifications")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tCHECKSUM\tSIZE\tFORMAT\tCHECKED BY\tSTARTED\tFINISHED")
 	for _, v := range verifications {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",

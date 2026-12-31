@@ -12,5 +12,8 @@
   "limitReached": "リンクの上限に達しました。追加するには1件削除してください。",
   "notHttps": "https:// の URL を使用してください。",
   "added": "リンクを追加しました",
-  "removed": "リンクを削除しました"
+  "removed": "リンクを削除しました",
+  "removeTitle": "リンク {{label}} を削除しますか？",
+  "removeBody": "このアプリから全員に対して削除されます。",
+  "removeConfirm": "削除"
 }

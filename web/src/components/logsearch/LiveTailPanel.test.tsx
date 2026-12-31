@@ -1,17 +1,22 @@
 import { act } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 import LiveTailPanel from './LiveTailPanel'
 import en from '../../locales/en/liveTail.json'
+import { createTestQueryClient } from '@/test/testQueryClient'
 
+const appList = vi.hoisted(() => ({ value: {} }))
 vi.mock('../../queries/apps', () => ({
-  useAppListOptional: () => ({
-    data: ['a1', 'a2', 'a3', 'a4', 'a5'].map((name) => ({ name })),
-  }),
+  useAppListOptional: () => appList.value,
 }))
+const loaded = {
+  data: ['a1', 'a2', 'a3', 'a4', 'a5'].map((name) => ({ name })),
+}
+appList.value = loaded
 
 class StubEventSource {
   static CLOSED = 2
@@ -93,4 +98,25 @@ it('merges bounded streams, filters, pauses and closes a removed app', async () 
   await user.click(screen.getByRole('button', { name: 'Stop following a1' }))
   expect(one.closed).toBe(true)
   expect(screen.queryByText('third')).toBeNull()
+})
+
+it('offers a retry when the app list failed', async () => {
+  const refetch = vi.fn()
+  appList.value = {
+    isError: true,
+    error: new Error('list is down'),
+    refetch,
+  }
+  const user = userEvent.setup()
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <LiveTailPanel />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  expect(screen.getByText(/list is down/)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: /retry|try again/i }))
+  expect(refetch).toHaveBeenCalled()
+  appList.value = loaded
 })

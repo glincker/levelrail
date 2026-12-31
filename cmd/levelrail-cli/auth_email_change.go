@@ -7,8 +7,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-
-	"golang.org/x/term"
 )
 
 type emailChangeRequestBody struct {
@@ -61,7 +59,7 @@ func runAuthEmailChange(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, newValidationError("--token TOKEN is required"))
 	}
 	username, password, err := resolveLoginCredentials(*usernameP, *passwordP, stdin, stderr, func() (string, error) {
-		b, err := term.ReadPassword(int(os.Stdin.Fd()))
+		b, err := readHidden(int(os.Stdin.Fd()))
 		return string(b), err
 	})
 	if err != nil {

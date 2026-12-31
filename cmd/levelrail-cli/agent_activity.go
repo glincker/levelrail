@@ -67,7 +67,7 @@ func runAgentActivity(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, "no agent activity")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TIME\tAGENT\tCLIENT\tMETHOD\tPATH\tSTATUS\tAPPROVAL")
 		for _, e := range entries {
 			who := e.AgentName
@@ -94,7 +94,7 @@ func runAgentReport(client *Client, days int, stdout, stderr io.Writer, jsonOut 
 			_, _ = fmt.Fprintf(stdout, "no agent activity in the last %d days\n", report.Days)
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "AGENT\tCHANGES\tHELD\tREFUSED\tFAILED\tUNDONE\tTOUCHED")
 		for _, a := range report.Agents {
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\t%d\t%s\n", a.Agent, a.Changes, a.Held, a.Refused, a.Failed, a.Undone, dashIfEmpty(strings.Join(a.Targets, ", ")))

@@ -494,5 +494,11 @@
     "rejected": "{{service}} vai recusar e-mails de {{domain}}: não é possível verificar esse domínio lá.",
     "verify": "Verificar seu domínio no {{service}}",
     "preview": "Como a caixa de entrada mostra"
+  },
+  "paste": {
+    "label": "Cole as configurações SMTP",
+    "accepts": "linhas como SMTP_HOST ou uma URL smtp:// ou smtps://",
+    "what": "configurações SMTP",
+    "fromLater": "O endereço do remetente é pedido no próximo passo."
   }
 }

@@ -39,7 +39,7 @@
     "approve": "承認",
     "reject": "却下",
     "approved": "承認しました: {{app}} は {{image}} を使用します。",
-    "rejected": "デプロイの承認依頼を却下しました。",
+    "rejected": "承認リクエストを却下しました。",
     "approveError": "承認できませんでした。",
     "rejectError": "却下できませんでした。",
     "decidedBy": "{{name}} が対応",

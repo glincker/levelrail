@@ -35,6 +35,8 @@ import {
   deploymentLogTailOptions,
 } from '../../queries/deployments'
 import { appDetailQueryOptions } from '../../queries/apps'
+import { RestoreBeforeDeploy } from './RestoreBeforeDeploy'
+import { SchemaChangedMark } from '../deploy/RollbackDataSection'
 import type { DeploymentActionKind } from '../../hooks/useDeploymentActions'
 import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { DeployPreviewThumb } from '../DeployPreviewThumb'
@@ -44,6 +46,7 @@ import { DrawerActions } from './DrawerActions'
 import { DeploymentNote } from './DeploymentNote'
 import { DeployNoteEditor } from './DeployNoteEditor'
 import { DeployFailureActions } from '../DeployFailureActions'
+import { DiagnosisFixes } from '../DiagnosisFixes'
 import { PortFix } from '../deployDetail/PortFix'
 import { detectPortMismatch } from '../../lib/portMismatch'
 import { EnvPill, StatusCell } from './DeploymentRow'
@@ -111,6 +114,11 @@ function FailureCard({ d }: { d: Deployment }) {
             alwaysRetry
           />
         )}
+        <DiagnosisFixes
+          appName={d.app}
+          deployId={d.id}
+          hide={port && canRedeploy(d) ? ['WRONG_PORT'] : undefined}
+        />
         <div className="flex flex-wrap gap-2">
           {port && canRedeploy(d) && (
             <PortFix
@@ -199,6 +207,12 @@ function DrawerBody({
           </Row>
         </dl>
       </Section>
+      <SchemaChangedMark appName={d.app} deployId={d.id} status={d.status} />
+      <RestoreBeforeDeploy
+        app={app.data}
+        startedAt={d.started_at}
+        status={d.status}
+      />
       <Section title={t('drawer.source')}>
         <dl className="flex flex-col gap-1">
           <Row label={t('drawer.trigger')}>{triggerLabel(d.trigger)}</Row>

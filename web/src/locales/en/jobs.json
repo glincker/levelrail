@@ -238,7 +238,9 @@
     "duplicateTitle": "Duplicate job",
     "duplicateHint": "The copy starts turned off, so it does not run next to the original until you enable it.",
     "duplicateApp": "Create in app",
-    "duplicatedTo": "Job copied to {{app}}."
+    "duplicatedTo": "Job copied to {{app}}.",
+    "savedCommands": "Saved commands",
+    "useSavedCommand": "Use saved command {{name}}"
   },
   "delete": {
     "trigger": "Delete",
@@ -438,5 +440,26 @@
     "label": "Recent runs of {{name}}",
     "run": "{{status}}, {{time}}. View log"
   },
-  "commandWithheld": "Command hidden: you need access to sensitive values"
+  "commandWithheld": "Command hidden: you need access to sensitive values",
+  "whatHappens": {
+    "next": "{{app}} runs \"{{command}}\" next on {{when}} ({{zone}}); {{overlap}}, and {{missed}}.",
+    "after": "{{app}} runs \"{{command}}\" after {{job}} finishes; {{overlap}}.",
+    "off": "{{app}} will not run \"{{command}}\" until the job is enabled.",
+    "overlap": {
+      "allow": "an overlapping run starts alongside the earlier one",
+      "forbid": "a run is skipped while the previous one is still going",
+      "replace": "a new run replaces one still going",
+      "queue": "overlapping runs wait their turn",
+      "queue-one": "only one overlapping run waits"
+    },
+    "missed": {
+      "skip": "missed runs are skipped",
+      "run_once": "a missed run is made up once"
+    }
+  },
+  "created": {
+    "title": "Job {{name}} is ready.",
+    "seeRuns": "See runs",
+    "dismiss": "Dismiss"
+  }
 }

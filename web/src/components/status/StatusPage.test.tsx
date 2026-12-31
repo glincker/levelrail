@@ -44,6 +44,9 @@ vi.mock('@/queries/silences', async (importOriginal) => ({
 vi.mock('@/components/monitors/MonitorsSection', () => ({
   MonitorsSection: () => null,
 }))
+vi.mock('@/components/drift/DriftSection', () => ({
+  DriftSection: () => null,
+}))
 vi.mock('@/components/incidents/IncidentsSection', () => ({
   IncidentsSection: () => null,
 }))

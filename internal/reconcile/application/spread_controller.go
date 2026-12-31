@@ -393,6 +393,8 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 
+	// A late answer is judged against what this pass started with, not a row that changed since.
+	started := *svc
 	capture := &rolloutCapture{}
 	var results []nodeResult
 	var subs []SpreadSub
@@ -431,7 +433,7 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		slow, perr := s.onNode(ctx, wait, g.node, func(c context.Context) error {
 			res, rerr = sub.Reconcile(c)
 			return nil
-		}, func(c context.Context) { s.keepLate(c, sub, own) })
+		}, func(c context.Context) { s.keepLate(c, &started, sub, own) })
 		if slow {
 			stuck = append(stuck, g.node)
 			hold = hold || blocks
@@ -570,8 +572,30 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	return agg, errors.Join(errs...)
 }
 
-// keepLate saves what a call that outlived its pass owes: the deploy record, the hook and the cutover.
-func (s *SpreadController) keepLate(ctx context.Context, sub SpreadSub, own *rolloutCapture) {
+// recordLateFailure keeps a failure that answered after its pass, or the attempt stays "succeeded".
+func (s *SpreadController) recordLateFailure(ctx context.Context, svc *store.DesiredService, own *rolloutCapture) {
+	if s.deps.Rollouts == nil || ctx.Err() != nil {
+		return
+	}
+	own.cmu.Lock()
+	failures := slices.Clone(own.failures)
+	own.cmu.Unlock()
+	i := slices.IndexFunc(failures, func(f capturedFailure) bool { return f.image == svc.Image })
+	if i < 0 {
+		return
+	}
+	now, err := s.deps.Store.GetDesiredService(ctx, s.name)
+	if err != nil || now == nil || desiredChanged(svc, now) {
+		return
+	}
+	if err := s.deps.Rollouts.RecordRolloutFailure(ctx, s.name, svc.Image, failures[i].reason); err != nil {
+		slog.Warn("reconcile: late spread rollout failure write failed", slog.String("service", s.name), slog.String("error", err.Error()))
+	}
+}
+
+// keepLate saves what a call that outlived its pass owes: a failure, the deploy record, the hook and the cutover.
+func (s *SpreadController) keepLate(ctx context.Context, svc *store.DesiredService, sub SpreadSub, own *rolloutCapture) {
+	s.recordLateFailure(ctx, svc, own)
 	if d, ok := sub.(hookDeferrer); ok && d.HookPending() {
 		s.setHookOwed(true)
 	}

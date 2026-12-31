@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -109,6 +108,11 @@ func inputFixCommand(fix apiclient.DiagnosisFix, diagnose, apply, retry, dir str
 		}
 	}
 	switch {
+	case retry == "" && len(names) == len(fix.Changes):
+		for _, n := range names {
+			apply += " --input env." + n + "=VALUE"
+		}
+		return apply + " --redeploy"
 	case len(names) == len(fix.Changes):
 		// The directory goes last: flags after it would not be parsed.
 		note := "put " + strings.Join(names, ", ") + " in that file"
@@ -192,14 +196,9 @@ func (o *deployFixOffer) run(ctx context.Context, client *Client, timeout time.D
 		_, _ = fmt.Fprintf(stderr, "run: %s\n", o.command)
 		return 0, false
 	}
-	for _, ch := range o.fix.Changes {
-		_, _ = fmt.Fprintf(stderr, "  %s: %s -> %s\n", untrusted.Clean(ch.Field), shownOldValue(ch), untrusted.Clean(ch.To))
-	}
-	if o.fix.Hint != "" {
-		_, _ = fmt.Fprintf(stderr, "  %s\n", untrusted.Clean(o.fix.Hint))
-	}
+	o.printChanges(stderr)
 	_, _ = fmt.Fprint(stderr, "Apply and redeploy? [y/N] ")
-	line, _ := bufio.NewReader(stdin).ReadString('\n')
+	line, _ := readTyped(stdin)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		_, _ = fmt.Fprintf(stderr, "nothing changed, apply it later with: %s\n", o.command)
 		return 0, false
@@ -209,15 +208,12 @@ func (o *deployFixOffer) run(ctx context.Context, client *Client, timeout time.D
 		_, _ = fmt.Fprintf(stderr, "nothing changed: %v\n", err)
 		return 0, false
 	}
-	if _, err := client.ApplyDiagnosisFix(ctx, o.app, o.fix, nil, false); err != nil {
+	id, saved, err := o.saveAndRedeploy(ctx, client, nil, notes, stderr)
+	switch {
+	case err != nil && !saved:
 		_, _ = fmt.Fprintf(stderr, "the fix was not applied: %v\n", err)
 		return 0, false
-	}
-	for _, n := range notes {
-		_, _ = fmt.Fprintf(stderr, "note: %s\n", n)
-	}
-	id, err := redeployAfterFix(ctx, client, o.app)
-	if err != nil {
+	case err != nil:
 		_, _ = fmt.Fprintf(stderr, "the fix was saved, but the redeploy did not start: %v\n", err)
 		return 0, false
 	}
@@ -236,6 +232,32 @@ func (o *deployFixOffer) run(ctx context.Context, client *Client, timeout time.D
 		printUpURL(stdout, stderr, o.prog, &result)
 	}
 	return upWaitExit(result.Status), true
+}
+
+// printChanges lists what the fix writes; values the operator supplies are not echoed.
+func (o *deployFixOffer) printChanges(w io.Writer) {
+	for _, ch := range o.fix.Changes {
+		to := untrusted.Clean(ch.To)
+		if ch.NeedsInput {
+			to = "(your --input value, not shown)"
+		}
+		_, _ = fmt.Fprintf(w, "  %s: %s -> %s\n", untrusted.Clean(ch.Field), shownOldValue(ch), to)
+	}
+	if o.fix.Hint != "" {
+		_, _ = fmt.Fprintf(w, "  %s\n", untrusted.Clean(o.fix.Hint))
+	}
+}
+
+// saveAndRedeploy saves the fix and starts one redeploy; saved says whether the app changed.
+func (o *deployFixOffer) saveAndRedeploy(ctx context.Context, client *Client, inputs map[string]string, notes []string, stderr io.Writer) (id string, saved bool, err error) {
+	if _, err := client.ApplyDiagnosisFix(ctx, o.app, o.deployID, o.fix, inputs, false); err != nil {
+		return "", false, err
+	}
+	for _, n := range notes {
+		_, _ = fmt.Fprintf(stderr, "note: %s\n", n)
+	}
+	id, err = redeployAfterFix(ctx, client, o.app)
+	return id, true, err
 }
 
 // shownOldValue keeps an existing variable's value off the screen, it may be a credential.

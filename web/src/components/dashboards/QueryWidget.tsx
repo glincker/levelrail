@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useDefaultChoice } from '../../hooks/useDefaultChoice'
 import { useTranslation } from 'react-i18next'
 import {
   Bar,
@@ -146,6 +147,7 @@ export function QueryWidgetFields({
 }) {
   const { t } = useTranslation('queryChart')
   const saved = useSavedQueries(database).data ?? []
+  useDefaultChoice('widgetQuery', saved, queryId, onQuery)
   return (
     <>
       <div className="space-y-1.5">

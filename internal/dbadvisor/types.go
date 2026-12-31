@@ -1,4 +1,4 @@
-// Package dbadvisor reads Postgres statistics through the viewer's read-only exec path and turns them into
+// Package dbadvisor reads database statistics through the viewer's read-only exec path and turns them into
 // findings with evidence and a suggested fix as text. Nothing it suggests is ever executed.
 package dbadvisor
 
@@ -8,7 +8,7 @@ import (
 )
 
 // ErrUnsupported reports an engine the advisor has no catalog queries for.
-var ErrUnsupported = errors.New("performance advisor supports Postgres only")
+var ErrUnsupported = errors.New("performance advisor supports Postgres, MySQL, MariaDB and MongoDB only")
 
 // Severities, ordered from least to most urgent.
 const (
@@ -32,6 +32,10 @@ const (
 	KindConnections      = "connections_near_limit"
 	KindReplicationSlot  = "idle_replication_slot"
 	KindCheckFailed      = "check_failed"
+	KindTxidAge          = "txid_age"
+	KindIDHeadroom       = "id_headroom"
+	// KindNotChecked reports a check the login has no permission for.
+	KindNotChecked = "not_checked"
 )
 
 // Finding is one observation. Suggestion is text for a human to review and try on a branch first.
@@ -69,6 +73,9 @@ type Thresholds struct {
 	ConnectionPercent int
 	// SlotWALBytes flags an inactive replication slot holding at least this much WAL; 0 turns it off.
 	SlotWALBytes int64
-	MaxFindings  int
-	Timeout      time.Duration
+	// TxidPercent and IDUsedPercent flag used transaction id and id value space; 0 turns a check off.
+	TxidPercent   int
+	IDUsedPercent int
+	MaxFindings   int
+	Timeout       time.Duration
 }

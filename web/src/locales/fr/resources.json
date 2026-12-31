@@ -269,5 +269,20 @@
     "memory": "{{node}} dispose de {{total}} de mémoire au total, moins que cette limite.",
     "cpu": "{{node}} dispose de {{total}} cœurs CPU, moins que cette limite.",
     "useMax": "Utiliser le maximum possible"
+  },
+  "limitBar": {
+    "line": "Actuellement {{now}}. Plus haute moyenne sur 30 minutes en 7 jours : {{peak}}.",
+    "limit": "Votre limite : {{limit}}.",
+    "free": "Libre sur le serveur : {{free}}.",
+    "belowPeakMemory": "Cette limite est inférieure au pic de 7 jours de {{peak}}. Le conteneur peut être arrêté quand il en aura de nouveau besoin.",
+    "belowPeakCpu": "Cette limite est inférieure au pic de 7 jours de {{peak}}. Le conteneur sera ralenti à ces moments-là."
+  },
+  "saveEffect": {
+    "live": "S'applique immédiatement, sans redémarrage.",
+    "liveWhenPossible": "S'applique immédiatement aux conteneurs en cours quand c'est possible, sans redémarrage.",
+    "replaceOne": "L'enregistrement peut remplacer tout de suite le conteneur en cours. Avec une seule copie, il y a une brève coupure.",
+    "replaceMany": "L'enregistrement peut remplacer tout de suite les conteneurs en cours.",
+    "nextRestart": "S'applique après le prochain redémarrage ou déploiement.",
+    "nextDeploy": "S'applique au prochain déploiement."
   }
 }

@@ -73,3 +73,52 @@ func TestPrintStackNextSteps(t *testing.T) {
 		t.Errorf("running service listed:\n%s", out.String())
 	}
 }
+
+// Each command must wait on the new attempt, not report success once the request is accepted.
+func TestRun_DeployCommandsWaitForFailure(t *testing.T) {
+	dir := t.TempDir()
+	compose := filepath.Join(dir, "compose.yaml")
+	app := filepath.Join(dir, "app.yaml")
+	if err := os.WriteFile(compose, []byte("services: {}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(app, []byte("version: 1\nservices:\n  web:\n    build: {type: dockerfile}\n    port: 80\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	const services = `"services":[{"name":"stack-web"}]`
+	for _, tc := range []struct {
+		name, post string
+		args       []string
+		want       int
+	}{
+		{"deploy-compose", `{"app_id":"stack",` + services + `}`, []string{"apps", "deploy-compose", "stack", "--file", compose}, exitDeployFailed},
+		{"compose rollback", `{"app_id":"stack","deploy":{` + services + `}}`, []string{"compose", "rollback", "stack"}, exitDeployFailed},
+		{"git compose-deploy", `{"app_id":"stack",` + services + `}`, []string{"apps", "git-source", "compose-deploy", "stack"}, exitDeployFailed},
+		{"deploy-spec", `{"app_id":"stack","all_succeeded":true,"services":[{"service_key":"web","service_name":"stack-web"}]}`, []string{"apps", "deploy-spec", "stack", "--file", app, "--repo-url", "https://example.com/x.git", "--ref", "main"}, exitDeployNotHealthy},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var deployed atomic.Bool
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				const failed = `{"id":"new","status":"failed","outcome":"failed"}`
+				body := `[]`
+				switch {
+				case r.Method == http.MethodPost:
+					deployed.Store(true)
+					body = tc.post
+				case strings.HasSuffix(r.URL.Path, "/deploys/new"):
+					body = failed
+				case strings.HasSuffix(r.URL.Path, "/deploy-attempts") && deployed.Load():
+					body = `[` + failed + `]`
+				}
+				_, _ = w.Write([]byte(body))
+			}))
+			defer srv.Close()
+			args := append(tc.args, "--wait", "--timeout", "500ms", "--api-url", srv.URL, "--json")
+			var stdout, stderr bytes.Buffer
+			if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != tc.want {
+				t.Fatalf("exit = %d, want %d (stdout=%q stderr=%q)", got, tc.want, stdout.String(), stderr.String())
+			}
+		})
+	}
+}

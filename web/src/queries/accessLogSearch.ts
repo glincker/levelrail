@@ -2,6 +2,7 @@
 // (internal/api/access_log_search.go).
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import type { AccessRecord } from '../types/edgeAccess'
 
@@ -56,16 +57,36 @@ export function accessExportUrl(
   return `${accessSearchBase(app)}?${q.toString()}`
 }
 
+export async function fetchAccessExport(
+  url: string,
+  format: 'csv' | 'ndjson',
+): Promise<{ blob: Blob; filename: string; truncated: boolean }> {
+  const res = await fetch(url)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `export requests failed: ${res.status}`),
+    )
+  }
+  const name = /filename="([^"]+)"/.exec(
+    res.headers.get('Content-Disposition') ?? '',
+  )?.[1]
+  return {
+    blob: await res.blob(),
+    filename: name ?? `requests.${format}`,
+    truncated: res.headers.get('X-Log-Export-Truncated') === 'true',
+  }
+}
+
 export function accessSearchQueryOptions(
   app: string | undefined,
   f: AccessSearchFilters,
 ) {
-  const base = accessSearchBase(app)
   return queryOptions({
     queryKey: ['access-search', app ?? null, f] as const,
     queryFn: async ({ signal }) => {
       return apiRequest<AccessSearchPage>(
-        `${base}?${accessSearchParams(f).toString()}`,
+        `${accessSearchBase(app)}?${accessSearchParams(f).toString()}`,
         { fallbackMessage: 'search requests failed', signal },
       )
     },

@@ -38,6 +38,8 @@ var (
 	ErrTooLarge = errors.New("volumefiles: upload exceeds the size limit")
 	// ErrWindowsNode means the node's volumes live inside the Docker Desktop VM, out of the agent's reach.
 	ErrWindowsNode = errors.New("volumefiles: volume files are not supported on Windows nodes yet, because volumes live inside the Docker Desktop VM")
+	// ErrNoHostAccess means the volume folder itself is missing or closed to this server.
+	ErrNoHostAccess = errors.New("volumefiles: the server cannot read the volume folder")
 )
 
 // MaxUploadBytes is the per-file upload cap from APP_VOLUME_FILE_MAX_UPLOAD_MB.
@@ -99,6 +101,9 @@ func Open(dir string) (*Store, error) {
 	}
 	r, err := os.OpenRoot(dir)
 	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, fs.ErrPermission) {
+			return nil, fmt.Errorf("%w: %w", ErrNoHostAccess, err)
+		}
 		return nil, fmt.Errorf("volumefiles: open volume: %w", err)
 	}
 	return &Store{root: r}, nil
@@ -363,7 +368,7 @@ func Classify(err error) error {
 	if err == nil {
 		return nil
 	}
-	for _, sentinel := range []error{ErrPathEscapes, ErrNotFound, ErrIsDirectory, ErrNotRegular, ErrTooLarge, ErrWindowsNode} {
+	for _, sentinel := range []error{ErrPathEscapes, ErrNotFound, ErrIsDirectory, ErrNotRegular, ErrTooLarge, ErrWindowsNode, ErrNoHostAccess} {
 		if errors.Is(err, sentinel) || strings.Contains(err.Error(), sentinel.Error()) {
 			return sentinel
 		}

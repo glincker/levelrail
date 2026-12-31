@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // NextSkewRoute sends asset and data requests that carry a superseded
@@ -18,7 +19,7 @@ type NextSkewRoute struct {
 
 // Deployment ids come from the app's build, so only a conservative charset is
 // ever put into a matcher expression.
-var nextSkewIDPattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
+var nextSkewIDPattern = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`) })
 
 // nextSkewPaths are the only routes an old build asks the old release for.
 var nextSkewPaths = []string{"/_next/static/*", "/_next/data/*"}
@@ -33,7 +34,7 @@ func (n *NextSkewRoute) route(hosts []string, chain []any) (Route, bool) {
 	}
 	var clauses []string
 	for _, id := range n.DeploymentIDs {
-		if !nextSkewIDPattern.MatchString(id) {
+		if !nextSkewIDPattern().MatchString(id) {
 			continue
 		}
 		clauses = append(clauses,

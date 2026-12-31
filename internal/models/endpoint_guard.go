@@ -80,7 +80,14 @@ func endpointDialControl(_, address string, _ syscall.RawConn) error {
 	if err != nil {
 		return fmt.Errorf("models: parse dial address %q: %w", address, err)
 	}
-	return checkEndpointAddr(ip)
+	if err := checkEndpointAddr(ip); err != nil {
+		return err
+	}
+	// This server's own public address reaches ports a firewall hides from outside.
+	if !EndpointPrivateAllowed() && netguard.OwnAddressRefused(address) {
+		return fmt.Errorf("%w: %s is this server (set %s=true on the control plane)", ErrEndpointPrivate, ip, netguard.AllowServerAddressEnv)
+	}
+	return nil
 }
 
 func newEndpointTransport(dialTimeout, headerTimeout time.Duration) *http.Transport {

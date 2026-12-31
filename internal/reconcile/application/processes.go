@@ -357,7 +357,7 @@ func (c *Controller) reconcileWorker(ctx context.Context, proc string, p appspec
 				return names, false, err
 			}
 		case !state.Running:
-			if err := c.startContainer(ctx, state.ID); err != nil {
+			if err := c.restartWorker(ctx, name, state.ID, w); err != nil {
 				return names, false, fmt.Errorf("restart %q: %w", name, err)
 			}
 		default:
@@ -380,6 +380,22 @@ func (c *Controller) reconcileWorker(ctx context.Context, proc string, p appspec
 		settled = settled && minUp <= 0
 	}
 	return names, settled, nil
+}
+
+// restartWorker starts a stopped worker, or creates it again when its secret
+// files did not survive (host reboot), since Start can then never succeed.
+func (c *Controller) restartWorker(ctx context.Context, name, id string, w *store.DesiredService) error {
+	err := c.startContainer(ctx, id)
+	if !errors.Is(err, docker.ErrSecretFilesMissing) {
+		return err
+	}
+	if c.releasedErr != nil {
+		return fmt.Errorf("%w (not recreated: %w)", err, c.releasedErr)
+	}
+	if err := c.removeContainer(ctx, id); err != nil {
+		return fmt.Errorf("remove to recreate: %w", err)
+	}
+	return c.createAndStart(ctx, name, w, nil)
 }
 
 // workerSettled reports a running worker up for minUp with no restarts. Unknown

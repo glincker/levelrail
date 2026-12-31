@@ -1,0 +1,25 @@
+{
+  "title": "Pas encore en service",
+  "open": "Ouvrir",
+  "openApp": "Ouvrir l'application {{name}}",
+  "loadFailed": "Impossible de vérifier les écarts.",
+  "reason": {
+    "env_pending": "Les variables enregistrées diffèrent du conteneur en cours d'exécution.",
+    "secret_pending": "Un secret a changé après le démarrage du conteneur.",
+    "config_pending": "Les réglages enregistrés diffèrent du conteneur en cours d'exécution.",
+    "route_missing": "Le proxy n'a pas de fichier de route pour ce domaine.",
+    "route_stale": "Le fichier de route du proxy diffère des réglages enregistrés.",
+    "route_error": "La route du proxy ne peut pas être écrite ou lue.",
+    "check_failed": "La vérification a échoué, la synchronisation n'est donc pas confirmée."
+  },
+  "apply": {
+    "label": "Appliquer",
+    "title": "Appliquer les changements à {{name}} ?",
+    "consequence": "Le conteneur de l'application est recréé."
+  },
+  "syncRoutes": {
+    "label": "Synchroniser les routes",
+    "title": "Synchroniser les routes du proxy ?",
+    "consequence": "Tous les fichiers de route gérés sont réécrits à partir des réglages enregistrés."
+  }
+}

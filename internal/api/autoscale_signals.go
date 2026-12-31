@@ -58,6 +58,10 @@ func staleNote(w gaugeWindow, metric string, now time.Time, maxAge time.Duration
 // Metric returns the policy metric for the app, or an unknown reading with
 // the reason. Anything missing or stale is unknown, never zero.
 func (g autoscaleSignals) Metric(ctx context.Context, p autoscale.Policy, current int, now time.Time) (autoscale.Reading, error) {
+	// A queue is read from its database, so it needs no telemetry.
+	if autoscale.IsQueueMetric(p.Metric) {
+		return g.queue(ctx, p, current), nil
+	}
 	if g.rt.telemetry == nil {
 		return autoscale.Reading{Note: "telemetry is not configured on this control plane"}, nil
 	}

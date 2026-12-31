@@ -46,7 +46,12 @@ type MailKey =
   | 'failed'
 
 /** Only the email log may say "sent"; everything short of that is named as what it is. */
-function useMailKey(invite: InviteResource, mail: InviteMail): MailKey {
+function useMailKey(
+  invite: InviteResource & { email_queued?: boolean },
+  sent: InviteMail,
+): MailKey {
+  // The server's own answer outranks what this account can read about email settings.
+  const mail = sent === 'now' && invite.email_queued === false ? 'none' : sent
   const status = useEmailStatus()
   const configured = status.data?.configured === true
   const delivery = useInviteDelivery(
@@ -61,6 +66,7 @@ function useMailKey(invite: InviteResource, mail: InviteMail): MailKey {
       ? 'noAccess'
       : 'unknown'
   if (mail === 'unknown') return delivery.isPending ? 'checking' : 'noRecord'
+  if (invite.email_queued) return 'queued'
   if (status.isError) return 'unknown'
   if (!status.data) return 'checking'
   return configured ? 'queued' : 'notConfigured'

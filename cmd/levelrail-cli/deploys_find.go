@@ -47,7 +47,7 @@ func printDeployFind(out io.Writer, res apiclient.DeployFindResult) {
 	if len(res.Entries) == 0 {
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tENV\tSTATE\tLIVE COMMIT\tPROMOTE TO")
 	for _, e := range res.Entries {
 		liveSHA := "-"

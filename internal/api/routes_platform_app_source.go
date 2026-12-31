@@ -20,6 +20,10 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/secrets/{key}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteSecret))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/lock", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetSecretLock))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/build-time", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetSecretBuildTime))
+	// Choose env or file delivery for one secret.
+	mux.HandleFunc("PUT /api/v1/apps/{name}/secrets/{key}/delivery", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetSecretDelivery))
+	// Names of the secrets delivered as files, never their values.
+	mux.HandleFunc("GET /api/v1/apps/{name}/secret-files", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListSecretFiles))
 
 	// Rotation policies hold schedule and progress only, never a value.
 	mux.HandleFunc("GET /api/v1/apps/{name}/secret-rotation", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListSecretRotation))

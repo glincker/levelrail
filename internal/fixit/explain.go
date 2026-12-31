@@ -1,6 +1,9 @@
 package fixit
 
-import "sort"
+import (
+	"sort"
+	"strings"
+)
 
 // Explanation is the fixed plain-language text for one doctor check. It is a
 // lookup table, not generated text, so it works offline and never changes
@@ -16,9 +19,11 @@ type Explanation struct {
 	Kind  Kind   `json:"kind"`
 }
 
-// Explain returns the explanation for a check id.
-func Explain(id string) (Explanation, bool) {
+// Explain returns the explanation for a check id, naming client as the command to run.
+func Explain(id, client string) (Explanation, bool) {
 	e, ok := explainTable[id]
+	name := strings.NewReplacer(cli, client)
+	e.Plain, e.Why, e.Next = name.Replace(e.Plain), name.Replace(e.Why), name.Replace(e.Next)
 	return e, ok
 }
 
@@ -36,9 +41,12 @@ func ex(id, plain, why, next, fixID string, kind Kind) Explanation {
 	return Explanation{ID: id, Plain: plain, Why: why, Next: next, FixID: fixID, Kind: kind}
 }
 
+const nextFixButton = "Press Fix on this check in Doctor. "
+
+// Hints hold a placeholder for the branded client command, so a rename does not leave stale ones.
 const (
-	nextFixButton = "Press Fix on this check in Doctor. "
-	nextCLIFix    = "From a terminal, levelrail-cli doctor --fix --apply does the same."
+	cli        = "{client}"
+	nextCLIFix = "From a terminal, " + cli + " doctor --fix --apply does the same."
 )
 
 var explainTable = buildExplainTable()
@@ -67,9 +75,9 @@ func buildExplainTable() map[string]Explanation {
 		ex("docker_live_restore", "Docker live-restore is off, so a Docker restart or upgrade stops every container on this host.", "Apps go down until the control plane starts them again.",
 			"Set \"live-restore\": true in /etc/docker/daemon.json, then run systemctl reload docker. Levelrail never edits that file for you.", "", KindManual),
 		ex("install_state", "This install is not in a normal released state.", "An unusual build or half finished upgrade can behave differently from what the docs describe.",
-			"Open Settings, then Updates, and move to the latest release. From a terminal, levelrail-cli update does the same.", "", KindGuided),
+			"Open Settings, then Updates, and move to the latest release. From a terminal, "+cli+" update does the same.", "", KindGuided),
 		ex("env_dual_copy", "An app has the same key as a plain variable and as a secret.", "The two values can drift apart, and an edit to one is silently ignored.",
-			nextFixButton+"It lists each app and key, then removes only the plain copy, so the secret stays. From a terminal, levelrail-cli apps env unset <app> <KEY> does the same.", "apps.env.dual_copy.remove", KindAuto),
+			nextFixButton+"It lists each app and key, then removes only the plain copy, so the secret stays. From a terminal, "+cli+" env unset <app> <KEY> does the same.", "apps.env.dual_copy.remove", KindAuto),
 		ex("secret_refs", "An app points at a secret reference that is denied, missing or unreachable.", "The next deploy of that app cannot read the value and may fail or start without it.",
 			"Open Settings, then Secret connections, test the named connection, and fix its credentials, allow list or the path in the reference. Only the state is shown, never a value.", "", KindManual),
 		ex("container_runtime", "The container runtime is running with reduced support on this host.", "Some isolation or networking features may be missing.",
@@ -87,7 +95,7 @@ func buildExplainTable() map[string]Explanation {
 		ex("docker_orphans", "There are containers, images or volumes no app owns.", "They use disk and can hold old data.",
 			nextFixButton+"It shows what would go before anything is removed. "+nextCLIFix, "docker.orphans.prune", KindAuto),
 		ex("after_restore", "The database was restored from a backup and nobody has reviewed the containers it does not know.", "Clean up of leftovers stays off until then, so disk use can grow.",
-			"Open Settings, then Containers, and keep or remove each listed container, then close the review. From a terminal, levelrail-cli containers after-restore list shows the same.", "", KindGuided),
+			"Open Settings, then Containers, and keep or remove each listed container, then close the review. From a terminal, "+cli+" containers after-restore list shows the same.", "", KindGuided),
 		ex("app_volume_owners", "An app volume holds data of an earlier app that had the same name, or belongs to another app instance.", "A new app of that name must not read the old data.",
 			"Check the data on the volume. Nothing is deleted for you: remove it from Storage when it is not needed, or pick another app name.", "", KindManual),
 		ex("database_crash_loop", "A database container keeps exiting right after it starts.", "Apps that use it cannot connect, and it was never really running.",
@@ -137,9 +145,9 @@ func buildExplainTable() map[string]Explanation {
 		ex("personal_builder_owner", "A personal builder has no owner label.", "Under the default scope it receives no builds, so they run elsewhere.",
 			"Add the builder.owner node label with a user id, or set build.personal_builder_scope to all in Settings.", "", KindManual),
 		ex("build_placement", "The build placement refuses builds or names a node that no longer exists.", "With the control plane set to never build and no build node online, deploys fail at the build step.",
-			"Bring a build node online, set build.control_plane_policy to last_resort, or fix the order with levelrail-cli builds placement set.", "", KindManual),
+			"Bring a build node online, set build.control_plane_policy to last_resort, or fix the order with "+cli+" builds placement set.", "", KindManual),
 		ex("build_queue", "The build queue has been paused or draining for a long time.", "New builds and webhook deploys wait in the queue until someone resumes it.",
-			nextFixButton+"It shows who paused the queue and why before it resumes. Deployments, then Resume, does the same, and so does levelrail-cli builds resume.", "builds.queue.resume", KindAuto),
+			nextFixButton+"It shows who paused the queue and why before it resumes. Deployments, then Resume, does the same, and so does "+cli+" builds resume.", "builds.queue.resume", KindAuto),
 		ex("build_cache_budget", "The builder cache is over its size budget.", "The disk fills with old build layers until another build prunes them.",
 			"Let the next build prune the cache, raise build.cache_budget_max_mb in Settings, then Runtime settings, or set build.cache_budget to off.", "", KindManual),
 		ex("unit_protection", "The control plane is not shielded from the kernel out-of-memory killer, or it was restarted after an unclean stop.", "On a crowded host the kernel can kill the control plane, and apps are unmanaged until it restarts.",
@@ -166,6 +174,8 @@ func buildExplainTable() map[string]Explanation {
 			nextFixButton+"It opens only ports 80 and 443. "+nextCLIFix, "host.firewall.open_web_ports", KindAuto),
 		ex("network", "A network setting on this host is not as expected.", "Apps may not reach each other or the internet.",
 			"Open the check details for the exact item, follow the guided step, then press Re-check.", "", KindGuided),
+		ex("dns_resolver", "This server cannot look up public host names.", "Image pulls, builds, certificates and webhooks fail one by one.",
+			"Fix the name servers in /etc/resolv.conf or systemd-resolved, restart Docker, then press Re-check.", "", KindGuided),
 		ex("dns_domains", "One or more of your domains does not point at this server.", "Visitors reach the wrong place or get an error.",
 			"Open the app, go to Domains and press Check DNS for the record to add at your DNS provider.", "", KindGuided),
 		ex("dashboard_https", "The dashboard is served over plain http.", "Passwords and sessions cross the network unencrypted.",
@@ -199,7 +209,7 @@ func buildExplainTable() map[string]Explanation {
 		ex("certificates", "A certificate is expired or about to expire.", "Browsers show a warning and visitors leave.",
 			nextFixButton+"It asks for a new certificate now.", "certs.renew", KindAuto),
 		ex("addons", "An add-on check found a problem: the signed index, a trusted root, an installed pack or its version requirement.", "Add-ons are verified data packs, so a failed signature, a changed pack or a revoked release must not be served.",
-			"Open Settings, then Add-ons, and press Refresh. From a terminal, levelrail-cli addons refresh re-verifies the index and removes revoked add-ons.", "", KindGuided),
+			"Open Settings, then Add-ons, and press Refresh. From a terminal, "+cli+" addons refresh re-verifies the index and removes revoked add-ons.", "", KindGuided),
 		ex("cert_store", "Saving a certificate failed, or the disk that holds certificates is nearly full.", "Certificates may stop renewing, and browsers then show a warning.",
 			"Free disk space on the data volume, then renew the certificate from Certificates and press Re-check.", "", KindManual),
 		ex("certificate_budget", "You are close to the certificate issuer's rate limit.", "New domains may wait days for a certificate.",

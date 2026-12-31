@@ -54,7 +54,7 @@ func printClusterWorkloads(out io.Writer, rows []apiclient.K8sWorkloadRow) {
 		_, _ = fmt.Fprintln(out, "no other workloads")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAMESPACE\tNAME\tIMAGE\tREADY")
 	for _, w := range rows {
 		image := w.Image

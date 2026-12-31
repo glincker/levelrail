@@ -142,7 +142,9 @@ func (db *DB) DeleteMCPOAuthClient(ctx context.Context, id string, now int64) ([
 		}
 		ids = append(ids, tid)
 	}
-	_ = rows.Close()
+	if err := closeRows(rows); err != nil {
+		return nil, fmt.Errorf("store: delete mcp oauth client tokens: %w", err)
+	}
 	if _, err := tx.ExecContext(ctx, `UPDATE mcp_oauth_grants SET revoked_at = ? WHERE client_id = ? AND revoked_at IS NULL`, now, id); err != nil {
 		return nil, fmt.Errorf("store: revoke mcp oauth client grants: %w", err)
 	}

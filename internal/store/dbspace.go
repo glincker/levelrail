@@ -117,6 +117,10 @@ func (db *DB) spaceParts(ctx context.Context) []DBSpacePart {
 		p.Bytes += n
 		p.Tables++
 	}
+	// Partial sums would understate parts, so a cut off read reports none.
+	if rows.Err() != nil {
+		return parts
+	}
 	for _, p := range byID {
 		parts = append(parts, *p)
 	}

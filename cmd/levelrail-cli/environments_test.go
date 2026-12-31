@@ -176,3 +176,36 @@ func TestEnvironmentsCommandsGatedByFlag(t *testing.T) {
 		t.Error("usage must show the commands when the flag is on")
 	}
 }
+
+func TestRun_AppsSetEnvironmentPendingApproval(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = io.WriteString(w, `{"pending_approval":{"id":"dap_1"}}`)
+	}))
+	defer srv.Close()
+	for _, args := range [][]string{
+		{"apps", "set-environment", "web", "env_production", "--confirm", "--api-url", srv.URL},
+		{"apps", "clear-environment", "web", "--api-url", srv.URL},
+	} {
+		stdout, _ := runCLIExpectOK(t, args)
+		if !strings.Contains(stdout, "pending approval") || !strings.Contains(stdout, "dap_1") || strings.Contains(stdout, "tagged") {
+			t.Errorf("%v stdout = %q", args, stdout)
+		}
+	}
+}
+
+// The promote guide relies on this working on a default server.
+func TestRun_AppsEnvironmentsListWithFlagOff(t *testing.T) {
+	restoreAllExperimental(t)
+	experimental.Set()
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		_, _ = io.WriteString(w, `[]`)
+	}))
+	defer srv.Close()
+	runCLIExpectOK(t, []string{"apps", "environments", "list", "prj_1", "--api-url", srv.URL})
+	if gotPath != "/api/v1/projects/prj_1/environments" {
+		t.Errorf("path = %q", gotPath)
+	}
+}

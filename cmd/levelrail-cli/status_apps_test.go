@@ -23,7 +23,7 @@ func TestStatusAppShowsRunningCommitBesideFailedDeploy(t *testing.T) {
 	}, nil)
 
 	out, _ := runCLIExpectOK(t, cliArgs(srv, "status", "web"))
-	for _, want := range []string{"Healthy", "aaaaaaa on main", "failed 1h ago, commit bbbbbbb", "build failed", "http://web.test", "deploys why dep_2"} {
+	for _, want := range []string{"Healthy", "aaaaaaa on main", "failed 1h ago, commit bbbbbbb", "build failed", "http://web.test", "apps diagnose web --fix", "deploys why dep_2"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("status web misses %q:\n%s", want, out)
 		}
@@ -36,5 +36,10 @@ func TestStatusAppShowsRunningCommitBesideFailedDeploy(t *testing.T) {
 	}
 	if len(rows) != 2 || rows[0].App != "api" || rows[1].Commit != "aaaaaaaaaa" || rows[1].LastDeploy.ID != "dep_2" {
 		t.Errorf("rows = %+v, want the failed app first and the live commit on web", rows)
+	}
+	for _, r := range rows {
+		if !strings.HasSuffix(r.NextCommand, "apps diagnose "+r.App+" --fix") {
+			t.Errorf("%s next_command = %q", r.App, r.NextCommand)
+		}
 	}
 }

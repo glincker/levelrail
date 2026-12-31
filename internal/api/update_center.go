@@ -205,6 +205,10 @@ func (rt *Router) updateCenterPlatform(r *http.Request, c *updateCenterClass) er
 	}
 	c.observed(at)
 	available := upgrade.UpdateAvailable(version.Version, rel)
+	if available && !rel.IsEdge() && releaseIncomplete(assets) {
+		c.Unknown, c.Note = 1, releaseIncompleteNote
+		return nil
+	}
 	if available && !rel.IsEdge() && rt.schemaRefusesRelease(r.Context(), rel.Tag, assets) {
 		c.Unknown, c.Note = 1, "a newer release exists but this database cannot move to it; see the updates page"
 		return nil

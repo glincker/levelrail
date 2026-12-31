@@ -193,6 +193,13 @@ export function useApproveDeployApproval() {
           m.toastLeftovers(name, left)
         })
       }
+      const kept = result.volumes_kept ?? []
+      const pending = result.teardown_pending ?? false
+      if (kept.length || pending) {
+        void import('../components/apps/removalToast').then((m) => {
+          m.toastDeleteIncomplete(name, kept, pending)
+        })
+      }
       void queryClient.invalidateQueries({ queryKey: appKeys.detail(name) })
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: deployKeys.status(name) })

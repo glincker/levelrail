@@ -65,7 +65,7 @@ func cellOf(m cloudRow, keys ...string) string {
 }
 
 func printCloudTable(out io.Writer, head []string, rows []cloudRow, keys ...string) {
-	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, strings.Join(head, "\t"))
 	for _, r := range rows {
 		_, _ = fmt.Fprintln(tw, cellOf(r, keys...))
@@ -315,10 +315,14 @@ func runCloudInstances(prog string, args []string, stdout, stderr io.Writer, loo
 			}, err
 		case cloudPowerVerbs[verb] != "":
 			err := c.CloudRequest(ctx, "POST", inst+"/actions", cloudRow{"action": cloudPowerVerbs[verb]}, nil)
-			return nil, func() { _, _ = fmt.Fprintf(stdout, "%s: %s accepted\n", pos[1], verb) }, err
+			return nil, func() {
+				_, _ = fmt.Fprintf(stdout, "%s: %s accepted; check it with: %s cloud instances show %s %s\n", pos[1], verb, prog, pos[0], pos[1])
+			}, err
 		case verb == "resize":
 			err := c.CloudRequest(ctx, "POST", inst+"/resize", cloudRow{"instance_type": itype, "ocpus": ocpus, "memory_gb": mem}, nil)
-			return nil, func() { _, _ = fmt.Fprintf(stdout, "%s: resize accepted\n", pos[1]) }, err
+			return nil, func() {
+				_, _ = fmt.Fprintf(stdout, "%s: resize accepted; check it with: %s cloud instances show %s %s\n", pos[1], prog, pos[0], pos[1])
+			}, err
 		case verb == "tag":
 			tags := cloudRow{}
 			for _, kv := range pos[2:] {
@@ -336,7 +340,9 @@ func runCloudInstances(prog string, args []string, stdout, stderr io.Writer, loo
 				path += "?keep_boot_volume=true"
 			}
 			err := c.CloudRequest(ctx, "DELETE", path, nil, nil)
-			return nil, func() { _, _ = fmt.Fprintf(stdout, "%s: terminate accepted\n", pos[1]) }, err
+			return nil, func() {
+				_, _ = fmt.Fprintf(stdout, "%s: terminate accepted; check it with: %s cloud instances show %s %s\n", pos[1], prog, pos[0], pos[1])
+			}, err
 		}
 		return nil, nil, fmt.Errorf("unknown instances subcommand %q", verb)
 	})
@@ -376,6 +382,7 @@ func runCloudSpend(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return out, func() {
 			printCloudTable(stdout, []string{"STATE", "SOURCE", "ESTIMATED", "STALE", "TOTALS"}, []cloudRow{out}, "state", "source", "estimated", "stale", "totals")
 			printSpendDetail(stdout, out)
+			_, _ = fmt.Fprintf(stdout, "\nLast read from the provider: %s (data as of %s)\n", spendTime(out, "fetched_at"), spendTime(out, "data_as_of"))
 		}, err
 	})
 }
@@ -396,6 +403,15 @@ func spendText(m map[string]any, key string) string {
 		return s
 	}
 	return "-"
+}
+
+// spendTime shows a report timestamp in local time; a zero or missing one is unknown.
+func spendTime(m map[string]any, key string) string {
+	t, err := time.Parse(time.RFC3339, spendText(m, key))
+	if err != nil || t.IsZero() {
+		return "unknown"
+	}
+	return t.Local().Format(time.DateTime)
 }
 
 // printSpendDetail prints the forecast, top services and budgets under the summary row.
@@ -419,7 +435,7 @@ func printSpendDetail(out io.Writer, rep cloudRow) {
 			lines = lines[:spendTopServices]
 		}
 		_, _ = fmt.Fprintln(out)
-		tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SERVICE\tAMOUNT\tCURRENCY")
 		for _, m := range lines {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", spendText(m, "name"), spendAmount(m, "amount"), spendText(m, "currency"))
@@ -428,7 +444,7 @@ func printSpendDetail(out io.Writer, rep cloudRow) {
 	}
 	if rows, ok := rep["budgets"].([]any); ok && len(rows) > 0 {
 		_, _ = fmt.Fprintln(out)
-		tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "BUDGET\tAMOUNT\tACTUAL\tFORECAST\tCURRENCY")
 		for _, r := range rows {
 			if m, ok := r.(map[string]any); ok {

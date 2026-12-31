@@ -5,6 +5,7 @@ import { useSettingPanel } from '../../hooks/useSettingPanel'
 import type { AppDetail } from '../../types/appDetail'
 import { AppUptimeReport } from '../apps/AppUptimeReport'
 import { SettingSheet } from '../settingsKit/SettingSheet'
+import { AppLoadCheckCard } from './AppLoadCheckCard'
 import { HealthCharts } from './HealthCharts'
 import { HealthChecks } from './HealthChecks'
 import { HealthProbes } from './HealthProbes'
@@ -78,6 +79,11 @@ export function HealthPage({ app }: Readonly<{ app: AppDetail }>) {
         <HealthProbes app={app} actions={actions} onOpen={edit} />
       </HealthCharts>
       <HealthChecks app={app.name} score={health.score} />
+      <AppLoadCheckCard
+        key={app.name}
+        appName={app.name}
+        domains={app.domains ?? []}
+      />
       <AppUptimeReport app={app.name} />
       <SettingSheet
         open={panel === HEALTH_PANEL}

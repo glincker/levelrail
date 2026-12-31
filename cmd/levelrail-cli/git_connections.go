@@ -219,7 +219,7 @@ func printGitConnectionsHuman(out io.Writer, conns []apiclient.GitProviderConnec
 		_, _ = fmt.Fprintln(out, "no GitLab, Bitbucket or Gitea accounts are connected")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tPROVIDER\tLABEL\tACCOUNT\tHOST\tDEFAULT\tSTATE\tSOURCES")
 	for _, c := range conns {
 		state := c.Connection.Status

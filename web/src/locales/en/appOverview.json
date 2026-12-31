@@ -107,6 +107,7 @@
     "refused": "Refused",
     "awaiting_approval": "Awaiting approval",
     "unknown": "Unknown",
+    "rollingOut": "Rolling out",
     "deployedDown": "Deployed, not running"
   },
   "duration": "{{minutes}}m {{seconds}}s",

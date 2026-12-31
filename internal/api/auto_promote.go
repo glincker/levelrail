@@ -183,8 +183,17 @@ func (rt *Router) principalAbilities(ctx context.Context, s store.AppAutoPromote
 			return nil, nil, false, nil
 		}
 		// A narrowed or foreign-instance token may not stand in for a person.
-		if rt.tokenStackScoped(ctx, rec.ID) || rt.tokenSiteScoped(ctx, rec.ID) {
+		if rt.tokenSiteScoped(ctx, rec.ID) {
 			return nil, nil, false, nil
+		}
+		if rt.tokenStackScoped(ctx, rec.ID) {
+			// Only a delete has a route a stack token may use itself.
+			if pattern, _ := ctx.Value(agentRouteKey{}).(string); pattern != deleteRoutePattern {
+				return nil, nil, false, nil
+			}
+			if ok, err := rt.stackTokenMayDeleteApp(ctx, rec.ID, s.AppName); err != nil || !ok {
+				return nil, nil, false, err
+			}
 		}
 		if rt.instance != nil {
 			info, err := rt.instanceInfo(ctx)

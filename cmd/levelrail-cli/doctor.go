@@ -36,6 +36,12 @@ type doctorSkippedFix struct {
 
 // runDoctor runs the control plane's health checks, or local-only ones with no server configured.
 func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "--security-tools" {
+		return runDoctorSecurityTools(prog, stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "--always-on" {
+		return runDoctorAlwaysOn(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) > 0 {
 		switch args[0] {
 		case "paths":
@@ -100,10 +106,15 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return gate.finish(stdout, stderr, of, report, ex, plain(ex))
 	}
 
+	target := doctorClientInputFromFlags(prog, tokenFlag, apiURLFlag, profileFlag, lookupEnv)
+	managed := doctorOnManagedVM(target)
+	if managed && doctorVMStopped(ctx, target, lookupEnv) {
+		return reportError(stdout, stderr, jsonOut, vmStoppedError(prog))
+	}
+
 	clientFailed := false
 	if of.Format == outputTable && !diskOnly && !*fix && !doctorClientChecksOff(lookupEnv) {
-		in := doctorClientInputFromFlags(prog, tokenFlag, apiURLFlag, profileFlag, lookupEnv)
-		rep := runDoctorClientChecks(ctx, in, doctorClientDepsFromEnv(prog, lookupEnv))
+		rep := runDoctorClientChecks(ctx, target, doctorClientDepsFromEnv(prog, lookupEnv))
 		printDoctorClientHuman(stdout, errorStyler(stdout, false), rep)
 		_, _ = fmt.Fprintln(stdout, "\nServer")
 		clientFailed = !rep.OK
@@ -113,6 +124,12 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	report, err := client.GetSystemDoctor(ctx)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get system doctor report: %w", err))
+	}
+	if managed && len(gate.only) == 0 {
+		var hidden int
+		if report, hidden = markServerOnlyChecks(report); hidden > 0 {
+			_, _ = fmt.Fprintf(stderr, "%d findings that apply only to a server are hidden for the VM on this Mac.\n", hidden)
+		}
 	}
 	if diskOnly {
 		report = filterDiskChecks(report, true)
@@ -126,15 +143,25 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return code
 	}
 
-	out, err := applyDoctorFixes(ctx, client, report, *apply, *yes, stderr)
+	out, err := applyDoctorFixes(ctx, client, applicableChecks(report), *apply, *yes, stderr)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
 	}
 	out.doctorExtras = ex
-	return gate.finish(stdout, stderr, of, systemDoctorResource{OK: out.OK, Checks: out.Checks}, ex, func(r systemDoctorResource) any {
+	code := gate.finish(stdout, stderr, of, systemDoctorResource{OK: out.OK, Checks: out.Checks}, ex, func(r systemDoctorResource) any {
 		out.OK, out.Checks = r.OK, r.Checks
 		return out
 	})
+	if of.Format == outputTable && of.Query == "" {
+		var fixed []string
+		for _, a := range out.Applied {
+			if string(a.Outcome) == "fixed" {
+				fixed = append(fixed, a.FixID)
+			}
+		}
+		printAutoFixHint(ctx, client, prog, fixed, stderr)
+	}
+	return code
 }
 
 // doctorGateOpts holds --fail-on and --only so cron and CI can gate on warnings or a subset.
@@ -152,7 +179,7 @@ type doctorSummary struct {
 
 func summarizeDoctor(r systemDoctorResource) doctorSummary {
 	var s doctorSummary
-	for _, c := range r.Checks {
+	for _, c := range applicableChecks(r).Checks {
 		switch c.Status {
 		case "ok":
 			s.Ok++
@@ -224,7 +251,7 @@ func finishDoctor(stdout, stderr io.Writer, of outputFlags, data any, report sys
 
 func finishDoctorExtras(stdout, stderr io.Writer, of outputFlags, data any, report systemDoctorResource, ex doctorExtras) int {
 	render := func() {
-		printSystemDoctorHuman(stdout, ex.Prog, report)
+		printSystemDoctorHuman(stdout, ex.Prog, applicableChecks(report))
 		printDoctorExtras(stdout, ex)
 	}
 	if err := renderResult(stdout, of.Format, of.Query, data, render); err != nil {
@@ -315,6 +342,8 @@ func doctorUsage(prog string) string {
   %[1]s doctor selftest [--yes] [flags]
   %[1]s doctor node [--agent-addr host:port] [--ca-fingerprint SHA256] [flags]
   %[1]s doctor cloud [--json]
+  %[1]s doctor --always-on [--json]   (on a Mac: what stops it coming back after a power cut)
+  %[1]s doctor --security-tools   (on a Mac: security tools and network filters that can slow or block the VM)
   %[1]s doctor macos [--json]   (offline: Lima, virtualization, disk and ports for the macOS VM runtime)
   %[1]s doctor explain <check-id> [flags]
 

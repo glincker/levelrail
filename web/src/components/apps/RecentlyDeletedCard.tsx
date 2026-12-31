@@ -5,11 +5,15 @@ import { DialogTitle } from '@/components/ui/dialog'
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
+import { useNavigate } from '@tanstack/react-router'
+import { LoadError } from '@/components/LoadError'
+import { isHiddenLoadError } from '../../lib/apiError'
 import {
   useRecentlyDeleted,
   usePurgeRecentlyDeleted,
   useRestoreRecentlyDeleted,
+  type RecentlyDeletedKind,
 } from '../../queries/recentlyDeleted'
 import { formatDate } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -18,13 +22,26 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 const SHOWN = 4
 
 // Hidden while nothing was deleted inside the undo window.
-export function RecentlyDeletedCard() {
-  const { t } = useTranslation('lifecycle')
-  const { data } = useRecentlyDeleted()
+export function RecentlyDeletedCard({
+  kind,
+}: Readonly<{ kind?: RecentlyDeletedKind }>) {
+  const { t } = useTranslation(['lifecycle', 'common'])
+  const navigate = useNavigate()
+  const { data: entries, error, refetch } = useRecentlyDeleted()
+  const data = kind ? entries?.filter((e) => e.kind === kind) : entries
   const restore = useRestoreRecentlyDeleted()
   const purge = usePurgeRecentlyDeleted()
   const [purging, setPurging] = useState<string | null>(null)
   const [allOpen, setAllOpen] = useState(false)
+  if (!entries && error && !isHiddenLoadError(error)) {
+    return (
+      <LoadError
+        title={t('recentlyDeleted.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!data || data.length === 0) return null
   const renderRow = (entry: (typeof data)[number]) => (
     <li
@@ -51,7 +68,17 @@ export function RecentlyDeletedCard() {
         disabled={restore.isPending}
         onClick={() => {
           restore.mutate(entry, {
-            onSuccess: () => {
+            onSuccess: ({ pending }) => {
+              if (pending) {
+                toast.add({
+                  title: t('recentlyDeleted.restoreHeld', { name: entry.name }),
+                  type: 'info',
+                  actionProps: toastAction(t('common:held.link'), () => {
+                    void navigate({ to: '/approvals' })
+                  }),
+                })
+                return
+              }
               toast.add({
                 title: t('recentlyDeleted.restored', {
                   name: entry.name,

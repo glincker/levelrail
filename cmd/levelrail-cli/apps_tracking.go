@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -127,7 +126,7 @@ func trackingExitCode(value any) int {
 
 func readTrackingKey(fromStdin bool, stdin io.Reader, lookupEnv func(string) (string, bool)) (string, error) {
 	if fromStdin {
-		line, err := bufio.NewReader(stdin).ReadString('\n')
+		line, err := readTyped(stdin)
 		if err != nil && !errors.Is(err, io.EOF) {
 			return "", fmt.Errorf("read key from stdin: %w", err)
 		}
@@ -270,7 +269,7 @@ func printTrackingConnections(w io.Writer, res apiclient.TrackingConnections) {
 	if len(res.Connections) == 0 {
 		_, _ = fmt.Fprintln(w, "no servers connected")
 	} else {
-		tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tPROVIDER\tADDRESS\tSHARED\tAPPS\tLAST CHECK")
 		for _, c := range res.Connections {
 			check := "ok"

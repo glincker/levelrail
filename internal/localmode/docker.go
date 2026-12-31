@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -21,6 +21,8 @@ type DockerEnv struct {
 	Exists func(path string) bool
 	Dial   func(socketPath string) error
 	GOOS   string
+	// ReadFile reads the Docker context files; nil skips the context lookup.
+	ReadFile func(path string) ([]byte, error)
 }
 
 // RealDockerEnv is DockerEnv backed by the running process.
@@ -41,37 +43,33 @@ func RealDockerEnv(goos string) DockerEnv {
 			}
 			return c.Close()
 		},
-		GOOS: goos,
+		GOOS:     goos,
+		ReadFile: os.ReadFile,
 	}
 }
 
 // ErrDockerUnreachable is returned when no candidate socket accepts a connection.
 var ErrDockerUnreachable = errors.New("docker is not reachable")
 
-// DockerSocketCandidates lists engine sockets in preference order: explicit settings first,
-// then Docker Desktop's per-user sockets, then the system default.
+// DockerSocketCandidates lists engine sockets in preference order: explicit settings,
+// the active Docker context, then the shared well-known paths.
 func DockerSocketCandidates(env DockerEnv) []string {
 	var out []string
 	add := func(p string) {
 		p = strings.TrimPrefix(strings.TrimSpace(p), "unix://")
-		if p != "" && !strings.Contains(p, "://") {
+		if p != "" && !strings.Contains(p, "://") && !slices.Contains(out, p) {
 			out = append(out, p)
 		}
 	}
+	lookup := func(k string) (string, bool) { v := env.Getenv(k); return v, v != "" }
 	add(env.Getenv("APP_CONTAINER_RUNTIME_SOCKET"))
 	add(env.Getenv("DOCKER_HOST"))
-	if home := strings.TrimSpace(env.Getenv("HOME")); home != "" {
-		add(filepath.Join(home, ".docker", "run", "docker.sock"))
-		add(filepath.Join(home, ".docker", "desktop", "docker.sock"))
-		add(filepath.Join(home, ".colima", "default", "docker.sock"))
-		add(filepath.Join(home, ".rd", "docker.sock"))
-		// OrbStack keeps its socket here and does not always repoint /var/run/docker.sock.
-		add(filepath.Join(home, ".orbstack", "run", "docker.sock"))
+	if env.ReadFile != nil && env.Getenv("DOCKER_HOST") == "" {
+		add(docker.ContextHost(lookup, env.ReadFile))
 	}
-	if xdg := strings.TrimSpace(env.Getenv("XDG_RUNTIME_DIR")); xdg != "" {
-		add(filepath.Join(xdg, "docker.sock"))
+	for _, p := range docker.SocketCandidates(lookup, env.GOOS) {
+		add(p)
 	}
-	add("/var/run/docker.sock")
 	return out
 }
 
@@ -100,11 +98,16 @@ func detectWindowsEngine(env DockerEnv) (string, error) {
 // DetectDocker returns the first socket that exists and accepts a connection.
 // On Windows the result is a host URL such as npipe:////./pipe/docker_engine.
 func DetectDocker(env DockerEnv) (string, error) {
+	// A named engine is used or nothing is: another one would get the apps without anyone asking.
+	if host, set, err := namedEngine(env); set {
+		return host, err
+	}
 	if env.GOOS == "windows" {
 		return detectWindowsEngine(env)
 	}
 	var tried []string
-	for _, p := range DockerSocketCandidates(env) {
+	candidates := DockerSocketCandidates(env)
+	for _, p := range candidates {
 		if !env.Exists(p) {
 			continue
 		}
@@ -114,7 +117,7 @@ func DetectDocker(env DockerEnv) (string, error) {
 		}
 		return p, nil
 	}
-	return "", fmt.Errorf("%w: %s", ErrDockerUnreachable, DockerFix(env.GOOS, tried))
+	return "", fmt.Errorf("%w: %s Looked for: %s", ErrDockerUnreachable, DockerFix(env.GOOS, tried), strings.Join(candidates, ", "))
 }
 
 // DockerFix is the one-line next step for an operator whose Docker is not reachable.
@@ -122,7 +125,9 @@ func DockerFix(goos string, tried []string) string {
 	var fix string
 	switch goos {
 	case "darwin":
-		fix = "start Docker Desktop (or Colima / Rancher Desktop) and wait for the whale icon to settle"
+		// The CLI appends the VM and remote server options, so they are not repeated here.
+		fix = "no container engine answered: start one (Colima with 'colima start', Podman with 'podman machine start', " +
+			"Rancher Desktop or Docker Desktop)"
 	case "linux":
 		fix = "start the daemon with 'sudo systemctl start docker' and make sure your user is in the docker group"
 	case "windows":
@@ -134,5 +139,68 @@ func DockerFix(goos string, tried []string) string {
 	if len(tried) > 0 {
 		fix += "; sockets found but refusing connections: " + strings.Join(tried, ", ")
 	}
-	return fix + ". To use another socket set DOCKER_HOST."
+	return fix + ". To use another socket set DOCKER_HOST or a Docker context."
+}
+
+// namedEngine resolves an engine the environment names. set is false when it names none.
+func namedEngine(env DockerEnv) (host string, set bool, err error) {
+	saved := false
+	fail := func(key, value, why string) (string, bool, error) {
+		if saved {
+			return "", true, fmt.Errorf("%w: the docker context %q, chosen with `docker context use`, %s. Start it, or run `docker context use default`; no other engine is used", ErrDockerUnreachable, value, why)
+		}
+		return "", true, fmt.Errorf("%w: %s=%s %s. Fix it or unset it; no other engine is used", ErrDockerUnreachable, key, value, why)
+	}
+	key, value, resolved := "", "", ""
+	for _, k := range []string{"APP_CONTAINER_RUNTIME_SOCKET", "DOCKER_HOST"} {
+		if v := strings.TrimSpace(env.Getenv(k)); v != "" {
+			key, value, resolved = k, v, v
+			break
+		}
+	}
+	// Docker ignores the context when DOCKER_HOST is set.
+	if key == "" {
+		lookup := func(k string) (string, bool) { v := env.Getenv(k); return v, v != "" }
+		explicit := strings.TrimSpace(env.Getenv("DOCKER_CONTEXT"))
+		name := explicit
+		if name == "" && env.ReadFile != nil {
+			name = strings.TrimSpace(docker.ContextName(lookup, env.ReadFile))
+			saved = true
+		}
+		// A saved "default" is Docker's own starting state; typed in the environment it is a choice.
+		if name == "" || (name == docker.DefaultContext && explicit == "") {
+			return "", false, nil
+		}
+		key, value = "DOCKER_CONTEXT", name
+		switch {
+		case name == docker.DefaultContext && env.GOOS == "windows":
+			resolved = docker.WindowsPipes[0]
+		case name == docker.DefaultContext:
+			resolved = "unix:///var/run/docker.sock"
+		case env.ReadFile != nil:
+			resolved = docker.ContextHost(lookup, env.ReadFile)
+		}
+		if resolved == "" {
+			return fail(key, value, "names no context with a local engine")
+		}
+	}
+	if env.GOOS == "windows" {
+		if strings.HasPrefix(resolved, "npipe://") {
+			if derr := env.Dial(resolved); derr != nil {
+				return fail(key, value, "does not answer ("+derr.Error()+")")
+			}
+		}
+		return resolved, true, nil
+	}
+	path := strings.TrimPrefix(resolved, "unix://")
+	if strings.Contains(path, "://") {
+		return fail(key, value, "is not a local socket")
+	}
+	if !env.Exists(path) {
+		return fail(key, value, "has no socket there")
+	}
+	if derr := env.Dial(path); derr != nil {
+		return fail(key, value, "does not answer ("+derr.Error()+")")
+	}
+	return path, true, nil
 }

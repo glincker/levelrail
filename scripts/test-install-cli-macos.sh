@@ -57,6 +57,7 @@ mkdir -p "$work/rel/v9.9.9/good" "$work/rel/v9.9.9/tampered"
 for d in good tampered; do cp "$binary" "$work/rel/v9.9.9/$d/$asset"; done
 (cd "$work/rel/v9.9.9/good" && shasum -a 256 "$asset" >checksums.txt)
 printf '%064d  %s\n' 0 "$asset" >"$work/rel/v9.9.9/tampered/checksums.txt"
+for d in good tampered; do echo "{}" >"$work/rel/v9.9.9/$d/checksums.txt.sigstore.json"; done
 python3 -m http.server 8099 --bind 127.0.0.1 --directory "$work/rel" >/dev/null 2>&1 &
 server_pid=$!
 # Wait until the mirror answers; a fixed sleep is too short on a cold runner.

@@ -818,7 +818,14 @@
     }
   },
   "approvalPrompt": {
-    "title": "Deploy approval",
+    "title": "Approval request",
+    "titleByAction": {
+      "deploy": "Deploy approval",
+      "promote": "Promotion approval",
+      "delete_app": "Delete approval",
+      "restore_app": "Restore approval",
+      "release_group": "Release approval"
+    },
     "checking": "Loading the request...",
     "loadError": "Could not load this request. You may not have access to it.",
     "decided": "This request has already been decided or has expired.",
@@ -830,8 +837,9 @@
     "askedBy": "Asked by",
     "changes": "Changes",
     "done": "Done",
-    "stepUpReason": "Approving a deploy to {{app}} needs a quick check that it is you.",
+    "stepUpReason": "Approving this request for {{app}} needs a quick check that it is you.",
     "change": {
+      "release_group": "Release the group",
       "deploy": "Deploy {{image}}",
       "promote": "Promote {{image}}",
       "delete_app": "Delete the app",
@@ -847,12 +855,18 @@
   "approvalBanner": {
     "approved": "Approved: {{app}} now targets {{image}}.",
     "approveError": "Could not approve.",
-    "rejected": "Deploy approval rejected.",
+    "rejected": "Approval request rejected.",
     "rejectError": "Could not reject.",
     "titleDeploy": "Deploy to",
     "titlePromote": "Promotion to",
     "awaiting": "is awaiting approval.",
     "requestedBy": "Requested by {{name}}. This environment is protected: a different, sufficiently privileged user must approve it before it deploys.",
+    "requestedByAction": {
+      "delete_app": "Requested by {{name}}. This environment is protected: a different, sufficiently privileged user must approve it before the app is deleted.",
+      "restore_app": "Requested by {{name}}. This environment is protected: a different, sufficiently privileged user must approve it before the app is restored."
+    },
+    "progressAction": "{{received}} of {{required}} distinct approvers so far. The action runs when the last one approves.",
+    "approvedRestore": "Approved: {{app}} is restored and stopped. Start it when you are ready.",
     "reject": "Reject",
     "approve": "Approve",
     "approving": "Approving...",
@@ -1314,5 +1328,13 @@
     "placeholder": "Add a short note, e.g. do not roll back to this",
     "save": "Save note",
     "failed": "Could not save the note."
+  },
+  "perDay": {
+    "title": "Deploys per day (UTC)",
+    "day": "{{date}}: {{succeeded}} succeeded, {{failed}} failed"
+  },
+  "specResult": {
+    "failed": "Failed",
+    "started": "Started"
   }
 }

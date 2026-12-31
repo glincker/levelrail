@@ -34,7 +34,7 @@ func runComposeSet(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	if service == "" {
 		return renderOrFail(stdout, stderr, cmd.of, list, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "SERVICE\tFILE\tOVERRIDE\tDIFFERS")
 			for _, s := range list.Services {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\n", s.Service, composeSizeText(s.File), composeSizeText(s.Override), s.Differs)

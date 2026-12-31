@@ -106,7 +106,7 @@ func pickName(names []string, in io.Reader, stderr io.Writer, label string) (str
 			_, _ = fmt.Fprintf(stderr, "  %2d) %s\n", i+1, n)
 		}
 		_, _ = fmt.Fprintf(stderr, "Pick %s (number or filter text, empty to cancel): ", label)
-		line, err := rd.ReadString('\n')
+		line, err := typedLine(rd)
 		line = strings.TrimSpace(line)
 		if line == "" {
 			if err == nil {
@@ -213,7 +213,7 @@ func pickMissingName(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argsLab
 		return name, ok
 	}
 	_, _ = fmt.Fprintf(stderr, "Run %q on %s? [y/N] ", cmdLabel, name)
-	line, _ := in.ReadString('\n')
+	line, _ := typedLine(in)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return "", false
 	}

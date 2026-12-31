@@ -64,7 +64,7 @@ func printAllBackupHistoryTable(out io.Writer, history []backupHistoryResource) 
 		_, _ = fmt.Fprintln(out, "no backups")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tKIND\tRESOURCE\tTARGET\tSTATUS\tSIZE\tSTARTED\tFINISHED")
 	for _, h := range history {
 		resource := h.DatabaseName

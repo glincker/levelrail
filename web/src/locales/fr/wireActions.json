@@ -12,6 +12,8 @@
     "confirmBody": "Livre {{image}}, l'image que la planification a manquée."
   },
   "open": {
+    "restore": "Ouvrir la restauration",
+    "move": "Ouvrir l’application",
     "drive": "Ouvrir les sauvegardes",
     "address": "Ouvrir le homelab",
     "approval": "Ouvrir les projets",
@@ -25,6 +27,7 @@
     "repo": "Ouvrir la source",
     "target": "Ouvrir les cibles de sauvegarde",
     "disk": "Agrandir le disque",
-    "scale": "Ouvrir la mise à l’échelle"
+    "scale": "Ouvrir la mise à l’échelle",
+    "promote": "Ouvrir l’application"
   }
 }

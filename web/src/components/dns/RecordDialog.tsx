@@ -33,6 +33,9 @@ import type {
   DnsRouting,
 } from '../../types/dns'
 import { RecordValueRows } from './RecordValueRows'
+import { PasteToFill, type PasteFilled } from '../forms/PasteToFill'
+import { usePasteT } from '../forms/usePasteT'
+import { fitRecord, parseRecordText, type PastedRecord } from './recordPaste'
 
 const COMMON_TYPES: DnsRecordType[] = ['A', 'CNAME', 'TXT', 'MX']
 const MORE_ID = '__more__'
@@ -64,6 +67,7 @@ export function RecordDialog({
   onClose: () => void
 }) {
   const tx = useUntypedNamespaceT('dns')
+  const tp = usePasteT()
   const save = useSaveDnsRecord(zone)
   const health = useDnsHealthChecks(caps.health_checks)
   const [name, setName] = useState(record?.name ?? '')
@@ -107,6 +111,45 @@ export function RecordDialog({
   function pickType(v: DnsRecordType) {
     setType(v)
     setRows([v === 'CAA' ? { flags: '0', tag: 'issue' } : {}])
+  }
+
+  const parsePaste = (text: string) => {
+    const parsed = parseRecordText(text, zoneName)
+    return parsed && fitRecord(parsed, caps).record ? parsed : null
+  }
+  const explainPaste = (text: string) => {
+    const parsed = parseRecordText(text, zoneName)
+    const refused = parsed ? fitRecord(parsed, caps).refused : null
+    return refused ? tp(`dns.refused.${refused}`) : null
+  }
+
+  function fillFromPaste(parsed: PastedRecord): PasteFilled {
+    const before = { name, type, rows, ttl, showMore }
+    const { record: fit, refused } = fitRecord(parsed, caps)
+    const next = fit ?? parsed
+    setType(next.type)
+    setRows([parseValue(next.type, next.value)])
+    setShowMore(!COMMON_TYPES.includes(next.type))
+    if (next.name !== null) setName(next.name)
+    if (next.ttl !== null) setTtl(String(next.ttl))
+    const filled = [
+      'type',
+      next.name !== null && 'name',
+      next.ttl !== null && 'ttl',
+      'values',
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: tp('dns.what', { type: next.type }),
+      fields: filled.map((f) => tp(`field.${f}`)),
+      note: refused ? tp(`dns.refused.${refused}`) : undefined,
+      undo: () => {
+        setName(before.name)
+        setType(before.type)
+        setRows(before.rows)
+        setTtl(before.ttl)
+        setShowMore(before.showMore)
+      },
+    }
   }
 
   const draft: DnsRecordSet = {
@@ -184,6 +227,16 @@ export function RecordDialog({
       focusBody
     >
       <div className="grid gap-4">
+        {record ? null : (
+          <PasteToFill
+            label={tp('dns.label')}
+            accepts={tp('dns.accepts')}
+            placeholder="www 300 IN CNAME target.example.net."
+            parse={parsePaste}
+            explain={explainPaste}
+            fill={fillFromPaste}
+          />
+        )}
         <RecommendFirstShell
           bare
           label={tx('record.type')}

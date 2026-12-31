@@ -35,7 +35,7 @@ func printNetworkTopologyHuman(out io.Writer, t networkTopologyResource) {
 	_, _ = fmt.Fprintf(out, "zone: %s   mesh enabled: %t\n\n", orDash(t.Zone), t.MeshEnabled)
 
 	_, _ = fmt.Fprintln(out, "NODES")
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tREGION\tSTATUS\tSCHEDULABLE\tLOCAL\tMESH ADDRESS")
 	for _, n := range t.Nodes {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%t\t%s\n", n.ID, n.Name, orDash(n.Region), n.Status, n.Schedulable, n.IsLocal, orDash(n.MeshAddress))
@@ -43,7 +43,7 @@ func printNetworkTopologyHuman(out io.Writer, t networkTopologyResource) {
 	_ = tw.Flush()
 
 	_, _ = fmt.Fprintln(out, "\nAPPS")
-	tw = tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw = tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tNODE\tDNS NAME\tMESH ADDRESS\tDOMAINS")
 	for _, a := range t.Apps {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", a.Name, orDash(a.NodeID), orDash(a.DNSName), orDash(a.MeshAddress), joinOrDash(a.Domains))
@@ -52,7 +52,7 @@ func printNetworkTopologyHuman(out io.Writer, t networkTopologyResource) {
 
 	if len(t.Databases) > 0 {
 		_, _ = fmt.Fprintln(out, "\nDATABASES")
-		tw = tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tNODE\tDNS NAME\tMESH ADDRESS")
 		for _, d := range t.Databases {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.Name, d.Engine, orDash(d.NodeID), orDash(d.DNSName), orDash(d.MeshAddress))
@@ -62,7 +62,7 @@ func printNetworkTopologyHuman(out io.Writer, t networkTopologyResource) {
 
 	if len(t.Connections) > 0 {
 		_, _ = fmt.Fprintln(out, "\nCONNECTIONS")
-		tw = tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw = tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tDATABASE\tENV VAR")
 		for _, c := range t.Connections {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.App, c.Database, orDash(c.EnvVar))

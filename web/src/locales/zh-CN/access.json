@@ -141,7 +141,9 @@
     "ready": "“{{name}}”已可使用。",
     "copyNow": "请立即复制此令牌，之后不会再显示。",
     "tryIt": "测试：将令牌存入 LEVELRAIL_TOKEN，然后运行以下命令。",
-    "done": "完成"
+    "done": "完成",
+    "ciTab": "从 CI 部署",
+    "ciNote": "将令牌保存为名为 LEVELRAIL_TOKEN 的 CI 密钥，然后添加此步骤。替换 YOUR_APP，并将 DEPLOY_IMAGE 设为构建推送的镜像。"
   },
   "offboarding": {
     "title": "移除 {{email}}",

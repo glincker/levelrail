@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -256,8 +257,18 @@ func (rt *Router) loadDeployCompareSide(w http.ResponseWriter, r *http.Request, 
 	}, true
 }
 
+// withDeployDefaults fills what the store fills on save, since a snapshot
+// taken before the first save holds the unset values.
+func withDeployDefaults(s deployCompareSide) deployCompareSide {
+	s.BindAddress = cmp.Or(s.BindAddress, store.DefaultBindAddress)
+	s.Strategy = cmp.Or(s.Strategy, store.DefaultDeployStrategy)
+	s.Replicas = cmp.Or(s.Replicas, store.DefaultReplicas)
+	return s
+}
+
 // Source is compared only between real attempts; the current side has none, which would read as a change.
 func diffDeployCompareSides(from, to deployCompareSide) []deployCompareField {
+	from, to = withDeployDefaults(from), withDeployDefaults(to)
 	var changes []deployCompareField
 	if from.Image != to.Image {
 		changes = append(changes, deployCompareField{Field: "image", From: from.Image, To: to.Image})

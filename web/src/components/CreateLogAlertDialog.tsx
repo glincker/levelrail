@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { rememberChoice, useDefaultChoice } from '../hooks/useDefaultChoice'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,12 +14,17 @@ import { toast } from '@/components/ui/toast'
 import { Checkbox } from '@/components/ui/checkbox'
 import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
+import { useIsRoot } from '../hooks/useIsRoot'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { LOG_ALERT_PRESETS, matchLogAlertPreset } from '../lib/logAlertPresets'
 import { useCreateAlertRule } from '../queries/alerts'
+import { usePreviewLogAlert } from '../queries/logAlerts'
 import { useCreateAlertRuleAcross } from '../queries/logSearchAll'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import type { CreateAlertRuleRequest, LogRuleConfig } from '../types/alerts'
+
+// Picking no channel is a choice, so the default does not fill it back in.
+const NO_CHANNEL = 'none'
 
 export interface LogAlertDefaults {
   name?: string
@@ -61,6 +67,8 @@ export function CreateLogAlertDialog({
   const create = useCreateAlertRule(appName)
   const across = useCreateAlertRuleAcross()
   const ta = useUntypedNamespaceT('logSearchAll')
+  const preview = usePreviewLogAlert()
+  const isRoot = useIsRoot()
   const [picked, setPicked] = useState<string[]>(apps ?? [])
   const channels = useNotificationChannelsOptional()
   const [mode, setMode] = useState<'count' | 'rate'>('count')
@@ -71,6 +79,13 @@ export function CreateLogAlertDialog({
   const [cooldown, setCooldown] = useState('900')
   const [channelId, setChannelId] = useState('')
   const [advancedOpen, setAdvancedOpen] = useState(false)
+  useDefaultChoice(
+    'logAlertChannel',
+    Array.isArray(channels.data) ? channels.data : [],
+    channelId,
+    setChannelId,
+    open,
+  )
 
   const threshold = Number(mode === 'count' ? count : perMinute)
   const valid =
@@ -100,7 +115,7 @@ export function CreateLogAlertDialog({
     setCooldown(String(p.cooldownSeconds))
   }
 
-  function submit() {
+  function buildRequest(): CreateAlertRuleRequest {
     const rule: LogRuleConfig = {
       query: defaults.query || undefined,
       regex: defaults.regex || undefined,
@@ -114,13 +129,32 @@ export function CreateLogAlertDialog({
     } else {
       rule.per_minute = threshold
     }
-    const req: CreateAlertRuleRequest = {
+    return {
       name: name.trim(),
       kind: mode === 'count' ? 'log_pattern' : 'log_level_rate',
       log_rule: rule,
-      channel_id: channelId || undefined,
+      channel_id: channelId && channelId !== NO_CHANNEL ? channelId : undefined,
       enabled: true,
     }
+  }
+
+  // The preview route reads a scope, so it names the apps this rule would watch.
+  const current = buildRequest()
+  const previewRequest: CreateAlertRuleRequest = {
+    ...current,
+    log_rule: {
+      ...current.log_rule,
+      sources: ['app'],
+      selector: { apps: apps ? picked : [appName] },
+    },
+  }
+  // A result for earlier values would mislead, so it shows only while they match.
+  const previewCurrent =
+    JSON.stringify(preview.variables) === JSON.stringify(previewRequest)
+
+  function submit() {
+    const req = buildRequest()
+    if (channelId !== NO_CHANNEL) rememberChoice('logAlertChannel', channelId)
     if (apps) {
       across.mutate(
         { apps: picked, req },
@@ -327,6 +361,9 @@ export function CreateLogAlertDialog({
                       <SelectValue placeholder={t('explorer.channelNone')} />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={NO_CHANNEL}>
+                        {t('explorer.channelNone')}
+                      </SelectItem>
                       {(Array.isArray(channels.data) ? channels.data : []).map(
                         (c) => (
                           <SelectItem key={c.id} value={c.id}>
@@ -340,6 +377,45 @@ export function CreateLogAlertDialog({
               </div>
             }
           />
+          {isRoot ? (
+            <div aria-live="polite" className="space-y-1 text-sm">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={
+                  !(threshold > 0) ||
+                  (apps !== undefined && picked.length === 0) ||
+                  preview.isPending
+                }
+                onClick={() => {
+                  preview.mutate(previewRequest)
+                }}
+              >
+                {ta('scoped.preview')}
+              </Button>
+              {previewCurrent && preview.data ? (
+                <>
+                  <p>
+                    {ta('scoped.result', {
+                      matched: preview.data.matched,
+                      fires: preview.data.fires,
+                    })}
+                  </p>
+                  {preview.data.partial ? (
+                    <p className="text-muted-foreground">
+                      {ta('scoped.partial')}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+              {previewCurrent && preview.error ? (
+                <p role="alert" className="text-destructive">
+                  {preview.error.message}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {create.error ? (
             <p role="alert" className="text-sm text-destructive">
               {create.error.message}

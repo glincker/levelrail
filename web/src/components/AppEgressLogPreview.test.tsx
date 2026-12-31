@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -87,5 +87,24 @@ describe('AppEgressLogPreview', () => {
     renderPreview()
     expect(await screen.findByText('203.0.113.9:443/tcp')).toBeInTheDocument()
     expect(screen.getByText('Denied connections: 1')).toBeInTheDocument()
+  })
+
+  it('says so when the log cannot be read, and hides when not allowed', async () => {
+    const answer = (status: number) =>
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: 'log store down' }), { status }),
+        ),
+      )
+    vi.stubGlobal('fetch', answer(500))
+    renderPreview()
+    expect(await screen.findByText(/log store down/)).toBeInTheDocument()
+    cleanup()
+    vi.stubGlobal('fetch', answer(403))
+    renderPreview()
+    expect(await screen.findByText(/log store down/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /retry|try again/i }),
+    ).not.toBeInTheDocument()
   })
 })

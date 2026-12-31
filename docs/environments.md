@@ -6,7 +6,7 @@ description: "Instance-wide environments (dev, test, UAT, production, custom), t
 
 An environment labels where an app or database runs: development, test, UAT, production, or one you define. Environments are instance-wide, so the same four are available to every project. Tagging resources with an environment lets you filter the dashboard, protect production, and write access rules per environment.
 
-Creating and renaming environments, the switcher and the database move route are behind the `global-environments` experimental flag: set `APP_EXPERIMENTAL=global-environments` on the control plane (see [Experimental features](/experimental-features)). Existing per-project environments keep working with or without it.
+Creating and renaming environments, the switcher, the database move route and the `levelrail-cli environments` commands are behind the `global-environments` experimental flag: set `APP_EXPERIMENTAL=global-environments` on the control plane (see [Experimental features](/experimental-features)). Without the flag on the CLI's side, those commands stop and name it. Existing per-project environments keep working with or without it.
 
 ## Built-in environments
 
@@ -78,6 +78,8 @@ Mark an environment as protected to put deploys and moves behind approval:
 ```bash
 levelrail-cli environments update env_abc --protected
 ```
+
+An action held for approval reports that it is waiting for approval. Approve it in Approvals or with `levelrail-cli deploy-approvals approve <id>`.
 
 Turning protection on or off works without the experimental flag. Deploys to a protected environment already needed confirmation and approval, and that has not changed.
 

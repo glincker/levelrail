@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	meshnet "github.com/glincker/levelrail/internal/network"
 	"io"
@@ -11,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // doctorHTTPDoer is the single-method http.Client seam GET
@@ -57,6 +60,22 @@ func (rt *Router) doctorHTTPClientOrDefault() doctorHTTPDoer {
 		return rt.doctorHTTPClient
 	}
 	return &http.Client{Timeout: 10 * time.Second}
+}
+
+// guardedPublicIPClient refuses internal addresses and never follows a redirect:
+// the endpoint only has to answer with one public IP.
+var guardedPublicIPClient = sync.OnceValue(func() *http.Client {
+	c := netguard.NewClient()
+	c.Timeout = 10 * time.Second
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return c
+})
+
+func (rt *Router) doctorPublicIPClient() doctorHTTPDoer {
+	if rt.doctorHTTPClient != nil {
+		return rt.doctorHTTPClient
+	}
+	return guardedPublicIPClient()
 }
 
 func (rt *Router) doctorDialContextOrDefault() doctorDialContextFunc {
@@ -121,7 +140,7 @@ func (rt *Router) doctorCheckPublicIP(ctx context.Context) (check doctorCheckRes
 		endpoint = defaultDoctorPublicIPEndpoint
 	}
 
-	ip, err := doctorFetchPublicIP(ctx, rt.doctorHTTPClientOrDefault(), endpoint)
+	ip, err := doctorFetchPublicIP(ctx, rt.doctorPublicIPClient(), endpoint)
 	if err != nil {
 		return doctorCheckResource{
 			Code: code, Name: name, Status: doctorStatusUnknown,
@@ -151,7 +170,7 @@ func doctorFetchPublicIP(ctx context.Context, client doctorHTTPDoer, endpoint st
 	}
 	ip := strings.TrimSpace(string(body))
 	if net.ParseIP(ip) == nil {
-		return "", fmt.Errorf("endpoint did not return a valid IP: %q", ip)
+		return "", errors.New("endpoint did not return a valid IP")
 	}
 	return ip, nil
 }
@@ -253,7 +272,7 @@ func (rt *Router) doctorCheckClockSkew(ctx context.Context) doctorCheckResource 
 		endpoint = defaultDoctorPublicIPEndpoint
 	}
 
-	remoteTime, err := doctorFetchRemoteTime(ctx, rt.doctorHTTPClientOrDefault(), endpoint)
+	remoteTime, err := doctorFetchRemoteTime(ctx, rt.doctorPublicIPClient(), endpoint)
 	if err != nil {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: fmt.Sprintf("could not determine remote time: %s", err)}
 	}

@@ -52,7 +52,7 @@ var quietKinds = []windowKinds{
 var firingKinds = []windowKinds{
 	{"backup", []alerting.Kind{alerting.KindBackupFailed, alerting.KindBackupMissing, alerting.KindBackupUnprotected, alerting.KindBackupCopyBehind,
 		alerting.KindBackupSizeAnomaly, alerting.KindControlPlaneBackupStale, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseBackupMissing,
-		alerting.KindDatabaseBackupStale, alerting.KindRestoreDrillFailed}, nil},
+		alerting.KindDatabaseBackupStale, alerting.KindRestoreDrillFailed, alerting.KindBackupDuration}, nil},
 	{"disk", []alerting.Kind{alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindVolumeUsage, alerting.KindDatabaseDisk,
 		alerting.KindDatabaseDiskGrowth}, nil},
 	{"resource", []alerting.Kind{alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindNodeResourceUsage, alerting.KindCPUPressure, alerting.KindOOMKilled}, nil},

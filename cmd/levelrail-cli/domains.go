@@ -51,6 +51,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsReach(prog, args[1:], stdout, stderr, lookupEnv)
 	case "redirect":
 		return runDomainsRedirect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "client-cert":
+		return runDomainsClientCert(prog, args[1:], stdout, stderr, lookupEnv)
 	case "tls-cert":
 		return runDomainsTLSCert(prog, args[1:], stdout, stderr, lookupEnv)
 	case "wait":
@@ -95,6 +97,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsErrorPages(prog, args[1:], stdout, stderr, lookupEnv)
 	case "well-known":
 		return runDomainsWellKnown(prog, args[1:], stdout, stderr, lookupEnv)
+	case "security-headers":
+		return runDomainsSecurityHeaders(prog, args[1:], stdout, stderr, lookupEnv)
 	case "search-visibility":
 		return runDomainsSearchVisibility(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dns":
@@ -186,6 +190,7 @@ func domainsUsage(prog string) string {
   %[1]s domains reach show|set <domain> [mode]  how visitors reach a domain: direct, tunnel or dns01
   %[1]s domains reach check|forwarding          outside port check, router forwarding values
   %[1]s domains redirect <verb> [flags]         point one of an app's domains at a target URL
+  %[1]s domains client-cert <verb> [flags]      require a client certificate on a domain
   %[1]s domains tls-cert <verb> [flags]         upload or clear a domain's own (BYO) TLS certificate
   %[1]s domains check <app> <domain> [flags]    run a real DNS lookup and report whether the domain reaches this control plane
   %[1]s domains wait <domain> [--timeout 10m]   wait until a new domain is live (DNS and certificate)
@@ -209,6 +214,7 @@ func domainsUsage(prog string) string {
   %[1]s domains error-pages <verb> [flags]      configure a domain's custom error pages (404, 500, 502, 503)
   %[1]s domains well-known <verb> [flags]       serve security.txt and app link files on a domain
   %[1]s domains search-visibility <app> <domain> [--hide|--show]  hide a domain from search engines
+  %[1]s domains security-headers <app> <domain>  list sent and missing security headers, changes nothing
   %[1]s domains dns <verb> [flags]              list/add/remove the real DNS records in a domain's zone
   %[1]s domains dns-provider <domain> [flags]  where the domain's DNS lives and whether it is connected
   %[1]s domains dns-status <domain> [--app NAME]  each required record: live, waiting, different, conflict or unknown

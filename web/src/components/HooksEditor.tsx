@@ -22,6 +22,7 @@ import { CodeBlock } from '@/components/ui/code-block'
 import { Input } from '@/components/ui/input'
 import { formatDateTime } from '@/lib/formatDate'
 import { MigrationSafetyPanel } from './MigrationSafetyPanel'
+import { SaveEffect } from './SaveEffect'
 
 const hooksSchema = z.object({
   preDeploy: z.string().trim(),
@@ -148,6 +149,7 @@ export function HooksEditor({ app }: { app: AppDetail }) {
             ) : null}
           </Field>
 
+          <SaveEffect setting="appHooks" dirty={formState.isDirty} />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending ? 'Saving...' : 'Save deploy hooks'}

@@ -278,3 +278,28 @@ func TestMirrorMustBeSecure(t *testing.T) {
 		t.Errorf("%s %v", u, err)
 	}
 }
+
+func TestTamperedMirrorIsRefusedAndTheNextSourceUsed(t *testing.T) {
+	_, o := setup(t, release(t))
+	bad := httptest.NewServer(&server{body: bytes.Repeat([]byte("x"), int(o.asset.Size))})
+	t.Cleanup(bad.Close)
+	o.Stall = time.Minute // Install sets this; fromSources is called directly here
+	part := filepath.Join(t.TempDir(), "p.part")
+	address := "/v" + Version + "/" + o.asset.Name
+	f, err := fromSources(context.Background(), o, *o.asset, []string{bad.URL + address, o.BaseURL + address}, part)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = f.Close()
+}
+
+func TestLocalArchiveMustMatchThePinnedChecksum(t *testing.T) {
+	_, o := setup(t, release(t))
+	o.File = filepath.Join(t.TempDir(), "lima.tgz")
+	if err := os.WriteFile(o.File, []byte("tampered"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Install(context.Background(), o); !errors.Is(err, ErrChecksum) {
+		t.Fatalf("err = %v, want ErrChecksum", err)
+	}
+}

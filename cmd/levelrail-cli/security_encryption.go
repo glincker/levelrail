@@ -28,7 +28,7 @@ func runSecurityEncryption(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func printEncryption(w io.Writer, rep apiclient.EncryptionReport) {
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PATH\tITEM\tSTATE\tREASON")
 	for _, s := range rep.Sections {
 		for _, r := range s.Rows {

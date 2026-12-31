@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"runtime/debug"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/clistyle"
@@ -77,7 +78,19 @@ func runVersion(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		method := cliupdate.DetectMethod(exe, lookupEnv)
 		_, _ = fmt.Fprintf(stderr, "The server runs %s, newer than this CLI (%s). Run: %s\n", report.Server.CurrentVersion, report.CLI.Version, cliupdate.UpgradeCommand(method, prog))
 	}
+	if report.Server != nil && of.Format != outputJSON && serverOlder(report.CLI.Version, report.Server.CurrentVersion) {
+		upgrade := nextCommand(prog, "upgrade")
+		if isLocalVMURL(strings.TrimRight(resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), "/")) {
+			upgrade = vmCommand(prog, "upgrade", lookupEnv)
+		}
+		_, _ = fmt.Fprintf(stderr, "The server runs %s, older than this CLI (%s). Run: %s\n", report.Server.CurrentVersion, report.CLI.Version, upgrade)
+	}
 	return exitOK
+}
+
+// serverOlder is false unless both sides are release builds.
+func serverOlder(cli, server string) bool {
+	return releaseVersion.MatchString(cli) && releaseVersion.MatchString(server) && cliupdate.Newer(server, cli)
 }
 
 // localVersionInfo reads the ldflags version and the VCS stamp Go embeds at build time.

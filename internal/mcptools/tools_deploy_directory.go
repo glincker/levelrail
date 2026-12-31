@@ -137,7 +137,7 @@ func deployDirectory(ctx context.Context, c *apiclient.Client, in deployDirector
 		}
 		out.App = strings.ToLower(strings.Trim(filepath.Base(abs), "."))
 	}
-	if !appNamePattern.MatchString(out.App) {
+	if !appNamePattern().MatchString(out.App) {
 		return out, fmt.Errorf("deploy_directory: %q is not a valid app name, pass name", out.App)
 	}
 	tmp, plan, digest, size, err := packDirectory(ctx, in.Dir, pagesEnvInt(envPagesUploadMax, defaultPagesUploadMax))

@@ -235,6 +235,7 @@ func (rt *Router) handleImportAppBundle(w http.ResponseWriter, r *http.Request) 
 	q := r.URL.Query()
 	dryRun, deployNow, replace := q.Get("dry_run") == "true", q.Get("deploy") == "true", q.Get("replace") == "true"
 	lim := rt.bundleLimits(r.Context())
+	rt.extendUploadDeadline(w, r)
 	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, int64(lim.maxBytes)))
 	if err != nil {
 		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("bundle exceeds %d bytes", lim.maxBytes))

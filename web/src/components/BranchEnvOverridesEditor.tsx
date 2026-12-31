@@ -36,6 +36,7 @@ import {
   useDeleteAppBranchEnvOverride,
   useSetAppBranchEnvOverride,
 } from '../queries/appBranchEnv'
+import { LoadError } from './LoadError'
 
 const branchEnvOverrideSchema = z.object({
   branchPattern: z.string().trim().min(1, 'Branch pattern is required'),
@@ -111,6 +112,12 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {!overridesQuery.data && overridesQuery.error ? (
+          <LoadError
+            error={overridesQuery.error}
+            onRetry={() => void overridesQuery.refetch()}
+          />
+        ) : null}
         {overrides.length > 0 ? (
           <ul className="mb-4 space-y-1 rounded-md border border-border p-2">
             {overrides.map((o) => (

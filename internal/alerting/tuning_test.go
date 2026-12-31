@@ -2,6 +2,7 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -100,14 +101,68 @@ func TestSetRuleLimitOnlyWhenUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	next := Limit{Threshold: 90, ForDuration: 5 * time.Minute}
-	if ok, err := db.SetRuleLimit(ctx, rule.ID, RuleLimit(rule), next); err != nil || !ok {
+	if ok, err := db.SetRuleLimit(ctx, rule.ID, rule.Action, RuleLimit(rule), next); err != nil || !ok {
 		t.Fatalf("set = %t, %v, want applied", ok, err)
 	}
-	if ok, err := db.SetRuleLimit(ctx, rule.ID, RuleLimit(rule), Limit{Threshold: 99}); err != nil || ok {
+	if ok, err := db.SetRuleLimit(ctx, rule.ID, rule.Action, RuleLimit(rule), Limit{Threshold: 99}); err != nil || ok {
 		t.Fatalf("set with an old limit = %t, %v, want refused", ok, err)
 	}
 	if got, err := db.GetRule(ctx, rule.ID); err != nil || RuleLimit(*got) != next {
 		t.Fatalf("rule = %+v, %v, want %+v", got, err, next)
+	}
+}
+
+func TestSetRuleLimitRefusesAChangedAction(t *testing.T) {
+	db, ctx := newTestDB(t), context.Background()
+	rule := baseRule()
+	rule.Action = ActionRestartApp
+	if err := db.SaveRule(ctx, rule); err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := db.SetRuleLimit(ctx, rule.ID, "", RuleLimit(rule), Limit{Threshold: 99}); err != nil || ok {
+		t.Fatalf("set = %t, %v, want refused", ok, err)
+	}
+}
+
+func TestReplaceRuleOnlyWhenUnchanged(t *testing.T) {
+	db, ctx := newTestDB(t), context.Background()
+	rule := baseRule()
+	if err := db.SaveRule(ctx, rule); err != nil {
+		t.Fatal(err)
+	}
+	load := func() Rule {
+		got, err := db.GetRule(ctx, rule.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return *got
+	}
+	prev := load()
+	now := time.Now().UTC()
+	if err := db.UpdateState(ctx, rule.ID, nil, &now, true, now, nil); err != nil {
+		t.Fatal(err)
+	}
+	next := prev
+	next.Threshold = 91
+	if ok, err := db.ReplaceRule(ctx, prev, next); err != nil || !ok {
+		t.Fatalf("replace after an evaluation = %t, %v, want saved", ok, err)
+	}
+	next.Threshold = 92
+	if ok, err := db.ReplaceRule(ctx, prev, next); err != nil || ok {
+		t.Fatalf("replace of a changed rule = %t, %v, want refused", ok, err)
+	}
+	if got := load(); got.Threshold != 91 || !got.Firing {
+		t.Fatalf("rule = %+v, want threshold 91, still firing", got)
+	}
+	prev = load()
+	if err := db.DeleteRule(ctx, rule.ID); err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := db.ReplaceRule(ctx, prev, next); err != nil || ok {
+		t.Fatalf("replace of a deleted rule = %t, %v, want refused", ok, err)
+	}
+	if _, err := db.GetRule(ctx, rule.ID); !errors.Is(err, ErrRuleNotFound) {
+		t.Fatalf("deleted rule came back: %v", err)
 	}
 }
 

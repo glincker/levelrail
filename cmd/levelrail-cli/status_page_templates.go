@@ -31,7 +31,7 @@ func statusTemplatesListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListStatusIncidentTemplates(ctx)
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tIMPACT\tTITLE")
 				for _, t := range list {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", t.ID, t.Name, t.Status, t.Impact, t.Title)

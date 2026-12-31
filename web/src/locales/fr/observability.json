@@ -237,6 +237,9 @@
     "noContainer": "Aucun container"
   },
   "databaseRule": {
+    "scope": "Surveiller",
+    "scopeApp": "Cette application",
+    "scopeHint": "Les métriques de base de données n'existent que pour une base liée à cette application. Choisissez-la ici, sinon la règle ne se déclenchera jamais.",
     "kind": {
       "database_disk_high": "Disque de base de données élevé",
       "database_connections_high": "Connexions de base de données élevées",
@@ -591,5 +594,21 @@
   "grafanaBundle": {
     "download": "Télécharger les fichiers Grafana",
     "hint": "Sources de données, un extrait de lecture distante Prometheus et un tableau de bord d'application. Ils ne contiennent aucun jeton."
+  },
+  "export": {
+    "csv": "Exporter en CSV",
+    "json": "Exporter en JSON",
+    "empty": "Aucune donnée à exporter sur cette période.",
+    "failed": "Échec de l'exportation."
+  },
+  "chartNotes": {
+    "label": "Note de graphique",
+    "placeholder": "Note sur ces graphiques, par exemple : début des soldes",
+    "addNow": "Ajouter une note maintenant",
+    "addSelected": "Ajouter une note à l'heure sélectionnée",
+    "tooltip": "Note : {{text}} ({{author}}, {{time}})",
+    "byline": "{{author}}, {{time}}",
+    "delete": "Supprimer",
+    "deleteNote": "Supprimer la note : {{text}}"
   }
 }

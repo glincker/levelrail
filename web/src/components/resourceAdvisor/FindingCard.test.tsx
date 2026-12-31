@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { renderInRouter } from '@/test/renderInRouter'
 import { renderWithQueryI18n } from '@/test/renderWithQuery'
 import type { AdvisorFinding } from '../../types/resourceAdvisor'
 import { FindingCard } from './FindingCard'
@@ -26,5 +27,29 @@ describe('FindingCard', () => {
     })
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('links a memory pressure finding to its server page', async () => {
+    await renderInRouter(
+      <FindingCard
+        finding={{
+          ...finding,
+          kind: 'host_memory_pressure',
+          resource: { kind: 'node', name: 'n1' },
+        }}
+      />,
+    )
+    expect(
+      screen.getByRole('link', { name: 'Open server page' }),
+    ).toHaveAttribute('href', '/nodes/n1')
+  })
+
+  it('offers Docker clean up on a disk forecast', () => {
+    renderWithQueryI18n(
+      <FindingCard finding={{ ...finding, kind: 'disk_forecast' }} />,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Clean up now' }),
+    ).toBeInTheDocument()
   })
 })

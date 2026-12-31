@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MonitorGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { formatDateTime } from '@/lib/formatDate'
@@ -12,12 +13,14 @@ import {
 
 export function TrustedDevicesList() {
   const { t } = useTranslation('signIn')
-  const { data } = useQuery(trustedDevicesQueryOptions())
+  const { data, error, refetch } = useQuery(trustedDevicesQueryOptions())
   const revoke = useRevokeTrustedDevice()
   const devices = data ?? []
   return (
     <>
-      {devices.length === 0 ? (
+      {error && !data ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : devices.length === 0 ? (
         <EmptyState
           kind="no-results"
           icon={<MonitorGlassIcon className="size-5" aria-hidden="true" />}

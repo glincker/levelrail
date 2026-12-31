@@ -54,6 +54,7 @@ function describeMatchers(
 }
 
 const PREVIEW_TYPING_MS = 400
+const EXTEND_BY_MS = 60 * 60 * 1000
 
 function SilenceReach({ matchers }: { matchers: SilenceMatchers }) {
   const { t: tm } = useTranslation('maintenance')
@@ -240,10 +241,12 @@ function CreateSilenceDialog() {
   )
 }
 
-function EndSilenceButton({ silence }: { silence: Silence }) {
+function SilenceActions({ silence }: { silence: Silence }) {
   const { t } = useTranslation('common')
   const { t: tm } = useTranslation('maintenance')
   const expire = useExpireSilence()
+  const create = useCreateSilence()
+  const [extending, setExtending] = useState(false)
   const undoable = useUndoable()
   const [ending, setEnding] = useState(false)
   if (silence.status === 'expired') return null
@@ -257,25 +260,73 @@ function EndSilenceButton({ silence }: { silence: Silence }) {
     )
   }
   if (silence.can_change === false) return null
+
+  // The replacement is made first, so a failure never leaves alerts unmuted.
+  const extend = async () => {
+    setExtending(true)
+    try {
+      await create.mutateAsync({
+        matchers: silence.matchers,
+        reason: silence.reason,
+        ...(silence.status === 'pending'
+          ? { starts_at: silence.starts_at }
+          : {}),
+        ends_at: new Date(
+          Date.parse(silence.ends_at) + EXTEND_BY_MS,
+        ).toISOString(),
+      })
+    } catch (err) {
+      setExtending(false)
+      toast.add({
+        title: tm('silence.extendFailed'),
+        description: err instanceof Error ? err.message : undefined,
+        type: 'error',
+      })
+      return
+    }
+    try {
+      await expire.mutateAsync(silence.id)
+      toast.add({ title: tm('silence.extended'), type: 'success' })
+    } catch (err) {
+      toast.add({
+        title: tm('silence.extendOldKept'),
+        description: err instanceof Error ? err.message : undefined,
+        type: 'error',
+      })
+    }
+    setExtending(false)
+  }
+
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      disabled={expire.isPending || ending}
-      onClick={() => {
-        setEnding(true)
-        undoable({
-          title: tm('silence.ended'),
-          undoLabel: t('undo.action'),
-          onCommit: () =>
-            expire.mutate(silence.id, { onSettled: () => setEnding(false) }),
-          onUndo: () => setEnding(false),
-        })
-      }}
-    >
-      {tm('silence.endNow')}
-    </Button>
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={extending || ending || expire.isPending}
+        onClick={() => void extend()}
+      >
+        {tm('silence.extend')}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={expire.isPending || ending || extending}
+        onClick={() => {
+          setEnding(true)
+          undoable({
+            title: tm('silence.ended'),
+            undoLabel: t('undo.action'),
+            onCommit: () =>
+              expire.mutate(silence.id, { onSettled: () => setEnding(false) }),
+            onUndo: () => setEnding(false),
+          })
+        }}
+      >
+        {tm('silence.endNow')}
+      </Button>
+    </div>
   )
 }
 
@@ -382,7 +433,7 @@ export function AlertSilencesPanel() {
           columns={columns}
           getRowId={(s) => s.id}
           ariaLabel={t('tableLabels.alertSilences')}
-          renderActions={(s) => <EndSilenceButton silence={s} />}
+          renderActions={(s) => <SilenceActions silence={s} />}
         />
       )}
     </section>

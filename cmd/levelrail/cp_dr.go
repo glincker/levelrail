@@ -32,6 +32,10 @@ func setupControlPlaneDR(ctx context.Context, logger *slog.Logger, db *store.DB,
 	svc := cpbackup.NewService(db, db, cpbackup.ResolverDestinations{Resolver: resolver}, dataDir, version.Version, cpbackup.OptionsFromEnv(os.LookupEnv), logger)
 	svc.DrillIdentities = drillIdentities(logger)
 	svc.MasterFingerprint = secretsManager.MasterFingerprint
+	svc.ManifestSigner = func() (string, func([]byte) string) {
+		mk := secretsManager.ActiveKey()
+		return mk.Fingerprint(), mk.ManifestMAC
+	}
 	svc.MasterKeyMissing = func(ctx context.Context) bool {
 		fp, err := db.MasterKeyMissingFP(ctx)
 		return err == nil && fp != "" && fp == secretsManager.MasterFingerprint()

@@ -124,7 +124,7 @@ func printNodeProvidersTable(out io.Writer, providers []nodeProviderResource) {
 		_, _ = fmt.Fprintln(out, "no providers")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "PROVIDER\tSOURCE\tINSTALLED\tSTATUS\tMETHOD\tMETHODS\tCONNECTED BY\tLAST TESTED")
 	for _, p := range providers {
 		status := p.Status
@@ -348,14 +348,14 @@ func defaultReadNodeProviderSecret(stderr io.Writer) (string, error) {
 func readNodeProviderProtectedValue(stderr io.Writer, prompt, label string) (string, error) {
 	fd := int(os.Stdin.Fd()) //nolint:gosec // a file descriptor always fits in int
 	if !term.IsTerminal(fd) {
-		line, err := nodeProviderStdinReader.ReadString('\n')
+		line, err := typedLine(nodeProviderStdinReader)
 		if err != nil && line == "" {
 			return "", newValidationError("read %s from stdin: %v", label, err)
 		}
 		return strings.TrimSpace(line), nil
 	}
 	_, _ = fmt.Fprint(stderr, prompt)
-	b, err := term.ReadPassword(fd)
+	b, err := readHidden(fd)
 	_, _ = fmt.Fprintln(stderr)
 	if err != nil {
 		return "", newValidationError("read %s: %v", label, err)
@@ -444,7 +444,7 @@ func printProviderCapabilities(out io.Writer, res apiclient.ProviderCapabilities
 	if res.LiveCheckError != "" {
 		_, _ = fmt.Fprintf(out, "note: %s\n", res.LiveCheckError)
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATE\tCAPABILITY\tSCOPE\tUSED BY")
 	for _, state := range []string{"missing", "unknown", "granted"} {
 		for _, c := range res.Capabilities {

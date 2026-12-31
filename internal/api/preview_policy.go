@@ -97,7 +97,8 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 		return reason, nil
 	}
 	limits := rt.previewLimitsLive(ctx, settings)
-	if limits.MaxPerApp <= 0 && limits.MaxTotal <= 0 {
+	budget := rt.previewBudget(ctx)
+	if limits.MaxPerApp <= 0 && limits.MaxTotal <= 0 && budget == (prpreview.Cost{}) {
 		return "", nil
 	}
 	all, err := rt.previewEnvironments.ListPreviewEnvironments(ctx)
@@ -113,6 +114,16 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 	ahead := 0
 	if queued {
 		ahead = prpreview.Ahead(previewQueue(all, appName, settings), existing)
+	}
+	over, err := rt.previewBudgetReason(ctx, budget, all, appName, selfID, plan)
+	if err != nil {
+		return "", fmt.Errorf("check preview budget: %w", err)
+	}
+	if over != "" {
+		if queued {
+			return previewQueueReason(ahead, over), nil
+		}
+		return "Preview held: " + over + ".", nil
 	}
 	if len(plan) == 0 {
 		if ahead > 0 {

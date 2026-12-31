@@ -687,7 +687,8 @@
     "headline": {
       "empty": "Noch nichts bereitgestellt",
       "ok": "Alles sieht gesund aus",
-      "attention": "Dinge, die Aufmerksamkeit brauchen: {{total}}"
+      "attention": "Dinge, die Aufmerksamkeit brauchen: {{total}}",
+      "unknown": "Einige Prüfungen sind nicht verfügbar"
     },
     "running": "In Betrieb: {{running}} von {{total}} Apps und Datenbanken",
     "loading": "Übersicht wird geladen...",
@@ -731,6 +732,7 @@
       "memory": "Arbeitsspeicher",
       "disk": "Festplatte",
       "hint": "Die Prozentwerte zeigen jeweils den vollsten Server."
-    }
+    },
+    "retry": "Erneut versuchen"
   }
 }

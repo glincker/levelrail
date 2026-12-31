@@ -1,3 +1,4 @@
+import type { PresetId } from '../components/backups/targetPresets'
 import type { StoragePreset } from '../types/storage'
 
 // Logo ids resolve through TEMPLATE_LOGO_LOADERS (lib/templateLogos.ts).
@@ -18,7 +19,7 @@ export function logoIdForStoragePreset(
   return PRESET_LOGO[preset]
 }
 
-export const STORAGE_PRESET_LABEL: Record<StoragePreset, string> = {
+export const STORAGE_PRESET_LABEL: Record<StoragePreset | PresetId, string> = {
   aws: 'AWS S3',
   r2: 'Cloudflare R2',
   b2: 'Backblaze B2',
@@ -27,4 +28,10 @@ export const STORAGE_PRESET_LABEL: Record<StoragePreset, string> = {
   gcs: 'Google Cloud Storage',
   oracle: 'Oracle Cloud',
   custom: 'S3 compatible',
+  spaces: 'DigitalOcean Spaces',
+  hetzner: 'Hetzner',
+  scaleway: 'Scaleway',
+  ovh: 'OVHcloud',
+  vultr: 'Vultr',
+  local: 'S3',
 }

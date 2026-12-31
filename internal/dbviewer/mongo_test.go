@@ -189,3 +189,24 @@ func TestRunMongoParsesLinesFromBytes(t *testing.T) {
 		t.Fatalf("res = %+v", res)
 	}
 }
+
+func TestMongoAdvisorScriptSharesOneDeadline(t *testing.T) {
+	t.Parallel()
+	script := mongoAdvisorScript(Limits{Timeout: 1500 * time.Millisecond, SchemaRows: 10})
+	if strings.Count(script, "Date.now()+1500") != 1 {
+		t.Error("the deadline must be set once, from the script start")
+	}
+	if ops, left := strings.Count(script, "maxTimeMS:"), strings.Count(script, "maxTimeMS:LEFT()"); ops != 3 || left != ops {
+		t.Errorf("%d of %d operations use the time that is left", left, ops)
+	}
+	for _, w := range []string{
+		`forEach(function(dn){if(LATE()){return;}`,
+		`ci.name.indexOf("system.")===0||LATE()){return;}`,
+		`if(LATE()){return;}try{var n=0;`,
+		`if(left<=0||cut){print("` + mongoMoreMark + `");}`,
+	} {
+		if !strings.Contains(script, w) {
+			t.Errorf("advisor script missing %s", w)
+		}
+	}
+}

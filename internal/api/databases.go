@@ -558,6 +558,9 @@ func (rt *Router) handleCreateDatabase(w http.ResponseWriter, r *http.Request) {
 	if !rt.resolveCreateNodePlacement(w, r, body, &req.NodeID, &req.AutoPlaced, false, cp, "api: create database") {
 		return
 	}
+	if rt.refuseNodeFull(r.Context(), w, req.NodeID) {
+		return
+	}
 
 	if !rt.createDesiredDatabase(w, r, req) {
 		return
@@ -732,7 +735,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	if terr := rt.runDatabaseTeardown(r.Context(), name, existing.NodeID, purge); terr != nil {
 		writeJSON(w, http.StatusAccepted, map[string]any{
-			"status":       "teardown_pending",
+			"status":       statusTeardownPending,
 			"message":      "database removed from desired state, but its container or data could not be removed yet and will be retried: " + terr.Error(),
 			"volumes_kept": kept,
 		})

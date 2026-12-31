@@ -72,7 +72,7 @@ func printReachability(w io.Writer, rep apiclient.ReachReport) {
 	if !rep.RulesReadable {
 		_, _ = fmt.Fprintln(w, "A node's firewall rules could not be read, so restricted ports may show as open.")
 	}
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\nSUBJECT\tNAME\tENDPOINTS")
 	for _, s := range rep.Subjects {
 		eps := ""
@@ -88,7 +88,7 @@ func printReachability(w io.Writer, rep apiclient.ReachReport) {
 	if len(rep.Findings) == 0 {
 		return
 	}
-	tw = tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw = tabwriter.NewWriter(termWriter(w), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "\nSEVERITY\tKIND\tSUBJECT\tFIX\tID")
 	for _, f := range rep.Findings {
 		fix := "none"

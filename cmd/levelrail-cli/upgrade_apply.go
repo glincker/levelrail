@@ -77,7 +77,10 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 		return startWhenIdle(ctx, client, plan.TargetVersion, acked, jsonOut, of, stdout, stderr)
 	}
 	// An older server has no list; its own start route still decides.
-	running, _ := client.GetRunningWork(ctx)
+	running, err := client.GetRunningWork(ctx)
+	if err != nil && !isAPINotFound(err) && !opts.anyway {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("could not check for running work: %w", err))
+	}
 	if len(running.Keys) > 0 {
 		printRunningWork(stderr, running)
 		if !opts.anyway {
@@ -147,7 +150,7 @@ func watchUpgrade(ctx context.Context, client *Client, target string, before map
 		if !jsonOut {
 			for ; printed < len(last.Log); printed++ {
 				l := last.Log[printed]
-				_, _ = fmt.Fprintf(stderr, "%s  %-16s %s\n", l.At, l.Step, l.Line)
+				_, _ = fmt.Fprintf(termWriter(stderr), "%s  %-16s %s\n", l.At, l.Step, l.Line)
 			}
 		}
 		if last.Outcome == "running" {
@@ -192,6 +195,7 @@ func runUpgradeAttempts(ctx context.Context, client *Client, jsonOut bool, of ou
 }
 
 func printUpgradePlan(out io.Writer, p apiclient.SelfUpgradePlan) {
+	out = termWriter(out)
 	_, _ = fmt.Fprintf(out, "upgrade %s -> %s\n", p.CurrentVersion, p.TargetVersion)
 	if !p.NotesAvailable {
 		_, _ = fmt.Fprintln(out, "release notes could not be fetched, breaking changes are unknown")
@@ -222,6 +226,7 @@ func printUpgradePlan(out io.Writer, p apiclient.SelfUpgradePlan) {
 }
 
 func printUpgradeAttempt(out io.Writer, a apiclient.SelfUpgradeAttempt) {
+	out = termWriter(out)
 	_, _ = fmt.Fprintf(out, "%s  %-11s %s -> %s  by %s  %s\n", a.StartedAt, a.Outcome, a.FromVersion, a.ToVersion, a.Initiator, a.ID)
 	for _, s := range a.Steps {
 		_, _ = fmt.Fprintf(out, "    [%s] %s %s\n", s.Status, s.Name, s.Detail)

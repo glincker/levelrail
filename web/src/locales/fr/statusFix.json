@@ -166,5 +166,63 @@
   "capacity": {
     "open": "Ouvrir le serveur",
     "label": "Ouvrir le serveur {{name}}"
+  },
+  "restartPending": {
+    "button": "Redémarrer pour appliquer",
+    "label": "Redémarrer {{name}} pour appliquer les changements enregistrés",
+    "started": "Redémarrage lancé"
+  },
+  "rehearsal": {
+    "button": "Lancer une répétition",
+    "started": "Répétition lancée",
+    "running": "Une répétition est déjà en cours"
+  },
+  "unusedToken": {
+    "button": "Révoquer",
+    "label": "Révoquer le jeton inutilisé {{name}}",
+    "confirmTitle": "Révoquer le jeton {{name}} ?",
+    "confirmBody": "Le jeton {{id}} cesse de fonctionner immédiatement. Tout ce qui l'utilise encore sera refusé."
+  },
+  "pausedBackup": {
+    "button": "Reprendre les sauvegardes",
+    "label": "Reprendre les sauvegardes de {{name}}"
+  },
+  "pausedMonitor": {
+    "button": "Reprendre le moniteur",
+    "label": "Reprendre le moniteur {{name}}"
+  },
+  "disabledTask": {
+    "button": "Activer la tâche",
+    "label": "Activer la tâche de {{name}}"
+  },
+  "sleepRun": {
+    "button": "Relancer",
+    "label": "Relancer {{name}}",
+    "title": "Relancer {{name}} ?",
+    "description": "Les applications de la planification sont arrêtées maintenant. Elles restent arrêtées jusqu'à leur réveil."
+  },
+  "bucketResend": {
+    "button": "Renvoyer les échecs",
+    "label": "Renvoyer les livraisons en échec de {{name}}"
+  },
+  "logBudget": {
+    "button": "Doubler le budget",
+    "label": "Doubler le budget de journaux de {{name}}",
+    "title": "Doubler le budget de journaux de {{name}} ?",
+    "description": "Le budget passe de {{from}} Mio à {{to}} Mio. Aucun journal n’est supprimé."
+  },
+  "swap": {
+    "button": "Ajouter du swap"
+  },
+  "missedLogs": {
+    "button": "Envoyer les lignes manquées",
+    "label": "Envoyer les lignes manquées de {{name}}",
+    "title": "Envoyer les lignes manquées de {{name}} ?",
+    "description_one": "{{count}} ligne sera envoyée à {{host}}. Certaines lignes peuvent arriver deux fois.",
+    "description_many": "{{count}} lignes seront envoyées à {{host}}. Certaines lignes peuvent arriver deux fois.",
+    "description_other": "{{count}} lignes seront envoyées à {{host}}. Certaines lignes peuvent arriver deux fois.",
+    "descriptionNoHost_one": "{{count}} ligne sera envoyée à la destination des journaux. Certaines lignes peuvent arriver deux fois.",
+    "descriptionNoHost_many": "{{count}} lignes seront envoyées à la destination des journaux. Certaines lignes peuvent arriver deux fois.",
+    "descriptionNoHost_other": "{{count}} lignes seront envoyées à la destination des journaux. Certaines lignes peuvent arriver deux fois."
   }
 }

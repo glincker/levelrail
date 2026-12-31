@@ -134,7 +134,9 @@
     "loading": "Loading",
     "empty": "Nothing recorded in this window.",
     "widen": "Look back {{window}}",
-    "probable": "Probable cause (earliest event):"
+    "probable": "Probable cause (first failure):",
+    "viewDeploys": "View deploys",
+    "openDiagnosis": "Open diagnosis"
   },
   "presets": {
     "label": "Common rules",
@@ -150,6 +152,10 @@
         "label": "High CPU",
         "caption": "Above 80% for 5 minutes"
       },
+      "db_size": {
+        "label": "Database size",
+        "caption": "A database grows past 10 GiB"
+      },
       "oom_killed": {
         "label": "Out of memory",
         "caption": "A container is killed for memory"
@@ -161,6 +167,14 @@
       "node_disk_space": {
         "label": "Disk almost full",
         "caption": "A node runs low on disk"
+      },
+      "replica_lag": {
+        "label": "Copy lag",
+        "caption": "A read copy falls behind"
+      },
+      "backup_duration": {
+        "label": "Slow backup",
+        "caption": "A backup takes far longer than usual"
       }
     },
     "description": "Start from a common rule, or pick Custom to choose any of the nine kinds. Every rule notifies the same way once it fires."

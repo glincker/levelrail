@@ -34,7 +34,7 @@ func previewFreeSpace(ctx context.Context, client *Client, plan apiclient.SelfUp
 			if len(selected) == 0 && len(names) == 0 {
 				_, _ = fmt.Fprintln(out, "cleanup would remove:")
 			}
-			_, _ = fmt.Fprintf(out, "  %s  %s  %s\n", s.Stage, it.Name, humanBytes(it.SizeBytes))
+			_, _ = fmt.Fprintf(termWriter(out), "  %s  %s  %s\n", s.Stage, it.Name, humanBytes(it.SizeBytes))
 			names = append(names, it.Name)
 			total += it.SizeBytes
 		}

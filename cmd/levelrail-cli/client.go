@@ -292,7 +292,6 @@ type (
 	roleResource               = apiclient.RoleResource
 
 	inviteResource       = apiclient.InviteResource
-	createInviteRequest  = apiclient.CreateInviteRequest
 	createInviteResponse = apiclient.CreateInviteResponse
 
 	policyResource           = apiclient.PolicyResource

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// riskyApprovedKey carries the approval a handler replays.
 type riskyApprovedKey struct{}
 
 // riskyProject reports whether the project of env opted in to second admin approval.
@@ -75,15 +77,23 @@ func approvalStateText(env store.Environment) string {
 }
 
 // riskyAppGate resolves the app's environment and returns it when the app's project opted in.
-func (rt *Router) riskyAppGate(ctx context.Context, envID string) (store.Environment, bool) {
+// An error means the gate could not be checked, so the caller must not go ahead.
+func (rt *Router) riskyAppGate(ctx context.Context, envID string) (store.Environment, bool, error) {
 	if envID == "" || rt.environments == nil {
-		return store.Environment{}, false
+		return store.Environment{}, false, nil
 	}
 	env, err := rt.environments.GetEnvironment(ctx, envID)
-	if err != nil || !rt.riskyProject(ctx, env.ProjectID) {
-		return store.Environment{}, false
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return store.Environment{}, false, nil
 	}
-	return env, true
+	if err != nil {
+		rt.logger.Error("api: read environment for approval failed", slog.String("error", err.Error()), slog.String("environment_id", envID))
+		return store.Environment{}, true, err
+	}
+	if !rt.riskyProject(ctx, env.ProjectID) {
+		return store.Environment{}, false, nil
+	}
+	return env, true, nil
 }
 
 // holdRiskyAction parks a delete or restore as an approval. It returns true when it
@@ -93,11 +103,24 @@ func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID,
 	if r.Context().Value(riskyApprovedKey{}) != nil {
 		return false
 	}
-	env, ok := rt.riskyAppGate(r.Context(), envID)
+	env, ok, err := rt.riskyAppGate(r.Context(), envID)
+	if err != nil {
+		writeError(w, http.StatusServiceUnavailable, "could not check whether this action needs approval, try again")
+		return true
+	}
 	if !ok {
 		return false
 	}
-	approval, ok := rt.requestDeployApproval(w, r, env, name, "", action, "", deployApprovalOptions{heldPath: heldPath})
+	// Not the app lock, which callers may hold: two identical requests at once must not both file.
+	defer lockAppName("approval/" + name)()
+	approval, ok, err := rt.pendingOwnApproval(r, store.DeployApproval{Action: action, ServiceName: name, EnvironmentID: env.ID, HeldPath: heldPath})
+	if err != nil {
+		rt.internalError(w, "api: find pending approval failed", err, slog.String("name", name))
+		return true
+	}
+	if !ok {
+		approval, ok = rt.requestDeployApproval(w, r, env, name, "", action, "", deployApprovalOptions{heldPath: heldPath})
+	}
 	if ok {
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 	}
@@ -111,7 +134,7 @@ func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval
 	if a.Action == store.DeployApprovalActionRestoreApp {
 		method, path, h = http.MethodPost, "/api/v1/recently-deleted/app/"+a.ServiceName+"/restore", rt.handleRestoreRecentlyDeleted
 	}
-	req := httptest.NewRequestWithContext(context.WithValue(ctx, riskyApprovedKey{}, true), method, path, nil)
+	req := httptest.NewRequestWithContext(context.WithValue(ctx, riskyApprovedKey{}, a), method, path, nil)
 	req.SetPathValue("name", a.ServiceName)
 	req.SetPathValue("kind", store.RecentlyDeletedApp)
 	rec := httptest.NewRecorder()
@@ -126,7 +149,9 @@ func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval
 	// A cleanup that failed or stayed unclear must reach the approver, the requester sees no answer.
 	var out deployApprovalDecisionResponse
 	var done struct {
-		Cleanup []removalResult `json:"cleanup"`
+		Cleanup     []removalResult   `json:"cleanup"`
+		VolumesKept []unremovedVolume `json:"volumes_kept"`
+		Status      string            `json:"status"`
 	}
 	if rec.Body.Len() > 0 {
 		if err := json.Unmarshal(rec.Body.Bytes(), &done); err != nil {
@@ -134,5 +159,7 @@ func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval
 		}
 	}
 	out.Cleanup = done.Cleanup
+	out.VolumesKept = done.VolumesKept
+	out.TeardownPending = done.Status == statusTeardownPending
 	return out, nil
 }

@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 )
 
@@ -60,6 +61,8 @@ func appsAlertsUsage(prog string) string {
   %[1]s apps alerts create <app> --kind log_archive_stale [flags]
   %[1]s apps alerts create <app> --kind backup_missing --backup-resource-kind database --backup-database-name NAME [flags]
   %[1]s apps alerts create <app> --kind backup_missing --backup-resource-kind volume --backup-volume-name NAME [flags]
+  %[1]s apps alerts create <app> --kind queue_backlog --metric queue:DATABASE/QUEUE --threshold N [--for-duration 5m] [flags]
+  %[1]s apps alerts create <app> --kind queue_failures --metric queue:DATABASE/QUEUE --for-duration 10m [--threshold N] [flags]
   %[1]s apps alerts create <app> --kind slo_burn --slo 99.9 [--slo-latency-ms N] [flags]
   %[1]s apps alerts slo <app> [--slo 99.9] [--slo-latency-ms N]
   %[1]s apps alerts template <app> [--profile-type web|worker|database] [--channel ID]
@@ -123,7 +126,7 @@ func printAlertRulesTable(out io.Writer, prog, app string, rules []alertRuleReso
 		_, _ = fmt.Fprintf(out, "no alert rules\ncreate one: %s apps alerts create %s --kind crashloop --restart-count-threshold 3 --restart-window 10m\n", prog, app)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tCONDITION\tENABLED\tFIRING")
 	for _, r := range rules {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%t\n", r.ID, r.Name, r.Kind, alertRuleCondition(r), r.Enabled, r.Firing)
@@ -136,6 +139,14 @@ func printAlertRulesTable(out io.Writer, prog, app string, rules []alertRuleReso
 // formatCondition.
 func alertRuleCondition(r alertRuleResource) string {
 	switch r.Kind {
+	case "queue_backlog":
+		cond := fmt.Sprintf("%s: more than %g waiting", r.Metric, r.Threshold)
+		if r.ForDuration != "" {
+			cond += " for " + r.ForDuration
+		}
+		return cond
+	case "queue_failures":
+		return fmt.Sprintf("%s: more than %g failed jobs in %s", r.Metric, r.Threshold, r.ForDuration)
 	case "threshold":
 		cond := fmt.Sprintf("%s %s %g", r.Metric, r.Comparator, r.Threshold)
 		if r.ForDuration != "" {
@@ -186,6 +197,10 @@ func alertRuleCondition(r alertRuleResource) string {
 		return "a database or app volume with no backup schedule, or scheduled but never run when backups.unprotected_alert_include_never_ran is on (platform-wide)"
 	case "backup_size_anomaly":
 		return "the newest backup far smaller than the ones before it, set by the backup.size_anomaly_percent setting (platform-wide)"
+	case "backup_duration":
+		return "the newest backup far slower than the ones before it, set by the backup.duration_regression_percent setting (platform-wide)"
+	case "replica_lag":
+		return "a database read copy behind by more than the databases.replica_lag_alert_seconds setting (platform-wide)"
 	case "deploy_duration_regression":
 		return "an app's build or deploy p50 grown past the alerts.duration_regression_percent setting over its own baseline, naming the stage (platform-wide)"
 	case "slo_burn":
@@ -227,6 +242,10 @@ Flags:
 // Split out of runAppsAlertsCreate to keep its cognitive complexity under the lint limit.
 func validateAppsAlertsCreateKind(kind, metric, comparator string, restartCountThreshold int, restartWindow, scheduledTaskID, backupResourceKind, backupDatabaseName, backupVolumeName string) error {
 	switch kind {
+	case "queue_backlog", "queue_failures":
+		if !strings.HasPrefix(metric, "queue:") {
+			return newValidationError("--metric queue:DATABASE/QUEUE is required for --kind %s", kind)
+		}
 	case "threshold":
 		if metric == "" {
 			return newValidationError("--metric is required for --kind threshold")
@@ -262,6 +281,8 @@ func validateAppsAlertsCreateKind(kind, metric, comparator string, restartCountT
 		// Platform-wide; fires while the newest scheduled audit chain verification found a break.
 	case "backup_unprotected", "backup_size_anomaly":
 		// Platform-wide; the ratio comes from the backup.size_anomaly_percent setting.
+	case "backup_duration", "replica_lag":
+		// Platform-wide; limits come from the backup.duration_regression_* and databases.replica_lag_alert_seconds settings.
 	case "deploy_duration_regression":
 		// Platform-wide; the ratio comes from the alerts.duration_regression_* settings.
 	case "slo_burn":
@@ -282,15 +303,25 @@ func validateAppsAlertsCreateKind(kind, metric, comparator string, restartCountT
 			return newValidationError("--backup-resource-kind must be \"database\" or \"volume\" for --kind backup_missing")
 		}
 	case "":
-		return newValidationError("--kind is required (threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn)")
+		return newValidationError("--kind is required (threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, backup_duration, replica_lag, deploy_duration_regression, queue_backlog, queue_failures, or slo_burn)")
 	default:
-		return newValidationError("--kind %q is not valid: must be threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn", kind)
+		return newValidationError("--kind %q is not valid: must be threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, backup_duration, replica_lag, deploy_duration_regression, queue_backlog, queue_failures, or slo_burn", kind)
 	}
 	return nil
 }
 
 // registerBackupMissingFlags wires up the three --backup-* flags shared,
 // flag for flag, by "apps alerts create" and "apps alerts update".
+const databaseRuleFlagUsage = "watch a database this app links instead of the app (--kind threshold, e.g. with a db_ metric)"
+
+// databaseRuleResourceID is the resource_id of a rule on a linked database, empty for the app itself.
+func databaseRuleResourceID(name string) string {
+	if name == "" {
+		return ""
+	}
+	return "database:" + name
+}
+
 func registerBackupMissingFlags(fs *flag.FlagSet) (resourceKind, databaseName, volumeName *string) {
 	var rk, db, vol string
 	fs.StringVar(&rk, "backup-resource-kind", "", "\"database\" or \"volume\" (--kind backup_missing only, required for that kind)")
@@ -331,16 +362,17 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 		disabled                                    bool
 	)
 	fs.StringVar(&name, "name", "", "display name for the rule (required)")
-	fs.StringVar(&kind, "kind", "", "rule kind: threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, slo_burn (required)")
-	fs.StringVar(&metric, "metric", "", "metric name (--kind threshold only, required for that kind)")
+	fs.StringVar(&kind, "kind", "", "rule kind: threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, backup_duration, replica_lag, deploy_duration_regression, slo_burn (required)")
+	fs.StringVar(&metric, "metric", "", "metric name (--kind threshold), or queue:DATABASE/QUEUE (--kind queue_backlog and queue_failures)")
 	fs.StringVar(&comparator, "comparator", "", "one of >, <, >=, <= (--kind threshold only, required for that kind)")
-	fs.Float64Var(&threshold, "threshold", 0, "threshold value (--kind threshold), or days for --kind cert_expiring (default 14)")
-	fs.StringVar(&forDuration, "for-duration", "", "how long the condition must hold before firing, e.g. \"2m\" (--kind threshold or domain_health only, optional); for --kind backup_missing, the overdue grace period past the schedule's own expected interval, e.g. \"6h\" (optional, defaults to 6h)")
+	fs.Float64Var(&threshold, "threshold", 0, "threshold value (--kind threshold), waiting or failed jobs (queue kinds), or days for --kind cert_expiring (default 14)")
+	fs.StringVar(&forDuration, "for-duration", "", "how long the condition must hold before firing, e.g. \"2m\" (--kind threshold, queue_backlog or domain_health, optional); for --kind queue_failures, the window to count failures in (required); for --kind backup_missing, the overdue grace period past the schedule's own expected interval, e.g. \"6h\" (optional, defaults to 6h)")
 	fs.IntVar(&restartCountThreshold, "restart-count-threshold", 0, "restart count (--kind crashloop) or consecutive-failure count (--kind scheduled_task_failure) that triggers firing, required for both kinds")
 	fs.StringVar(&restartWindow, "restart-window", "", "time window restarts are counted in, e.g. \"5m\" (--kind crashloop only, required for that kind)")
 	fs.StringVar(&scheduledTaskID, "scheduled-task-id", "", "which of this app's scheduled tasks to watch (--kind scheduled_task_failure only, required for that kind; see \"apps scheduled-tasks list\")")
 	backupResourceKindP, backupDatabaseNameP, backupVolumeNameP := registerBackupMissingFlags(fs)
-	fs.StringVar(&channelID, "channel-id", "", "attach an already-connected notification channel (see \"channels list\")")
+	database := fs.String("database", "", databaseRuleFlagUsage)
+	fs.StringVar(&channelID, "channel-id", "", "attach an already-connected notification channel, id or name (see \"channels list\")")
 	fs.StringVar(&notifyURL, "notify-url", "", "legacy alternative to --channel-id: a raw webhook URL/destination")
 	fs.StringVar(&notifyKind, "notify-kind", "", "legacy alternative to --channel-id: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip")
 	fs.BoolVar(&disabled, "disabled", false, "create the rule disabled (default: enabled)")
@@ -365,12 +397,17 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
+	if *database != "" && kind != "threshold" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--database only applies to --kind threshold"))
+	}
+
 	backupFields := resolveBackupMissingRequestFields(kind, appName, *backupResourceKindP, *backupDatabaseNameP, *backupVolumeNameP)
 	req := createAlertRuleRequest{
 		Name: name, Kind: kind, Metric: metric, Comparator: comparator, Threshold: threshold, ForDuration: forDuration,
 		RestartCountThreshold: restartCountThreshold, RestartWindow: restartWindow, ScheduledTaskID: scheduledTaskID,
 		ChannelID: channelID, NotifyURL: notifyURL, NotifyKind: notifyKind,
 		Enabled:            !disabled,
+		ResourceID:         databaseRuleResourceID(*database),
 		BackupResourceKind: backupFields.ResourceKind, BackupDatabaseName: backupFields.DatabaseName,
 		BackupServiceName: backupFields.ServiceName, BackupVolumeName: backupFields.VolumeName,
 	}
@@ -399,6 +436,7 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 func appsAlertsCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps alerts create <app> --name NAME --kind threshold --metric METRIC --comparator OP --threshold N [flags]
+  %[1]s apps alerts create <app> --name NAME --kind threshold --database DB --metric db_connections_total --comparator ">" --threshold 80 [flags]
   %[1]s apps alerts create <app> --name NAME --kind crashloop --restart-count-threshold N --restart-window DURATION [flags]
   %[1]s apps alerts create <app> --name NAME --kind cert_expiry [flags]
   %[1]s apps alerts create <app> --name NAME --kind patch_status [flags]
@@ -434,7 +472,7 @@ backup trails that schedule's own expected interval by more than
 
 Flags:
   --name string                        display name for the rule (required)
-  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn (required)
+  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, backup_duration, replica_lag, deploy_duration_regression, queue_backlog, queue_failures, or slo_burn (required)
   --metric string                      metric name (--kind threshold only)
   --comparator string                  >, <, >=, or <= (--kind threshold only)
   --threshold float                    threshold value (--kind threshold only)
@@ -447,7 +485,7 @@ Flags:
   --backup-resource-kind string        "database" or "volume" (--kind backup_missing only)
   --backup-database-name string        which database to watch (--kind backup_missing --backup-resource-kind database only)
   --backup-volume-name string          which of <app>'s own volumes to watch (--kind backup_missing --backup-resource-kind volume only)
-  --channel-id string                  attach an already-connected notification channel
+  --channel-id string                  attach an already-connected notification channel, id or name
   --notify-url string                  legacy alternative to --channel-id
   --notify-kind string                 legacy alternative to --channel-id
   --disabled                           create the rule disabled (default: enabled)
@@ -473,7 +511,7 @@ Accepts the same flags as "apps alerts create".
 
 Flags:
   --name string                        display name for the rule
-  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn
+  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, backup_duration, replica_lag, deploy_duration_regression, queue_backlog, queue_failures, or slo_burn
   --metric string                      metric name (--kind threshold only)
   --comparator string                  >, <, >=, or <= (--kind threshold only)
   --threshold float                    threshold value (--kind threshold only)
@@ -486,7 +524,8 @@ Flags:
   --backup-resource-kind string        "database" or "volume" (--kind backup_missing only)
   --backup-database-name string        which database to watch (--kind backup_missing --backup-resource-kind database only)
   --backup-volume-name string          which of <app>'s own volumes to watch (--kind backup_missing --backup-resource-kind volume only)
-  --channel-id string                  attach an already-connected notification channel
+  --database string                    watch a linked database instead of the app, empty to watch the app again
+  --channel-id string                  attach an already-connected notification channel, id or name
   --notify-url string                  legacy alternative to --channel-id
   --notify-kind string                 legacy alternative to --channel-id
   --disabled                           disable the rule, or enable it with --disabled=false

@@ -109,6 +109,7 @@
     "refused": "Отклонён",
     "awaiting_approval": "Ждёт одобрения",
     "unknown": "Неизвестно",
+    "rollingOut": "Развертывается",
     "deployedDown": "Развернуто, не работает"
   },
   "duration": "{{minutes}} мин {{seconds}} с",

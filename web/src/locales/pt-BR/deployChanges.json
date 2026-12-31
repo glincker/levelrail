@@ -1,0 +1,55 @@
+{
+  "slow": {
+    "title": "Rotas mais lentas",
+    "state": {
+      "too_few_requests": "Há poucas requisições para comparar. Uma rota precisa de pelo menos {{value}} antes e depois.",
+      "waiting": "Ainda coletando requisições após o deploy.",
+      "unavailable": "Não há dados de requisições, então as rotas não foram comparadas."
+    },
+    "compared": "Rotas comparadas: {{value}}. Com poucas requisições: {{skipped}}.",
+    "noneFound": "Nenhuma rota comparada ficou mais lenta.",
+    "percent": "{{value}}% mais lenta",
+    "times": "De {{before}} ms para {{after}} ms.",
+    "requests": "Requisições: {{before}} antes, {{after}} depois."
+  },
+  "api": {
+    "title": "Mudanças na API",
+    "notRead": "Nenhum documento de API foi lido para este deploy.",
+    "read": "Ler agora",
+    "reading": "Lendo",
+    "side": {
+      "no_document": "O app não publica um documento de API.",
+      "unreachable": "Não foi possível acessar o app.",
+      "none": "Nada foi lido."
+    },
+    "breakingCount": "Incompatíveis: {{value}}",
+    "breaking": "Incompatível",
+    "noChanges": "O documento da API não mudou.",
+    "truncated": "O documento era grande demais para comparar por inteiro.",
+    "kind": {
+      "endpoint_removed": "Endpoint removido",
+      "endpoint_added": "Endpoint adicionado",
+      "required_added": "Entrada obrigatória adicionada",
+      "required_removed": "Entrada obrigatória removida",
+      "response_removed": "Resposta removida",
+      "response_added": "Resposta adicionada"
+    },
+    "download": "Baixar documento da API",
+    "downloading": "Baixando"
+  },
+  "page": {
+    "title": "Verificação da página inicial",
+    "run": "Verificar agora",
+    "running": "Verificando",
+    "state": {
+      "none": "Este deploy ainda não tem verificação de página.",
+      "not_html": "A página inicial não é uma página HTML.",
+      "unreachable": "Não foi possível acessar a página inicial."
+    },
+    "insecure": "Endereços http inseguros em uma página https: {{value}}",
+    "size": "Página e seus próprios arquivos: {{total}} sem compressão, sendo HTML {{html}}.",
+    "partial": "Nem todos os arquivos foram medidos. Externos: {{external}}, ignorados: {{skipped}}.",
+    "files": "Arquivos carregados: {{value}}",
+    "notMeasured": "não medido"
+  }
+}

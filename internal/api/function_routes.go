@@ -4,13 +4,16 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -63,13 +66,31 @@ func (rt *Router) domainAttachedTo(ctx context.Context, domain string) (string, 
 	return "", nil
 }
 
+// functionGone reports that no app has this name any more, only its leftover rules.
+func (rt *Router) functionGone(ctx context.Context, name string) (bool, error) {
+	_, err := rt.apps.GetDesiredService(ctx, name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return true, nil
+	}
+	return false, err
+}
+
+// functionAppAvailable reports whether the caller holds ability on the domain app and it shares the
+// function's project. A deleted function has no scope left to compare, so only the domain app counts.
+func (rt *Router) functionAppAvailable(r *http.Request, gone bool, name, app, ability string) (bool, error) {
+	if gone {
+		return rt.callerCan(r, ability)(app), nil
+	}
+	return rt.linkedAppAvailable(r, name, app, ability)
+}
+
 // requireFunctionDomain returns the app that owns domain when the caller may deploy
 // it and it shares the function's project. A refusal reads like an unknown domain.
-func (rt *Router) requireFunctionDomain(w http.ResponseWriter, r *http.Request, name, domain string) (string, bool) {
+func (rt *Router) requireFunctionDomain(w http.ResponseWriter, r *http.Request, gone bool, name, domain string) (string, bool) {
 	owner, err := rt.domainAttachedTo(r.Context(), domain)
 	available := false
 	if err == nil && owner != "" {
-		available, err = rt.linkedAppAvailable(r, name, owner, AbilityDeploy)
+		available, err = rt.functionAppAvailable(r, gone, name, owner, AbilityDeploy)
 	}
 	if err != nil {
 		rt.internalError(w, "api: function route: check domain owner failed", err, slog.String("domain", domain))
@@ -112,7 +133,7 @@ func (rt *Router) handleSetFunctionRoute(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotFound, "function not found")
 		return
 	}
-	owner, ok := rt.requireFunctionDomain(w, r, name, domain)
+	owner, ok := rt.requireFunctionDomain(w, r, false, name, domain)
 	if !ok {
 		return
 	}
@@ -161,9 +182,142 @@ func isFunctionRule(f trafficpolicy.Forwarder) bool {
 	return strings.HasPrefix(f.Name, functionRulePrefix)
 }
 
+// storeForwarders writes the forwarder rules of domain, dropping the policy when none are left.
+func (rt *Router) storeForwarders(ctx context.Context, domain string, rules []trafficpolicy.Forwarder) error {
+	if len(rules) == 0 {
+		return rt.domainPolicy.store.DeleteDomainTrafficPolicy(ctx, domain, trafficpolicy.KindForwarders)
+	}
+	spec, err := json.Marshal(trafficpolicy.Forwarders{Rules: rules})
+	if err != nil {
+		return err
+	}
+	return rt.domainPolicy.store.SetDomainTrafficPolicy(ctx, domain, trafficpolicy.KindForwarders, spec)
+}
+
+// cutFunctionRules removes the rules of function name on domain (one path, or all when path is "")
+// and returns them.
+func (rt *Router) cutFunctionRules(ctx context.Context, domain, name, path string) ([]trafficpolicy.Forwarder, error) {
+	fw, err := rt.loadForwarders(ctx, domain)
+	if err != nil {
+		return nil, err
+	}
+	var kept, cut []trafficpolicy.Forwarder
+	for _, f := range fw.Rules {
+		if f.Name == functionRuleName(name) && (path == "" || f.Match.Path == path) {
+			cut = append(cut, f)
+			continue
+		}
+		kept = append(kept, f)
+	}
+	if len(cut) == 0 {
+		return nil, nil
+	}
+	if err := rt.storeForwarders(ctx, domain, kept); err != nil {
+		return nil, err
+	}
+	return cut, nil
+}
+
+// parkedFunctionRoute is a route of a deleted function, kept on the undo entry with the app that held its domain.
+type parkedFunctionRoute struct {
+	Domain string                  `json:"domain"`
+	Owner  string                  `json:"owner"`
+	Rule   trafficpolicy.Forwarder `json:"rule"`
+}
+
+// undoFunctionRoutes lists name's routes for the undo entry.
+func (rt *Router) undoFunctionRoutes(ctx context.Context, name string) []parkedFunctionRoute {
+	warn := func(err error) {
+		rt.logger.Warn("api: delete app: list function routes failed", slog.String("error", err.Error()), slog.String("name", name))
+	}
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		warn(err)
+		return nil
+	}
+	var out []parkedFunctionRoute
+	seen := map[string]bool{}
+	for _, s := range svcs {
+		for _, d := range s.Domains {
+			if seen[d] {
+				continue
+			}
+			seen[d] = true
+			fw, err := rt.loadForwarders(ctx, d)
+			if err != nil {
+				warn(err)
+				continue
+			}
+			for _, f := range fw.Rules {
+				if f.Name == functionRuleName(name) {
+					out = append(out, parkedFunctionRoute{Domain: d, Owner: s.Name, Rule: f})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// removeAppFunctionRoutes drops the routes of a deleted app, which would otherwise answer 502. own are
+// its domains, no longer listed once it is gone.
+func (rt *Router) removeAppFunctionRoutes(ctx context.Context, name string, own []string) {
+	warn := func(msg string, err error) {
+		rt.logger.Warn("api: delete app: "+msg, slog.String("error", err.Error()), slog.String("name", name))
+	}
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		warn("list apps for function routes failed", err)
+	}
+	domains := slices.Clone(own)
+	for _, s := range svcs {
+		domains = append(domains, s.Domains...)
+	}
+	slices.Sort(domains)
+	for _, d := range slices.Compact(domains) {
+		if _, err := rt.cutFunctionRules(ctx, d, name, ""); err != nil {
+			warn("remove function route on "+d+" failed", err)
+		}
+	}
+}
+
+// restoreAppFunctionRoutes puts parked routes back. A domain that left the app holding it at delete,
+// or a path taken since, is left alone.
+func (rt *Router) restoreAppFunctionRoutes(ctx context.Context, name string, parked []parkedFunctionRoute) {
+	if len(parked) == 0 {
+		return
+	}
+	warn := func(msg string, err error) {
+		rt.logger.Warn("api: restore app: "+msg, slog.String("error", err.Error()), slog.String("name", name))
+	}
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		warn("list apps for function routes failed", err)
+		return
+	}
+	for _, p := range parked {
+		held := slices.ContainsFunc(svcs, func(s store.DesiredService) bool {
+			return s.Name == p.Owner && slices.Contains(s.Domains, p.Domain)
+		})
+		if !held || p.Rule.Name != functionRuleName(name) {
+			continue
+		}
+		fw, err := rt.loadForwarders(ctx, p.Domain)
+		if err != nil {
+			warn("read function routes on "+p.Domain+" failed", err)
+			continue
+		}
+		if slices.ContainsFunc(fw.Rules, func(f trafficpolicy.Forwarder) bool { return f.Match.Path == p.Rule.Match.Path }) {
+			continue
+		}
+		if err := rt.storeForwarders(ctx, p.Domain, upsertFunctionRule(fw.Rules, p.Rule)); err != nil {
+			warn("restore function route on "+p.Domain+" failed", err)
+		}
+	}
+}
+
 // functionRoutes returns the routes of one function on domains whose app the caller
 // holds ability on. hidden reports that it also has routes on other domains.
-func (rt *Router) functionRoutes(r *http.Request, name, ability string) (out []FunctionRoute, hidden bool, err error) {
+func (rt *Router) functionRoutes(r *http.Request, gone bool, name, ability string) (out []FunctionRoute, hidden bool, err error) {
 	ctx := r.Context()
 	svcs, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -190,7 +344,7 @@ func (rt *Router) functionRoutes(r *http.Request, name, ability string) (out []F
 			if len(found) == 0 {
 				continue
 			}
-			available, err := rt.linkedAppAvailable(r, name, s.Name, ability)
+			available, err := rt.functionAppAvailable(r, gone, name, s.Name, ability)
 			if err != nil {
 				return nil, false, err
 			}
@@ -208,7 +362,13 @@ const functionRoutesNotFound = "function route not found"
 
 // handleListFunctionRoutes handles GET /api/v1/functions/{name}/route.
 func (rt *Router) handleListFunctionRoutes(w http.ResponseWriter, r *http.Request) {
-	routes, hidden, err := rt.functionRoutes(r, r.PathValue("name"), AbilityRead)
+	name := r.PathValue("name")
+	gone, err := rt.functionGone(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: list function routes failed", err)
+		return
+	}
+	routes, hidden, err := rt.functionRoutes(r, gone, name, AbilityRead)
 	if err != nil {
 		rt.internalError(w, "api: list function routes failed", err)
 		return
@@ -226,12 +386,19 @@ func (rt *Router) handleDeleteFunctionRoute(w http.ResponseWriter, r *http.Reque
 	name := r.PathValue("name")
 	wantDomain := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("domain")))
 	wantPath := strings.TrimRight(strings.TrimSpace(r.URL.Query().Get("path")), "/")
+	// Held to the end, so a same-name function created meanwhile keeps its own route.
+	defer lockAppName(name)()
+	gone, err := rt.functionGone(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: delete function route failed", err)
+		return
+	}
 	if wantDomain != "" {
-		if _, ok := rt.requireFunctionDomain(w, r, name, wantDomain); !ok {
+		if _, ok := rt.requireFunctionDomain(w, r, gone, name, wantDomain); !ok {
 			return
 		}
 	}
-	routes, hidden, err := rt.functionRoutes(r, name, AbilityDeploy)
+	routes, hidden, err := rt.functionRoutes(r, gone, name, AbilityDeploy)
 	if err != nil {
 		rt.internalError(w, "api: delete function route failed", err)
 		return
@@ -249,37 +416,17 @@ func (rt *Router) handleDeleteFunctionRoute(w http.ResponseWriter, r *http.Reque
 	}
 	removed := 0
 	for domain := range byDomain {
-		fw, err := rt.loadForwarders(r.Context(), domain)
+		cut, err := rt.cutFunctionRules(r.Context(), domain, name, wantPath)
 		if err != nil {
 			rt.internalError(w, "api: delete function route failed", err, slog.String("domain", domain))
 			return
 		}
-		kept := fw.Rules[:0]
-		for _, f := range fw.Rules {
-			if f.Name == functionRuleName(name) && (wantPath == "" || f.Match.Path == wantPath) {
-				removed++
-				continue
-			}
-			kept = append(kept, f)
-		}
-		if len(kept) == 0 {
-			err = rt.domainPolicy.store.DeleteDomainTrafficPolicy(r.Context(), domain, trafficpolicy.KindForwarders)
-		} else {
-			var spec []byte
-			spec, err = json.Marshal(trafficpolicy.Forwarders{Rules: kept})
-			if err == nil {
-				err = rt.domainPolicy.store.SetDomainTrafficPolicy(r.Context(), domain, trafficpolicy.KindForwarders, spec)
-			}
-		}
-		if err != nil {
-			rt.internalError(w, "api: delete function route failed", err, slog.String("domain", domain))
-			return
-		}
+		removed += len(cut)
 	}
 	if removed > 0 {
 		rt.nudgeReconciler()
 	}
-	rest, _, err := rt.functionRoutes(r, name, AbilityDeploy)
+	rest, _, err := rt.functionRoutes(r, gone, name, AbilityDeploy)
 	if err != nil {
 		rt.internalError(w, "api: delete function route failed", err)
 		return

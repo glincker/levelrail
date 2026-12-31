@@ -23,6 +23,7 @@ export default function RollbackQuickDialog({
   const { data: app } = useApp(appName)
   const protectedEnv = useProtectedEnvironment(app)
   const [ack, setAck] = useState(false)
+  const [schemaBlocked, setSchemaBlocked] = useState(false)
   const { rollback, blocked, pending } = useRollbackAttempt(
     appName,
     protectedEnv,
@@ -40,7 +41,7 @@ export default function RollbackQuickDialog({
       consequences={[t('rollbackConfirm.consequence', { ref })]}
       confirmLabel={t('rollbackConfirm.confirm')}
       tone="destructive"
-      confirmDisabled={blocked}
+      confirmDisabled={blocked || schemaBlocked}
       onConfirm={() => {
         // Unmounting first would drop the result callbacks, so close once settled.
         rollback(attempt, { onSettled: onClose })
@@ -54,6 +55,7 @@ export default function RollbackQuickDialog({
         />
       ) : null}
       <RollbackImpactPanel
+        onBlockedChange={setSchemaBlocked}
         appName={appName}
         targetDeployId={attempt.id}
         enabled

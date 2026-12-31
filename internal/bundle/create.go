@@ -55,6 +55,7 @@ func Create(ctx context.Context, o Options) (*Manifest, error) {
 	if o.Out == "" {
 		return nil, errors.New("--out is required")
 	}
+	o.Signer.Version = tag
 	refs, err := ImageSet(o.AgentName, tag, o.Templates)
 	if err != nil {
 		return nil, err

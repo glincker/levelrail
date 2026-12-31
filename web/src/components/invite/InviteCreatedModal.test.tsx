@@ -34,7 +34,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function renderModal(link: string, onOpenChange = vi.fn()) {
+function renderModal(
+  link: string,
+  onOpenChange = vi.fn(),
+  emailQueued?: boolean,
+) {
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.reject(new Error('offline'))),
@@ -49,6 +53,7 @@ function renderModal(link: string, onOpenChange = vi.fn()) {
             email: 'a@example.com',
             role: 'viewer',
             link,
+            email_queued: emailQueued,
             created_at: '2026-01-01T00:00:00Z',
             expires_at: '2026-01-08T00:00:00Z',
           } as Parameters<typeof InviteCreatedModal>[0]['invite']
@@ -80,6 +85,10 @@ describe('InviteCreatedModal', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
     await userEvent.keyboard('{Escape}')
     expect(onOpenChange.mock.calls[0]?.[0]).toBe(false)
+  })
+  it('says to share the link when the server emailed nothing', () => {
+    renderModal('https://dash.example.com/invite/x', vi.fn(), false)
+    expect(screen.getByText(/No email was sent/)).toBeInTheDocument()
   })
   it('shows no fix for a public HTTPS link', () => {
     renderModal('https://dash.example.com/invite/x')

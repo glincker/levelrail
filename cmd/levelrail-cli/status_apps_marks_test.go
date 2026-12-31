@@ -15,7 +15,7 @@ func TestPrintStatusAppsMarksHealth(t *testing.T) {
 	var out bytes.Buffer
 	printStatusApps(&out, style, "lr", rows, time.Now())
 	got := out.String()
-	for _, want := range []string{"Failed\x1b[", "Running\x1b[", "next: lr status api"} {
+	for _, want := range []string{"Failed\x1b[", "Running\x1b[", "next: lr apps diagnose api --fix"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("table = %q, want %q", got, want)
 		}

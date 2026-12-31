@@ -86,7 +86,7 @@ func runSQLSchedulesList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no scheduled SQL")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, sqlScheduleHeader)
 		for _, s := range rows {
 			_, _ = fmt.Fprintln(tw, sqlScheduleLine(s))
@@ -140,7 +140,7 @@ func listAllSQLSchedules(c dbAccessCall) int {
 			_, _ = fmt.Fprintln(c.stdout, "no scheduled SQL")
 			return
 		}
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DATABASE\t"+sqlScheduleHeader)
 		for _, r := range rows {
 			_, _ = fmt.Fprintln(tw, safeTerminalText(r.Database)+"\t"+sqlScheduleLine(r.SQLSchedule))
@@ -162,7 +162,7 @@ func runSQLSchedulesAdd(prog string, args []string, stdout, stderr io.Writer, lo
 	var write bool
 	c, code, ok := parseDBAccess(prog, "databases sql-schedules add", "databases sql-schedules add <database> --name N --cron \"0 3 * * *\" (--sql \"...\" | --sql-file F) [--timezone Z] [--write --confirm <database>] [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&req.Name, "name", "", "name for the scheduled statement (1 to 120 characters)")
-		fs.StringVar(&req.Cron, "cron", "", "five field cron expression, such as \"0 3 * * *\"")
+		fs.StringVar(&req.Cron, "cron", "", "five field cron expression, such as \"0 3 * * *\""+scheduleWordsHelp)
 		fs.StringVar(&req.Timezone, "timezone", "UTC", "timezone of the cron expression, such as Europe/Berlin")
 		fs.StringVar(&sql, "sql", "", "the statement text")
 		fs.StringVar(&file, "sql-file", "", "read the statement from a file (up to 64 KiB)")
@@ -179,6 +179,10 @@ func runSQLSchedulesAdd(prog string, args []string, stdout, stderr io.Writer, lo
 	if strings.TrimSpace(req.Name) == "" || req.Cron == "" {
 		return c.fail(errors.New("--name and --cron are required"))
 	}
+	words, werr := scheduleFromWords("cron", &req.Cron)
+	if werr != nil {
+		return c.fail(werr)
+	}
 	create := c.client.CreateSQLSchedule
 	if write {
 		if req.Confirm != c.rest[0] {
@@ -190,6 +194,7 @@ func runSQLSchedulesAdd(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return c.fail(fmt.Errorf("schedule SQL on database %q: %w", c.rest[0], err))
 	}
+	words.print(stderr, s.Timezone)
 	return c.result(s, func() {
 		_, _ = fmt.Fprintf(stdout, "scheduled %s (id %s), next run %s\n", oneLine(s.Name, 60), safeTerminalText(s.ID), sqlScheduleTime(s.NextRunAt))
 	})
@@ -214,7 +219,7 @@ func runSQLSchedulesRuns(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "no runs yet")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DUE\tSTATUS\tROWS\tTOOK\tREASON")
 		for _, r := range runs {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", sqlScheduleTime(&r.DueAt), safeTerminalText(r.Status), sqlRunRows(r), time.Duration(r.DurationMs)*time.Millisecond, oneLine(r.Reason, 160))
@@ -244,7 +249,7 @@ func sqlRunRows(r apiclient.SQLRun) string {
 }
 
 func printSQLRunSample(w io.Writer, s apiclient.SQLRunSample) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	line := func(n int, cell func(int) string) {
 		cells := make([]string, n)
 		for i := range cells {

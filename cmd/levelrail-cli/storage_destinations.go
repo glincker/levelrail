@@ -77,7 +77,7 @@ func runStorageDefault(prog string, args []string, stdout, stderr io.Writer, loo
 		for _, d := range defaults.Defaults {
 			byClass[d.DataClass] = d
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DATA CLASS\tDESTINATION")
 		for _, class := range defaults.Classes {
 			target := "-"

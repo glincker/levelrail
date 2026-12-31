@@ -373,7 +373,8 @@
       "move": "Déplacer vers une autre application",
       "park": "Déconnecter (mettre en attente)",
       "delete": "Supprimer le domaine",
-      "primary": "Principal"
+      "primary": "Principal",
+      "rename": "Renommer"
     },
     "flag": {
       "waf": "WAF activé",
@@ -1155,6 +1156,13 @@
     "target": {
       "apps": "Applications",
       "staticSites": "Sites statiques"
+    },
+    "rename": {
+      "title": "Renommer {{domain}}",
+      "body": "La commande ajoute le nouveau nom, attend qu'il réponde en HTTPS, déplace les variables qui contiennent l'ancien nom, redémarre l'application, attend qu'elle soit saine, puis redirige l'ancien nom et met à jour ses moniteurs de disponibilité. Elle s'arrête si elle ne peut pas prouver que le nouveau nom est aussi protégé que l'ancien, ou qu'il atteint ce serveur.",
+      "newLabel": "Nouveau domaine",
+      "dryRun": "La commande ci-dessous contient --dry-run : elle affiche le plan sans rien modifier. Retirez-le pour renommer.",
+      "copy": "Copier la commande"
     }
   },
   "parked": {
@@ -1817,5 +1825,57 @@
     "remove": "Retirer le fichier",
     "removed": "{{file}} retiré",
     "served_many": "{{count}} fichiers servis"
+  },
+  "dnsHint": {
+    "label": "État DNS",
+    "checking": "Vérification DNS…",
+    "here": "Pointe vers ce serveur.",
+    "elsewhere": "Pointe vers {{actual}}, mais ce serveur est {{expected}}.",
+    "missing": "Pas encore d'enregistrement. Ajoutez :",
+    "unknown": "Impossible à dire : la requête DNS a échoué.",
+    "proxied": "Impossible à dire : un proxy se trouve devant ce nom.",
+    "noAddress": "Impossible à dire : l'adresse de ce serveur est inconnue.",
+    "copy": "Copier {{value}}",
+    "copied": "Copié",
+    "more_one": "{{count}} autre nom non vérifié.",
+    "more_other": "{{count}} autres noms non vérifiés."
+  },
+  "expiry": {
+    "today": "Aujourd'hui",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "label": "Expiration des certificats sur {{days}} jours",
+    "summary_one": "Expiration : {{count}} certificat, {{expiring}} expirant bientôt ou expirés",
+    "summary_other": "Expiration : {{count}} certificats, {{expiring}} expirant bientôt ou expirés",
+    "mark": {
+      "ok_one": "{{domain}} : {{count}} jour restant",
+      "ok_other": "{{domain}} : {{count}} jours restants",
+      "expiring_one": "{{domain}} : expire bientôt, {{count}} jour restant",
+      "expiring_other": "{{domain}} : expire bientôt, {{count}} jours restants",
+      "expired_one": "{{domain}} : expiré depuis {{count}} jour",
+      "expired_other": "{{domain}} : expiré depuis {{count}} jours"
+    },
+    "group": "{{count}} certificats, {{expired}} expirés, {{expiring}} expirent bientôt",
+    "more": "et {{count}} autres"
+  },
+  "clientCert": {
+    "row": "Certificat client",
+    "on": "Certificat client requis",
+    "off": "Aucun certificat client",
+    "refused": "CA illisible, tous les visiteurs sont refusés",
+    "add": "Exiger un certificat client",
+    "manage": "Gérer",
+    "close": "Masquer",
+    "caLabel": "Certificat de l'autorité (PEM)",
+    "help": "Seuls les visiteurs munis d'un certificat signé par cette autorité peuvent se connecter. Collez des certificats publics, jamais une clé privée. Les autres adresses de l'application ne sont pas couvertes.",
+    "keyPasted": "Ceci contient une clé privée. Collez uniquement le certificat de l'autorité.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "remove": "Retirer l'exigence",
+    "removeTitle": "Ne plus exiger de certificat sur {{domain}} ?",
+    "removeBody": "Toute personne qui atteint {{domain}} pourra l'ouvrir sans certificat.",
+    "confirmTitle": "Exiger un certificat client sur {{domain}} ?",
+    "confirmBody": "Ceci active le SNI strict pour tous les domaines de ce serveur. Une requête dont le nom de serveur TLS diffère de l'en-tête Host, ou qui n'en envoie aucun (certains proxys externes et contrôles de santé), est refusée avec 421.",
+    "pending": "Enregistré, mais pas encore appliqué par la bordure."
   }
 }

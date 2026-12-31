@@ -44,7 +44,7 @@ func (rt *Router) checkFinalImageRepo(ctx context.Context, name, repo string, cl
 		}
 	}
 	if other := imageRepoOwner(all, name, norm); other != "" {
-		return http.StatusConflict, imageRepoTakenMsg(repo, other)
+		return http.StatusConflict, imageRepoTakenMsg(ctx, repo, other)
 	}
 	var owner string
 	if claim {
@@ -56,7 +56,7 @@ func (rt *Router) checkFinalImageRepo(ctx context.Context, name, repo string, cl
 		return http.StatusInternalServerError, "could not verify the image repo is unused"
 	}
 	if owner != "" && owner != name {
-		return http.StatusConflict, imageRepoTakenMsg(repo, owner)
+		return http.StatusConflict, imageRepoTakenMsg(ctx, repo, owner)
 	}
 	return 0, ""
 }
@@ -95,6 +95,10 @@ func (rt *Router) checkRunImage(ctx context.Context, name, image string, sibling
 	}
 	if owner == "" || owner == name {
 		return 0, ""
+	}
+	if appLabelFor(ctx, owner) == hiddenAppLabel {
+		return http.StatusConflict, "image " + image + " was built on this server for another app, so app " + name +
+			" cannot use it. Push the image to a registry and use that reference."
 	}
 	return http.StatusConflict, "image " + image + " was built on this server for app " + owner + ", so app " + name +
 		" cannot use it. Promote or clone app " + owner + " instead, or push the image to a registry and use that reference."
@@ -146,6 +150,8 @@ func (rt *Router) localImageOwner(ctx context.Context, name, repo string, named 
 
 // AdmitRunImage is checkRunImage for the prebuilt image a spec file names.
 func (rt *Router) AdmitRunImage(ctx context.Context, name, image string) error {
+	// The refusal is stored on the deploy, whose readers may not read the other app.
+	ctx = withAppViewer(ctx, nil)
 	if st, msg := rt.checkRunImage(ctx, name, image); st != 0 {
 		return errors.New(msg)
 	}
@@ -155,6 +161,7 @@ func (rt *Router) AdmitRunImage(ctx context.Context, name, image string) error {
 // AdmitBuildRepo claims the repo a spec deploy is about to build into, so no app can write another app's tags.
 // release undoes a new claim when the deploy left no app behind.
 func (rt *Router) AdmitBuildRepo(ctx context.Context, name, repo string) (release func(), err error) {
+	ctx = withAppViewer(ctx, nil)
 	had, err := rt.apps.ImageRepoOwner(ctx, normalizeImageRepo(repo))
 	if err != nil {
 		return nil, fmt.Errorf("check image repo %q: %w", repo, err)
@@ -173,8 +180,21 @@ func (rt *Router) checkServiceImageRepo(ctx context.Context, svc store.DesiredSe
 	return rt.checkFinalImageRepo(ctx, svc.Name, rt.ownImageRepo(ctx, svc.Name, svc.Image), true)
 }
 
-func imageRepoTakenMsg(repo, other string) string {
-	return "image repo " + repo + " is already used by app " + other + ", choose a different image_repo"
+type appViewerKey struct{}
+
+// withAppViewer sets which app names a refusal built from ctx may show; nil shows none.
+func withAppViewer(ctx context.Context, canSee func(string) bool) context.Context {
+	return context.WithValue(ctx, appViewerKey{}, canSee)
+}
+
+// appLabelFor names app only to a viewer who can read it; work with no viewer never does.
+func appLabelFor(ctx context.Context, app string) string {
+	canSee, _ := ctx.Value(appViewerKey{}).(func(string) bool)
+	return visibleAppLabel(canSee, app, "app "+app)
+}
+
+func imageRepoTakenMsg(ctx context.Context, repo, other string) string {
+	return "image repo " + repo + " is already used by " + appLabelFor(ctx, other) + ", choose a different image_repo"
 }
 
 // imageRepoOwner compares the derived repo of every other app, both sides normalized.

@@ -1,6 +1,9 @@
 package alerting
 
-import "strings"
+import (
+	"github.com/glincker/levelrail/internal/store"
+	"strings"
+)
 
 // App names the one app a rule is about, or "" when it reads as a platform alert.
 func (r Rule) App() string {
@@ -12,6 +15,14 @@ func (r Rule) App() string {
 		return ""
 	}
 	return strings.TrimPrefix(r.ResourceID, "service:")
+}
+
+// subjectResource is the resource routes and push audiences follow: a database rule belongs to its owner app.
+func (r Rule) subjectResource() string {
+	if r.OwnerApp != "" && strings.HasPrefix(r.ResourceID, store.DatabaseResourcePrefix) {
+		return "service:" + r.OwnerApp
+	}
+	return r.ResourceID
 }
 
 // target is the resource a notification, its logs and its changes are about.

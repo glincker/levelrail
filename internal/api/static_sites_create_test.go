@@ -140,11 +140,23 @@ func deployRouter(t *testing.T) (*Router, *store.DB, *http.Cookie) {
 	return rt, db, loginTestSession(t, rt, db)
 }
 
+// holdFirstBuild keeps the started build from recording an attempt of its own before the test ends.
+func holdFirstBuild(t *testing.T, rt *Router) {
+	t.Helper()
+	stop := make(chan struct{})
+	t.Cleanup(func() { close(stop) })
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) {
+		<-stop
+		return "", errors.New("test ended")
+	}
+}
+
 func TestHandleCreateStaticSiteDeployID(t *testing.T) {
 	const body = `{"name":"dsite","deploy":true,"git":{"repo_url":"https://git.invalid/org/site.git"}}`
 	t.Run("returned when the attempt appears", func(t *testing.T) {
 		t.Setenv(EnvPagesDeployIDWait, "5s")
 		rt, db, cookie := deployRouter(t)
+		holdFirstBuild(t, rt)
 		go func() {
 			for i := 0; i < 100; i++ {
 				time.Sleep(50 * time.Millisecond)
@@ -166,6 +178,7 @@ func TestHandleCreateStaticSiteDeployID(t *testing.T) {
 	t.Run("omitted without error when none appears", func(t *testing.T) {
 		t.Setenv(EnvPagesDeployIDWait, "200ms")
 		rt, _, cookie := deployRouter(t)
+		holdFirstBuild(t, rt)
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/static-sites", body))
 		var got createStaticSiteResponse

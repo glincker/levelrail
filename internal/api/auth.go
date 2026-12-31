@@ -1073,6 +1073,10 @@ func (rt *Router) withDomainClaimCaller(next http.HandlerFunc) http.HandlerFunc 
 		// Resolved here, not lazily: the store asks inside a write transaction, where a lookup would wait on its lock.
 		root := rt.callerIsRoot(r)
 		ctx := store.WithDomainClaimCaller(withCloudflareCaller(r.Context(), func() bool { return root }), func() bool { return root }, defaultProjectFor(r, ""))
+		ctx = withAppViewer(ctx, func(app string) bool {
+			canSee := rt.appCanSee(r)
+			return canSee != nil && canSee(app)
+		})
 		next(w, r.WithContext(store.WithPlatformHosts(ctx, rt.platformHostSet)))
 	}
 }

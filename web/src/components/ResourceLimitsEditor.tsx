@@ -45,6 +45,9 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
 import { NodeCapacityHint } from './NodeCapacityHint'
+import { AppLimitBar } from './LimitBar'
+import { SaveEffect } from './SaveEffect'
+import { resourceSetting } from '../lib/saveEffects'
 
 // Unit choice: memory is collected as a single whole-number MiB field
 // rather than a "value + unit" pair. formatBytes (lib/format.ts) already
@@ -486,6 +489,12 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                             })}
                           </p>
                         ) : null}
+                        <AppLimitBar
+                          appName={app.name}
+                          nodeId={app.node_id}
+                          dimension="memory"
+                          value={memoryMib}
+                        />
                         <NodeCapacityHint
                           nodeId={app.node_id}
                           dimension="memory"
@@ -553,6 +562,12 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                         />
                         <FieldError
                           errors={[translated(formState.errors.cpuCores)]}
+                        />
+                        <AppLimitBar
+                          appName={app.name}
+                          nodeId={app.node_id}
+                          dimension="cpu"
+                          value={cpuCores}
                         />
                         <NodeCapacityHint
                           nodeId={app.node_id}
@@ -719,6 +734,24 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
               </div>
             </CollapsiblePanel>
           </Collapsible>
+          <SaveEffect
+            setting={resourceSetting({
+              readOnlyRoot: Boolean(formState.dirtyFields.readOnlyRoot),
+              gpu: Boolean(
+                formState.dirtyFields.gpuMode || formState.dirtyFields.gpuCount,
+              ),
+              limitRemoved: (
+                [
+                  'memoryEnabled',
+                  'cpuEnabled',
+                  'swapEnabled',
+                  'cpusetEnabled',
+                ] as const
+              ).some((k) => formState.dirtyFields[k] && !getValues(k)),
+            })}
+            dirty={formState.isDirty}
+            copies={app.replicas}
+          />
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending

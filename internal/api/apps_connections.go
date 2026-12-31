@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/reconcile/database"
@@ -117,7 +118,7 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 		}
 	}
 
-	if rt.refuseModelOwned(w, r, name, envVar) {
+	if rt.refuseModelOwned(w, r, name, envVar) || rt.refuseBindMountRun(w, r, svc.BindMounts, envrules.RunsCode(envVar)) {
 		return
 	}
 

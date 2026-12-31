@@ -93,5 +93,8 @@ describe('ApprovalConfirm step up', () => {
     expect(
       await screen.findByText(/Repository webhook, DNS records/),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Delete approval' }),
+    ).toBeInTheDocument()
   })
 })

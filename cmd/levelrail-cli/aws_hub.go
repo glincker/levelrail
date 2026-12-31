@@ -116,7 +116,7 @@ func printAWSStatus(w io.Writer, h apiclient.AWSHub) {
 }
 
 func printAWSInventory(w io.Writer, p apiclient.AWSInventoryPage) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tLOCATION")
 	for _, it := range p.Items {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", it.ID, orDash(it.Name), orDash(it.Status), orDash(it.Location))

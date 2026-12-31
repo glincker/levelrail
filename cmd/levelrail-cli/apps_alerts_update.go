@@ -36,6 +36,10 @@ func alertUpdateBody(fs *flag.FlagSet, appName string, noise *alertNoiseFlags, s
 	if f, ok := set["disabled"]; ok {
 		body["enabled"] = f.Value.String() != "true"
 	}
+	// An empty --database moves the rule back to the app.
+	if f, ok := set["database"]; ok {
+		body["resource_id"] = databaseRuleResourceID(f.Value.String())
+	}
 	// A volume belongs to the app in the URL, the same as on create.
 	if _, ok := set["backup-volume-name"]; ok {
 		body["backup_service_name"] = appName
@@ -73,7 +77,8 @@ func runAppsAlertsUpdate(prog string, args []string, stdout, stderr io.Writer, l
 	fs.String("restart-window", "", "time window restarts are counted in, e.g. \"5m\"")
 	fs.String("scheduled-task-id", "", "which of this app's scheduled tasks to watch")
 	registerBackupMissingFlags(fs)
-	fs.String("channel-id", "", "notification channel id, empty to detach (see \"channels list\")")
+	fs.String("database", "", databaseRuleFlagUsage+", empty to watch the app again")
+	fs.String("channel-id", "", "notification channel id or name, empty to detach (see \"channels list\")")
 	fs.String("notify-url", "", "legacy alternative to --channel-id: a raw webhook URL/destination")
 	fs.String("notify-kind", "", "legacy alternative to --channel-id, see \"apps alerts create\"")
 	fs.Bool("disabled", false, "disable the rule, or enable it with --disabled=false")

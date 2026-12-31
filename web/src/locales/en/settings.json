@@ -714,6 +714,10 @@
       "own-certificates": {
         "title": "Own certificates",
         "description": "Your own wildcard and internal CA certificates, served to every host they cover."
+      },
+      "time-machine": {
+        "title": "Time machine",
+        "description": "Every version of this server, with restore."
       }
     },
     "search": "Search settings",
@@ -986,7 +990,9 @@
     },
     "expires": "expires {{when}}",
     "revoke": "Revoke",
-    "revoked": "Pairing revoked"
+    "revoked": "Pairing revoked",
+    "revokeTitle": "Revoke this pairing code?",
+    "revokeBody": "Code {{id}} stops working. Whoever was about to use it needs a new one."
   },
   "securityPage": {
     "eyebrow": "Account",
@@ -2373,7 +2379,7 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Connect an AI agent to this instance through MCP, and manage the tokens it uses.",
+    "description": "Connect an AI agent to this instance with the CLI or MCP, and manage the tokens it uses.",
     "connector": {
       "title": "Connect an AI agent",
       "description": "Three steps: pick your tool, create a limited token, watch it connect.",
@@ -2674,7 +2680,9 @@
     "saved": "Package registry \"{{name}}\" added.",
     "test": "Test",
     "remove": "Remove {{name}}",
-    "mountAs": "secret id {{id}}"
+    "mountAs": "secret id {{id}}",
+    "pickProject": "Select a project",
+    "pickApp": "Select an app"
   },
   "storagePage": {
     "gcsHmacHint": "Use an HMAC key, not a service account JSON. In Google Cloud, open Cloud Storage, Settings, Interoperability and create a key for a service account that can write to the bucket.",
@@ -2688,6 +2696,8 @@
     "logArchiveBody": "Ships node-local logs to a destination on a schedule. Apps with their own policy (app Logs, Archive tab) are kept separate."
   },
   "doctorPage": {
+    "notApplicable_one": "{{count}} check does not apply on this Mac",
+    "notApplicable_other": "{{count}} checks do not apply on this Mac",
     "title": "Doctor",
     "description": "One health check for this server: Docker, disk, ports, certificates, backups, nodes and more. The CLI doctor command runs the same checks.",
     "guide": "Doctor guide",
@@ -4096,6 +4106,8 @@
     "credentialHint": "A saved login for the mirror host. Use a read only account limited to the mirrored repositories.",
     "anonymous": "Anonymous",
     "save": "Save mirror",
+    "downloadLabel": "Plugin and add-on download mirror",
+    "downloadHint": "Tried first as base/host/path, then the original address. HTTPS only, no credentials are sent.",
     "saved": "Image mirror saved",
     "error": "Could not save the image mirror"
   },
@@ -4105,6 +4117,8 @@
     "description": "Recent send attempts through this channel, newest first.",
     "delivered": "Delivered",
     "failed": "Failed",
+    "retryAll": "Retry all failed ({{n}})",
+    "retryAllDone": "Resent: {{sent}}. Failed again: {{failed}}.",
     "failedOnly": "Failed only ({{n}})",
     "empty": "No recorded deliveries yet. Send a test to create one.",
     "sendTest": "Send test",

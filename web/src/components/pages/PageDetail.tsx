@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { toast } from '@/components/ui/toast'
 import { LayoutTemplateGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
@@ -137,7 +138,7 @@ export function PageDetail({
   redirectFrom?: string
   onAddRedirect: (path: string) => void
 }>) {
-  const { t } = useTranslation('pagesSites')
+  const { t } = useTranslation(['pagesSites', 'common'])
   const navigate = useNavigate()
   const del = useDeleteApp()
   const [confirming, setConfirming] = useState(false)
@@ -249,7 +250,14 @@ export function PageDetail({
         error={del.error?.message ?? null}
         onConfirm={() =>
           del.mutate(name, {
-            onSuccess: () => void navigate({ to: '/pages' }),
+            onSuccess: (result) => {
+              if (result.pendingApproval) {
+                setConfirming(false)
+                toast.add({ title: t('common:held.message'), type: 'info' })
+                return
+              }
+              void navigate({ to: '/pages' })
+            },
           })
         }
       />

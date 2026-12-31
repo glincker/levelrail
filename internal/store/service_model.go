@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/spec"
 )
@@ -111,6 +112,11 @@ type DesiredService struct {
 	// declared { required: true } (see SecretEnvRef's own doc comment):
 	// a name is not a secret, only the value is.
 	SecretEnv []SecretEnvRef
+
+	// SecretFileEnv lists secret variables delivered as tmpfs files instead of
+	// env entries. Operator state: set only by SetServiceSecretFileEnv (and on
+	// insert, for clones), so redeploys and rollbacks keep it.
+	SecretFileEnv []string `json:",omitempty"`
 
 	// DatabaseEnv names env vars whose values resolve from a managed
 	// database's own connection details (internal/spec's { from:
@@ -318,6 +324,19 @@ type DesiredService struct {
 	BadgeEnabled bool
 }
 
+// DatabaseRefs names the managed databases the app links, sorted and without repeats.
+func (s *DesiredService) DatabaseRefs() []string {
+	var out []string
+	for _, ref := range s.DatabaseEnv {
+		out = append(out, ref.Database)
+	}
+	if att := s.DatabaseAttachment; att != nil {
+		out = append(out, att.DatabaseName)
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
 // AutoRollbackSLOBurn* are DesiredService.AutoRollbackOnSLOBurn's valid
 // values.
 const (
@@ -397,11 +416,11 @@ type ErrDomainTaken struct {
 func (e *ErrDomainTaken) Error() string {
 	switch e.Reason {
 	case DomainTakenByPlatform:
-		return fmt.Sprintf("store: domain %q is served by %s", e.Domain, e.Owner)
+		return fmt.Sprintf("domain %q is served by %s; pick another domain", e.Domain, e.Owner)
 	case DomainTakenByTeam:
-		return fmt.Sprintf("store: domain %q is under a wildcard domain owned by another team", e.Domain)
+		return fmt.Sprintf("domain %q is under a wildcard domain owned by another team; pick another domain", e.Domain)
 	case DomainTakenHeld:
-		return fmt.Sprintf("store: domain %q was released by another team and is held for it for now", e.Domain)
+		return fmt.Sprintf("domain %q was released by another team and is held for it for now; pick another domain", e.Domain)
 	}
-	return fmt.Sprintf("store: domain %q is already in use by service %q", e.Domain, e.Owner)
+	return fmt.Sprintf("domain %q is already in use by %q; remove it there first, or pick another domain", e.Domain, e.Owner)
 }

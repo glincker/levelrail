@@ -126,7 +126,9 @@
     "targetCommand": "Commande cible",
     "sourceResult": "Fichiers et octets de la source",
     "targetResult": "Fichiers et octets de la cible",
-    "resultPlaceholder": "12 34567"
+    "resultPlaceholder": "12 34567",
+    "linkedDatabases": "Bases de données liées",
+    "extraDatabases": "Autres bases de données à vérifier"
   },
   "agent": {
     "safetyTitle": "En lecture seule, mais il voit tout ce que Docker voit",

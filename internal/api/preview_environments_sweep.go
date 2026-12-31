@@ -190,13 +190,15 @@ func (rt *Router) auditPreviewSweep(ctx context.Context, p store.PreviewEnvironm
 // StartPreviewSweeper calls SweepStalePreviewEnvironments on interval
 // until ctx is done, matching the shape of every other periodic loop in
 // this codebase (backup.Scheduler.Run, scheduledtask.Scheduler.Run,
-// alerting.Engine.Run).
+// alerting.Engine.Run). It must be called before the reconcile engine runs:
+// fork previews are detached from shared databases before it returns.
 func (rt *Router) StartPreviewSweeper(ctx context.Context, interval time.Duration) {
+	rt.startForkPreviewCleanup(ctx)
 	footprint.Schedule(ctx, "preview sweep", interval, rt.logger, func(ctx context.Context) error {
 		_, err := rt.SweepStalePreviewEnvironments(ctx)
 		_, branchErr := rt.SweepStaleBranchDeploys(ctx)
 		_, expiryErr := rt.SweepAppExpiry(ctx, time.Now())
-		return errors.Join(err, branchErr, expiryErr)
+		return errors.Join(err, branchErr, expiryErr, rt.eachForkPreview(ctx, rt.secureForkPreview))
 	})
 }
 

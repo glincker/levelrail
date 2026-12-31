@@ -104,3 +104,40 @@ func TestAutoPromoteSweep(t *testing.T) {
 		t.Fatalf("result = %+v, %v", got, err)
 	}
 }
+
+// After a move to another target, the last result still belongs to the old one.
+func TestAutoPromoteHidesLastResultOfUnreadableOldTarget(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	for _, app := range []string{"src", "old", "new"} {
+		seedApp(t, db, app)
+	}
+	last := store.AppAutoPromote{AppName: "src", TargetApp: "old", LastTarget: "old", LastResult: autoPromoteResultFailed, LastDetail: "gate refused"}
+	if err := db.SaveAppAutoPromote(ctx, last); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetAppAutoPromoteResult(ctx, last); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAppAutoPromote(ctx, store.AppAutoPromote{AppName: "src", TargetApp: "new"}); err != nil {
+		t.Fatal(err)
+	}
+	read := func(hide string) autoPromoteLast {
+		t.Helper()
+		user := storeUserWithAbilitiesForTest(t, db, "no-"+hide+"@example.com", []string{AbilityRead})
+		attachTestPolicy(t, db, "hide-"+hide, "Deny", AbilityRead, "app:"+hide, store.PrincipalTypeUser, user.ID)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, sessionCookieForTest(t, rt, user.ID), http.MethodGet, "/api/v1/apps/src/auto-promote", ""))
+		var out autoPromoteResource
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || rec.Code != http.StatusOK || out.Last == nil {
+			t.Fatalf("read = %d %s", rec.Code, rec.Body)
+		}
+		return *out.Last
+	}
+	if got := read("old"); got.TargetApp != "" || got.Detail != "" || got.Result != autoPromoteResultFailed {
+		t.Errorf("without read on the old target: %+v", got)
+	}
+	if got := read("new"); got.TargetApp != "old" || got.Detail != "gate refused" {
+		t.Errorf("without read on the new target: %+v", got)
+	}
+}

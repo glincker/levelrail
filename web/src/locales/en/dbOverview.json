@@ -24,6 +24,7 @@
   "appDialogTitle": "Connect an app",
   "appDialogBody": "Pick the app. It gets the connection string as an environment variable when it restarts or deploys.",
   "appDialogEnv": "Leave empty to use the default name, {{name}}.",
+  "appUseEnvVar": "Use {{name}}",
   "appPick": "App",
   "appPickPlaceholder": "Pick an app",
   "appEnvVar": "Variable name (optional)",
@@ -88,7 +89,23 @@
       "needs_reseed": "Needs a fresh copy",
       "removing": "Removing",
       "removing_forced": "Removing"
-    }
+    },
+    "addNote": "Adds a full copy of {{name}} on {{server}}. The primary restarts once if it is not already shared with other servers.",
+    "promote": "Promote",
+    "promoting": "Promoting...",
+    "cancel": "Cancel",
+    "promoteTitle": "Promote the copy on {{server}}?",
+    "promoteBody": "The copy becomes the primary of {{name}}.",
+    "loss": "Data loss window: writes from the last {{seconds}} s may be lost.",
+    "lossUnknown": "The data loss window is unknown. Recent writes may be lost.",
+    "proofLegend": "State of the current primary",
+    "proof": {
+      "holder-stopped": "I stopped the current primary",
+      "holder-lost": "The current primary is lost"
+    },
+    "executeOff": "Carrying out promotions is turned off, so this only records a request and the copy stays a replica. Turn on {{setting}} first.",
+    "executeOffLink": "Open the setting",
+    "promoted": "The copy on {{server}} is now the primary"
   },
   "figures": {
     "title": "Health now",

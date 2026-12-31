@@ -27,18 +27,18 @@ type Config struct {
 // Validate checks namespace names so a typo cannot widen scope.
 func (c Config) Validate() error {
 	for _, ns := range c.Namespaces {
-		if !reDNSLabel.MatchString(ns) {
+		if !reDNSLabel().MatchString(ns) {
 			return fmt.Errorf("k8srelay: invalid namespace %q", ns)
 		}
 		if strings.HasPrefix(ns, "kube-") {
 			return fmt.Errorf("k8srelay: namespace %q is reserved for the cluster itself", ns)
 		}
 	}
-	if c.ServiceAccount != "" && !reName.MatchString(c.ServiceAccount) {
+	if c.ServiceAccount != "" && !reName().MatchString(c.ServiceAccount) {
 		return fmt.Errorf("k8srelay: invalid service account %q", c.ServiceAccount)
 	}
 	for _, s := range c.AllowedSecrets {
-		if !reName.MatchString(s) {
+		if !reName().MatchString(s) {
 			return fmt.Errorf("k8srelay: invalid secret name %q", s)
 		}
 	}
@@ -300,7 +300,7 @@ func (p *Policy) sanitizeQuery(in url.Values, d Decision) (url.Values, bool, err
 				return nil, false, deny("query_rvmatch")
 			}
 		case "container":
-			if !reDNSLabel.MatchString(v) {
+			if !reDNSLabel().MatchString(v) {
 				return nil, false, deny("query_container")
 			}
 		case "dryRun":

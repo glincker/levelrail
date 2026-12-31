@@ -60,6 +60,9 @@ func (e *vmEnv) login(ctx context.Context, prog string, jsonOut bool, stdout, st
 		return err
 	}
 	cookie, _, err := e.desktopSession(ctx, s.DashboardPort, true)
+	if errors.Is(err, vmruntime.ErrNoAccount) {
+		return fmt.Errorf("create your account first with `%s vm open`, then run this again", prog)
+	}
 	if err != nil {
 		return err
 	}
@@ -75,6 +78,7 @@ func (e *vmEnv) login(ctx context.Context, prog string, jsonOut bool, stdout, st
 	for _, w := range got.Warnings {
 		_, _ = fmt.Fprintf(stderr, "warning: %s\n", w)
 	}
+	defaultIfOnlyProfile(prog, stderr)
 	res := vmLoginResult{Profile: apiclient.LocalProfile, APIURL: base, ExpiresAt: got.ExpiresAt, Abilities: got.Abilities, Grant: got.Grant, Revoked: got.Revoked}
 	if jsonOut {
 		return writeJSONValue(stdout, res)
@@ -82,6 +86,15 @@ func (e *vmEnv) login(ctx context.Context, prog string, jsonOut bool, stdout, st
 	_, err = fmt.Fprintf(stdout, "Saved profile %q for %s (expires %s).\nAccess: %s, plus %s.\nUse it with --profile %s.\n",
 		res.Profile, res.APIURL, res.ExpiresAt, strings.Join(res.Abilities, ", "), res.Grant, res.Profile)
 	return err
+}
+
+// defaultIfOnlyProfile makes the VM's profile the default when there is nothing else it could mean.
+func defaultIfOnlyProfile(prog string, stderr io.Writer) {
+	all, err := listProfiles(prog)
+	if err != nil || readCurrentContext(prog) != "" || len(all) != 1 || all[0].Name != apiclient.LocalProfile {
+		return
+	}
+	makeProfileDefault(prog, apiclient.LocalProfile, stderr)
 }
 
 func vmLoginDays(lookupEnv vmruntime.Lookup) (int, error) {

@@ -24,6 +24,10 @@
     "summary": "The deploy is waiting for an approval before it can proceed."
   },
   {
+    "code": "backup_folder_unusable",
+    "summary": "Backup folder unusable."
+  },
+  {
     "code": "backup_not_found",
     "summary": "Backup not found."
   },

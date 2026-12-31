@@ -24,7 +24,7 @@ Observability data is stored on your own nodes, so there is no separate metrics 
 
 ## 2. Commodity servers and your existing cloud accounts
 
-Levelrail runs on ordinary Linux servers. The control plane idles at 348 MiB of RAM, v2.1.4 pre-release build on a 2 vCPU x86 VPS, measured 2026-12-28 with no apps under load ([Benchmarks](/benchmarks), [Performance](/performance)). Your apps use their own resources on top, so a small VPS can host the platform and its apps.
+Levelrail runs on ordinary Linux servers. The control plane uses about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on) ([Benchmarks](/benchmarks), [Performance](/performance)). Your apps use their own resources on top, so a small VPS can host the platform and its apps.
 
 You can also use servers in cloud accounts you already hold. [Node provisioning](/node-provisioning) and [Cloud integrations](/cloud-integrations) create and join servers there, and you pay the provider directly at its normal rates. Levelrail adds no margin.
 

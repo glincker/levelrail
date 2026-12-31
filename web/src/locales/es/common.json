@@ -214,8 +214,10 @@
     "colP95": "p95",
     "colErrors": "Errores",
     "colDeployed": "Desplegada",
+    "colCost": "Coste del mes",
     "colTls": "TLS",
     "tlsNone": "Sin dominio",
+    "tlsNoCert": "Aún sin certificado",
     "selectApp": "Seleccionar {{name}}",
     "count_one": "{{count}} aplicación",
     "count_other": "{{count}} aplicaciones",
@@ -367,7 +369,12 @@
     "pendingTitle": "Aplicación \"{{name}}\" eliminada, limpieza pendiente.",
     "pendingDescription": "Sus contenedores aún no se han eliminado ({{reason}}). La limpieza se reintenta automáticamente.",
     "dependents": "Estas aplicaciones dependen de ella y pueden dejar de funcionar: {{apps}}",
-    "dependentsUnknown": "No se pudo comprobar qué aplicaciones dependen de ella."
+    "dependentsUnknown": "No se pudo comprobar qué aplicaciones dependen de ella.",
+    "cliNote": "Exporta antes una copia o elimina desde la terminal.",
+    "cliTitle": "Eliminar desde la CLI",
+    "cliExport": "Exportar la app primero",
+    "cliDelete": "Eliminar la app",
+    "heldTitle": "La eliminación de {{name}} está pendiente de aprobación"
   },
   "cascadeDelete": {
     "label": "Eliminar también todo lo que contiene",
@@ -740,7 +747,8 @@
         "team": "Equipo",
         "auditLog": "Registro de auditoría",
         "incidents": "Incidentes",
-        "recover": "Recuperar"
+        "recover": "Recuperar",
+        "timeMachine": "Máquina del tiempo"
       }
     },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",
@@ -2019,7 +2027,10 @@
     "replace": "Nuevo enlace",
     "revoke": "Revocar",
     "linkLabel": "Enlace de la fuente de calendario",
-    "shownOnce": "Cópialo ahora, solo se muestra una vez. Cualquiera que tenga este enlace puede leer tu fuente."
+    "shownOnce": "Cópialo ahora, solo se muestra una vez. Cualquiera que tenga este enlace puede leer tu fuente.",
+    "replaceTitle": "¿Reemplazar el enlace del calendario?",
+    "revokeTitle": "¿Revocar el enlace del calendario?",
+    "breaksSubscribers": "Todos los calendarios suscritos al enlace actual dejarán de actualizarse."
   },
   "sheet": {
     "minimize": "Minimizar",
@@ -2229,5 +2240,61 @@
     "addTarget": "Añadir un destino",
     "failed": "{{name}} se creó, pero las copias no se activaron. Actívalas en su pestaña de copias."
   },
-  "addChannel": "Añadir un canal"
+  "addChannel": "Añadir un canal",
+  "whyDisabled": {
+    "name": "Escribe un nombre.",
+    "nameTaken": "Ese nombre ya está en uso.",
+    "nameInvalid": "Corrige primero el nombre.",
+    "url": "Escribe una URL.",
+    "port": "Corrige primero el puerto.",
+    "env": "Corrige primero las variables de entorno.",
+    "database": "Corrige primero los datos de la base de datos.",
+    "values": "Rellena los valores obligatorios.",
+    "acknowledge": "Confirma primero los requisitos.",
+    "loading": "Aún cargando.",
+    "recipients": "No hay nadie nuevo a quien invitar."
+  },
+  "createCommand": {
+    "button": "Copiar como comando",
+    "copy": "Copiar",
+    "notInCommand": "No incluido en este comando, configúralo en el panel:",
+    "notes": {
+      "env": "variables de entorno {{detail}}",
+      "secret": "secreto {{detail}}",
+      "health": "otros ajustes de la comprobación de estado",
+      "project": "proyecto {{detail}}",
+      "domains": "más dominios: {{detail}}",
+      "https": "un certificado HTTPS (requiere un dominio)",
+      "database": "una base de datos nueva y vinculada: {{detail}}",
+      "link": "vincular con la app {{detail}}",
+      "repoConnection": "la conexión del repositorio para despliegues automáticos",
+      "timeZone": "zona horaria {{detail}}",
+      "buildType": "compilaciones {{detail}}",
+      "httpOrChained": "tareas HTTP y encadenadas",
+      "setVariable": "antes de ejecutarlo, define la variable {{detail}}",
+      "field": "{{detail}}",
+      "name": "el nombre",
+      "publishedPorts": "puertos publicados adicionales",
+      "command": "el comando de inicio",
+      "resources": "límites de recursos",
+      "registryCredential": "acceso al registro",
+      "timeout": "límite de tiempo",
+      "retries": "reintentos",
+      "catchUp": "recuperación tras una caída",
+      "memory": "límite de memoria",
+      "cpu": "límite de CPU",
+      "warnAfter": "aviso de ejecución lenta",
+      "alertOnFailure": "alerta en caso de fallo",
+      "retention": "conservación del historial",
+      "heartbeat": "direcciones de heartbeat",
+      "scheduledTask": "la tarea programada que vigila",
+      "resource": "el recurso que vigila",
+      "backupResource": "la copia de seguridad que vigila",
+      "slo": "el objetivo de nivel de servicio"
+    }
+  },
+  "held": {
+    "message": "Pendiente de aprobación. Todavía no ha cambiado nada.",
+    "link": "Ver aprobaciones"
+  }
 }

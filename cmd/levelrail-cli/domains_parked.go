@@ -162,7 +162,7 @@ func runDomainsParkedList(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintln(stdout, "no parked domains")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DOMAIN\tPARKED FROM\tKIND\tENV\tPARKED AT\tDNS\tTLS\tNOTE")
 		for _, p := range list {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.Domain, p.ParkedFrom, p.ParkedFromKind, p.ParkedFromEnvironment, p.ParkedAt, parkedDNSCell(p), parkedTLSCell(p), p.Note)
@@ -270,7 +270,7 @@ func runDomainsParkedRetention(prog string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintln(stdout, "nothing to delete now")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "DOMAIN\tPARKED AT\tAGE DAYS")
 		for _, p := range plan.WouldDelete {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\n", p.Domain, p.ParkedAt, p.AgeDays)

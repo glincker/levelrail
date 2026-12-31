@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/store"
 	"log/slog"
 	"slices"
 	"strings"
@@ -38,7 +39,17 @@ func (w *ChannelWatch) mayName(ctx context.Context, ch NotificationChannel, r Hi
 	if w.owners == nil {
 		return false
 	}
-	s, err := SubjectForRule(ctx, w.owners, Rule{ID: r.RuleID, Kind: Kind(r.RuleKind), ResourceID: r.ResourceID})
+	rule := Rule{ID: r.RuleID, Kind: Kind(r.RuleKind), ResourceID: r.ResourceID}
+	// History keeps no owner of a database rule, so it comes from the rule; a deleted one is left out.
+	if strings.HasPrefix(r.ResourceID, store.DatabaseResourcePrefix) {
+		cur, err := w.store.GetRule(ctx, r.RuleID)
+		if err != nil {
+			w.logger.Warn("alerting: missed alert left out of summary", slog.String("channel_id", ch.ID), slog.String("error", err.Error()))
+			return false
+		}
+		rule.OwnerApp = cur.OwnerApp
+	}
+	s, err := SubjectForRule(ctx, w.owners, rule)
 	if err != nil {
 		w.logger.Warn("alerting: missed alert left out of summary", slog.String("channel_id", ch.ID), slog.String("error", err.Error()))
 		return false

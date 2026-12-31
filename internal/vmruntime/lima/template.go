@@ -3,12 +3,14 @@ package lima
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
+	"github.com/glincker/levelrail/internal/vmruntime/mirror"
 )
 
 // Pinned Ubuntu 26.04 LTS cloud images. Digests are the publisher's SHA-256;
@@ -17,9 +19,14 @@ const (
 	imageBase     = "https://cloud-images.ubuntu.com/releases/resolute/release-20260927/"
 	imageARM64SHA = "63a93bd5a8d76e33b15ceb5daa3657bd79be804748051ab178e643b0f5da22e7"
 	imageAMD64SHA = "8800651811af9a85465ad1d552add729947bb16488dddb4a9b5305a3d97332b2"
+	// Shown before setup starts; update them with the digests above.
+	ImageDownloadMiB = 902
+	SetupUsedGiB     = 6
 	// ImageSHAEnv overrides the digest of the image for the chosen arch. TESTING
 	// only: production code must not set it.
 	ImageSHAEnv = "APP_VM_IMAGE_SHA256"
+	// ImageFileEnv names an already downloaded image, still held to the pinned digest.
+	ImageFileEnv = "APP_VM_IMAGE_FILE"
 
 	loopback         = "127.0.0.1"
 	loopback6        = "::1"
@@ -156,6 +163,32 @@ func Images(arch, override string) ([]Image, error) {
 	}, nil
 }
 
+// withSources puts the operator's local file, or else the mirror, in front of the official
+// address. Lima takes the first location that works; every entry keeps the pinned digest.
+func withSources(images []Image, arch, base, file string) ([]Image, error) {
+	var out []Image
+	for _, img := range images {
+		if file != "" {
+			if img.Arch != arch {
+				continue
+			}
+			if !filepath.IsAbs(file) {
+				return nil, fmt.Errorf("%s must be an absolute path", ImageFileEnv)
+			}
+			img.Location = file
+			return []Image{img}, nil
+		}
+		locations, err := mirror.Candidates(base, img.Location)
+		if err != nil {
+			return nil, err
+		}
+		for _, l := range locations {
+			out = append(out, Image{Location: l, Arch: img.Arch, Digest: img.Digest})
+		}
+	}
+	return out, nil
+}
+
 // Render validates s against l and returns the Lima YAML. Shares and the Docker socket need
 // Lima's non-plain mode (plain drops both), so a catch-all ignore rule then keeps guest agent
 // auto forwarding off.
@@ -168,6 +201,10 @@ func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 		arch = archARM64
 	}
 	images, err := Images(arch, ro.ImageSHA256Override)
+	if err != nil {
+		return nil, err
+	}
+	images, err = withSources(images, arch, os.Getenv(mirror.Env), strings.TrimSpace(os.Getenv(ImageFileEnv)))
 	if err != nil {
 		return nil, err
 	}

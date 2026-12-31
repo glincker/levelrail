@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -219,7 +218,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 			return exitUsage
 		}
 		_, _ = fmt.Fprint(stderr, "Write this change? [y/N] ")
-		line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+		line, _ := readTyped(stdinSource)
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			_, _ = fmt.Fprintln(stderr, "cancelled")
 			return exitUsage

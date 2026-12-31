@@ -33,7 +33,7 @@ func printInvitesTable(out io.Writer, invites []inviteResource) {
 		_, _ = fmt.Fprintln(out, "no pending invites")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tEMAIL\tROLE\tCREATED\tEXPIRES\tSTATUS")
 	for _, inv := range invites {
 		role := inv.Role

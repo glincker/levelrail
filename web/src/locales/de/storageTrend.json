@@ -31,6 +31,11 @@
   "legend": {
     "used": "Belegt"
   },
+  "grew": {
+    "line": "Am stärksten gewachsen: {{category}}, plus {{amount}} seit {{date}}.",
+    "cleanup": "Bereinigung prüfen",
+    "volumes": "Volumes enthalten App-Daten, prüfen Sie, was Ihre Apps schreiben."
+  },
   "states": {
     "loading": "Speicherverlauf wird geladen",
     "collecting": "Daten werden gesammelt, der erste Trend erscheint nach zwei Tagen.",

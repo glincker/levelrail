@@ -133,6 +133,8 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		has.when(func(r *http.Request) []attention.Item { return rt.imageUpdateAttentionItems(r, abilities) }, "image_auto_updates"),
 		func(r *http.Request) []attention.Item { return rt.walShipAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.statusWebhookAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.policyExceptionAttentionItems(r, now) }, "policy_exceptions"),
+		has.when(func(r *http.Request) []attention.Item { return rt.projectDrillAttentionItems(r, now) }, "project_drills", "project_drill_schedules"),
 		func(r *http.Request) []attention.Item { return rt.forgeStatusAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.autoscaleAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.smokeAttentionItems(r, abilities) },
@@ -161,6 +163,7 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		func(r *http.Request) []attention.Item { return rt.domainCertAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.tunnelAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.notificationChannelAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.backupTargetAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.pipelineApprovalAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.pluginAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.composeBackupAttentionItems(r, abilities) }, "compose_service_backups"),
@@ -183,6 +186,18 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		func(r *http.Request) []attention.Item { return rt.providerOutageAttentionItems(r) },
 		has.when(func(r *http.Request) []attention.Item { return rt.nodeBaselineAttentionItems(r, abilities) }, "node_baselines"),
 		func(r *http.Request) []attention.Item { return rt.diskUnusedAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.webhookSilentAttentionItems(r, abilities, now) }, "service_git_sources"),
+		has.when(func(r *http.Request) []attention.Item { return rt.lbBackendAttentionItems(r, abilities) }, "service_load_balancers"),
+		func(r *http.Request) []attention.Item { return rt.redisMemoryAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.pausedBackupAttentionItems(r, abilities, now) }, "desired_databases", "service_volume_backups", "compose_service_backups"),
+		has.when(func(r *http.Request) []attention.Item { return rt.pausedMonitorAttentionItems(r, abilities, now) }, "monitors"),
+		has.when(func(r *http.Request) []attention.Item { return rt.blockedMonitorAttentionItems(r, abilities) }, "monitors"),
+		has.when(func(r *http.Request) []attention.Item { return rt.disabledTaskAttentionItems(r, abilities, now) }, "scheduled_tasks"),
+		has.when(func(r *http.Request) []attention.Item { return rt.sleepScheduleAttentionItems(r, abilities) }, "sleep_schedules"),
+		has.when(func(r *http.Request) []attention.Item { return rt.composeUpdateAttentionItems(r, abilities) }, "compose_update_policies"),
+		has.when(func(r *http.Request) []attention.Item { return rt.bucketWebhookAttentionItems(r, abilities) }, "bucket_webhooks"),
+		has.when(func(r *http.Request) []attention.Item { return rt.autoPromoteAttentionItems(r, abilities) }, "app_auto_promote"),
+		func(r *http.Request) []attention.Item { return rt.restoreFailedAttentionItems(r, abilities, has, now) },
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
 	return gatherAttention(r, limit, sources)
@@ -301,8 +316,35 @@ func (rt *Router) databaseAttentionItems(r *http.Request, abilities []string, no
 		if it, ok := rt.backupOverdueItem(ctx, d, grace, now); ok {
 			items = append(items, it)
 		}
+		if it, ok := rt.backupVerifyFailedItem(ctx, d.Name); ok {
+			items = append(items, it)
+		}
 	}
 	return items
+}
+
+// backupVerifyFailedItem looks only at the newest successful backup, so a later good one clears it.
+func (rt *Router) backupVerifyFailedItem(ctx context.Context, name string) (attention.Item, bool) {
+	history, err := rt.backupHistory.ListBackupHistory(ctx, name, attentionBackupLookback, nil)
+	if err != nil {
+		return attention.Item{}, false
+	}
+	for _, h := range history {
+		if h.Status != store.BackupStatusSucceeded {
+			continue
+		}
+		checks, err := rt.backupVerifications.ListBackupVerifications(ctx, h.ID, 1)
+		if err != nil || len(checks) == 0 || checks[0].Status != store.BackupVerificationStatusFailed {
+			return attention.Item{}, false
+		}
+		reason := checks[0].Error
+		if reason == "" {
+			reason = "the stored backup did not match what was written"
+		}
+		detail := reason + "; run a new backup, then verify it"
+		return feedItem(attention.Warning, attention.KindBackupVerifyFailed, name, detail, map[string]string{"since": checks[0].StartedAt}), true
+	}
+	return attention.Item{}, false
 }
 
 func (rt *Router) dataImportsByName(ctx context.Context) map[string]store.DatabaseDataImport {

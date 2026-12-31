@@ -60,7 +60,7 @@ func runKeysGenerate(prog string, args []string, stdout, stderr io.Writer) int {
 		"this server, and keep a second copy elsewhere. If it is lost the backups are unrecoverable. If it is\n"+
 		"stolen along with a backup, your database is readable. Do not commit it or upload it next to the backups.\n\n", *out)
 	if *asJSON {
-		if err := json.NewEncoder(stdout).Encode(map[string]string{"recipient": recipient, "identity_file": *out}); err != nil {
+		if err := writeJSONLine(stdout, map[string]string{"recipient": recipient, "identity_file": *out}); err != nil {
 			return exitValidation
 		}
 		return exitOK

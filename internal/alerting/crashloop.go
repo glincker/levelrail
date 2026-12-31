@@ -496,50 +496,53 @@ type AutoRollbackStore interface {
 }
 
 // MaybeAutoRollback rolls resourceID back to its previous good image when opted in, and logs rather than returns failures.
-func MaybeAutoRollback(ctx context.Context, st AutoRollbackStore, nudger deploy.ReconcileNudger, tracker *AutoRollbackTracker, resourceID string, logger *slog.Logger) {
+// It returns the warning to notify when the release rolled back to may break against a database.
+func MaybeAutoRollback(ctx context.Context, st AutoRollbackStore, nudger deploy.ReconcileNudger, tracker *AutoRollbackTracker, resourceID string, logger *slog.Logger) (warning string) {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
 	name, ok := strings.CutPrefix(resourceID, "service:")
 	if !ok || name == "" {
-		return
+		return ""
 	}
 
 	svc, err := st.GetDesiredService(ctx, name)
 	if err != nil {
 		logger.Error("alerting: crashloop auto-rollback: load app failed", slog.String("name", name), slog.String("error", err.Error()))
-		return
+		return ""
 	}
 	if !svc.AutoRollbackOnCrashloop {
-		return
+		return ""
 	}
 	if tracker.alreadyHandled(resourceID, svc.Image) {
-		return
+		return ""
 	}
 
 	attempts, err := st.ListDeployAttempts(ctx, name)
 	if err != nil {
 		logger.Error("alerting: crashloop auto-rollback: list deploy attempts failed", slog.String("name", name), slog.String("error", err.Error()))
-		return
+		return ""
 	}
 	if newestIsAutoRollback(attempts) {
 		logger.Warn("alerting: crashloop auto-rollback: release is already an automatic rollback, leaving it for an operator", slog.String("name", name), slog.String("image", svc.Image))
-		return
+		return ""
 	}
 	image, ok := deploy.PreviousKnownGoodImage(attempts, svc.Image)
 	if !ok {
 		logger.Warn("alerting: crashloop auto-rollback: no older known-good image to fall back to, leaving crashloop to alert only", slog.String("name", name), slog.String("image", svc.Image))
-		return
+		return ""
 	}
 
+	warning = rollbackSchemaWarning(ctx, st, *svc, attempts, image, logger)
 	if _, err := deploy.TriggerImageDeploy(ctx, st, nudger, deploy.RollbackProcesses(*svc, attempts, "", image), image, store.DeployAttemptSourceAutoRollback, logger); err != nil {
 		logger.Error("alerting: crashloop auto-rollback: trigger deploy failed", slog.String("name", name), slog.String("image", image), slog.String("error", err.Error()))
-		return
+		return ""
 	}
 	tracker.record(resourceID, image)
-	auditAutoRollback(ctx, st, name, svc.Image, image, "crashloop", logger)
+	auditAutoRollback(ctx, st, name, svc.Image, image, "crashloop", warning, logger)
 	logger.Warn("alerting: crashloop auto-rollback: rolled back to prior image", slog.String("name", name), slog.String("from_image", svc.Image), slog.String("to_image", image))
+	return warning
 }
 
 // newestIsAutoRollback survives a restart, unlike the in-memory tracker: attempts are newest first.
@@ -548,13 +551,17 @@ func newestIsAutoRollback(attempts []store.DeployAttempt) bool {
 }
 
 // auditAutoRollback records a system actor audit row for a rollback, logging rather than returning failures.
-func auditAutoRollback(ctx context.Context, st AutoRollbackStore, app, fromImage, toImage, trigger string, logger *slog.Logger) {
+func auditAutoRollback(ctx context.Context, st AutoRollbackStore, app, fromImage, toImage, trigger, warning string, logger *slog.Logger) {
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		logger.Warn("alerting: auto-rollback audit id failed", slog.String("name", app), slog.String("error", err.Error()))
 		return
 	}
-	body, _ := json.Marshal(map[string]string{"app": app, "from_image": fromImage, "rolled_back_to": toImage, "why": trigger})
+	detail := map[string]string{"app": app, "from_image": fromImage, "rolled_back_to": toImage, "why": trigger}
+	if warning != "" {
+		detail["database_warning"] = warning
+	}
+	body, _ := json.Marshal(detail)
 	entry := store.AuditEntry{
 		ID: id, ActorType: "system", ActorID: "alerting", ActorName: "alerting " + trigger, Ability: "deploy",
 		Method: "POST", Path: "/api/v1/apps/" + app + "/rollback", StatusCode: 200,

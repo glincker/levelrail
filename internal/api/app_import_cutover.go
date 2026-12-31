@@ -311,7 +311,8 @@ func (rt *Router) enableAppImportRouting(ctx context.Context, editor serviceDoma
 	var taken *store.ErrDomainTaken
 	switch {
 	case errors.As(err, &taken):
-		return fmt.Errorf("a domain is already attached to another app: %s", taken.Error())
+		// No caller reaches this step, so the owner is never named.
+		return errors.New(domainTakenText(nil, taken))
 	case err != nil:
 		return fmt.Errorf("attach domains: %w", err)
 	}

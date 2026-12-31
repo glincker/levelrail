@@ -92,6 +92,17 @@ levelrail-cli apps previews limits                               # platform-wide
 
 A preview that the cap rejects is recorded with the status `limit_reached` and the reason.
 
+### Resource budget
+
+A budget caps what all previews together may reserve, so previews cannot crowd out production. It is off by default.
+
+```sh
+levelrail-cli settings runtime set preview.budget_memory_mib 4096
+levelrail-cli settings runtime set preview.budget_cpu_millis 2000
+```
+
+A new preview that does not fit is held with the reason, or queued when `on_limit` is `queue`. The budget never stops or removes a running preview, and a new push to a live preview is not held. `levelrail-cli apps previews limits` shows what is reserved.
+
 ## Search engines
 
 Preview and branch deploy hosts answer with `X-Robots-Tag: noindex` and serve a `robots.txt` that disallows everything. The parent app is not affected. Turn this off with the setting `deploy.preview_noindex` (on by default). Static site previews are not covered yet.

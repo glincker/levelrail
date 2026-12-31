@@ -1,3 +1,5 @@
+import { isHeld } from '../../lib/heldAction'
+import { PendingApprovalNotice } from '../PendingApprovalNotice'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -147,7 +149,9 @@ export function ReadyAppPicker({
           </ul>
         </div>
       ) : null}
-      {deploy.isError ? (
+      {isHeld(deploy.error) ? (
+        <PendingApprovalNotice />
+      ) : deploy.isError ? (
         <p role="alert" className="text-sm text-destructive">
           {t('ready.failed', { message: deploy.error.message })}
         </p>

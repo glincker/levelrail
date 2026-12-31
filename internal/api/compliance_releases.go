@@ -13,6 +13,7 @@ import (
 type releaseChain struct{ store *supplychain.SQLStore }
 
 func (c releaseChain) ReleaseRecords(ctx context.Context, ids []string) (map[string]compliance.ChainRecord, error) {
+	// ref: d35833a540cc
 	records, err := c.store.RecordsByAttempt(ctx, ids)
 	if err != nil {
 		return nil, err

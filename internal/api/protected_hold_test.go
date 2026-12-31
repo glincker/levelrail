@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -113,5 +114,36 @@ func TestSiteApprovalPendingSeesHeldDeploy(t *testing.T) {
 	}
 	if !rt.siteApprovalPending(context.Background(), "web") {
 		t.Fatal("a held deploy was not reported pending")
+	}
+}
+
+// liftedAfterRead answers the first environment read as stored, and later ones as no longer protected.
+type liftedAfterRead struct {
+	EnvironmentStore
+	reads int
+}
+
+func (e *liftedAfterRead) GetEnvironment(ctx context.Context, id string) (store.Environment, error) {
+	env, err := e.EnvironmentStore.GetEnvironment(ctx, id)
+	if e.reads++; e.reads > 1 {
+		env.Protected = false
+	}
+	return env, err
+}
+
+func TestComposeGateHoldsWhenProtectionIsLiftedMidRequest(t *testing.T) {
+	rt, db, cookie := newHoldRouter(t)
+	rt.environments = &liftedAfterRead{EnvironmentStore: rt.environments}
+	rec := httptest.NewRecorder()
+	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/compose", "")
+	body := []byte("services:\n  web:\n    image: nginx:1\n")
+	if rt.composeProtectedGate(rec, req, "web", body, composeDeployOpts{}, false) {
+		t.Fatal("the gate let the deploy through")
+	}
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("gate = %d %s, want 202", rec.Code, rec.Body.String())
+	}
+	if got := heldAttempts(t, db); len(got) != 1 || got[0].Status != store.DeployAttemptStatusAwaitingApproval {
+		t.Fatalf("attempts = %+v, want exactly one awaiting_approval", got)
 	}
 }

@@ -165,6 +165,9 @@ func (rt *Router) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		Name:      req.Name,
 		CreatedAt: time.Now().UTC().Format(time.RFC3339),
 	}
+	// Nothing may join the project before its team is known.
+	release := lockRunKeys()
+	defer release()
 	if err := rt.projects.SaveProject(r.Context(), p); err != nil {
 		rt.internalError(w, "api: create project failed", err, slog.String("id", id))
 		return
@@ -173,6 +176,7 @@ func (rt *Router) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: create project: assign team", err, slog.String("project_id", id))
 		return
 	}
+	release()
 	p.OrgID = team
 	if err := rt.createProjectDefaultEnvironment(r, id); err != nil {
 		// Compensate so a failed default environment does not leave a half-made project.

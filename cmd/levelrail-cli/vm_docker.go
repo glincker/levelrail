@@ -20,7 +20,9 @@ import (
 const (
 	vmDockerContext = "levelrail"
 	vmWatchLog      = "watch.log"
-	vmWatchOwner    = "watch.owner"
+	// vmAutostartLogName is written by launchd, see vm autostart.
+	vmAutostartLogName = "autostart.log"
+	vmWatchOwner       = "watch.owner"
 	// Each watcher holds a lock on its own file for as long as it lives.
 	vmWatchLockPrefix = "watch.lock-"
 	// A host check older than this many intervals means nobody is rechecking.
@@ -78,10 +80,15 @@ func (e *vmEnv) clearStarting() {
 	_ = e.updateSettings(func(cur *vmruntime.Settings) { cur.StartingUntil = "" })
 }
 
-// starting is bounded by the boot deadline, so a killed start cannot switch rechecks off for good.
-func starting(s vmruntime.Settings) bool {
+// starting trusts the marker only while a live process holds the lifecycle lock, which the OS
+// drops when it dies, and only up to the boot deadline.
+func (e *vmEnv) starting(s vmruntime.Settings) bool {
 	t, err := time.Parse(time.RFC3339, s.StartingUntil)
-	return err == nil && time.Now().Before(t)
+	if err != nil || !time.Now().Before(t) {
+		return false
+	}
+	_, held := vmruntime.CurrentOperation(vmruntime.LifecyclePath(e.dataDir))
+	return held
 }
 
 // guardSocket records a pass for the boot check of this boot and makes sure the watcher runs.
@@ -239,7 +246,7 @@ func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmrunti
 	if err := e.ensureWatch(); err != nil {
 		_, _ = fmt.Fprintf(stdout, "Warning: could not start the isolation watcher: %v\n", err)
 	}
-	if starting(s) {
+	if e.starting(s) {
 		_, _ = fmt.Fprintln(stdout, "A start is in progress; it runs its own check.")
 		return nil
 	}
@@ -276,7 +283,7 @@ func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmrunti
 		return nil
 	}
 	// A stop or restart that happened meanwhile is not a failure.
-	if cur, lerr := e.load(); lerr == nil && (starting(cur) || e.confirmedStopped(ctx)) {
+	if cur, lerr := e.load(); lerr == nil && (e.starting(cur) || e.confirmedStopped(ctx)) {
 		return nil
 	}
 	why := "the check could not run"
@@ -312,7 +319,7 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 		}
 		wait := time.Duration(interval) * time.Second
 		switch {
-		case starting(s):
+		case e.starting(s):
 			wait = vmPollInterval
 		case wasStarting:
 			wait = 0 // check as soon as the start is over
@@ -328,7 +335,7 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 		if s, err = e.load(); err != nil {
 			return err
 		}
-		if wasStarting = starting(s); wasStarting {
+		if wasStarting = e.starting(s); wasStarting {
 			continue
 		}
 		// Needs no VM listing, so it also works while limactl does not.
@@ -363,7 +370,7 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 			if s, err = e.load(); err != nil {
 				return err
 			}
-			if wasStarting = starting(s); wasStarting {
+			if wasStarting = e.starting(s); wasStarting {
 				continue
 			}
 			if running && len(openPairs(s)) > 0 {
@@ -400,7 +407,7 @@ func (e *vmEnv) dockerStatus(ctx context.Context, r *vmStatusReport, s vmruntime
 		d.RecheckSec = s.Applied.RecheckSec
 	}
 	// The guest's own result is trusted only to fail: its timer marks problems between host checks.
-	if d.Active && r.Isolation == "fail" && !starting(s) {
+	if d.Active && r.Isolation == "fail" && !e.starting(s) {
 		err := e.stopUnsafe(ctx, "the guest reported a failed check")
 		if !e.confirmedStopped(ctx) {
 			return err
@@ -436,7 +443,7 @@ func (d vmDockerStatus) lines() []string {
 	case d.Enabled:
 		state = "on at the next start, isolation will be reduced"
 	}
-	out := []string{"Docker:     " + state}
+	out := []string{"Host Docker access: " + state}
 	if x := d.LastRecheck; x != nil && (d.Enabled || d.Active || x.Result == "fail") {
 		out = append(out, fmt.Sprintf("Recheck:    %s at %s %s", x.Result, x.At, x.Detail))
 	}

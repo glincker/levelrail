@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -12,6 +13,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"syscall"
+	"time"
 
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/limadist"
@@ -20,6 +22,11 @@ import (
 const (
 	progressStepPercent = 10
 	bytesPerMiB         = 1 << 20
+
+	// vmMinLimaVersion matches minimumLimaVersion in the VM template.
+	vmMinLimaVersion      = "2.0.0"
+	envLimaVersionTimeout = "APP_LIMA_VERSION_TIMEOUT"
+	defLimaVersionTimeout = 10 * time.Second
 )
 
 // limaHost is what `vm lima` reads from this machine; tests replace it.
@@ -28,11 +35,16 @@ type limaHost struct {
 	dataDir    func() (string, error)
 	lookPath   func(string) (string, error)
 	install    func(context.Context, limadist.Options) (string, error)
+	version    func(ctx context.Context, path string) (string, error)
 }
 
 var hostLima = limaHost{
 	goos: runtime.GOOS, arch: runtime.GOARCH,
 	dataDir: vmDataDir, lookPath: exec.LookPath, install: limadist.Install,
+	version: func(ctx context.Context, path string) (string, error) {
+		out, err := exec.CommandContext(ctx, path, "--version").Output() //nolint:gosec // the limactl found above
+		return string(out), err
+	},
 }
 
 func vmDataDir() (string, error) {
@@ -52,6 +64,9 @@ type limaStatus struct {
 	DownloadBytes int64  `json:"download_bytes"`
 	DownloadURL   string `json:"download_url"`
 	PartPath      string `json:"part_path"`
+	// InstalledVersion and Age judge the limactl that was found.
+	InstalledVersion string       `json:"installed_version,omitempty"`
+	Age              limadist.Age `json:"age,omitempty"`
 }
 
 func (h limaHost) status(lookupEnv func(string) (string, bool)) (limaStatus, limadist.Options, error) {
@@ -75,6 +90,14 @@ func (h limaHost) status(lookupEnv func(string) (string, bool)) (limaStatus, lim
 	st = limaStatus{Version: limadist.Version, DownloadBytes: a.Size, DownloadURL: address, PartPath: limadist.PartPath(dir, a)}
 	if p, src, ferr := limadist.Find(dir, h.lookPath); ferr == nil {
 		st.Installed, st.Source, st.Path = true, string(src), p
+		st.Age = limadist.AgeUnknown
+		if h.version != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), durationEnv(lookupEnv, envLimaVersionTimeout, defLimaVersionTimeout))
+			defer cancel()
+			if out, verr := h.version(ctx, p); verr == nil {
+				st.InstalledVersion, st.Age = limadist.JudgeVersion(out, vmMinLimaVersion)
+			}
+		}
 	}
 	return st, o, nil
 }
@@ -90,6 +113,10 @@ without this.
 
 Env: APP_LIMA_DOWNLOAD_BASE (mirror of the release download address; the checksum stays fixed),
 APP_LIMA_DOWNLOAD_TIMEOUT (30m), APP_LIMA_DOWNLOAD_STALL_TIMEOUT (60s).
+
+Blocked networks: APP_DOWNLOAD_MIRROR (an https address) is tried first for Lima and the server
+binary, as <mirror>/<original host and path>. APP_LIMA_DOWNLOAD_FILE installs a Lima archive you
+already have, APP_VM_IMAGE_FILE uses a guest image file you already have. Checksums still apply.
 `
 
 func runVMLima(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -120,8 +147,8 @@ func runVMLima(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		_, _ = fmt.Fprintf(stderr, "%s vm lima %s: unexpected argument %q\n", prog, sub, fs.Arg(0))
 		return exitUsage
 	}
-	if !vmExperimental(lookupEnv) {
-		return vmGateError(stdout, stderr, jsonOut, prog+" vm: experimental. Enable it with APP_VM_EXPERIMENTAL=on.")
+	if !vmEnabled(lookupEnv) {
+		return vmGateError(stdout, stderr, jsonOut, vmOffMessage(prog+" vm"))
 	}
 	if hostLima.goos != "darwin" {
 		_, _ = fmt.Fprintf(stderr, "%s vm lima: %v\n", prog, errVMUnsupported)
@@ -142,6 +169,9 @@ func runVMLima(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		}
 		if st.Installed {
 			_, _ = fmt.Fprintf(stdout, "limactl: %s (%s)\n", st.Path, st.Source)
+			if note := limaAgeNote(prog, st); note != "" {
+				_, _ = fmt.Fprintln(stdout, note)
+			}
 		} else {
 			_, _ = fmt.Fprintf(stdout, "limactl: not installed; `%s vm lima install` downloads Lima %s\n", prog, st.Version)
 		}
@@ -162,6 +192,72 @@ func runVMLima(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	}
 	_, _ = fmt.Fprintf(stdout, "Lima %s is ready: %s\n", st.Version, path)
 	return exitOK
+}
+
+var (
+	limaPromptInput = terminalInput
+	limaPreflight   = hostPreflight
+)
+
+func limaAgeNote(prog string, st limaStatus) string {
+	switch st.Age {
+	case limadist.AgeTooOld:
+		return fmt.Sprintf("version %s is older than %s, which the VM needs; `%s vm lima install --yes` downloads %s", st.InstalledVersion, vmMinLimaVersion, prog, st.Version)
+	case limadist.AgeBehind:
+		return fmt.Sprintf("version %s works; %s is the one this CLI is tested with", st.InstalledVersion, st.Version)
+	}
+	return ""
+}
+
+// refreshOldLima offers the pinned download before init when the found limactl is too old. An unknown
+// version never blocks. reload means a new limactl was installed.
+func refreshOldLima(prog string, f vmFlags, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) (reload bool, err error) {
+	st, _, serr := hostLima.status(lookupEnv)
+	if serr != nil || !st.Installed {
+		return false, nil
+	}
+	if st.Age == limadist.AgeBehind {
+		_, _ = fmt.Fprintln(stderr, "note: limactl "+limaAgeNote(prog, st))
+	}
+	if st.Age != limadist.AgeTooOld {
+		return false, nil
+	}
+	_, _ = fmt.Fprintln(stderr, "limactl "+limaAgeNote(prog, st))
+	installed, err := offerLima(f, stdout, stderr, lookupEnv)
+	if err != nil || installed {
+		return installed, err
+	}
+	return false, fmt.Errorf("limactl %s is too old for the VM; run `%s vm lima install --yes`", st.InstalledVersion, prog)
+}
+
+// offerLima installs the pinned Lima for vm init after a yes (or --yes). False keeps the usual error.
+func offerLima(f vmFlags, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) (bool, error) {
+	// Say why this Mac cannot run the VM before offering to install anything for one.
+	if blocked := limaPreflight(lookupEnv); blocked != nil {
+		return false, blocked
+	}
+	var in io.Reader
+	if !f.jsonOut {
+		in = limaPromptInput(stdout)
+	}
+	if !f.yes && in == nil {
+		return false, nil
+	}
+	st, o, err := hostLima.status(lookupEnv)
+	if err != nil {
+		return false, err
+	}
+	_, _ = fmt.Fprintf(stderr, "The VM needs Lima. This downloads Lima %s (%d MiB) from %s, unpacked under %s.\n", st.Version, mib(st.DownloadBytes), st.DownloadURL, o.DataDir)
+	if !f.yes && !askYes(bufio.NewReader(in), stderr, "Download and install it now?") {
+		return false, nil
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	o.Progress = progressPrinter(stderr, st.Version)
+	if _, err := hostLima.install(ctx, o); err != nil {
+		return false, fmt.Errorf("install Lima: %w", err)
+	}
+	return true, nil
 }
 
 func mib(n int64) int64 { return (n + bytesPerMiB/2) / bytesPerMiB }

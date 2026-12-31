@@ -9,23 +9,22 @@ You do not need to build on Levelrail. Your CI builds and pushes an image to a r
 On a runner with Node, get the CLI with `npx levelrail-cli@<version> <command>` or `npm install --global levelrail-cli@<version>` ([details](/install-the-cli#use-the-cli-from-npm)). It is the client only, not the server.
 
 ```text
-your CI: build image, push to registry  ->  levelrail-cli apps deploy --image  ->  levelrail-cli apps wait
+your CI: build image, push to registry  ->  levelrail-cli apps deploy --image --wait
 ```
 
 ## The three steps
 
 1. **Install the CLI** in the job, or call the [API](/api-reference) directly. The installer is `sh install-cli.sh` (download and verify it first, see [Installing](/installing)). Set `LEVELRAIL_CLI_INSTALL_DIR` to a directory you can write to (the default is `/usr/local/bin` for root and `~/.local/bin` otherwise) and `LEVELRAIL_VERSION=vX.Y.Z` to pin a release.
 2. **Authenticate with environment variables only.** `LEVELRAIL_API_URL` is your control plane URL and `LEVELRAIL_TOKEN` is an API token with the `read` and `deploy` abilities. `LEVELRAIL_PROFILE` picks a saved profile and is not needed in CI. The CLI also reads `CI=true` (or `LEVELRAIL_CI=true`) and then never prompts, and it does so by itself when stdin or stdout is not a terminal.
-3. **Deploy by image, then wait.** `apps deploy` returns as soon as the deploy is accepted. `apps wait` is what tells you whether the rollout worked.
+3. **Deploy by image and wait, in one command.** Without `--wait`, `apps deploy` returns as soon as the deploy is accepted. A separate `apps wait` right after it can pick up the previous deploy, so use `--wait`, which follows the deploy it started.
 
 ```bash
-levelrail-cli apps deploy my-app --image registry.example.com/team/my-app:"$TAG"
-levelrail-cli apps wait my-app --timeout 5m
+levelrail-cli apps deploy my-app --image registry.example.com/team/my-app:"$TAG" --wait --timeout 5m
 ```
 
-In one command, `apps deploy --wait --timeout 10m` follows the new deploy, prints progress on stderr and exits like `apps deploys wait`: 0 healthy, 7 failed, canceled, superseded or blocked, 6 timeout. A deploy held for approval returns at once and says so.
+`apps deploy --wait` follows the new deploy, prints progress on stderr and exits like `apps deploys wait`: 0 healthy, 7 failed, canceled, superseded or blocked, 6 timeout. A deploy held for approval returns at once and says so. Under GitHub Actions it also writes `deploy_id`, `outcome` and, when known, `url` to the step outputs, and a short result to the step summary.
 
-`apps deploy` requires `--image` here; add `--confirm` to deploy into a protected environment. `apps wait` also takes `--attempt-id` and `--poll-interval` (default `3s`).
+`apps deploy` requires `--image` here; add `--confirm` to deploy into a protected environment. `--timeout` defaults to `10m`.
 
 On GitHub Actions, GitLab CI and CircleCI you can skip the stored token and use [OIDC](#oidc-support) instead. Elsewhere, create the token once and store it in your CI's secret store:
 
@@ -46,18 +45,17 @@ The token is shown once. Store it in your CI's secret store as `LEVELRAIL_TOKEN`
 
 ## Roll back on failure
 
-`apps wait` exits 5 when the deploy converged as a failure and 6 on timeout. To go back to the previous successful deploy, run this in a step that only runs when the deploy step failed:
+`apps deploy --wait` exits 7 when the deploy did not succeed and 6 on timeout. To go back to the previous successful deploy, run this in a step that only runs when the deploy step failed:
 
 ```bash
-levelrail-cli apps rollback my-app
-levelrail-cli apps status my-app
+levelrail-cli apps rollback my-app --wait --timeout 5m
 ```
 
-Without `--image`, `apps rollback` picks the newest earlier successful deploy. It returns as soon as the request is accepted, so check `apps status` to see that it landed. In a shell script:
+Without `--image`, `apps rollback` picks the newest earlier successful deploy. With `--wait` it blocks until the rollback deploy is healthy (exit 0, 5 failed, 6 timed out, 7 held for approval). In a shell script:
 
 ```bash
-if ! levelrail-cli apps wait my-app --timeout 5m; then
-  levelrail-cli apps rollback my-app
+if ! levelrail-cli apps deploy my-app --image "$IMAGE" --wait --timeout 5m; then
+  levelrail-cli apps rollback my-app --wait
   exit 1
 fi
 ```
@@ -75,15 +73,15 @@ Branch on these in scripts.
 | 2 | Valid syntax, but the request is invalid |
 | 3 | Could not reach the API (connection refused, DNS, timeout) |
 | 4 | The API answered with an error status (401, 403, 409, 429 and so on) |
-| 5 | `apps wait`: the deploy converged as a failure |
-| 6 | `apps wait`: gave up before the deploy converged |
-| 7 | `go-live --wait`: the domain is not live yet (not used by deploys) |
+| 5 | `apps wait`, `apps rollback --wait`: the deploy converged as a failure |
+| 6 | Any wait: gave up before the deploy converged |
+| 7 | `apps deploy --wait`, `apps deploys wait`: the deploy failed, was canceled, superseded or blocked. `apps rollback --wait`: held for approval. `go-live --wait`: the domain is not live yet |
 
-A job running `apps deploy` then `apps wait` fails on any non-zero code, which is what you want.
+A job running `apps deploy --wait` fails on any non-zero code, which is what you want.
 
 ## Safe retries
 
-`apps deploy` sends an `Idempotency-Key`, so re-running the same job applies the deploy once and replays the first result. The CLI derives the key from the app, the image and the run id. It reads only two sets of run variables: `GITHUB_RUN_ID` with `GITHUB_RUN_ATTEMPT`, and `CI_PIPELINE_ID` (set by GitLab CI). On any other CI it falls back to the current minute, so pass your own key from the CI's build id:
+`apps deploy` sends an `Idempotency-Key`, so re-running the same job applies the deploy once and replays the first result. The CLI derives the key from the app, the image and the run id. It reads these run variables: `GITHUB_RUN_ID` with `GITHUB_RUN_ATTEMPT`, `CI_PIPELINE_ID` (GitLab CI), `CIRCLE_WORKFLOW_ID` (CircleCI), `BUILDKITE_BUILD_ID` (Buildkite) and `BUILD_TAG` (Jenkins). On any other CI it falls back to the current minute, so pass your own key from the CI's build id:
 
 ```bash
 levelrail-cli apps deploy my-app --image "$IMAGE" --idempotency-key "ci-$BUILD_ID"
@@ -121,7 +119,7 @@ curl -fsS -X POST "$LEVELRAIL_API_URL/api/v1/apps/my-app/deploys" \
 - The token needs the `read` (to poll the result) and `deploy` abilities on the app, the same as the CLI. An OIDC exchange token from GitHub, GitLab or CircleCI works here too.
 - The `Idempotency-Key` makes a retried hook apply once: a repeat with the same key and body within 24 hours replays the first response, and the same key with a different body is refused.
 - Deploy freezes, protected environment approvals (add `"confirm": true`), deploy policies and rate limits apply exactly as they do to any other deploy, and the call is recorded in the audit log.
-- A `202` means accepted. Poll `GET /api/v1/apps/my-app/deploy-attempts`, or run `levelrail-cli apps wait my-app`, to learn whether it became healthy.
+- A `202` means accepted. Poll `GET /api/v1/apps/my-app/deploy-attempts`, or run `levelrail-cli apps deploys wait my-app <deploy-id>` with the `deploy_id` from the response, to learn whether it became healthy.
 
 The CLI equivalent is `levelrail-cli apps deploy my-app --image registry.example.com/team/my-app@sha256:<digest>`.
 
@@ -206,8 +204,7 @@ deploy:
     - sh install-cli.sh
     - LEVELRAIL_TOKEN=$(levelrail-cli apps ci token my-app --provider gitlab)
     - export LEVELRAIL_TOKEN
-    - levelrail-cli apps deploy my-app --image "$IMAGE"
-    - levelrail-cli apps wait my-app --timeout 5m
+    - levelrail-cli apps deploy my-app --image "$IMAGE" --wait --timeout 5m
 ```
 
 `CI_PIPELINE_ID` is read for the idempotency key, so no extra flag is needed. The control plane must be able to pull `$IMAGE`, so add the registry credentials to the app first. To keep using an API token instead, store it as a masked, protected variable `LEVELRAIL_TOKEN` and drop the `id_tokens` block and the token lines.
@@ -247,8 +244,8 @@ jobs:
             export LEVELRAIL_TOKEN
             levelrail-cli apps deploy my-app \
               --image "ghcr.io/example/my-app:$CIRCLE_SHA1" \
-              --idempotency-key "circle-$CIRCLE_WORKFLOW_ID"
-            levelrail-cli apps wait my-app --timeout 5m
+              --idempotency-key "circle-$CIRCLE_WORKFLOW_ID" \
+              --wait --timeout 5m
 workflows:
   main:
     jobs:
@@ -273,7 +270,8 @@ Keep the secrets in your agent environment hook, a secrets manager plugin, or **
 
 ## Gate on the result
 
-- `apps wait`, `backups restore --wait`, `backups trigger --wait`, `backups restore-as-new --wait`, `app-volume-backups restore-as-new --wait`, `apps backups run --wait`, `databases major-upgrade --wait`, `pitr restore --wait`, `apps rollback --wait`, `apps previews create --wait` (prints the URL) and `environments promote --wait` (or `--dry-run` first) take `--timeout`.
+- `apps wait`, `backups restore --wait`, `backups trigger --wait`, `backups restore-as-new --wait`, `app-volume-backups restore-as-new --wait`, `apps backups run --wait`, `databases major-upgrade --wait`, `pitr restore --wait`, `apps rollback --wait`, `apps previews create --wait` and `apps previews wait` (print the URL) and `environments promote --wait` (or `--dry-run` first) take `--timeout`.
+- So do `backups verify --wait`, `app-volume-backups verify --wait`, `databases upgrade-now --wait`, `databases external-backups <name> --run --wait`, `apps builds trigger --wait` and `nodes runtime-update <node-id> --confirm docker --wait`.
 - `nodes wait <id> --for online` blocks until the node is up.
 - `upgrade check` exits 0 when ready and 1 when blocked; `doctor` exits 1 on any finding in every output format.
 - Exit 0 is success, 1 or 5 is a failed run or gate, 6 is a timeout.
@@ -289,12 +287,12 @@ Keep the secrets in your agent environment hook, a secrets manager plugin, or **
 | Exit 4, `409` on deploy | The app is in a protected environment. Add `--confirm` to `apps deploy`. |
 | Exit 4, `429` | Rate limited. The CLI already retries with the idempotency key; raise `LEVELRAIL_RETRY_MAX` or `LEVELRAIL_RETRY_MAX_WAIT` if it runs out. |
 | Exit 3 | The runner cannot reach `LEVELRAIL_API_URL`. Check DNS, firewall and the URL. |
-| Exit 5 | The deploy ran and failed. Read the app's deploy log, or see [Deploy failures](/deploy-failures). |
-| Exit 6 | `apps wait` hit `--timeout` first. The deploy may still finish; raise `--timeout` or check the app. |
+| Exit 5 or 7 | The deploy ran and failed. Read the app's deploy log, or see [Deploy failures](/deploy-failures). |
+| Exit 6 | The wait hit `--timeout` first. The deploy may still finish; raise `--timeout` or check the app. |
 | Image cannot be pulled | The control plane needs registry credentials for a private registry. |
 
 ## Next steps
 
 - [Deploying from GitHub Actions](/github-actions): the OIDC, no stored secret path.
-- [CLI reference](/cli-reference): `apps deploy` and `apps wait` in full.
+- [CLI reference](/cli-reference): `apps deploy` and its wait flags in full.
 - [Identity and access](/identity-and-access): token abilities and presets.

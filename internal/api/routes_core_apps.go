@@ -27,6 +27,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/keep", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleKeepTrialApp))
 	mux.HandleFunc("PUT /api/v1/apps/{name}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleUpdateApp))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteApp))
+	// Connection budget (app_connection_budget.go): read only, it warns and never blocks a scale.
+	mux.HandleFunc("GET /api/v1/apps/{name}/connection-budget", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppConnectionBudget))
 	mux.HandleFunc("GET /api/v1/apps/{name}/removal-plan", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppRemovalPlan))
 	mux.HandleFunc("GET /api/v1/recently-deleted", rt.requireAbility(AbilityRead, rt.handleListRecentlyDeleted))
 	mux.HandleFunc("POST /api/v1/recently-deleted/{kind}/{name}/restore", rt.requireAbility(AbilityWrite, rt.handleRestoreRecentlyDeleted))
@@ -114,8 +116,27 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleDeployHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/status", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppStatus))
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeploy))
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/rollback-data", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleRollbackData))
+	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/rollback-data/refresh", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleRefreshRollbackData))
+	mux.HandleFunc("GET /api/v1/apps/{name}/queues", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppQueues))
+	mux.HandleFunc("GET /api/v1/apps/{name}/queues/{database}/{queue}/failed", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppQueueFailed))
+	// Depth and age of one queue over time.
+	mux.HandleFunc("GET /api/v1/apps/{name}/queues/{database}/{queue}/history", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetQueueHistory))
+	mux.HandleFunc("POST /api/v1/apps/{name}/queues/{database}/{queue}/retry", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleAppQueueRetry))
+	// Short capped capacity check of the app's own domain through this server's ingress: 202, one run at a time, 409 confirm_required, no_domain or load_check_busy.
+	mux.HandleFunc("POST /api/v1/apps/{name}/load-check", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleStartAppLoadCheck))
+	// Latest capacity check of the app: state none, running or finished, with the caps and the result.
+	mux.HandleFunc("GET /api/v1/apps/{name}/load-check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppLoadCheck))
+	// Stop the app's running capacity check: 204, 409 not_running.
+	mux.HandleFunc("POST /api/v1/apps/{name}/load-check/cancel", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleCancelAppLoadCheck))
 	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/cancel", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCancelDeploy))
 	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/rollback", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleRollbackToDeploy)))
+	// The app's chart notes, newest marked time first.
+	mux.HandleFunc("GET /api/v1/apps/{name}/chart-notes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListChartNotes))
+	// Add a chart note to the app. Without a time, the note marks now.
+	mux.HandleFunc("POST /api/v1/apps/{name}/chart-notes", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleCreateChartNote))
+	// Delete one chart note from the app.
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/chart-notes/{noteId}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteChartNote))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/deploys/{deployId}/note", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutDeployNote))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/deploys/{deployId}/pin", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePinDeploy))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/deploys/{deployId}/pin", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleUnpinDeploy))

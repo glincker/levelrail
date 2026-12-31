@@ -79,6 +79,10 @@ func (n *finishNotifier) notify(res watchOutcome, id string) {
 	if !ok {
 		return
 	}
+	n.send(title, body)
+}
+
+func (n *finishNotifier) send(title, body string) {
 	if n.bell {
 		_, _ = fmt.Fprint(n.err, "\a")
 	}

@@ -34,7 +34,7 @@ To see which databases an app could connect to, run `levelrail-cli apps connecti
 
 ## Connect from the database side
 
-Open a database's **Overview** page and click **Connect an app** in the **Connected apps** area. Pick the app, optionally name the variable (leave it empty for the default described above), and click **Connect**. The app gets the value when it restarts or deploys, and the dashboard offers a restart if your account can deploy. The same area lists every app that resolves an env var from this database. The CLI equivalents:
+Open a database's **Overview** page and click **Connect an app** in the **Connected apps** area. Pick the app (the only app is already selected), optionally name the variable (leave it empty for the default described above), and click **Connect**. For a SQL database, if the app has no `DATABASE_URL`, the dialog offers to use that name. The app gets the value when it restarts or deploys, and the dashboard offers a restart if your account can deploy. The same area lists every app that resolves an env var from this database. The CLI equivalents:
 
 ```bash
 levelrail-cli databases link main-db your-app --apply
@@ -58,6 +58,14 @@ The badge compares the app's and the database's node IDs and checks whether mesh
 ## System-managed env vars
 
 The dashboard labels every connection's env var **System-managed**. The reconciler injects it at container start. It is not read from your `app.yaml` `env:` block, so editing the same key in the Env tab is overwritten at the next deploy. If you need the value elsewhere (for example in a build), read it from the connection instead of duplicating it as a plain env var.
+
+## Connection budget
+
+Each replica of each app opens its own connection pool, so a scale up can pass the database's `max_connections`. Levelrail adds up replicas times pool size for every app linked to the same PostgreSQL, MySQL or MariaDB database. `levelrail-cli apps scale your-app --replicas 10` prints a note when the total is too high or cannot be known. It never blocks the scale.
+
+The pool size is read from the app's plain env vars `DATABASE_POOL_SIZE`, `DB_POOL_SIZE`, `DATABASE_POOL`, `DB_POOL` or `PGPOOL_SIZE`. Secrets are not read, and without one of these the pool size is reported as unknown. The limit is the value set in the database's parameters, else the engine default. With the [connection pooler](/postgres-pooler) on, the total is compared with its `max_client_conn` instead. Connections from outside Levelrail are not counted.
+
+The same numbers are at `GET /api/v1/apps/{name}/connection-budget?replicas=10`.
 
 ## Disconnect
 

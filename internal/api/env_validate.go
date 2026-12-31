@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -30,6 +31,32 @@ func (rt *Router) envPolicy(ctx context.Context) envrules.Policy {
 // existingEnv describes what an app already holds, for the validator.
 func existingEnv(s *store.DesiredService) envrules.Existing {
 	return envrules.Existing{Plain: s.Env, Names: store.SecretEnvNames(s.SecretEnv)}
+}
+
+// appExistingEnv is existingEnv plus the linked database hosts, so a localhost warning can name one.
+func (rt *Router) appExistingEnv(ctx context.Context, s *store.DesiredService) envrules.Existing {
+	ex := existingEnv(s)
+	for envVar, ref := range s.DatabaseEnv {
+		if host, ok := rt.linkedDatabaseHost(ctx, envVar, ref, s.NodeID); ok && !slices.Contains(ex.DatabaseHosts, host) {
+			ex.DatabaseHosts = append(ex.DatabaseHosts, host)
+		}
+	}
+	slices.Sort(ex.DatabaseHosts)
+	return ex
+}
+
+// linkedDatabaseHost is the host name an app on appNodeID reaches a referenced
+// database on, and false when that cannot be told.
+func (rt *Router) linkedDatabaseHost(ctx context.Context, envVar string, ref store.DatabaseEnvRef, appNodeID string) (string, bool) {
+	if rt.databases == nil {
+		return "", false
+	}
+	db, external, err := rt.lookupAppDatabase(ctx, ref.Database)
+	if err != nil {
+		return "", false
+	}
+	host := rt.externalizeConnection(ctx, rt.toAppConnectionResource(envVar, ref, db, appNodeID), external).Host
+	return host, host != ""
 }
 
 // checkEnvWrite validates the keys being written and answers 400 on a refusal.
@@ -86,7 +113,7 @@ func (rt *Router) checkAppOverrideEnv(ctx context.Context, w http.ResponseWriter
 		rt.internalError(w, "api: load app for env override failed", err, slog.String("name", name))
 		return nil, false
 	}
-	return rt.checkEnvWrite(ctx, w, map[string]string{key: value}, existingEnv(svc), envrules.Options{Secret: secret, Multiline: true})
+	return rt.checkEnvWrite(ctx, w, map[string]string{key: value}, rt.appExistingEnv(ctx, svc), envrules.Options{Secret: secret, Multiline: true})
 }
 
 // updateEnvRefusal checks a full app save against the keys the app already holds,

@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/defparse"
+	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/kit/stackdetect"
 )
@@ -39,6 +40,7 @@ type upFlags struct {
 	with              []string
 	env               *deployEnv
 	upload            bool
+	skipPreflight     bool
 }
 
 // upDatabase is one --with entry. An empty Version means the server's default for the engine.
@@ -62,7 +64,11 @@ type upInference struct {
 	specResources bool
 	DBs           []upDatabase
 	Sources       map[string]string
-	Notes         []string
+	// Evidence says, per row label, which file decided a detected value.
+	Evidence map[string]string
+	Notes    []string
+	// skipPreflight carries --skip-preflight to the build step.
+	skipPreflight bool
 }
 
 var dbNamePattern = regexp.MustCompile(`[^a-z0-9-]+`)
@@ -76,12 +82,13 @@ var engineEnvVars = map[string]string{
 
 // inferUp resolves one app from flags, the app spec, stack detection and defaults, in that order.
 func inferUp(dir string, f upFlags, git gitSource) (upInference, error) {
-	inf := upInference{Dir: dir, Sources: map[string]string{}}
+	inf := upInference{Dir: dir, Sources: map[string]string{}, skipPreflight: f.skipPreflight}
 	stack, err := stackdetect.Detect(dir)
 	if err != nil {
 		return inf, fmt.Errorf("detect stack in %s: %w", dir, err)
 	}
 	inf.Stack = stack
+	inf.Evidence = detectionEvidence(dir, stack)
 	inf.Sources["framework"] = srcDetected
 	inf.Git = detectedGit{RepoURL: git.RepoURL, Ref: git.Ref}
 
@@ -116,6 +123,28 @@ func inferUp(dir string, f upFlags, git gitSource) (upInference, error) {
 		return inf, err
 	}
 	return inf, inf.parseDatabases(f)
+}
+
+// detectionEvidence names what decided the framework and the port of a detected stack.
+func detectionEvidence(dir string, st stackdetect.Stack) map[string]string {
+	switch st.Provider {
+	case "dockerfile":
+		port := "Dockerfile EXPOSE"
+		if slices.ContainsFunc(st.Notes, func(n string) bool { return strings.HasPrefix(n, "no EXPOSE") }) {
+			port = "no EXPOSE, default port"
+		}
+		return map[string]string{"framework": "Dockerfile", "port": port}
+	case "procfile":
+		return map[string]string{"framework": "Procfile", "port": "Procfile, default port"}
+	}
+	match, ok := frameworks.Detect(func(rel string) (string, bool) {
+		data, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(rel))) //nolint:gosec // the project directory the operator pointed at
+		return string(data), err == nil
+	})
+	if !ok {
+		return nil
+	}
+	return map[string]string{"framework": match.Evidence, "port": match.Evidence}
 }
 
 func (inf *upInference) pick(label, flagVal, found, foundSrc string, dst *string) {

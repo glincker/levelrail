@@ -122,7 +122,7 @@ func printScanExceptions(out io.Writer, l apiclient.ScanExceptionList) {
 		_, _ = fmt.Fprintf(out, "no exceptions (the server allows an expiry up to %d days out)\n", l.MaxDays)
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCVE\tOWNER\tEXPIRES\tSTATE")
 	for _, e := range l.Exceptions {
 		state := "live"

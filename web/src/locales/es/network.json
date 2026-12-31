@@ -169,6 +169,31 @@
       "deniedCount": "Conexiones denegadas: {{total}}",
       "deniedHint": "Descartadas por dirección de destino, sin importar cómo la app resuelve nombres.",
       "deniedTitle": "Conexiones denegadas"
+    },
+    "proposal": {
+      "toggle": "Proponer una lista permitida a partir de hosts vistos",
+      "off": {
+        "query_log_off": "El registro de consultas DNS está desactivado; no hay hosts que proponer.",
+        "privacy_counters_only": "El registro solo guarda contadores, no nombres de host.",
+        "persistence_off": "El registro no se guarda, así que no hay historial.",
+        "unavailable": "El registro de consultas DNS no está disponible."
+      },
+      "noData": "Aún no se han visto hosts externos.",
+      "window": "Visto durante {{hours}} horas de los últimos {{days}} días.",
+      "cannotSee": "No se ven las conexiones a IP directas, los puertos, las consultas fuera del DNS de la malla ni otros servidores.",
+      "watching": "Aún observando. La propuesta estará lista: {{when}}.",
+      "unknown": "más tarde",
+      "retentionShort": "El registro solo guarda {{hours}} horas; pueden faltar hosts poco usados.",
+      "tick": "Permitir {{host}}",
+      "portFor": "Puertos de {{host}}",
+      "allowed": "Ya permitido",
+      "lookups": "Consultas DNS: {{total}}",
+      "truncated": "No se muestran {{hidden}} hosts más.",
+      "skipped": "Omitidos: {{names}}",
+      "saveNote": "El puerto 443 es una suposición; revisa cada uno. Al guardar se activa la lista permitida y se bloquea lo no listado.",
+      "early": "Guardar aunque la observación no haya terminado",
+      "save": "Permitir los hosts marcados",
+      "saved": "Lista permitida guardada"
     }
   },
   "serviceMap": {

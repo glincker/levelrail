@@ -13,6 +13,7 @@ import { HeroStat, HeroStats } from '@/components/ui/page-hero'
 import { formatBytes } from '../../lib/format'
 import { formatCpuPercent } from '../../lib/cpuAlerts'
 import { useAppContainers } from '../../queries/appContainers'
+import { currentRunning } from '../../queries/currentReplicas'
 import { useAppTraffic } from '../../queries/appTraffic'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
@@ -116,7 +117,7 @@ function ReplicaFact({ app }: Readonly<{ app: AppDetail }>) {
   const { t } = useTranslation('appOverview')
   const { data, isPending, isError } = useAppContainers(app.name)
   const containers = data ?? []
-  const running = containers.filter((c) => c.state === 'running')
+  const running = currentRunning(containers)
   const checked = running.filter((c) => c.health)
   const healthy = checked.filter((c) => c.health?.status === 'healthy').length
   const restarts = containers.reduce((n, c) => n + (c.restart_count ?? 0), 0)

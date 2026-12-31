@@ -24,7 +24,11 @@ func runPagesPreviews(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list previews of %q: %w", name, err))
 	}
 	return writeResult(stdout, stderr, of, map[string]any{"site": name, "previews": previews}, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		if len(previews) == 0 {
+			printNoPreviews(context.Background(), client, name, stdout)
+			return
+		}
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "BRANCH\tSTATUS\tCOMMIT\tUPDATED\tURL")
 		for _, p := range previews {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%.7s\t%s\t%s\n", p.Branch, p.Status, p.CommitSHA, p.UpdatedAt, p.URL)

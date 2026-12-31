@@ -125,6 +125,10 @@
       "close": "Schließen",
       "submit": "Hochladen",
       "uploading": "Wird hochgeladen..."
+    },
+    "declared": {
+      "warning": "Dieses Image speichert Daten in einem Pfad ohne Volume, sie gehen beim nächsten Deploy verloren.",
+      "keeps": "hier speichert dieses Image seine Daten"
     }
   },
   "copy": {

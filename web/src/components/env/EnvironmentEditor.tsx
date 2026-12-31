@@ -23,6 +23,9 @@ import {
   useUpdateEnvSettings,
   type ExportFormat,
 } from '../../queries/envProtection'
+import { useClearAppVaultEnv } from '../../queries/appVaultEnv'
+import { useSecretKeys, useSetSecretLock } from '../../queries/secrets'
+import { useAbilities } from '@/hooks/useAbilities'
 import { useEnvNotes } from '../../queries/envNotes'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
@@ -38,12 +41,17 @@ import {
   type EnvRow,
 } from '../../lib/envRows'
 import { HelpLink } from '../HelpLink'
+import { CliHints } from '../cli/CliHints'
+import { activeClient } from '../../lib/cliCommand'
+import { shellArg } from '../../lib/certHub'
 import { BoundEnvSection } from './BoundEnvSection'
 import { AddVariableRow } from './AddVariableRow'
 import { EnvEditorToolbar } from './EnvEditorToolbar'
 import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { EnvPolicyNotice } from './EnvPolicyNotice'
 import { EnvRowList } from './EnvRowList'
+import { SecretFileDelivery } from './SecretFileDelivery'
+import { useSecretFiles } from '../../queries/secretFiles'
 import { ENV_ROW_GRID, EnvVarRow } from './EnvVarRow'
 import { ReviewChangesDialog } from './ReviewChangesDialog'
 import { EnvConflictDialog } from './EnvConflictDialog'
@@ -69,6 +77,7 @@ import { toast, toastAction } from '@/components/ui/toast'
 
 const RenameVariableDialog = lazy(() => import('./RenameVariableDialog'))
 const EnvNoteDialog = lazy(() => import('./EnvNoteDialog'))
+const VaultRefDialog = lazy(() => import('./VaultRefDialog'))
 
 // A name filter only helps once the list no longer fits on a screen.
 const REVEAL_KEYS = ['auth.secret_reveal'] as const
@@ -108,7 +117,15 @@ export function EnvironmentEditor({
   const { t: ti } = useTranslation('inlineSettings')
   const settings = useEnvSettings(app.name)
   const notes = useEnvNotes(app.name).data
+  const secretFiles = useSecretFiles(app.name)
   const [noteKey, setNoteKey] = useState<string | null>(null)
+  const { can } = useAbilities()
+  const secretStates = useSecretKeys(app.name).data
+  const setLock = useSetSecretLock(app.name)
+  const clearVault = useClearAppVaultEnv(app.name)
+  const [vaultAdding, setVaultAdding] = useState(false)
+  const [vaultRemoveKey, setVaultRemoveKey] = useState<string | null>(null)
+  const [unlockKey, setUnlockKey] = useState<string | null>(null)
   const revealed = useRevealedValues()
   const updateSettings = useUpdateEnvSettings(app.name)
   const convert = useConvertToSecret(app.name)
@@ -357,9 +374,36 @@ export function EnvironmentEditor({
     void copyText(value, undefined, { title: t('actions.copied') })
   }
 
+  const secretState = (row: EnvRow) =>
+    row.origin === 'own' && row.original?.type === 'secret'
+      ? secretStates?.find((s) => s.key === row.key)
+      : undefined
+
+  const lockAction = (row: EnvRow) => {
+    const found = secretState(row)
+    if (!found || row.removed || !can('write:sensitive')) return undefined
+    return () => {
+      if (found.locked) {
+        setLock.reset()
+        setUnlockKey(row.key)
+      } else setLock.mutate({ key: row.key, locked: true })
+    }
+  }
+
   const renderRow = (row: EnvRow) => (
     <EnvVarRow
+      locked={secretState(row)?.locked}
+      onToggleLock={lockAction(row)}
+      onRemoveVault={
+        !state.dirty && row.original?.type === 'vault' && can('write')
+          ? () => {
+              clearVault.reset()
+              setVaultRemoveKey(row.key)
+            }
+          : undefined
+      }
       row={row}
+      appPort={app.port}
       shadows={row.origin === 'own' ? state.inheritedTiers[row.key] : undefined}
       revealed={revealed.values[row.key]}
       expiresAt={revealed.expiresAt[row.key]}
@@ -389,6 +433,13 @@ export function EnvironmentEditor({
               setRenameKey(row.key)
             }
       }
+      delivery={
+        row.origin === 'own' &&
+        !row.removed &&
+        (row.original?.type === 'secret' || row.original?.type === 'vault') ? (
+          <SecretFileDelivery appName={app.name} secretKey={row.key} />
+        ) : undefined
+      }
       note={row.origin === 'own' ? notes?.[row.key] : undefined}
       onNote={
         notes && row.original
@@ -399,6 +450,21 @@ export function EnvironmentEditor({
       }
     />
   )
+
+  // Names the app only, so no variable value can reach a copied command.
+  const envCli = `${activeClient()} apps env`
+  const appArg = shellArg(app.name)
+  const cliCommands = [
+    ['export', `${envCli} export ${appArg} --out .env`],
+    ['import', `${envCli} import ${appArg} --file .env`],
+    ['edit', `${envCli} edit ${appArg}`],
+    ['history', `${envCli} history ${appArg}`],
+  ] as const
+  const cliItems = cliCommands.map(([id, command]) => ({
+    id,
+    command,
+    label: t(`cli.${id}`),
+  }))
 
   return (
     <Card
@@ -411,7 +477,10 @@ export function EnvironmentEditor({
             <CardTitle>{t('title')}</CardTitle>
             <CardDescription>{t('description')}</CardDescription>
           </div>
-          <HelpLink path="/environment-and-secrets" label={t('guide')} />
+          <div className="flex items-center gap-2">
+            <CliHints title={t('cli.title')} items={cliItems} />
+            <HelpLink path="/environment-and-secrets" label={t('guide')} />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -446,7 +515,27 @@ export function EnvironmentEditor({
           {drop.over ? t('drop.release') : t('drop.hint')}
         </p>
         <EnvPolicyNotice settings={policy} />
-        <div className="flex justify-end">
+        {secretFiles.error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {secretFiles.error.message}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap justify-end gap-2">
+          {can('write') ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              writeAction
+              disabled={state.dirty}
+              title={state.dirty ? t('vaultRef.saveFirst') : undefined}
+              onClick={() => {
+                setVaultAdding(true)
+              }}
+            >
+              {t('vaultRef.open')}
+            </Button>
+          ) : null}
           <RuntimeSettingsButton
             title={ti('titles.secretReveal')}
             settingKeys={REVEAL_KEYS}
@@ -576,6 +665,7 @@ export function EnvironmentEditor({
               <AddVariableRow
                 key={adding.key ?? 'new'}
                 existingKeys={ownKeys}
+                appPort={app.port}
                 secretsConfigured={secretsConfigured}
                 initialKey={adding.key}
                 onAdd={(row) => {
@@ -743,6 +833,65 @@ export function EnvironmentEditor({
           />
         </Suspense>
       ) : null}
+      {vaultAdding ? (
+        <Suspense fallback={null}>
+          <VaultRefDialog
+            app={app.name}
+            existingKeys={ownKeys}
+            onSaved={() => {
+              state.discard()
+              setVaultAdding(false)
+            }}
+            onClose={() => {
+              setVaultAdding(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
+      <ConfirmDialog
+        open={vaultRemoveKey !== null}
+        onOpenChange={(open) => {
+          if (!open) setVaultRemoveKey(null)
+        }}
+        title={t('vaultRef.removeTitle', { key: vaultRemoveKey ?? '' })}
+        description={t('vaultRef.removeDescription')}
+        confirmLabel={t('vaultRef.removeConfirm')}
+        pendingLabel={t('vaultRef.removing')}
+        pending={clearVault.isPending}
+        error={clearVault.error ? clearVault.error.message : null}
+        onConfirm={() => {
+          if (!vaultRemoveKey) return
+          clearVault.mutate(vaultRemoveKey, {
+            onSuccess: () => {
+              state.discard()
+              setVaultRemoveKey(null)
+            },
+          })
+        }}
+      />
+      <ConfirmDialog
+        open={unlockKey !== null}
+        onOpenChange={(open) => {
+          if (!open) setUnlockKey(null)
+        }}
+        title={t('lock.confirmTitle', { key: unlockKey ?? '' })}
+        description={t('lock.confirmDescription')}
+        confirmLabel={t('lock.confirm')}
+        pendingLabel={t('lock.pending')}
+        pending={setLock.isPending}
+        error={setLock.error ? setLock.error.message : null}
+        onConfirm={() => {
+          if (!unlockKey) return
+          setLock.mutate(
+            { key: unlockKey, locked: false },
+            {
+              onSuccess: () => {
+                setUnlockKey(null)
+              },
+            },
+          )
+        }}
+      />
       <ConfirmDialog
         open={convertKey !== null}
         onOpenChange={(open) => {

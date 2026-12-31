@@ -107,6 +107,12 @@ func runRebuild(ctx context.Context, args []string, dataDir string, stdout io.Wr
 	if err != nil {
 		return err
 	}
+	cpbackup.SweepRestoreWork(dataDir)
+	unlock, err := lockRestore(dataDir)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	live := filepath.Join(dataDir, storeFilename)
 	if inUse(ctx, live) {
 		return errors.New("the control plane database is in use: stop the control plane first")
@@ -291,7 +297,7 @@ func rebuildKeyCheck(ctx context.Context, dataDir string, escrow *cpbackup.Escro
 		if env, _ := lookup("APP_MASTER_KEY"); env != "" && check.Fingerprint != mk.Fingerprint() {
 			return nil, nil, errors.New("APP_MASTER_KEY differs from the key in the escrow bundle: unset it or correct it")
 		}
-		check = &cpbackup.KeyCheck{Source: "the escrow bundle", Fingerprint: mk.Fingerprint(), Unwraps: mk.CountUnwrappable}
+		check = &cpbackup.KeyCheck{Source: "the escrow bundle", Fingerprint: mk.Fingerprint(), Unwraps: mk.CountUnwrappable, MAC: mk.ManifestMAC}
 	}
 	tally := &keyTally{}
 	unwrap := check.Unwraps

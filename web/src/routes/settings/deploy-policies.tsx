@@ -22,6 +22,8 @@ import { toast } from '@/components/ui/toast'
 import { VacationFreezeCard } from '../../components/settings/VacationFreezeCard'
 import { PolicyCheckResults } from '../../components/policy/PolicyCheckResults'
 import { TrustedSigners } from '../../components/policy/TrustedSigners'
+import { ComplianceList } from '../../components/policy/ComplianceList'
+import { PresetPicker } from '../../components/policy/PresetPicker'
 import { PolicyRuleEditor } from '../../components/policy/PolicyRuleEditor'
 import {
   inputsFromRules,
@@ -164,6 +166,12 @@ function DeployPoliciesPage() {
     return keepUntouched(storedRules, built.rules, modes, inputs)
   }
 
+  // What the editor shows now, for saying what a preset would replace.
+  function currentRules(): PolicyRules {
+    const built = rulesFromInputs(modes, inputs)
+    return 'badRule' in built ? storedRules : built.rules
+  }
+
   function onSave() {
     const rules = build()
     if (!rules) return
@@ -174,6 +182,13 @@ function DeployPoliciesPage() {
         onError: (err) => toast.add({ type: 'error', title: err.message }),
       },
     )
+  }
+
+  // A preset only fills the draft; nothing is stored until the normal save.
+  function onPreset(rules: PolicyRules) {
+    setDraft({ key, ...formFromRules(rules) })
+    setFormError(null)
+    check.mutate({ scope, scope_id: id, rules, history_days: HISTORY_DAYS })
   }
 
   function onClear() {
@@ -209,6 +224,7 @@ function DeployPoliciesPage() {
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
       {isRoot ? null : <Banner variant="info" title={t('rootOnly')} />}
+      <ComplianceList isRoot={isRoot} />
       <VacationFreezeCard isRoot={isRoot} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
@@ -278,6 +294,11 @@ function DeployPoliciesPage() {
           </Field>
         )}
       </div>
+      <PresetPicker
+        current={currentRules()}
+        disabled={!isRoot || !ready}
+        onApply={onPreset}
+      />
       <PolicyRuleEditor
         modes={modes}
         inputs={inputs}

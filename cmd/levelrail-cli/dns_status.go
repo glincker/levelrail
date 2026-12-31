@@ -56,7 +56,7 @@ func runMailDNSStatus(prog string, args []string, stdout, stderr io.Writer, look
 }
 
 func printDNSStatus(w io.Writer, s apiclient.DNSStatusReport) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TYPE\tNAME\tSTATUS\tFOUND")
 	for _, r := range s.Records {
 		found := make([]string, 0, len(r.Found))

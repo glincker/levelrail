@@ -271,7 +271,7 @@ func (rt *Router) writeCommitsError(w http.ResponseWriter, name, repoURL string,
 
 func (rt *Router) buildGitCommitsResponse(ctx context.Context, name string, gs *store.GitSource, branch string, b gitCommitsBundle, attempts []store.DeployAttempt) gitSourceCommitsResponse {
 	resp := gitSourceCommitsResponse{
-		RepoURL: redactURLCredentials(gs.RepoURL), Branch: branch, ConnectedBranch: gs.Branch,
+		RepoURL: maskRepoURL(gs.RepoURL), Branch: branch, ConnectedBranch: gs.Branch,
 		Provider: b.Provider, Branches: b.Branches, BuildType: gs.BuildType, TriggerMode: gs.TriggerMode,
 		Build:    resolveGitSourceBuild(gs.BuildType, gs.BaseDirectory, gs.BuildPath, gs.BuildCommand, gs.PublishDir),
 		Degraded: b.Degraded, FetchedAt: b.FetchedAt,

@@ -55,6 +55,8 @@ const (
 	KeyAdvisorIdleInTxMinutes   = "databases.advisor_idle_in_tx_minutes"
 	KeyAdvisorConnectionPercent = "databases.advisor_connection_percent"
 	KeyAdvisorSlotWALBytes      = "databases.advisor_slot_wal_bytes"
+	KeyAdvisorTxidPercent       = "databases.advisor_xid_percent"
+	KeyAdvisorIDUsedPercent     = "databases.advisor_id_used_percent"
 	KeyAdvisorSlowStatementMs   = "databases.advisor_slow_statement_ms"
 	KeyAdvisorCacheSeconds      = "databases.advisor_cache_seconds"
 	KeyAdvisorAutoApply         = "advisor.auto_apply"
@@ -137,6 +139,10 @@ func init() {
 		"The database is reported when at least this percent of its connection slots are in use. From 1 to 100.", 1, 100)
 	def(KeyAdvisorSlotWALBytes, "APP_DATABASES_ADVISOR_SLOT_WAL_BYTES", "1073741824", "Advisor: unused replication slot WAL (bytes)",
 		"An inactive replication slot is reported when it keeps at least this much WAL on disk. From 0 to 1 PiB, 0 turns it off.", 0, advisorBytesCeil)
+	def(KeyAdvisorTxidPercent, "APP_DATABASES_ADVISOR_XID_PERCENT", "50", "Advisor: transaction ids used (percent)",
+		"A Postgres database is reported when it has used at least this percent of the transaction id space before wraparound. From 1 to 100.", 1, 100)
+	def(KeyAdvisorIDUsedPercent, "APP_DATABASES_ADVISOR_ID_USED_PERCENT", "75", "Advisor: id values used (percent)",
+		"A Postgres or MySQL id column or sequence is reported when at least this percent of its values are used. From 1 to 100.", 1, 100)
 	def(KeyAdvisorCacheSeconds, "APP_DATABASES_ADVISOR_CACHE_SECONDS", "60", "Advisor: result cache (seconds)",
 		"How long one database's advisor result is reused before the database is asked again; 0 turns the cache off. From 0 to 3600.", 0, 3600)
 }
@@ -154,6 +160,8 @@ type AdvisorSettings struct {
 	ConnectionPercent   int
 	SlotWALBytes        int64
 	SlowStatementMs     int
+	TxidPercent         int
+	IDUsedPercent       int
 	CacheTTL            time.Duration
 }
 
@@ -171,6 +179,8 @@ func (s *Service) Advisor(ctx context.Context) AdvisorSettings {
 		ConnectionPercent:   s.Limit(ctx, KeyAdvisorConnectionPercent),
 		SlotWALBytes:        int64(s.Int(ctx, KeyAdvisorSlotWALBytes)),
 		SlowStatementMs:     s.Limit(ctx, KeyAdvisorSlowStatementMs),
+		TxidPercent:         s.Limit(ctx, KeyAdvisorTxidPercent),
+		IDUsedPercent:       s.Limit(ctx, KeyAdvisorIDUsedPercent),
 		CacheTTL:            time.Duration(max(0, s.Int(ctx, KeyAdvisorCacheSeconds))) * time.Second,
 	}
 }

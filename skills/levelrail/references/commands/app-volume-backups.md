@@ -33,7 +33,7 @@ Subcommands: clear, set
 
 ```
 Usage:
-  levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [flags]   configure a recurring backup
+  levelrail-cli app-volume-backups schedule set <app> <volume> [--target ID] --cron EXPR [flags]   configure a recurring backup
   levelrail-cli app-volume-backups schedule pause|resume <app> <volume> [flags]
   levelrail-cli app-volume-backups schedule clear <app> <volume> [flags]                        remove a recurring backup
 

@@ -34,6 +34,12 @@ export function usePortFromImage({
       filled.current = ''
     },
     exposed: known?.join(', ') ?? '',
+    first: known?.[0],
+    useFirst: () => {
+      if (known?.[0] === undefined) return
+      filled.current = String(known[0])
+      setPort(filled.current)
+    },
     matches: known !== null && known.includes(Number(port)),
     mismatch: known !== null && port !== '' && !known.includes(Number(port)),
   }

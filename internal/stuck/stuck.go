@@ -4,6 +4,7 @@
 package stuck
 
 import (
+	"cmp"
 	"slices"
 	"sort"
 	"strings"
@@ -361,7 +362,7 @@ func rank(in Input) []Cause {
 			for _, want := range r.reasons {
 				if strings.EqualFold(c.Reason, want) && c.Status != "True" {
 					reasonHit = true
-					evidence = append(evidence, "condition "+c.Type+" reason "+c.Reason+msgSuffix(c.Message))
+					evidence = append(evidence, cmp.Or(clip(c.Message), c.Reason))
 				}
 			}
 		}
@@ -371,7 +372,12 @@ func rank(in Input) []Cause {
 			if r.textMatch != nil && r.textMatch(in, low) ||
 				slices.ContainsFunc(r.patterns, func(p string) bool { return strings.Contains(low, p) }) {
 				patternHit = true
-				evidence = append(evidence, t.source+": "+clip(t.text))
+				line := t.source + ": " + clip(t.text)
+				// Condition text is already quoted by its reason; the field name means nothing to a reader.
+				if strings.HasPrefix(t.source, "condition ") {
+					line = clip(t.text)
+				}
+				evidence = append(evidence, line)
 			}
 		}
 		ctxHit := false
@@ -382,6 +388,10 @@ func rank(in Input) []Cause {
 			}
 		}
 		if !reasonHit && !patternHit && !ctxHit {
+			continue
+		}
+		// A container that exits never reaches its health check, so that is not a second cause.
+		if r.code == CauseReadiness && slices.ContainsFunc(causes, func(c Cause) bool { return c.Code == CauseCrashloop || c.Code == CauseExited }) {
 			continue
 		}
 		if r.code == CauseOperationFailed && len(causes) > 0 {
@@ -423,13 +433,6 @@ func collectTexts(in Input) []text {
 		out = append(out, text{"event", e})
 	}
 	return out
-}
-
-func msgSuffix(m string) string {
-	if m == "" {
-		return ""
-	}
-	return ": " + clip(m)
 }
 
 func clip(s string) string {

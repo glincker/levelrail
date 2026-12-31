@@ -125,6 +125,10 @@
       "close": "Cerrar",
       "submit": "Subir",
       "uploading": "Subiendo..."
+    },
+    "declared": {
+      "warning": "Esta imagen guarda datos en una ruta sin volumen, así que se pierden en el próximo despliegue.",
+      "keeps": "aquí guarda sus datos esta imagen"
     }
   },
   "copy": {

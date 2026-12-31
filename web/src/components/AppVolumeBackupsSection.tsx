@@ -144,11 +144,14 @@ function VolumeBackupHistoryTable({
   )
 
   const { t } = useTranslation('backups', { keyPrefix: 'appVolumes' })
+  const { t: tBackups } = useTranslation('backups')
   const targetName = useMemo(() => {
-    const targets = targetsQuery.data ?? []
-    const byId = new Map(targets.map((target) => [target.id, target.name]))
-    return (targetId: string) => byId.get(targetId) ?? t('deletedTarget')
-  }, [targetsQuery.data, t])
+    const targets = targetsQuery.data
+    const byId = new Map(targets?.map((target) => [target.id, target.name]))
+    // Only a list that loaded can say a target was deleted.
+    const missing = targets ? t('deletedTarget') : tBackups('targetNameUnknown')
+    return (targetId: string) => byId.get(targetId) ?? missing
+  }, [targetsQuery.data, t, tBackups])
 
   return (
     <>
@@ -166,7 +169,8 @@ function VolumeBackupHistoryTable({
         }}
         targetName={targetName}
         renderRetry={(record) =>
-          targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+          !targetsQuery.data ||
+          targetsQuery.data.some((t) => t.id === record.target_id) ? (
             <RetryBackupButton
               targetId={record.target_id}
               trigger={triggerBackup}

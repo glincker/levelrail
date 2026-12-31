@@ -355,7 +355,7 @@ func printPagesDomain(out io.Writer, d staticSiteDomain) {
 		_, _ = fmt.Fprintln(out, "create these DNS records at your DNS provider:")
 	}
 	if len(d.Records) > 0 {
-		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "TYPE\tNAME\tVALUE")
 		for _, r := range d.Records {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", r.Type, r.Name, r.Value)

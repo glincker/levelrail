@@ -33,7 +33,7 @@ func runAppsBaseImageAuto(prog string, args []string, stdout, stderr io.Writer, 
 	var clearWindow bool
 	c, code, ok := parseCLICall(prog, "apps base-image auto-rebuild "+verb, usage, args[1:], stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		if verb == "enable" {
-			fs.StringVar(&cron, "window-cron", "", "cron expression (UTC) when the update window opens, e.g. '0 3 * * *'")
+			fs.StringVar(&cron, "window-cron", "", "cron expression (UTC) when the update window opens, e.g. '0 3 * * *'"+scheduleWordsHelp)
 			fs.IntVar(&minutes, "window-minutes", 0, "how many minutes the window stays open")
 			fs.BoolVar(&clearWindow, "clear-window", false, "remove the update window so a fix may be applied at any time")
 		}
@@ -49,6 +49,10 @@ func runAppsBaseImageAuto(prog string, args []string, stdout, stderr io.Writer, 
 	}
 	if (cron == "") != (minutes == 0) {
 		return c.invalid("--window-cron and --window-minutes go together")
+	}
+	words, werr := scheduleFromWords("window-cron", &cron)
+	if werr != nil {
+		return c.fail(werr)
 	}
 	ctx, app := context.Background(), c.fs.Arg(0)
 	var out apiclient.BaseImageAutoRebuild
@@ -66,6 +70,7 @@ func runAppsBaseImageAuto(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return c.fail(fmt.Errorf("base image auto-rebuild %s for %q: %w", verb, app, err))
 	}
+	words.print(stderr, "")
 	return c.render(out, func() { printBaseImageAuto(stdout, out) })
 }
 

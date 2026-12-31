@@ -23,7 +23,7 @@ func runNodesTargets(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node targets: %w", err))
 	}
 	return writeResult(stdout, stderr, of, res, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "GROUP\tPROVIDER\tNODE\tID\tHEALTH\tREGION")
 		for _, g := range res {
 			for _, n := range g.Nodes {

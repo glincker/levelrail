@@ -111,7 +111,7 @@ func appCopyExitCode(res apiclient.AppSettingsCopyResponse, apply bool) int {
 }
 
 func printAppCopy(out io.Writer, res apiclient.AppSettingsCopyResponse) {
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tSETTING\tNOW\tAFTER\tSTATUS")
 	for _, row := range res.Results {
 		section, before, after := row.Section, appCopyShown(row.Before), appCopyShown(row.After)

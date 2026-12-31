@@ -24,6 +24,7 @@
   "appDialogTitle": "连接应用",
   "appDialogBody": "选择应用。应用在重启或部署时会以环境变量的形式获得连接字符串。",
   "appDialogEnv": "留空则使用默认名称 {{name}}。",
+  "appUseEnvVar": "使用 {{name}}",
   "appPick": "应用",
   "appPickPlaceholder": "选择应用",
   "appEnvVar": "变量名(可选)",
@@ -88,7 +89,23 @@
       "needs_reseed": "需要重新复制",
       "removing": "正在移除",
       "removing_forced": "正在移除"
-    }
+    },
+    "addNote": "在 {{server}} 上添加 {{name}} 的完整副本。如果主库尚未对其他服务器开放，它会重启一次。",
+    "promote": "提升",
+    "promoting": "正在提升...",
+    "cancel": "取消",
+    "promoteTitle": "提升 {{server}} 上的副本？",
+    "promoteBody": "该副本将成为 {{name}} 的主库。",
+    "loss": "数据丢失窗口：最近 {{seconds}} 秒的写入可能丢失。",
+    "lossUnknown": "数据丢失窗口未知。最近的写入可能丢失。",
+    "proofLegend": "当前主库状态",
+    "proof": {
+      "holder-stopped": "我已停止当前主库",
+      "holder-lost": "当前主库已丢失"
+    },
+    "executeOff": "执行提升功能已关闭，此操作只会记录请求，副本仍为副本。请先开启 {{setting}}。",
+    "executeOffLink": "打开设置",
+    "promoted": "{{server}} 上的副本现在是主库"
   },
   "figures": {
     "title": "当前状况",

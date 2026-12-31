@@ -325,7 +325,11 @@ func (c *Controller) stopContainer(ctx context.Context, id string) error {
 	if grace <= 0 {
 		grace = defaultStopGrace
 	}
-	return c.runtime.Stop(ctx, id, grace)
+	// A container that is already gone is stopped; a delete must not fail on it.
+	if err := c.runtime.Stop(ctx, id, grace); err != nil && !docker.IsNoSuchContainer(err) {
+		return err
+	}
+	return nil
 }
 
 func (c *Controller) removeContainer(ctx context.Context, id string) error {
@@ -335,7 +339,7 @@ func (c *Controller) removeContainer(ctx context.Context, id string) error {
 	if vr, ok := c.runtime.(docker.AnonVolumeRemover); ok && c.removeAnonVolumes != nil && c.removeAnonVolumes(ctx) {
 		remove = vr.RemoveWithVolumes
 	}
-	if err := remove(ctx, id, true); err != nil {
+	if err := remove(ctx, id, true); err != nil && !docker.IsNoSuchContainer(err) {
 		return err
 	}
 	c.forgetPreDeployRun(ctx, id)

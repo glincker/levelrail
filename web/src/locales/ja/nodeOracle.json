@@ -76,7 +76,8 @@
     "check": "接続を確認",
     "checking": "確認中...",
     "checkNeedsSave": "先に認証情報を保存してから確認してください。",
-    "checkOk": "接続しました。利用可能なリージョン: {{total}}"
+    "checkOk": "接続しました。利用可能なリージョン: {{total}}",
+    "needsHttps": "キーの生成にはHTTPSまたはlocalhostが必要です。代わりに既存の秘密鍵をフォームに貼り付けてください。"
   },
   "session": {
     "modeLabel": "認証情報の種類",

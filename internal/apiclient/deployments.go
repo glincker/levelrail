@@ -60,9 +60,10 @@ type DeploymentList struct {
 
 // DeploymentDay is one sparkline bucket of the deployments summary.
 type DeploymentDay struct {
-	Date   string `json:"date"`
-	Total  int    `json:"total"`
-	Failed int    `json:"failed"`
+	Date      string `json:"date"`
+	Total     int    `json:"total"`
+	Succeeded int    `json:"succeeded"`
+	Failed    int    `json:"failed"`
 }
 
 // DeploymentSummary is the GET /api/v1/deployments/summary response.

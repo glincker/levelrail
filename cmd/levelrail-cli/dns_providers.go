@@ -58,7 +58,7 @@ func runDNSProvidersList(prog string, args []string, stdout, stderr io.Writer, l
 		return code
 	}
 	return c.result(fielddesc.DNSProviderHelp, func() {
-		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATUS\tCREDENTIAL PARTS\tIP ALLOWLIST")
 		for _, h := range fielddesc.DNSProviderHelp {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%v\n", h.ID, h.Name, h.Status, strings.Join(h.CredFields, ", "), h.IPAllowlist)

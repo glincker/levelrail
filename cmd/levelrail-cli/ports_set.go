@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -50,7 +49,7 @@ func confirmPortRestart(in io.Reader, w io.Writer, yes bool, extra string) error
 		return errUnconfirmed
 	}
 	_, _ = fmt.Fprint(w, "Continue? [y/N] ")
-	line, _ := bufio.NewReader(in).ReadString('\n')
+	line, _ := readTyped(in)
 	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 		return errUnconfirmed
 	}

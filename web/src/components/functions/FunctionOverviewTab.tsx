@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -8,7 +9,7 @@ import { FunctionInvokeCard } from './FunctionInvokeCard'
 import { FunctionPreviews } from './FunctionPreviews'
 import { LazyFunctionQueueCard } from './LazyFunctionQueueCard'
 
-function Stat({ label, value }: Readonly<{ label: string; value: string }>) {
+function Stat({ label, value }: Readonly<{ label: string; value: ReactNode }>) {
   return (
     <div className="space-y-0.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -17,7 +18,10 @@ function Stat({ label, value }: Readonly<{ label: string; value: string }>) {
   )
 }
 
-export function FunctionOverviewTab({ name }: Readonly<{ name: string }>) {
+export function FunctionOverviewTab({
+  name,
+  onShowErrors,
+}: Readonly<{ name: string; onShowErrors: () => void }>) {
   const { t } = useTranslation('functions')
   const { data } = useFunctions('24h')
   const { data: settings } = useFunctionSettings(name)
@@ -28,6 +32,7 @@ export function FunctionOverviewTab({ name }: Readonly<{ name: string }>) {
       <p className="text-sm text-muted-foreground">{t('detail.notFound')}</p>
     )
   }
+  const errorRate = `${(fn.error_rate_5xx * 100).toFixed(1)}%`
   return (
     <div className="space-y-4">
       <LazyFunctionQueueCard name={name} hideWhenIdle />
@@ -48,7 +53,22 @@ export function FunctionOverviewTab({ name }: Readonly<{ name: string }>) {
             <Stat label={t('list.p95')} value={`${Math.round(fn.p95_ms)} ms`} />
             <Stat
               label={t('list.errors')}
-              value={`${(fn.error_rate_5xx * 100).toFixed(1)}%`}
+              value={
+                fn.error_rate_5xx > 0 ? (
+                  <button
+                    type="button"
+                    onClick={onShowErrors}
+                    aria-label={t('detail.overview.showErrors', {
+                      rate: errorRate,
+                    })}
+                    className="cursor-pointer text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {errorRate}
+                  </button>
+                ) : (
+                  errorRate
+                )
+              }
             />
             <Stat
               label={t('list.idle')}

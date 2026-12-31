@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "Sicherungsziel",
+  "cloneRestore": {
+    "openDatabase": "Datenbank öffnen"
+  },
   "appVolumes": {
     "title": "Volume-Backups",
     "volume": "Volume",
@@ -262,6 +266,11 @@
     "singleCopy": "Nur eine Kopie"
   },
   "coverage": {
+    "filter": {
+      "all": "Alle ({{n}})",
+      "unprotected": "Nicht geschützt ({{n}})",
+      "noneUnprotected": "Alles ist geschützt."
+    },
     "state": {
       "verified": "Geschützt und verifiziert",
       "unverified": "Geschützt, nicht verifiziert",
@@ -1001,10 +1010,11 @@
     "lastError": "Letzte Kopie fehlgeschlagen: {{error}}"
   },
   "scheduleForm": {
+    "targetsError": "Die Sicherungsziele konnten nicht geladen werden, daher kann der Zeitplan nicht angezeigt werden.",
     "formLabel": "Backup-Zeitplan",
     "advanced": "Erweitert",
     "timezoneLabel": "Zeitzone",
-    "timezoneHint": "Leer lassen für die Zeitzone des Servers.",
+    "timezoneHint": "Leer lassen für UTC.",
     "scheduleLabel": "Backup-Häufigkeit",
     "retentionLabel": "Wie viele Backups behalten",
     "presets": {
@@ -1148,6 +1158,25 @@
   },
   "createdTest": {
     "ok": "\"{{name}}\" hat den Verbindungstest bestanden.",
-    "failed": "\"{{name}}\" wurde gespeichert, aber der Verbindungstest schlug fehl: {{error}}. Mit Testen am Ziel erneut versuchen."
+    "failed": "\"{{name}}\" wurde gespeichert, aber der Verbindungstest schlug fehl: {{error}}. Mit Testen am Ziel erneut versuchen.",
+    "backUpHere": "Hier eine Datenbank sichern"
+  },
+  "scheduleWords": {
+    "use": "{{cron}} verwenden",
+    "hint": "Auch englische Wörter gehen, etwa \"weekdays at 9:30\".",
+    "unreadable": "Dieser Zeitplan ist nicht lesbar. Versuche \"every 15 minutes\", \"weekdays at 9:30\" oder \"monthly on the 1st at 2am\".",
+    "monthDay": "Nicht jeder Monat hat diesen Tag. Am nächsten: \"monthly on the 28th\" oder \"monthly on the 1st\".",
+    "interval": "Mit Cron geht das nicht genau. Am nächsten: {{choices}}."
+  },
+  "outcome": {
+    "base": "Sichert {{name}} nach {{target}}, nächstes Mal am {{when}} ({{zone}}).",
+    "count": "Aufbewahrte Kopien: {{retain}}.",
+    "age": "Kopien, die älter als so viele Tage sind, werden gelöscht: {{days}}.",
+    "all": "Jede Kopie wird aufbewahrt."
+  },
+  "databaseHistory": {
+    "empty": "Für diese Datenbank gibt es noch kein Backup. Erstellen Sie das erste mit „{{action}}“.",
+    "backUpNow": "Jetzt sichern",
+    "failedOnly": "Nur fehlgeschlagene ({{count}})"
   }
 }

@@ -115,6 +115,8 @@ resources directly.
   levelrail-cli import platform ecs --file task-definition.json [flags]
   levelrail-cli import platform easypanel --file export.json [flags]
   levelrail-cli import platform nomad --file export.json [flags]
+  levelrail-cli import platform undo [--journal FILE] [--yes]   remove the backup targets, schedules and
+                        channels the last import on this machine created; apps and databases stay
 
 Reads apps, databases and settings from another platform (read-only) and
 creates them here. Use --dry-run first. Databases and volumes are created

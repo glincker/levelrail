@@ -49,7 +49,7 @@ func (f *logRuleFlags) register(fs *flag.FlagSet) {
 	fs.Float64Var(&f.perMinute, "per-minute", 0, "fire when matching lines per minute reach this rate")
 	fs.DurationVar(&f.window, "window", 5*time.Minute, "look-back window")
 	fs.DurationVar(&f.cooldown, "cooldown", 0, "suppress re-firing for this long")
-	fs.StringVar(&f.channel, "channel", "", "notification channel id")
+	fs.StringVar(&f.channel, "channel", "", "notification channel id or name")
 	fs.StringVar(&f.severity, "severity", "", "info, warning or critical")
 }
 

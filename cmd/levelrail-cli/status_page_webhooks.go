@@ -35,7 +35,7 @@ func statusWebhooksListCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListStatusWebhooks(ctx)
 			return list, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tSTATE\tFAILURES\tLABEL\tURL\tEVENTS")
 				for _, h := range list {
 					state := "active"
@@ -108,7 +108,7 @@ func apiclientWebhook(url, label string, events []string) apiclient.StatusWebhoo
 
 func printWebhookBacklog(w io.Writer, title string, items []apiclient.WebhookBacklogItem) {
 	_, _ = fmt.Fprintf(w, "%s: %d\n", title, len(items))
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	for _, it := range items {
 		_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", it.ID, it.CreatedAt.Format(time.RFC3339), it.EventType, orDash(it.Subject))
 	}
@@ -191,7 +191,7 @@ func printStatusWebhookDeliveries(w io.Writer, id string, list []apiclient.Statu
 		return
 	}
 	failed := false
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tEVENT\tSTATE\tATTEMPTS\tHTTP\tERROR")
 	for _, d := range list {
 		failed = failed || d.State == "failed"

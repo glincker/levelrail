@@ -35,6 +35,7 @@ func runAppsPreviewsLimits(prog string, args []string, stdout, stderr io.Writer,
 		return writeResult(stdout, stderr, of, overview.Limits, func() {
 			_, _ = fmt.Fprintf(stdout, "live previews: %d (platform limit %s)\nper-app limit: %s\n",
 				overview.Limits.LiveTotal, limitLabel(overview.Limits.MaxTotal), limitLabel(overview.Limits.MaxPerApp))
+			printPreviewBudget(stdout, overview.Limits)
 		})
 	}
 	appName, ok := requireOneArg(fs, stderr, prog, "apps previews limits", "app name")
@@ -70,6 +71,15 @@ func runAppsPreviewsLimits(prog string, args []string, stdout, stderr io.Writer,
 	return writeResult(stdout, stderr, of, policy, func() { printPreviewPolicy(stdout, appName, policy) })
 }
 
+func printPreviewBudget(out io.Writer, l apiclient.PreviewLimitsResource) {
+	if l.BudgetMemoryMiB > 0 {
+		_, _ = fmt.Fprintf(out, "preview memory budget: %d of %d MiB reserved\n", l.UsedMemoryMiB, l.BudgetMemoryMiB)
+	}
+	if l.BudgetCPUMillis > 0 {
+		_, _ = fmt.Fprintf(out, "preview CPU budget: %d of %d millicores reserved\n", l.UsedCPUMillis, l.BudgetCPUMillis)
+	}
+}
+
 func limitLabel(n int) string {
 	if n <= 0 {
 		return "unlimited"
@@ -78,7 +88,7 @@ func limitLabel(n int) string {
 }
 
 func printPreviewPolicy(out io.Writer, appName string, p apiclient.PreviewPolicyResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "app\t%s\n", appName)
 	_, _ = fmt.Fprintf(tw, "live previews (this app)\t%d of %s\n", p.LiveCount, limitLabel(p.MaxPerApp))
 	_, _ = fmt.Fprintf(tw, "live previews (platform)\t%d of %s\n", p.LiveTotal, limitLabel(p.MaxTotal))
@@ -94,7 +104,9 @@ func appsPreviewsLimitsUsage(prog string) string {
   %[1]s apps previews limits <app-name> [flags]   show or change one app's preview policy
 
 Caps come from APP_PREVIEW_ENV_MAX_PER_APP and APP_PREVIEW_ENV_MAX_TOTAL on
-the control plane. Give any of the policy flags to change the app's policy.
+the control plane. The budget for all previews together is set with the
+runtime settings preview.budget_memory_mib and preview.budget_cpu_millis
+(0, the default, means none). Give any of the policy flags to change the app's policy.
 
 Flags:
   --on-limit string       when the cap is full: evict_oldest (default), reject or queue

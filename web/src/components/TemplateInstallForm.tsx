@@ -1,3 +1,5 @@
+import { isHeld } from '../lib/heldAction'
+import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -262,7 +264,9 @@ export function TemplateInstallForm({
         onTargetChange={setTargetId}
         input={input}
       />
-      {error || install.isError ? (
+      {isHeld(install.error) ? (
+        <PendingApprovalNotice />
+      ) : error || install.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{error ?? install.error?.message}</AlertDescription>

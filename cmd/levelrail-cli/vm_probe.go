@@ -12,6 +12,7 @@ const (
 	vmProbeBootMark   = "@@lr-boot\n"
 	vmProbeDiskMark   = "@@lr-df\n"
 	vmProbeStatusMark = "@@lr-status\n"
+	vmProbeMemMark    = "@@lr-mem\n"
 
 	// vmProbeStatusMaxBytes bounds what the guest can make the host read; the script reads one byte more.
 	vmProbeStatusMaxBytes = 64 << 10
@@ -25,17 +26,21 @@ echo @@lr-df
 `
 	vmProbeDisk = `d=$(df -h --output=used,size,pcent /) && echo "$d"
 `
+	vmProbeMem = `echo @@lr-mem
+cat /proc/meminfo /proc/vmstat
+`
 	vmProbeTail = `[ -f ` + guest.StatusPath + ` ] || exit 0
 echo @@lr-status
 exec head -c 65537 ` + guest.StatusPath + `
 `
-	vmStatusScript    = vmProbeHead + vmProbeDisk + vmProbeTail
+	vmStatusScript    = vmProbeHead + vmProbeDisk + vmProbeMem + vmProbeTail
 	vmIsolationScript = vmProbeHead + vmProbeTail
 )
 
 type vmGuestProbe struct {
 	boot      string
 	disk      string
+	mem       string
 	status    []byte // nil when the file is over the cap
 	hasStatus bool
 }
@@ -57,7 +62,8 @@ func parseVMProbe(out string) (vmGuestProbe, error) {
 		return vmGuestProbe{}, errors.New("guest probe printed no result")
 	}
 	disk, file, found := strings.Cut(rest, vmProbeStatusMark)
-	p := vmGuestProbe{boot: strings.TrimSpace(boot), disk: strings.TrimSpace(disk), hasStatus: found}
+	disk, mem, _ := strings.Cut(disk, vmProbeMemMark)
+	p := vmGuestProbe{boot: strings.TrimSpace(boot), disk: strings.TrimSpace(disk), mem: mem, hasStatus: found}
 	if found && len(file) <= vmProbeStatusMaxBytes {
 		p.status = []byte(file)
 	}

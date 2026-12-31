@@ -21,6 +21,9 @@ import { RunDrillAgainAction } from './RunDrillAgainAction'
 import { RunOverdueBackupAction } from './RunOverdueBackupAction'
 import { RunServiceBackupAction } from './RunServiceBackupAction'
 import { RunTaskAction } from './RunTaskAction'
+import { EnableTaskAction } from './EnableTaskAction'
+import { ResumeMonitorAction } from './ResumeMonitorAction'
+import { ResumePausedBackupAction } from './ResumePausedBackupAction'
 import { TestChannelAction } from './TestChannelAction'
 import { ApplySecurityPatchesAction } from './ApplySecurityPatchesAction'
 import { DrainStoppedAction } from './DrainStoppedAction'
@@ -28,6 +31,9 @@ import { FixAddressAction } from './FixAddressAction'
 import { RebuildIndexesAction } from './RebuildIndexesAction'
 import { RecreateReadCopyAction } from './RecreateReadCopyAction'
 import { RemoveExpiredTokensAction } from './RemoveExpiredTokensAction'
+import { RestartPendingAction } from './RestartPendingAction'
+import { RevokeUnusedTokenAction } from './RevokeUnusedTokenAction'
+import { RunRehearsalAction } from './RunRehearsalAction'
 import { RetryUpgradeAction } from './RetryUpgradeAction'
 import { RunRestoreTestsAction } from './RunRestoreTestsAction'
 import { ExtendSecurityTxtAction } from './ExtendSecurityTxtAction'
@@ -36,6 +42,11 @@ import { RefreshPluginSourcesAction } from './RefreshPluginSourcesAction'
 import { RefreshStackSyncAction } from './RefreshStackSyncAction'
 import { RollbackAfterErrorsAction } from './RollbackAfterErrorsAction'
 import { RotateWebhookAction } from './RotateWebhookAction'
+import { ResendBucketWebhookAction } from './ResendBucketWebhookAction'
+import { RunSleepScheduleAction } from './RunSleepScheduleAction'
+import { AddSwapAction } from './AddSwapAction'
+import { RaiseLogBudgetAction } from './RaiseLogBudgetAction'
+import { SendMissedLogsAction } from './SendMissedLogsAction'
 import type { FixActionProps } from './shared'
 
 /** One in-place fix per attention feed kind (internal/attention). */
@@ -45,6 +56,9 @@ export const FIX_ACTIONS: Partial<
   deploy_interrupted: RedeployAction,
   build_queue_paused: ResumeQueueAction,
   scheduled_task_failing: RunTaskAction,
+  backup_paused: ResumePausedBackupAction,
+  monitor_paused: ResumeMonitorAction,
+  task_disabled: EnableTaskAction,
   sql_schedule_paused: ResumeSqlScheduleAction,
   plugin_down: RestartPluginAction,
   base_image_rebuild: RebuildAllAction,
@@ -73,8 +87,11 @@ export const FIX_ACTIONS: Partial<
   disk_unused_space: OpenFixPageAction,
   status_webhook_paused: ResumeStatusWebhookAction,
   wal_ship_failing: OpenFixPageAction,
+  backup_target_failing: OpenFixPageAction,
   forge_status_failing: OpenFixPageAction,
   autoscale_stuck: OpenFixPageAction,
+  restore_failed: OpenFixPageAction,
+  move_failed: OpenFixPageAction,
   db_security_updates: ApplySecurityPatchesAction,
   app_address_broken: FixAddressAction,
   node_drain_stopped: DrainStoppedAction,
@@ -90,6 +107,15 @@ export const FIX_ACTIONS: Partial<
   stack_sync_pending: RefreshStackSyncAction,
   plugin_source_failing: RefreshPluginSourcesAction,
   errors_after_deploy: RollbackAfterErrorsAction,
+  env_changed: RestartPendingAction,
+  backup_recovery_rehearsal: RunRehearsalAction,
+  token_unused: RevokeUnusedTokenAction,
+  sleep_schedule_failing: RunSleepScheduleAction,
+  bucket_webhook_failing: ResendBucketWebhookAction,
+  auto_promote_failed: OpenFixPageAction,
+  log_budget_near: RaiseLogBudgetAction,
+  host_pressure: AddSwapAction,
+  log_drain_missed: SendMissedLogsAction,
 }
 
 // ref: cead6c4a7e89

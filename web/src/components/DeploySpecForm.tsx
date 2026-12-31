@@ -1,4 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import type { Control, UseFormRegister } from 'react-hook-form'
 import { z } from 'zod'
@@ -450,6 +452,7 @@ function buildPathLabel(buildType: (typeof buildTypeValues)[number]): string {
 }
 
 function DeploySpecResultSummary({ result }: { result: DeploySpecResult }) {
+  const { t } = useTranslation('deploys')
   return (
     <div className="mt-3 space-y-2 rounded-md border border-border p-3">
       <p className="text-sm font-medium text-foreground">
@@ -458,10 +461,20 @@ function DeploySpecResultSummary({ result }: { result: DeploySpecResult }) {
       <ul className="space-y-1">
         {result.services.map((s) => (
           <li key={s.service_key} className="flex items-center gap-2 text-sm">
-            <Badge variant={s.error ? 'destructive' : 'success'}>
-              {s.error ? 'Failed' : 'Deployed'}
+            <Badge variant={s.error ? 'destructive' : 'info'}>
+              {s.error ? t('specResult.failed') : t('specResult.started')}
             </Badge>
-            <span className="font-mono text-xs">{s.service_key}</span>
+            {s.error ? (
+              <span className="font-mono text-xs">{s.service_key}</span>
+            ) : (
+              <Link
+                to="/apps/$name/deploys"
+                params={{ name: s.service_name }}
+                className="font-mono text-xs underline underline-offset-4"
+              >
+                {s.service_key}
+              </Link>
+            )}
             {s.error ? (
               <span className="text-xs text-destructive">{s.error}</span>
             ) : (

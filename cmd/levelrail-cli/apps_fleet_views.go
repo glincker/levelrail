@@ -21,7 +21,7 @@ func appsSleepOverviewCommand() apiCmd {
 			res, err := c.GetAppsSleepOverview(ctx)
 			return res, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "%d enabled, %d asleep, %d eligible\n", res.Enabled, res.Sleeping, res.Eligible)
-				tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "APP\tSTATE\tIDLE MIN\tBLOCKERS")
 				for _, a := range res.Apps {
 					state := "awake"
@@ -54,7 +54,7 @@ func appsGitSourcesCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			res, err := c.ListGitSourceSummaries(ctx)
 			return res, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "APP\tREPO\tBRANCH")
 				for _, g := range res {
 					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", safeTerminalText(g.ServiceName), safeTerminalText(g.RepoURL), safeTerminalText(g.Branch))
@@ -91,7 +91,7 @@ Searches the edge's recent request log for one app, newest first.
 			}
 			res, err := c.SearchAppAccessLog(ctx, pos[0], q)
 			return res, func(w io.Writer) {
-				tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+				tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "TIME\tSTATUS\tMETHOD\tHOST\tPATH\tMS")
 				for _, r := range res.Records {
 					_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%s\t%.0f\n", r.Time.UTC().Format(time.RFC3339), r.Status, safeTerminalText(r.Method), safeTerminalText(r.Host), safeTerminalText(r.Path), r.DurationMs)

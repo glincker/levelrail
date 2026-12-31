@@ -10,10 +10,10 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/appwizard"
-	"github.com/glincker/levelrail/internal/dockerlint"
 	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/dockerlint"
 )
 
 const analyzeBodyLimit = 16 << 10

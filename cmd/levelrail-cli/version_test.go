@@ -183,3 +183,20 @@ func TestRun_Version_HostileServerVersionNeverPrinted(t *testing.T) {
 		t.Errorf("a hostile server version reached the JSON output: %q", jsonOut)
 	}
 }
+
+func TestServerOlder(t *testing.T) {
+	for _, c := range []struct {
+		cli, server string
+		want        bool
+	}{
+		{"v1.3.0", "v1.2.3", true},
+		{"v1.2.3", "v1.2.3", false},
+		{"v1.2.3", "v1.3.0", false},
+		{"dev", "v1.2.3", false},
+		{"v1.3.0", "dev", false},
+	} {
+		if got := serverOlder(c.cli, c.server); got != c.want {
+			t.Errorf("serverOlder(%q, %q) = %v, want %v", c.cli, c.server, got, c.want)
+		}
+	}
+}

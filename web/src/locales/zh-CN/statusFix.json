@@ -166,5 +166,59 @@
   "capacity": {
     "open": "打开服务器",
     "label": "打开服务器 {{name}}"
+  },
+  "restartPending": {
+    "button": "重启以应用",
+    "label": "重启 {{name}} 以应用已保存的更改",
+    "started": "已开始重启"
+  },
+  "rehearsal": {
+    "button": "运行演练",
+    "started": "演练已开始",
+    "running": "已有演练正在运行"
+  },
+  "unusedToken": {
+    "button": "撤销",
+    "label": "撤销未使用的令牌 {{name}}",
+    "confirmTitle": "撤销令牌 {{name}}？",
+    "confirmBody": "令牌 {{id}} 将立即失效，仍在使用它的请求会被拒绝。"
+  },
+  "pausedBackup": {
+    "button": "恢复备份",
+    "label": "恢复 {{name}} 的备份"
+  },
+  "pausedMonitor": {
+    "button": "恢复监控",
+    "label": "恢复监控 {{name}}"
+  },
+  "disabledTask": {
+    "button": "启用任务",
+    "label": "启用 {{name}} 的任务"
+  },
+  "sleepRun": {
+    "button": "再次运行",
+    "label": "再次运行 {{name}}",
+    "title": "要再次运行 {{name}} 吗？",
+    "description": "计划中的应用现在将停止，并保持停止状态直到被唤醒。"
+  },
+  "bucketResend": {
+    "button": "重发失败项",
+    "label": "重发 {{name}} 的失败投递"
+  },
+  "logBudget": {
+    "button": "预算加倍",
+    "label": "将 {{name}} 的日志预算加倍",
+    "title": "将 {{name}} 的日志预算加倍?",
+    "description": "预算将从 {{from}} MiB 改为 {{to}} MiB。不会裁剪任何日志。"
+  },
+  "swap": {
+    "button": "添加交换空间"
+  },
+  "missedLogs": {
+    "button": "发送缺失的日志行",
+    "label": "发送 {{name}} 缺失的日志行",
+    "title": "发送 {{name}} 缺失的日志行?",
+    "description_other": "将向 {{host}} 发送 {{count}} 行。部分行可能会重复到达。",
+    "descriptionNoHost_other": "将向日志接收端发送 {{count}} 行。部分行可能会重复到达。"
   }
 }

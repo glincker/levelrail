@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -9,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -238,8 +240,76 @@ func (r Routed) localList(dest Destination, prefix string) ([]RemoteObject, erro
 	return out, nil
 }
 
-func (r Routed) localTest(dest Destination) error {
-	const probe = ".probe-local"
+// localTest writes, reads back and removes a probe file, waiting no longer than ctx allows.
+func (r Routed) localTest(ctx context.Context, dest Destination) error {
+	return boundedLocal(ctx, "test:"+r.root()+"|"+dest.Bucket, func() error { return r.localRoundTrip(ctx, dest) })
+}
+
+// localCheck only reads the target folder; a folder not created yet is fine.
+func (r Routed) localCheck(ctx context.Context, dest Destination) error {
+	return boundedLocal(ctx, "check:"+r.root()+"|"+dest.Bucket, func() error {
+		dir, err := r.localPath(dest, "")
+		if err != nil {
+			return err
+		}
+		f, err := os.Open(dir) //nolint:gosec // confined by localPath
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("backup: check local path: %w", err)
+		}
+		defer func() { _ = f.Close() }()
+		if _, err := f.Readdirnames(1); err != nil && !errors.Is(err, io.EOF) {
+			return fmt.Errorf("backup: check local path: %w", err)
+		}
+		return nil
+	})
+}
+
+type localCall struct {
+	done chan struct{}
+	err  error
+}
+
+var localCalls = struct {
+	sync.Mutex
+	running map[string]*localCall
+}{running: map[string]*localCall{}}
+
+// boundedLocal stops waiting when ctx ends, since a dead mount ignores it. A key has at most one call
+// outstanding, later callers wait on that one.
+func boundedLocal(ctx context.Context, key string, fn func() error) error {
+	localCalls.Lock()
+	c := localCalls.running[key]
+	if c == nil {
+		c = &localCall{done: make(chan struct{})}
+		localCalls.running[key] = c
+		go func() {
+			c.err = fn()
+			localCalls.Lock()
+			delete(localCalls.running, key)
+			localCalls.Unlock()
+			close(c.done)
+		}()
+	}
+	localCalls.Unlock()
+	select {
+	case <-c.done:
+		return c.err
+	case <-ctx.Done():
+		return fmt.Errorf("backup: local path did not answer: %w", ctx.Err())
+	}
+}
+
+func (r Routed) localRoundTrip(ctx context.Context, dest Destination) error {
+	suffix, err := randomSuffix()
+	if err != nil {
+		return err
+	}
+	probe := ".probe-local-" + suffix
+	remove, cleanup := probeRemover(ctx, func(context.Context) error { return r.localDelete(dest, probe) })
+	defer cleanup()
 	if err := r.localUpload(dest, probe, strings.NewReader("ok")); err != nil {
 		return err
 	}
@@ -252,7 +322,7 @@ func (r Routed) localTest(dest Destination) error {
 	if rerr != nil || string(b) != "ok" {
 		return errors.New("backup: test local path: object read back did not match what was written")
 	}
-	if err := r.localDelete(dest, probe); err != nil {
+	if err := remove(); err != nil {
 		return err
 	}
 	if dir, derr := r.localPath(dest, probe); derr == nil {

@@ -337,5 +337,65 @@
     "name": "变量名",
     "target": "选择应用地址",
     "add": "添加"
+  },
+  "cli": {
+    "title": "变量的 CLI 命令",
+    "export": "导出到文件",
+    "import": "导入文件",
+    "edit": "在编辑器中修改",
+    "history": "查看变更历史"
+  },
+  "check": {
+    "quotes": "引号会成为值的一部分。",
+    "whitespace": "开头或结尾的空格或换行会成为值的一部分。",
+    "localhost": "在容器内，这指向应用自身。请使用另一个服务的地址，或关联托管数据库。",
+    "port": "应用配置的端口是 {{port}}，此 PORT 不一致。",
+    "placeholder": "看起来是尚未填写的占位符。",
+    "clean": "清理",
+    "url_unencoded": "此 URL 中的密码需要进行百分号编码。",
+    "encode": "编码 URL"
+  },
+  "delivery": {
+    "label": "交付方式",
+    "env": "环境变量",
+    "file": "文件",
+    "path": "文件路径:",
+    "variable": "除非您自行设置，否则 {{variable}} 保存此路径。",
+    "nextDeployFile": "从下次部署或重启起，{{key}} 不再出现在环境变量中。应用必须读取该文件。",
+    "nextDeployEnv": "从下次部署或重启起，{{key}} 重新作为环境变量提供。",
+    "requirements": "如果服务器没有可写的用于密钥文件的 tmpfs、应用运行在远程服务器上，或 Docker 以 rootless 模式运行或使用用户命名空间，部署将失败。部署错误会说明原因。",
+    "docs": "了解以文件交付的密钥"
+  },
+  "warning": {
+    "title": "已保存，但有警告",
+    "loopback_host": "回环地址。{{message}}",
+    "placeholder": "看起来是占位符，将按原样保存。",
+    "quoted": "值带有引号，引号会作为值的一部分保存。",
+    "url_unencoded": "此 URL 中的密码需要进行百分号编码。"
+  },
+  "lock": {
+    "badge": "已锁定",
+    "lock": "锁定",
+    "unlock": "解锁",
+    "confirmTitle": "解锁 {{key}}?",
+    "confirmDescription": "解锁后无需额外确认即可替换或删除。",
+    "confirm": "解锁密钥",
+    "pending": "正在解锁..."
+  },
+  "vaultRef": {
+    "open": "来自 Vault",
+    "saveFirst": "请先保存或放弃更改",
+    "title": "来自 Vault 的变量",
+    "description": "应用启动时从 Vault 读取该值。这里只保存路径和字段。",
+    "name": "变量名",
+    "checking": "正在检查 Vault 连接...",
+    "notConnected": "Vault 尚未连接。",
+    "connect": "连接 Vault",
+    "saving": "正在添加...",
+    "done": "{{key}} 现在从 Vault 读取。",
+    "removeTitle": "移除 {{key}} 的 Vault 引用?",
+    "removeDescription": "重启或重新部署后,应用将不再获得此变量。Vault 中的内容不变。",
+    "removeConfirm": "移除引用",
+    "removing": "正在移除..."
   }
 }

@@ -36,7 +36,7 @@ var setupManualCommands = map[string]string{
 	"tls":              "domains fix-https <domain>",
 	"backup_target":    "backup-targets create --name <name> --provider <provider> --bucket <bucket> --access-key-id <id> --secret-access-key <key>",
 	"notifications":    "channels create --name <name> --kind <kind>",
-	"teammate":         "invites create --email <email> --role <role>",
+	"teammate":         "teams invites create org_default --role developer --email <email>",
 	"upgrades":         "settings updates set --channel <channel> --auto-update",
 	"first_backup":     "control-plane-backups create",
 	"verified_restore": "control-plane-backups verify <name>",
@@ -57,7 +57,16 @@ func setupCommand(prog, id string) string {
 	return ""
 }
 
+// setupHint is a line that goes with a step's command, or "".
+func setupHint(prog, id string) string {
+	if id == "teammate" {
+		return fmt.Sprintf("org_default is the default team and only an instance admin (root ability) can invite to it; for a team you administer, get its id with %s teams list.", prog)
+	}
+	return ""
+}
+
 type setupDoResult struct {
+	Hint    string   `json:"hint,omitempty"`
 	Step    string   `json:"step,omitempty"`
 	Action  string   `json:"action"`
 	Command string   `json:"command,omitempty"`
@@ -119,7 +128,7 @@ func runSetupDo(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if step.ID == "" {
 		return render(setupDoResult{Action: "none", Result: fmt.Sprintf("Nothing left to do. Ready for production: %d%%.", g.ReadyPercent)}, exitOK)
 	}
-	res := setupDoResult{Step: step.ID, Href: step.Href, State: step.State, Command: setupCommand(prog, step.ID)}
+	res := setupDoResult{Step: step.ID, Href: step.Href, State: step.State, Command: setupCommand(prog, step.ID), Hint: setupHint(prog, step.ID)}
 
 	switch {
 	case step.State == "done":
@@ -363,6 +372,9 @@ func printSetupDo(out io.Writer, r setupDoResult) {
 			return
 		}
 		_, _ = fmt.Fprintf(out, "%s needs your input. Run: %s\nOr open %s in the dashboard.\n", r.Step, r.Command, r.Href)
+		if r.Hint != "" {
+			_, _ = fmt.Fprintln(out, r.Hint)
+		}
 	default:
 		_, _ = fmt.Fprintln(out, r.Result)
 		if r.State != "" {

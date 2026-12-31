@@ -33,7 +33,7 @@ Subcommands: list, trigger
 ```
 Usage:
   levelrail-cli pitr base-backups list <database> [flags]                list physical base backup attempts
-  levelrail-cli pitr base-backups trigger <database> --target ID [flags] trigger a manual physical base backup
+  levelrail-cli pitr base-backups trigger <database> [--target ID] [flags] trigger a manual physical base backup
 
 Run "levelrail-cli pitr base-backups <subcommand> -h" for a subcommand's own flags.
 ```

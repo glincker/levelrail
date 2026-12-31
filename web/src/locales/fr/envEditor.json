@@ -339,5 +339,65 @@
     "name": "Nom de la variable",
     "target": "Choisissez une adresse d'application",
     "add": "Ajouter"
+  },
+  "cli": {
+    "title": "Commandes CLI pour les variables",
+    "export": "Exporter dans un fichier",
+    "import": "Importer un fichier",
+    "edit": "Modifier dans votre éditeur",
+    "history": "Voir l’historique des modifications"
+  },
+  "check": {
+    "quotes": "Les guillemets font partie de la valeur.",
+    "whitespace": "Les espaces ou retours à la ligne au début ou à la fin font partie de la valeur.",
+    "localhost": "Dans le conteneur, c'est l'application elle-même. Utilisez l'adresse de l'autre service ou liez une base de données gérée.",
+    "port": "L'application est configurée pour le port {{port}}, ce PORT ne correspond pas.",
+    "placeholder": "Cela ressemble à un texte à remplacer qui ne l’a pas été.",
+    "clean": "Nettoyer",
+    "url_unencoded": "Le mot de passe de cette URL doit être encodé en pourcentage.",
+    "encode": "Encoder l’URL"
+  },
+  "delivery": {
+    "label": "Fournir comme",
+    "env": "Variable d’environnement",
+    "file": "Fichier",
+    "path": "Chemin du fichier :",
+    "variable": "{{variable}} contient ce chemin, sauf si vous la définissez vous-même.",
+    "nextDeployFile": "À partir du prochain déploiement ou redémarrage, {{key}} n’est plus dans l’environnement. L’app doit lire le fichier.",
+    "nextDeployEnv": "À partir du prochain déploiement ou redémarrage, {{key}} redevient une variable d’environnement.",
+    "requirements": "Le déploiement échoue si le serveur n’a pas de tmpfs accessible en écriture pour les fichiers secrets, si l’app tourne sur un serveur distant ou si Docker est rootless ou utilise des espaces de noms utilisateur. L’erreur de déploiement indique la cause.",
+    "docs": "À propos des secrets fournis en fichiers"
+  },
+  "warning": {
+    "title": "Enregistré avec des avertissements",
+    "loopback_host": "Adresse de bouclage. {{message}}",
+    "placeholder": "Cela ressemble à un texte à remplacer. Il est enregistré tel quel.",
+    "quoted": "Entouré de guillemets. Ils sont enregistrés dans la valeur.",
+    "url_unencoded": "Le mot de passe de cette URL doit être encodé en pourcentage."
+  },
+  "lock": {
+    "badge": "Verrouillé",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "confirmTitle": "Déverrouiller {{key}} ?",
+    "confirmDescription": "Il pourra ensuite être remplacé ou supprimé sans confirmation supplémentaire.",
+    "confirm": "Déverrouiller le secret",
+    "pending": "Déverrouillage..."
+  },
+  "vaultRef": {
+    "open": "Depuis Vault",
+    "saveFirst": "Enregistrez ou annulez d'abord vos modifications",
+    "title": "Variable depuis Vault",
+    "description": "La valeur est lue dans Vault au démarrage de l'application. Seuls le chemin et le champ sont enregistrés ici.",
+    "name": "Nom de la variable",
+    "checking": "Vérification de la connexion à Vault...",
+    "notConnected": "Vault n'est pas connecté.",
+    "connect": "Connecter Vault",
+    "saving": "Ajout...",
+    "done": "{{key}} est désormais lue depuis Vault.",
+    "removeTitle": "Retirer la référence Vault de {{key}} ?",
+    "removeDescription": "L'application ne recevra plus cette variable après un redémarrage ou un redéploiement. Rien ne change dans Vault.",
+    "removeConfirm": "Retirer la référence",
+    "removing": "Retrait..."
   }
 }

@@ -170,7 +170,7 @@ func renderBuildersTable(w io.Writer, rows []apiclient.BuilderResource) {
 		_, _ = fmt.Fprintln(w, "No builders yet. Add one with `builders add`.")
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tTIER\tPLATFORM\tBUILDS\tLAST SEEN\tAVG BUILD")
 	for _, b := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d/%d\t%s\t%s\n", b.Name, b.Status, b.Tier, fmtPlatform(b), b.ActiveBuilds, b.SlotsTotal, fmtSeen(b.LastSeenAt), fmtBuildMS(b.AvgBuildMS))
@@ -186,7 +186,7 @@ func renderBuilderDetail(w io.Writer, d apiclient.BuilderDetailResource) {
 		return
 	}
 	_, _ = fmt.Fprintln(w, "\nLast builds")
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tRESULT\tDURATION\tSTARTED")
 	for _, r := range d.Builds {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.App, r.Result, fmtBuildMS(r.DurationMS), r.StartedAt.Format(time.RFC3339))

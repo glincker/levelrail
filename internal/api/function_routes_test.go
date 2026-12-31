@@ -3,10 +3,13 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
@@ -162,5 +165,159 @@ func TestFunctionRouteListAndDeleteNeedDomainOwner(t *testing.T) {
 	}
 	if code, body := do(http.MethodDelete, "?domain=api.example.com"); code != http.StatusOK || strings.Contains(body, "hidden") || stored("api.example.com") {
 		t.Fatalf("delete on an allowed domain = %d %s", code, body)
+	}
+}
+
+func TestFunctionRouteRemovableAfterTheFunctionIsDeleted(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: "site", Image: "nginx:1", Port: 80, Domains: []string{"example.com"}}); err != nil {
+		t.Fatal(err)
+	}
+	spec := `{"rules":[{"name":"function:fn","match":{"kind":"prefix","path":"/hi"},"action":"app","app":"fn"}]}`
+	if err := db.SetDomainTrafficPolicy(t.Context(), "example.com", trafficpolicy.KindForwarders, []byte(spec)); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/functions/fn/route", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("delete = %d: %s", rec.Code, rec.Body.String())
+	}
+	if _, found, err := db.GetDomainTrafficPolicy(t.Context(), "example.com", trafficpolicy.KindForwarders); err != nil || found {
+		t.Fatalf("orphaned route stored = %v %v", found, err)
+	}
+}
+
+// orphanedFunctionRouteRouter has a rule for the deleted function fn on the domain of the app site.
+func orphanedFunctionRouteRouter(t *testing.T) (*Router, *store.DB, *http.Cookie) {
+	t.Helper()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: "site", Image: "nginx:1", Port: 80, Domains: []string{"example.com"}}); err != nil {
+		t.Fatal(err)
+	}
+	spec := `{"rules":[{"name":"function:fn","match":{"kind":"prefix","path":"/hi"},"action":"app","app":"fn"}]}`
+	if err := db.SetDomainTrafficPolicy(t.Context(), "example.com", trafficpolicy.KindForwarders, []byte(spec)); err != nil {
+		t.Fatal(err)
+	}
+	return rt, db, cookie
+}
+
+func TestDeletedFunctionRouteRemovableByDomain(t *testing.T) {
+	rt, db, cookie := orphanedFunctionRouteRouter(t)
+	for _, tc := range []struct {
+		domain string
+		want   int
+	}{{"other.example", http.StatusNotFound}, {"example.com", http.StatusOK}} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/functions/fn/route?domain="+tc.domain, ""))
+		if rec.Code != tc.want {
+			t.Fatalf("delete on %s = %d %s, want %d", tc.domain, rec.Code, rec.Body.String(), tc.want)
+		}
+	}
+	if _, found, err := db.GetDomainTrafficPolicy(t.Context(), "example.com", trafficpolicy.KindForwarders); err != nil || found {
+		t.Fatalf("orphaned route stored = %v %v", found, err)
+	}
+}
+
+func TestFunctionRouteDeleteWaitsForNameLock(t *testing.T) {
+	rt, db, cookie := orphanedFunctionRouteRouter(t)
+	req := authedRequest(t, cookie, http.MethodDelete, "/api/v1/functions/fn/route", "")
+	unlock := lockAppName("fn")
+	done := make(chan int, 1)
+	go func() {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		done <- rec.Code
+	}()
+	select {
+	case code := <-done:
+		unlock()
+		t.Fatalf("route delete = %d while the function name was locked", code)
+	case <-time.After(200 * time.Millisecond):
+	}
+	_, found, err := db.GetDomainTrafficPolicy(t.Context(), "example.com", trafficpolicy.KindForwarders)
+	unlock()
+	if err != nil || !found {
+		t.Fatalf("route during the lock = %v %v, want it kept", found, err)
+	}
+	if code := <-done; code != http.StatusOK {
+		t.Fatalf("route delete = %d, want 200", code)
+	}
+}
+
+func TestDeleteFunctionRemovesAndUndoRestoresRoutes(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		moved    bool
+		restored bool
+	}{{"same owner", false, true}, {"domain left its app", true, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db, cookie := orphanedFunctionRouteRouter(t)
+			ctx := t.Context()
+			if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "fn", Image: "nginx:1", Port: 80}); err != nil {
+				t.Fatal(err)
+			}
+			stored := func() bool {
+				_, found, err := db.GetDomainTrafficPolicy(ctx, "example.com", trafficpolicy.KindForwarders)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return found
+			}
+			if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/apps/fn", ""); got != http.StatusNoContent {
+				t.Fatalf("delete = %d", got)
+			}
+			if stored() {
+				t.Fatal("route left behind by the delete")
+			}
+			if tc.moved {
+				if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "site", Image: "nginx:1", Port: 80}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if got := secretsDo(t, rt, cookie, http.MethodPost, "/api/v1/recently-deleted/app/fn/restore", `{"confirm":"fn"}`); got != http.StatusOK {
+				t.Fatalf("restore = %d", got)
+			}
+			if got := stored(); got != tc.restored {
+				t.Fatalf("route after restore = %v, want %v", got, tc.restored)
+			}
+		})
+	}
+}
+
+func TestRestoreDeletedFunctionKeepsItsFunctionSettings(t *testing.T) {
+	rt, db, cookie := orphanedFunctionRouteRouter(t)
+	ctx, now := t.Context(), time.Now()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "fn", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	portWake := false
+	if err := errors.Join(
+		db.SetAppSleepIdle(ctx, "fn", 7, now),
+		db.SetAppSleepHold(ctx, "fn", true, now),
+		db.SetAppSleepWakingScreen(ctx, "fn", store.WakingScreenNever, now),
+		db.SetAppSleepMode(ctx, "fn", store.SleepModeNap, now),
+		db.SetAppSleepOptions(ctx, "fn", []string{"/healthz"}, &portWake, now),
+	); err != nil {
+		t.Fatal(err)
+	}
+	want, err := db.GetAppSleep(ctx, "fn")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/apps/fn", ""); got != http.StatusNoContent {
+		t.Fatalf("delete = %d", got)
+	}
+	if got := secretsDo(t, rt, cookie, http.MethodPost, "/api/v1/recently-deleted/app/fn/restore", `{"confirm":"fn"}`); got != http.StatusOK {
+		t.Fatalf("restore = %d", got)
+	}
+	got, err := db.GetAppSleep(ctx, "fn")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got.Since, want.Since = time.Time{}, time.Time{}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("sleep after restore = %+v, want %+v", got, want)
 	}
 }

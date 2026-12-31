@@ -3,6 +3,7 @@ import type { DiskSample } from '../../queries/diskHistory'
 import {
   buildScale,
   distinctDays,
+  grewMost,
   nearestIndex,
   projection,
   rangeOptions,
@@ -49,6 +50,20 @@ describe('trendModel', () => {
     const scale = buildScale(pts, p)
     expect(scale.yMax).toBe(100)
     expect(xAt(scale, scale.x1, 200)).toBe(200)
+  })
+
+  it('names the category that grew most, over two days or more', () => {
+    const at = (day: number, images: number, volumes: number) => ({
+      ...sample(`2026-11-0${day}T00:00:00Z`, 50),
+      images_bytes: images,
+      volumes_bytes: volumes,
+    })
+    expect(grewMost(toPoints([at(1, 1, 3), at(2, 5, 4)]))).toMatchObject({
+      category: 'images',
+      bytes: 4,
+    })
+    expect(grewMost(toPoints([at(1, 5, 4), at(2, 1, 3)]))).toBeNull()
+    expect(grewMost(toPoints([at(1, 1, 3), at(1, 5, 4)]))).toBeNull()
   })
 
   it('finds the nearest sample to a pixel', () => {

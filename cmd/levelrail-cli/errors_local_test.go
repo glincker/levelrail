@@ -26,7 +26,7 @@ func TestErrorsLocalAdvice(t *testing.T) {
 	env := func(k string) (string, bool) { return devDir, k == envDevDataDir }
 
 	for server, want := range map[string]string{
-		"http://127.0.0.1:18080":         "APP_VM_EXPERIMENTAL=on cli vm start",
+		"http://127.0.0.1:18080":         "cli vm start",
 		"http://app.localhost:19090":     "cli dev",
 		"http://127.0.0.1:1":             "",
 		"https://server.example.com:443": "",

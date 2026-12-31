@@ -1,9 +1,11 @@
 package monitor
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -36,6 +38,10 @@ const (
 	ReasonCertCritical  = "cert_expiring_critical"
 	ReasonNoAnswer      = "no_answer"
 	ReasonNoReply       = "no_reply"
+	ReasonWebSocket     = "websocket_handshake"
+	// The field or header name follows these, the value never does.
+	ReasonJSONField = "json_field: "
+	ReasonHeader    = "header_check: "
 )
 
 // certVerdict reports whether a reason is a settled certificate finding rather than a flaky sample.
@@ -57,6 +63,8 @@ type Checker struct {
 	dialer   *net.Dialer
 	now      func() time.Time
 	roots    *x509.CertPool
+	// strictPing holds ping to the node probe rule when the private opt-in is on.
+	strictPing bool
 }
 
 // NewChecker builds a Checker whose connections refuse internal addresses
@@ -109,7 +117,12 @@ func guardControl(_, address string, _ syscall.RawConn) error {
 
 // Check probes m once. headers holds resolved header values by canonical name.
 func (c *Checker) Check(ctx context.Context, m Monitor, headers map[string]string) Result {
-	ctx, cancel := context.WithTimeout(ctx, m.Timeout)
+	limit := m.Timeout
+	if m.Kind == KindAPI {
+		// Each step gets the timeout; the whole run must end before the next one is due.
+		limit = m.Interval
+	}
+	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	start := c.now()
 	res := Result{MonitorID: m.ID, At: start.Unix()}
@@ -122,6 +135,10 @@ func (c *Checker) Check(ctx context.Context, m Monitor, headers map[string]strin
 		c.checkDNS(ctx, m, &res)
 	case KindPing:
 		c.checkPing(ctx, m, &res)
+	case KindAPI:
+		c.checkAPI(ctx, m, headers, &res)
+	case KindWebSocket:
+		c.checkWebSocket(ctx, m, headers, &res)
 	default:
 		c.checkHTTP(ctx, m, headers, &res)
 	}
@@ -225,14 +242,15 @@ func (c *Checker) checkHTTP(ctx context.Context, m Monitor, headers map[string]s
 		res.Reason = ReasonStatus
 		return
 	}
-	if m.Spec.Contains != "" {
-		body, err := io.ReadAll(io.LimitReader(resp.Body, int64(c.cfg.BodyMaxBytes)))
-		if err != nil {
-			res.Reason = classify(err)
+	for _, ck := range m.Spec.ResponseHeaders {
+		got := resp.Header.Values(ck.Name)
+		if len(got) == 0 || ck.Equals != nil && strings.Join(got, ", ") != *ck.Equals {
+			res.Reason = ReasonHeader + ck.Name
 			return
 		}
-		if !strings.Contains(string(body), m.Spec.Contains) {
-			res.Reason = ReasonKeyword
+	}
+	if m.Spec.Contains != "" || len(m.Spec.JSON) > 0 {
+		if res.Reason = c.checkBody(resp.Body, m.Spec); res.Reason != "" {
 			return
 		}
 	}
@@ -240,6 +258,9 @@ func (c *Checker) checkHTTP(ctx context.Context, m Monitor, headers map[string]s
 }
 
 func statusExpected(ranges []StatusRange, code int) bool {
+	if len(ranges) == 0 {
+		ranges = defaultExpect()
+	}
 	for _, r := range ranges {
 		if code >= r.Min && code <= r.Max {
 			return true
@@ -247,6 +268,9 @@ func statusExpected(ranges []StatusRange, code int) bool {
 	}
 	return false
 }
+
+// defaultExpect is what a monitor that names no status range accepts.
+func defaultExpect() []StatusRange { return []StatusRange{{Min: 200, Max: 399}} }
 
 func classify(err error) string {
 	var ne net.Error
@@ -261,11 +285,58 @@ func classify(err error) string {
 	return ReasonConnect
 }
 
+// checkBody runs the keyword and JSON field checks and returns the failure reason.
+func (c *Checker) checkBody(r io.Reader, spec Spec) string {
+	body, err := io.ReadAll(io.LimitReader(r, int64(c.cfg.BodyMaxBytes)+1))
+	if err != nil {
+		return classify(err)
+	}
+	truncated := len(body) > c.cfg.BodyMaxBytes
+	if truncated {
+		body = body[:c.cfg.BodyMaxBytes]
+	}
+	if spec.Contains != "" && !strings.Contains(string(body), spec.Contains) {
+		return ReasonKeyword
+	}
+	if len(spec.JSON) == 0 {
+		return ""
+	}
+	if truncated {
+		return ReasonTooLarge
+	}
+	var doc any
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.UseNumber()
+	if dec.Decode(&doc) != nil {
+		return ReasonJSON
+	}
+	for _, ck := range spec.JSON {
+		got, ok := jsonValue(doc, ck.Path)
+		if !ok || ck.Equals != nil && !jsonEquals(got, *ck.Equals) {
+			return ReasonJSONField + ck.Path
+		}
+	}
+	return ""
+}
+
 // ValidateTarget refuses, at configuration time, a target every probe would refuse.
 func ValidateTarget(ctx context.Context, m Monitor) error {
-	if m.Kind == KindHTTP {
-		if err := netguard.ValidateURL(ctx, m.Spec.URL); err != nil {
+	if m.Kind == KindHTTP || m.Kind == KindWebSocket {
+		target := m.Spec.URL
+		if m.Kind == KindWebSocket {
+			// ws and wss map onto http and https, which is what the handshake speaks.
+			target = "http" + strings.TrimPrefix(target, "ws")
+		}
+		if err := netguard.ValidateURL(ctx, target); err != nil {
 			return fmt.Errorf("%w: url target refused: %s", ErrInvalid, err.Error())
+		}
+		return nil
+	}
+	if m.Kind == KindAPI {
+		for i, st := range m.Spec.Steps {
+			if err := netguard.ValidateURL(ctx, placeholderURL(st.URL)); err != nil {
+				return fmt.Errorf("%w: step %d url target refused: %s", ErrInvalid, i+1, err.Error())
+			}
 		}
 		return nil
 	}

@@ -12,7 +12,13 @@ const { testAsync, toastAdd } = vi.hoisted(() => ({
   testAsync: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
   toastAdd: vi.fn(),
 }))
-vi.mock('@/components/ui/toast', () => ({ toast: { add: toastAdd } }))
+vi.mock('@/components/ui/toast', () => ({
+  toast: { add: toastAdd },
+  toastAction: (children: string, onClick: () => void) => ({
+    children,
+    onClick,
+  }),
+}))
 const savedKey = vi.hoisted(() => ({
   candidates: [] as { ref: string; preselected: boolean }[],
 }))
@@ -176,6 +182,38 @@ describe('CreateBackupTargetDialog test after create', () => {
     })
     expect(testAsync).toHaveBeenCalledWith('bt_1')
     expect(toastAdd).toHaveBeenLastCalledWith(expect.objectContaining({ type }))
+  })
+})
+
+describe('CreateBackupTargetDialog next step', () => {
+  it('offers to back up a database only after the test passes', async () => {
+    const onBackUpHere = vi.fn()
+    createMutate.mockImplementation(
+      (_req, opts: { onSuccess: (created: object) => void }) => {
+        opts.onSuccess({ id: 'bt_1', name: 'nightly' })
+      },
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <CreateBackupTargetDialog onBackUpHere={onBackUpHere} />
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByText('Connect bucket'))
+    await screen.findByRole('radio', { name: /providerPresets\.aws\.label/ })
+    set('name', 'nightly')
+    set('s3-bucket', 'bk')
+    set('s3-access_key_id', 'AKID')
+    set('s3-secret_access_key', 'shh')
+    submitForm()
+    await waitFor(() => {
+      expect(toastAdd).toHaveBeenCalledTimes(2)
+    })
+    const passed = toastAdd.mock.calls[1]?.[0] as {
+      actionProps?: { children: string; onClick: () => void }
+    }
+    expect(passed.actionProps?.children).toBe('Back up a database here')
+    passed.actionProps?.onClick()
+    expect(onBackUpHere).toHaveBeenCalled()
   })
 })
 

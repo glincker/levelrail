@@ -1,0 +1,25 @@
+{
+  "choose": "您的编码代理应如何连接？",
+  "cli": {
+    "title": "CLI",
+    "badge": "推荐",
+    "tradeoff": "可使用所有命令，且不占用服务器内存。支持受限或只读令牌。"
+  },
+  "mcp": {
+    "title": "MCP",
+    "badge": "可选",
+    "tradeoff": "带确认提示的类型化工具。",
+    "client": "MCP 客户端",
+    "localTitle": "本地 MCP",
+    "localBody": "{{binary}} 在您的电脑上运行，不占用服务器内存。无需启用。请将令牌设置在 APP_API_TOKEN 中。",
+    "localLabel": "本地 MCP 配置"
+  },
+  "steps": {
+    "login": "请先登录您自己的账户。此令牌拥有您的权限，因此请在下方为代理单独申请令牌。",
+    "loginLabel": "登录命令",
+    "agent": "代理申请只读令牌，由人员在控制台中批准。",
+    "agentLabel": "代理登录命令",
+    "skills": "安装代理技能，让它了解这些命令。",
+    "skillsLabel": "安装技能命令"
+  }
+}

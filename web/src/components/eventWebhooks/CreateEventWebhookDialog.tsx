@@ -1,4 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
+import { CopyCommandButton } from '../CopyCommandButton'
+import { activeClient } from '../../lib/cliCommand'
+import { eventWebhookCommand } from '../../lib/createCommands'
+import { WhyDisabled } from '../WhyDisabled'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
@@ -49,6 +53,18 @@ export function CreateEventWebhookDialog() {
     setSecret(null)
     create.reset()
   }
+
+  const command =
+    fields.length === 0 || name.trim() === '' || url.trim() === ''
+      ? null
+      : eventWebhookCommand(activeClient(), {
+          name: name.trim(),
+          url: url.trim(),
+          events: events
+            .split(',')
+            .map((v) => v.trim())
+            .filter(Boolean),
+        })
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -151,7 +167,17 @@ export function CreateEventWebhookDialog() {
                 <AlertDescription>{create.error.message}</AlertDescription>
               </Alert>
             ) : null}
-            <ModalFooter>
+            <ModalFooter
+              status={
+                <WhyDisabled
+                  reasons={[
+                    fields.length === 0 && 'loading',
+                    name.trim() === '' && 'name',
+                    url.trim() === '' && 'url',
+                  ]}
+                />
+              }
+            >
               <Button
                 type="button"
                 variant="outline"
@@ -161,6 +187,7 @@ export function CreateEventWebhookDialog() {
               >
                 {t('form.cancel')}
               </Button>
+              <CopyCommandButton command={command} />
               <Button
                 type="submit"
                 disabled={

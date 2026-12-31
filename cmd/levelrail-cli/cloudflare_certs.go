@@ -105,7 +105,7 @@ func cloudflareCertCommands() map[string]apiCmd {
 }
 
 func printCloudflareCerts(w io.Writer, l apiclient.CloudflareCertList) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ZONE\tSSL\tKIND\tID\tHOSTS\tEXPIRES\tINSTALLED")
 	for _, z := range l.Zones {
 		for _, e := range z.Edge {

@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -334,9 +333,7 @@ func runDocs(prog string, args []string, stdout, stderr io.Writer, _ func(string
 		return exitOK
 	}
 	if *format == "json" {
-		enc := json.NewEncoder(stdout)
-		enc.SetIndent("", "  ")
-		_ = enc.Encode(nodes)
+		_ = writeJSONValue(stdout, nodes)
 		return exitOK
 	}
 	_, _ = fmt.Fprint(stdout, "# levelrail-cli command reference\n\n"+renderDocsMarkdown(nodes, ""))

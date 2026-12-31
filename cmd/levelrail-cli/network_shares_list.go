@@ -33,7 +33,7 @@ func printNetworkSharesTable(out io.Writer, shares []networkShareResource) {
 		_, _ = fmt.Fprintln(out, "no network shares")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPROTOCOL\tHOST\tREMOTE PATH\tCREATED")
 	for _, s := range shares {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.Name, s.Protocol, s.Host, s.RemotePath, s.CreatedAt)

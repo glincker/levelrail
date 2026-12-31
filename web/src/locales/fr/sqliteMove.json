@@ -1,5 +1,5 @@
 {
-  "intro": "Cette application stocke peut-être ses données dans un fichier SQLite. Vous pouvez les déplacer dans une base Postgres gérée.",
+  "intro": "Si cette application conserve ses données dans un fichier SQLite, vous pouvez les déplacer vers une base Postgres gérée.",
   "open": "Passer à Postgres",
   "title": "Déplacer SQLite vers Postgres",
   "description": "Planifiez, répétez une copie dans une base vide, puis basculez. Le fichier n'est jamais modifié.",

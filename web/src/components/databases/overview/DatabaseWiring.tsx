@@ -82,6 +82,7 @@ export function DatabaseWiring({
   const health = databaseHealth(database, conditions)
   const publicOn = database.publicly_accessible === true
   const scheduled = Boolean(database.backup_schedule)
+  const paused = scheduled && database.backup_paused === true
   const canBackup = engineHasBackups(database.engine)
   const canConnect = useAbilities().can('write')
 
@@ -287,7 +288,7 @@ export function DatabaseWiring({
               </li>
               <li className="group/row relative">
                 <Spine />
-                <Edge tone={scheduled ? 'ok' : 'off'} side="left" />
+                <Edge tone={scheduled && !paused ? 'ok' : 'off'} side="left" />
                 <WireCard
                   control={
                     <Link
@@ -300,15 +301,17 @@ export function DatabaseWiring({
                   label={t('backupsLabel')}
                   value={database.backup_schedule ?? t('backupsNone')}
                   sub={
-                    scheduled
-                      ? lastBackup
-                        ? t('backupsLast', {
-                            when: whenText(lastBackup, i18n.language),
-                          })
-                        : t('backupsNever')
-                      : undefined
+                    paused
+                      ? td('list.backupsPaused')
+                      : scheduled
+                        ? lastBackup
+                          ? t('backupsLast', {
+                              when: whenText(lastBackup, i18n.language),
+                            })
+                          : t('backupsNever')
+                        : undefined
                   }
-                  tone={scheduled ? 'ok' : 'off'}
+                  tone={scheduled && !paused ? 'ok' : 'off'}
                   hint={t('backupsHint')}
                   next={scheduled ? t('backupsLabel') : t('backupsCta')}
                   cta={
@@ -354,7 +357,11 @@ export function DatabaseWiring({
         </div>
 
         {appDialog ? (
-          <ConnectAppDialog database={name} onOpenChange={setAppDialog} />
+          <ConnectAppDialog
+            database={name}
+            engine={database.engine}
+            onOpenChange={setAppDialog}
+          />
         ) : null}
         {connectOpen ? (
           <Suspense fallback={null}>

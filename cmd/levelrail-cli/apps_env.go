@@ -319,7 +319,7 @@ func buildTimeEnvKeys(groups ...[]string) []string {
 }
 
 func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env export", "unused for this subcommand", stderr)
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env export", "print the result as JSON to stdout and nothing else", stderr)
 	var out, format string
 	var reveal, maskAll bool
 	fs.StringVar(&out, "out", "", "write to this file instead of stdout")
@@ -327,7 +327,7 @@ func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&format, "format", "dotenv", "dotenv or json (json needs --reveal)")
 	fs.BoolVar(&maskAll, "mask-all", false, "write every value empty, plain ones included")
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env export <name> [--out FILE] [--reveal] [--format dotenv|json] [flags]\n\nWrites an app's env vars as .env text. Without --reveal, sensitive and\nsecret keys are written empty with a comment.\n\nFlags:\n", prog))
-	tokenFlag, apiURLFlag, profileFlag, _, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
@@ -342,19 +342,19 @@ func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, look
 	if reveal {
 		var err error
 		if text, err = exportRevealed(ctx, client, name, format, stderr); err != nil {
-			return reportError(stdout, stderr, false, err)
+			return reportError(stdout, stderr, jsonOut, err)
 		}
 	} else {
 		if format != "dotenv" {
-			return reportError(stdout, stderr, false, newValidationError("--format %s needs --reveal; the masked export is dotenv only", format))
+			return reportError(stdout, stderr, jsonOut, newValidationError("--format %s needs --reveal; the masked export is dotenv only", format))
 		}
 		app, err := client.GetApp(ctx, name)
 		if err != nil {
-			return reportError(stdout, stderr, false, fmt.Errorf("get app %q: %w", name, err))
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get app %q: %w", name, err))
 		}
 		secretKeys, err := appSecretKeys(ctx, client, name, app.SecretEnv)
 		if err != nil {
-			return reportError(stdout, stderr, false, err)
+			return reportError(stdout, stderr, jsonOut, err)
 		}
 		env := app.Env
 		if maskAll {
@@ -367,12 +367,20 @@ func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, look
 	}
 
 	if out == "" {
-		_, _ = io.WriteString(stdout, text)
-		return exitOK
+		// --format json is already JSON, so it is written as is.
+		if format == "json" {
+			_, _ = io.WriteString(stdout, text)
+			return exitOK
+		}
+		return writeResult(stdout, stderr, of, map[string]any{"app": name, "dotenv": text}, func() {
+			_, _ = io.WriteString(stdout, text)
+		})
 	}
 	if err := writeSecretFile(out, []byte(text)); err != nil {
-		return reportError(stdout, stderr, false, newValidationError("write %q: %v", out, err))
+		return reportError(stdout, stderr, jsonOut, newValidationError("write %q: %v", out, err))
 	}
-	_, _ = fmt.Fprintf(stdout, "wrote %d line(s) to %s\n", strings.Count(text, "\n"), out)
-	return exitOK
+	lines := strings.Count(text, "\n")
+	return writeResult(stdout, stderr, of, map[string]any{"app": name, "out": out, "lines": lines}, func() {
+		_, _ = fmt.Fprintf(stdout, "wrote %d line(s) to %s\n", lines, out)
+	})
 }

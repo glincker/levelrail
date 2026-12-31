@@ -158,7 +158,7 @@ func splitAnalysisEnv(a apiclient.ImportAnalysis, supplied map[string]string) (e
 }
 
 func printImportAnalysis(out io.Writer, a apiclient.ImportAnalysis) {
-	w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	w := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	row := func(label, value, evidence string) {
 		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\n", label, dash(value), evidence)
 	}

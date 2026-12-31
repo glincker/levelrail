@@ -293,6 +293,7 @@
     "overview": {
       "title": "ステータス",
       "image": "イメージ",
+      "showErrors": "エラー率 {{rate}}: 失敗した呼び出しを表示",
       "openApp": "アプリとして開く",
       "invokeUrl": "呼び出し URL",
       "curl": "ターミナルから呼び出す"

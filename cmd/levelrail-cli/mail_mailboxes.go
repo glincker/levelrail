@@ -56,7 +56,7 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
 		return c.result(res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "DOMAIN\tTEAM\tAPP")
 			for _, d := range res {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", d.Domain, d.TeamID, d.Service)
@@ -93,7 +93,7 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
 		return c.result(res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ADDRESS\tTEAM\tSTATE\tLINKED USER")
 			for _, m := range res {
 				state := "active"
@@ -211,7 +211,7 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
 		return c.result(res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tSENDER\tTO DOMAIN\tATTEMPTS\tHOLD\tLAST ERROR")
 			for _, e := range res.Entries {
 				_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%d\t%t\t%s\n", e.ID, e.SenderAccount, e.RecipientDomain, e.Attempts, e.Hold, e.LastError)

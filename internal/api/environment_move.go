@@ -101,6 +101,14 @@ func (rt *Router) moveToEnvironment(w http.ResponseWriter, r *http.Request, m en
 		rt.requestMoveApproval(w, r, m, gate, note)
 		return
 	}
+	if m.kind == environmentMoveApp {
+		// The keys may have changed since the check above, which also covers a parked move.
+		release, ok := rt.holdBindMountJoinOrWrite(w, r, m.name, "", m.targetID)
+		if !ok {
+			return
+		}
+		defer release()
+	}
 	if err := rt.applyEnvironmentMove(ctx, m.kind, m.name, m.targetID); err != nil {
 		rt.writeMoveError(w, m, err)
 		return
@@ -126,9 +134,21 @@ func (rt *Router) requestMoveApproval(w http.ResponseWriter, r *http.Request, m 
 	if m.kind == environmentMoveDatabase {
 		action = store.DeployApprovalActionMoveDatabase
 	}
-	approval, ok := rt.requestDeployApproval(w, r, gate, m.name, "", action, m.targetID, deployApprovalOptions{freezeOverride: note})
-	if !ok {
+	// Two identical requests at once must not both find nothing pending and file twice.
+	defer lockAppName("approval/" + m.name)()
+	approval, found, err := rt.pendingOwnApproval(r, store.DeployApproval{
+		Action: action, ServiceName: m.name, EnvironmentID: gate.ID, Image: m.targetID, FreezeOverride: note,
+	})
+	if err != nil {
+		rt.internalError(w, "api: move to environment: find pending approval failed", err, slog.String("name", m.name))
 		return
+	}
+	if !found {
+		var ok bool
+		approval, ok = rt.requestDeployApproval(w, r, gate, m.name, "", action, m.targetID, deployApprovalOptions{freezeOverride: note})
+		if !ok {
+			return
+		}
 	}
 	writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 }
@@ -151,7 +171,7 @@ func (rt *Router) applyEnvironmentMove(ctx context.Context, kind environmentMove
 		return err
 	}
 	// The environment of an app decides whether the branches it uses may be refreshed.
-	release, err := rt.holdBranches(ctx, serviceDatabaseRefs(svc)...)
+	release, err := rt.holdBranches(ctx, svc.DatabaseRefs()...)
 	if err != nil {
 		return err
 	}
@@ -217,6 +237,7 @@ func (rt *Router) applyMoveApproval(ctx context.Context, a store.DeployApproval)
 	}
 	if kind == environmentMoveApp {
 		// The tier may have gained such keys since the request, so the requester is checked again.
+		defer lockRunKeys()()
 		if err := rt.checkMoveApprovalMounts(ctx, a); err != nil {
 			return deployApprovalDecisionResponse{}, err
 		}

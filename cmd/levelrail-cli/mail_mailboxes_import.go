@@ -630,7 +630,7 @@ func mailImportOutcome(res mailImportResult) error {
 }
 
 func printMailImport(w io.Writer, rows []mailImportRow) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "LINE\tKIND\tADDRESS\tSTATUS\tDETAIL")
 	for _, r := range rows {
 		detail := r.Reason

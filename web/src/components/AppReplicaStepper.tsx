@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useUpdateApp } from '../queries/apps'
 import type { AppDetail } from '../types/appDetail'
+import { ConnectionBudgetWarning } from './ConnectionBudgetWarning'
 
 // One-step replica control. The server owns the upper bound and rejects a
 // step past it; an active autoscale policy owns the count, so we disable.
@@ -46,6 +47,14 @@ export function AppReplicaStepper({
           <CirclePlusGlassIcon className="size-4" />
         </Button>
       </div>
+      {autoscaled ? null : (
+        <ConnectionBudgetWarning
+          appName={app.name}
+          current={app.replicas}
+          replicas={app.replicas + 1}
+          overOnly
+        />
+      )}
       {autoscaled ? (
         <p className="text-sm text-muted-foreground">{t('autoscaleOwns')}</p>
       ) : null}

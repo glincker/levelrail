@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -17,6 +16,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/mirror"
 )
 
 const (
@@ -39,6 +39,8 @@ type Options struct {
 	DataDir  string
 	Arch     string // Go architecture name
 	BaseURL  string // empty means the official release page
+	Mirror   string // APP_DOWNLOAD_MIRROR, tried before the official page; unused with BaseURL
+	File     string // a local archive used instead of downloading
 	Timeout  time.Duration
 	Stall    time.Duration
 	Client   *http.Client
@@ -53,6 +55,12 @@ func OptionsFromEnv(dataDir, arch string, lookup func(string) (string, bool)) (O
 	o := Options{DataDir: dataDir, Arch: arch, Timeout: defaultTimeout, Stall: defaultStall}
 	if v, ok := lookup(EnvBaseURL); ok {
 		o.BaseURL = strings.TrimSpace(v)
+	}
+	if v, ok := lookup(mirror.Env); ok {
+		o.Mirror = strings.TrimSpace(v)
+	}
+	if v, ok := lookup(EnvFile); ok {
+		o.File = strings.TrimSpace(v)
 	}
 	for _, d := range []struct {
 		name string
@@ -79,17 +87,23 @@ func (o Options) URL(a Asset) (string, error) {
 	}
 	u, err := url.Parse(strings.TrimRight(base, "/") + "/v" + Version + "/" + a.Name)
 	if err != nil {
-		return "", fmt.Errorf("%s: %w", EnvBaseURL, err)
+		// The parse error is dropped: it quotes the whole value, password included.
+		return "", fmt.Errorf("%s is not a valid address", EnvBaseURL)
 	}
-	if u.Scheme != "https" && (u.Scheme != "http" || !isLoopback(u.Hostname())) {
+	if !mirror.Secure(u) {
 		return "", fmt.Errorf("%s must be an https address", EnvBaseURL)
 	}
 	return u.String(), nil
 }
 
-func isLoopback(host string) bool {
-	ip := net.ParseIP(host)
-	return host == "localhost" || (ip != nil && ip.IsLoopback())
+// sources lists the addresses to try in order. An explicit base replaces both the mirror and
+// the official page.
+func (o Options) sources(a Asset) ([]string, error) {
+	address, err := o.URL(a)
+	if err != nil || o.BaseURL != "" {
+		return []string{address}, err
+	}
+	return mirror.Candidates(o.Mirror, address)
 }
 
 // Install fetches, verifies and unpacks the pinned release, and returns its limactl. The tree
@@ -110,9 +124,12 @@ func Install(ctx context.Context, o Options) (string, error) {
 	if o.Stall <= 0 {
 		o.Stall = defaultStall
 	}
-	address, err := o.URL(a)
-	if err != nil {
-		return "", err
+	var addresses []string
+	if o.File == "" {
+		var err error
+		if addresses, err = o.sources(a); err != nil {
+			return "", err
+		}
 	}
 	root := filepath.Join(o.DataDir, distDir)
 	if err := privateDir(root); err != nil {
@@ -137,7 +154,12 @@ func Install(ctx context.Context, o Options) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, o.Timeout)
 	defer cancel()
-	f, err := verified(ctx, o, a, address, part)
+	var f *os.File
+	if o.File != "" {
+		f, err = localArchive(o.File, a)
+	} else {
+		f, err = fromSources(ctx, o, a, addresses, part)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -147,6 +169,45 @@ func Install(ctx context.Context, o Options) (string, error) {
 	}
 	_ = os.Remove(part)
 	return final, nil
+}
+
+// localArchive opens the operator's own copy, held to the same pinned checksum as a download.
+func localArchive(path string, a Asset) (*os.File, error) {
+	f, err := os.Open(path) //nolint:gosec // the operator's own file, checksum pinned
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", EnvFile, err)
+	}
+	ok, err := matches(f, a)
+	if err == nil && !ok {
+		err = fmt.Errorf("%s: %s is not %s: %w", EnvFile, path, a.Name, ErrChecksum)
+	}
+	if err != nil {
+		_ = f.Close()
+		return nil, err
+	}
+	return f, nil
+}
+
+// fromSources returns the first verified archive. A failure names each host and address tried.
+func fromSources(ctx context.Context, o Options, a Asset, addresses []string, part string) (*os.File, error) {
+	var failed []error
+	for _, address := range addresses {
+		f, err := verified(ctx, o, a, address, part)
+		if err == nil {
+			return f, nil
+		}
+		// The address may carry a mirror password, which must not reach a log.
+		host, shown := "the download server", "the archive"
+		if u, perr := url.Parse(address); perr == nil {
+			host, shown = u.Host, u.Redacted()
+		}
+		failed = append(failed, fmt.Errorf("%s did not serve %s: %w", host, shown, err))
+		if ctx.Err() != nil {
+			break
+		}
+	}
+	failed = append(failed, fmt.Errorf("if it is blocked, set %s, or download the archive elsewhere and set %s to its path", mirror.Env, EnvFile))
+	return nil, errors.Join(failed...)
 }
 
 // unpack extracts into a staging folder and renames it into place in one step.
@@ -245,6 +306,14 @@ func download(ctx context.Context, o Options, a Asset, address string, f *os.Fil
 		return false, interrupted(ctx, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	body := io.Reader(resp.Body)
+	if have == 0 {
+		// A redirect may have moved the request, so name the host that answered.
+		if body, err = sniff(resp.Body, resp.Request.URL.Host); err != nil {
+			_ = os.Remove(f.Name())
+			return false, err
+		}
+	}
 	if err := f.Truncate(have); err != nil {
 		return false, err
 	}
@@ -254,7 +323,7 @@ func download(ctx context.Context, o Options, a Asset, address string, f *os.Fil
 	w := &progressWriter{w: f, done: have, total: a.Size, report: o.Progress, alive: func() { stalled.Reset(o.Stall) }}
 	w.notify()
 	// One byte over the pinned size is enough to know the server sends something else.
-	if _, err := io.Copy(w, io.LimitReader(resp.Body, a.Size-have+1)); err != nil {
+	if _, err := io.Copy(w, io.LimitReader(body, a.Size-have+1)); err != nil {
 		return false, interrupted(ctx, err)
 	}
 	if w.done > a.Size {
@@ -311,7 +380,7 @@ func httpsOnly(req *http.Request, via []*http.Request) error {
 	if len(via) >= maxRedirects {
 		return errors.New("too many redirects")
 	}
-	if req.URL.Scheme != "https" && !isLoopback(req.URL.Hostname()) {
+	if !mirror.Secure(req.URL) {
 		return errors.New("redirect to a plain http address refused")
 	}
 	return nil

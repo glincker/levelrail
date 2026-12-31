@@ -49,7 +49,7 @@ func askLine(r *bufio.Reader, w io.Writer, label, def string) string {
 	} else {
 		_, _ = fmt.Fprintf(w, "%s (blank for none): ", label)
 	}
-	line, _ := r.ReadString('\n')
+	line, _ := typedLine(r)
 	if v := strings.TrimSpace(line); v != "" {
 		return v
 	}
@@ -57,8 +57,9 @@ func askLine(r *bufio.Reader, w io.Writer, label, def string) string {
 }
 
 func askYesNo(r *bufio.Reader, w io.Writer, q string) bool {
+	activePager.release()
 	_, _ = fmt.Fprintf(w, "%s [y/N] ", q)
-	line, _ := r.ReadString('\n')
+	line, _ := typedLine(r)
 	a := strings.ToLower(strings.TrimSpace(line))
 	return a == "y" || a == "yes"
 }

@@ -37,7 +37,7 @@ func NewHTTPClient(allowPrivate bool) *http.Client {
 			if err != nil {
 				return fmt.Errorf("ai: parse dial address: %w", err)
 			}
-			if netguard.IsBlocked(ip) {
+			if netguard.IsBlocked(ip) || netguard.OwnAddressRefused(address) {
 				return fmt.Errorf("%w: %s", errBlockedAddress, ip)
 			}
 			return nil

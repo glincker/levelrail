@@ -79,7 +79,8 @@
     "envDiffer": "Abweichende Env-Variablen",
     "secretSource": "Secrets nur in der Quelle",
     "secretTarget": "Secrets nur im Ziel",
-    "envSame": "Env-Variablen stimmen überein."
+    "envSame": "Env-Variablen stimmen überein.",
+    "watchDeploy": "Deployment ansehen"
   },
   "autoPromote": {
     "title": "Nach Beobachtungszeit automatisch übernehmen",

@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { apiRequest, readSignal } from '../lib/apiRequest'
+import { apiRequest } from '../lib/apiRequest'
 import type {
   CreateMonitorInput,
   Monitor,
+  MonitorResult,
   MonitorResults,
   UpdateMonitorInput,
 } from '../types/monitor'
@@ -19,22 +20,26 @@ export const monitorKeys = {
 export async function fetchMonitors(
   signal?: AbortSignal,
 ): Promise<Monitor[] | null> {
-  const res = await fetch('/api/v1/monitors', { signal: readSignal(signal) })
-  if (res.status === 404 || res.status === 501) return null
-  if (!res.ok) throw new Error(`fetch monitors failed: ${res.status}`)
-  return ((await res.json()) as Monitor[] | null) ?? []
+  try {
+    const body = await apiRequest<Monitor[] | null>('/api/v1/monitors', {
+      signal,
+      fallbackMessage: 'fetch monitors failed',
+    })
+    return body ?? []
+  } catch (err) {
+    if (err instanceof ApiError && [404, 501].includes(err.status)) return null
+    throw err
+  }
 }
 
 export async function fetchMonitorResults(
   id: string,
   signal?: AbortSignal,
 ): Promise<MonitorResults> {
-  const res = await fetch(
+  return apiRequest<MonitorResults>(
     `/api/v1/monitors/${encodeURIComponent(id)}/results?window=24h&limit=50`,
-    { signal: readSignal(signal) },
+    { signal, fallbackMessage: 'fetch monitor results failed' },
   )
-  if (!res.ok) throw new Error(`fetch monitor results failed: ${res.status}`)
-  return (await res.json()) as MonitorResults
 }
 
 export function useMonitors() {
@@ -124,5 +129,20 @@ export function useUpdateMonitor() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: monitorKeys.all })
     },
+  })
+}
+
+export type MonitorTestResult = Omit<MonitorResult, 'at'>
+
+// Runs a definition once without storing it.
+export function useTestMonitor() {
+  return useMutation<MonitorTestResult, ApiError, CreateMonitorInput>({
+    meta: { errorToast: false },
+    mutationFn: async (input) =>
+      apiRequest<MonitorTestResult>('/api/v1/monitors/test', {
+        method: 'POST',
+        body: input,
+        fallbackMessage: 'test monitor failed',
+      }),
   })
 }

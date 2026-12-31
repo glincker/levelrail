@@ -192,7 +192,9 @@
       "servers": "计入此预算的服务器 ({{total}})",
       "serverPrice": "每月 {{price}}",
       "serversRestricted": "只有管理员能查看实例预算包含哪些服务器。",
-      "unpriced": "价格未知、未计入总额的服务器：{{total}}"
+      "unpriced": "价格未知、未计入总额的服务器：{{total}}",
+      "pickTeam": "选择团队",
+      "pickUser": "选择用户"
     },
     "guidance": {
       "estimate": "预计 {{hourly}}/小时,约每月 {{monthly}}",

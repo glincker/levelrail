@@ -1,3 +1,4 @@
+import { logTone } from '../../lib/logTone'
 import { Summary } from '@/components/ui/summary'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,17 +67,21 @@ function LogGroup({ lines }: { lines: DeployEvent[] }) {
         aria-label={t('logs.region')}
         className="max-h-72 overflow-auto border-t px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
       >
-        {lines.map((l) => (
-          <span
-            key={l.id}
-            className={cn(
-              'block',
-              l.stream === 'stderr' && 'text-tone-warning',
-            )}
-          >
-            {l.detail}
-          </span>
-        ))}
+        {lines.map((l) => {
+          const tone = logTone(l.stream, l.detail ?? '')
+          return (
+            <span
+              key={l.id}
+              className={cn(
+                'block',
+                tone === 'error' && 'text-destructive',
+                tone === 'warning' && 'text-tone-warning',
+              )}
+            >
+              {l.detail}
+            </span>
+          )
+        })}
       </pre>
     </details>
   )

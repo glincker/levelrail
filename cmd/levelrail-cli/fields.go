@@ -42,7 +42,7 @@ func runFields(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 }
 
 func printFieldsTable(out io.Writer, res fielddesc.Resource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KEY\tTYPE\tREQUIRED\tSHOWN WHEN\tFLAG\tDESCRIPTION")
 	for _, f := range res.Fields {
 		flag, req, typ := "-", "no", string(f.Type)

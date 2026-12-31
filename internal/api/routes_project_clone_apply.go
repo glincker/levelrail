@@ -93,6 +93,9 @@ func (rt *Router) applyProjectClone(r *http.Request, plan *projectClonePlan) (er
 		return fmt.Errorf("generate project id: %w", err)
 	}
 	p := store.Project{ID: id, Name: plan.Project.Name, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+	// Nothing may join the clone before its team and shared variables are in place.
+	release := lockRunKeys()
+	defer release()
 	if err := rt.projects.SaveProject(ctx, p); err != nil {
 		return fmt.Errorf("save project: %w", err)
 	}
@@ -139,6 +142,7 @@ func (rt *Router) applyProjectClone(r *http.Request, plan *projectClonePlan) (er
 			return fmt.Errorf("set environment env: %w", err)
 		}
 	}
+	release()
 	for i := range plan.services {
 		svc := plan.services[i]
 		svc.ProjectID = id

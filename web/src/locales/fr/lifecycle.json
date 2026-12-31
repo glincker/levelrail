@@ -1,5 +1,7 @@
 {
   "recentlyDeleted": {
+    "undo": "Annuler",
+    "canRestore": "{{name}} peut encore être restauré.",
     "title": "Supprimés récemment",
     "description": "Les apps et bases de données supprimées peuvent être rétablies jusqu'à la fin du délai d'annulation. Les valeurs secrètes reviennent avec la restauration, mais pas la source de déploiement, le jeton de déploiement, l'export des logs ni les intégrations.",
     "kind": {
@@ -23,7 +25,8 @@
       "name": "Nom",
       "deleted": "Supprimé",
       "until": "Restaurable jusqu'au"
-    }
+    },
+    "restoreHeld": "La restauration de {{name}} attend une approbation"
   },
   "oom": {
     "title": "Arrêté par manque de mémoire",

@@ -10,6 +10,7 @@ import { scheduledDeployKeys } from './scheduledDeploys'
 import { useApiMutation } from './useApiMutation'
 import type { PromotePreview, PromoteRequest, PromoteResult } from './promote'
 import { readSignal } from '../lib/apiRequest'
+import { randomId } from '../lib/randomId'
 
 export const promoteKeys = {
   preview: (projectId: string, from: string, to: string) =>
@@ -64,7 +65,7 @@ export function usePromoteEnvironment(projectId: string) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            ...(body.run_at ? { 'Idempotency-Key': crypto.randomUUID() } : {}),
+            ...(body.run_at ? { 'Idempotency-Key': randomId() } : {}),
           },
           body: JSON.stringify(body),
         },

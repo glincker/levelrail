@@ -194,8 +194,17 @@ export function UpgradePreflight({
         )
       ) : data.update_available ? (
         <CliFallback>
+          {data.install_kind ? (
+            <p className="text-xs text-muted-foreground">
+              {t(`preflight.local.${data.install_kind}`)}
+            </p>
+          ) : null}
           <CopyCommand
-            label={t('preflight.upgradeCommand')}
+            label={t(
+              data.install_kind
+                ? 'preflight.localCommand'
+                : 'preflight.upgradeCommand',
+            )}
             command={data.upgrade_command}
           />
           {data.rollback_command ? (

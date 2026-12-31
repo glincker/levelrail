@@ -11,6 +11,12 @@ const reply = (body: unknown) =>
   })
 
 const canMock = vi.hoisted(() => vi.fn<(ability: string) => boolean>())
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: React.ReactNode }) => (
+    <a href="/">{children}</a>
+  ),
+}))
+
 vi.mock('@/hooks/useAbilities', () => ({
   useAbilities: () => ({ role: null, can: canMock }),
 }))
@@ -87,6 +93,48 @@ describe('ReadCopiesCard', () => {
     expect(screen.queryByText(/Remove the copy on/)).toBeNull()
   })
 
+  it('warns before submit when carrying out promotions is off', async () => {
+    const calls = vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') return Promise.resolve(reply({}))
+      if (url.includes('/settings/runtime'))
+        return Promise.resolve(
+          reply({
+            settings: [{ key: 'databases.promote_execute', value: false }],
+          }),
+        )
+      return Promise.resolve(
+        url.endsWith('/copies')
+          ? reply({
+              copies: [
+                {
+                  node_id: 'n2',
+                  zone: 'b',
+                  role: 'replica',
+                  state: 'streaming',
+                },
+              ],
+            })
+          : reply([]),
+      )
+    })
+    vi.stubGlobal('fetch', calls)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReadCopiesCard name="db" />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Promote' }),
+    )
+    expect(
+      await screen.findByText(/Carrying out promotions is turned off/),
+    ).toBeTruthy()
+    expect(calls.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(
+      false,
+    )
+  })
+
   it('shows a skeleton while loading', () => {
     vi.stubGlobal(
       'fetch',
@@ -120,5 +168,27 @@ describe('ReadCopiesCard', () => {
     const before = calls.mock.calls.length
     await userEvent.click(retry)
     expect(calls.mock.calls.length).toBeGreaterThan(before)
+  })
+
+  it('says what adding a copy does once a server is picked', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith('/copies')
+            ? reply({ copies: [] })
+            : reply([{ id: 'n3', name: 'spare', is_local: false }]),
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReadCopiesCard name="db" />
+      </QueryClientProvider>,
+    )
+    const select = await screen.findByLabelText('Server for a new copy')
+    expect(screen.queryByText(/primary restarts once/)).toBeNull()
+    await userEvent.selectOptions(select, 'n3')
+    expect(screen.getByText(/copy of db on spare/)).toBeTruthy()
   })
 })

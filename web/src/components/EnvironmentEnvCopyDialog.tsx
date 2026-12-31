@@ -15,6 +15,8 @@ import {
   type EnvCopyAction,
   type EnvCopyResponse,
 } from '../queries/environmentEnvCopy'
+import { fetchSharedEnvUsage } from '../queries/sharedEnvUsage'
+import { useSharedEnvRestartOffers } from './env/useSharedEnvRestartOffers'
 
 const ACTION_VARIANT: Record<EnvCopyAction, 'success' | 'warning' | 'outline'> =
   { add: 'success', overwrite: 'warning', skip: 'outline', declared: 'success' }
@@ -49,6 +51,8 @@ export function EnvironmentEnvCopyDialog({
   const [done, setDone] = useState<EnvCopyResponse | null>(null)
   const copy = useCopyEnvironmentEnv(projectId, compareA, compareB)
   const { mutate: dryRun } = copy
+  const [reading, setReading] = useState(false)
+  const { offerRestart, offers } = useSharedEnvRestartOffers('environment', to)
   // Callers pass a fresh array each render; the joined string is the stable dependency.
   const keysKey = keys.join('\n')
 
@@ -71,7 +75,13 @@ export function EnvironmentEnvCopyDialog({
 
   const applicable = plan?.results.filter((r) => r.action !== 'skip') ?? []
 
-  function apply() {
+  async function apply() {
+    setReading(true)
+    // Read before the copy; if it fails the restart offer says so.
+    const usageBefore = await fetchSharedEnvUsage('environment', to).catch(
+      () => undefined,
+    )
+    setReading(false)
     copy.mutate(
       {
         toId: to,
@@ -82,7 +92,16 @@ export function EnvironmentEnvCopyDialog({
           dry_run: false,
         },
       },
-      { onSuccess: setDone },
+      {
+        onSuccess: (result) => {
+          setDone(result)
+          // A declared key has no value yet, so no app is behind on it.
+          const changed = result.results
+            .filter((r) => r.action === 'add' || r.action === 'overwrite')
+            .map((r) => r.key)
+          void offerRestart({ changed, removed: [] }, usageBefore)
+        },
+      },
     )
   }
 
@@ -99,12 +118,15 @@ export function EnvironmentEnvCopyDialog({
         </ModalHeader>
 
         {done ? (
-          <p role="status" className="text-sm">
-            {t('compare.copyDialog.done', {
-              count: done.results.filter((r) => r.action !== 'skip').length,
-              name: toName,
-            })}
-          </p>
+          <div className="space-y-2">
+            <p role="status" className="text-sm">
+              {t('compare.copyDialog.done', {
+                count: done.results.filter((r) => r.action !== 'skip').length,
+                name: toName,
+              })}
+            </p>
+            {offers}
+          </div>
         ) : (
           <div className="space-y-3">
             {copy.isError ? (
@@ -164,8 +186,8 @@ export function EnvironmentEnvCopyDialog({
           {done ? null : (
             <Button
               type="button"
-              disabled={applicable.length === 0 || copy.isPending}
-              onClick={apply}
+              disabled={applicable.length === 0 || copy.isPending || reading}
+              onClick={() => void apply()}
             >
               {t('compare.copyDialog.apply', { count: applicable.length })}
             </Button>

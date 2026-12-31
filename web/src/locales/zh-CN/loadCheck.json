@@ -1,0 +1,25 @@
+{
+  "title": "负载检查",
+  "description": "以短时、有上限的方式发送一批真实请求，查看应用的承受情况。",
+  "caps": "最多每秒 {{rate}} 个请求，同时 {{concurrency}} 个，持续 {{seconds}} 秒。",
+  "none": "自服务器启动以来尚未进行检查。",
+  "domain": "要检查的域名",
+  "run": "运行负载检查",
+  "noDomain": "为此应用添加域名后即可运行负载检查。",
+  "confirm": {
+    "title": "要对 {{domain}} 运行负载检查吗？",
+    "traffic": "这会向 {{domain}} 上的应用发送真实流量，访问者和日志都会看到。",
+    "limits": "最多每秒 {{rate}} 个请求，同时 {{concurrency}} 个，持续 {{seconds}} 秒。",
+    "start": "发送流量",
+    "anyway": "仍然发送流量",
+    "starting": "正在启动..."
+  },
+  "running": "正在向 {{url}} 发送请求",
+  "progress": "负载检查进度",
+  "elapsed": "已完成 {{elapsed}} / {{total}} 秒",
+  "cancel": "取消",
+  "median": "中位数",
+  "p95": "第 95 百分位",
+  "slowest": "最慢",
+  "ms": "{{value}} 毫秒"
+}

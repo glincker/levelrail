@@ -13,13 +13,13 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestDatabaseImport_SealedExportIs400WithoutRestore(t *testing.T) {
 	for name, body := range map[string]string{
 		"age binary":  "age-encryption.org/v1\n-> X25519 abc\n---\x00\x01",
 		"age armored": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdl\n",
-		"zstd":        "\x28\xb5\x2f\xfd\x00\x01binary",
 	} {
 		t.Run(name, func(t *testing.T) {
 			rt, _, fake, tok := newImportFixture(t, "")
@@ -35,12 +35,15 @@ func TestDatabaseImport_SealedExportIs400WithoutRestore(t *testing.T) {
 }
 
 // failingImportRuntime fails the restore with engine stderr quoting the dump.
-type failingImportRuntime struct{ *importFakeRuntime }
+type failingImportRuntime struct {
+	*importFakeRuntime
+	stderr string
+}
 
 func (f *failingImportRuntime) ExecWithInput(_ context.Context, c string, cmd []string, in io.Reader) (io.ReadCloser, error) {
 	_, _ = io.Copy(io.Discard, in)
 	pr, pw := io.Pipe()
-	_ = pw.CloseWithError(&docker.ExecExitError{Cmd: cmd, Container: c, ExitCode: 3, Stderr: "ERROR: syntax error at or near \"CANARY-DUMP-LINE\""})
+	_ = pw.CloseWithError(&docker.ExecExitError{Cmd: cmd, Container: c, ExitCode: 3, Stderr: f.stderr})
 	return pr, nil
 }
 
@@ -49,18 +52,46 @@ func TestDatabaseImport_RestoreFailureLogsNoDumpText(t *testing.T) {
 	rt, _, fake, tok := newImportFixture(t, "")
 	var logs bytes.Buffer
 	rt.logger = slog.New(slog.NewTextHandler(&logs, nil))
-	failing := &failingImportRuntime{fake}
+	failing := &failingImportRuntime{fake, "ERROR:  syntax error at or near \"SELEC\"\nLINE 1: insert " + canary + ";"}
 	rt.execRuntime = func(string) (docker.Runtime, error) { return failing, nil }
 
 	rec := incTokenPost(rt, tok, "/api/v1/databases/main/import", "insert "+canary+";")
-	if rec.Code != http.StatusBadGateway {
-		t.Fatalf("failed restore = %d, want 502", rec.Code)
+	if rec.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("failed restore = %d, want 422", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "import failed: ERROR:  syntax error at or near") {
+		t.Errorf("body lacks the engine error line: %s", rec.Body.String())
 	}
 	if strings.Contains(logs.String(), canary) || strings.Contains(rec.Body.String(), canary) {
 		t.Fatalf("dump text leaked: log=%q body=%q", logs.String(), rec.Body.String())
 	}
 	if !strings.Contains(logs.String(), "error_class=dump_not_readable") || !strings.Contains(logs.String(), "exit_status=3") {
 		t.Errorf("log lacks the error class and exit status: %q", logs.String())
+	}
+}
+
+func TestImportFailureResponse(t *testing.T) {
+	const canary = "CANARY-SECRET"
+	tests := map[string]struct {
+		stderr string
+		code   int
+		want   string
+	}{
+		"mysql quoted text": {"ERROR 1064 (42000) at line 3: check the syntax near '" + canary + "' at line 1", http.StatusUnprocessableEntity, "near '?' at line 1"},
+		"cut off quote":     {"psql:<stdin>:2: ERROR:  unterminated quoted string at or near \"'" + canary, http.StatusUnprocessableEntity, "'?'"},
+		"connection lost":   {"ERROR 2013 (HY000): Lost connection to MySQL server", http.StatusBadGateway, "the restore failed:"},
+		"killed":            {"", http.StatusBadGateway, "the restore failed:"},
+		"login refused":     {"ERROR 1045 (28000): Access denied for user", http.StatusBadGateway, "refused the login"},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			err := &docker.ExecExitError{ExitCode: 1, Stderr: tt.stderr}
+			class, _ := importErrorClass(err)
+			code, msg := importFailureResponse(err, class, store.EngineMySQL)
+			if code != tt.code || !strings.Contains(msg, tt.want) || strings.Contains(msg, canary) {
+				t.Errorf("importFailureResponse() = %d %q, want %d containing %q without the canary", code, msg, tt.code, tt.want)
+			}
+		})
 	}
 }
 

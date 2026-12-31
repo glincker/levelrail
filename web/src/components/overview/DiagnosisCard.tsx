@@ -1,3 +1,5 @@
+import { logTone } from '../../lib/logTone'
+import { cn } from '@/lib/utils'
 import { copyText } from '@/lib/clipboard'
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -55,11 +57,14 @@ export function DiagnosisCard({
   appName,
   latest,
   debugAction,
+  awaitingReadiness = false,
 }: {
   appName: string
   latest?: DeployAttempt
   /** Extra action shown while the app or its latest deploy fails. */
   debugAction?: ReactNode
+  /** A rollout is still inside its readiness time, so "not ready" alone is expected. */
+  awaitingReadiness?: boolean
 }) {
   const { t } = useTranslation('fixit')
   const stuckQuery = useStuck('app', appName)
@@ -72,7 +77,7 @@ export function DiagnosisCard({
 
   const failing = failure !== undefined && failure.state !== 'healthy'
   const stuckShown = isStuckReportActionable(stuck)
-  if (!failing && !stuckShown) return null
+  if (!failing && (!stuckShown || awaitingReadiness)) return null
 
   const crash = failure?.state === 'crashlooping'
   const causes = stuck?.causes ?? []
@@ -270,18 +275,23 @@ export function DiagnosisCard({
                 <pre
                   tabIndex={0}
                   aria-label={t('diagnosis.linesLabel')}
-                  className="mt-1 max-h-72 overflow-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs leading-5 text-neutral-200"
+                  className="mt-1 max-h-72 overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg p-3 font-mono text-xs leading-5 text-glinr-code-fg"
                 >
-                  {lines.map((l, i) => (
-                    <span
-                      key={`${l.timestamp}-${i}`}
-                      className={`block whitespace-pre-wrap ${
-                        l.stream === 'stderr' ? 'text-red-400' : ''
-                      }`}
-                    >
-                      {l.message}
-                    </span>
-                  ))}
+                  {lines.map((l, i) => {
+                    const tone = logTone(l.stream, l.message)
+                    return (
+                      <span
+                        key={`${l.timestamp}-${i}`}
+                        className={cn(
+                          'block whitespace-pre-wrap',
+                          tone === 'error' && 'text-glinr-code-log-error',
+                          tone === 'warning' && 'text-glinr-code-log-warn',
+                        )}
+                      >
+                        {l.message}
+                      </span>
+                    )
+                  })}
                 </pre>
               </>
             )}

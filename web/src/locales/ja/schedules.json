@@ -29,6 +29,11 @@
   "next": "次の実行: {{kind}} {{target}}、{{when}}",
   "edit": "編集",
   "editLabel": "{{target}} の {{kind}} スケジュールを編集",
+  "runNow": "今すぐ実行",
+  "runNowLabel": "{{target}} の{{kind}}を今すぐ実行",
+  "runStarted": "開始しました",
+  "viewResult": "結果を見る",
+  "resultLabel": "{{target}} の{{kind}}の結果を見る",
   "cronZone": "{{zone}} 基準",
   "imageJobs": {
     "title": "イメージジョブ",

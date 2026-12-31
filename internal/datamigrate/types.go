@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // Copy statuses reported per database.
@@ -82,8 +83,8 @@ func Supported(engine string) bool {
 }
 
 var (
-	hostRe  = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$`)
-	identRe = regexp.MustCompile(`^[A-Za-z0-9_.@$-]{1,128}$`)
+	hostRe  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$`) })
+	identRe = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z0-9_.@$-]{1,128}$`) })
 )
 
 // DefaultPort is the engine's well known port.
@@ -114,7 +115,7 @@ func (s *Source) Validate(engine string) error {
 		if addr.IsLinkLocalUnicast() || addr.IsUnspecified() || addr.IsMulticast() {
 			return errors.New("host is a link-local, unspecified or multicast address")
 		}
-	} else if !hostRe.MatchString(s.Host) {
+	} else if !hostRe().MatchString(s.Host) {
 		return errors.New("host must be a hostname or IP address")
 	}
 	if s.Port == 0 {
@@ -124,7 +125,7 @@ func (s *Source) Validate(engine string) error {
 		return errors.New("port must be between 1 and 65535")
 	}
 	for name, v := range map[string]string{"user": s.User, "database": s.Database, "auth_database": s.AuthDatabase} {
-		if v != "" && !identRe.MatchString(v) {
+		if v != "" && !identRe().MatchString(v) {
 			return fmt.Errorf("%s contains characters that are not allowed", name)
 		}
 	}

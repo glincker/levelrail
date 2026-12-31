@@ -399,13 +399,8 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	newEnv := store.Environment{ID: newEnvID, ProjectID: env.ProjectID, Name: req.NewEnvironmentName, Protected: false, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
-	if err := rt.environments.SaveEnvironment(r.Context(), newEnv); err != nil {
-		rt.internalError(w, "api: clone environment: save new environment failed", err)
-		return
-	}
-
-	if err := rt.cloneEnvironmentSharedEnv(r.Context(), id, newEnvID, req.CopySecretValues); err != nil {
-		rt.internalError(w, "api: clone environment: copy shared env failed", err, slog.String("id", id))
+	if err := rt.saveClonedEnvironment(r.Context(), id, newEnv, req.CopySecretValues); err != nil {
+		rt.internalError(w, "api: clone environment: save new environment failed", err, slog.String("id", id))
 		return
 	}
 
@@ -431,7 +426,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		if err != nil {
 			var domainTaken *store.ErrDomainTaken
 			if errors.As(err, &domainTaken) {
-				writeError(w, http.StatusConflict, domainTaken.Error())
+				writeError(w, http.StatusConflict, rt.domainTakenMessage(r, domainTaken))
 				return
 			}
 			if errors.Is(err, errAppNameTaken) || errors.Is(err, errCloneVolumeHeld) {
@@ -522,6 +517,18 @@ func (rt *Router) resolveClonedAppNames(ctx context.Context, source []store.Desi
 		newNames[svc.Name] = newName
 	}
 	return newNames, conflicts, nil
+}
+
+// saveClonedEnvironment saves e with sourceEnvID's shared env vars; no app may join between the two.
+func (rt *Router) saveClonedEnvironment(ctx context.Context, sourceEnvID string, e store.Environment, copySecretValues bool) error {
+	defer lockRunKeys()()
+	if err := rt.environments.SaveEnvironment(ctx, e); err != nil {
+		return fmt.Errorf("save environment: %w", err)
+	}
+	if sourceEnvID == "" {
+		return nil
+	}
+	return rt.cloneEnvironmentSharedEnv(ctx, sourceEnvID, e.ID, copySecretValues)
 }
 
 // cloneEnvironmentSharedEnv copies sourceEnvID's own shared env vars
@@ -817,6 +824,7 @@ func cloneDesiredService(source store.DesiredService, newName string, domains []
 		PullPolicy:           source.PullPolicy,
 		RegistryCredentialID: source.RegistryCredentialID,
 		SecretEnv:            secretEnv,
+		SecretFileEnv:        slices.Clone(source.SecretFileEnv),
 		VaultEnv:             vaultEnv,
 		Resources:            resources,
 		Health:               health,

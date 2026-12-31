@@ -14,6 +14,8 @@ import { ViewInGrafanaLink } from './ViewInGrafanaLink'
 import { ChartAlertButton } from './metrics/ChartAlertButton'
 import { CustomRangePicker } from './CustomRangePicker'
 import { DeployMarkerDetails } from './DeployMarkerDetails'
+import { ChartNotesPanel } from './ChartNotesPanel'
+import { useChartNoteMarkers } from '../queries/chartNotes'
 import { InvestigationPanel } from './InvestigationPanel'
 import { Button } from './ui/button'
 import { useMetricSeries } from '../queries/metrics'
@@ -344,9 +346,11 @@ export function MetricsDashboard({
       ),
     [deployAttempts, range, t],
   )
+  const noteMarkers = useChartNoteMarkers(appName, range)
   const markers = useMemo(
     () =>
       [
+        ...noteMarkers,
         ...deployMarkerList,
         ...buildRestartMarkers(restartBuckets, (count, at) =>
           t('markers.restart', {
@@ -355,7 +359,7 @@ export function MetricsDashboard({
           }),
         ),
       ].sort((a, b) => a.t - b.t),
-    [deployMarkerList, restartBuckets, t],
+    [noteMarkers, deployMarkerList, restartBuckets, t],
   )
 
   const select = (at: number) => {
@@ -457,6 +461,15 @@ export function MetricsDashboard({
           }}
         />
       ) : null}
+
+      <ChartNotesPanel
+        appName={appName}
+        range={range}
+        selectedAt={selectedAt}
+        onAdded={() => {
+          setRefreshNonce((n) => n + 1)
+        }}
+      />
 
       <div className="mt-4 grid grid-cols-1 gap-4 @2xl:grid-cols-2">
         {CHART_GROUPS.map((group) => (

@@ -58,8 +58,9 @@ func runAppsGitSourceCompose(prog string, args []string, stdout, stderr io.Write
 // runAppsGitSourceComposeDeploy deploys the branch head of a compose app's repository now.
 func runAppsGitSourceComposeDeploy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source compose-deploy", "print the deploy result as JSON to stdout and nothing else", stderr)
-	wait := fs.Bool("wait", false, "block until the deploy is applied and print its services")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source compose-deploy <name> [flags]\n\nStarts a deploy of the compose file at the branch head; --wait blocks until it is applied. A protected environment\nrefuses this; push to the branch so the deploy goes through approval.\n\nFlags:\n", prog))
+	wait := fs.Bool("wait", false, "block until the deploy is applied and every service is running; exit 5 if one fails, is stopped or times out")
+	timeout := fs.Duration("timeout", 0, "how long --wait polls the services (default from "+applyWaitTimeoutEnv+", else 5m)")
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source compose-deploy <name> [flags]\n\nStarts a deploy of the compose file at the branch head; --wait blocks until every service is running. A protected environment\nrefuses this; push to the branch so the deploy goes through approval.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source compose-deploy", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -67,26 +68,27 @@ func runAppsGitSourceComposeDeploy(prog string, args []string, stdout, stderr io
 	fail := func(err error) int {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy compose app %q from git: %w", name, err))
 	}
-	var res any
-	var human func()
 	if *wait {
+		wf := &stackWaitFlags{on: wait, timeout: timeout}
+		if err := wf.snapshot(client, name); err != nil {
+			return fail(err)
+		}
 		done, err := client.DeployComposeSourceWait(context.Background(), name)
 		if err != nil {
 			return fail(err)
 		}
-		res, human = done, func() {
+		return renderStackWait(client, wf, done.Services, done, of, jsonOut, stdout, stderr, lookupEnv, func() {
 			_, _ = fmt.Fprintf(stdout, "compose app %q deployed from git: %d service(s)\n", name, len(done.Services))
-		}
-	} else {
-		started, err := client.DeployComposeSource(context.Background(), name)
-		if err != nil {
-			return fail(err)
-		}
-		res, human = started, func() {
-			_, _ = fmt.Fprintf(stdout, "compose app %q: deploy %s started\nfollow it with: %s apps deploys list %s\n", name, started.DeployID, prog, name)
-		}
+		})
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, human); err != nil {
+	started, err := client.DeployComposeSource(context.Background(), name)
+	if err != nil {
+		return fail(err)
+	}
+	human := func() {
+		_, _ = fmt.Fprintf(stdout, "compose app %q: deploy %s started\nfollow it with: %s apps deploys list %s\n", name, started.DeployID, prog, name)
+	}
+	if err := renderResult(stdout, of.Format, of.Query, started, human); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}

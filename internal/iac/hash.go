@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"sort"
 	"sync"
 )
@@ -109,6 +110,29 @@ func planHashV2(stack string, prune bool, changes []Change, secretNames []string
 	mac := hmac.New(sha256.New, currentHashKey())
 	mac.Write(raw)
 	return HashV2Prefix + hex.EncodeToString(mac.Sum(nil))
+}
+
+// SamePlanExcept reports whether two plans agree on everything but the except resources
+// and what lives inside them, such as the jobs of an app.
+func SamePlanExcept(a, b Plan, except []ResourceRef) bool {
+	rest := func(p Plan) string {
+		var out []Change
+		for _, c := range p.Changes {
+			if !slices.ContainsFunc(except, func(ref ResourceRef) bool { return partOf(c, ref) }) {
+				out = append(out, c)
+			}
+		}
+		return planHashV2("", false, out, nil)
+	}
+	return rest(a) == rest(b)
+}
+
+func partOf(c Change, ref ResourceRef) bool {
+	if c.Kind == ref.Kind && c.Scope == "" && c.Name == ref.Name {
+		return true
+	}
+	inApp := c.Kind == KindPipeline || c.Kind == KindAlertRule || c.Kind == KindCronJob
+	return inApp && ref.Kind == KindApp && c.Scope == ref.Name
 }
 
 // planHashV1 is the unkeyed hash of earlier releases, kept to accept old hashes.

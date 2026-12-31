@@ -74,7 +74,7 @@ flags.
 }
 
 func scheduledTaskFlags(fs *flag.FlagSet, schedule *string, disabled *bool, concurrencyPolicy *string) {
-	fs.StringVar(schedule, "schedule", "", "standard 5-field cron expression, e.g. \"*/5 * * * *\" (required)")
+	fs.StringVar(schedule, "schedule", "", "standard 5-field cron expression, e.g. \"*/5 * * * *\" (required)"+scheduleWordsHelp)
 	fs.BoolVar(disabled, "disabled", false, "create/save the task disabled (default: enabled)")
 	fs.StringVar(concurrencyPolicy, "concurrency-policy", "", "what happens if a previous run is still in flight when this task's next run is due: allow, forbid, or replace, or queue (default: allow)")
 }
@@ -126,6 +126,10 @@ func runAppsScheduledTasksCreate(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, newValidationError("--schedule is required"))
 	}
 
+	words, werr := scheduleFromWords("schedule", &schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	created, err := client.CreateScheduledTask(context.Background(), appName, scheduledTaskRequest{
 		Command: command, Schedule: schedule, Enabled: !disabled, ConcurrencyPolicy: concurrencyPolicy,
@@ -134,6 +138,7 @@ func runAppsScheduledTasksCreate(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create scheduled task for app %q: %w", appName, err))
 	}
 
+	words.print(stderr, created.Timezone)
 	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "scheduled task %q created for app %q\n", created.ID, appName)
 	})
@@ -180,18 +185,18 @@ func runAppsScheduledTasksList(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list scheduled tasks for app %q: %w", appName, err))
 	}
 
-	return writeResult(stdout, stderr, of, tasks, func() { printScheduledTasksTable(stdout, tasks) })
+	return writeResult(stdout, stderr, of, tasks, func() { printScheduledTasksTable(stdout, appName, tasks) })
 }
 
-func printScheduledTasksTable(out io.Writer, tasks []scheduledTaskResource) {
+func printScheduledTasksTable(out io.Writer, app string, tasks []scheduledTaskResource) {
 	if len(tasks) == 0 {
-		_, _ = fmt.Fprintln(out, "no scheduled tasks")
+		_, _ = fmt.Fprintln(out, emptyNextStep("scheduled tasks", "apps scheduled-tasks create "+shellWord(app)+" --schedule CRON -- <command>"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tCOMMAND\tSCHEDULE\tENABLED\tCONCURRENCY\tLAST RUN\tCONSECUTIVE FAILURES")
 	for _, t := range tasks {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\t%s\t%d\n", t.ID, strings.Join(t.Command, " "), t.Schedule, t.Enabled, t.ConcurrencyPolicy, lastRunSummary(t), t.ConsecutiveFailures)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\t%s\t%d\n", t.ID, flattenCell(strings.Join(t.Command, " ")), t.Schedule, t.Enabled, t.ConcurrencyPolicy, lastRunSummary(t), t.ConsecutiveFailures)
 	}
 	_ = tw.Flush()
 }
@@ -329,6 +334,10 @@ func runAppsScheduledTasksUpdate(prog string, args []string, stdout, stderr io.W
 	}
 	of := outputFlags{format, *queryFlagP}
 
+	words, werr := scheduleFromWords("schedule", &schedule)
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, werr)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	// The route replaces every field, so anything not passed is resent as saved.
 	current, err := client.GetScheduledTask(context.Background(), appName, id)
@@ -353,6 +362,7 @@ func runAppsScheduledTasksUpdate(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update scheduled task %q: %w", id, err))
 	}
 
+	words.print(stderr, updated.Timezone)
 	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "scheduled task %q updated\n", updated.ID)
 	})

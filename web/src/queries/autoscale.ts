@@ -12,13 +12,25 @@ import { apiRequest, readSignal } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
 
 export type AutoscaleMetric =
-  'cpu_percent' | 'memory_percent' | 'requests_per_replica' | `gauge:${string}`
+  | 'cpu_percent'
+  | 'memory_percent'
+  | 'requests_per_replica'
+  | `gauge:${string}`
+  | `queue:${string}`
 
 export type AutoscaleGaugeMetric = Extract<AutoscaleMetric, `gauge:${string}`>
 export type AutoscaleBuiltinMetric = Exclude<
   AutoscaleMetric,
-  AutoscaleGaugeMetric
+  AutoscaleGaugeMetric | AutoscaleQueueMetric
 >
+
+export type AutoscaleQueueMetric = Extract<AutoscaleMetric, `queue:${string}`>
+
+export function isQueueMetric(
+  metric: AutoscaleMetric,
+): metric is AutoscaleQueueMetric {
+  return metric.startsWith('queue:')
+}
 
 /** Narrows so callers can tell app gauges from the built-in metrics. */
 export function isGaugeMetric(

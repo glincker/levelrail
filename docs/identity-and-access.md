@@ -50,15 +50,15 @@ levelrail-cli users create --email ops@example.com --password 'temporary-pw' --r
 </Step>
 <Step title="Invite a teammate by email">
 
-The invitee sets their own password.
+The invitee sets their own password. An instance invite needs a signed-in user, so create it in the dashboard under Settings, Users. An API token cannot, and `levelrail-cli invites create` sends nothing and says so.
+
+To invite someone to a team from the CLI:
 
 ```bash
-levelrail-cli invites create --email priya@example.com --role viewer
+levelrail-cli teams invites create <team> --role developer --email priya@example.com
 ```
 
-```json
-{ "id": "inv_1", "email": "priya@example.com", "role": "viewer", "link": "https://your-control-plane/accept-invite?token=...", "expires_at": "..." }
-```
+If the email could not be queued, the command prints `Not emailed: send it to <address> yourself.` Send the printed link to the person another way.
 
 </Step>
 <Step title="Scope a CI token down to one app">
@@ -824,7 +824,7 @@ levelrail-cli iam effective --principal user:ID|token:ID
 levelrail-cli iam analyze
 
 # Invites
-levelrail-cli invites create --email EMAIL (--role ROLE | --abilities LIST)
+levelrail-cli teams invites create <team> --role ROLE --email EMAIL
 levelrail-cli invites list
 levelrail-cli invites revoke <id>
 

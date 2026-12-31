@@ -39,6 +39,8 @@ import {
 import type { EmailProviderPreset } from './emailProviderPresets'
 import { EMAIL_PROVIDERS, SES_SMTP_PORTS, SMTP_PRESETS } from './emailProviders'
 import { INPUT_RECESSED, PRESS } from './emailStyles'
+import { PasteToFill, type PasteFilled } from '../forms/PasteToFill'
+import { parseSmtpPaste, type SmtpPaste } from './smtpPaste'
 
 interface Props {
   /** The stored provider being edited; undefined while adding. */
@@ -153,6 +155,44 @@ export function EmailProviderPanel({
     }
   })
 
+  function fillFromSmtp(smtp: SmtpPaste): PasteFilled {
+    const before = form.getValues()
+    const opts = { shouldDirty: true }
+    // A guided setup asks for the sender on its own step.
+    const from = guided ? '' : smtp.from
+    setValue('smtpHost', smtp.host, opts)
+    if (smtp.port !== null) setValue('smtpPort', smtp.port, opts)
+    setValue('smtpUsername', smtp.username, opts)
+    setValue('smtpPassword', smtp.password, opts)
+    if (smtp.tlsMode !== null) setValue('tlsMode', smtp.tlsMode, opts)
+    if (from) setValue('fromOverride', from, opts)
+    const filled = [
+      t('emailDelivery.smtp.host'),
+      smtp.port !== null && t('emailDelivery.smtp.port'),
+      smtp.username && t('emailDelivery.username'),
+      smtp.password && t('emailDelivery.password'),
+      smtp.tlsMode !== null && t('emailDelivery.security.tlsMode'),
+      from && t('emailProviders.panel.fromOverride'),
+    ].filter((f): f is string => Boolean(f))
+    return {
+      what: t('paste.what'),
+      fields: filled,
+      note: guided && smtp.from ? t('paste.fromLater') : undefined,
+      undo: () => {
+        for (const key of [
+          'smtpHost',
+          'smtpPort',
+          'smtpUsername',
+          'smtpPassword',
+          'tlsMode',
+          'fromOverride',
+        ] as const) {
+          setValue(key, before[key])
+        }
+      },
+    }
+  }
+
   const heading = provider
     ? t('emailProviders.panel.editTitle', {
         role: t(`emailProviders.roles.${provider.role ?? role}`),
@@ -226,6 +266,16 @@ export function EmailProviderPanel({
           : 'space-y-3 rounded-lg border border-border bg-background/60 p-3 shadow-inner'
       }
     >
+      {!provider && backend === 'smtp' ? (
+        <PasteToFill
+          secret
+          label={t('paste.label')}
+          accepts={t('paste.accepts')}
+          placeholder="smtp://user:password@smtp.example.com:587"
+          parse={parseSmtpPaste}
+          fill={fillFromSmtp}
+        />
+      ) : null}
       {preset ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <ProviderMark

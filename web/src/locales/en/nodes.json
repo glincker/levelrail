@@ -65,13 +65,16 @@
       "docker": "Docker",
       "podman": "Podman",
       "binary": "Agent binary",
-      "cloudInit": "Cloud-init"
+      "cloudInit": "Cloud-init",
+      "service": "Service"
     },
     "podmanLabel": "Run with Podman",
     "podmanHint": "Rootful Podman. The agent mounts /run/podman/podman.sock, so the socket must be enabled first (command below).",
     "podmanSocketLabel": "Podman prerequisite (run once on the new machine)",
     "binaryLabel": "Or run the agent binary",
     "binaryHint": "For a machine where the agent container can't run Docker, or when you manage the service yourself.",
+    "serviceLabel": "Install as a systemd service",
+    "serviceHint": "Run both lines on the new Linux machine. The script installs Docker if it is missing, downloads the agent and starts it.",
     "tokenLabel": "Join token",
     "fallbackLabel": "Enrollment command",
     "fallbackHint": "This control plane did not return ready-made commands, so this one is built from the address above.",
@@ -1172,6 +1175,7 @@
       "fault": "Hardware fault:",
       "ok": "No hardware faults found.",
       "notRead": "Hardware health not read",
+      "okPartial": "No faults found in what was read. Some drives could not be checked.",
       "partial": "Coverage is partial (no disk SMART, or a containerized agent)."
     },
     "title": "Health timeline",
@@ -1607,5 +1611,17 @@
     "unreadable": "Cannot be read now.",
     "keptPrevious": "Cannot be read now. The accepted copy is kept.",
     "same": "Nothing differs from the baseline."
+  },
+  "paste": {
+    "ssh": {
+      "label": "Paste an SSH command",
+      "accepts": "ssh commands, ssh:// addresses and one Host block from an SSH config",
+      "what": "SSH target",
+      "key": "The key file path was ignored, choose or paste the key on the next step.",
+      "refused": {
+        "route": "ProxyJump, ProxyCommand and similar options change the route, which is not supported.",
+        "several": "This has several Host blocks, paste one."
+      }
+    }
   }
 }

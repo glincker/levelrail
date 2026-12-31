@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 683 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 715 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -281,6 +281,13 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | --- | --- | --- | --- |
 | `cdn.purge_coalesce_seconds` | `30` | Seconds during which repeated deploys of one app share a single CDN cache purge, from 0 to 86400. 0 purges on every deploy. The Cloudflare Free plan allows about 5 purge requests per minute, which is why coalescing exists. Applies to the next deploy. | int; value must be between 0 and 86400; seed `APP_CDN_PURGE_COALESCE_SECONDS` |
 
+## charts
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `charts.note_max_offset_days` | `366` | How many days before or after now a chart note may mark. From 1 to 3650. | int; value must be between 1 and 3650; seed `APP_CHART_NOTE_MAX_OFFSET_DAYS` |
+| `charts.notes_max_per_app` | `500` | Most chart notes one app can hold. From 1 to 500. Saved notes are kept when the value is lowered. | int; value must be between 1 and 500; seed `APP_CHART_NOTES_MAX_PER_APP` |
+
 ## chat
 
 | Key | Default | Description | Type, range, seed |
@@ -340,6 +347,7 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `databases.advisor_cache_seconds` | `60` | How long one database's advisor result is reused before the database is asked again; 0 turns the cache off. From 0 to 3600. The next advisor run uses a changed value. | int; value must be between 0 and 3600; seed `APP_DATABASES_ADVISOR_CACHE_SECONDS` |
 | `databases.advisor_connection_percent` | `80` | The database is reported when at least this percent of its connection slots are in use. From 1 to 100. The next advisor run uses a changed value. | int; value must be between 1 and 100; seed `APP_DATABASES_ADVISOR_CONNECTION_PERCENT` |
 | `databases.advisor_dead_tuple_ratio` | `20` | A table is reported when dead tuples are at least this percent of its live rows. From 1 to 1000. The next advisor run uses a changed value. | int; value must be between 1 and 1000; seed `APP_DATABASES_ADVISOR_DEAD_TUPLE_RATIO` |
+| `databases.advisor_id_used_percent` | `75` | A Postgres or MySQL id column or sequence is reported when at least this percent of its values are used. From 1 to 100. The next advisor run uses a changed value. | int; value must be between 1 and 100; seed `APP_DATABASES_ADVISOR_ID_USED_PERCENT` |
 | `databases.advisor_idle_in_tx_minutes` | `5` | Transactions open at least this long are reported. From 1 to 10080. The next advisor run uses a changed value. | int; value must be between 1 and 10080; seed `APP_DATABASES_ADVISOR_IDLE_IN_TX_MINUTES` |
 | `databases.advisor_max_findings` | `200` | Most findings one advisor run returns; the result says when more existed. From 1 to 2000. The next advisor run uses a changed value. | int; value must be between 1 and 2000; seed `APP_DATABASES_ADVISOR_MAX_FINDINGS` |
 | `databases.advisor_seq_scan_min_rows` | `10000` | Tables with fewer rows than this are skipped by the sequential scan and dead tuple checks, and a foreign key on a table this large is a warning. From 0 to 1 billion. The next advisor run uses a changed value. | int; value must be between 0 and 1000000000; seed `APP_DATABASES_ADVISOR_SEQ_SCAN_MIN_ROWS` |
@@ -348,6 +356,7 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `databases.advisor_slow_statement_ms` | `500` | Statements with a mean run time at least this long are reported when pg_stat_statements is enabled. From 1 to 3600000. The next advisor run uses a changed value. | int; value must be between 1 and 3600000; seed `APP_DATABASES_ADVISOR_SLOW_STATEMENT_MS` |
 | `databases.advisor_timeout_seconds` | `15` | Longest one advisor check may run against a database before it is stopped. From 1 to 300. The next advisor run uses a changed value. | int; value must be between 1 and 300; seed `APP_DATABASES_ADVISOR_TIMEOUT_SECONDS` |
 | `databases.advisor_unused_index_min_bytes` | `8388608` | Never-scanned indexes smaller than this are not reported. From 0 to 1 PiB. The next advisor run uses a changed value. | int; value must be between 0 and 1125899906842624; seed `APP_DATABASES_ADVISOR_UNUSED_INDEX_MIN_BYTES` |
+| `databases.advisor_xid_percent` | `50` | A Postgres database is reported when it has used at least this percent of the transaction id space before wraparound. From 1 to 100. The next advisor run uses a changed value. | int; value must be between 1 and 100; seed `APP_DATABASES_ADVISOR_XID_PERCENT` |
 | `databases.audit_max_rows` | `1000000` | Most audit rows kept. The sweeper deletes the oldest rows beyond it. | int; value must be between 1000 and 100000000; seed `APP_DB_AUDIT_MAX_ROWS` |
 | `databases.audit_queue_size` | `4096` | Events buffered before the writer drops reads and counts the drop. | int; value must be between 16 and 1000000; seed `APP_DB_AUDIT_QUEUE_SIZE` |
 | `databases.audit_retention_days` | `90` | How long database explorer audit rows are kept before the sweeper deletes them. | int; value must be between 1 and 3650; seed `APP_DB_AUDIT_RETENTION_DAYS` |
@@ -362,6 +371,13 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `databases.copy_slot_max_wal_mb` | `4096` | WAL the primary keeps for a disconnected read copy. Past it the copy must be seeded again. | int; value must be between 64 and 1048576; seed `LEVELRAIL_PG_SLOT_MAX_WAL_MB` |
 | `databases.crash_loop_restarts` | `3` | How many quick exits of a database container count as a crash loop, after which it shows as crash looping and restarts back off. From 1 to 50. The next reconcile pass uses a changed value. | int; value must be between 1 and 50; seed `APP_DB_CRASH_LOOP_RESTARTS` |
 | `databases.crash_loop_window_seconds` | `60` | Seconds over which quick database container exits are counted toward a crash loop. From 5 to 3600. The next reconcile pass uses a changed value. | int; value must be between 5 and 3600; seed `APP_DB_CRASH_LOOP_WINDOW_SECONDS` |
+| `databases.deploy_queries_keep` | `20` | How many deploys per app and database keep their counters. | int; value must be between 1 and 500; seed `APP_DEPLOY_QUERIES_KEEP` |
+| `databases.deploy_queries_max_statements` | `2000` | Most statements recorded per database and deploy. | int; value must be between 100 and 20000; seed `APP_DEPLOY_QUERIES_MAX_STATEMENTS` |
+| `databases.deploy_queries_min_calls` | `20` | A statement run fewer times than this is not reported as new or slower. | int; value must be between 1 and 1000000; seed `APP_DEPLOY_QUERIES_MIN_CALLS` |
+| `databases.deploy_queries_min_delta_ms` | `5` | Added mean milliseconds below which a statement is not reported as slower. | int; value must be between 0 and 600000; seed `APP_DEPLOY_QUERIES_MIN_DELTA_MS` |
+| `databases.deploy_queries_sample_seconds` | `10` | How often new deploys are looked for to record database statement counters. | int; value must be between 2 and 600; seed `APP_DEPLOY_QUERIES_SAMPLE_SECONDS` |
+| `databases.deploy_queries_slower_percent` | `150` | Mean time as a percent of the earlier mean from which a statement counts as slower. | int; value must be between 101 and 100000; seed `APP_DEPLOY_QUERIES_SLOWER_PERCENT` |
+| `databases.deploy_queries_window_seconds` | `300` | Longest after a deploy starts that its database counters are still recorded. | int; value must be between 10 and 3600; seed `APP_DEPLOY_QUERIES_WINDOW_SECONDS` |
 | `databases.latest_lookup_timeout_seconds` | `8` | Longest wait on the registry before a create falls back to the engine default version. | int; value must be between 1 and 60; seed `LEVELRAIL_DATABASES_LATEST_LOOKUP_TIMEOUT_SECONDS` |
 | `databases.latest_version_cache_seconds` | `3600` | How long a resolved latest version is reused before the registry is asked again. 0 asks every time. | int; value must be between 0 and 604800; seed `LEVELRAIL_DATABASES_LATEST_VERSION_CACHE_SECONDS` |
 | `databases.migration_lint_concurrency` | `2` | Most lint requests one user or token may have running at once; more get HTTP 429. From 1 to 16. | int; value must be between 1 and 16; seed `APP_MIGRATION_LINT_CONCURRENCY` |
@@ -374,6 +390,7 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `databases.pooler_image` | `edoburu/pgbouncer:v1.26.1-p0` | The pinned image tag or digest the connection pooler runs. It must speak the pgbouncer env contract. Applies to poolers created or reconciled after the change. | string; must pin a version tag or digest, not latest; seed `APP_PG_POOLER_IMAGE` |
 | `databases.promote_execute` | `false` | When on, an operator can run a recorded replica promotion request. When off, a request is only recorded. | bool; any valid bool |
 | `databases.promote_max_lag_seconds` | `30` | A read replica whose replication lag is above this many seconds, or unknown, cannot be promoted to primary. From 1 to 86400. | int; value must be between 1 and 86400 |
+| `databases.replica_lag_alert_seconds` | `300` | A replica_lag alert fires while any read copy's replay lag is past this many seconds. 0 turns the check off. | int; value must be between 0 and 86400; seed `APP_DB_REPLICA_LAG_ALERT_SECONDS` |
 | `databases.schema_diff_max_objects` | `2000` | Most tables and views one schema diff reads per database; a bigger schema is cut and the result says so. From 10 to 20000. The next diff uses a changed value. | int; value must be between 10 and 20000; seed `APP_DATABASES_SCHEMA_DIFF_MAX_OBJECTS` |
 | `databases.schema_diff_timeout_seconds` | `20` | Longest one schema diff may read a database before it is stopped. From 1 to 300. The next diff uses a changed value. | int; value must be between 1 and 300; seed `APP_DATABASES_SCHEMA_DIFF_TIMEOUT_SECONDS` |
 | `databases.schema_history_check_seconds` | `300` | How often to look for databases whose schema should be read again, such as after a deploy. | int; value must be between 30 and 86400; seed `APP_DATABASES_SCHEMA_HISTORY_CHECK_SECONDS` |
@@ -487,6 +504,12 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `device_config.fetch_timeout` | `1m` | How long one router or switch configuration export may take, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_DEVICE_CONFIG_FETCH_TIMEOUT` |
 | `device_config.max_bytes` | `4194304` | Largest router or switch configuration that is stored. Between 64 KiB and 32 MiB. | int; value must be between 65536 and 33554432; seed `APP_DEVICE_CONFIG_MAX_BYTES` |
 
+## downloads
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `downloads.mirror_url` | empty | HTTPS base tried first for plugin and add-on downloads, as base/host/path, for example https://art.example.com/generic. The original address is the fallback, signatures are checked as usual and no credentials are sent. A mirror on a private address also needs APP_NOTIFY_ALLOW_PRIVATE_NETWORKS. | string; must be empty or an https URL without credentials or a query; seed `APP_DOWNLOADS_MIRROR_URL` |
+
 ## env
 
 | Key | Default | Description | Type, range, seed |
@@ -550,6 +573,7 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `git.trigger_pattern_max_length` | `128` | Longest tag or branch pattern in bytes. From 8 to 1024. Checked when the pattern is saved. | int; value must be between 8 and 1024; seed `APP_GIT_TRIGGER_PATTERN_MAX_LENGTH` |
 | `git.trigger_patterns_max` | `32` | Most tag or branch patterns one git source may set. From 1 to 256. Saved lists over a lowered value keep working until edited. | int; value must be between 1 and 256; seed `APP_GIT_TRIGGER_PATTERNS_MAX` |
 | `git.trigger_ref_max_bytes` | `1024` | Longest pushed ref a trigger pattern is matched against; a longer ref never deploys. From 64 to 4096. | int; value must be between 64 and 4096; seed `APP_GIT_TRIGGER_REF_MAX_BYTES` |
+| `git.webhook_silent_grace_hours` | `24` | A connected git source with no webhook delivery after this many hours is listed under needs attention. 0 turns it off. | int; value must be between 0 and 720; seed `APP_GIT_WEBHOOK_SILENT_GRACE_HOURS` |
 | `git.writeback_branch_prefix` | `levelrail/` | Branches Levelrail creates for write-back start with this prefix, so they are easy to find and never collide with the default branch. May be empty. | string; any valid string; seed `APP_GIT_WRITEBACK_BRANCH_PREFIX` |
 | `git.writeback_max_file_bytes` | `524288` | The largest single file a write-back commit may add or change. | int; value must be between 1024 and 8388608; seed `APP_GIT_WRITEBACK_MAX_FILE_BYTES` |
 | `git.writeback_max_files` | `20` | The most files one write-back commit may change. | int; value must be between 1 and 500; seed `APP_GIT_WRITEBACK_MAX_FILES` |
@@ -629,7 +653,7 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `images.pull_concurrency` | `3` | Most distinct image pulls a node runs at the same time, from 1 to 32. Deploys that need the same image share one pull. | int; value must be between 1 and 32; seed `APP_IMAGES_PULL_CONCURRENCY` |
 | `images.rollback_holders` | `true` | Keeps one never started container per rollback pin on this server, so an image prune cannot remove the image. It does not survive a full system prune, which removes stopped containers first. Off removes the containers. A change applies within a minute. | bool; any valid bool; seed `APP_IMAGES_ROLLBACK_HOLDERS` |
 | `images.upload_max_bytes` | `4294967296` | Largest docker save archive in bytes that can be uploaded. The archive is kept on disk while it loads. | int; value must be between 1048576 and 1099511627776; seed `APP_IMAGE_UPLOAD_MAX_BYTES` |
-| `images.upload_timeout` | `30m` | Longest one image upload and load may take. | duration; value must be a duration between 1m0s and 6h0m0s; seed `APP_IMAGE_UPLOAD_TIMEOUT` |
+| `images.upload_timeout` | `30m` | Longest one upload may take, including loading an image archive. It applies to image, source, file and import uploads. | duration; value must be a duration between 1m0s and 6h0m0s; seed `APP_IMAGE_UPLOAD_TIMEOUT` |
 | `images.upstream_check_gap` | `10m` | Check now skips images checked more recently than this, so registry rate limits are not used up. | duration; any valid duration |
 | `images.upstream_check_interval` | `24h` | How often each registry is asked whether the exact image an app runs still exists. 0 turns the check off. | duration; any valid duration |
 
@@ -739,12 +763,21 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `placement.replica_spread_node_wait` | `2m` | How long a pass over a spread app waits on one node before going on to the others, from 1s to 1h. The call keeps running, no second call is started for that node until it returns, and the app status names the node. Apps on the recreate strategy or a fixed host port still go one node at a time and hold the later ones. Read on every reconcile pass. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_PLACEMENT_REPLICA_SPREAD_NODE_WAIT` |
 | `placement.score_mode` | `spread` | How new workloads pick a node: spread keeps the most headroom free on each node, binpack fills the fullest node that still fits. Failure-domain spread (zone labels) is applied first; the mode orders nodes inside a domain. Read on every placement; the environment variable only seeds the default. | string; one of spread, binpack; seed `APP_PLACEMENT_SCORE_MODE` |
 
+## policy
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `policy.exception_max_days` | `90` | Most days ahead a deploy policy exception may end. | int; value must be between 1 and 3650; seed `APP_POLICY_EXCEPTION_MAX_DAYS` |
+| `policy.exception_warn_days` | `7` | Days before a deploy policy exception ends that it shows as a status item. | int; value must be between 1 and 365; seed `APP_POLICY_EXCEPTION_WARN_DAYS` |
+
 ## preview
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `preview.browser_cpu_millis` | `1000` | CPU cap for the headless browser container in thousandths of a core (1000 is one core), from 100 to 8000. A change applies to the next browser start. | int; value must be between 100 and 8000; seed `APP_PREVIEW_BROWSER_CPU_MILLIS` |
 | `preview.browser_memory_mb` | `512` | Memory cap in MB for the headless browser container, from 128 to 8192. A change applies to the next browser start. | int; value must be between 128 and 8192; seed `APP_PREVIEW_MEMORY_MB` |
+| `preview.budget_cpu_millis` | `0` | CPU all previews together may reserve, from 0 to 1024000 millicores (1000 is one core); 0 means no budget. A new preview that does not fit is held with a reason. Running previews are never stopped or removed for it. | int; value must be between 0 and 1024000; seed `APP_PREVIEW_BUDGET_CPU_MILLIS` |
+| `preview.budget_memory_mib` | `0` | Memory all previews together may reserve, from 0 to 4194304 MiB; 0 means no budget. A new preview that does not fit is held with a reason. Running previews are never stopped or removed for it. | int; value must be between 0 and 4194304; seed `APP_PREVIEW_BUDGET_MEMORY_MIB` |
 | `preview.compare_min_change_percent` | `1` | Percent of the picture that must differ before the deploy compare page says the page changed, from 0 to 100. Smaller differences, such as a clock or a counter, are reported as no visible change. | int; value must be between 0 and 100; seed `APP_PREVIEW_COMPARE_MIN_CHANGE_PERCENT` |
 | `preview.compare_tolerance` | `24` | When two deploy pictures are compared, a pixel counts as changed only if a color channel differs by more than this, from 0 to 255. Raise it if picture compression shows up as a change. | int; value must be between 0 and 255; seed `APP_PREVIEW_COMPARE_TOLERANCE` |
 | `preview.compose_max_cpu_millis` | `4000` | CPU limits of all services in one compose preview added together, from 100 to 256000 millicores (1000 is one core). | int; value must be between 100 and 256000; seed `APP_PREVIEW_COMPOSE_MAX_CPU_MILLIS` |
@@ -783,6 +816,12 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `projects.default_environment_name` | `production` | Name given to the default environment of a new project. The next project uses a changed value. | string; must be 1 to 63 letters, digits, spaces, dots, dashes or underscores, starting with a letter or digit; seed `APP_PROJECTS_DEFAULT_ENVIRONMENT_NAME` |
 | `projects.deploy.health_poll_seconds` | `2` | How often an ordered project deploy rechecks a service while waiting for it. From 1 to 60. | int; value must be between 1 and 60; seed `APP_PROJECT_DEPLOY_HEALTH_POLL_SECONDS` |
 | `projects.deploy.health_timeout_seconds` | `120` | How long an ordered project deploy or rollback waits for one service to turn healthy before it stops and rolls back. From 5 to 3600. | int; value must be between 5 and 3600; seed `APP_PROJECT_DEPLOY_HEALTH_TIMEOUT_SECONDS` |
+| `projects.drill_item_timeout_seconds` | `7200` | Longest one item of a project recovery drill may run. | int; value must be between 60 and 172800; seed `APP_PROJECT_DRILL_ITEM_TIMEOUT_SECONDS` |
+| `projects.drill_keep` | `50` | How many recovery drills each project keeps. | int; value must be between 1 and 1000; seed `APP_PROJECT_DRILL_KEEP` |
+| `projects.drill_min_every_hours` | `24` | Shortest interval a project recovery drill schedule may use. | int; value must be between 1 and 8760; seed `APP_PROJECT_DRILL_MIN_EVERY_HOURS` |
+| `projects.drill_overdue_grace_hours` | `48` | Hours past the due time before a scheduled recovery drill shows as overdue. | int; value must be between 1 and 8760; seed `APP_PROJECT_DRILL_OVERDUE_GRACE_HOURS` |
+| `projects.drill_poll_seconds` | `5` | How often a recovery drill reads the state of a running backup drill. | int; value must be between 1 and 300; seed `APP_PROJECT_DRILL_POLL_SECONDS` |
+| `projects.drill_schedule_tick_seconds` | `300` | How often scheduled recovery drills are checked. | int; value must be between 5 and 3600; seed `APP_PROJECT_DRILL_SCHEDULE_TICK_SECONDS` |
 | `projects.import_max_bytes` | `268435456` | Largest import request body in bytes, which holds the base64 archive. Between 1 MiB and 64 GiB. A change applies to the next import. | int; value must be between 1048576 and 68719476736; seed `APP_PROJECT_IMPORT_MAX_BYTES` |
 | `projects.import_max_concurrent` | `2` | How many project imports one caller may run at once, from 1 to 16. Further requests get HTTP 429 until one finishes. A change applies at once. | int; value must be between 1 and 16; seed `APP_PROJECT_IMPORT_MAX_CONCURRENT` |
 | `projects.import_max_concurrent_global` | `8` | How many project imports may run at once across every caller, from 1 to 256. Further requests get HTTP 429 until one finishes. A change applies at once. | int; value must be between 1 and 256; seed `APP_PROJECT_IMPORT_MAX_CONCURRENT_GLOBAL` |
@@ -881,8 +920,11 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `schedules.disabled_task_days` | `14` | A turned off scheduled task that last ran, or was created, longer ago than this shows in Needs attention. | int; value must be between 1 and 365; seed `APP_DISABLED_TASK_DAYS` |
 | `schedules.overview_days` | `7` | How far ahead the schedule timeline looks when a request names no range. | int; value must be between 1 and 31; seed `SCHEDULE_OVERVIEW_DAYS` |
 | `schedules.overview_per_item` | `25` | Caps how many upcoming runs one schedule adds, so a frequent job does not hide the others. | int; value must be between 1 and 500; seed `SCHEDULE_OVERVIEW_PER_ITEM` |
+| `schedules.paused_backup_days` | `3` | A paused backup schedule whose last good backup is older than this shows in Needs attention. | int; value must be between 1 and 365; seed `APP_PAUSED_BACKUP_DAYS` |
+| `schedules.paused_monitor_days` | `7` | A paused monitor whose last result is older than this shows in Needs attention. | int; value must be between 1 and 365; seed `APP_PAUSED_MONITOR_DAYS` |
 | `schedules.spread_crowded` | `3` | A minute in which at least this many schedules start on one server counts as crowded. | int; value must be between 2 and 100 |
 | `schedules.spread_fixed` | empty | Ids from the spread plan, separated by commas, such as task:web/st_1. These keep their time. | string; any valid string |
 | `schedules.spread_max_rows` | `200` | A spread plan proposes new times for at most this many schedules. | int; value must be between 1 and 1000 |
@@ -966,6 +1008,16 @@ description: The 683 runtime settings in the Deploys area, with defaults, ranges
 | `templates.sources_max_wire_mb` | `1` | The most compressed data one template source sync may download, in MB. It bounds how far a hostile repository can inflate in memory. | int; value must be between 1 and 1024; seed `APP_TEMPLATE_SOURCES_MAX_WIRE_MB` |
 | `templates.sources_timeout_seconds` | `60` | How long one template source sync may run, in seconds, before it is cancelled. | int; value must be between 5 and 3600; seed `APP_TEMPLATE_SOURCES_TIMEOUT_SECONDS` |
 | `templates.upgrade_run_history` | `20` | How many template upgrade runs are kept for each app; older ones are removed when a new upgrade starts. From 1 to 500. | int; value must be between 1 and 500; seed `APP_TEMPLATE_UPGRADE_RUN_HISTORY` |
+
+## time_machine
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `time_machine.enabled` | `true` | Record the state of the server after each change, so it can be compared and restored. Env values are never recorded. | bool; any valid bool; seed `APP_TIME_MACHINE_ENABLED` |
+| `time_machine.keep_days` | `90` | Days to keep recorded points. Pinned points and the newest point are always kept. | int; value must be between 1 and 3650; seed `APP_TIME_MACHINE_KEEP_DAYS` |
+| `time_machine.keep_max` | `500` | Most recorded points to keep. Pinned points and the newest point are always kept. | int; value must be between 1 and 10000; seed `APP_TIME_MACHINE_KEEP_MAX` |
+| `time_machine.retry_max_seconds` | `900` | Longest pause in seconds between retries after a point could not be recorded. | int; value must be between 1 and 86400; seed `APP_TIME_MACHINE_RETRY_MAX_SECONDS` |
+| `time_machine.settle_seconds` | `60` | Seconds to wait after a change before the new state is recorded, so a burst of changes becomes one point. | int; value must be between 1 and 3600; seed `APP_TIME_MACHINE_SETTLE_SECONDS` |
 
 ## ui
 

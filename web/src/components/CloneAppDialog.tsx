@@ -1,8 +1,12 @@
 import { useState } from 'react'
+import { CopyCommandButton } from './CopyCommandButton'
+import { activeClient } from '../lib/cliCommand'
+import { cloneAppCommand } from '../lib/createCommands'
 import type { DialogControl } from './dialogControl'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { WhyDisabled } from './WhyDisabled'
 import { z } from 'zod'
 import { useNavigate } from '@tanstack/react-router'
 import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -171,6 +175,17 @@ export function CloneAppDialog({
     }
   }
 
+  const command =
+    nameBad || taken
+      ? null
+      : cloneAppCommand(activeClient(), {
+          source: name,
+          newName: newName.trim(),
+          copySecrets,
+          copyData,
+          domainSuffix: copyDomains ? newName.trim() : undefined,
+        })
+
   const onSubmit = handleSubmit((values) => {
     if (nameBad || taken) return
     cloneApp.mutate(
@@ -275,7 +290,16 @@ export function CloneAppDialog({
             </p>
           ) : null}
 
-          <ModalFooter>
+          <ModalFooter
+            status={
+              <WhyDisabled
+                reasons={[
+                  taken && 'nameTaken',
+                  nameBad && (newName.trim() === '' ? 'name' : 'nameInvalid'),
+                ]}
+              />
+            }
+          >
             <Button
               type="button"
               variant="outline"
@@ -285,6 +309,7 @@ export function CloneAppDialog({
             >
               Cancel
             </Button>
+            <CopyCommandButton command={command} />
             <Button
               type="submit"
               disabled={cloneApp.isPending || nameBad || taken}

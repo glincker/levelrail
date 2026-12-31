@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { AppDetail } from '../types/appDetail'
+import type { Diagnosis, DiagnosisChange } from '../types/diagnosis'
 import {
   envBinding,
   formatChangeValue,
   patchApp,
+  readyEnvChanges,
+  stillOffered,
   StaleFixError,
 } from './diagnosisFix'
 
@@ -172,5 +175,40 @@ describe('patchApp pre-deploy command', () => {
   it('refuses to replace a command already set', () => {
     const hooked = { ...app, hooks: { pre_deploy: 'make db' } }
     expect(() => patchApp(hooked, [change], {})).toThrow(StaleFixError)
+  })
+})
+
+describe('env fixes', () => {
+  const change = { field: 'env.ORIGIN', from: '', to: 'https://a.example.com' }
+
+  it.each([
+    { vault_env: { ORIGIN: { path: 'kv/web', key: 'origin' } } },
+    { database_env: { ORIGIN: { database: 'main', field: 'url' } } },
+    {
+      database_attachment: {
+        database_name: 'main',
+        env_var: 'ORIGIN',
+        field: 'url',
+      },
+    },
+  ])('refuses a key that now comes from elsewhere', (extra) => {
+    const linked = { ...app, ...extra } as unknown as AppDetail
+    expect(() => patchApp(linked, [change], {})).toThrow(StaleFixError)
+  })
+
+  it('needs a new diagnosis only for values it filled in', () => {
+    const typed = { ...change, needs_input: true }
+    const port = { field: 'port', from: '1', to: '2' }
+    expect(readyEnvChanges([change, typed, port])).toEqual([change])
+  })
+
+  it('is no longer offered once the value has to be typed', () => {
+    const diagnosis = (c: DiagnosisChange) =>
+      ({ causes: [{ fixes: [{ changes: [c] }] }] }) as unknown as Diagnosis
+    expect(stillOffered(diagnosis(change), change)).toBe(true)
+    expect(
+      stillOffered(diagnosis({ ...change, needs_input: true }), change),
+    ).toBe(false)
+    expect(stillOffered({} as Diagnosis, change)).toBe(false)
   })
 })

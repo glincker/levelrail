@@ -158,6 +158,16 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		}
 		app.Resources = &res
 	}
+	// A note only: an older server or a failed lookup must not stop the scale.
+	if app.Replicas > prevReplicas {
+		if budget, err := client.GetAppConnectionBudget(ctx, name, app.Replicas); err == nil {
+			for _, b := range budget.Databases {
+				if b.Status != "ok" {
+					_, _ = fmt.Fprintf(stderr, "note: %s\n", b.Message)
+				}
+			}
+		}
+	}
 	updated, err := client.UpdateApp(ctx, name, app)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("scale app %q: %w", name, err))

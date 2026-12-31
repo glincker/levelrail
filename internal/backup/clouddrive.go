@@ -374,10 +374,11 @@ func probeCloud(ctx context.Context, dest Destination) (TestReport, error) {
 	}
 	start := time.Now()
 	key, want := fmt.Sprintf(".levelrail-probe-%d", start.UnixNano()), []byte("probe")
+	_, cleanup := probeRemover(ctx, func(ctx context.Context) error { return d.remove(ctx, key) })
+	defer cleanup()
 	if err := d.upload(ctx, key, bytes.NewReader(want)); err != nil {
 		return TestReport{}, fmt.Errorf("backup: probe write: %w", err)
 	}
-	defer func() { _ = d.remove(context.WithoutCancel(ctx), key) }()
 	rc, err := d.download(ctx, key)
 	if err != nil {
 		return TestReport{}, fmt.Errorf("backup: probe read: %w", err)

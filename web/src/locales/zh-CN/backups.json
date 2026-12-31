@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "备份目标",
+  "cloneRestore": {
+    "openDatabase": "打开数据库"
+  },
   "appVolumes": {
     "title": "卷备份",
     "volume": "卷",
@@ -262,6 +266,11 @@
     "singleCopy": "仅有一份副本"
   },
   "coverage": {
+    "filter": {
+      "all": "全部 ({{n}})",
+      "unprotected": "未受保护 ({{n}})",
+      "noneUnprotected": "所有资源均已受保护。"
+    },
     "state": {
       "verified": "已保护且已验证",
       "unverified": "已保护，未验证",
@@ -1001,10 +1010,11 @@
     "lastError": "上次复制失败：{{error}}"
   },
   "scheduleForm": {
+    "targetsError": "无法加载备份目标，因此无法显示计划。",
     "formLabel": "备份计划",
     "advanced": "高级",
     "timezoneLabel": "时区",
-    "timezoneHint": "留空则使用服务器时区。",
+    "timezoneHint": "留空则使用 UTC。",
     "scheduleLabel": "备份频率",
     "retentionLabel": "保留多少份备份",
     "presets": {
@@ -1148,6 +1158,25 @@
   },
   "createdTest": {
     "ok": "“{{name}}”通过了连接测试。",
-    "failed": "已保存“{{name}}”，但连接测试失败：{{error}}。可在该目标上点击测试重试。"
+    "failed": "已保存“{{name}}”，但连接测试失败：{{error}}。可在该目标上点击测试重试。",
+    "backUpHere": "将数据库备份到这里"
+  },
+  "scheduleWords": {
+    "use": "使用 {{cron}}",
+    "hint": "也可以输入英文，例如 \"weekdays at 9:30\"。",
+    "unreadable": "无法识别该计划。请尝试 \"every 15 minutes\"、\"weekdays at 9:30\" 或 \"monthly on the 1st at 2am\"。",
+    "monthDay": "并非每个月都有这一天。最接近：\"monthly on the 28th\" 或 \"monthly on the 1st\"。",
+    "interval": "cron 无法精确表示。最接近：{{choices}}。"
+  },
+  "outcome": {
+    "base": "将把 {{name}} 备份到 {{target}}，下次时间 {{when}} ({{zone}})。",
+    "count": "保留份数：{{retain}}。",
+    "age": "超过以下天数的备份会被删除：{{days}}。",
+    "all": "保留所有备份。"
+  },
+  "databaseHistory": {
+    "empty": "此数据库尚无备份。请使用“{{action}}”创建第一个备份。",
+    "backUpNow": "立即备份",
+    "failedOnly": "仅失败项（{{count}}）"
   }
 }

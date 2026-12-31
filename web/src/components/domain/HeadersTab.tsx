@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { HeaderRulesEditor } from './HeaderRulesEditor'
 import { PreviewControls } from './PreviewControls'
+import { SecurityHeadersReport } from './SecurityHeadersReport'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import {
   CheckboxField,
   FieldMessage,
@@ -44,6 +46,15 @@ export function HeadersTab({
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="space-y-4">
+        {app !== STANDALONE_SCOPE ? (
+          <SecurityHeadersReport
+            app={app}
+            domain={domain}
+            rules={d.rules}
+            max={policies.limits.max_header_rules}
+            onSet={(rule) => set({ rules: [...d.rules, rule] })}
+          />
+        ) : null}
         <Section
           title={t('headers.presetsTitle')}
           description={t('headers.presetsHelp')}

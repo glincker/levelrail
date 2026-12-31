@@ -277,7 +277,7 @@ func (rt *Router) handleAWSSSOPoll(w http.ResponseWriter, r *http.Request) {
 	br := rt.awsProvider().SSOBroker()
 	ctx, cancel := context.WithTimeout(r.Context(), nodeProviderTestTimeout*3)
 	defer cancel()
-	tok, err := br.Client.DeviceToken(ctx, s.region, s.reg, s.device.DeviceCode, time.Now())
+	tok, err := br.Client.DeviceToken(ctx, s.region, s.startURL, s.reg, s.device.DeviceCode, time.Now())
 	switch {
 	case errors.Is(err, cloudconn.ErrSSOPending):
 		writeJSON(w, http.StatusOK, ssoPollResponse{Status: "pending", Interval: int(s.interval.Seconds())})

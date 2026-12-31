@@ -66,10 +66,10 @@ func printModelsTable(out io.Writer, list []apiclient.ModelResource) {
 		_, _ = fmt.Fprintln(out, "no models deployed")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tMODEL\tNODE\tSTATUS\tDETAIL")
 	for _, m := range list {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", m.Name, m.Engine, m.Model, modelNodeLabel(m.NodeID), m.Status.Reason, m.Status.Message)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", m.Name, m.Engine, m.Model, modelNodeLabel(m.NodeID), m.Status.Reason, flattenCell(m.Status.Message))
 	}
 	_ = tw.Flush()
 }
@@ -126,7 +126,7 @@ func printGPUNodesTable(out io.Writer, nodes []apiclient.GPUNodeResource) {
 		_, _ = fmt.Fprintln(out, "no node has reported an NVIDIA GPU")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NODE\tGPUS\tRESERVED\tVRAM USED/TOTAL\tDRIVER\tRUNTIME\tMODELS")
 	for _, n := range nodes {
 		runtime := "ok"

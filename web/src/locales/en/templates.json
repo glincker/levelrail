@@ -525,7 +525,8 @@
       "installing": "Installing",
       "done": "Installed",
       "failed": "Failed",
-      "setup": "Needs setup"
+      "setup": "Needs setup",
+      "held": "Waiting for approval"
     },
     "setUp": "Set up",
     "open": "Open app"
@@ -582,5 +583,9 @@
     "title": "Deploy {{name}}",
     "invalidName": "Use lowercase letters, numbers, and hyphens only",
     "cancel": "Cancel"
+  },
+  "nodeFull": {
+    "freeDisk": "Free up disk space",
+    "scope": "Cleanup covers this server only."
   }
 }

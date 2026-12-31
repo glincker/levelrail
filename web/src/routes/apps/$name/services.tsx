@@ -4,6 +4,8 @@ import { LayersGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
 import { appGroupQueryOptions, useAppGroup } from '../../../queries/appGroup'
 import { AppServicesPanel } from '../../../components/AppServicesPanel'
 import { AppProcessesCard } from '../../../components/AppProcessesCard'
+import { AppQueuesCard } from '../../../components/queues/AppQueuesCard'
+import { PROCESSES_ID } from '../../../components/queues/processesId'
 import { ComposeStackPanel } from '../../../components/ComposeStackPanel'
 import { DeploySpecForm } from '../../../components/DeploySpecForm'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -63,7 +65,10 @@ function ServicesSection() {
         </Suspense>
       ) : null}
       <AppServicesPanel appName={name} />
-      <AppProcessesCard appName={name} />
+      <AppQueuesCard appName={name} />
+      <div id={PROCESSES_ID} tabIndex={-1} className="empty:hidden">
+        <AppProcessesCard appName={name} />
+      </div>
       <DeploySpecForm appName={name} />
       <Suspense fallback={null}>
         <CleanStopCard appName={name} />

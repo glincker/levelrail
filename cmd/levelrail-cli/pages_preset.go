@@ -29,7 +29,7 @@ func runPagesPreset(prog string, args []string, stdout, stderr io.Writer, lookup
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list presets: %w", err))
 		}
 		return renderOrFail(stdout, stderr, of, res, func() {
-			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tNAME\tDESCRIPTION")
 			for _, p := range res {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", p.ID, p.Name, p.Description)

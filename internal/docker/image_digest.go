@@ -223,6 +223,25 @@ func localDigest(ctx context.Context, named reference.Named, repoDigests []strin
 	return ""
 }
 
+// RepoDigestFor returns the repo@digest entry of the repository ref names, "" when none does:
+// one image id can carry other repositories' entries, such as another app's rollback copy.
+func RepoDigestFor(ref string, repoDigests []string) string {
+	named, err := reference.ParseNormalizedNamed(ref)
+	if err != nil {
+		return ""
+	}
+	for _, rd := range repoDigests {
+		repo, _, ok := strings.Cut(rd, "@")
+		if !ok {
+			continue
+		}
+		if other, err := reference.ParseNormalizedNamed(repo); err == nil && other.Name() == named.Name() {
+			return rd
+		}
+	}
+	return ""
+}
+
 // repoDigestFor picks the digest of the repo digest entry matching named.
 func repoDigestFor(named reference.Named, repoDigests []string) string {
 	for _, rd := range repoDigests {

@@ -36,7 +36,7 @@ func runUsageCost(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	return writeResult(stdout, stderr, of, rep, func() {
 		_, _ = fmt.Fprintf(stdout, "Month: %s, total %s\n", rep.Month, formatMoney(rep.Total, rep.Currency))
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "PROJECT\tRESOURCE\tCOST")
 		for _, p := range rep.Projects {
 			_, _ = fmt.Fprintf(tw, "%s\t\t%s\n", p.Project, formatMoney(p.Total, rep.Currency))

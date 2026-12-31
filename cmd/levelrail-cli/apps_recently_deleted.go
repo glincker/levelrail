@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -58,7 +57,7 @@ func runAppsRecentlyDeletedList(prog string, args []string, stdout, stderr io.Wr
 			_, _ = fmt.Fprintln(stdout, "nothing to restore")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tNAME\tDELETED\tRESTORABLE UNTIL")
 		for _, r := range rows {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.Kind, r.Name, r.DeletedAt.Format("2006-01-02 15:04"), r.ExpiresAt.Format("2006-01-02 15:04"))
@@ -69,7 +68,7 @@ func runAppsRecentlyDeletedList(prog string, args []string, stdout, stderr io.Wr
 
 func runAppsRecentlyDeletedRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps recently-deleted restore", "print the result as JSON to stdout and nothing else", stderr)
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
@@ -82,15 +81,24 @@ func runAppsRecentlyDeletedRestore(prog string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore %s %q: %w", pos[0], pos[1], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "restored %s %q\n", pos[0], pos[1])
-	printRestoreAttention(stdout, res)
-	return exitOK
+	if res.ApprovalID != "" {
+		return printRestoreParked(prog, pos[0], pos[1], res.ApprovalID, stdout, stderr, of)
+	}
+	return writeResult(stdout, stderr, of, res, func() {
+		// Only apps come back stopped; a restored database is started by the server.
+		state := ""
+		if pos[0] == "app" {
+			state = ", stopped; start it when ready"
+		}
+		_, _ = fmt.Fprintf(stdout, "restored %s %q%s\n", pos[0], pos[1], state)
+		printRestoreAttention(stdout, res)
+	})
 }
 
 // runAppsRestoreDeleted is the short form: apps restore <name>.
 func runAppsRestoreDeleted(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps restore", "print the result as JSON to stdout and nothing else", stderr)
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
@@ -103,9 +111,22 @@ func runAppsRestoreDeleted(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore app %q: %w", pos[0], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "restored %q, stopped; start it when ready\n", pos[0])
-	printRestoreAttention(stdout, res)
-	return exitOK
+	if res.ApprovalID != "" {
+		return printRestoreParked(prog, "app", pos[0], res.ApprovalID, stdout, stderr, of)
+	}
+	return writeResult(stdout, stderr, of, res, func() {
+		_, _ = fmt.Fprintf(stdout, "restored %q, stopped; start it when ready\n", pos[0])
+		printRestoreAttention(stdout, res)
+	})
+}
+
+// printRestoreParked reports a restore that waits for approval.
+func printRestoreParked(prog, kind, name, approvalID string, stdout, stderr io.Writer, of outputFlags) int {
+	payload := map[string]any{"restored": false, "pending_approval": approvalID}
+	return parkedExit(writeResult(stdout, stderr, of, payload, func() {
+		id := sanitizeServerText(approvalID)
+		_, _ = fmt.Fprintf(stdout, "nothing restored yet: restoring %s %q waits for approval %s\napprove it with: %s deploy-approvals approve %s\n", kind, name, id, prog, id)
+	}))
 }
 
 // printRestoreAttention lists what the restore could not bring back, with the command to recreate each.
@@ -143,8 +164,7 @@ func runAppsPurge(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if len(res.KeptVolumes) > 0 {
 			out["kept_volumes"] = res.KeptVolumes
 		}
-		b, _ := json.Marshal(out)
-		_, _ = fmt.Fprintln(stdout, string(b))
+		_ = writeJSONLine(stdout, out)
 		return exitOK
 	}
 	_, _ = fmt.Fprintf(stdout, "purged %q; its name is free again\n", name)

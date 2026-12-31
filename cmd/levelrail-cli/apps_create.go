@@ -54,6 +54,12 @@ type createFlags struct {
 	// apps_create_interactive.go's runAppsCreateWizard.
 	interactive bool
 
+	// skipPreflight backs --skip-preflight: create even when a new-app check fails.
+	skipPreflight bool
+
+	// wait backs --wait and --timeout.
+	wait *stackWaitFlags
+
 	// nodeIDSet tells an omitted --node-id (control plane auto-places) apart from an explicit empty one (pins to local).
 	replicas int
 	// cluster and clusterNamespace back --cluster and --cluster-namespace: deploy to a connected Kubernetes cluster.
@@ -721,7 +727,7 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if f.name != "" || f.image != "" || f.repo != "" || f.file != "" {
 			return reportError(stdout, stderr, f.jsonOut, newValidationError("--interactive runs its own step-by-step prompts and cannot be combined with --name, --image, --repo, or --file"))
 		}
-		return runAppsCreateWizard(stdin, stdout, stderr, credentialFlags{Token: tokenFlag, APIURL: apiURLFlag, Profile: profileFlag}, of, lookupEnv, prog)
+		return runAppsCreateWizard(stdin, stdout, stderr, credentialFlags{Token: tokenFlag, APIURL: apiURLFlag, Profile: profileFlag}, f.wait, of, lookupEnv, prog)
 	}
 
 	var fileSpec *spec.Spec
@@ -757,8 +763,12 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return det.Port, derr == nil && det.Port > 0
 	})
 
+	portNote := portFromImage(ctx, client, &f, stderr)
 	plan, err := planFromFlags(f, fileSpec, detected)
 	if err != nil {
+		if portNote != "" {
+			err = newValidationError("%s (%s)", err, portNote)
+		}
 		return reportError(stdout, stderr, f.jsonOut, err)
 	}
 	if preset != nil {
@@ -790,7 +800,7 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, f.jsonOut, err)
 	}
 	if f.domain != "" {
-		plan.CreateBody.Domains = []string{f.domain}
+		plan.CreateBody.Domains = []string{cleanDomain(f.domain, stderr)}
 	}
 	if f.https && (plan.DeploySpec != nil || len(plan.CreateBody.Domains) == 0) {
 		return reportError(stdout, stderr, f.jsonOut, newValidationError("--https needs an app with a domain: add --domain, or domains in --file"))
@@ -812,7 +822,16 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	plan.Volumes = append(plan.Volumes, flagVolumes...)
 
 	if plan.DeploySpec != nil {
-		return runAppsCreateStatic(ctx, client, plan.DeploySpec, of, stdout, stderr, f.jsonOut)
+		return runAppsCreateStatic(ctx, client, plan.DeploySpec, f.wait, of, stdout, stderr, f.jsonOut, lookupEnv)
+	}
+	var certWindow time.Duration
+	if *f.wait.on {
+		if createPlanStopped(plan) {
+			return reportError(stdout, stderr, f.jsonOut, newValidationError("--wait has nothing to follow: this app stays stopped until it is deployed"))
+		}
+		if certWindow, err = deployURLWait(lookupEnv); err != nil {
+			return reportError(stdout, stderr, f.jsonOut, err)
+		}
 	}
 
 	// Checked before create so a rejected bind mount does not leave a half-created app.
@@ -823,6 +842,12 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	// Same rule the build trigger enforces, checked first so a bad URL leaves no placeholder app.
 	if plan.Build != nil {
 		if err := validateBuildRepoScheme(plan.Build.RepoURL); err != nil {
+			return reportError(stdout, stderr, f.jsonOut, err)
+		}
+	}
+
+	if !f.skipPreflight {
+		if err := preflightBeforeCreate(ctx, client, f, plan, stderr); err != nil {
 			return reportError(stdout, stderr, f.jsonOut, err)
 		}
 	}
@@ -838,7 +863,8 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		_, _ = fmt.Fprintf(stderr, "app %q auto-placed on node %q (simple spread scheduling)\n", created.Name, created.NodeID)
 	}
 
-	if buildErr := triggerCreatePlanBuild(ctx, client, created, plan, stderr, f.jsonOut); buildErr != nil {
+	buildID, buildErr := triggerCreatePlanBuild(ctx, client, created, plan, stderr, f.jsonOut)
+	if buildErr != nil {
 		if plan.Build != nil && isSSHRepoURL(plan.Build.RepoURL) && strings.Contains(buildErr.Error(), "deploy key") {
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created and its repository connected, but no build started: %w", created.Name, errors.New(sshKeyHint(prog, created.Name))))
 		}
@@ -881,6 +907,14 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 	}
 
+	if *f.wait.on {
+		deployID := buildID
+		if plan.Build == nil {
+			deployID = created.DeployAttemptID
+		}
+		w := &deployWaiter{prog: prog, client: client, name: created.Name, timeout: *f.wait.timeout, stdout: stdout, stderr: stderr, jsonOut: f.jsonOut, of: of, lookupEnv: lookupEnv, offerFix: true}
+		return waitCreatedApp(ctx, w, created, deployID, f.https, certWindow)
+	}
 	return fetchAndPrintCreatedApp(ctx, client, created, prog, createPlanStopped(plan), stdout, stderr, of)
 }
 
@@ -930,9 +964,9 @@ func attachPlanVolumes(ctx context.Context, client *Client, name string, volumes
 }
 
 // triggerCreatePlanBuild starts plan's build, a no-op for existing images. Framework detection is best effort and never blocks the create.
-func triggerCreatePlanBuild(ctx context.Context, client *Client, created appResource, plan createPlan, stderr io.Writer, jsonOut bool) error {
+func triggerCreatePlanBuild(ctx context.Context, client *Client, created appResource, plan createPlan, stderr io.Writer, jsonOut bool) (string, error) {
 	if plan.Build == nil {
-		return nil
+		return "", nil
 	}
 	if plan.Build.DetectedFramework == "" && !isSSHRepoURL(plan.Build.RepoURL) {
 		if det, err := client.DetectFramework(ctx, plan.Build.RepoURL, plan.Build.Ref); err == nil && det.Detected {
@@ -951,28 +985,24 @@ func triggerCreatePlanBuild(ctx context.Context, client *Client, created appReso
 		_, _ = fmt.Fprintf(stderr, "warning: push-to-deploy is OFF for %q, pushes will not deploy it (%s)\n", created.Name, res.Webhook.Reason)
 		_, _ = fmt.Fprintf(stderr, "next: %s\n", res.Webhook.NextStep)
 	}
-	return err
+	return res.ID, err
 }
 
 // runAppsCreateStatic executes a build.type: static plan via
 // POST /apps/{name}/deploy-spec (see planFromFileStatic's own doc comment),
 // printing the same deploy-spec result shape "apps deploy-spec" prints.
-func runAppsCreateStatic(ctx context.Context, client *Client, plan *deploySpecCreatePlan, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
+func runAppsCreateStatic(ctx context.Context, client *Client, plan *deploySpecCreatePlan, wf *stackWaitFlags, of outputFlags, stdout, stderr io.Writer, jsonOut bool, lookupEnv func(string) (string, bool)) int {
 	if !jsonOut {
 		_, _ = fmt.Fprintf(stderr, "creating static site %q from %s (ref %s)...\n", plan.AppName, plan.Request.RepoURL, plan.Request.Ref)
+	}
+	if err := wf.snapshot(client, plan.AppName); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	result, err := client.DeploySpec(ctx, plan.AppName, plan.Request)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create static site %q: %w", plan.AppName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printDeploySpecResultHuman(stdout, result) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	if of.Format == outputTable && !result.AllSucceeded {
-		return exitAPIError
-	}
-	return exitOK
+	return finishDeploySpec(client, wf, result, of, jsonOut, stdout, stderr, lookupEnv)
 }
 
 // printCreatedAddress shows the attached address and whether its DNS record is in place.
@@ -1084,6 +1114,8 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 	fs.Var(vaultEnvFlag(f.vaultSecrets), "vault-secret", "env var resolved live from an external Vault instance as KEY=path#field, repeatable; requires \"levelrail-cli vault set\" to have configured vault on this control plane, mutually exclusive per key with --secret")
 	fs.BoolVar(&f.interactive, "interactive", false, "run a step-by-step wizard instead of specifying flags: prompts for name, source, port, domain, health check, resource limits, and optionally more services, then writes app.yaml or calls the API")
 	fs.BoolVar(&f.interactive, "i", false, "shorthand for --interactive")
+	f.wait = bindSpecWaitFlags(fs)
+	fs.BoolVar(&f.skipPreflight, "skip-preflight", false, "create even when the new-app preflight reports a failure")
 	fs.BoolVar(&f.jsonOut, "json", false, "print the created app as JSON to stdout and nothing else")
 	fs.StringVar(tokenFlag, "token", "", "API token (overrides "+apiTokenEnvHelp+" and the credentials file)")
 	fs.StringVar(apiURLFlag, "api-url", "", "control plane API base URL (overrides "+apiURLEnvHelp+" and the credentials file, default "+defaultAPIURL+")")
@@ -1094,6 +1126,10 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 		return createFlags{}, err
 	}
 	f.outputFlag, f.queryFlag = *outputFlagP, *queryFlagP
+	if err := resolveRefFlags(prog, fs, f.jsonOut, errOut); err != nil {
+		_, _ = fmt.Fprintf(errOut, "%s: %s\n", prog, err)
+		return createFlags{}, err
+	}
 	fs.Visit(func(fl *flag.Flag) {
 		if fl.Name == "node-id" {
 			f.nodeIDSet = true
@@ -1271,6 +1307,11 @@ Placement (any path above):
 Domain and HTTPS (container apps):
   --domain string   domain to route to this app
   --https           request a real certificate for it after create (root; applies to every domain)
+
+Waiting (static sites and multi-service interactive creates):
+  --wait                  follow the first deploy (and the certificate with --https), then print the URL; exit 7 if it fails or times out
+  --timeout duration      how long --wait polls (default 5m)
+  --skip-preflight        create even when the preflight of an --image app reports a failure
 
 Database attachment (any path above):
   --attach-database string           name of an existing managed database to attach after create

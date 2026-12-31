@@ -1505,6 +1505,18 @@ func TestController_Teardown_RemoveFails_ReturnsError(t *testing.T) {
 	}
 }
 
+func TestController_Teardown_ContainerAlreadyGone_Succeeds(t *testing.T) {
+	rt := newFakeRuntime(0)
+	rt.seed(ContainerName("web", "img:v1", ""), true)
+	rt.stopErr = errors.New("docker: stop container abc: Error response from daemon: No such container: abc")
+	rt.removeErr = errors.New("docker: remove container abc: Error response from daemon: No such container: abc")
+
+	c := New("web", &fakeStore{}, rt)
+	if err := c.Teardown(context.Background()); err != nil {
+		t.Fatalf("Teardown() error = %v, want nil for a container already gone", err)
+	}
+}
+
 func TestController_Teardown_NoContainers_NoOp(t *testing.T) {
 	rt := newFakeRuntime(0)
 	c := New("web", &fakeStore{}, rt)

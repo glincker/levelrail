@@ -29,6 +29,11 @@
   "next": "Próximo: {{kind}} {{target}}, {{when}}",
   "edit": "Editar",
   "editLabel": "Editar o agendamento {{kind}} de {{target}}",
+  "runNow": "Executar agora",
+  "runNowLabel": "Executar agora {{kind}} de {{target}}",
+  "runStarted": "Iniciado",
+  "viewResult": "Ver resultado",
+  "resultLabel": "Ver o resultado de {{kind}} de {{target}}",
   "cronZone": "Agenda em {{zone}}",
   "imageJobs": {
     "title": "Tarefas de imagem",

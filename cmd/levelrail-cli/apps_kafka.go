@@ -25,7 +25,7 @@ func runAppsKafka(prog string, args []string, stdout, stderr io.Writer, lookupEn
 }
 
 func printKafkaView(w io.Writer, v apiclient.KafkaView) {
-	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	if v.TopicsError != "" {
 		_, _ = fmt.Fprintf(tw, "topics unavailable: %s\n", v.TopicsError)
 	} else if len(v.Topics) == 0 {

@@ -60,6 +60,7 @@ var envContractGuardCalls = map[string]bool{
 // envWriteExempt keys are "file:Receiver.Func" (receiver empty for a plain function), each with the reason.
 // Entries marked "reviewed safe" were judged against the contract and need no guard.
 var envWriteExempt = map[string]string{ //nolint:gosec // function names and reasons, not credentials
+	"preview_fork_data.go:Router.detachForkPreview":                 "only removes a fork preview's links to databases not created empty for it, refusing would leave untrusted code on production data",
 	"trace_switch.go:traceSwitchCall.rollback":                      "reviewed safe: undoes only the switch's own untouched env change after a refused redeploy",
 	"apps_clone_data.go:Router.saveClone":                           "reviewed safe: creates a new app only, the insert-only save refuses an existing row, so no contracted env is touched",
 	"apps_k8s_target.go:Router.createK8sTargetApp":                  "creates a new cluster app, no contract exists yet; its env goes to the cluster deploy path",

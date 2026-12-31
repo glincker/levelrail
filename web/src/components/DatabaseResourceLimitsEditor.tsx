@@ -36,6 +36,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { NodeCapacityHint } from './NodeCapacityHint'
+import { DatabaseLimitBar } from './LimitBar'
 import { ResourceChangeConfirm } from './databases/resources/ResourceChangeConfirm'
 import {
   impactKind,
@@ -330,6 +331,12 @@ export function DatabaseResourceLimitsEditor({
                           placeholder="512"
                         />
                         <FieldError errors={[formState.errors.memoryMib]} />
+                        <DatabaseLimitBar
+                          databaseName={database.name}
+                          nodeId={database.node_id}
+                          dimension="memory"
+                          value={memoryMib}
+                        />
                         <NodeCapacityHint
                           nodeId={database.node_id}
                           dimension="memory"
@@ -388,6 +395,12 @@ export function DatabaseResourceLimitsEditor({
                           placeholder="0.5"
                         />
                         <FieldError errors={[formState.errors.cpuCores]} />
+                        <DatabaseLimitBar
+                          databaseName={database.name}
+                          nodeId={database.node_id}
+                          dimension="cpu"
+                          value={cpuCores}
+                        />
                         <NodeCapacityHint
                           nodeId={database.node_id}
                           dimension="cpu"

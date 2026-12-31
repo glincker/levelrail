@@ -1,0 +1,108 @@
+{
+  "title": "Machine à remonter le temps",
+  "description": "Chaque version de ce serveur : ce qui a changé, qui l'a fait et comment revenir en arrière.",
+  "search": "Rechercher par nom de ressource",
+  "noMatch": "Aucun point chargé ne mentionne ce nom.",
+  "older": "Charger les plus anciens",
+  "pick": "Choisissez un point pour voir ce qui a changé.",
+  "loadFailed": "Impossible de charger l'historique.",
+  "accountFailed": "Impossible de vérifier votre compte.",
+  "denied": {
+    "title": "Réservé aux administrateurs",
+    "body": "L'historique couvre tout le serveur, seul un administrateur peut donc l'ouvrir."
+  },
+  "empty": {
+    "title": "Aucun point pour l'instant",
+    "body": "Un point est enregistré après chaque modification. Vous pouvez aussi en enregistrer un maintenant."
+  },
+  "disabled": {
+    "title": "La machine à remonter le temps est désactivée",
+    "body": "Les nouvelles modifications ne sont pas enregistrées.",
+    "action": "Ouvrir le réglage"
+  },
+  "row": {
+    "server": "Le serveur",
+    "added": "{{name}} ajouté",
+    "changed": "{{name}} modifié",
+    "removed": "{{name}} supprimé",
+    "noChanges": "aucune modification de ressource",
+    "pinned": "Épinglé",
+    "pin": "Conserver le point de {{time}}",
+    "moreActors_one": "{{who}} et {{count}} autre",
+    "moreActors_other": "{{who}} et {{count}} autres",
+    "moreActors_many": "{{who}} et {{count}} autres",
+    "moreChanges_one": "{{count}} autre",
+    "moreChanges_other": "{{count}} autres",
+    "moreChanges_many": "{{count}} autres"
+  },
+  "detail": {
+    "title": "Point sélectionné",
+    "loadFailed": "Impossible de charger ce point.",
+    "diffFailed": "Impossible de comparer.",
+    "thisChange": "Cette modification",
+    "withNow": "Comparé à maintenant",
+    "firstPoint": "C'est le point le plus ancien, il n'y a rien avant.",
+    "noDifference": "Aucune différence de ressources.",
+    "sameAsNow": "Identique à l'état actuel.",
+    "restoreAll": "Tout restaurer",
+    "restoreOne": "Restaurer {{name}}",
+    "close": "Fermer",
+    "fewer": "Afficher moins",
+    "warning": "Non capturé : {{message}}",
+    "more_one": "Afficher {{count}} de plus",
+    "more_other": "Afficher {{count}} de plus",
+    "more_many": "Afficher {{count}} de plus",
+    "putBack": "Remettre {{name}} dans l'état d'avant cette modification"
+  },
+  "restore": {
+    "undone": "Récupéré des suppressions récentes : {{names}}",
+    "titleAll": "Tout restaurer",
+    "titleOne": "Restaurer {{name}}",
+    "subtitle": "Vérifiez d'abord le plan. Rien n'est supprimé et les variables d'environnement ne changent pas.",
+    "planning": "Préparation du plan",
+    "planFailed": "Impossible de préparer le plan.",
+    "replanned": "Des changements ont eu lieu pendant votre lecture, le plan a été refait. Vérifiez-le puis confirmez.",
+    "matches": "C'est déjà identique à l'état actuel.",
+    "notes": "Avant de confirmer",
+    "stays": "Créé depuis et laissé tel quel",
+    "confirm": "Restaurer",
+    "restoring": "Restauration...",
+    "done": "Restauré.",
+    "partly": "Certaines ressources n'ont pas pu être restaurées.",
+    "goBack": "Revenir au point d'avant cette restauration",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "keptTitle": "Reste en l'état actuel",
+    "kept": {
+      "domain": "domaine {{value}}",
+      "volume": "volume {{value}}",
+      "label": "libellé {{value}}",
+      "tag": "étiquette {{value}}",
+      "env": "variable {{value}}",
+      "secretRef": "référence de secret {{value}}",
+      "connection": "connexion {{value}}"
+    },
+    "titleOneAt": "Restaurer {{name}} au {{when}}",
+    "titleAllAt": "Tout restaurer au {{when}}"
+  },
+  "notes": {
+    "undo_restore": "{{name}} a été supprimé récemment. La restauration annule la suppression : il revient avec ses variables et ses données, puis les réglages enregistrés sont appliqués.",
+    "data_not_included": "{{name}} revient uniquement comme définition. Ses données ne sont pas incluses, restaurez-les depuis les sauvegardes.",
+    "env_missing": "{{name}} avait alors la variable {{key}} et ne l'a plus. Redéfinissez-la vous-même.",
+    "other": "{{name}} : {{detail}}"
+  },
+  "save": {
+    "open": "Enregistrer un point maintenant",
+    "title": "Enregistrer un point",
+    "subtitle": "Les points enregistrés sont épinglés et ne sont pas nettoyés.",
+    "label": "Libellé (facultatif)",
+    "submit": "Enregistrer le point",
+    "done": "Point enregistré."
+  },
+  "label": {
+    "add": "Ajouter un libellé",
+    "edit": "Modifier le libellé",
+    "save": "Enregistrer le libellé"
+  },
+  "recordingFailed": "L'enregistrement échoue depuis {{when}} : {{message}}. Les changements faits depuis ne sont pas encore dans l'historique."
+}

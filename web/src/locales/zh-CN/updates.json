@@ -14,6 +14,11 @@
     "copied": "已复制"
   },
   "preflight": {
+    "localCommand": "在这台 Mac 上运行",
+    "local": {
+      "mac_vm": "请在 Mac 应用中更新，或在终端运行此命令。",
+      "local_dev": "请更新这台 Mac 上的 CLI。"
+    },
     "cardTitle": "升级预检",
     "cardDescription": "升级前的只读检查。",
     "running": "正在运行预检...",

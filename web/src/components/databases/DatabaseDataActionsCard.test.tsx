@@ -46,6 +46,7 @@ function stubApi(importEmpty: boolean) {
           database: 'orders',
           engine: 'postgres',
           empty: importEmpty,
+          max_bytes: 1024,
         }),
       )
     return Promise.resolve(jsonResponse([]))
@@ -140,6 +141,17 @@ describe('DatabaseDataActionsCard', () => {
     expect(submit).toBeEnabled()
   })
 
+  it('disables import and shows the limit for an oversize file', async () => {
+    granted = ['root']
+    stubApi(true)
+    renderCard()
+    fireEvent.change(screen.getByLabelText('Dump file'), {
+      target: { files: [new File(['x'.repeat(2048)], 'dump.sql')] },
+    })
+    expect(await screen.findByText(/limit of 1\.0 KiB/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled()
+  })
+
   it('renders a failed import check through ApiErrorAlert', async () => {
     granted = ['root']
     vi.stubGlobal(
@@ -157,5 +169,21 @@ describe('DatabaseDataActionsCard', () => {
       target: { files: [new File(['select 1'], 'dump.sql')] },
     })
     expect(await screen.findByTestId('api-error-alert')).toBeInTheDocument()
+  })
+
+  it('backs up first when downloading a fresh copy', async () => {
+    granted = ['read:sensitive', 'write:sensitive']
+    const fetchMock = stubApi(true)
+    renderCard()
+    const button = screen.getByRole('button', { name: 'Download fresh copy' })
+    await waitFor(() => expect(button).toBeEnabled())
+    await userEvent.click(button)
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([u, i]) => u.endsWith('/backups') && i?.method === 'POST',
+        ),
+      ).toBe(true),
+    )
   })
 })

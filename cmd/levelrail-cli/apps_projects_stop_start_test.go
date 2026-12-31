@@ -44,7 +44,15 @@ func TestRun_AppsProjectsStartStop_ReportsFailures(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "projects", "stop", "proj_1", "--api-url", srv.URL})
+	var out, errOut bytes.Buffer
+	for _, verb := range []string{"start", "stop"} {
+		out.Reset()
+		got := run("levelrail-cli-test", []string{"apps", "projects", verb, "proj_1", "--api-url", srv.URL}, &out, &errOut, envMap())
+		if got != exitCheckFailed {
+			t.Errorf("%s: exit = %d, want %d (stderr=%q)", verb, got, exitCheckFailed, errOut.String())
+		}
+	}
+	stdout := out.String()
 	if !strings.Contains(stdout, "failed apps: worker") {
 		t.Errorf("stdout = %q, want the failed app listed", stdout)
 	}

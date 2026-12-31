@@ -39,7 +39,7 @@ func runImagesUpstream(prog string, args []string, stdout, stderr io.Writer, loo
 		if res.Total == 0 {
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tIMAGE\tSOURCE\tSTATE\tKEPT")
 		for _, e := range res.Images {
 			kept := "no"
@@ -105,7 +105,7 @@ func runImageKeepAndWait(client *apiclient.Client, req apiclient.ImageKeepReques
 }
 
 func printImageKeep(w io.Writer, res apiclient.ImageKeepResponse) {
-	tw := tabwriter.NewWriter(w, 0, 8, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(w), 0, 8, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "APP\tIMAGE\tSIZE\tSTATUS\tNOTE")
 	for _, it := range res.Items {
 		size := "unknown"
@@ -145,7 +145,7 @@ func runImagesKept(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintln(stdout, "no kept images")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tSOURCE\tCOPY\tSIZE\tAPPS")
 		for _, k := range res.Images {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", k.ID, k.Source, k.CopyRef, humanBytes(k.SizeBytes), keptUsers(k))

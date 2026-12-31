@@ -68,8 +68,24 @@ func confirmAction(stdin io.Reader, stderr io.Writer, question string, yes bool,
 	return nil
 }
 
+// typedLine reads an answer after showing everything the pager still holds.
+func typedLine(in *bufio.Reader) (string, error) {
+	activePager.release()
+	return in.ReadString('\n')
+}
+
+// readTyped is typedLine for a reader that is not buffered yet.
+func readTyped(r io.Reader) (string, error) { return typedLine(bufio.NewReader(r)) }
+
+// readHidden reads a password after showing everything the pager still holds.
+func readHidden(fd int) ([]byte, error) {
+	activePager.release()
+	return term.ReadPassword(fd)
+}
+
 // askYes writes the question and reads one answer, the default is no. Callers decide whether asking is allowed.
 func askYes(in *bufio.Reader, stderr io.Writer, question string) bool {
+	activePager.release()
 	_, _ = fmt.Fprintf(stderr, "%s [y/N] ", question)
 	line, _ := in.ReadString('\n')
 	a := strings.ToLower(strings.TrimSpace(line))

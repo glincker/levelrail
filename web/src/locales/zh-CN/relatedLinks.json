@@ -28,6 +28,7 @@
     "traffic": "流量",
     "vault": "密钥库",
     "trustedCas": "受信任的 CA",
-    "ownCertificates": "自有证书"
+    "ownCertificates": "自有证书",
+    "timeMachine": "时光机"
   }
 }

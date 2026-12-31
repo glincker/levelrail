@@ -39,6 +39,16 @@ func TestIdempotencyKey_Derivation(t *testing.T) {
 	}
 }
 
+func TestIdempotencyKey_EachCIRunIDOutlivesTheMinute(t *testing.T) {
+	t0 := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	for _, name := range []string{"GITHUB_RUN_ID", "CI_PIPELINE_ID", "CIRCLE_WORKFLOW_ID", "BUILDKITE_BUILD_ID", "BUILD_TAG"} {
+		env := envOf(map[string]string{name: "run-1"})
+		if idempotencyKey(env, t0, "deploy", "web", "i") != idempotencyKey(env, t0.Add(time.Minute), "deploy", "web", "i") {
+			t.Errorf("%s: key changed a minute later", name)
+		}
+	}
+}
+
 func TestRetryPolicyFromEnv(t *testing.T) {
 	d := retryPolicyFromEnv(envOf(nil))
 	if d.MaxRetries != defaultRetryMax || d.MaxWait != defaultMaxWait {

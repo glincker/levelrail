@@ -96,7 +96,7 @@ levelrail-cli backups trigger <database> --target ID
 levelrail-cli backups delete <database> <backup-id>
 levelrail-cli backups download <database> <backup-id>
 levelrail-cli backups restore <database> --backup ID [--confirm NAME]
-levelrail-cli backups restore-as-new <database> --backup ID --new-name NAME [--version V] [--project ID]
+levelrail-cli backups restore-as-new <database> [--backup ID | --latest] --new-name NAME [--version V] [--project ID]
 levelrail-cli backups restores <database>
 levelrail-cli backups clone-restores <database>
 levelrail-cli backups schedule set <database> --target ID --cron EXPR [--retain N] [--retain-days N]

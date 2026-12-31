@@ -126,7 +126,7 @@ func readResource(ctx context.Context, client *apiclient.Client, u *url.URL, seg
 	case "apps":
 		return readAppsResource(ctx, client, u, seg)
 	case "deploys":
-		if len(seg) == 1 && deployIDPattern.MatchString(seg[0]) {
+		if len(seg) == 1 && deployIDPattern().MatchString(seg[0]) {
 			return readDeployByID(ctx, client, seg[0])
 		}
 	case "docs":
@@ -142,7 +142,7 @@ func readAppsResource(ctx context.Context, client *apiclient.Client, u *url.URL,
 		return readAppList(ctx, client)
 	}
 	name := seg[0]
-	if !appNamePattern.MatchString(name) {
+	if !appNamePattern().MatchString(name) {
 		return "", "", errResourceNotFound
 	}
 	switch {
@@ -152,7 +152,7 @@ func readAppsResource(ctx context.Context, client *apiclient.Client, u *url.URL,
 		return readAgentContext(ctx, client, name)
 	case len(seg) == 2 && seg[1] == "logs":
 		return readAppLogs(ctx, client, name, u.Query().Get("tail"))
-	case len(seg) == 3 && seg[1] == "deploys" && deployIDPattern.MatchString(seg[2]):
+	case len(seg) == 3 && seg[1] == "deploys" && deployIDPattern().MatchString(seg[2]):
 		return readDeploy(ctx, client, name, seg[2])
 	}
 	return "", "", errResourceNotFound
@@ -277,15 +277,15 @@ func readDeployByID(ctx context.Context, client *apiclient.Client, id string) (s
 	if len(apps) > maxDeployLookupApps {
 		apps = apps[:maxDeployLookupApps]
 	}
+	// "latest" is an alias on the by-app route, not a deploy id.
+	if id == "latest" {
+		return "", "", errResourceNotFound
+	}
 	for _, a := range apps {
-		attempts, aerr := client.ListDeployAttempts(ctx, a.Name)
-		if aerr != nil {
-			continue
-		}
-		for _, at := range attempts {
-			if at.ID == id {
-				return readDeploy(ctx, client, a.Name, id)
-			}
+		// A 404 or an unreadable app just means try the next one.
+		d, derr := client.GetDeploy(ctx, a.Name, id)
+		if derr == nil {
+			return wrapDeploy(a.Name, d)
 		}
 	}
 	return "", "", errResourceNotFound

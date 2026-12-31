@@ -86,7 +86,7 @@ func (g *guidedRun) confirm(q string) bool {
 		return true
 	}
 	_, _ = fmt.Fprintf(g.out, "  %s [y/N] ", q)
-	line, _ := g.in.ReadString('\n')
+	line, _ := typedLine(g.in)
 	ans := strings.ToLower(strings.TrimSpace(line))
 	return ans == "y" || ans == "yes"
 }

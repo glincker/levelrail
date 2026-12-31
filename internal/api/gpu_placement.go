@@ -15,6 +15,9 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// errGPUCapacity replaces capacity errors, which name other teams' workloads.
+var errGPUCapacity = errors.New("not enough GPU capacity")
+
 // errNoGPUTarget marks a GPU workload that no candidate node can host.
 type errNoGPUTarget struct{ reason string }
 
@@ -27,6 +30,8 @@ type gpuPlanner struct {
 	localID string
 	nodes   map[string]models.GPUNode
 	claims  map[string][]gpu.Claim
+	// redact hides who holds the GPUs and which nodes were tried.
+	redact bool
 }
 
 func (rt *Router) newGPUPlanner(ctx context.Context) (*gpuPlanner, error) {
@@ -37,7 +42,7 @@ func (rt *Router) newGPUPlanner(ctx context.Context) (*gpuPlanner, error) {
 	if err != nil {
 		return nil, fmt.Errorf("api: list gpu nodes: %w", err)
 	}
-	p := &gpuPlanner{localID: rt.localNodeID, nodes: make(map[string]models.GPUNode, len(nodes)), claims: make(map[string][]gpu.Claim, len(nodes))}
+	p := &gpuPlanner{localID: rt.localNodeID, nodes: make(map[string]models.GPUNode, len(nodes)), claims: make(map[string][]gpu.Claim, len(nodes)), redact: !instanceWideCaller(ctx)}
 	for _, n := range nodes {
 		p.nodes[n.PlacementID] = n
 		p.claims[n.PlacementID] = append([]gpu.Claim(nil), n.Claims...)
@@ -64,7 +69,11 @@ func (p *gpuPlanner) fit(nodeID string, c gpu.Claim) error {
 			claims = append(claims, existing)
 		}
 	}
-	return gpu.NewLedger(n.Info, claims).Fit(c)
+	err := gpu.NewLedger(n.Info, claims).Fit(c)
+	if p.redact && (errors.Is(err, gpu.ErrInsufficient) || errors.Is(err, gpu.ErrDeviceTaken)) {
+		return errGPUCapacity
+	}
+	return err
 }
 
 func (p *gpuPlanner) reserve(nodeID string, c gpu.Claim) {
@@ -86,6 +95,9 @@ func (p *gpuPlanner) pick(candidates []nodePlacementLoad, c gpu.Claim) (string, 
 		fitting = append(fitting, cand)
 	}
 	if len(fitting) == 0 {
+		if p.redact {
+			return "", &errNoGPUTarget{reason: errGPUCapacity.Error()}
+		}
 		reason := "no GPU node available"
 		if len(why) > 0 {
 			reason += " (" + strings.Join(why, "; ") + ")"
@@ -129,7 +141,7 @@ func (p *gpuPlanner) spread(nodes []store.Node, counts map[string]int, exclude s
 		return "", nil
 	}
 	var blocked *errNoGPUTarget
-	if errors.As(err, &blocked) {
+	if !p.redact && errors.As(err, &blocked) {
 		return "", &errNoGPUTarget{reason: strings.TrimSuffix(blocked.reason, ")") + "; " + models.LocalNodeName + ": " + localErr.Error() + ")"}
 	}
 	return "", err

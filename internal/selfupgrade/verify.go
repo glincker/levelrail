@@ -12,8 +12,12 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/glincker/levelrail/kit/semver"
 	"github.com/glincker/levelrail/kit/upgrade"
 )
+
+// signedFrom is the first release that publishes a signature bundle.
+const signedFrom = "0.2.0"
 
 // Refusals that change nothing on the host.
 var (
@@ -96,6 +100,9 @@ type Signer struct {
 	// Pinned is set once this host has verified a release signature: from
 	// then on a missing bundle or cosign is refused unless Mode is off.
 	Pinned bool
+	// Version is the release being verified. A missing bundle is tolerated
+	// only when it is known to be older than the first signed release.
+	Version string
 	// OnVerified runs after a successful verification, to write the pin.
 	OnVerified func()
 	// TUFCacheDir keeps Sigstore trust metadata between runs; empty uses the default.
@@ -124,9 +131,15 @@ func (s Signer) unavailable(reason string) (string, error) {
 	return reason + ", checksum only", nil
 }
 
+// preSigning reports whether v is a release cut before signing. Unknown is not.
+func preSigning(v string) bool {
+	cmp, ok := semver.Compare(v, signedFrom)
+	return ok && cmp < 0
+}
+
 // Verify returns a human detail for the timeline. A failed verification is
-// always an error. A missing cosign or bundle is an error in require mode
-// and once the host is pinned.
+// always an error, and so is a missing bundle unless Version predates signing
+// or Mode is off. A missing cosign is an error in require mode or once pinned.
 func (s Signer) Verify(ctx context.Context, checksumsPath, bundlePath string) (string, error) {
 	if s.Mode == VerifyOff {
 		if s.Pinned {
@@ -135,7 +148,11 @@ func (s Signer) Verify(ctx context.Context, checksumsPath, bundlePath string) (s
 		return "signature check disabled", nil
 	}
 	if bundlePath == "" {
-		return s.unavailable("release publishes no signature bundle")
+		detail, err := s.unavailable("release publishes no signature bundle")
+		if err != nil || preSigning(s.Version) {
+			return detail, err
+		}
+		return "", fmt.Errorf("%w: release publishes no signature bundle, every release from %s is signed. Override once with --verify off (APP_INSTALL_VERIFY=off)", ErrSignatureRequired, signedFrom)
 	}
 	if s.Run == nil && s.CosignPath == "" {
 		return s.verifyInProcess(checksumsPath, bundlePath)

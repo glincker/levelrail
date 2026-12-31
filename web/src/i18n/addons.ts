@@ -1,4 +1,6 @@
 // Add-on language packs: the installed list is fetched once per session and only when a locale has no bundled loader.
+import { ApiError, readErrorMessage } from '../lib/apiError'
+
 export interface InstalledAddon {
   kind: string
   id: string
@@ -17,24 +19,32 @@ async function fetchList(): Promise<InstalledAddon[] | null> {
   const res = await fetch('/api/v1/addons')
   if (!res.ok) {
     // 404 or 501 means add-ons are switched off on this server: stay settled for the session.
-    // Any other answer (signed out, server error) may change, so let the next call retry.
-    if (res.status !== 404 && res.status !== 501) listPromise = null
-    return null
+    if (res.status === 404 || res.status === 501) return null
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `add-ons request failed: ${res.status}`),
+    )
   }
   const body: unknown = await res.json()
   return Array.isArray(body) ? (body as InstalledAddon[]) : null
 }
 
-/** Installed add-ons, or null when the feature is off or the request failed. Cached per session. */
-export function loadInstalledAddons(): Promise<InstalledAddon[] | null> {
+/** Installed add-ons, or null when the feature is off. Rejects when the list could not be read. Cached per session. */
+export function loadInstalledAddonsStrict(): Promise<InstalledAddon[] | null> {
   if (!listPromise) {
-    listPromise = fetchList().catch(() => {
-      // A network failure may be transient, so let the next call retry.
-      listPromise = null
-      return null
+    const next = fetchList()
+    listPromise = next
+    // A failure may be transient, so let the next call retry.
+    next.catch(() => {
+      if (listPromise === next) listPromise = null
     })
   }
   return listPromise
+}
+
+/** Like loadInstalledAddonsStrict, with a failed read as null. */
+export function loadInstalledAddons(): Promise<InstalledAddon[] | null> {
+  return loadInstalledAddonsStrict().catch(() => null)
 }
 
 /** Locale tag of a language pack (lang-pt-br becomes pt-BR), or null for other kinds. */

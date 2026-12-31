@@ -1,4 +1,8 @@
 {
+  "targetNameUnknown": "Destino de copia",
+  "cloneRestore": {
+    "openDatabase": "Abrir base de datos"
+  },
   "appVolumes": {
     "title": "Copias de volúmenes",
     "volume": "Volumen",
@@ -262,6 +266,11 @@
     "singleCopy": "Solo una copia"
   },
   "coverage": {
+    "filter": {
+      "all": "Todos ({{n}})",
+      "unprotected": "Sin protección ({{n}})",
+      "noneUnprotected": "Todo está protegido."
+    },
     "state": {
       "verified": "Protegido y verificado",
       "unverified": "Protegido, sin verificar",
@@ -1002,10 +1011,11 @@
     "lossWindow_many": "Una restauración puede perder hasta {{count}} minutos de escrituras."
   },
   "scheduleForm": {
+    "targetsError": "No se pudieron cargar los destinos de copia, así que no se puede mostrar la programación.",
     "formLabel": "Programación de copias",
     "advanced": "Avanzado",
     "timezoneLabel": "Zona horaria",
-    "timezoneHint": "Déjala vacía para usar la zona horaria del servidor.",
+    "timezoneHint": "Déjala vacía para usar UTC.",
     "scheduleLabel": "Frecuencia de copias",
     "retentionLabel": "Cuántas copias conservar",
     "presets": {
@@ -1149,6 +1159,25 @@
   },
   "createdTest": {
     "ok": "\"{{name}}\" superó la prueba de conexión.",
-    "failed": "Se guardó \"{{name}}\", pero la prueba de conexión falló: {{error}}. Usa Probar en el destino para reintentar."
+    "failed": "Se guardó \"{{name}}\", pero la prueba de conexión falló: {{error}}. Usa Probar en el destino para reintentar.",
+    "backUpHere": "Respaldar una base de datos aquí"
+  },
+  "scheduleWords": {
+    "use": "Usar {{cron}}",
+    "hint": "También puedes escribir palabras en inglés, como \"weekdays at 9:30\".",
+    "unreadable": "No se entiende esa programación. Prueba \"every 15 minutes\", \"weekdays at 9:30\" o \"monthly on the 1st at 2am\".",
+    "monthDay": "No todos los meses tienen ese día. Lo más cercano: \"monthly on the 28th\" o \"monthly on the 1st\".",
+    "interval": "Cron no puede hacerlo exactamente. Lo más cercano: {{choices}}."
+  },
+  "outcome": {
+    "base": "Copiará {{name}} en {{target}}, la próxima vez el {{when}} ({{zone}}).",
+    "count": "Copias conservadas: {{retain}}.",
+    "age": "Se borran las copias con más de estos días: {{days}}.",
+    "all": "Se conservan todas las copias."
+  },
+  "databaseHistory": {
+    "empty": "Esta base de datos aún no tiene copias. Usa «{{action}}» para hacer la primera.",
+    "backUpNow": "Hacer copia ahora",
+    "failedOnly": "Solo fallidas ({{count}})"
   }
 }

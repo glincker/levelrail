@@ -1,0 +1,108 @@
+{
+  "title": "Máquina del tiempo",
+  "description": "Cada versión de este servidor: qué cambió, quién lo hizo y cómo recuperarlo.",
+  "search": "Buscar por nombre de recurso",
+  "noMatch": "Ningún punto cargado menciona ese nombre.",
+  "older": "Cargar anteriores",
+  "pick": "Elija un punto para ver qué cambió.",
+  "loadFailed": "No se pudo cargar el historial.",
+  "accountFailed": "No se pudo comprobar su cuenta.",
+  "denied": {
+    "title": "Solo para administradores",
+    "body": "El historial abarca todo el servidor, así que solo un administrador puede abrirlo."
+  },
+  "empty": {
+    "title": "Aún no hay puntos",
+    "body": "Se guarda un punto tras cada cambio. También puede guardar uno ahora."
+  },
+  "disabled": {
+    "title": "La máquina del tiempo está desactivada",
+    "body": "Los cambios nuevos no se están guardando.",
+    "action": "Abrir el ajuste"
+  },
+  "row": {
+    "server": "El servidor",
+    "added": "{{name}} añadido",
+    "changed": "{{name}} modificado",
+    "removed": "{{name}} eliminado",
+    "noChanges": "sin cambios en recursos",
+    "pinned": "Fijado",
+    "pin": "Conservar el punto de las {{time}}",
+    "moreActors_one": "{{who}} y {{count}} más",
+    "moreActors_other": "{{who}} y {{count}} más",
+    "moreActors_many": "{{who}} y {{count}} más",
+    "moreChanges_one": "{{count}} más",
+    "moreChanges_other": "{{count}} más",
+    "moreChanges_many": "{{count}} más"
+  },
+  "detail": {
+    "title": "Punto seleccionado",
+    "loadFailed": "No se pudo cargar este punto.",
+    "diffFailed": "No se pudo comparar.",
+    "thisChange": "Este cambio",
+    "withNow": "Comparado con ahora",
+    "firstPoint": "Este es el punto más antiguo, no hay nada anterior.",
+    "noDifference": "No hay diferencias en los recursos.",
+    "sameAsNow": "Coincide con lo que hay ahora.",
+    "restoreAll": "Restaurar todo",
+    "restoreOne": "Restaurar {{name}}",
+    "close": "Cerrar",
+    "fewer": "Mostrar menos",
+    "warning": "No capturado: {{message}}",
+    "more_one": "Mostrar {{count}} más",
+    "more_other": "Mostrar {{count}} más",
+    "more_many": "Mostrar {{count}} más",
+    "putBack": "Devolver {{name}} a como estaba antes de este cambio"
+  },
+  "restore": {
+    "undone": "Recuperado de los eliminados recientemente: {{names}}",
+    "titleAll": "Restaurar todo",
+    "titleOne": "Restaurar {{name}}",
+    "subtitle": "Revise primero el plan. No se elimina nada y los valores de entorno no cambian.",
+    "planning": "Creando el plan",
+    "planFailed": "No se pudo crear el plan.",
+    "replanned": "Algo cambió mientras lo leía, así que el plan se volvió a crear. Revíselo y confirme.",
+    "matches": "Ya coincide con lo que hay ahora.",
+    "notes": "Antes de confirmar",
+    "stays": "Creado desde entonces y sin tocar",
+    "confirm": "Restaurar",
+    "restoring": "Restaurando...",
+    "done": "Restaurado.",
+    "partly": "Algunos recursos no se pudieron restaurar.",
+    "goBack": "Volver al punto anterior a esta restauración",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "keptTitle": "Se mantiene como ahora",
+    "kept": {
+      "domain": "dominio {{value}}",
+      "volume": "volumen {{value}}",
+      "label": "etiqueta {{value}}",
+      "tag": "etiqueta (tag) {{value}}",
+      "env": "variable {{value}}",
+      "secretRef": "referencia de secreto {{value}}",
+      "connection": "conexión {{value}}"
+    },
+    "titleOneAt": "Restaurar {{name}} a {{when}}",
+    "titleAllAt": "Restaurar todo a {{when}}"
+  },
+  "notes": {
+    "undo_restore": "{{name}} se eliminó hace poco. La restauración deshace la eliminación: vuelve con sus variables y datos y luego se aplica la configuración guardada.",
+    "data_not_included": "{{name}} vuelve solo como definición. Sus datos no se incluyen, restáurelos desde las copias de seguridad.",
+    "env_missing": "{{name}} tenía entonces la variable {{key}} y ahora no. Vuelva a definirla.",
+    "other": "{{name}}: {{detail}}"
+  },
+  "save": {
+    "open": "Guardar un punto ahora",
+    "title": "Guardar un punto",
+    "subtitle": "Los puntos guardados quedan fijados y no se limpian.",
+    "label": "Etiqueta (opcional)",
+    "submit": "Guardar punto",
+    "done": "Punto guardado."
+  },
+  "label": {
+    "add": "Añadir etiqueta",
+    "edit": "Editar etiqueta",
+    "save": "Guardar etiqueta"
+  },
+  "recordingFailed": "El registro falla desde {{when}}: {{message}}. Los cambios desde entonces aún no están en el historial."
+}

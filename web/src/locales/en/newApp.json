@@ -38,7 +38,10 @@
       "emptyBody": "We can't see any repositories in your connected accounts yet. Refresh the list after granting access, or paste a repository URL above.",
       "failedTitle": "Could not list your repositories",
       "failedBody": "The provider did not answer. Refresh to try again, check the connection in Settings, or paste a repository URL above.",
-      "crashed": "The repository list could not be shown. Paste a repository URL above instead."
+      "crashed": "The repository list could not be shown. Paste a repository URL above instead.",
+      "deployedAs": "Deployed as",
+      "openApp": "Open {{name}}",
+      "moreApps": "and {{count}} more: {{names}}"
     },
     "git": {
       "title": "Import from Git",
@@ -236,7 +239,8 @@
       "image": "Enter an image such as ghcr.io/you/app:latest.",
       "port": "Enter a port from 1 to 65535.",
       "health": "The path must start with a single slash."
-    }
+    },
+    "blockedName": "Choose another name to deploy."
   },
   "detection": {
     "title": "How we read this repository",
@@ -449,6 +453,7 @@
     },
     "portFromImage": "The image declares port {{ports}}.",
     "portNotExposed": "The image declares port {{ports}}, not {{port}}. Check that your app listens on {{port}}.",
+    "useImagePort": "Use {{port}}",
     "registryAdd": "Add registry login",
     "registryAttached": "Login {{name}} will be used to pull this image. This check reads anonymously, so the warning can stay.",
     "nameFormat": "Use lowercase letters, digits and hyphens, starting with a letter.",
@@ -859,6 +864,26 @@
       "blocker": "Blocker",
       "changes-behavior": "Changes behavior",
       "ignored-safe": "Safe to ignore"
+    }
+  },
+  "bulk": {
+    "action": "Import several repositories",
+    "title": "Import several repositories",
+    "hint": "One repository per line, with an optional branch (default main). Up to {{max}}.",
+    "repos": "Repositories",
+    "tooMany": "Send at most {{max}} repositories.",
+    "deploy": "Build and deploy after creating",
+    "port": "Port",
+    "name": "App name",
+    "open": "Open app",
+    "close": "Close",
+    "check": "Check",
+    "create": "Create apps",
+    "retry": "Retry failed",
+    "status": {
+      "would_create": "Ready to create",
+      "created": "Created",
+      "failed": "Failed"
     }
   }
 }

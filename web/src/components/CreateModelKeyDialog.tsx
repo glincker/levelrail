@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WhyDisabled } from './WhyDisabled'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import {
   DialogDescription,
@@ -221,7 +222,16 @@ export function CreateModelKeyDialog({
               {create.error.message}
             </p>
           ) : null}
-          <ModalFooter>
+          <ModalFooter
+            status={
+              <WhyDisabled
+                reasons={[
+                  form.name.trim() === '' && 'name',
+                  nameProblem !== null && 'nameInvalid',
+                ]}
+              />
+            }
+          >
             <Button
               type="submit"
               disabled={

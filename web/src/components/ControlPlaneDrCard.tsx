@@ -180,6 +180,12 @@ export function ControlPlaneDrCard() {
         <ControlPlaneDrChecklistView checklist={status.checklist} />
 
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+          {status.readiness ? (
+            <>
+              <dt className="text-muted-foreground">{tr('readiness.label')}</dt>
+              <dd>{tr(`readiness.${status.readiness}`)}</dd>
+            </>
+          ) : null}
           <dt className="text-muted-foreground">{t('drCard.lastBackup')}</dt>
           <dd>
             {status.last_backup_at !== undefined

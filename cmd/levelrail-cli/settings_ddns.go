@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -122,7 +121,7 @@ func runSettingsDDNSVerb(prog, verb string, args []string, stdout, stderr io.Wri
 			case f.clearTarget && targetSet:
 				return reportError(stdout, stderr, jsonOut, newValidationError("--clear-target cannot be combined with --target"))
 			case f.target == "-":
-				line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+				line, _ := readTyped(os.Stdin)
 				f.target = strings.TrimSpace(line)
 			case f.target == "" && !f.clearTarget:
 				f.target, _ = lookupEnv(envDDNSTarget)

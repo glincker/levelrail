@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -192,5 +193,55 @@ func TestKeepStoredDomains_KeepsAttachedVolumes(t *testing.T) {
 	}
 	if len(desired.Volumes) != 1 || desired.Volumes[0].ContainerPath != "/data" {
 		t.Fatalf("volumes dropped: %+v", desired.Volumes)
+	}
+}
+
+func TestSetGitSource_DefaultsToRemoteDefaultBranch(t *testing.T) {
+	for body, want := range map[string]string{
+		`{"repo_url":"https://github.com/org/web.git"}`:                    "master",
+		`{"repo_url":"https://github.com/org/web.git","branch":"release"}`: "release",
+	} {
+		rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+		rt.listRemoteRefs = func(context.Context, string, string) (gitRemoteRefs, error) {
+			return gitRemoteRefs{Default: "master"}, nil
+		}
+		cookie := loginTestSession(t, rt, db)
+		seedApp(t, db, "web")
+		connectGitSource(t, rt, cookie, body)
+		gs, err := db.GetGitSource(t.Context(), "web")
+		if err != nil || gs.Branch != want {
+			t.Fatalf("source = %+v, %v, want branch %q", gs, err, want)
+		}
+	}
+}
+
+func TestGitSourceDeploy_MissingBranchFails(t *testing.T) {
+	rt, db, cookie := newSafetyRouter(t, nil)
+	rt.builder = &fakeBuilder{tag: "web:sha"}
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) {
+		return "", fmt.Errorf("resolve: %w", errRemoteBranchNotFound)
+	}
+	if err := db.SaveGitSource(t.Context(), store.GitSource{ServiceName: "web", RepoURL: "https://github.com/org/web.git", Branch: "main", BuildType: "railpack"}); err != nil {
+		t.Fatal(err)
+	}
+	// The second request proves the refusal released the deploy mark.
+	for range 2 {
+		if rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/git-source/deploy", `{}`)); rec.Code != http.StatusBadRequest {
+			t.Fatalf("deploy status = %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	// Background callers (schedules, replays) record the same failure.
+	if _, err := rt.triggerGitDeploy(t.Context(), "web", "main", store.DeployAttemptSourceSchedule); err == nil {
+		t.Fatal("want an error for a missing branch")
+	}
+	attempts, err := db.ListDeployAttempts(t.Context(), "web")
+	if err != nil || len(attempts) != 3 {
+		t.Fatalf("attempts = %+v, %v, want 3", attempts, err)
+	}
+	for _, a := range attempts {
+		if a.Status != store.DeployAttemptStatusFailed || a.Reason != errCodeBranchNotFound {
+			t.Fatalf("attempt = %+v, want failed %s", a, errCodeBranchNotFound)
+		}
 	}
 }

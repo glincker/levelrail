@@ -252,7 +252,7 @@ func (rt *Router) imageJobPolicy(w http.ResponseWriter, r *http.Request, project
 		Image: image, MemoryBytes: limits.memoryBytes(), NanoCPUs: limits.nanoCPUs(), HasReadiness: true, Replicas: 1,
 		Signature: rt.signatureVerdict(ctx, set, image),
 	}
-	if blocking := policy.Blocking(policy.Evaluate(set, subject)); len(blocking) > 0 {
+	if blocking := policy.Blocking(rt.evaluatePolicy(ctx, "", set, subject)); len(blocking) > 0 {
 		writeJSON(w, http.StatusUnprocessableEntity, policyViolationBody{
 			Error: blocking[0].Message + ". " + blocking[0].NextAction, Code: policy.CodeViolation, Violations: blocking,
 		})

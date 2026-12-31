@@ -1,0 +1,110 @@
+{
+  "title": "Exercice de reprise",
+  "run": "Lancer un exercice de reprise",
+  "never": "Aucun exercice pour le moment.",
+  "nothing": "Rien à vérifier pour l'instant : ce projet n'a rien à restaurer depuis une sauvegarde.",
+  "limits": "Les applications sont testées l'une après l'autre, pas ensemble. DNS, certificats et services externes n'en font pas partie. Le projet en production n'est pas touché.",
+  "unknown": "pas encore connu",
+  "steps": "Étapes de l'exercice",
+  "history": "Exercices précédents",
+  "historyRow": "{{when}} : {{status}}, {{proven}} prouvés, {{failed}} échoués, {{notProven}} non prouvés",
+  "copy": "Copier le rapport",
+  "copied": "Copié",
+  "status": {
+    "running": "en cours",
+    "passed": "réussi",
+    "failed": "échoué",
+    "cancelled": "annulé",
+    "interrupted": "interrompu"
+  },
+  "itemState": {
+    "waiting": "en attente",
+    "running": "en cours",
+    "proven": "prouvé",
+    "failed": "échoué",
+    "not_proven": "non prouvé"
+  },
+  "kind": {
+    "app": "application",
+    "database": "base de données",
+    "volume": "volume"
+  },
+  "reason": {
+    "unknown": "motif non précisé",
+    "no_backup": "aucune sauvegarde",
+    "backup_target_not_drillable": "la destination de sauvegarde ne peut pas être testée",
+    "no_health_check": "aucun contrôle d'état",
+    "external_database": "base de données externe",
+    "other_server": "s'exécute sur un autre serveur",
+    "no_access": "vous n'avez pas le droit de l'exécuter",
+    "engine_unsupported": "moteur non pris en charge",
+    "nothing_to_restore": "rien à restaurer",
+    "rehearsal_unavailable": "l'application ne peut pas être démarrée en test sur ce serveur",
+    "low_disk": "espace disque libre insuffisant",
+    "busy": "un autre exercice utilisait le serveur",
+    "restore_failed": "la sauvegarde n'a pas pu être restaurée",
+    "unhealthy": "démarrée, mais jamais en bonne santé",
+    "run_error": "l'exercice a rencontré une erreur",
+    "timed_out": "a pris trop de temps",
+    "cancelled": "annulé",
+    "interrupted": "interrompu par un redémarrage"
+  },
+  "hours_one": "{{count}} heure",
+  "hours_other": "{{count}} heures",
+  "sentence": {
+    "running": "Exercice en cours : {{done}} sur {{total}} terminés.",
+    "back": "{{back}} sur {{total}} sont revenus en {{time}}, mesurés l'un après l'autre.",
+    "backUnknownTime": "{{back}} sur {{total}} sont revenus, durée pas encore connue.",
+    "age": "Les données les plus récentes auraient {{age}}.",
+    "ageUnknown": "Âge des données pas encore connu.",
+    "cancelled": "Le dernier exercice a été annulé après {{back}} sur {{total}}.",
+    "interrupted": "Le dernier exercice a été interrompu après {{back}} sur {{total}}.",
+    "failed": "Échecs : {{names}}.",
+    "notProven": "Non prouvé : {{names}}.",
+    "allProven": "Rien n'est resté non prouvé.",
+    "hidden": "Éléments que vous ne pouvez pas voir : {{count}}."
+  },
+  "report": {
+    "title": "Exercice de reprise : {{project}}",
+    "restore": "restauration {{time}}",
+    "start": "démarrage {{time}}",
+    "backup": "sauvegarde du {{at}}"
+  },
+  "plan": {
+    "title": "Plan de l'exercice",
+    "subtitle": "Ce qui sera prouvé et ce qui ne peut pas l'être.",
+    "cost": "Disque nécessaire : {{disk}}. Durée approximative : {{time}}.",
+    "method": {
+      "rehearsal": "Prouvé en démarrant une copie isolée depuis la dernière sauvegarde.",
+      "backup_drill": "Prouvé par un test de sauvegarde."
+    },
+    "notProven": "Non prouvé : {{reason}}",
+    "start": "Démarrer l'exercice",
+    "cancel": "Fermer"
+  },
+  "blocked": {
+    "nothing_to_prove": "Rien ne peut encore être prouvé. Configurez d'abord une sauvegarde ou un contrôle d'état.",
+    "drill_running": "Un exercice est déjà en cours pour ce projet.",
+    "drill_running_elsewhere": "Un autre exercice est en cours sur ce serveur.",
+    "no_access": "Vous ne pouvez pas exécuter tous les éléments de cet exercice. Demandez à un administrateur de le lancer."
+  },
+  "schedule": {
+    "label": "Répéter",
+    "off": "Désactivé",
+    "7d": "Tous les 7 jours",
+    "30d": "Tous les 30 jours",
+    "next": "Prochaine exécution : {{when}}",
+    "stopped": "Dernière exécution planifiée : {{reason}}"
+  },
+  "cancel": {
+    "button": "Annuler l'exercice",
+    "title": "Annuler cet exercice ?",
+    "body": "Il s'arrête pendant ou après l'élément en cours. Le reste compte comme non prouvé.",
+    "keep": "Laisser continuer"
+  },
+  "fix": {
+    "healthCheck": "Ajouter un contrôle d'état à {{name}}",
+    "backup": "Configurer une sauvegarde pour {{name}}"
+  },
+  "hours_many": "{{count}} heures"
+}

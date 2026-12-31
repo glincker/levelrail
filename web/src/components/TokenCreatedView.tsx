@@ -10,7 +10,7 @@ import { ServerAddressNote } from './ServerAddressNote'
 import { TOKEN_STEPS } from './tokenCreateSteps'
 import type { CreateTokenResponse } from '../types/token'
 import { useServerBase } from '../lib/serverAddress'
-import { listAppsSnippets } from '../lib/apiSnippets'
+import { ciDeploySnippet, listAppsSnippets } from '../lib/apiSnippets'
 
 // Shows a freshly minted token exactly once. The plaintext is never cached
 // (the create mutation invalidates the list instead of storing the
@@ -25,6 +25,7 @@ export function TokenCreatedView({
   const { t } = useTranslation('access')
   const { base } = useServerBase()
   const snippets = listAppsSnippets(base)
+  const ciDeploy = ciDeploySnippet(base, created.abilities)
   return (
     <>
       <CreateFlowHeader
@@ -45,12 +46,23 @@ export function TokenCreatedView({
               {s.label}
             </TabsTrigger>
           ))}
+          {ciDeploy && (
+            <TabsTrigger value="ci">{t('tokenCreated.ciTab')}</TabsTrigger>
+          )}
         </TabsList>
         {snippets.map((s) => (
           <TabsContent key={s.id} value={s.id}>
             <CodeBlock code={s.code} language={s.language} wrap />
           </TabsContent>
         ))}
+        {ciDeploy && (
+          <TabsContent value="ci" className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {t('tokenCreated.ciNote')}
+            </p>
+            <CodeBlock code={ciDeploy} language="shell" wrap />
+          </TabsContent>
+        )}
       </Tabs>
       <ServerAddressNote />
       <ModalFooter>

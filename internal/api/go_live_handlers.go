@@ -149,7 +149,7 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 		var taken *store.ErrDomainTaken
 		switch {
 		case errors.As(err, &taken):
-			writeError(w, http.StatusConflict, taken.Error())
+			writeError(w, http.StatusConflict, rt.domainTakenMessage(r, taken))
 			return
 		case err != nil:
 			rt.internalError(w, "api: go-live: attach domain failed", err)

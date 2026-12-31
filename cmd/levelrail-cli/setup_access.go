@@ -141,7 +141,7 @@ func runSetupAccess(prog string, args []string, stdout, stderr io.Writer, lookup
 
 func promptLine(r *bufio.Reader, out io.Writer, question string) string {
 	_, _ = fmt.Fprint(out, question)
-	line, _ := r.ReadString('\n')
+	line, _ := typedLine(r)
 	return strings.TrimSpace(line)
 }
 

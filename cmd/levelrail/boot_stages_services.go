@@ -32,6 +32,7 @@ import (
 	"github.com/glincker/levelrail/internal/loadbalancer"
 	"github.com/glincker/levelrail/internal/mailcert"
 	"github.com/glincker/levelrail/internal/models"
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	databasereconcile "github.com/glincker/levelrail/internal/reconcile/database"
@@ -272,7 +273,9 @@ func (s *bootState) wireRouter() {
 	}
 	if pluginMgr != nil {
 		apiRouter.SetPluginManager(pluginMgr)
-		apiRouter.SetPluginMarketplace(setupPluginMarketplace(logger, db, pluginMgr))
+		market := setupPluginMarketplace(logger, db, pluginMgr)
+		market.SetFetchers(plugin.MirroredIndex(apiRouter.DownloadMirror, plugin.FetchIndex), plugin.Mirrored(apiRouter.DownloadMirror, plugin.Fetch))
+		apiRouter.SetPluginMarketplace(market)
 	}
 	apiRouter.SetRestarter(api.Restarter{
 		Supervised: restartSupervised(os.LookupEnv, fileExists),
@@ -320,6 +323,7 @@ func (s *bootState) wireRouter() {
 	// The shared service sees API and CLI writes at once; the boot copy would not.
 	lazyWakeSettings.Store(lazySettings)
 	startWhenUsed(ctx, logger, "iac drift check", settingPositive(lazySettings, runtimesettings.KeyIaCDriftIntervalSecs), func() { apiRouter.StartIaCDriftCheck(ctx) })
+	apiRouter.StartTimeMachine(ctx)
 	startLinking(ctx, logger, db, secretsManager, lazySettings, apiRouter.SetServerLinks)
 	apiRouter.StartTLSServedCheck(ctx)
 	startWhenUsed(ctx, logger, "network device checks", anyRows(db.ListNetworkDevices), func() { apiRouter.StartNetworkDeviceChecks(ctx) })

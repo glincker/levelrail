@@ -1,3 +1,4 @@
+import { isAppName } from './appName'
 import { ApiError } from './apiError'
 import {
   applyDeployOptions,
@@ -148,7 +149,7 @@ export function missingRequiredEnv(
 
 export function validateEdits(e: NewAppEdits): string[] {
   const problems: string[] = []
-  if (!APP_NAME_PATTERN.test(e.name)) problems.push('name')
+  if (!isAppName(e.name)) problems.push('name')
   if (!(e.port > 0 && e.port < 65536)) problems.push('port')
   if (e.buildType === 'dockerfile' && e.dockerfilePath.trim() === '') {
     problems.push('dockerfilePath')

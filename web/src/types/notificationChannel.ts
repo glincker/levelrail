@@ -83,6 +83,8 @@ export interface NotificationDelivery {
   success: boolean
   error?: string
   created_at: string
+  // The first failed delivery this row sends again.
+  retry_of?: string
 }
 
 // A held alert was not sent on purpose, so it must never read as a channel failure.
@@ -91,6 +93,19 @@ export type DeliveryOutcome = 'ok' | 'held' | 'failed'
 export function deliveryOutcome(d: NotificationDelivery): DeliveryOutcome {
   if (d.success) return 'ok'
   return d.trigger === 'alert-held' ? 'held' : 'failed'
+}
+
+// One failed row per event that no attempt has delivered yet; rows are newest first.
+export function unrecoveredFailures(
+  rows: NotificationDelivery[],
+): NotificationDelivery[] {
+  const origin = (d: NotificationDelivery) => d.retry_of ?? d.id
+  const skip = new Set(rows.filter((d) => d.success).map(origin))
+  return rows.filter((d) => {
+    if (deliveryOutcome(d) !== 'failed' || skip.has(origin(d))) return false
+    skip.add(origin(d))
+    return true
+  })
 }
 
 // Matches the wording of internal/alerting's routed-hold errors.

@@ -81,6 +81,9 @@ var Actions = []ActionDef{
 	{ID: "global.add-node", Title: "Add a node", Keywords: "add node server enroll join", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/nodes"},
 	{ID: "global.dashboard-url", Title: "Set the dashboard URL", Keywords: "dashboard url public url address hostname https", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/settings/platform/addresses"},
 	{ID: "global.tunnel", Title: "Set up a Cloudflare tunnel", Keywords: "tunnel cloudflared cloudflare tunnel no open ports nat", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/settings/cloudflare-tunnel"},
+	{ID: "global.free-disk", Title: "Free disk space", Keywords: "disk full free space cleanup prune storage", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/storage?drawer=cleanup"},
+	{ID: "global.updates", Title: "Check for updates", Keywords: "update updates upgrade version release", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/update-center"},
+	{ID: "global.control-plane-backup", Title: "Back up the control plane", Keywords: "control plane backup disaster recovery export", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/settings/control-plane-backup"},
 	{ID: "global.domains", Title: "View domains", Keywords: "domain domains custom domain dns certificates", Scope: ScopeGlobal, Ability: abilityRead, Href: "/domains"},
 }
 

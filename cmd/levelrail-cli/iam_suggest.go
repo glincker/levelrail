@@ -29,7 +29,7 @@ func runIAMSuggest(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func printSuggestions(out io.Writer, s apiclient.IAMSuggestions) {
 	_, _ = fmt.Fprintf(out, "Token usage over the last %d day(s)\n", s.WindowDays)
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TOKEN\tSTATUS\tRISK\tGRANTED\tSUGGESTED")
 	for _, t := range s.Tokens {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", t.Name, t.Status, t.Risk, strings.Join(t.Granted, ","), strings.Join(t.SuggestedAbilities, ","))

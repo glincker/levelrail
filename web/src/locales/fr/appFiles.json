@@ -125,6 +125,10 @@
       "close": "Fermer",
       "submit": "Envoyer",
       "uploading": "Envoi en cours..."
+    },
+    "declared": {
+      "warning": "Cette image conserve des données dans un chemin sans volume, elles seront perdues au prochain déploiement.",
+      "keeps": "cette image y conserve ses données"
     }
   },
   "copy": {

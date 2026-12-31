@@ -77,7 +77,7 @@ func printFwScanners(out io.Writer, prog string, list []edgefw.Suspect) {
 		_, _ = fmt.Fprintln(out, "no scanning clients seen")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "IP\tWHY\tPROBES\tMISSING\tPATHS")
 	for _, s := range list {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%s\n", s.IP, s.Kind, s.Probes, s.NotFound, strings.Join(s.Paths, " "))

@@ -373,7 +373,8 @@
       "move": "Move to another app",
       "park": "Disconnect (park)",
       "delete": "Delete domain",
-      "primary": "Primary"
+      "primary": "Primary",
+      "rename": "Rename"
     },
     "flag": {
       "waf": "WAF enabled",
@@ -1155,6 +1156,13 @@
     "target": {
       "apps": "Apps",
       "staticSites": "Static sites"
+    },
+    "rename": {
+      "title": "Rename {{domain}}",
+      "body": "The command adds the new name, waits until it serves over HTTPS, moves the variables that hold the old name, restarts the app, waits until it is healthy, then redirects the old name and repoints its uptime monitors. It stops if it cannot prove the new name is as protected as the old one, or that it reaches this server.",
+      "newLabel": "New domain",
+      "dryRun": "The command below has --dry-run, which shows the plan and changes nothing. Remove it to rename.",
+      "copy": "Copy command"
     }
   },
   "parked": {
@@ -1816,5 +1824,57 @@
     "save": "Save file",
     "remove": "Remove file",
     "removed": "{{file}} removed"
+  },
+  "dnsHint": {
+    "label": "DNS status",
+    "checking": "Checking DNS…",
+    "here": "Points to this server.",
+    "elsewhere": "Points to {{actual}}, but this server is {{expected}}.",
+    "missing": "No record yet. Add:",
+    "unknown": "Cannot tell: the DNS lookup failed.",
+    "proxied": "Cannot tell: a proxy is in front of this name.",
+    "noAddress": "Cannot tell: this server's address is unknown.",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "more_one": "{{count}} more name not checked.",
+    "more_other": "{{count}} more names not checked."
+  },
+  "expiry": {
+    "today": "Today",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "label": "Certificate expiry over {{days}} days",
+    "summary_one": "Certificate expiry: {{count}} certificate, {{expiring}} expiring or expired",
+    "summary_other": "Certificate expiry: {{count}} certificates, {{expiring}} expiring or expired",
+    "mark": {
+      "ok_one": "{{domain}}: {{count}} day left",
+      "ok_other": "{{domain}}: {{count}} days left",
+      "expiring_one": "{{domain}}: expiring soon, {{count}} day left",
+      "expiring_other": "{{domain}}: expiring soon, {{count}} days left",
+      "expired_one": "{{domain}}: expired {{count}} day ago",
+      "expired_other": "{{domain}}: expired {{count}} days ago"
+    },
+    "group": "{{count}} certificates, {{expired}} expired, {{expiring}} expiring soon",
+    "more": "and {{count}} more"
+  },
+  "clientCert": {
+    "row": "Client certificate",
+    "on": "Client certificate required",
+    "off": "No client certificate",
+    "refused": "CA unreadable, all visitors refused",
+    "add": "Require a client certificate",
+    "manage": "Manage",
+    "close": "Hide",
+    "caLabel": "CA certificate (PEM)",
+    "help": "Only visitors with a certificate signed by this CA can connect. Paste public certificates, never a private key. The app's other addresses are not covered.",
+    "keyPasted": "This contains a private key. Paste only the CA certificate.",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": "Remove requirement",
+    "removeTitle": "Stop requiring a certificate on {{domain}}?",
+    "removeBody": "Anyone who can reach {{domain}} will be able to open it without a certificate.",
+    "confirmTitle": "Require a client certificate on {{domain}}?",
+    "confirmBody": "This turns on strict SNI for every domain on this server. A request whose TLS server name differs from its Host header, or that sends none (some outside proxies and health checks), is refused with 421.",
+    "pending": "Saved, but the edge has not applied it yet."
   }
 }

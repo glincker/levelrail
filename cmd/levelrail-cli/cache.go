@@ -117,7 +117,7 @@ func runCacheStatus(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		return writeResult(stdout, stderr, c.of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "cache: %d of %d bytes used, hit rate %s, %d entries\n", res.Limits.UsedBytes, res.Limits.MaxBytes, pct(res.Totals.HitRate), res.Totals.Entries)
-			tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+			tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "APP\tDOMAINS ON\tREQUESTS\tHIT RATE\tENTRIES")
 			for _, a := range res.Apps {
 				_, _ = fmt.Fprintf(tw, "%s\t%d/%d\t%d\t%s\t%d\n", a.App, a.EnabledDomains, a.Domains, a.Requests, pct(a.HitRate), a.Entries)
@@ -321,7 +321,7 @@ func runCacheHistory(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no purges recorded")
 			return
 		}
-		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(stdout), 0, 8, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "WHEN\tWHO\tDOMAIN\tSCOPE\tVALUE\tREMOVED")
 		for _, p := range res.Purges {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\n", p.At, p.Actor, p.Domain, p.Scope, p.Value, p.Removed)

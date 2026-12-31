@@ -54,6 +54,38 @@ var conditionCauses = map[string]ConditionCause{
 	ReasonHealthCheckFailing: {"the health check is failing", "Check the health check path and logs", TargetHealth},
 }
 
+// SecretFilesHostCause and SecretFilesHostFix explain file delivery asked of a host that cannot do it.
+const (
+	SecretFilesHostCause = "No container was created: file delivery of secrets needs a Linux host."
+	SecretFilesHostFix   = "Set the secret to be delivered as an environment variable (apps secrets delivery <app> <KEY> --file=false) and restart, or run Levelrail on a Linux host."
+)
+
+// NeedsLinuxHost reports whether text is the refusal to deliver secret files off Linux.
+func NeedsLinuxHost(text string) bool {
+	return strings.Contains(strings.ToLower(text), "file delivery of secrets needs a linux host")
+}
+
+// ApplySecretFilesHost makes that refusal the only cause, so no log or volume guess competes with it.
+func ApplySecretFilesHost(res Result, in Input) (Result, bool) {
+	var sig Signal
+	switch {
+	case in.Attempt != nil && in.Attempt.Status == "failed":
+		sig = Signal{Source: "deploy_attempt.error", Excerpt: in.Attempt.Error}
+	default:
+		for _, c := range in.Conditions {
+			if NeedsLinuxHost(c.Message) {
+				sig = Signal{Source: "condition:" + c.Type + "." + c.Reason, Excerpt: c.Message}
+				break
+			}
+		}
+	}
+	if !NeedsLinuxHost(sig.Excerpt) {
+		return res, false
+	}
+	sig.Excerpt = Brief(sig.Excerpt)
+	return Result{Explanation: SecretFilesHostCause, Suggestion: SecretFilesHostFix, Confidence: ConfidenceHigh, MatchedSignals: []Signal{sig}}, true
+}
+
 // RefineReason narrows a generic create failure that was really an image pull.
 func RefineReason(reason, message string) string {
 	if reason == "CreateFailed" && strings.Contains(message, "docker: pull image") {

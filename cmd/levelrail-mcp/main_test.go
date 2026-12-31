@@ -1,10 +1,15 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/mcptools"
 )
@@ -119,5 +124,28 @@ func TestResolveOptions(t *testing.T) {
 func TestAttentionCommandsNameTheClient(t *testing.T) {
 	if attention.ClientCommand != "levelrail-cli" {
 		t.Fatalf("attention commands start with %q", attention.ClientCommand)
+	}
+}
+
+func TestSignInFixNamesNextStep(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"error":"unauthorized"}`))
+	}))
+	defer srv.Close()
+	for _, token := range []string{"", "secret-token-value"} {
+		_, err := apiclient.NewClient(srv.URL, token, signInFix(token)).ListApps(context.Background())
+		if err == nil {
+			t.Fatal("ListApps() error = nil, want a 401")
+		}
+		msg := err.Error()
+		for _, want := range []string{"auth login", apiclient.EnvAPIToken, "restart this MCP server"} {
+			if !strings.Contains(msg, want) {
+				t.Errorf("token %q: error %q lacks %q", token, msg, want)
+			}
+		}
+		if token != "" && strings.Contains(msg, token) {
+			t.Errorf("error %q prints the token", msg)
+		}
 	}
 }

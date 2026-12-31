@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/secretsource"
 )
 
@@ -37,7 +38,7 @@ func newFakeSSO(t *testing.T) *fakeSSO {
 		write(w, 200, map[string]any{"clientId": "cid", "clientSecret": "csecret", "clientSecretExpiresAt": time.Now().Add(24 * time.Hour).Unix()})
 	})
 	mux.HandleFunc("/device_authorization", func(w http.ResponseWriter, _ *http.Request) {
-		write(w, 200, map[string]any{"deviceCode": "dev", "userCode": "ABCD-EFGH", "verificationUri": "https://v", "verificationUriComplete": "https://v?c=1", "expiresIn": 600, "interval": 1})
+		write(w, 200, map[string]any{"deviceCode": "dev-code-0001", "userCode": "ABCD-EFGH", "verificationUri": "https://v", "verificationUriComplete": "https://v?c=1", "expiresIn": 600, "interval": 1})
 	})
 	mux.HandleFunc("/token", func(w http.ResponseWriter, r *http.Request) {
 		var in map[string]string
@@ -89,6 +90,25 @@ func ssoConn() Connection {
 		Config: Config{Region: "eu-west-1", SSORegion: "eu-west-1", StartURL: "https://d-1.awsapps.com/start", AccountID: "111122223333", RoleName: "Admin"}}
 }
 
+func TestSSOMaskOwnersArePerScope(t *testing.T) {
+	c := newFakeSSO(t).client()
+	const start = "https://d-1.awsapps.com/start"
+	reg, err := c.Register(context.Background(), "eu-west-1", start, "levelrail")
+	if err != nil {
+		t.Fatalf("register: %v", err)
+	}
+	dev, err := c.StartDevice(context.Background(), "eu-west-1", start, reg)
+	if err != nil {
+		t.Fatalf("device: %v", err)
+	}
+	if !secretmask.Default().Owned(ssoMaskOwner(start), dev.DeviceCode) {
+		t.Error("the device code is not owned by its start URL")
+	}
+	if ssoMaskOwner(start) == ssoMaskOwner("https://d-2.awsapps.com/start") {
+		t.Error("two start URLs share one mask owner")
+	}
+}
+
 func bundleJSON(b SSOBundle) []byte {
 	raw, _ := json.Marshal(b) //nolint:gosec // test fixture
 	return raw
@@ -107,10 +127,10 @@ func TestSSODeviceFlowAndListing(t *testing.T) {
 	if err != nil || dev.UserCode != "ABCD-EFGH" {
 		t.Fatalf("device: %v", err)
 	}
-	if _, err := c.DeviceToken(ctx, "eu-west-1", reg, dev.DeviceCode, time.Now()); !errors.Is(err, ErrSSOPending) {
+	if _, err := c.DeviceToken(ctx, "eu-west-1", "https://d-1.awsapps.com/start", reg, dev.DeviceCode, time.Now()); !errors.Is(err, ErrSSOPending) {
 		t.Fatalf("want pending, got %v", err)
 	}
-	tok, err := c.DeviceToken(ctx, "eu-west-1", reg, dev.DeviceCode, time.Now())
+	tok, err := c.DeviceToken(ctx, "eu-west-1", "https://d-1.awsapps.com/start", reg, dev.DeviceCode, time.Now())
 	if err != nil || tok.AccessToken != "access-1" || tok.RefreshToken != "refresh-1" {
 		t.Fatalf("token: %v %+v", err, tok)
 	}
@@ -249,7 +269,7 @@ func TestSSODeviceTokenEndedCodes(t *testing.T) {
 			_, _ = w.Write([]byte(`{"error":"` + code + `"}`))
 		}))
 		c := &SSOClient{HTTP: srv.Client(), OIDCBase: func(string) string { return srv.URL }, PortalBase: func(string) string { return srv.URL }}
-		_, err := c.DeviceToken(context.Background(), "eu-west-1", SSOBundle{ClientID: "c", ClientSecret: "s"}, "d", time.Now())
+		_, err := c.DeviceToken(context.Background(), "eu-west-1", "https://d-1.awsapps.com/start", SSOBundle{ClientID: "c", ClientSecret: "s"}, "d", time.Now())
 		srv.Close()
 		if !errors.Is(err, ErrSSODenied) {
 			t.Fatalf("%s must end the login, got %v", code, err)
@@ -261,7 +281,7 @@ func TestSSODeviceTokenEndedCodes(t *testing.T) {
 	}))
 	defer srv.Close()
 	c := &SSOClient{HTTP: srv.Client(), OIDCBase: func(string) string { return srv.URL }, PortalBase: func(string) string { return srv.URL }}
-	if _, err := c.DeviceToken(context.Background(), "eu-west-1", SSOBundle{}, "d", time.Now()); !errors.Is(err, ErrSSOSlowDown) {
+	if _, err := c.DeviceToken(context.Background(), "eu-west-1", "https://d-1.awsapps.com/start", SSOBundle{}, "d", time.Now()); !errors.Is(err, ErrSSOSlowDown) {
 		t.Fatalf("want slow down, got %v", err)
 	}
 }

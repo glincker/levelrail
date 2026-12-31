@@ -403,11 +403,7 @@ func (rt *Router) replayGitDeploy(ctx context.Context, attemptID, name string, r
 	}
 	// A released hold builds under its own row, so boot recovery needs this one marked when the deploy is done.
 	ctx = withReplayAttempt(ctx, attemptID)
-	status, msg := rt.deployFromGitSource(ctx, name, *gs, req.CheckoutRef, req.CommitLabel, order)
-	if status >= http.StatusBadRequest {
-		return errors.New(strings.TrimSpace(msg))
-	}
-	return nil
+	return gitDeployError(rt.deployFromGitSource(ctx, name, *gs, req.CheckoutRef, req.CommitLabel, order))
 }
 
 // isSystemDeployOrigin is true for paths nobody personally starts.
@@ -477,13 +473,11 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 	if err := rt.cancels.Commit(a.ID); err != nil {
 		return err
 	}
-	id, handled, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
-	switch {
-	case !handled:
-		return nil
-	case status == http.StatusAccepted:
+	id, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
+	switch status {
+	case http.StatusAccepted:
 		return &deploy.ParkedError{ApprovalID: id}
-	case status == http.StatusServiceUnavailable:
+	case http.StatusServiceUnavailable:
 		return fmt.Errorf("%w: %s", deploy.ErrDeferred, strings.TrimSpace(msg))
 	}
 	return errors.New(strings.TrimSpace(msg))

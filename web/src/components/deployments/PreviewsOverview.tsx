@@ -63,6 +63,30 @@ export function PreviewsOverview() {
             })
           : t('overview.liveNoLimit', { live: limits.live_total })}
       </p>
+      {limits.budget_memory_mib ? (
+        <p className="text-sm text-muted-foreground">
+          {t('overview.budgetMemory', {
+            used: limits.used_memory_mib ?? 0,
+            budget: limits.budget_memory_mib,
+          })}
+        </p>
+      ) : null}
+      {limits.budget_cpu_millis ? (
+        <p className="text-sm text-muted-foreground">
+          {t('overview.budgetCpu', {
+            used: limits.used_cpu_millis ?? 0,
+            budget: limits.budget_cpu_millis,
+          })}
+        </p>
+      ) : null}
+      {limits.budget_memory_mib || limits.budget_cpu_millis ? (
+        <Link
+          to="/settings/security-runtime"
+          className="text-sm underline underline-offset-4"
+        >
+          {t('overview.budgetChange')}
+        </Link>
+      ) : null}
       {query.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{query.error.message}</AlertDescription>

@@ -9,7 +9,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
-import { routeErrorMessage } from '../../lib/apiError'
+import { LoadError } from '@/components/LoadError'
+import { isHiddenLoadError, routeErrorMessage } from '../../lib/apiError'
 import {
   usePendingJoinTokens,
   useRevokeJoinTokens,
@@ -18,8 +19,11 @@ import { formatTime } from '@/lib/formatDate'
 
 export function PendingJoinTokensCard() {
   const { t } = useTranslation('nodes')
-  const { data } = usePendingJoinTokens()
+  const { data, error, refetch } = usePendingJoinTokens()
   const revoke = useRevokeJoinTokens()
+  if (!data && error && !isHiddenLoadError(error)) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   if (!data || data.length === 0) return null
 
   const run = (id?: string, done?: () => void) =>

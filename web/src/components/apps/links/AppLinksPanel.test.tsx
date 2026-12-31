@@ -43,6 +43,9 @@ describe('AppLinksPanel', () => {
     await user.click(
       screen.getByRole('button', { name: 'Remove link Runbook' }),
     )
+    expect(await screen.findByText('Remove the link Runbook?')).toBeVisible()
+    expect(links).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
     await waitFor(() =>
       expect(screen.getByText(/No links yet/)).toBeInTheDocument(),
     )

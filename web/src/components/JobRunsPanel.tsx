@@ -36,9 +36,14 @@ import {
   useRerunJobRun,
 } from '../queries/scheduledTasks'
 import { useCancelJobRun } from '../queries/jobRunCancel'
+import { RunScheduledTaskButton } from './RunScheduledTaskButton'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { RoleGate } from '@/components/ui/RoleGate'
-import type { JobRun, ScheduledTaskRunStatus } from '../types/scheduledTasks'
+import type {
+  JobRun,
+  ScheduledTask,
+  ScheduledTaskRunStatus,
+} from '../types/scheduledTasks'
 import { JobStatusBadge } from './JobStatusBadge'
 import { activeClient } from '../lib/cliCommand'
 import { commandToDisplay, shellScript } from '../lib/jobForm'
@@ -405,7 +410,7 @@ export function JobRunsPanel({
   onJobChange,
 }: {
   appName: string
-  jobs?: { id: string; label: string }[]
+  jobs?: { id: string; label: string; task?: ScheduledTask }[]
   jobId?: string
   onJobChange?: (id: string) => void
 }) {
@@ -416,7 +421,9 @@ export function JobRunsPanel({
   const [since, setSince] = useState<string>(ALL)
   const [limit, setLimit] = useState(JOB_RUNS_PAGE)
   // A deleted job falls back to all jobs instead of a 404.
-  const selected = jobs.some((j) => j.id === jobId) ? jobId : ''
+  const selectedJob = jobs.find((j) => j.id === jobId)
+  const selected = selectedJob?.id ?? ''
+  const unfiltered = status === ALL && !grep && since === ALL
   const { data, isLoading, error, refetch } = useJobRuns(
     appName,
     selected,
@@ -612,9 +619,18 @@ export function JobRunsPanel({
             description={
               status === FAILURES
                 ? t('history.emptyFailures')
-                : status === ALL && !grep && since === ALL
+                : unfiltered
                   ? t('history.empty')
                   : t('history.emptyFiltered')
+            }
+            action={
+              unfiltered && selectedJob?.task ? (
+                <RunScheduledTaskButton
+                  key={selectedJob.id}
+                  appName={appName}
+                  task={selectedJob.task}
+                />
+              ) : undefined
             }
           />
         ) : (

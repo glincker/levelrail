@@ -373,7 +373,8 @@
       "move": "Mover para outro app",
       "park": "Desconectar (pausar)",
       "delete": "Excluir domínio",
-      "primary": "Primário"
+      "primary": "Primário",
+      "rename": "Renomear"
     },
     "flag": {
       "waf": "WAF ativado",
@@ -1157,6 +1158,13 @@
     "target": {
       "apps": "Apps",
       "staticSites": "Sites estáticos"
+    },
+    "rename": {
+      "title": "Renomear {{domain}}",
+      "body": "O comando adiciona o novo nome, espera até que ele responda por HTTPS, move as variáveis que contêm o nome antigo, reinicia o app, espera até que esteja saudável, depois redireciona o nome antigo e atualiza os monitores de disponibilidade. Ele para se não puder comprovar que o novo nome está tão protegido quanto o antigo ou que chega a este servidor.",
+      "newLabel": "Novo domínio",
+      "dryRun": "O comando abaixo tem --dry-run: mostra o plano e não altera nada. Remova para renomear.",
+      "copy": "Copiar comando"
     }
   },
   "parked": {
@@ -1819,5 +1827,57 @@
     "remove": "Remover arquivo",
     "removed": "{{file}} removido",
     "served_many": "{{count}} arquivos publicados"
+  },
+  "dnsHint": {
+    "label": "Status do DNS",
+    "checking": "Verificando DNS…",
+    "here": "Aponta para este servidor.",
+    "elsewhere": "Aponta para {{actual}}, mas este servidor é {{expected}}.",
+    "missing": "Ainda não há registro. Adicione:",
+    "unknown": "Não dá para saber: a consulta DNS falhou.",
+    "proxied": "Não dá para saber: há um proxy na frente deste nome.",
+    "noAddress": "Não dá para saber: o endereço deste servidor é desconhecido.",
+    "copy": "Copiar {{value}}",
+    "copied": "Copiado",
+    "more_one": "{{count}} nome a mais não verificado.",
+    "more_other": "{{count}} nomes a mais não verificados."
+  },
+  "expiry": {
+    "today": "Hoje",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "label": "Vencimento dos certificados em {{days}} dias",
+    "summary_one": "Vencimento: {{count}} certificado, {{expiring}} vencendo ou vencidos",
+    "summary_other": "Vencimento: {{count}} certificados, {{expiring}} vencendo ou vencidos",
+    "mark": {
+      "ok_one": "{{domain}}: resta {{count}} dia",
+      "ok_other": "{{domain}}: restam {{count}} dias",
+      "expiring_one": "{{domain}}: vence em breve, resta {{count}} dia",
+      "expiring_other": "{{domain}}: vence em breve, restam {{count}} dias",
+      "expired_one": "{{domain}}: venceu há {{count}} dia",
+      "expired_other": "{{domain}}: venceu há {{count}} dias"
+    },
+    "group": "{{count}} certificados, {{expired}} vencidos, {{expiring}} vencendo em breve",
+    "more": "e mais {{count}}"
+  },
+  "clientCert": {
+    "row": "Certificado de cliente",
+    "on": "Certificado de cliente obrigatório",
+    "off": "Sem certificado de cliente",
+    "refused": "CA ilegível, todos os visitantes são recusados",
+    "add": "Exigir certificado de cliente",
+    "manage": "Gerenciar",
+    "close": "Ocultar",
+    "caLabel": "Certificado da CA (PEM)",
+    "help": "Somente visitantes com um certificado assinado por esta CA conseguem se conectar. Cole certificados públicos, nunca uma chave privada. Os outros endereços do app não são cobertos.",
+    "keyPasted": "Isso contém uma chave privada. Cole apenas o certificado da CA.",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "remove": "Remover exigência",
+    "removeTitle": "Parar de exigir certificado em {{domain}}?",
+    "removeBody": "Qualquer pessoa que alcance {{domain}} poderá abri-lo sem certificado.",
+    "confirmTitle": "Exigir certificado de cliente em {{domain}}?",
+    "confirmBody": "Isso ativa o SNI estrito para todos os domínios deste servidor. Uma requisição cujo nome de servidor TLS difira do cabeçalho Host, ou que não envie nenhum (alguns proxies externos e verificações de saúde), é recusada com 421.",
+    "pending": "Salvo, mas a borda ainda não aplicou."
   }
 }

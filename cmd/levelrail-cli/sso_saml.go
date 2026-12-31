@@ -73,7 +73,7 @@ func (f *samlFlags) apply(fs *flag.FlagSet, req *apiclient.SAMLConnectionRequest
 
 func (c cliCtx) printSAML(conns ...apiclient.SAMLConnection) func() {
 	return func() {
-		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		tw := tabwriter.NewWriter(termWriter(c.stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tNAME\tENABLED\tCONFIGURED\tJIT\tACS URL")
 		for _, s := range conns {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%t\t%t\t%s\n", s.ID, s.Name, s.Enabled, s.Configured, s.JITProvisioning, s.SPACSURL)

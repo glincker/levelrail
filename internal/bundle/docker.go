@@ -13,16 +13,29 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
 // Runner runs one container CLI command and returns its combined output.
 type Runner func(ctx context.Context, args ...string) ([]byte, error)
 
-// ExecDocker runs the docker found on PATH.
+// ExecDocker runs the docker found on PATH, or podman on a Mac without docker.
 func ExecDocker(ctx context.Context, args ...string) ([]byte, error) {
 	// ref: d16d7ee6e3d2
-	return exec.CommandContext(ctx, "docker", args...).CombinedOutput() //nolint:gosec // fixed binary, argv only, refs validated
+	return exec.CommandContext(ctx, containerCLI(runtime.GOOS, exec.LookPath), args...).CombinedOutput() //nolint:gosec // fixed binaries, argv only, refs validated
+}
+
+// containerCLI keeps servers on docker: only a Mac falls back to podman.
+func containerCLI(goos string, lookPath func(string) (string, error)) string {
+	if goos == "darwin" {
+		if _, err := lookPath("docker"); err != nil {
+			if _, perr := lookPath("podman"); perr == nil {
+				return "podman"
+			}
+		}
+	}
+	return "docker"
 }
 
 // imageID is a store independent id: a hash of the layer diff ids, so the

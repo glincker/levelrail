@@ -81,7 +81,7 @@ func printBranchDeploysHuman(stdout io.Writer, prog, app string, out apiclient.B
 		}
 		return
 	}
-	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(stdout), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "BRANCH\tSLUG\tSTATUS\tCOMMIT\tDATABASE\tURL")
 	for _, d := range out.Deploys {
 		sha := d.HeadSHA

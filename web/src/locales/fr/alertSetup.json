@@ -134,7 +134,9 @@
     "loading": "Chargement",
     "empty": "Rien d'enregistré sur cette période.",
     "widen": "Remonter sur {{window}}",
-    "probable": "Cause probable (premier événement) :"
+    "probable": "Cause probable (premier échec) :",
+    "viewDeploys": "Voir les déploiements",
+    "openDiagnosis": "Ouvrir le diagnostic"
   },
   "presets": {
     "label": "Règles courantes",
@@ -150,6 +152,10 @@
         "label": "CPU élevé",
         "caption": "Plus de 80 % pendant 5 minutes"
       },
+      "db_size": {
+        "label": "Taille de la base",
+        "caption": "Une base de données dépasse 10 Gio"
+      },
       "oom_killed": {
         "label": "Mémoire épuisée",
         "caption": "Un conteneur est arrêté faute de mémoire"
@@ -161,6 +167,14 @@
       "node_disk_space": {
         "label": "Disque presque plein",
         "caption": "Un nœud manque d'espace disque"
+      },
+      "replica_lag": {
+        "label": "Retard de copie",
+        "caption": "Une copie en lecture prend du retard"
+      },
+      "backup_duration": {
+        "label": "Sauvegarde lente",
+        "caption": "Une sauvegarde prend beaucoup plus de temps que d'habitude"
       }
     },
     "description": "Partez d'une règle courante, ou choisissez Personnalisée pour l'un des neuf types. Chaque règle notifie de la même façon quand elle se déclenche."

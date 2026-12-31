@@ -14,6 +14,7 @@ var envRouteLine = regexp.MustCompile(`HandleFunc\("(PUT|POST|PATCH) (/[^"]*)"[^
 // envRouteCoverage lists mutating env or secret handlers with how they are covered.
 // A new route that mentions env or secret must be added here with a reason, so it cannot ship unvalidated.
 var envRouteCoverage = map[string]string{ //nolint:gosec // handler names, not credentials
+	"handleSetSecretDelivery":           "validated: checkEnvKeys; changes only how an existing secret variable is delivered, writes no key or value",
 	"handlePutAppEnv":                   "validated: checkEnvWrite",
 	"handleApplyEnvPlan":                "validated: validateEnvPlan and checkEnvWrite",
 	"handleSetSecretExpiry":             "exempt: sets only an expiry date on an existing secret, never a key or value",

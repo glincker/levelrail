@@ -37,7 +37,7 @@ func runAppsDeploysStages(prog string, args []string, stdout, stderr io.Writer, 
 			if jsonOut {
 				return writeJSONLine(stdout, e)
 			}
-			_, werr := fmt.Fprintln(stdout, e.Line)
+			_, werr := fmt.Fprintln(stdout, safeLogText(e.Line))
 			return werr
 		})
 		if err != nil && !errors.Is(err, context.Canceled) {
@@ -72,7 +72,7 @@ func printDeployStagesHuman(out io.Writer, res apiclient.DeployStages) {
 		_, _ = fmt.Fprintln(out, "no build stages recorded")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STAGE\tSTATUS\tSTARTED\tDURATION\tCACHE\tLOG")
 	for _, s := range res.Stages {
 		cache := "-"

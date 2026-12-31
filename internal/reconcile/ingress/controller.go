@@ -88,6 +88,9 @@ type ServiceStore interface {
 	// BYO TLS certs, there is no secret material here, so no resolver
 	// option is needed to actually enforce it.
 	ListDomainWAF(ctx context.Context) ([]store.DomainWAF, error)
+	// ListDomainClientCerts returns every domain that requires a client
+	// certificate, read fresh every pass.
+	ListDomainClientCerts(ctx context.Context) ([]store.DomainClientCert, error)
 	// ListDomainRedirects returns every domain currently configured to
 	// redirect to a target URL (migrations/0102), read fresh every
 	// Reconcile for the same reason ListDomainMaintenance is: an
@@ -1100,6 +1103,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain waf: %w", err)
 	}
+	clientCerts, err := c.clientCertHosts(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list domain client certs: %w", err)
+	}
 	redirectByDomain, err := c.domainRedirectByDomain(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain redirects: %w", err)
@@ -1727,6 +1734,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		PreviewWildcard:      c.previewWildcardFor(ctx, dnsGap),
 		LANDomain:            c.lanDomainFor(ctx, dnsGap),
 		TLSCertificates:      tlsCertOverrides,
+		ClientCerts:          clientCerts,
 		RequestStats:         c.requestStats,
 		HostApps:             appHostOwners(claimedHosts),
 		Firewall:             c.firewall,
@@ -1765,6 +1773,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 	ingress.PublishStableBackends(stableStates)
 	ingress.PublishBackends(routesOpts.Routes, routesOpts.HoldRoutes, routesOpts.WakeRoutes)
+	ingress.PublishRootOwners(routesOpts.Routes, appHostOwners(claimedHosts), routesOpts.RedirectRoutes)
 	for app, dial := range liveDials {
 		holdPass.Release(app, dial)
 	}

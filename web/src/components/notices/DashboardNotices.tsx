@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { toast } from '@/components/ui/toast'
 import {
   ArchiveRestoreGlassIcon,
   ArrowUpGlassIcon,
@@ -78,7 +79,14 @@ function useAutoUpdateNotice(): QuietNotice | null {
     dismissLabel: t('quiet.autoUpdate.dismiss'),
     dismissPending: dismiss.isPending,
     onDismiss: () => {
-      dismiss.mutate()
+      dismiss.mutate(undefined, {
+        onError: (err) => {
+          toast.add({
+            title: t('updates:quick.error', { message: err.message }),
+            type: 'error',
+          })
+        },
+      })
     },
   }
 }

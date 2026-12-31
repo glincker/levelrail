@@ -178,26 +178,38 @@ func (rt *Router) writeAutoPromote(w http.ResponseWriter, r *http.Request, st au
 			}
 		}
 	}
-	if err := rt.hideUnreadableTarget(r, s.TargetApp, &out); err != nil {
+	if err := rt.hideUnreadableTargets(r, s.TargetApp, &out); err != nil {
 		rt.internalError(w, "api: auto-promote: authorize target failed", err, slog.String("name", name))
 		return
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
-// hideUnreadableTarget drops target details the caller could not list themselves.
-func (rt *Router) hideUnreadableTarget(r *http.Request, target string, out *autoPromoteResource) error {
+// hideUnreadableTargets drops target details the caller could not list themselves. The last
+// result belongs to the target of that run, which can differ from the current one.
+func (rt *Router) hideUnreadableTargets(r *http.Request, target string, out *autoPromoteResource) error {
 	c, err := rt.newRefCaller(r)
 	if err != nil {
 		return err
 	}
 	ok, err := rt.refAllowed(r.Context(), c, AbilityRead, appRef(target))
-	if err != nil || ok {
+	if err != nil {
 		return err
 	}
-	out.TargetApp, out.Environment = "", ""
-	if out.Last != nil {
-		out.Last.TargetApp, out.Last.Detail, out.Last.ApprovalID = "", "", ""
+	if !ok {
+		out.TargetApp, out.Environment, out.Detail = "", "", ""
+	}
+	if out.Last == nil {
+		return nil
+	}
+	seen := false
+	if out.Last.TargetApp != "" {
+		if seen, err = rt.refAllowed(r.Context(), c, AbilityRead, appRef(out.Last.TargetApp)); err != nil {
+			return err
+		}
+	}
+	if !seen {
+		out.Last.TargetApp, out.Last.Detail, out.Last.ApprovalID, out.Last.ApprovalStatus = "", "", "", ""
 	}
 	return nil
 }

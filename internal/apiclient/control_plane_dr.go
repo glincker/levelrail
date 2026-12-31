@@ -57,6 +57,7 @@ type ControlPlaneDR struct {
 	DrillRunning            bool                    `json:"drill_running"`
 	Checklist               ControlPlaneDRChecklist `json:"checklist"`
 	Warnings                []ControlPlaneDRWarning `json:"warnings"`
+	Readiness               string                  `json:"readiness,omitempty"`
 	Copy                    *ControlPlaneCopy       `json:"copy,omitempty"`
 	GameDay                 *GameDayReport          `json:"game_day,omitempty"`
 	Replica                 *ControlPlaneReplica    `json:"replica,omitempty"`
