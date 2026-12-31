@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -56,6 +57,12 @@ export default function DomainMoveDialog({
       subtitle={t('subtitle')}
       keepOpenOnOutsidePress
     >
+      {earlier.isError && !earlier.data ? (
+        <LoadError
+          error={earlier.error}
+          onRetry={() => void earlier.refetch()}
+        />
+      ) : null}
       {moveId ? (
         <DomainMoveProgress id={moveId} onClose={onClose} />
       ) : (

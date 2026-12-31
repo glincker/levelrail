@@ -9,7 +9,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { CommonI18n } from '@/test/commonI18n'
+import { AllI18n } from '@/test/allI18n'
 import { EnvVarsForm } from './EnvVarsForm'
 
 type SaveFn = (vars: Record<string, string>, onSaved: () => void) => void
@@ -45,9 +45,9 @@ async function mount(onSave: SaveFn) {
   })
   await router.load()
   render(
-    <CommonI18n>
+    <AllI18n>
       <RouterProvider router={router} />
-    </CommonI18n>,
+    </AllI18n>,
   )
   await screen.findByText('leave')
 }

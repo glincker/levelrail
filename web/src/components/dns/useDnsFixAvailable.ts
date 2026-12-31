@@ -28,7 +28,7 @@ export function useDnsFixAvailable(app: string, domain: string): boolean {
   // Same key as the DNS wizard, so connecting an account refreshes both.
   const det = useQuery({
     queryKey: ['dns-setup', 'detect', domain],
-    queryFn: () => detectDnsProvider(domain),
+    queryFn: ({ signal }) => detectDnsProvider(domain, signal),
     enabled: !!app && !!domain,
     staleTime: 60_000,
     retry: false,

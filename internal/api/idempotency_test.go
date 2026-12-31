@@ -3,8 +3,9 @@ package api
 import (
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestIdempotencyKey_ReplaysAndDetectsConflict(t *testing.T) {
@@ -65,29 +66,29 @@ func TestPageSlice(t *testing.T) {
 }
 
 func TestIdempotency_PromoteAndRollbackRoutesReplay(t *testing.T) {
-	rt, db := newTestRouter(t)
-	cookie := loginTestSession(t, rt, db)
-	for _, path := range []string{
-		"/api/v1/apps/ghost/promote",
-		"/api/v1/apps/ghost/deploys/d1/rollback",
+	rt, db, cookie := newSafetyRouter(t, inspectResolver{})
+	seedPromotionFixture(t, db)
+	seedTarget(t, db, store.DeployAttempt{ID: "dep_old", Image: "nginx:1", ImageDigest: "sha256:aaa", DigestReason: store.DigestReasonResolved})
+	for _, tc := range []struct{ path, payload string }{
+		{"/api/v1/apps/web-staging/promote", `{"to":"env_prod","confirm":true}`},
+		{"/api/v1/apps/web/deploys/dep_old/rollback", `{}`},
 	} {
-		payload := `{}`
-		if strings.HasSuffix(path, "/promote") {
-			payload = `{"to":"x"}`
-		}
 		do := func() *httptest.ResponseRecorder {
-			req := authedRequest(t, cookie, http.MethodPost, path, payload)
-			req.Header.Set(headerIdempotencyKey, "route-key"+path)
+			req := authedRequest(t, cookie, http.MethodPost, tc.path, tc.payload)
+			req.Header.Set(headerIdempotencyKey, "route-key"+tc.path)
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, req)
 			return rec
 		}
 		first, second := do(), do()
+		if first.Code != http.StatusAccepted {
+			t.Errorf("%s: first = %d %s, want 202", tc.path, first.Code, first.Body.String())
+		}
 		if first.Header().Get(headerIdempotentReplayed) != "" {
-			t.Errorf("%s: first call marked replayed", path)
+			t.Errorf("%s: first call marked replayed", tc.path)
 		}
 		if second.Header().Get(headerIdempotentReplayed) != "true" || second.Code != first.Code {
-			t.Errorf("%s: second = %d replayed %q, want %d true", path, second.Code, second.Header().Get(headerIdempotentReplayed), first.Code)
+			t.Errorf("%s: second = %d replayed %q, want %d true", tc.path, second.Code, second.Header().Get(headerIdempotentReplayed), first.Code)
 		}
 	}
 }

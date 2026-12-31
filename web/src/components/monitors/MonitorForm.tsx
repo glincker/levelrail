@@ -189,51 +189,87 @@ function changedFields(
   return out
 }
 
-// With a monitor the form edits it inside a modal; without one it creates.
+// The settings of a duplicated monitor that the form has no field for.
+function hiddenSettings(m: Monitor): Partial<CreateMonitorInput> {
+  return {
+    ...(m.method ? { method: m.method } : {}),
+    ...(m.expect?.length ? { expect: m.expect } : {}),
+    ...(m.contains ? { contains: m.contains } : {}),
+    ...(m.follow_redirects ? { follow_redirects: true } : {}),
+    ...(m.link_confirm_failures
+      ? { link_confirm_failures: m.link_confirm_failures }
+      : {}),
+    ...(m.link_recovery_seconds
+      ? { link_recovery_seconds: m.link_recovery_seconds }
+      : {}),
+  }
+}
+
+// Header values and step bodies are write only, so a copy cannot carry them.
+function losesSecrets(m: Monitor): boolean {
+  return Boolean(
+    m.header_names?.length ||
+    m.steps?.some((s) => s.header_names?.length || s.has_body),
+  )
+}
+
+function initialLocations(monitor?: Monitor, copy?: Monitor): string[] {
+  const source = monitor ?? copy
+  if (source?.locations?.length) return source.locations
+  return copy?.node_id ? [copy.node_id] : [CONTROL_PLANE]
+}
+
+// With a monitor the form edits it inside a modal; without one it creates,
+// prefilled from duplicateOf when given.
 export function MonitorForm({
   monitor,
+  duplicateOf,
   onDone,
 }: {
   monitor?: Monitor
+  duplicateOf?: Monitor
   onDone: () => void
 }) {
+  const source = monitor ?? duplicateOf
   const { t } = useTranslation('monitors')
   const create = useCreateMonitor()
   const update = useUpdateMonitor()
   const test = useTestMonitor()
   const pending = create.isPending || update.isPending
-  const [kind, setKind] = useState<MonitorKind>(monitor?.kind ?? 'http')
-  const [url, setUrl] = useState(monitor?.url ?? '')
-  const [host, setHost] = useState(monitor?.host ?? '')
-  const [port, setPort] = useState(numberText(monitor?.port))
-  const [name, setName] = useState(monitor?.name ?? '')
-  const [nameTouched, setNameTouched] = useState(Boolean(monitor))
+  const [kind, setKind] = useState<MonitorKind>(source?.kind ?? 'http')
+  const [url, setUrl] = useState(source?.url ?? '')
+  const [host, setHost] = useState(source?.host ?? '')
+  const [port, setPort] = useState(numberText(source?.port))
+  const [name, setName] = useState(
+    duplicateOf
+      ? t('duplicate.name', { name: duplicateOf.name })
+      : (monitor?.name ?? ''),
+  )
+  const [nameTouched, setNameTouched] = useState(Boolean(source))
   const [interval, setIntervalValue] = useState(
-    String(monitor?.interval_seconds ?? DEFAULT_INTERVAL_SECONDS),
+    String(source?.interval_seconds ?? DEFAULT_INTERVAL_SECONDS),
   )
   const [timeout, setTimeoutValue] = useState(
-    String(monitor?.timeout_ms ?? DEFAULT_TIMEOUT_MS),
+    String(source?.timeout_ms ?? DEFAULT_TIMEOUT_MS),
   )
-  const [grace, setGrace] = useState(numberText(monitor?.grace_seconds))
-  const [warnDays, setWarnDays] = useState(numberText(monitor?.warn_days))
-  const [critDays, setCritDays] = useState(numberText(monitor?.crit_days))
+  const [grace, setGrace] = useState(numberText(source?.grace_seconds))
+  const [warnDays, setWarnDays] = useState(numberText(source?.warn_days))
+  const [critDays, setCritDays] = useState(numberText(source?.crit_days))
   const [created, setCreated] = useState<Monitor | null>(null)
-  const [statusLink, setStatusLink] = useState(monitor?.status_link ?? false)
-  const [sdkCheckIns, setSdkCheckIns] = useState(
-    monitor?.sdk_check_ins ?? false,
-  )
-  const [locations, setLocations] = useState<string[]>(
-    monitor?.locations?.length ? monitor.locations : [CONTROL_PLANE],
+  const [statusLink, setStatusLink] = useState(source?.status_link ?? false)
+  const [sdkCheckIns, setSdkCheckIns] = useState(source?.sdk_check_ins ?? false)
+  const [locations, setLocations] = useState<string[]>(() =>
+    initialLocations(monitor, duplicateOf),
   )
   const [steps, setSteps] = useState<StepDraft[]>(() =>
-    draftsFrom(monitor?.steps),
+    draftsFrom(source?.steps),
   )
   const built = buildSteps(steps, monitor?.steps)
   const [jsonChecks, setJsonChecks] = useState<CheckDraft[]>(() =>
-    checkDrafts(monitor?.json?.map((c) => ({ key: c.path, ...c }))),
+    checkDrafts(source?.json?.map((c) => ({ key: c.path, ...c }))),
   )
   const [headerChecks, setHeaderChecks] = useState<CheckDraft[]>(() =>
-    checkDrafts(monitor?.response_headers?.map((c) => ({ key: c.name, ...c }))),
+    checkDrafts(source?.response_headers?.map((c) => ({ key: c.name, ...c }))),
   )
   const [wsHeaders, setWsHeaders] = useState('')
   const [clearWsHeaders, setClearWsHeaders] = useState(false)
@@ -314,6 +350,7 @@ export function MonitorForm({
     : name || suggestMonitorName(autoNameUrl)
 
   const buildInput = (): CreateMonitorInput => ({
+    ...(duplicateOf?.kind === kind ? hiddenSettings(duplicateOf) : {}),
     name: effectiveName || (urlKind ? url : host || kind),
     kind,
     interval_seconds: Number(interval),
@@ -348,7 +385,7 @@ export function MonitorForm({
     (!hostKind || (Number(port) >= 1 && Number(port) <= 65535))
   // The command line form of an api monitor needs a steps file, so none is offered.
   const command =
-    !monitor && submittable && kind !== 'api'
+    !source && submittable && kind !== 'api'
       ? monitorCommand(activeClient(), buildInput())
       : null
 
@@ -448,7 +485,22 @@ export function MonitorForm({
         !monitor && 'rounded-lg border border-border bg-card p-3',
       )}
     >
-      {!monitor && kind !== 'api' ? (
+      {duplicateOf ? (
+        <div className="basis-full space-y-1 text-xs">
+          <p className="text-sm font-medium">
+            {t('duplicate.title', { name: duplicateOf.name })}
+          </p>
+          {losesSecrets(duplicateOf) ? (
+            <p role="alert" className="text-destructive">
+              {t('duplicate.secretsLost')}
+            </p>
+          ) : null}
+          {duplicateOf.kind === 'heartbeat' ? (
+            <p className="text-muted-foreground">{t('duplicate.newPingUrl')}</p>
+          ) : null}
+        </div>
+      ) : null}
+      {!source && kind !== 'api' ? (
         <div className="basis-full">
           <PasteToFill
             label={tp('monitor.label')}

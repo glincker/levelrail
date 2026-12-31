@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -305,7 +306,13 @@ export default function CliCommandCenter({
   const { t } = useTranslation('signIn', { useSuspense: false })
   const qc = useQueryClient()
   const p = useCliPairing()
-  const { data: rows, isPending, isError } = useCliTokenRows(true, p.live)
+  const {
+    data: rows,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useCliTokenRows(true, p.live)
   const apps = useAppListOptional()
   const brand = useBrand()
   const revoke = useRevokeToken()
@@ -435,9 +442,11 @@ export default function CliCommandCenter({
         ) : null}
       </div>
       {isError ? (
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t('cliModal.manage.loadFailed')}
-        </p>
+        <LoadError
+          title={t('cliModal.manage.loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : null}
       {hasRows ? (
         <ul

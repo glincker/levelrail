@@ -87,8 +87,8 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
     const enabled = existing?.enabled ?? true
     if (type !== 'syslog' && !target.trim()) {
       toast.add({
-        title: 'Target required.',
-        description: 'An HTTP drain needs a URL to POST log lines to.',
+        title: tp('logDrain.targetRequired'),
+        description: tp('logDrain.httpNeedsUrl'),
         type: 'error',
       })
       return
@@ -106,14 +106,16 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
           setHeaderValue('')
           setToken('')
           toast.add({
-            title: enabled ? 'Log drain saved.' : 'Log drain paused.',
-            description: `${app.name}'s logs ${enabled ? 'now forward to' : 'are configured for, but not currently sent to,'} this sink.`,
+            title: enabled ? tp('logDrain.saved') : tp('logDrain.paused'),
+            description: enabled
+              ? tp('logDrain.forwarding', { app: app.name })
+              : tp('logDrain.configuredNotSent', { app: app.name }),
             type: 'success',
           })
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not save log drain.',
+            title: tp('logDrain.saveFailed'),
             description: error.message,
             type: 'error',
           })
@@ -134,14 +136,14 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
         setIndex('')
         setUsername('')
         toast.add({
-          title: 'Log drain removed.',
-          description: `${app.name}'s logs are no longer forwarded externally.`,
+          title: tp('logDrain.removed'),
+          description: tp('logDrain.noLonger', { app: app.name }),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not remove log drain.',
+          title: tp('logDrain.removeFailed'),
           description: error.message,
           type: 'error',
         })
@@ -152,11 +154,8 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Log drain</CardTitle>
-        <CardDescription>
-          Forward this app&apos;s container logs to an external HTTP endpoint or
-          syslog server, in addition to the built-in log store above.
-        </CardDescription>
+        <CardTitle>{tp('logDrain.title')}</CardTitle>
+        <CardDescription>{tp('logDrain.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ExistingDestinations appName={app.name} />
@@ -178,16 +177,16 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">
                   {existing.type === 'http'
-                    ? 'HTTP webhook'
+                    ? tp('logDrain.httpWebhook')
                     : existing.type === 'splunk'
                       ? tp('logDrain.typeSplunk')
                       : existing.type === 'elasticsearch'
                         ? tp('logDrain.typeElasticsearch')
-                        : 'Syslog'}
+                        : tp('logDrain.syslog')}
                 </p>
                 <TruncatedText
                   as="p"
-                  text={existing.target || 'local syslog daemon'}
+                  text={existing.target || tp('logDrain.localSyslog')}
                   className="truncate text-sm text-muted-foreground"
                 />
               </div>
@@ -205,7 +204,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                   {
                     onError: (error) => {
                       toast.add({
-                        title: 'Could not update log drain.',
+                        title: tp('logDrain.updateFailed'),
                         description: error.message,
                         type: 'error',
                       })
@@ -214,7 +213,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                 )
               }}
               disabled={pending}
-              aria-label="Log drain enabled"
+              aria-label={tp('logDrain.enabledAria')}
             />
           </div>
         ) : null}
@@ -222,7 +221,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
         <div className="space-y-3">
           <Field>
             <FieldLabel htmlFor="log-drain-type">
-              {fields.label('type', 'Sink type')}
+              {fields.label('type', tp('logDrain.sinkType'))}
             </FieldLabel>
             <Select
               value={type}
@@ -236,8 +235,10 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="http">HTTP webhook</SelectItem>
-                <SelectItem value="syslog">Syslog</SelectItem>
+                <SelectItem value="http">
+                  {tp('logDrain.httpWebhook')}
+                </SelectItem>
+                <SelectItem value="syslog">{tp('logDrain.syslog')}</SelectItem>
                 <SelectItem value="splunk">
                   {tp('logDrain.typeSplunk')}
                 </SelectItem>
@@ -250,12 +251,18 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
           <Field>
             <FieldLabel htmlFor="log-drain-target">
               {type === 'http'
-                ? fields.label('target_http', 'Endpoint URL')
+                ? fields.label('target_http', tp('logDrain.endpointUrl'))
                 : type === 'splunk'
-                  ? fields.label('target_splunk', 'HEC endpoint URL')
+                  ? fields.label('target_splunk', tp('logDrain.hecUrl'))
                   : type === 'elasticsearch'
-                    ? fields.label('target_elasticsearch', 'Cluster URL')
-                    : fields.label('target_syslog', 'Syslog address')}
+                    ? fields.label(
+                        'target_elasticsearch',
+                        tp('logDrain.clusterUrl'),
+                      )
+                    : fields.label(
+                        'target_syslog',
+                        tp('logDrain.syslogAddress'),
+                      )}
             </FieldLabel>
             <Input
               id="log-drain-target"
@@ -266,7 +273,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                     ? 'https://splunk.example.com:8088'
                     : type === 'elasticsearch'
                       ? 'https://search.example.com:9200'
-                      : 'udp://logs.example.com:514 (blank for local)'
+                      : tp('logDrain.udpPlaceholder')
               }
               value={target}
               onChange={(e) => {
@@ -276,12 +283,12 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
             />
             <FieldDescription>
               {type === 'http'
-                ? 'Each batch of log lines is POSTed here as a JSON array.'
+                ? tp('logDrain.postedHint')
                 : type === 'splunk'
                   ? tp('logDrain.splunkHint')
                   : type === 'elasticsearch'
                     ? tp('logDrain.elasticsearchHint')
-                    : 'network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.'}
+                    : tp('logDrain.syslogHint')}
             </FieldDescription>
           </Field>
           {type === 'http' ? (
@@ -295,7 +302,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               <CollapsiblePanel className="space-y-3 pt-3">
                 <Field>
                   <FieldLabel htmlFor="log-drain-header-name">
-                    {fields.label('header_name', 'Auth header name')}
+                    {fields.label('header_name', tp('logDrain.authHeaderName'))}
                   </FieldLabel>
                   <Input
                     id="log-drain-header-name"
@@ -309,7 +316,10 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="log-drain-header-value">
-                    {fields.label('header_value', 'Auth header value')}
+                    {fields.label(
+                      'header_value',
+                      tp('logDrain.authHeaderValue'),
+                    )}
                   </FieldLabel>
                   <Input
                     id="log-drain-header-value"
@@ -332,7 +342,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
           {type === 'elasticsearch' ? (
             <Field>
               <FieldLabel htmlFor="log-drain-username">
-                {fields.label('username', 'Username')}
+                {fields.label('username', tp('logDrain.username'))}
               </FieldLabel>
               <Input
                 id="log-drain-username"
@@ -351,8 +361,8 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               <Field>
                 <FieldLabel htmlFor="log-drain-token">
                   {type === 'elasticsearch'
-                    ? fields.label('credential', 'Password or API key')
-                    : fields.label('token', 'HEC token')}
+                    ? fields.label('credential', tp('logDrain.password'))
+                    : fields.label('token', tp('logDrain.hecToken'))}
                 </FieldLabel>
                 <Input
                   id="log-drain-token"
@@ -374,8 +384,11 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               <Field>
                 <FieldLabel htmlFor="log-drain-index">
                   {type === 'elasticsearch'
-                    ? fields.label('index_elasticsearch', 'Index name')
-                    : fields.label('index', 'Index')}
+                    ? fields.label(
+                        'index_elasticsearch',
+                        tp('logDrain.indexName'),
+                      )
+                    : fields.label('index', tp('logDrain.index'))}
                 </FieldLabel>
                 <Input
                   id="log-drain-index"
@@ -397,10 +410,10 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
             >
               <ExternalLinkGlassIcon className="size-5" aria-hidden="true" />
               {setLogDrain.isPending
-                ? 'Saving...'
+                ? tp('logDrain.saving')
                 : existing
-                  ? 'Update'
-                  : 'Save'}
+                  ? tp('logDrain.update')
+                  : tp('logDrain.save')}
             </Button>
             {existing ? (
               <Button
@@ -412,7 +425,9 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                   setConfirmingRemove(true)
                 }}
               >
-                {clearLogDrain.isPending ? 'Removing...' : 'Remove'}
+                {clearLogDrain.isPending
+                  ? tp('logDrain.removing')
+                  : tp('logDrain.remove')}
               </Button>
             ) : null}
           </div>

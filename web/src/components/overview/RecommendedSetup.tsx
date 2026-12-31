@@ -38,6 +38,7 @@ export function RecommendedSetup({
   latest?: DeployAttempt
   onHide: () => void
 }) {
+  useTranslation('overviewSuggestions', { useSuspense: false })
   const { t } = useTranslation('appAccess')
   const { t: tList } = useTranslation('backupPlaces')
   const [open, setOpen] = useState(false)

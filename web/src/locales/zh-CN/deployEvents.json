@@ -158,5 +158,12 @@
       "stability": "稳定性检查",
       "drain": "排空旧容器"
     }
+  },
+  "drawerActions": {
+    "rollback": "回滚到此版本",
+    "cancel": "取消",
+    "promote": "晋级",
+    "redeploy": "重新部署",
+    "compare": "比较"
   }
 }

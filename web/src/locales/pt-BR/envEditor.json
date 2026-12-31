@@ -399,5 +399,54 @@
     "removeDescription": "O app deixa de receber esta variável após reiniciar ou reimplantar. Nada muda no Vault.",
     "removeConfirm": "Remover referência",
     "removing": "Removendo..."
+  },
+  "overrideForm": {
+    "envVar": "Variável de ambiente",
+    "value": "Valor",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "keyRequired": "A chave é obrigatória",
+    "valueRequired": "O valor é obrigatório"
+  },
+  "branchOverrides": {
+    "title": "Substituições de variáveis por branch",
+    "description": "Substitui o valor de uma variável apenas quando uma prévia é criada a partir de um branch que corresponde a um padrão abaixo (nome exato ou glob de shell como <code>release/*</code>), com prioridade sobre as variáveis do app e sobre qualquer substituição geral de prévia. Não afeta a implantação em execução, e branches sem correspondência herdam normalmente.",
+    "hidden": "oculto",
+    "removeAria": "Remover {{key}} de {{branch}}",
+    "pattern": "Branch ou padrão",
+    "patternRequired": "O padrão de branch é obrigatório",
+    "valuePlaceholder": "valor específico do branch",
+    "secret": "Armazenar criptografado (segredo); nunca mais exibido após salvar",
+    "saved": "Substituição do branch salva."
+  },
+  "previewOverrides": {
+    "title": "Substituições de variáveis de prévia",
+    "description": "Substitui o valor de uma variável apenas quando um ambiente de prévia é criado para um pull request, sem afetar a implantação em execução. As demais variáveis são herdadas normalmente.",
+    "removeAria": "Remover {{key}}",
+    "value": "Valor somente para prévia",
+    "saved": "Substituição de prévia salva."
+  },
+  "sharedChanged": {
+    "message": "Essas variáveis mudaram desde que você as abriu. Recarregue e salve novamente.",
+    "reload": "Recarregar"
+  },
+  "form": {
+    "variableName": "Nome da variável",
+    "variableValue": "Valor da variável",
+    "valuePlaceholder": "valor",
+    "removeVariable": "Remover variável",
+    "inherited": "Herdadas de um nível compartilhado, não fazem parte das variáveis próprias deste app",
+    "addVariable": "Adicionar variável",
+    "sharedAria": "Referenciar uma variável compartilhada",
+    "sharedPlaceholder": "Referenciar variável compartilhada...",
+    "sharedSecret": ", segredo",
+    "save": "Salvar variáveis"
+  },
+  "shared": {
+    "title": "Variáveis de ambiente compartilhadas",
+    "empty": "Nenhuma variável de ambiente compartilhada.",
+    "organization": "Herdadas por todos os projetos desta organização e, por extensão, por todos os apps deles. Um projeto ou app que declare a mesma chave substitui o valor definido aqui.",
+    "project": "Herdadas por todos os apps deste projeto, substituindo as variáveis compartilhadas da organização. Um ambiente ou app que declare a mesma chave substitui o valor definido aqui.",
+    "environment": "Herdadas por todos os apps marcados com este ambiente, substituindo as variáveis compartilhadas do projeto. Um app que declare a mesma chave substitui o valor definido aqui."
   }
 }

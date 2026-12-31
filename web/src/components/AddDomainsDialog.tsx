@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Suspense, lazy, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -223,6 +224,9 @@ function ResultRow({
             <DomainDiagnosePanel domain={outcome.domain} />
           </Suspense>
         </div>
+      ) : null}
+      {check.isError && !check.data ? (
+        <LoadError error={check.error} onRetry={() => void check.refetch()} />
       ) : null}
       {open ? (
         <div className="mt-2">

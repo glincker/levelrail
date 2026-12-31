@@ -1,7 +1,7 @@
 // Release-embed step: run after `vite build` and the bundle checks. Keeps only
-// .br/.gz siblings of compressible files so the Go binary embeds less; the
-// server (web/static.go) rebuilds the raw bytes from .gz for clients with no encoding.
-import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
+// .br siblings of compressible files so the Go binary embeds less; the server
+// (web/static.go) rebuilds raw and gzip bodies from .br for clients without br.
+import { brotliCompressSync, constants } from 'node:zlib'
 import {
   existsSync,
   readdirSync,
@@ -40,7 +40,7 @@ function walk(dir) {
 const dist = path.resolve(process.argv[2] ?? 'dist')
 if (
   !existsSync(path.join(dist, 'index.html')) &&
-  !existsSync(path.join(dist, 'index.html.gz'))
+  !existsSync(path.join(dist, 'index.html.br'))
 ) {
   console.error(
     `pack-embed: ${dist} has no index.html, run the web build first`,
@@ -55,9 +55,6 @@ for (const file of walk(dist)) {
   if (!COMPRESSIBLE.has(path.extname(file).toLowerCase())) continue
   if (!existsSync(file) || statSync(file).size < MIN_BYTES) continue
   const data = readFileSync(file)
-  // level 9 and the zero mtime zlib writes keep the output reproducible.
-  const gz = gzipSync(data, { level: 9 })
-  writeFileSync(`${file}.gz`, gz)
   if (!existsSync(`${file}.br`)) {
     const br = brotliCompressSync(data, {
       params: {
@@ -70,8 +67,8 @@ for (const file of walk(dist)) {
   rmSync(file)
   packed++
   before += data.length
-  after += gz.length + statSync(`${file}.br`).size
+  after += statSync(`${file}.br`).size
 }
 console.log(
-  `pack-embed: ${packed} files packed, ${(before / 1e6).toFixed(1)} MB raw -> ${(after / 1e6).toFixed(1)} MB br+gz`,
+  `pack-embed: ${packed} files packed, ${(before / 1e6).toFixed(1)} MB raw -> ${(after / 1e6).toFixed(1)} MB br`,
 )

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"sort"
@@ -271,6 +272,26 @@ type composeStackListItem struct {
 	TemplateID string `json:"template_id,omitempty"`
 }
 
+type appMembersBatcher interface {
+	ListServicesByApps(ctx context.Context, appIDs []string) (map[string][]store.DesiredService, error)
+}
+
+// composeStackMembers reads the members of every stack in one query where the store can.
+func (rt *Router) composeStackMembers(ctx context.Context, ids []string) (map[string][]store.DesiredService, error) {
+	if b, ok := rt.appGroups.(appMembersBatcher); ok {
+		return b.ListServicesByApps(ctx, ids)
+	}
+	out := make(map[string][]store.DesiredService, len(ids))
+	for _, id := range ids {
+		services, err := rt.appGroups.ListServicesByApp(ctx, id)
+		if err != nil {
+			return nil, fmt.Errorf("app %q: %w", id, err)
+		}
+		out[id] = services
+	}
+	return out, nil
+}
+
 // handleListComposeStacks handles GET /api/v1/compose: every app deployed from a compose file.
 func (rt *Router) handleListComposeStacks(w http.ResponseWriter, r *http.Request) {
 	revs := rt.composeRevisionStore()
@@ -283,16 +304,14 @@ func (rt *Router) handleListComposeStacks(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: compose: list stacks failed", err)
 		return
 	}
-	stacks := make(map[string][]store.DesiredService, len(ids))
+	stacks, err := rt.composeStackMembers(r.Context(), ids)
+	if err != nil {
+		rt.internalError(w, "api: compose: list services failed", err)
+		return
+	}
 	var names []string
 	for _, id := range ids {
-		services, err := rt.appGroups.ListServicesByApp(r.Context(), id)
-		if err != nil {
-			rt.internalError(w, "api: compose: list services failed", err, slog.String("app", id))
-			return
-		}
-		stacks[id] = services
-		for _, s := range services {
+		for _, s := range stacks[id] {
 			names = append(names, applicationControllerName(s.Name))
 		}
 	}

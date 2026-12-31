@@ -51,8 +51,8 @@ function AlertsPage() {
           <BellRingGlassIcon className="size-5" aria-hidden="true" />
         </div>
         <PageHeader
-          title="Alerts"
-          description="History of every firing, plus silences and recurring maintenance windows. Muted alerts keep evaluating and stay in history."
+          title={t('pageUi.title')}
+          description={t('pageUi.description')}
           actions={
             <Link
               to="/recover"
@@ -146,10 +146,12 @@ function AlertsPage() {
                 <Badge variant="muted">{unread}</Badge>
               ) : null}
             </TabsTrigger>
-            <TabsTrigger value="history">History</TabsTrigger>
+            <TabsTrigger value="history">{t('pageUi.history')}</TabsTrigger>
             <TabsTrigger value="routing">{tr('tab')}</TabsTrigger>
-            <TabsTrigger value="silences">Silences</TabsTrigger>
-            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
+            <TabsTrigger value="silences">{t('pageUi.silences')}</TabsTrigger>
+            <TabsTrigger value="maintenance">
+              {t('pageUi.maintenance')}
+            </TabsTrigger>
             <TabsTrigger value="defaults">{t('defaults.tab')}</TabsTrigger>
             <TabsTrigger value="tuning">{tt('tab')}</TabsTrigger>
           </TabsList>

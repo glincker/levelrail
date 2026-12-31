@@ -30,6 +30,7 @@ import { BetaBadge } from './BetaBadge'
 import { useDatabase, useDatabaseStatus } from '../queries/databases'
 import { useExplorerCapabilities } from '../queries/databaseViewer'
 import { summarizeDatabaseStatus } from '../lib/databaseStatus'
+import { statusText } from '../lib/statusText'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MONITORING_PATHS = ['/metrics', '/logs', '/slow-queries']
@@ -47,6 +48,7 @@ export function DatabaseScopedSidebar({ name }: { name: string }) {
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const caps = useExplorerCapabilities(name).data
+  useTranslation('statusText', { useSuspense: false })
   const status = summarizeDatabaseStatus(conditions, database.sleeping)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const is = (suffix: string) => pathname.endsWith(suffix)
@@ -90,7 +92,7 @@ export function DatabaseScopedSidebar({ name }: { name: string }) {
             className="truncate font-semibold text-sidebar-foreground"
           />
           <Badge variant={status.variant} className="shrink-0">
-            {status.label}
+            {statusText(status.label)}
           </Badge>
         </SidebarGroupLabel>
         <SidebarGroupContent>

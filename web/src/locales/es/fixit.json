@@ -319,5 +319,17 @@
     "keySaved": "{{name}} guardado como secreto. Consérvalo: cambiarlo más tarde invalida las sesiones y los datos cifrados.",
     "keyExists": "{{name}} ya está definido, así que no se ha reemplazado.",
     "addVolume": "Añadir un volumen en {{path}}"
+  },
+  "causeUi": {
+    "high": "Confianza alta",
+    "possible": "Posible causa",
+    "applied": "Corrección aplicada.",
+    "hide": "Ocultar vista previa",
+    "preview": "Ver corrección",
+    "valueFor": "Valor de {{field}}",
+    "value": "Valor",
+    "redeploy": "Redesplegar después de aplicar",
+    "applying": "Aplicando...",
+    "apply": "Aplicar corrección"
   }
 }

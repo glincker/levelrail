@@ -1466,7 +1466,24 @@
       "title": "Désactiver le registre intégré ?",
       "body": "Les apps ne pourront plus y envoyer ni y récupérer d’images. La réactivation crée un nouveau mot de passe, les docker login existants cessent de fonctionner.",
       "action": "Désactiver le registre"
-    }
+    },
+    "running": "En cours d’exécution",
+    "error": "Erreur",
+    "stopped": "Arrêté",
+    "hostRequired": "Un nom d’hôte est requis pour activer le registre intégré.",
+    "saved": "Paramètres du registre enregistrés.",
+    "disabledToast": "Registre désactivé.",
+    "intro": "Exécute le conteneur du registre et l’expose via l’hôte configuré.",
+    "enabledLabel": "Registre de conteneurs activé",
+    "host": "Hôte",
+    "hostHint": "Avec un seul nœud, tout nom d’hôte qui pointe vers cette machine convient. Avec plusieurs nœuds, utilisez un nom résoluble sur le mesh WireGuard pour que chaque nœud puisse l’atteindre.",
+    "credentials": "Nom d’utilisateur : <code>{{username}}</code>. Le mot de passe a été affiché une seule fois à la première activation du registre. Désactivez puis réactivez pour en générer un nouveau.",
+    "copyNow": "Copiez ce mot de passe maintenant.",
+    "notShownAgain": "Il ne sera plus affiché.",
+    "copied": "Copié",
+    "copy": "Copier",
+    "disable": "Désactiver",
+    "disabling": "Désactivation..."
   },
   "backupCopies": {
     "title": "Second emplacement",
@@ -1824,6 +1841,10 @@
     }
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "Connectez-vous avec un compte utilisateur",
+      "body": "La double authentification, les clés d'accès et le mot de passe nécessitent un compte utilisateur. Une session par lien de connexion ne peut pas les modifier."
+    },
     "title": "Compte",
     "profile": {
       "emailVerified": "Vérifiée",
@@ -2973,6 +2994,24 @@
     "empty": {
       "title": "Aucune destination de stockage",
       "description": "Connectez AWS S3, Cloudflare R2, Backblaze B2, MinIO, Wasabi, n'importe quel compartiment compatible S3 ou un nœud enregistré pour stocker les sauvegardes, les archives et les exports."
+    },
+    "testFailed": "Impossible de tester « {{name}} ».",
+    "testing": "Test en cours...",
+    "testButton": "Tester",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteBody": "La connexion est supprimée. Les objets déjà présents dans le bucket ne sont pas effacés. Les politiques d’archivage des journaux qui l’utilisent doivent d’abord être supprimées.",
+    "cancel": "Annuler",
+    "disconnected": "« {{name}} » déconnecté.",
+    "deleting": "Suppression...",
+    "columnName": "Nom",
+    "columnProvider": "Fournisseur",
+    "columnBucket": "Bucket",
+    "columnRegion": "Région / point d’accès",
+    "columnPolicies": "Politiques d’archivage",
+    "probe": {
+      "ok": "ok",
+      "failed": "échec"
     }
   },
   "controlPlaneDrKeygen": {
@@ -4152,5 +4191,86 @@
     "failed": "Enregistré, mais le test de {{name}} a échoué",
     "retry": "Retester",
     "close": "Fermer"
+  },
+  "createStorage": {
+    "connected": "Destination de stockage \"{{name}}\" connectée.",
+    "addButton": "Ajouter une destination",
+    "title": "Ajouter une destination de stockage",
+    "subtitle": "Un bucket compatible S3 pour les archives de journaux et les sauvegardes. Les identifiants sont chiffrés et ne sont plus jamais affichés.",
+    "name": "Nom",
+    "namePlaceholder": "p. ex. log-archive",
+    "bucket": "Bucket",
+    "endpointBecomes": "Le point de terminaison devient https://<account-id>.r2.cloudflarestorage.com.",
+    "endpoint": "Point de terminaison",
+    "privateEndpoints": "Les points de terminaison sur des réseaux privés sont bloqués, sauf si le plan de contrôle définit APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.",
+    "region": "Région",
+    "notConfiguredTitle": "Le stockage n’est pas configuré sur ce serveur",
+    "notConfiguredBody": "Définissez APP_MASTER_KEY et redémarrez le plan de contrôle pour que les identifiants puissent être chiffrés.",
+    "optional": "(facultatif)",
+    "virtualHosted": "Utiliser l’adressage de type hôte virtuel au lieu du style chemin",
+    "testFirst": "Tester la connexion avant d’enregistrer (écrit puis supprime un objet de test)",
+    "connecting": "Connexion...",
+    "connect": "Connecter",
+    "cancel": "Annuler"
+  },
+  "githubCard": {
+    "connected": "Connecté",
+    "disconnectTitle": "Déconnecter la GitHub App ?",
+    "disconnectBody": "Le plan de contrôle n’utilisera plus l’App pour lister les dépôts ou les branches. Cela ne supprime ni ne désinstalle l’App sur GitHub ; retirez-la depuis github.com/settings/apps si vous voulez la supprimer entièrement.",
+    "disconnected": "GitHub App déconnectée.",
+    "disconnectFailed": "Impossible de déconnecter la GitHub App.",
+    "accounts": "Comptes connectés",
+    "accountsFailed": "Impossible de charger les comptes connectés.",
+    "noAccounts": "Aucun compte connecté pour le moment.",
+    "disconnectAccountTitle": "Déconnecter {{account}} ?",
+    "disconnectAccountBody": "Le plan de contrôle ne pourra plus parcourir ni déployer les dépôts de {{account}}. Refusé tant qu’une source git pointe vers l’un de ses dépôts.",
+    "accountDisconnected": "{{account}} déconnecté.",
+    "accountDisconnectFailed": "Impossible de déconnecter {{account}}.",
+    "suspendedBadge": "suspendue sur GitHub",
+    "notFoundBadge": "installation introuvable",
+    "asAccount": "en tant que {{account}}",
+    "notInstalledBadge": "pas encore installée",
+    "suspendedHelp": "GitHub signale que cette installation est suspendue. Les builds et le parcours des dépôts échoueront jusqu’à ce qu’un administrateur la réactive depuis la page de l’App sur GitHub.",
+    "notFoundHelp": "GitHub n’a plus trace de cette installation, probablement parce qu’elle y a été désinstallée. Déconnectez puis réinstallez l’App pour rétablir l’accès aux dépôts privés."
+  },
+  "appAlerts": {
+    "history": "Historique des alertes",
+    "hint": "Chaque déclenchement et résolution pour cette application, et si la notification a été envoyée, mise en sourdine, groupée, inhibée ou a échoué."
+  },
+  "vaultCard": {
+    "addressRequired": "Une adresse Vault est requise pour activer Vault.",
+    "roleRequired": "Un identifiant de rôle est requis pour AppRole.",
+    "secretIdRequired": "Un Secret ID est requis la première fois que Vault est activé avec AppRole.",
+    "tokenRequired": "Un jeton Vault est requis lors de la première activation de Vault.",
+    "enableDescription": "Résoudre les variables app.yaml adossées à Vault à la création du conteneur.",
+    "enabledLabel": "Vault activé",
+    "address": "Adresse Vault",
+    "authMethod": "Méthode d'authentification",
+    "token": "Jeton",
+    "roleId": "Identifiant de rôle",
+    "roleIdHelp": "Non sensible en soi ; affiché ici en clair.",
+    "secretId": "Secret ID",
+    "vaultToken": "Jeton Vault",
+    "paste": "Collez un identifiant",
+    "configured": "Un identifiant est déjà configuré. Laissez vide pour le conserver.",
+    "none": "Aucun identifiant défini.",
+    "namespace": "Namespace (facultatif)",
+    "namespacePlaceholder": "Namespace Vault Enterprise, le cas échéant",
+    "mountPath": "Chemin de montage KV v2",
+    "disconnect": "Déconnecter",
+    "disconnecting": "Déconnexion..."
+  },
+  "orgPage": {
+    "name": "Nom",
+    "created": "Créé",
+    "back": "Retour aux organisations"
+  },
+  "connectionCard": {
+    "configured": "Configuré",
+    "authorized": "autorisé",
+    "notAuthorized": "pas encore autorisé",
+    "disconnect": "Déconnecter",
+    "disconnecting": "Déconnexion...",
+    "cancel": "Annuler"
   }
 }

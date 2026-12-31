@@ -1,0 +1,37 @@
+{
+  "severity": {
+    "critical": "{{count}} kritisch",
+    "high": "{{count}} hoch",
+    "medium": "{{count}} mittel",
+    "low": "{{count}} niedrig",
+    "unknown": "{{count}} unbekannt"
+  },
+  "clean": "Keine bekannten Schwachstellen",
+  "gate": {
+    "allow": "Zugelassen",
+    "warn": "Mit Warnung freigegeben",
+    "block": "Blockiert, die vorherige Version läuft weiter",
+    "override": "Durch Operator-Übersteuerung freigegeben"
+  },
+  "noLicense": "{{count}} ohne Lizenz",
+  "noLicenseData": "Keine Lizenzdaten",
+  "scanFailed": "Der letzte Scan ist fehlgeschlagen: {{error}}",
+  "unknownError": "unbekannter Fehler",
+  "notScanned": "Noch nicht gescannt.",
+  "fixedIn": "behoben in {{version}}",
+  "noFix": "noch keine Behebung",
+  "noSbom": "Für dieses Deployment wurde keine Software-Stückliste erfasst. SBOMs entstehen bei Dockerfile-Builds, wenn der Server <code>APP_BUILD_ATTEST=true</code> setzt.",
+  "loadError": "Die Software-Stückliste konnte nicht geladen werden.",
+  "serverOff": "Scans sind auf diesem Server deaktiviert.",
+  "appOff": "Aktivieren Sie Scans in den Deployment-Einstellungen, um dieses Deployment zu scannen.",
+  "deploySettings": "Deployment-Einstellungen",
+  "scanFinished": "Scan abgeschlossen.",
+  "scanFailedTitle": "Scan fehlgeschlagen.",
+  "packages": "Pakete",
+  "licenses": "Lizenzen",
+  "provenance": "Herkunftsnachweis erfasst",
+  "scanning": "Wird gescannt",
+  "scanNow": "Jetzt scannen",
+  "about": "Über das Scannen",
+  "aboutBody": "Führt den Scanner in einem kurzlebigen Container gegen die SBOM dieses Deployments aus. Der erste Scan lädt das Scanner-Image und seine Schwachstellendatenbank und kann einige Minuten dauern."
+}

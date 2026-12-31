@@ -164,5 +164,20 @@
     "body": "{{container}} se detiene y vuelve a arrancar. Las demás instancias siguen en marcha.",
     "pending": "Reiniciando",
     "done": "{{container}} reiniciado"
+  },
+  "declaredNetworks": {
+    "title": "Redes declaradas",
+    "description": "Del archivo Compose. Añaden subredes, direcciones y alias, y no aíslan los servicios.",
+    "subnet": "Subred",
+    "gateway": "Puerta de enlace",
+    "address": "Dirección fija",
+    "aliases": "Alias",
+    "blocked": "Versión bloqueada: {{reason}}",
+    "status": {
+      "applied": "Aplicada",
+      "pending": "Pendiente",
+      "blocked": "Bloqueada",
+      "unknown": "Desconocido"
+    }
   }
 }

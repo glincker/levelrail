@@ -602,5 +602,143 @@
       "removed": "Removed",
       "same": "No change"
     }
+  },
+  "summaryTiles": {
+    "label": "Pipeline summary",
+    "running": "Running",
+    "failed": "Failed (24h)",
+    "waiting": "Waiting approval",
+    "success": "Success rate (24h)"
+  },
+  "editor": {
+    "problems": "Validation problems",
+    "line": "line {{line}}:",
+    "yaml": "Pipeline YAML",
+    "loadFailed": "Pipeline could not be loaded",
+    "retry": "Retry",
+    "saved": "Pipeline saved.",
+    "editTitle": "Edit {{name}}",
+    "newTitle": "New pipeline",
+    "back": "Back to pipelines",
+    "nameLabel": "Name (defaults to the name in the file)",
+    "valid": "Valid",
+    "jobs": ", {{jobs}} jobs",
+    "checking": "Checking...",
+    "saving": "Saving...",
+    "save": "Save pipeline"
+  },
+  "oidc": {
+    "body": "Jobs can mint OIDC tokens for cloud provider federation (AWS IAM, GCP workload identity, Vault). Wire this JWKS URL to the provider's trust policy.",
+    "guide": "Setup guide",
+    "copied": "Copied",
+    "copy": "Copy"
+  },
+  "overviewFilters": {
+    "running": "Running",
+    "failed": "Failed",
+    "succeeded": "Succeeded",
+    "cancelled": "Cancelled",
+    "waiting_approval": "Needs approval",
+    "held": "Held",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "app": "App",
+    "allApps": "All apps",
+    "trigger": "Trigger",
+    "allTriggers": "All triggers",
+    "name": "Pipeline name"
+  },
+  "runGraph": {
+    "runs": "{{total}} runs",
+    "label": "Pipeline jobs and their dependencies"
+  },
+  "runsTable": {
+    "run": "Run",
+    "status": "Status",
+    "trigger": "Trigger",
+    "by": " by {{actor}}",
+    "ref": "Ref",
+    "started": "Started",
+    "duration": "Duration",
+    "forge": "Forge status",
+    "empty": "No runs yet."
+  },
+  "syncBar": {
+    "connect": "Connect a git repository to keep pipelines in sync with your pipeline directory.",
+    "syncedFrom": "synced from {{sha}}",
+    "notSynced": "Not synced yet",
+    "truth": "Repository is source of truth",
+    "syncing": "Syncing...",
+    "syncNow": "Sync now",
+    "result": "Sync result",
+    "noFiles": "No pipeline files found in the repository."
+  },
+  "triggerFilters": {
+    "changed": "The YAML changed while applying. Apply again.",
+    "applyFailed": "Could not apply the filters.",
+    "title": "Trigger filters",
+    "split": "Push and pull request triggers have different path filters. Edit them in the YAML; only the status reporting switch is applied here.",
+    "onlyFor": "Only run for changes to",
+    "aboutPaths": "About paths",
+    "pathsHelp": "One glob per line, such as src/** or **/*.go. The run starts only when a changed file matches at least one. Applies to push and pull request triggers. Leave empty to run for every change.",
+    "skipWhen": "Skip when only these change",
+    "aboutIgnore": "About paths_ignore",
+    "ignoreHelp": "One glob per line, such as docs/** or **/*.md. A change is skipped when every changed file matches. Use it to exclude files an included glob would otherwise pick up.",
+    "report": "Report status to the git provider",
+    "aboutReport": "About status reporting",
+    "reportHelp": "Posts the run state (pending, success, failure) as a commit status linking back to the run. A failed post never fails the run. The server can switch this off for every app with APP_GIT_STATUS_ENABLED=false.",
+    "applying": "Applying...",
+    "apply": "Apply to YAML"
+  },
+  "triggerLog": {
+    "title": "Recent triggers",
+    "hint": "What happened to recent git events, including the ones that started nothing.",
+    "view": "View run"
+  },
+  "panel": {
+    "enable": "Enable {{name}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteHint": "This deletes the pipeline and its run history. This cannot be undone.",
+    "cancel": "Cancel",
+    "deleted": "Pipeline \"{{name}}\" deleted.",
+    "deleting": "Deleting...",
+    "deletePipeline": "Delete pipeline",
+    "repo": "repo {{sha}}",
+    "divergedTitle": "Edited after the last sync. The next sync keeps this version unless the repository is the source of truth.",
+    "diverged": "edited since sync",
+    "jobs": "{{total}} jobs",
+    "neverRun": "never run",
+    "edit": "Edit",
+    "newPipeline": "New pipeline",
+    "title": "Pipelines",
+    "hint": "Test, build, and deploy with approvals, matrix jobs, and schedules, defined as YAML.",
+    "loadFailed": "Pipelines could not be loaded",
+    "retry": "Retry",
+    "emptyTitle": "No pipelines yet",
+    "emptyHint": "Define triggers, jobs, and steps in YAML to run tests, build images, and deploy this app.",
+    "history": "Run history"
+  },
+  "status": {
+    "queued": "Queued",
+    "pending": "Pending",
+    "running": "Running",
+    "waiting_approval": "Needs approval",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "skipped": "Skipped",
+    "held": "Held"
+  },
+  "oidcRotate": {
+    "button": "Rotate signing key",
+    "title": "Rotate the pipeline OIDC signing key?",
+    "subtitle": "Generates a fresh signing key and uses it for every new token from now on. The previous key is not removed: it stays published in the JWKS for 24 hours so tokens it already signed, and any cloud provider still caching the old JWKS document, keep verifying. Only once that window passes does the old key actually disappear from the published set.",
+    "result": "New key {{newKey}}. Previous key {{oldKey}} retires at {{time}}.",
+    "cancel": "Cancel",
+    "rotate": "Rotate key",
+    "rotating": "Rotating...",
+    "toastTitle": "Pipeline OIDC signing key rotated.",
+    "toastDescription": "Previous key stays published until {{time}}."
   }
 }

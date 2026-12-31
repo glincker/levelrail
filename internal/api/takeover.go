@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -186,6 +187,13 @@ func (s takeoverSettings) SetTLS(ctx context.Context, t takeover.TLSSettings) er
 	cur, err := s.rt.ingressSettings.GetIngressSettings(ctx)
 	if err != nil {
 		return err
+	}
+	if t.TerminatedUpstream && !cur.TLSTerminatedUpstream {
+		if keyed, err := s.rt.anyKeyGateEnabled(ctx); err != nil {
+			return fmt.Errorf("list key gates: %w", err)
+		} else if keyed {
+			return errors.New(proxyCodeKeyGate + ": " + keyGateUpstreamTLSMessage)
+		}
 	}
 	cur.TLSTerminatedUpstream, cur.PublicHTTPSPort = t.TerminatedUpstream, t.PublicHTTPSPort
 	if err := s.rt.ingressSettings.UpdateIngressSettings(ctx, cur); err != nil {

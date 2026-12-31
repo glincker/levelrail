@@ -3,7 +3,6 @@ package docker
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/moby/moby/api/types/build"
@@ -12,6 +11,8 @@ import (
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/volume"
 	dockerclient "github.com/moby/moby/client"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // This file adds manual maintenance operations (disk usage reporting
@@ -176,7 +177,7 @@ type PruneContainersResult struct {
 // this project's own reconciler ever creates, never matches this
 // pattern; see this file's own package doc comment for why that makes
 // this the deciding safety gate for PruneAnonymousVolumes.
-var hexID64RE = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var hexID64RE = lazyre.New(`^[0-9a-f]{64}$`)
 
 // isAnonymousVolumeName reports whether name is a Docker-generated
 // anonymous volume ID rather than one an operator or this project's own

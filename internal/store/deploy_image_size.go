@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // DeployImageSizes is a deploy's image size beside the previous successful one; 0 bytes means unknown.
@@ -50,6 +51,47 @@ func (db *DB) DeployImageSizes(ctx context.Context, id string) (DeployImageSizes
 		Scan(&out.PreviousDeployID, &out.PreviousBytes)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return out, fmt.Errorf("store: previous image size of deploy attempt %q: %w", id, err)
+	}
+	return out, nil
+}
+
+// DeployImageSizePoint is one successful deploy and the size of its image.
+type DeployImageSizePoint struct {
+	DeployID  string
+	Image     string
+	CommitSHA string
+	StartedAt time.Time
+	Bytes     int64
+}
+
+// ListDeployImageSizes returns the newest successful deploys of app that have a known image size, newest first.
+func (db *DB) ListDeployImageSizes(ctx context.Context, app string, limit int) ([]DeployImageSizePoint, error) {
+	if limit <= 0 {
+		return nil, nil
+	}
+	rows, err := db.reader().QueryContext(ctx, `
+		SELECT id, image, commit_sha, started_at, bytes FROM (
+			SELECT d.id, d.image, d.commit_sha, d.started_at, `+attemptImageBytesSQL+` AS bytes
+			FROM deploy_attempts d WHERE d.service_name = ? AND d.status = ?)
+		WHERE bytes > 0 ORDER BY started_at DESC, id DESC LIMIT ?`, app, DeployAttemptStatusSucceeded, limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: image size history of %q: %w", app, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []DeployImageSizePoint
+	for rows.Next() {
+		var p DeployImageSizePoint
+		var started string
+		if err := rows.Scan(&p.DeployID, &p.Image, &p.CommitSHA, &started, &p.Bytes); err != nil {
+			return nil, fmt.Errorf("store: scan image size history: %w", err)
+		}
+		if p.StartedAt, err = time.Parse(time.RFC3339Nano, started); err != nil {
+			return nil, fmt.Errorf("store: parse image size started_at: %w", err)
+		}
+		out = append(out, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate image size history: %w", err)
 	}
 	return out, nil
 }

@@ -110,17 +110,29 @@ type fakeDeployAttemptFetcher struct {
 	attempts   [][]deployAttemptResource
 	conditions [][]conditionResource
 	err        error
+	older      map[string]deployAttemptResource
+	lists      atomic.Int32
+	gets       atomic.Int32
 }
 
-func (f *fakeDeployAttemptFetcher) ListDeployAttempts(_ context.Context, _ string) ([]deployAttemptResource, error) {
+func (f *fakeDeployAttemptFetcher) GetDeploy(_ context.Context, _, id string) (deployAttemptResource, error) {
+	f.gets.Add(1)
+	if a, ok := f.older[id]; ok {
+		return a, nil
+	}
+	return deployAttemptResource{}, &apiclient.APIError{StatusCode: http.StatusNotFound, Message: "not found"}
+}
+
+func (f *fakeDeployAttemptFetcher) ListDeployAttemptsPage(_ context.Context, _ string, _ apiclient.DeployAttemptFilter) ([]deployAttemptResource, string, error) {
+	f.lists.Add(1)
 	if f.err != nil {
-		return nil, f.err
+		return nil, "", f.err
 	}
 	i := int(f.calls.Load())
 	if i >= len(f.attempts) {
 		i = len(f.attempts) - 1
 	}
-	return f.attempts[i], nil
+	return f.attempts[i], "", nil
 }
 
 func (f *fakeDeployAttemptFetcher) GetDeployStatus(_ context.Context, _ string) ([]conditionResource, error) {
@@ -345,5 +357,26 @@ func TestSummarizeRollout(t *testing.T) {
 				t.Fatalf("summarizeRollout() = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestWaitForRollout_OlderAttemptReadByID(t *testing.T) {
+	finished := mustParseRFC3339(t, "2026-01-01T00:00:05Z")
+	after := mustParseRFC3339(t, "2026-01-01T00:00:10Z")
+	fake := &fakeDeployAttemptFetcher{
+		attempts: [][]deployAttemptResource{{{ID: "dep_new"}}},
+		older:    map[string]deployAttemptResource{"dep_old": {ID: "dep_old", Status: "succeeded", FinishedAt: &finished}},
+		conditions: [][]conditionResource{
+			{{Reason: "Deploying", LastTransitionTime: after}},
+			{{Reason: "AlreadyRunning", LastTransitionTime: after}},
+		},
+	}
+	outcome, err := waitForRollout(context.Background(), fake, rolloutWaitConfig{Name: "web", AttemptID: "dep_old", PollInterval: time.Millisecond})
+	if err != nil || outcome.state != "succeeded" {
+		t.Fatalf("outcome = %+v, err = %v", outcome, err)
+	}
+	// One list to miss it and one for the success wording; every poll is a single read by id.
+	if fake.gets.Load() != 2 || fake.lists.Load() != 2 {
+		t.Errorf("gets = %d, lists = %d, want 2 and 2", fake.gets.Load(), fake.lists.Load())
 	}
 }

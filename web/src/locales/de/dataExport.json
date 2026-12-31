@@ -1,4 +1,8 @@
 {
+  "inventory": {
+    "csv": "Inventar (CSV)",
+    "md": "Inventar (Markdown)"
+  },
   "title": "Datenexport",
   "description": "Senden Sie Logs, Audit-Ereignisse und Metriken an die Werkzeuge, die Sie bereits betreiben. Alles ist optional, im Speicher begrenzt und bremst nie ein Deployment aus.",
   "add": "Ziel hinzufügen",

@@ -3,6 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import storagePartsEn from '../locales/en/storageParts.json'
+import commonEn from '../locales/en/common.json'
 import storageEn from '../locales/en/storage.json'
 import { LogArchivePanel } from './LogArchivePanel'
 import { StorageProviderPicker } from './StorageProviderPicker'
@@ -40,7 +42,7 @@ const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
   resources: {
-    en: { storage: { archiveObjects: storageEn.archiveObjects } },
+    en: { storage: storageEn, storageParts: storagePartsEn, common: commonEn },
   },
 })
 
@@ -121,9 +123,7 @@ describe('LogArchivePanel', () => {
       await screen.findByRole('button', { name: 'Stop archiving' }),
     )
     expect(deleted()).toBe(false)
-    fireEvent.click(
-      screen.getByRole('button', { name: 'logArchiveStop.confirm' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Stop archiving' }))
     await waitFor(() => {
       expect(deleted()).toBe(true)
     })

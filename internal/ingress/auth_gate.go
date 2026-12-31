@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -38,6 +39,8 @@ const (
 	// GateHeaderMode set to GateModePreviewGuest asks only about preview guest links.
 	GateHeaderMode       = "X-Gate-Mode"
 	GateModePreviewGuest = "preview-guest"
+	// GateModeAppKey asks only whether the request carries a working API key for the host.
+	GateModeAppKey = "app-key"
 )
 
 // Copying these would either break the proxied request or strip the very
@@ -60,6 +63,10 @@ type AuthGate struct {
 	// SetHeaders are set on the subrequest only, overwriting client values.
 	// Internal use (built-in provider); values may hold Caddy placeholders.
 	SetHeaders map[string]string
+	// DropHeaders are removed after the check passes, so the backend never sees them.
+	DropHeaders []string
+	// withhold names request headers this gate's subrequest must not carry.
+	withhold []string
 }
 
 // VarsHandler is Caddy's no-op "vars" handler; handle_response skips a
@@ -270,13 +277,19 @@ func (g AuthGate) handlers() ([]any, error) {
 		set[canon] = []string{value}
 	}
 
+	// Caddy deletes after it sets, so a name this gate sets itself is left alone.
+	withheld := slices.DeleteFunc(withUnderscoreVariants(g.withhold), func(name string) bool {
+		_, ok := set[http.CanonicalHeaderKey(name)]
+		return ok
+	})
+
 	// GET drops the request body so the backend still receives it.
 	proxy := ReverseProxyHandler{
 		Handler:        "reverse_proxy",
 		Upstreams:      []Upstream{{Dial: net.JoinHostPort(u.Hostname(), port)}},
 		Transport:      transport,
 		Rewrite:        &ProxyRewrite{Method: http.MethodGet, URI: uri},
-		Headers:        &ProxyHeaders{Request: &HeaderOps{Set: set}},
+		Headers:        &ProxyHeaders{Request: &HeaderOps{Set: set, Delete: withheld}},
 		HandleResponse: []ResponseHandler{{Match: &ResponseMatcher{StatusCode: []int{2}}, Routes: good}},
 	}
 
@@ -285,7 +298,16 @@ func (g AuthGate) handlers() ([]any, error) {
 		out = append(out, HeadersHandler{Handler: "headers", Request: &HeaderOps{Delete: withUnderscoreVariants(copyHeaders)}})
 	}
 	// After the subrequest, which needs the credentials the backend must not see.
-	return append(out, proxy, stripGateCookies(), stripGateToken()), nil
+	out = append(out, proxy, stripGateCookies(), stripGateToken())
+	if len(g.DropHeaders) > 0 {
+		for _, name := range g.DropHeaders {
+			if !isHeaderToken(name) || reservedAuthGateHeaders[http.CanonicalHeaderKey(name)] {
+				return nil, fmt.Errorf("auth gate: header %q cannot be removed", name)
+			}
+		}
+		out = append(out, HeadersHandler{Handler: "headers", Request: &HeaderOps{Delete: withUnderscoreVariants(g.DropHeaders)}})
+	}
+	return out, nil
 }
 
 // Built-in gate credentials; internal/api sets these names.

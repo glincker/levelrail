@@ -2,8 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { AppVolumeFilesSection } from './AppVolumeFilesSection'
 import '@/test/allI18n'
+import { ApiError } from '../lib/apiError'
 
 const upload = vi.fn()
+const downloadFolder = vi.fn()
+let folderError: Error | null = null
 let pending = false
 
 vi.mock('../queries/volumeFiles', () => ({
@@ -13,6 +16,14 @@ vi.mock('../queries/volumeFiles', () => ({
       path: '',
       truncated: false,
       entries: [
+        {
+          name: 'conf',
+          path: 'conf',
+          type: 'dir',
+          size: 0,
+          mode: '0755',
+          mod_time: '2026-12-01T00:00:00Z',
+        },
         {
           name: 'a.txt',
           path: 'a.txt',
@@ -40,6 +51,11 @@ vi.mock('../queries/volumeFiles', () => ({
     error: null,
   }),
   useDeleteVolumeFile: () => ({ mutate: vi.fn(), error: null }),
+  useDownloadVolumeFolder: () => ({
+    mutate: downloadFolder,
+    isPending: false,
+    error: folderError,
+  }),
 }))
 
 vi.mock('./VolumeFileEditor', () => ({
@@ -58,6 +74,8 @@ const pick = (name: string) =>
 
 beforeEach(() => {
   upload.mockReset()
+  downloadFolder.mockReset()
+  folderError = null
   pending = false
 })
 
@@ -130,4 +148,23 @@ it('filters the folder by name', () => {
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'c.' } })
   expect(screen.queryByRole('button', { name: 'Edit a.txt' })).toBeNull()
   expect(screen.getByRole('button', { name: 'Edit c.txt' })).toBeInTheDocument()
+})
+
+it('downloads a folder row and the current directory', () => {
+  show()
+  fireEvent.click(screen.getByRole('button', { name: 'Download folder conf' }))
+  expect(downloadFolder).toHaveBeenLastCalledWith('conf')
+  fireEvent.click(screen.getByRole('button', { name: 'Download folder' }))
+  expect(downloadFolder).toHaveBeenLastCalledWith('')
+})
+
+it('shows a cap refusal and points to volume backups', () => {
+  folderError = new ApiError(413, 'folder is over the limit')
+  show()
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'folder is over the limit',
+  )
+  expect(
+    screen.getByText('Volume backups can save a folder of this size.'),
+  ).toBeInTheDocument()
 })

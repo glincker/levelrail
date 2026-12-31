@@ -172,3 +172,14 @@ func TestNewSolveOpt_SecretsAttachedNotInFrontendAttrs(t *testing.T) {
 		}
 	}
 }
+
+func TestSolveErrorNamesContainerdImageStore(t *testing.T) {
+	cause := errors.New(`exporter "docker" could not be found`)
+	got := solveError("app:1", cause)
+	if !errors.Is(got, cause) || !strings.Contains(got.Error(), "enable the containerd image store") {
+		t.Errorf("error = %v", got)
+	}
+	if other := solveError("app:1", errors.New("boom")); strings.Contains(other.Error(), "containerd") {
+		t.Errorf("unrelated error = %v", other)
+	}
+}

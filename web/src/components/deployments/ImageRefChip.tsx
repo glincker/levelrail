@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
   CopyGlassIcon,
@@ -12,6 +13,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Shows the image by digest. The copy button only ever copies a verified `repo@sha256` ref, never a tag. */
 export function ImageRefChip({ d }: { d: Deployment }) {
+  const { t } = useTranslation('panelCopy')
   const { copied, copy } = useCopyToClipboard()
   const ref = pinnedRef(d)
   return (
@@ -39,10 +41,8 @@ export function ImageRefChip({ d }: { d: Deployment }) {
           variant="outline"
           size="xs"
           disabled={!ref}
-          aria-label={
-            ref ? 'Copy pinned image reference' : 'No verified digest to copy'
-          }
-          title={ref ? undefined : 'No verified digest to copy'}
+          aria-label={ref ? t('image.copyLabel') : t('image.noDigest')}
+          title={ref ? undefined : t('image.noDigest')}
           onClick={() => {
             copy(ref)
           }}
@@ -52,18 +52,14 @@ export function ImageRefChip({ d }: { d: Deployment }) {
           ) : (
             <CopyGlassIcon size="1.4em" aria-hidden="true" />
           )}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('image.copied') : t('image.copy')}
         </Button>
       </div>
       {!ref && (
-        <p className="text-xs text-muted-foreground">
-          Tag only. The registry digest was not verified for this deploy.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('image.tagOnly')}</p>
       )}
       {d.rollout_state === 'mismatch' && (
-        <p className="text-xs text-tone-danger">
-          The running container does not match this image.
-        </p>
+        <p className="text-xs text-tone-danger">{t('image.mismatch')}</p>
       )}
     </div>
   )

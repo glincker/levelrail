@@ -9,16 +9,6 @@ import type {
 import { isSelectable, itemKey } from '../lib/platformImport'
 import { formatSize } from '../lib/format'
 
-const statusLabel: Record<ImportItemStatus, string> = {
-  mapped: 'Ready',
-  'needs-attention': 'Needs attention',
-  unsupported: 'Not supported',
-  'already-imported': 'Already imported',
-  skipped: 'Skipped',
-  created: 'Created',
-  failed: 'Failed',
-}
-
 const statusVariant: Record<
   ImportItemStatus,
   'success' | 'warning' | 'destructive' | 'muted'
@@ -33,6 +23,7 @@ const statusVariant: Record<
 }
 
 function ItemLink({ item }: { item: PlatformImportItem }) {
+  const { t } = useTranslation('migration')
   if (item.status !== 'created' && item.status !== 'already-imported') {
     return null
   }
@@ -44,7 +35,7 @@ function ItemLink({ item }: { item: PlatformImportItem }) {
         params={{ name: item.target }}
         className="text-sm text-primary underline-offset-4 hover:underline"
       >
-        Open {item.target}
+        {t('importReport.open', { target: item.target })}
       </Link>
     )
   }
@@ -55,7 +46,7 @@ function ItemLink({ item }: { item: PlatformImportItem }) {
         params={{ name: item.target }}
         className="text-sm text-primary underline-offset-4 hover:underline"
       >
-        Open {item.target}
+        {t('importReport.open', { target: item.target })}
       </Link>
     )
   }
@@ -97,6 +88,7 @@ interface Props {
 // step (when onToggle is given); the final summary reuses this list
 // read-only with links to what was created.
 export function PlatformImportReportList({ items, selected, onToggle }: Props) {
+  const { t } = useTranslation('migration')
   return (
     <ul className="divide-y divide-border rounded-lg border border-border">
       {items.map((item) => {
@@ -107,7 +99,9 @@ export function PlatformImportReportList({ items, selected, onToggle }: Props) {
           <li key={key} className="flex gap-3 p-3">
             {onToggle ? (
               <Checkbox
-                aria-label={`Import ${item.source_name}`}
+                aria-label={t('importReport.importItem', {
+                  name: item.source_name,
+                })}
                 checked={selected?.has(key) ?? false}
                 disabled={!isSelectable(item)}
                 onCheckedChange={(next) => onToggle(key, next === true)}
@@ -121,11 +115,11 @@ export function PlatformImportReportList({ items, selected, onToggle }: Props) {
                 </span>
                 <Badge variant="outline">{item.kind}</Badge>
                 <Badge variant={statusVariant[item.status]}>
-                  {statusLabel[item.status]}
+                  {t(`importReport.${item.status}`)}
                 </Badge>
                 {item.target && item.target !== item.source_name ? (
                   <span className="text-xs text-muted-foreground">
-                    as {item.target}
+                    {t('importReport.as', { target: item.target })}
                   </span>
                 ) : null}
               </div>
@@ -140,7 +134,9 @@ export function PlatformImportReportList({ items, selected, onToggle }: Props) {
                 <ul className="space-y-0.5 text-sm text-foreground">
                   {manual.map((m) => (
                     <li key={m}>
-                      <span className="font-medium">Next: </span>
+                      <span className="font-medium">
+                        {t('importReport.next')}{' '}
+                      </span>
                       {m}
                     </li>
                   ))}

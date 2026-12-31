@@ -49,11 +49,11 @@ export function ConfiguredStatusHeading({
   return (
     <div className="flex items-center gap-2 text-sm font-medium text-foreground">
       <CircleCheckGlassIcon className="size-5 text-green-600 dark:text-green-400" />
-      Configured
+      {t('connectionCard.configured')}
       {authorized ? (
-        <Badge variant="success">authorized</Badge>
+        <Badge variant="success">{t('connectionCard.authorized')}</Badge>
       ) : (
-        <Badge variant="warning">not authorized yet</Badge>
+        <Badge variant="warning">{t('connectionCard.notAuthorized')}</Badge>
       )}
     </div>
   )
@@ -71,8 +71,8 @@ export function DisconnectConnectionDialog({
   description,
   pending,
   onConfirm,
-  actionLabel = 'Disconnect',
-  pendingLabel = 'Disconnecting...',
+  actionLabel,
+  pendingLabel,
 }: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -83,6 +83,8 @@ export function DisconnectConnectionDialog({
   actionLabel?: string
   pendingLabel?: string
 }>) {
+  const { t } = useTranslation('settings')
+  const action = actionLabel ?? t('connectionCard.disconnect')
   return (
     <ModalShell
       open={open}
@@ -90,7 +92,7 @@ export function DisconnectConnectionDialog({
       size="sm"
       trigger={
         <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-          {actionLabel}
+          {action}
         </DialogTrigger>
       }
       focusBody
@@ -112,7 +114,7 @@ export function DisconnectConnectionDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {t('connectionCard.cancel')}
           </Button>
           <Button
             type="button"
@@ -120,7 +122,9 @@ export function DisconnectConnectionDialog({
             disabled={pending}
             onClick={onConfirm}
           >
-            {pending ? pendingLabel : actionLabel}
+            {pending
+              ? (pendingLabel ?? t('connectionCard.disconnecting'))
+              : action}
           </Button>
         </ModalFooter>
       </div>
@@ -174,10 +178,11 @@ export function FormDialogFooter({
   submitLabel: string
   pendingLabel: string
 }>) {
+  const { t } = useTranslation('settings')
   return (
     <ModalFooter>
       <Button type="button" variant="outline" onClick={onCancel}>
-        Cancel
+        {t('connectionCard.cancel')}
       </Button>
       <Button type="button" disabled={submitDisabled} onClick={onSubmit}>
         {pending ? pendingLabel : submitLabel}

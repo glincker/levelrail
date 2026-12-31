@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -29,10 +30,10 @@ const (
 )
 
 var (
-	cloudflareAccessDomainRE = regexp.MustCompile(`^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?$`)
-	cloudflareAccessIDRE     = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+	cloudflareAccessDomainRE = lazyre.New(`^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?$`)
+	cloudflareAccessIDRE     = lazyre.New(`^[A-Za-z0-9-]{1,64}$`)
 	cloudflareAccessEmailRE  = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
-	cloudflareAccessZoneRE   = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$`)
+	cloudflareAccessZoneRE   = lazyre.New(`^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$`)
 )
 
 func cloudflareAccessScope(*http.Request) store.CloudflareScope {

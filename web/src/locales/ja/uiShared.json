@@ -189,5 +189,103 @@
   },
   "metricChart": {
     "downloadCsv": "{{title}} のデータを CSV でダウンロード"
+  },
+  "created": {
+    "app": "アプリ「{{name}}」を作成しました。",
+    "database": "データベース「{{name}}」を作成しました。",
+    "autoPlaced": "ノード「{{node}}」に自動配置しました（単純分散スケジューリング）。"
+  },
+  "cron": {
+    "daily": "毎日",
+    "weekly": "毎週",
+    "custom": "カスタム cron 式",
+    "weekday": "曜日",
+    "time": "時刻",
+    "expression": "cron 式"
+  },
+  "attempt": {
+    "running": "実行中",
+    "succeeded": "成功",
+    "failed": "失敗"
+  },
+  "preflight": {
+    "pass": "合格",
+    "warn": "警告",
+    "fail": "失敗",
+    "empty": "まだ確認する項目がありません。フォームをさらに入力して再実行してください。",
+    "results": "事前チェックの結果"
+  },
+  "volumeBackup": {
+    "scheduleSaved": "バックアップスケジュールを保存しました。",
+    "scheduleSaveFailed": "バックアップスケジュールを保存できませんでした。",
+    "scheduleRemoved": "バックアップスケジュールを削除しました。",
+    "scheduleRemoveFailed": "バックアップスケジュールを削除できませんでした。",
+    "runsOn": "スケジュール「{{schedule}}」で実行、{{retention}}。",
+    "none": "このボリュームには定期バックアップが設定されていません。",
+    "verifyStarted": "検証を開始しました。",
+    "verifyStartedBody": "完了するとバッジが自動的に更新されます。",
+    "verifyFailed": "検証を開始できませんでした。"
+  },
+  "container": {
+    "actionsFor": "{{name}} の操作",
+    "stopped": "「{{name}}」を停止しました。",
+    "stop": "停止",
+    "remove": "削除",
+    "removeTitle": "「{{name}}」を削除しますか？",
+    "removeBody": "このコンテナーを停止して削除します。Levelrail の管理外のため再作成されません。元に戻せません。",
+    "removed": "コンテナー「{{name}}」を削除しました。",
+    "removing": "削除中...",
+    "removeButton": "コンテナーを削除"
+  },
+  "cancel": "キャンセル",
+  "appPower": {
+    "waking": "「{{name}}」を起動しています。",
+    "starting": "「{{name}}」を開始しています。",
+    "stopping": "「{{name}}」を停止しています。",
+    "wakingBusy": "起動中...",
+    "wakeNow": "今すぐ起動",
+    "startingBusy": "開始中...",
+    "start": "開始",
+    "stoppingBusy": "停止中...",
+    "stop": "停止"
+  },
+  "invite": {
+    "revoke": "取り消す",
+    "title": "{{email}} への招待を取り消しますか？",
+    "body": "招待リンクはすぐに使えなくなります。元に戻せません。",
+    "revoked": "{{email}} への招待を取り消しました。",
+    "revoking": "取り消し中...",
+    "button": "招待を取り消す"
+  },
+  "mesh": {
+    "requested": "「{{name}}」のメッシュ再同期を要求しました。",
+    "fleet": "このノードだけでなく、全ノードがすぐに調整されます。",
+    "noNudger": "このコントロールプレーンには調整トリガーがないため、次の定期実行で反映されます。",
+    "failed": "「{{name}}」のメッシュ再参加を要求できませんでした。",
+    "requesting": "要求中...",
+    "rejoin": "再参加"
+  },
+  "environment": {
+    "protected": "保護中",
+    "protect": "{{name}} を保護",
+    "unprotect": "{{name}} の保護を解除",
+    "nowProtected": "環境「{{name}}」を保護しました。",
+    "nowUnprotected": "環境「{{name}}」の保護を解除しました。",
+    "updateFailed": "環境を更新できませんでした。"
+  },
+  "envDiff": {
+    "unsaved": "未保存の変更",
+    "added": "追加",
+    "changed": "変更",
+    "removed": "削除",
+    "saved": "変数を保存しました。"
+  },
+  "org": {
+    "delete": "削除",
+    "title": "「{{name}}」を削除しますか？",
+    "body": "削除されるのは組織のラベルのみです。配下のプロジェクトはそのまま稼働し、組織なしになります。ここからは元に戻せません。",
+    "deleted": "組織「{{name}}」を削除しました。",
+    "deleting": "削除中...",
+    "button": "組織を削除"
   }
 }

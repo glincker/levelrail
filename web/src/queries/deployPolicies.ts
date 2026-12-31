@@ -28,6 +28,7 @@ export const POLICY_RULE_IDS = [
   'require_error_budget',
   'require_read_only_root',
   'require_egress_policy',
+  'refused_licenses',
 ] as const
 
 export type PolicyRuleId = (typeof POLICY_RULE_IDS)[number]

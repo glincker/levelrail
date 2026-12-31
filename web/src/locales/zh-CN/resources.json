@@ -52,8 +52,6 @@
     "clear": "清除选择"
   },
   "dialog": {
-    "addTitle": "为 {{count}} 个资源添加标签",
-    "removeTitle": "从 {{count}} 个资源中移除标签",
     "description": "请先预览更改。在你应用之前不会写入任何内容。",
     "tagLabel": "标签",
     "tagPlaceholder": "team:shop",
@@ -67,7 +65,9 @@
     "summaryDry": "预览：{{would}} 个将更改，{{skipped}} 个已符合要求，{{blocked}} 个被阻止。",
     "summaryDone": "完成：{{done}} 个已更改，{{skipped}} 个已符合要求，{{blocked}} 个被阻止。",
     "failed": "无法预览或应用此更改。",
-    "doneToast": "已在 {{count}} 个资源上更新标签 {{tag}}"
+    "addTitle_other": "为 {{count}} 个资源添加标签",
+    "removeTitle_other": "从 {{count}} 个资源中移除标签",
+    "doneToast_other": "已在 {{count}} 个资源上更新标签 {{tag}}"
   },
   "appAction": {
     "restart": "重启应用",

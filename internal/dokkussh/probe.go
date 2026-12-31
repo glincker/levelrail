@@ -3,11 +3,12 @@ package dokkussh
 import (
 	"context"
 	"fmt"
-	"regexp"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // unitRe is the only unit name shape that reaches a command line.
-var unitRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.@-]{0,120}\.service$`)
+var unitRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_.@-]{0,120}\.service$`)
 
 // probes are the fixed read-only commands of the process scan.
 var probes = map[string]string{

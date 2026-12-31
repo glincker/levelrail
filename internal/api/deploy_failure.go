@@ -202,6 +202,64 @@ func (rt *Router) attemptExitLines(ctx context.Context, a store.DeployAttempt) [
 	return lines
 }
 
+// deployRead is one attempt with what presenting it needs from the rest of the history.
+type deployRead struct {
+	attempt       store.DeployAttempt
+	newest        bool
+	waiting       []store.DeployAttempt
+	chainPosition int
+}
+
+// loadDeployRead answers from bounded reads; a store without them reads the history.
+func (rt *Router) loadDeployRead(ctx context.Context, name, id string) (deployRead, error) {
+	p, ok := rt.deployAttempts.(deployAttemptPager)
+	if !ok {
+		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+		if err != nil {
+			return deployRead{}, err
+		}
+		for i, a := range attempts {
+			if a.ID == id || (id == latestDeployID && i == 0) {
+				return deployRead{attempt: a, newest: i == 0, waiting: attempts, chainPosition: rerunChainPositions(attempts)(a.ID)}, nil
+			}
+		}
+		return deployRead{}, store.ErrDeployAttemptNotFound
+	}
+	latest, err := p.LatestDeployAttempt(ctx, name)
+	if err != nil {
+		return deployRead{}, err
+	}
+	if id == latestDeployID {
+		id = latest.ID
+	}
+	// The paged rows carry no snapshot, so the asked row is read whole.
+	a, err := rt.deployAttempts.GetDeployAttempt(ctx, id)
+	if err != nil {
+		return deployRead{}, err
+	}
+	if a.ServiceName != name {
+		return deployRead{}, store.ErrDeployAttemptNotFound
+	}
+	out := deployRead{attempt: *a, newest: a.ID == latest.ID}
+	if a.Status == store.DeployAttemptStatusQueued || a.Status == store.DeployAttemptStatusHeld {
+		if out.waiting, err = p.ListWaitingDeployAttempts(ctx, name); err != nil {
+			return deployRead{}, err
+		}
+	}
+	var lookupErr error
+	out.chainPosition = store.RerunChainPosition(a.ID, func(cur string) string {
+		if cur == a.ID {
+			return a.RerunOf
+		}
+		parent, err := p.DeployAttemptRerunOf(ctx, cur)
+		if err != nil {
+			lookupErr = err
+		}
+		return parent
+	}, envIntDefault(envRerunChainMaxDepth, defaultRerunChainMaxDepth))
+	return out, lookupErr
+}
+
 // handleGetDeploy handles GET /api/v1/apps/{name}/deploys/{deployId}: one
 // deploy attempt with its structured failure, if it did not succeed.
 // deployId may be "latest".
@@ -219,23 +277,16 @@ func (rt *Router) handleGetDeploy(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get deploy: load app", err)
 		return
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
-	if err != nil {
-		rt.internalError(w, "api: get deploy: list attempts", err)
-		return
-	}
-	idx := -1
-	for i, a := range attempts {
-		if a.ID == id || (id == latestDeployID && i == 0) {
-			idx = i
-			break
-		}
-	}
-	if idx < 0 {
+	got, err := rt.loadDeployRead(ctx, name, id)
+	if errors.Is(err, store.ErrDeployAttemptNotFound) {
 		writeError(w, http.StatusNotFound, "deploy attempt not found")
 		return
 	}
-	a := attempts[idx]
+	if err != nil {
+		rt.internalError(w, "api: get deploy: load attempt", err)
+		return
+	}
+	a, newest := got.attempt, got.newest
 	conds, err := rt.deploys.GetConditions(ctx, applicationControllerName(name))
 	if err != nil {
 		rt.logger.Warn("api: get deploy: load conditions failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("deploy_id", a.ID))
@@ -244,15 +295,15 @@ func (rt *Router) handleGetDeploy(w http.ResponseWriter, r *http.Request) {
 	res := toDeployAttemptResource(a)
 	res.Pinned = rt.pinnedDeploys(ctx, name)[a.ID]
 	res.Note = rt.deployNotes(ctx, a.ID)[a.ID]
-	res.ChainPosition = rerunChainPositions(attempts)(a.ID)
-	rt.applyWait(ctx, &res, a, attempts)
-	applyDeployOutcome(&res, a, idx == 0, conds)
+	res.ChainPosition = got.chainPosition
+	rt.applyWait(ctx, &res, a, got.waiting)
+	applyDeployOutcome(&res, a, newest, conds)
 	res.Phase = res.Status
 	res.Status = presentedDeployStatus(a.Status, res.Outcome)
-	if f, ok := rt.classifyAttempt(ctx, a, conds, idx == 0); ok {
+	if f, ok := rt.classifyAttempt(ctx, a, conds, newest); ok {
 		res.Failure = f
-		res.RegistryPullDenied = registryPullDenied(a, conds, idx == 0)
-		res.ControlPlaneCause = controlPlaneCause(a, conds, idx == 0)
+		res.RegistryPullDenied = registryPullDenied(a, conds, newest)
+		res.ControlPlaneCause = controlPlaneCause(a, conds, newest)
 	}
 	if rt.deployExits != nil {
 		if e, err := rt.deployExits.GetDeployExit(ctx, name, a.ID); err != nil {

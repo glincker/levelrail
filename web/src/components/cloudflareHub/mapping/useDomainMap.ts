@@ -38,6 +38,11 @@ export function useDomainMap() {
       domainsQ.isPending ||
       records.some((r) => r.isPending),
     isError: zonesQ.isError || domainsQ.isError,
+    error: zonesQ.error ?? domainsQ.error,
+    refetch: () => {
+      void zonesQ.refetch()
+      void domainsQ.refetch()
+    },
   }
 }
 

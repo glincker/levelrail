@@ -84,7 +84,7 @@ import {
   BackupMissingFields,
   type BackupMissingFormShape,
 } from './BackupMissingFields'
-import type {} from '../types/alerts'
+import type { CreateAlertRuleRequest } from '../types/alerts'
 import { isScheduledTaskKind } from '../types/alerts'
 import { AlertPreviewChart } from './AlertPreviewChart'
 import { AlertOutcomeLine, AlertUsageSuggestion } from './AlertRuleHints'
@@ -130,12 +130,17 @@ export function CreateAlertRuleDialog({
   appName,
   volumes,
   prefill,
+  extra,
+  notice,
   onClose,
 }: {
   appName: string
   volumes?: AppVolume[]
   /** Opens the dialog at once with these values, e.g. from a query result. */
   prefill?: Partial<AlertRuleFormInput>
+  /** Request fields the form has no input for, kept when duplicating a rule. */
+  extra?: Partial<CreateAlertRuleRequest>
+  notice?: string
   onClose?: () => void
 }) {
   const [open, setOpen] = useState(prefill !== undefined)
@@ -294,13 +299,13 @@ export function CreateAlertRuleDialog({
     ? alertRequestCommand(
         activeClient(),
         appName,
-        buildAlertRuleRequest(ruleDraft.data, appName),
+        buildAlertRuleRequest(ruleDraft.data, appName, extra),
       )
     : null
 
   const onSubmit = handleSubmit(
     (values) => {
-      const req = buildAlertRuleRequest(values, appName)
+      const req = buildAlertRuleRequest(values, appName, extra)
       createRule.mutate(req, {
         onSuccess: () => {
           handleOpenChange(false)
@@ -343,6 +348,11 @@ export function CreateAlertRuleDialog({
             {tPreset('presets.description')}
           </DialogDescription>
         </ModalHeader>
+        {notice ? (
+          <p role="alert" className="text-sm text-warning">
+            {notice}
+          </p>
+        ) : null}
         <form
           onSubmit={(e) => {
             void onSubmit(e)

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"net"
-	"regexp"
 	"slices"
 	"strconv"
 
@@ -15,6 +14,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/plugin/pluginpb"
 	"github.com/glincker/levelrail/internal/provision"
 )
@@ -91,7 +91,7 @@ const (
 	maxCloudTagLen = 128
 )
 
-var cloudIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$`)
+var cloudIDPattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$`)
 
 // CloudProvisioner adapts one enabled cloud_provider plugin to provision.Provisioner.
 // It holds no credential: each call asks the source, sends it once and drops it.

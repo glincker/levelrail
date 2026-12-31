@@ -1,10 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import type { PipelineJob, PipelineStatus } from '../types/pipelines'
-import {
-  baseJobName,
-  formatDuration,
-  STATUS_LABEL,
-} from '../lib/pipelineStatus'
+import { baseJobName, formatDuration } from '../lib/pipelineStatus'
 import {
   layoutGraph,
   neighborKey,
@@ -64,6 +61,7 @@ function MemberButton({
   onSelect: (key: string) => void
   onKeyDown: (e: KeyboardEvent<SVGGElement>, key: string) => void
 }) {
+  const { t } = useTranslation('pipelines')
   const duration = formatDuration(member.job.started_at, member.job.finished_at)
   const cy = member.height / 2
   return (
@@ -72,7 +70,7 @@ function MemberButton({
       role="button"
       tabIndex={0}
       aria-pressed={selected}
-      aria-label={`${member.job.key}, ${STATUS_LABEL[member.status]}${duration ? `, ${duration}` : ''}`}
+      aria-label={`${member.job.key}, ${t(`status.${member.status}`)}${duration ? `, ${duration}` : ''}`}
       data-job-key={member.key}
       className="group cursor-pointer outline-none"
       onClick={() => onSelect(member.key)}
@@ -132,6 +130,7 @@ function NodeView({
   onSelect: (key: string) => void
   onKeyDown: (e: KeyboardEvent<SVGGElement>, key: string) => void
 }) {
+  const { t } = useTranslation('pipelines')
   const inner = node.members.map((m) => (
     <MemberButton
       key={m.key}
@@ -175,7 +174,7 @@ function NodeView({
             dominantBaseline="central"
             className="fill-muted-foreground text-xs"
           >
-            {node.members.length} runs
+            {t('runGraph.runs', { total: node.members.length })}
           </text>
         </g>
       ) : null}
@@ -195,6 +194,7 @@ export function PipelineRunGraph({
   selected: string
   onSelect: (key: string) => void
 }) {
+  const { t } = useTranslation('pipelines')
   const layout = useMemo(() => layoutGraph(jobs), [jobs])
   const svgRef = useRef<SVGSVGElement>(null)
   const focusGroup = baseJobName(selected)
@@ -230,7 +230,7 @@ export function PipelineRunGraph({
         width={Math.max(layout.width, NODE_WIDTH)}
         height={layout.height}
         role="group"
-        aria-label="Pipeline jobs and their dependencies"
+        aria-label={t('runGraph.label')}
         className="block"
       >
         <g fill="none" aria-hidden="true">

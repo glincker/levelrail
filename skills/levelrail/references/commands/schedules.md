@@ -8,7 +8,7 @@ Subcommands: pressure, spread
 
 ```
 Usage:
-  levelrail-cli schedules [--days N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up
+  levelrail-cli schedules [--days N] [--next N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up
   levelrail-cli schedules pressure      where schedules start in the same minute
   levelrail-cli schedules spread        propose new times, apply with --yes, take back with --undo FILE
 ```

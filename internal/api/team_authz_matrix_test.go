@@ -19,12 +19,14 @@ type teamFixture struct {
 	cookies map[string]*http.Cookie
 }
 
+// Tests search response bodies for these names, so each needs a letter outside
+// a-f: a random dashed hex value must never spell one.
 const (
 	teamA, teamB       = "org_team_a", "org_team_b"
 	projA, projB       = "proj_team_a", "proj_team_b"
 	envA, envB         = "env_team_a", "env_team_b"
 	appA, appB         = "a-web", "b-web"
-	dbA, dbB           = "a-db", "b-db"
+	dbA, dbB           = "a-ledger", "b-ledger"
 	projA2, appA2      = "proj_team_a2", "a2-web"
 	teamMatrixPassword = "team-matrix-password-1"
 	approvalA          = "appr_team_a"

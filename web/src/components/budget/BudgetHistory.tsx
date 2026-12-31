@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -27,16 +28,20 @@ export function BudgetHistory({
   onEdit?: () => void
 }) {
   const { t } = useTranslation('budget')
-  const { data, isError } = useQuery(spendCapHistoryQueryOptions(appName))
+  const { data, isError, error, refetch } = useQuery(
+    spendCapHistoryQueryOptions(appName),
+  )
   return (
     <section aria-labelledby="budget-history-title" className="space-y-2">
       <h3 id="budget-history-title" className="text-sm font-medium">
         {t('history.title')}
       </h3>
       {isError ? (
-        <p className="text-xs text-muted-foreground">
-          {t('history.loadError')}
-        </p>
+        <LoadError
+          title={t('history.loadError')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : data && data.length === 0 ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{t('history.empty')}</span>

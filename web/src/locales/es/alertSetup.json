@@ -73,7 +73,11 @@
     "emptyTitle": "Aún no hay reglas de alerta",
     "emptyDescription": "Recibe un aviso en cuanto una métrica cruza un umbral o un contenedor entra en un bucle de fallos, por webhook, Slack o Discord.",
     "noChannel": "Sin canal",
-    "addChannel": "Añadir canal"
+    "addChannel": "Añadir canal",
+    "duplicate": "Duplicar",
+    "duplicateAria": "Duplicar la regla {{name}}",
+    "duplicateName": "{{name}} (copia)",
+    "duplicateWebhookLost": "Esta regla envía a un webhook guardado en la propia regla. La URL secreta no se copia: elige un canal abajo."
   },
   "slo": {
     "title": "Seguir un SLO de disponibilidad del {{target}}%",

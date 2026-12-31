@@ -1,7 +1,6 @@
 package docker
 
 import (
-	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -17,6 +16,8 @@ import (
 	"sync"
 
 	"github.com/moby/moby/api/types/mount"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // SecretFile is one secret variable delivered as a file instead of an env entry.
@@ -52,12 +53,7 @@ var secretFileName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 // memoryBacked is a variable so tests can stage files outside a real tmpfs.
 var memoryBacked = isMemoryBacked
 
-var defaultSecretFilesDir = sync.OnceValue(brandSecretFilesDir)
-
-// brandSecretFilesDir must match the root internal/bindmount forbids; a test pins both to the brand.
-func brandSecretFilesDir() string {
-	return "/var/lib/" + strings.ToLower(cmp.Or(os.Getenv("APP_BRAND_SHORT_NAME"), "levelrail")) + "-secrets"
-}
+var defaultSecretFilesDir = sync.OnceValue(brand.DefaultSecretFilesDir)
 
 // SecretFilesDir is the host directory secret files are staged in.
 func SecretFilesDir() string {

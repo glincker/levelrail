@@ -402,7 +402,11 @@
     "addServer": "Añadir servidor",
     "addAnother": "Añadir otro servidor",
     "thisMachine": "Esta máquina",
-    "agentBuiltIn": "Integrado"
+    "agentBuiltIn": "Integrado",
+    "sorted": {
+      "asc": "orden ascendente",
+      "desc": "orden descendente"
+    }
   },
   "status": {
     "pending": "En espera",

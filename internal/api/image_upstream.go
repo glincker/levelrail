@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imagekeep"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -122,6 +123,8 @@ func (rt *Router) outsideImages(ctx context.Context, records []docker.ImageRecor
 		return nil, err
 	}
 	var out []outsideImage
+	var outside []store.DesiredService
+	var names []string
 	for _, svc := range services {
 		repo := imagekeep.Repo(svc.Image)
 		if repo == "" || spec.IsPendingImage(svc.Image) || svc.LocalImageID() != "" {
@@ -130,11 +133,19 @@ func (rt *Router) outsideImages(ctx context.Context, records []docker.ImageRecor
 		if builtin != "" && docker.NormalizeImage(docker.RegistryHost(svc.Image)) == builtin {
 			continue
 		}
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
-		if err != nil {
-			return nil, fmt.Errorf("list deploys of %s: %w", svc.Name, err)
-		}
-		digest, built := runningDigest(ctx, svc, attempts, records)
+		outside = append(outside, svc)
+		names = append(names, svc.Name)
+	}
+	if len(outside) == 0 {
+		return out, nil
+	}
+	attemptsOf, err := rt.imageAttempts(ctx, names)
+	if err != nil {
+		return nil, err
+	}
+	for _, svc := range outside {
+		repo := imagekeep.Repo(svc.Image)
+		digest, built := runningDigest(ctx, svc, attemptsOf[svc.Name], records)
 		if built {
 			continue
 		}
@@ -492,22 +503,15 @@ func nextUpstreamAsk(states map[upstreamKey]store.ImageUpstream, images []outsid
 }
 
 // RunImageUpstreamChecker asks about each running outside image once per interval until ctx ends.
-func (rt *Router) RunImageUpstreamChecker(ctx context.Context) error {
+func (rt *Router) RunImageUpstreamChecker(ctx context.Context) {
 	st, ok := rt.keptImages()
 	if !ok || rt.runtimeSettings == nil {
-		return nil
+		return
 	}
 	var plan imageUpstreamPlan
-	tick := time.NewTicker(imageUpstreamPoll)
-	defer tick.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-tick.C:
-		}
+	footprint.After(ctx, imageUpstreamPoll, imageUpstreamPoll, func(ctx context.Context) {
 		if err := rt.imageUpstreamPass(ctx, st, &plan); err != nil && ctx.Err() == nil {
 			rt.logger.Warn("api: scheduled image upstream check failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }

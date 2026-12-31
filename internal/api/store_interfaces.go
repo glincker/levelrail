@@ -232,6 +232,7 @@ type Store interface {
 	DomainTLSCertStore
 	DomainWAFStore
 	DomainClientCertStore
+	DomainAPIKeyStore
 	DomainAuthGateStore
 	DomainRedirectStore
 	DomainErrorPagesStore

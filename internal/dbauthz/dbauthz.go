@@ -6,8 +6,6 @@ import (
 	"context"
 	"errors"
 	"strings"
-
-	"github.com/glincker/levelrail/internal/store"
 )
 
 // Action is a database explorer action, also valid in IAM policy documents.
@@ -33,7 +31,7 @@ const (
 )
 
 // ResourcePrefix is the policy resource namespace for databases.
-const ResourcePrefix = store.DatabaseResourcePrefix
+const ResourcePrefix = "database:"
 
 // Actions lists every known db action, for policy validation.
 var Actions = []Action{ActionRead, ActionQuery, ActionWrite, ActionExport, ActionAdmin, ActionTunnel, ActionUserCreate}

@@ -17,6 +17,8 @@
     "tunnelPage": "Tunnelstatus und Routen"
   },
   "proxied": "Über Cloudflare geleitet",
+  "proxiedTunnel": "Ein Tunnel wird immer über Cloudflare geleitet.",
+  "proxiedManual": "Hier wird kein DNS-Eintrag geschrieben, daher kein Proxy.",
   "proxiedTag": "geleitet",
   "noGrant": "Dafür brauchst du die Cloudflare-DNS-Schreibberechtigung (bei Tunneln auch Tunnel schreiben).",
   "preview": "Vorschau",

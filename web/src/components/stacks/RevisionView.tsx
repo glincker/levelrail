@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Summary } from '@/components/ui/summary'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -62,7 +63,7 @@ export function RevisionView({
   onClose: () => void
 }>) {
   const { t } = useTranslation('stacks')
-  const { data, isPending, isError } = useQuery(
+  const { data, isPending, isError, error, refetch } = useQuery(
     stackRevisionQueryOptions(name, revision),
   )
   return (
@@ -89,7 +90,11 @@ export function RevisionView({
       {isPending ? (
         <SkeletonLine />
       ) : isError ? (
-        <p className="text-sm text-destructive">{t('revision.loadFailed')}</p>
+        <LoadError
+          title={t('revision.loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <>
           {showDiff ? (

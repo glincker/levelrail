@@ -2,11 +2,12 @@ package runtimesettings
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 	"time"
 
 	"golang.org/x/net/publicsuffix"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Preview domain settings (ADR 090). The feature is off while previews.domain is empty.
@@ -19,7 +20,7 @@ const (
 	KeyPreviewsDomainStateTTL   = "previews.domain_wildcard_state_ttl"
 )
 
-var previewDNSLabel = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var previewDNSLabel = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // previewDomainCheck accepts empty (off) or a lowercase host of at least two labels, with no wildcard.
 func previewDomainCheck(canonical string) error {

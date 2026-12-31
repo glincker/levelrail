@@ -2,16 +2,16 @@ package adopt
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const dockerSocket = "docker.sock"
 
-var anonymousVolume = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var anonymousVolume = lazyre.New(`^[0-9a-f]{64}$`)
 
 // engineByImage maps an image's last path segment to an engine; the name is the only evidence.
 var engineByImage = map[string]string{

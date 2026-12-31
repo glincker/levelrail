@@ -9,13 +9,14 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/pipeline"
 )
 
 var (
 	jobIDRe     = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*$`)
 	ubuntuRe    = regexp.MustCompile(`^ubuntu-(\d\d\.\d\d)$`)
-	ghaLabelRe  = regexp.MustCompile(`^[a-z0-9][a-z0-9._/-]{0,62}$`)
+	ghaLabelRe  = lazyre.New(`^[a-z0-9][a-z0-9._/-]{0,62}$`)
 	runnerVarRe = regexp.MustCompile(`\b(GITHUB_[A-Z_]+|RUNNER_[A-Z_]+)\b|::(set-output|set-env|add-path|add-mask)`)
 	secretText  = regexp.MustCompile(`secrets\.[A-Za-z_]`)
 	hashFilesRe = regexp.MustCompile(`\$\{\{\s*hashFiles\(([^)]*)\)\s*\}\}`)

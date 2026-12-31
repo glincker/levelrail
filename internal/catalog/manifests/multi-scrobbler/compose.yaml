@@ -6,7 +6,7 @@ services:
       TZ: ${TZ}
       PUID: "1000"
       PGID: "1000"
-      BASE_URL: ${BASE_URL}
+      BASE_URL: ${SERVICE_URL_MULTI_SCROBBLER:-${BASE_URL}}
     volumes:
       - config:/config
     healthcheck:

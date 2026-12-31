@@ -43,6 +43,13 @@ func TestDomainTrafficPolicyRoundTrip(t *testing.T) {
 	if err != nil || len(mine) != 1 || mine[0].Kind != "headers" {
 		t.Fatalf("ListDomainTrafficPoliciesFor() = %v, %v", mine, err)
 	}
+	if got, err := db.ListDomainTrafficPoliciesForDomains(ctx, nil); err != nil || len(got) != 0 {
+		t.Fatalf("ListDomainTrafficPoliciesForDomains(nil) = %v, %v", got, err)
+	}
+	many, err := db.ListDomainTrafficPoliciesForDomains(ctx, []string{"www.example.com", "app.example.com", "other.example.com"})
+	if err != nil || len(many) != 2 || many[0].Domain != "app.example.com" || many[1].Domain != "www.example.com" {
+		t.Fatalf("ListDomainTrafficPoliciesForDomains() = %v, %v", many, err)
+	}
 	for i := 0; i < 2; i++ {
 		if err := db.DeleteDomainTrafficPolicy(ctx, "app.example.com", "headers"); err != nil {
 			t.Fatalf("DeleteDomainTrafficPolicy() pass %d error = %v", i, err)

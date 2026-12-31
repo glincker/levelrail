@@ -720,5 +720,53 @@
     "directive": "Directive",
     "blocked": "Source bloquée",
     "count": "Signalements"
+  },
+  "supplyCard": {
+    "gates": {
+      "off": {
+        "label": "Rapport seul",
+        "summary": "Analyse et enregistre, ne bloque jamais une release.",
+        "detail": "Chaque build est analysé et les totaux sont affichés par deploy, mais une release est toujours mise en ligne."
+      },
+      "warn": {
+        "label": "Avertir",
+        "summary": "Publier quand même, signaler les failles critiques.",
+        "detail": "Une release avec des vulnérabilités critiques est quand même mise en ligne. Le deploy est marqué d’un avertissement et du motif."
+      },
+      "block_on_critical": {
+        "label": "Bloquer si critique",
+        "summary": "Garder la release précédente en service.",
+        "detail": "Une release avec une vulnérabilité critique n’est pas mise en ligne. La précédente continue de servir et le deploy indique pourquoi. Si le scanner lui-même échoue, la release est autorisée."
+      }
+    },
+    "gateLabel": "Seuil d’analyse",
+    "aboutGate": "À propos de {{gate}}",
+    "title": "Chaîne d’approvisionnement",
+    "aboutScanning": "À propos de l’analyse des vulnérabilités",
+    "aboutScanningBody": "Chaque build Dockerfile peut enregistrer une nomenclature logicielle. Quand l’analyse est activée, un conteneur scanner la vérifie avant la mise en ligne.",
+    "description": "Analysez la nomenclature de chaque deploy à la recherche de vulnérabilités connues et bloquez au besoin les releases critiques.",
+    "loading": "Chargement des réglages de la chaîne d’approvisionnement",
+    "unavailable": "La visibilité sur la chaîne d’approvisionnement n’est pas disponible sur ce plan de contrôle.",
+    "onToast": "Analyse des vulnérabilités activée.",
+    "offToast": "Analyse désactivée.",
+    "updateFailed": "Impossible de mettre à jour l’analyse.",
+    "gateUpdated": "Seuil d’analyse mis à jour.",
+    "gateFailed": "Impossible de mettre à jour le seuil d’analyse.",
+    "armed": "Dérogation armée pour la prochaine release.",
+    "armFailed": "Impossible d’armer la dérogation.",
+    "serverOff": "L’analyse est désactivée sur ce serveur. Définissez <code>APP_SCAN_ENABLED=true</code> et redémarrez le plan de contrôle pour l’autoriser.",
+    "noAttest": "Les builds n’enregistrent pas encore de nomenclature, il n’y a donc rien à analyser. Définissez <code>APP_BUILD_ATTEST=true</code> et redémarrez le plan de contrôle. Cela concerne uniquement les builds Dockerfile.",
+    "scanEach": "Analyser chaque deploy",
+    "aboutCost": "À propos du coût du scanner",
+    "costBody": "Désactivé par défaut. La première analyse télécharge l’image du scanner {{scanner}} ({{image}}, environ 100 à 250 Mo, taille non mesurée) et sa base de vulnérabilités, puis les réutilise. Chaque analyse lance un conteneur éphémère limité à 1 Go de mémoire, et le deploy l’attend avant la mise en ligne.",
+    "uses": "Utilise {{scanner}}, téléchargé lors de la première analyse.",
+    "turnOff": "Désactiver",
+    "turnOn": "Activer",
+    "letThrough": "Laisser passer la prochaine release bloquée",
+    "aboutOverride": "À propos de la dérogation",
+    "overrideBody": "S’applique à une seule release et expire après une heure. Votre motif est consigné dans la chronologie de l’application.",
+    "armedReason": "Armée : {{reason}}",
+    "reasonPlaceholder": "Pourquoi cette release peut être mise en ligne",
+    "arm": "Armer la dérogation"
   }
 }

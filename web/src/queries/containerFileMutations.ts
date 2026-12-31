@@ -49,8 +49,9 @@ export function useDeleteContainerPath(app: string) {
 export async function fetchContainerFileText(
   app: string,
   path: string,
+  signal?: AbortSignal,
 ): Promise<string | null> {
-  const res = await fetch(containerFileDownloadUrl(app, path))
+  const res = await fetch(containerFileDownloadUrl(app, path), { signal })
   if (!res.ok) {
     throw new ApiError(
       res.status,

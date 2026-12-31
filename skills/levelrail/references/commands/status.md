@@ -23,6 +23,7 @@ its local Docker daemon is reachable). A failing section prints
 
 Flags:
   --apps                   every app with its health, running commit, last deploy and URL
+  --fail-on unhealthy      exit 1 when an app is failing; with --watch, stop at the first failure
   --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
   --api-url string       control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

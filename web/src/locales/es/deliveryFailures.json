@@ -1,0 +1,7 @@
+{
+  "title": "Por qué fallan los despliegues",
+  "total": "{{count}} despliegues fallidos en este periodo.",
+  "truncated": "Solo se cuentan los fallos más recientes.",
+  "other": "Otros",
+  "loadError": "No se pudieron cargar las causas de fallo."
+}

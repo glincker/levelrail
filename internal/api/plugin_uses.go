@@ -64,9 +64,13 @@ func (rt *Router) allDeployTargets(ctx context.Context) ([]alerting.DeployTarget
 	if err != nil {
 		return nil, err
 	}
+	targetsOf, err := rt.deployTargetsByResource(ctx)
+	if err != nil {
+		return nil, err
+	}
 	var out []alerting.DeployTarget
 	for _, a := range apps {
-		targets, err := rt.deployNotifyTargets.ListDeployTargetsForResource(ctx, resourceIDForApp(a.Name))
+		targets, err := targetsOf(resourceIDForApp(a.Name))
 		if err != nil {
 			return nil, err
 		}

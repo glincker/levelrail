@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -78,7 +79,7 @@ export function RestorePoints({
       {points.isPending ? (
         <Skeleton className="h-20 w-full" aria-hidden="true" />
       ) : points.isError ? (
-        <p className="text-sm text-destructive">{points.error.message}</p>
+        <LoadError error={points.error} onRetry={() => void points.refetch()} />
       ) : list.length === 0 ? (
         <EmptyState
           compact

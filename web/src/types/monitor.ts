@@ -75,6 +75,7 @@ export interface Monitor {
   status_link?: boolean
   link_confirm_failures?: number
   link_recovery_seconds?: number
+  node_id?: string
   locations?: string[]
   state?:
     | 'up'
@@ -139,11 +140,16 @@ export interface CreateMonitorInput {
   port?: number
   status_link?: boolean
   locations?: string[]
+  // Not edited by the form, carried over when a monitor is duplicated.
+  method?: string
+  expect?: MonitorStatusRange[]
+  contains?: string
+  follow_redirects?: boolean
+  link_confirm_failures?: number
+  link_recovery_seconds?: number
 }
 
 // Absent fields keep their stored value; the kind cannot change.
 export type UpdateMonitorInput = Partial<Omit<CreateMonitorInput, 'kind'>> & {
   enabled?: boolean
-  link_confirm_failures?: number
-  link_recovery_seconds?: number
 }

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -143,9 +144,10 @@ export default function ReviewChangesDialog({
               {query?.isPending ? (
                 <p className="text-muted-foreground">{t('dialog.reading')}</p>
               ) : query?.isError ? (
-                <p role="alert" className="text-destructive">
-                  {query.error.message}
-                </p>
+                <LoadError
+                  error={query.error}
+                  onRetry={() => void query.refetch()}
+                />
               ) : change ? (
                 <ChangeView change={change} />
               ) : (

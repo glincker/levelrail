@@ -16,13 +16,14 @@ export const modelFitKeys = {
 export function useFitCheck(req: FitRequest | null) {
   return useQuery({
     queryKey: modelFitKeys.check(req ?? { engine: '', model: '' }),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<FitReport>(
         '/api/v1/models/fit',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(req),
+          signal,
         },
         'check model fit',
       ),

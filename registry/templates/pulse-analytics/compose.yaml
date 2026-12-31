@@ -4,7 +4,7 @@ services:
         restart: unless-stopped
         ports: ["8000"]
         environment:
-            PUBLIC_URL: http://localhost:8000
+            PUBLIC_URL: ${SERVICE_URL_PULSE_ANALYTICS:-http://localhost:8000}
             SECRET_KEY: ${SERVICE_HEX_64_SECRET_KEY}
             SETUP_CODE: ${SERVICE_PASSWORD_32_SETUP_CODE}
             DATABASE_URL: postgres://pulse:${SERVICE_PASSWORD_32_POSTGRES_PASSWORD}@postgres:5432/pulse?sslmode=disable

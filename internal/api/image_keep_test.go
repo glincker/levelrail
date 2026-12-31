@@ -730,6 +730,34 @@ func TestKeptImageUses_RollbackTargets(t *testing.T) {
 	}
 }
 
+type pinReadCounter struct {
+	*store.DB
+	reads int
+}
+
+func (c *pinReadCounter) ListRollbackPinsForServices(ctx context.Context, names []string) (map[string][]store.RollbackPin, error) {
+	c.reads++
+	return c.DB.ListRollbackPinsForServices(ctx, names)
+}
+
+func TestKeptImageUses_ReadsPinsOnce(t *testing.T) {
+	rt, db, _, _, _ := keepTestSetup(t)
+	ctx := context.Background()
+	for _, name := range []string{"one", "two", "three"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: name, Image: "img:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	counter := &pinReadCounter{DB: db}
+	rt.deployGate = counter
+	if _, err := rt.keptImageUses(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if counter.reads != 1 {
+		t.Fatalf("pin reads = %d, want 1", counter.reads)
+	}
+}
+
 func TestImageKeep_RefusesOnLowDisk(t *testing.T) {
 	rt, _, cookie, engine, _ := keepTestSetup(t)
 	var plan imageKeepResponse

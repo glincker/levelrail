@@ -19,8 +19,9 @@ func coverageName(kind, app, name string) string {
 // runBackupsCoverage implements "backups coverage": GET /api/v1/backups/coverage.
 func runBackupsCoverage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newProtectionCmd(prog, "backups coverage", backupsCoverageUsage(prog), stdout, stderr, lookupEnv)
-	var unprotected bool
+	var unprotected, failUnprotected bool
 	c.fs.BoolVar(&unprotected, "unprotected", false, "only list resources that are not protected")
+	c.fs.BoolVar(&failUnprotected, "fail-on-unprotected", false, "exit 1 when any resource is not protected")
 	if _, exit, ok := c.parse(args, 0); !ok {
 		return exit
 	}
@@ -37,10 +38,14 @@ func runBackupsCoverage(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		cov.Resources = rows
 	}
-	return c.render(cov, func() {
+	code := c.render(cov, func() {
 		printCoverage(stdout, cov)
 		printCoverageGaps(stdout, prog, cov)
 	})
+	if code == exitOK && failUnprotected && cov.Summary.Unprotected > 0 {
+		return exitCheckFailed
+	}
+	return code
 }
 
 var coverageGapText = map[string]string{
@@ -124,7 +129,7 @@ func printCoverage(out io.Writer, cov apiclient.BackupCoverageResponse) {
 
 func backupsCoverageUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backups coverage [--unprotected] [flags]
+  %[1]s backups coverage [--unprotected] [--fail-on-unprotected] [flags]
 
 Lists every database and app volume with whether it is protected and
 verified, protected but never proven to restore, scheduled but never run,
@@ -132,6 +137,7 @@ failing, or not protected at all.
 
 Flags:
   --unprotected     only list resources that are not protected
+  --fail-on-unprotected  exit 1 when any resource is not protected
   --token string    API token (default: %[2]s env var, then the credentials file)
   --api-url string  control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string  named credentials profile to read

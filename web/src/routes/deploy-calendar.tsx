@@ -2,6 +2,7 @@ import { TruncatedText } from '../components/ui/TruncatedText'
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { cn } from '@/lib/utils'
 import { formatCalendarDate, formatTime } from '@/lib/formatDate'
@@ -128,9 +129,13 @@ function DeployCalendarPage() {
         </p>
       ) : null}
       {feed.isError || calendar.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {(feed.error ?? calendar.error)?.message}
-        </p>
+        <LoadError
+          error={feed.error ?? calendar.error}
+          onRetry={() => {
+            if (feed.isError) feed.mutate()
+            void calendar.refetch()
+          }}
+        />
       ) : null}
       {calendar.data?.truncated ? (
         <p className="text-sm text-muted-foreground">{t('truncated')}</p>

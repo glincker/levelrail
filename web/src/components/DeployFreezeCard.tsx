@@ -19,15 +19,16 @@ import {
   useSetDeployFreeze,
   type FreezeWindow,
 } from '../queries/deployFreeze'
+import { useTranslation } from 'react-i18next'
 import { EMPTY_WINDOW } from './deployFreezeWindow'
 import { formatDateTime } from '@/lib/formatDate'
 
-const DEFAULT_LABELS = {
-  cron: 'Cron',
-  duration: 'Duration',
-  timezone: 'Timezone',
-  reason: 'Reason',
-  remove: (n: number) => `Remove freeze window ${n}`,
+interface FreezeWindowLabels {
+  cron: string
+  duration: string
+  timezone: string
+  reason: string
+  remove: (n: number) => string
 }
 
 // The window editor rows, shared with the fleet-wide freeze card.
@@ -35,15 +36,23 @@ export function FreezeWindowFields({
   windows,
   onChange,
   idPrefix = 'freeze',
-  labels = DEFAULT_LABELS,
+  labels,
   renderRemove,
 }: {
   windows: FreezeWindow[]
   onChange: (next: FreezeWindow[]) => void
   idPrefix?: string
-  labels?: typeof DEFAULT_LABELS
+  labels?: FreezeWindowLabels
   renderRemove?: (window: FreezeWindow, index: number) => ReactNode
 }) {
+  const { t } = useTranslation('deployFreezes')
+  const text: FreezeWindowLabels = labels ?? {
+    cron: t('app.cron'),
+    duration: t('app.duration'),
+    timezone: t('app.timezone'),
+    reason: t('app.reason'),
+    remove: (n) => t('app.remove', { n }),
+  }
   const update = (i: number, patch: Partial<FreezeWindow>) => {
     onChange(windows.map((w, j) => (j === i ? { ...w, ...patch } : w)))
   }
@@ -57,7 +66,7 @@ export function FreezeWindowFields({
         >
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-cron-${i}`}>
-              {labels.cron}
+              {text.cron}
             </FieldLabel>
             <Input
               id={`${idPrefix}-cron-${i}`}
@@ -68,7 +77,7 @@ export function FreezeWindowFields({
           </Field>
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-duration-${i}`}>
-              {labels.duration}
+              {text.duration}
             </FieldLabel>
             <Input
               id={`${idPrefix}-duration-${i}`}
@@ -79,7 +88,7 @@ export function FreezeWindowFields({
           </Field>
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-tz-${i}`}>
-              {labels.timezone}
+              {text.timezone}
             </FieldLabel>
             <Input
               id={`${idPrefix}-tz-${i}`}
@@ -90,7 +99,7 @@ export function FreezeWindowFields({
           </Field>
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-reason-${i}`}>
-              {labels.reason}
+              {text.reason}
             </FieldLabel>
             <Input
               id={`${idPrefix}-reason-${i}`}
@@ -104,7 +113,7 @@ export function FreezeWindowFields({
             <Button
               variant="outline"
               size="sm"
-              aria-label={labels.remove(i + 1)}
+              aria-label={text.remove(i + 1)}
               onClick={() => onChange(windows.filter((_, j) => j !== i))}
             >
               <TrashGlassIcon className="size-5" />
@@ -120,6 +129,7 @@ export function FreezeWindowFields({
 // active, webhook and pipeline deploys are held and released when it ends;
 // manual deploys need an explicit override with a reason.
 export function DeployFreezeCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('deployFreezes')
   const freeze = useDeployFreezeOptional(appName)
   const save = useSetDeployFreeze(appName)
   const [draft, setDraft] = useState<FreezeWindow[] | null>(null)
@@ -132,7 +142,7 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
       (freeze.error.status === 403 || freeze.error.status === 501)
     return quiet ? null : (
       <LoadError
-        title="Deploy freeze"
+        title={t('app.title')}
         error={freeze.error}
         onRetry={() => void freeze.refetch()}
       />
@@ -146,11 +156,11 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
     save.mutate(windows, {
       onSuccess: () => {
         setDraft(null)
-        toast.add({ title: 'Deploy freeze saved.', type: 'success' })
+        toast.add({ title: t('app.saved'), type: 'success' })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not save the deploy freeze.',
+          title: t('app.saveFailed'),
           description: error.message,
           type: 'error',
         })
@@ -163,34 +173,30 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <SnowflakeGlassIcon className="size-5 text-muted-foreground" />
-          Deploy freeze
+          {t('app.title')}
           {status.frozen ? (
             <Badge variant="warning">
-              Frozen
               {status.until
-                ? ` until ${formatDateTime(new Date(status.until))}`
-                : ''}
+                ? t('app.frozenUntil', {
+                    until: formatDateTime(new Date(status.until)),
+                  })
+                : t('app.frozen')}
             </Badge>
           ) : (
-            <Badge variant="muted">Open</Badge>
+            <Badge variant="muted">{t('app.open')}</Badge>
           )}
           <HelpLink
             path="/deploy-safety#freeze-windows"
-            label="Deploy freeze guide"
+            label={t('app.guide')}
           />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Each window starts at every match of its cron expression, in its
-          timezone, and lasts its duration. Automatic deploys (git pushes,
-          pipeline deploy steps) are held and run when the window ends. Manual
-          deploys need an override with a reason, recorded on the deploy.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('app.intro')}</p>
 
         {windows.length === 0 ? (
           <p className="text-sm text-muted-foreground italic">
-            No freeze windows for this app.
+            {t('app.empty')}
           </p>
         ) : (
           <FreezeWindowFields windows={windows} onChange={setDraft} />
@@ -198,13 +204,15 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
 
         {freeze.data.inherited && freeze.data.inherited.length > 0 ? (
           <div className="text-sm text-muted-foreground">
-            <p className="font-medium text-foreground">
-              Inherited from the global freeze
-            </p>
+            <p className="font-medium text-foreground">{t('app.inherited')}</p>
             <ul className="mt-1 space-y-1">
               {freeze.data.inherited.map((w) => (
                 <li key={w.id} className="font-mono text-xs">
-                  {w.cron} for {w.duration} ({w.timezone || 'UTC'})
+                  {t('global.summary', {
+                    cron: w.cron,
+                    duration: w.duration,
+                    zone: w.timezone || 'UTC',
+                  })}
                   {w.reason ? ` · ${w.reason}` : ''}
                 </li>
               ))}
@@ -219,18 +227,18 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
             onClick={() => setDraft([...windows, { ...EMPTY_WINDOW }])}
           >
             <PlusGlassIcon className="size-5" data-icon="inline-start" />
-            Add window
+            {t('app.addWindow')}
           </Button>
           <Button
             size="sm"
             onClick={onSave}
             disabled={draft === null || save.isPending}
           >
-            {save.isPending ? 'Saving...' : 'Save'}
+            {save.isPending ? t('app.saving') : t('app.save')}
           </Button>
           {draft !== null ? (
             <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
-              Discard changes
+              {t('app.discard')}
             </Button>
           ) : null}
         </div>

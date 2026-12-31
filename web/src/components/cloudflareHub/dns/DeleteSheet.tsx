@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -85,9 +86,12 @@ export function DeleteSheet({
           </p>
         ) : null}
         {preview.isError && !isNotManaged(preview.error) ? (
-          <p role="alert" className="mx-4 text-sm text-destructive">
-            {preview.error.message}
-          </p>
+          <div className="mx-4">
+            <LoadError
+              error={preview.error}
+              onRetry={() => void preview.refetch()}
+            />
+          </div>
         ) : null}
         {notManaged ? (
           <div role="alert" className="mx-4 grid gap-1 text-sm">

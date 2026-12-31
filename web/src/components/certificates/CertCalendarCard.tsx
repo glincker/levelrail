@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { CopyButton } from '@/components/ui/copy-button'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -150,6 +151,10 @@ function TokenList() {
     id: string
     name: string
   } | null>(null)
+  if (q.isError && !q.data) {
+    return <LoadError error={q.error} onRetry={() => void q.refetch()} />
+  }
+  if (q.isPending) return null
   if (tokens.length === 0) {
     return <p className="text-xs text-muted-foreground">{t('feed.none')}</p>
   }
@@ -261,6 +266,15 @@ function DigestChannels({ selected }: { selected: string[] }) {
   const save = useSetRuntimeSetting()
   const channels = useQuery(notificationChannelListQueryOptions())
   const list = (channels.data ?? []).filter((c) => c.enabled)
+  if (channels.isError && !channels.data) {
+    return (
+      <LoadError
+        error={channels.error}
+        onRetry={() => void channels.refetch()}
+      />
+    )
+  }
+  if (channels.isPending) return null
   if (list.length === 0) {
     return (
       <p className="text-xs text-muted-foreground">

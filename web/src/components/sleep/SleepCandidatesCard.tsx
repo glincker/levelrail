@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -67,7 +68,9 @@ function BlockedRow({
 }: Readonly<{ name: string; canAct: boolean }>) {
   const { t } = useTranslation('sleepBulk')
   const client = useQueryClient()
-  const { data, error, isPending } = useQuery(appSleepQueryOptions(name))
+  const { data, error, isPending, refetch } = useQuery(
+    appSleepQueryOptions(name),
+  )
   const [pending, setPending] = useState<{ label: string; req: Request }>()
   const apply = useApiMutation({
     fn: (req: Request) =>
@@ -91,9 +94,11 @@ function BlockedRow({
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {t('candidates.error', { message: error.message })}
-        </p>
+        <LoadError
+          title={t('candidates.error', { message: error.message })}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : null}
       {(data?.blockers ?? []).map((b) => {
         const fix = b.fix
@@ -196,13 +201,15 @@ function Rows({
 export default function SleepCandidatesCard() {
   const { t } = useTranslation('sleepBulk')
   const canAct = useCanDeploy()
-  const { data, error } = useSleepCandidates()
+  const { data, error, refetch } = useSleepCandidates()
 
   if (error) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {t('candidates.error', { message: error.message })}
-      </p>
+      <LoadError
+        title={t('candidates.error', { message: error.message })}
+        error={error}
+        onRetry={() => void refetch()}
+      />
     )
   }
   const apps = data?.apps ?? []

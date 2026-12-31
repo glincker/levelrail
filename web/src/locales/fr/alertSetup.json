@@ -73,7 +73,11 @@
     "emptyTitle": "Aucune règle d'alerte pour l'instant",
     "emptyDescription": "Soyez notifié dès qu'une métrique franchit un seuil ou qu'un container entre en crashloop, par webhook, Slack ou Discord.",
     "noChannel": "Aucun canal",
-    "addChannel": "Ajouter un canal"
+    "addChannel": "Ajouter un canal",
+    "duplicate": "Dupliquer",
+    "duplicateAria": "Dupliquer la règle {{name}}",
+    "duplicateName": "{{name}} (copie)",
+    "duplicateWebhookLost": "Cette règle envoie vers un webhook enregistré dans la règle elle-même. L'URL secrète n'est pas copiée : choisissez un canal ci-dessous."
   },
   "slo": {
     "title": "Suivre un SLO de disponibilité de {{target}} %",

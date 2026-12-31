@@ -5,6 +5,8 @@ import { agentConnectCommand } from '../../lib/agentNextStep'
 import type { AgentIdentity } from '../../queries/agentIdentities'
 import { renderInRouter } from '@/test/renderInRouter'
 import { AgentIdentityRow } from './AgentIdentityRow'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 const agent: AgentIdentity = {
   id: 'agt_1',
@@ -51,10 +53,16 @@ describe('AgentIdentityRow', () => {
   it('lets a second admin approve and shows a refused resume', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() =>
-        Promise.resolve(
-          Response.json({ error: 'only an administrator' }, { status: 403 }),
-        ),
+      // Only the mutation is refused; reads such as the budget stay pending.
+      vi.fn((_url: string, init?: RequestInit) =>
+        init?.method && init.method !== 'GET'
+          ? Promise.resolve(
+              Response.json(
+                { error: 'only an administrator' },
+                { status: 403 },
+              ),
+            )
+          : new Promise<Response>(() => {}),
       ),
     )
     await renderInRouter(row('u2', true))

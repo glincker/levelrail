@@ -129,6 +129,33 @@ func (rt *Router) imageAttempts(ctx context.Context, names []string) (map[string
 	return out, nil
 }
 
+type rollbackPinBatcher interface {
+	ListRollbackPinsForServices(ctx context.Context, names []string) (map[string][]store.RollbackPin, error)
+}
+
+// imageRollbackPins reads all named apps' rollback pins in one query where the store can.
+func (rt *Router) imageRollbackPins(ctx context.Context, names []string) (map[string][]store.RollbackPin, error) {
+	if rt.deployGate == nil {
+		return nil, nil
+	}
+	if b, ok := rt.deployGate.(rollbackPinBatcher); ok {
+		out, err := b.ListRollbackPinsForServices(ctx, names)
+		if err != nil {
+			return nil, fmt.Errorf("list rollback pins: %w", err)
+		}
+		return out, nil
+	}
+	out := make(map[string][]store.RollbackPin, len(names))
+	for _, name := range names {
+		pins, err := rt.deployGate.ListRollbackPins(ctx, name)
+		if err != nil {
+			return nil, fmt.Errorf("list rollback pins of %s: %w", name, err)
+		}
+		out[name] = pins
+	}
+	return out, nil
+}
+
 func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife.AppState, error) {
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -154,6 +181,10 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 	if err != nil {
 		return nil, err
 	}
+	pinsOf, err := rt.imageRollbackPins(ctx, names)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]imagelife.AppState, 0, len(names))
 	for _, svc := range services {
 		if svc.NodeID != nodeID {
@@ -171,14 +202,8 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 				Branch: a.Branch, Status: a.Status, StartedAt: a.StartedAt, Pinned: pinned[a.ID],
 			})
 		}
-		if rt.deployGate != nil {
-			pins, err := rt.deployGate.ListRollbackPins(ctx, svc.Name)
-			if err != nil {
-				return nil, fmt.Errorf("list rollback pins of %s: %w", svc.Name, err)
-			}
-			for _, p := range pins {
-				state.Pins = append(state.Pins, imagelife.Pin{DeployID: p.DeployAttemptID, Image: p.Image, ImageID: p.ImageID, PinRef: p.PinRef})
-			}
+		for _, p := range pinsOf[svc.Name] {
+			state.Pins = append(state.Pins, imagelife.Pin{DeployID: p.DeployAttemptID, Image: p.Image, ImageID: p.ImageID, PinRef: p.PinRef})
 		}
 		out = append(out, state)
 	}
@@ -451,8 +476,8 @@ func (rt *Router) handleImageVerify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		for _, rec := range records {
-			if rec.ID == req.ID && len(rec.RepoDigests) > 0 {
-				ref = rec.RepoDigests[0]
+			if rec.ID == req.ID {
+				ref = verifyDigestRef(rec)
 			}
 		}
 		if ref == "" {
@@ -461,6 +486,26 @@ func (rt *Router) handleImageVerify(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, rt.verifyImageRef(r.Context(), ref))
+}
+
+// verifyDigestRef picks the registry digest of the image's own repository,
+// never that of a local rollback pin. Empty when there is none.
+func verifyDigestRef(rec docker.ImageRecord) string {
+	local := func(ref string) bool { return strings.Contains(ref, "-rollback/") }
+	for _, tag := range rec.Tags {
+		if local(tag) {
+			continue
+		}
+		if rd := docker.RepoDigestFor(tag, rec.RepoDigests); rd != "" {
+			return rd
+		}
+	}
+	for _, rd := range rec.RepoDigests {
+		if !local(rd) {
+			return rd
+		}
+	}
+	return ""
 }
 
 func (rt *Router) verifyImageRef(ctx context.Context, ref string) imageVerifyResponse {

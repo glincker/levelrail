@@ -105,7 +105,9 @@
     "polling": "Live-Stream nicht verfügbar. Aktualisierung alle 3 s.",
     "closed": "Deploy abgeschlossen. Live-Stream geschlossen.",
     "connecting": "Verbindet",
-    "logComplete": "Build-Log vollständig. Warten, bis die App fehlerfrei läuft."
+    "logComplete": "Build-Log vollständig. Warten, bis die App fehlerfrei läuft.",
+    "running": "läuft seit {{elapsed}}",
+    "runningUsual": "läuft seit {{elapsed}}, normalerweise etwa {{usual}}"
   },
   "build": {
     "source": "Quelle",
@@ -686,5 +688,12 @@
       "database_unreachable": "Die Datenbank war nicht erreichbar.",
       "unknown": "Der Vergleich ist nicht verfügbar."
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "Rollback ausgelöst.",
+    "redeploying": "{{image}} wird neu deployt.",
+    "causeTitle": "Wahrscheinliche Ursache und Lösung",
+    "viewLogs": "Vollständige Logs ansehen",
+    "rollbackLastGood": "Auf letzten funktionierenden Stand zurücksetzen"
   }
 }

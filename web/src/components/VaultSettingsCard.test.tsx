@@ -32,7 +32,9 @@ describe('VaultSettingsCard disconnect', () => {
     vi.stubGlobal('fetch', fetchMock)
     renderCard(settings)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'vaultCard.disconnect' }),
+    )
     expect(fetchMock).not.toHaveBeenCalled()
     fireEvent.click(
       screen.getByRole('button', { name: 'vaultDisconnect.confirm' }),

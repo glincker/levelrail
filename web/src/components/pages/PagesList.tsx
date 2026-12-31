@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -8,7 +9,6 @@ import {
   PlusGlassIcon,
 } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -28,12 +28,14 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useDomainUrl } from '../overview/useAppUrl'
 import { SiteDeployFailed } from './SiteDeployFailed'
 import { SiteLinkActions } from './SiteLinkActions'
+import { statusText } from '../../lib/statusText'
 
 function SiteCard({
   site,
   app,
 }: Readonly<{ site: PagesSite; app: AppListEntry | undefined }>) {
   const { t } = useTranslation('pagesSites')
+  useTranslation('statusText', { useSuspense: false })
   // The list omits size and deploy time, so each rendered card reads its own detail once.
   const detail = usePagesSiteDetail(site.name, site.size_bytes === undefined)
   const lastAt =
@@ -72,7 +74,7 @@ function SiteCard({
           {variant ? (
             <StatusBadge
               variant={variant}
-              label={app?.status.label ?? t('status.unknown')}
+              label={app ? statusText(app.status.label) : t('status.unknown')}
             />
           ) : null}
         </div>
@@ -152,9 +154,11 @@ export function PagesList({
           <CardSkeleton />
         </ul>
       ) : sites.isError ? (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{t('list.loadFailed')}</AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('list.loadFailed')}
+          error={sites.error}
+          onRetry={() => void sites.refetch()}
+        />
       ) : sites.data.length === 0 ? (
         <EntryCards
           onDrop={() => openNew('drop')}

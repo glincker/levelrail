@@ -577,7 +577,12 @@
       "tunnel_run": "Fetched tunnel run snippets",
       "cert_issue": "Issued an origin certificate",
       "cert_revoke": "Revoked an origin certificate",
-      "ssl_mode_set": "Changed the SSL mode"
+      "ssl_mode_set": "Changed the SSL mode",
+      "sync_run": "Sync run",
+      "request_dns": "DNS change",
+      "request_tunnels": "Tunnel change",
+      "request_protect": "Protection change",
+      "request_cloudflare": "Cloudflare change"
     },
     "filters": {
       "any": "Any {{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "Encrypted dumps",
       "connection": "Connection test",
       "notTested": "Tested after create"
-    }
+    },
+    "storageBtn": "Add to storage",
+    "storageTitle": "Add to storage",
+    "storageBody": "Save {{name}} as a storage destination. Keys are created for you.",
+    "storageName": "Destination name",
+    "storagePlan": "Ready to add destination {{name}}.",
+    "storageApply": "Add destination",
+    "storageSaved": "Destination {{name}} added.",
+    "storageTestFailed": "The connection test failed: {{message}}",
+    "storageLink": "Open storage settings",
+    "storageUnsupported": "Storage destinations are not available on this server."
   },
   "access": {
     "summary": "Applications: {{count}}",
@@ -1370,7 +1385,8 @@
     "save": "Save",
     "saving": "Saving...",
     "removeTitle": "Remove {{name}}?",
-    "removeConsequence": "Levelrail forgets this token and stops managing the domains of this account."
+    "removeConsequence": "Levelrail forgets this token and stops managing the domains of this account.",
+    "zonesUnlisted": "Zones not listed"
   },
   "next": {
     "title": "What to do next",

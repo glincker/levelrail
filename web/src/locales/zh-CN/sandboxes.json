@@ -69,5 +69,13 @@
   "filter": {
     "label": "按名称筛选",
     "noMatch": "没有匹配的沙箱。"
+  },
+  "bulk": {
+    "action": "删除已结束项 ({{count}})",
+    "title": "删除失败和过期的沙盒？({{count}})",
+    "consequence": "其应用、环境和 URL 将立即移除。",
+    "confirm": "删除沙盒",
+    "pending": "删除中...",
+    "result": "已删除 {{deleted}} 个，失败 {{failed}} 个"
   }
 }

@@ -19,6 +19,8 @@ var parkedSettingSeeds = map[string]string{
 	"domain_traffic_policies":  `INSERT INTO domain_traffic_policies (domain, kind, spec, updated_at) VALUES ('a.example.com', 'headers', '{}', '2026-01-01T00:00:00Z')`,
 	"domain_limits":            `INSERT INTO domain_limits (domain, max_body_bytes, read_timeout_seconds, write_timeout_seconds, updated_at) VALUES ('a.example.com', 1048576, 30, 30, '2026-01-01T00:00:00Z')`,
 	"domain_tuning":            `INSERT INTO domain_tuning (domain, preset, websocket, stream_timeout_seconds, updated_at) VALUES ('a.example.com', 'websocket', 1, 3600, '2026-01-01T00:00:00Z')`,
+	"domain_key_gates":         `INSERT INTO domain_key_gates (domain, enabled, header_name, updated_at) VALUES ('a.example.com', 1, 'X-API-Key', '2026-01-01T00:00:00Z')`,
+	"domain_api_keys":          `INSERT INTO domain_api_keys (id, domain, name, key_hash, key_prefix, created_at) VALUES ('k1', 'a.example.com', 'ci', 'h1', 'ak_1', '2026-01-01T00:00:00Z')`,
 }
 
 func countSettingRows(t *testing.T, db *DB, table string) int {
@@ -83,6 +85,9 @@ func TestParkedDomain_AttachRestoresEachSetting(t *testing.T) {
 	}
 	if mode != "block" || rps != 7 || burst != 9 {
 		t.Fatalf("waf = %s %d %d, want block 7 9", mode, rps, burst)
+	}
+	if k, err := db.GetDomainAPIKey(ctx, "a.example.com", "k1"); err != nil || k.RevokedAt != nil {
+		t.Fatalf("key after a park within one team = %+v, %v; want it live", k, err)
 	}
 }
 

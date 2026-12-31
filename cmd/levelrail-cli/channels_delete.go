@@ -45,21 +45,29 @@ func channelUses(ctx context.Context, client *apiclient.Client, id string) (uses
 	if err != nil {
 		unchecked = append(unchecked, "apps")
 	}
-	for _, app := range apps {
-		rules, err := client.ListAlertRules(ctx, app.Name)
-		if err != nil {
+	type appReads struct {
+		rules               []apiclient.AlertRuleResource
+		targets             []apiclient.DeployNotifyTargetResource
+		rulesErr, targetErr error
+	}
+	reads := parallelMap(apps, func(app apiclient.AppResource) (r appReads) {
+		r.rules, r.rulesErr = client.ListAlertRules(ctx, app.Name)
+		r.targets, r.targetErr = client.ListDeployNotifyTargets(ctx, app.Name)
+		return r
+	})
+	for i, app := range apps {
+		if reads[i].rulesErr != nil {
 			unchecked = append(unchecked, "alert rules of "+app.Name)
 		}
-		for _, r := range rules {
+		for _, r := range reads[i].rules {
 			if r.ChannelID == id || r.EscalateChannelID == id {
 				uses = append(uses, fmt.Sprintf("alert rule %q of %s", r.Name, app.Name))
 			}
 		}
-		targets, err := client.ListDeployNotifyTargets(ctx, app.Name)
-		if err != nil {
+		if reads[i].targetErr != nil {
 			unchecked = append(unchecked, "deploy targets of "+app.Name)
 		}
-		for _, t := range targets {
+		for _, t := range reads[i].targets {
 			if t.ChannelID == id {
 				uses = append(uses, "deploy notices of "+app.Name)
 			}

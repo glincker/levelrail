@@ -972,5 +972,18 @@
     "applying": "Применение",
     "apply": "Применить",
     "useToken": "Использовать токен API"
+  },
+  "importReport": {
+    "mapped": "Готово",
+    "needs-attention": "Требует внимания",
+    "unsupported": "Не поддерживается",
+    "already-imported": "Уже импортировано",
+    "skipped": "Пропущено",
+    "created": "Создано",
+    "failed": "Ошибка",
+    "open": "Открыть {{target}}",
+    "importItem": "Импортировать {{name}}",
+    "as": "как {{target}}",
+    "next": "Далее:"
   }
 }

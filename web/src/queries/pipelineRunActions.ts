@@ -9,7 +9,7 @@ import type {
 } from '../types/pipelines'
 import { ApiError } from '../lib/apiError'
 import { runUrl, type RunTarget } from '../lib/pipelineScope'
-import { jsonInit, pipelineKeys, requestJson } from './pipelines'
+import { jsonInit, keyedRequest, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
 
@@ -40,7 +40,7 @@ export function pipelineEventsUrl(app: RunTarget, id: string): string {
 export function useRetryPipelineJob(app: RunTarget, runId: string) {
   return useApiMutation({
     fn: (key: string) =>
-      requestJson<PipelineJobsResult>(
+      keyedRequest<PipelineJobsResult>(
         `${runUrl(app, runId)}/jobs/${encodeURIComponent(key)}/retry`,
         'retry pipeline job',
         jsonInit('POST'),
@@ -64,7 +64,7 @@ export function useCancelPipelineJob(app: RunTarget, runId: string) {
 export function useRerunFailedJobs(app: string, runId: string) {
   return useApiMutation({
     fn: () =>
-      requestJson<PipelineJobsResult>(
+      keyedRequest<PipelineJobsResult>(
         `${runPath(app, runId)}/rerun?failed=true`,
         'rerun failed jobs',
         jsonInit('POST'),

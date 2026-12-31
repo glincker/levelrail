@@ -42,7 +42,9 @@
       "certs_expiring": "即将到期的证书",
       "backup_runs": "最近的备份运行",
       "cloud_resources": "云资源",
-      "saved_query": "已保存查询图表"
+      "saved_query": "已保存查询图表",
+      "quiet_apps": "静默应用",
+      "up_next": "即将执行"
     },
     "noTraffic": "上一个窗口内没有请求。",
     "p95": "p95 延迟",
@@ -206,6 +208,16 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "quiet": {
+      "empty_one": "过去 {{count}} 天没有静默应用。",
+      "empty_other": "过去 {{count}} 天没有静默应用。",
+      "unknown": "流量未知",
+      "never": "从未部署",
+      "more": "另有 {{count}} 个"
+    },
+    "upNext": {
+      "empty": "没有任何计划任务。"
+    },
     "map": {
       "online": "在线服务器：{{online}}/{{total}}",
       "workloads": "应用和数据库：{{total}}",

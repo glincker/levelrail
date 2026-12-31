@@ -350,7 +350,7 @@ Run preflight from the app overview ("Run preflight"), the create-app dialog ("C
 | Volumes and bind mounts | a bind mount path is relative or under a protected system path, or a volume path is not absolute | never |
 | GPU | the node has no free GPU for the request | never |
 
-Each check is bounded by `APP_PREFLIGHT_TIMEOUT` (default 8s). Image lookups are cached for `APP_PREFLIGHT_IMAGE_CACHE_TTL` (default 5m). The cache holds at most `APP_PREFLIGHT_IMAGE_CACHE_MAX_ENTRIES` lookups (default 1000), and skips image references longer than `APP_PREFLIGHT_IMAGE_CACHE_MAX_REF_LEN` characters (default 512). Disk and memory are only known for the control plane's own node. One report checks at most `APP_PREFLIGHT_MAX_DOMAINS` domains (default 20). Callers without instance-wide access do not get host disk, memory, public IP or mesh details. A Cloudflare proxied domain is a warning, not a failure: it works with SSL mode Full (strict), or switch the record to DNS only until the certificate is issued.
+Each check is bounded by `APP_PREFLIGHT_TIMEOUT` (default 8s). Image lookups are cached for `APP_PREFLIGHT_IMAGE_CACHE_TTL` (default 5m). Disk and memory are only known for the control plane's own node. A Cloudflare proxied domain is a warning, not a failure: it works with SSL mode Full (strict), or switch the record to DNS only until the certificate is issued.
 
 ### Failure diagnosis and one-click fixes
 

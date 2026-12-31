@@ -420,10 +420,10 @@ func (rt *Router) handleCreateScheduledTask(w http.ResponseWriter, r *http.Reque
 	rt.changes.Publish(changeScheduledTasks, name)
 	saved, err := rt.scheduledTasks.GetScheduledTask(r.Context(), id)
 	if err != nil {
-		writeJSON(w, http.StatusCreated, rt.jobResource(r.Context(), task))
+		writeJSON(w, http.StatusCreated, rt.readableJobResource(r, task))
 		return
 	}
-	writeJSON(w, http.StatusCreated, rt.jobResource(r.Context(), saved))
+	writeJSON(w, http.StatusCreated, rt.readableJobResource(r, saved))
 }
 
 func (rt *Router) jobNameTaken(ctx context.Context, app, jobName, exceptID string) bool {
@@ -621,7 +621,7 @@ func (rt *Router) handleUpdateScheduledTask(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	rt.changes.Publish(changeScheduledTasks, name)
-	writeJSON(w, http.StatusOK, rt.jobResource(r.Context(), reloaded))
+	writeJSON(w, http.StatusOK, rt.readableJobResource(r, reloaded))
 }
 
 func specManagedFieldsChanged(cur store.ScheduledTask, req scheduledTaskResource) bool {
@@ -852,6 +852,9 @@ func (rt *Router) handleRunScheduledTaskNow(w http.ResponseWriter, r *http.Reque
 	}
 
 	resp := runNowResponse{scheduledTaskResource: toScheduledTaskResource(task)}
+	if !rt.callerHasAbility(r, AbilityReadSensitive) {
+		withholdJobSensitive(&resp.scheduledTaskResource)
+	}
 	if starter, ok := rt.scheduledTaskRunner.(ScheduledTaskStarter); ok {
 		runID, err := starter.Start(context.WithoutCancel(r.Context()), task, trigger)
 		if err != nil {

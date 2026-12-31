@@ -18,11 +18,26 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 	var label string
 	fs.StringVar(&label, "label", "", "short name for this backup, shown in backups list")
 	waitP, timeoutP := opWaitFlags(fs, "backup")
+	allP := fs.Bool("all", false, "back up every database that has a backup target")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupsTriggerUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
+	}
+
+	if *allP {
+		if len(fs.Args()) != 0 {
+			_, _ = fmt.Fprintf(stderr, "%s: backups trigger --all takes no database name\n\n", prog)
+			fs.Usage()
+			return exitUsage
+		}
+		waitTimeout, err := opWaitLimit(waitP, timeoutP)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+		return runBackupsTriggerAll(context.Background(), client, targetID, label, waitTimeout, jsonOut, of, stdout, stderr)
 	}
 
 	rest := fillName(fs, stderr, prog, "backups trigger", "a database name", fs.Args())
@@ -223,6 +238,7 @@ func soleBackupTarget(ctx context.Context, client *Client, prog string) (string,
 func backupsTriggerUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s backups trigger <database> [--target ID] [--label TEXT] [flags]
+  %[1]s backups trigger --all [--target ID] [--label L] [--wait] [--timeout D]   every database; ones with no target are listed as skipped
 
 Starts a manual backup of an existing database and returns as soon as
 the attempt is recorded and under way (asynchronous; the real dump and

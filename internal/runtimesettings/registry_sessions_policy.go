@@ -2,6 +2,7 @@ package runtimesettings
 
 import (
 	"context"
+	"fmt"
 	"time"
 )
 
@@ -30,14 +31,21 @@ func SessionPolicyKeys() []string {
 	return []string{KeySessionsMaxLifetime, KeySessionsIdleTimeout, KeySessionsRememberDays, KeySessionsMaxPerUser, KeySessionsExpiryNotice}
 }
 
-// ValueChecked returns a canonical value and errors when the saved settings cannot be read, for a caller that must fail closed.
+// ValueChecked returns a canonical value and errors when the saved settings cannot be read or a
+// FailClosed setting holds an invalid value, for a caller that must fail closed.
 func (s *Service) ValueChecked(ctx context.Context, key string) (string, error) {
 	d, ok := s.definition(key)
 	if !ok {
 		return "", ErrUnknownKey
 	}
 	r, err := s.resolve(ctx, d)
-	return r.canonical, err
+	if err != nil {
+		return r.canonical, err
+	}
+	if r.invalid != "" {
+		return "", fmt.Errorf("%s: %s; fix it or remove it", key, r.invalid)
+	}
+	return r.canonical, nil
 }
 
 // idleSeed keeps the older meaning of 0 in APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT: no idle limit.

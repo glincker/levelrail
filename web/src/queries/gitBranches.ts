@@ -31,13 +31,17 @@ export interface GitBranches {
   defaultBranch: string
 }
 
-export async function fetchGitBranches(repoUrl: string): Promise<GitBranches> {
+export async function fetchGitBranches(
+  repoUrl: string,
+  signal?: AbortSignal,
+): Promise<GitBranches> {
   const body = await apiRequest<GitBranchesResponse | null>(
     '/api/v1/git/branches',
     {
       method: 'POST',
       body: { repo_url: repoUrl },
       fallbackMessage: 'list branches failed',
+      signal,
     },
   )
   return {
@@ -49,7 +53,7 @@ export async function fetchGitBranches(repoUrl: string): Promise<GitBranches> {
 export function gitBranchesQueryOptions(repoUrl: string) {
   return queryOptions({
     queryKey: gitBranchesKeys.list(repoUrl),
-    queryFn: () => fetchGitBranches(repoUrl),
+    queryFn: ({ signal }) => fetchGitBranches(repoUrl, signal),
   })
 }
 

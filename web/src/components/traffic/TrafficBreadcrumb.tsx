@@ -39,6 +39,7 @@ function useCrumbs(): Crumb[] | null {
 
 /** Domains / domain / tab and DNS / zone trails, a single back link on phones. */
 export function TrafficBreadcrumb() {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation('traffic')
   const crumbs = useCrumbs()
   if (!crumbs || crumbs.length < 2) return null
@@ -61,7 +62,7 @@ export function TrafficBreadcrumb() {
         </Link>
       ) : null}
       <nav
-        aria-label="Breadcrumb"
+        aria-label={tp('more.breadcrumb')}
         className="hidden flex-wrap items-center gap-1.5 text-xs sm:flex"
       >
         {crumbs.map((crumb, index) => (

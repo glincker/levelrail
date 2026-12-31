@@ -2,7 +2,8 @@ package runtimesettings
 
 import (
 	"fmt"
-	"regexp"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Keys for the environment a new project starts with.
@@ -11,7 +12,7 @@ const (
 	KeyProjectsDefaultEnvironmentName = "projects.default_environment_name"
 )
 
-var defaultEnvironmentNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._-]{0,62}$`)
+var defaultEnvironmentNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9 ._-]{0,62}$`)
 
 func defaultEnvironmentNameCheck(v string) error {
 	if !defaultEnvironmentNameRe.MatchString(v) {

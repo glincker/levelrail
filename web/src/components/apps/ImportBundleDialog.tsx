@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ImportGlassIcon } from '@thesvg/ui-react'
@@ -14,6 +14,7 @@ import {
   ModalShell,
 } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
+import { UploadStatus } from '../UploadStatus'
 import { importBundle, type BundleImportResult } from '../../queries/appBundle'
 
 function ImportedBundle({ result }: { result: BundleImportResult }) {
@@ -52,7 +53,17 @@ export default function ImportBundleDialog() {
   // Stays open after import so the secrets still to set are not lost with a toast.
   const [done, setDone] = useState<BundleImportResult | null>(null)
 
+  const [percent, setPercent] = useState(0)
+  const sending = useRef<AbortController | null>(null)
+  useEffect(() => () => sending.current?.abort(), [])
+
+  function cancel() {
+    sending.current?.abort()
+    setBusy(false)
+  }
+
   function reset() {
+    cancel()
     setFile(null)
     setPlan(null)
     setDone(null)
@@ -61,19 +72,30 @@ export default function ImportBundleDialog() {
 
   async function run(dryRun: boolean) {
     if (!file) return
+    const ctrl = new AbortController()
+    sending.current = ctrl
     setBusy(true)
+    setPercent(0)
     setError('')
     try {
-      const res = await importBundle(file, name.trim(), dryRun)
+      const res = await importBundle(
+        file,
+        name.trim(),
+        dryRun,
+        (fraction) => setPercent(Math.floor(fraction * 100)),
+        ctrl.signal,
+      )
+      if (ctrl.signal.aborted) return
       if (dryRun) {
         setPlan(res)
       } else {
         setDone(res)
       }
     } catch (e) {
+      if (ctrl.signal.aborted) return
       setError(e instanceof Error ? e.message : String(e))
     } finally {
-      setBusy(false)
+      if (sending.current === ctrl) setBusy(false)
     }
   }
 
@@ -149,6 +171,13 @@ export default function ImportBundleDialog() {
                 ))}
               </div>
             ) : null}
+            {busy ? (
+              <UploadStatus
+                percent={percent}
+                sending={t('bundleImport.progress', { percent })}
+                processing={t('bundleImport.processing')}
+              />
+            ) : null}
             {error ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
@@ -157,6 +186,11 @@ export default function ImportBundleDialog() {
           </div>
         )}
         <ModalFooter>
+          {busy ? (
+            <Button variant="outline" onClick={cancel}>
+              {t('bundleImport.cancel')}
+            </Button>
+          ) : null}
           {done ? (
             <Button
               render={<Link to="/apps/$name" params={{ name: done.app }} />}

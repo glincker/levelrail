@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -39,9 +40,7 @@ function RunStatus({ app, runId }: Readonly<{ app: string; runId: string }>) {
   return (
     <div className="space-y-2 text-sm" aria-live="polite">
       {run.isError ? (
-        <p role="alert" className="text-destructive">
-          {run.error.message}
-        </p>
+        <LoadError error={run.error} onRetry={() => void run.refetch()} />
       ) : null}
       <p>
         {!settled

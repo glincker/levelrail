@@ -24,6 +24,7 @@ import { useDatabases } from '../queries/databases'
 import { expectedEnvVar } from '../lib/databaseCatalog'
 import type { AppDetail } from '../types/appDetail'
 import { LoadError } from './LoadError'
+import { SetupLink } from '@/components/SetupLink'
 
 // Attach/detach card for PUT/DELETE /api/v1/apps/{name}/database
 // (internal/api/apps_database.go): lets an app claim an existing managed
@@ -197,7 +198,8 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
               />
             ) : databases.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                {t('databaseAttachment.noDatabases')}
+                {t('databaseAttachment.noDatabases')}{' '}
+                <SetupLink to="/databases/new" labelKey="createDatabase" />
               </p>
             ) : (
               <Field>

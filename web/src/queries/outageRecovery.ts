@@ -13,6 +13,7 @@ import {
   type StopReason,
 } from '../lib/outageRecovery'
 import { useApiMutation } from './useApiMutation'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const outageRecoveryKey = (query: RecoveryQuery | null) =>
   ['outage-recovery', query] as const
@@ -37,12 +38,14 @@ export async function fetchRecovery(
 async function sendRerun(item: RecoveryItem): Promise<void> {
   const request = rerunRequest(item)
   if (!request) throw new ApiError(400, item.name)
-  const res = await fetch(request.path, {
+  const init: RequestInit = {
     method: 'POST',
     headers: request.body ? { 'Content-Type': 'application/json' } : undefined,
     body: request.body ? JSON.stringify(request.body) : undefined,
+  }
+  await withKeyedInit(request.path, init, async (keyed) => {
+    await check(await fetch(request.path, keyed), 'rerun')
   })
-  await check(res, 'rerun')
 }
 
 // The window must not move under the reader, so only an explicit action re-reads.

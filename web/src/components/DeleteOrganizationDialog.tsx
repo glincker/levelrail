@@ -38,6 +38,7 @@ export function DeleteOrganizationDialog({
   onOpenChange?: (open: boolean) => void
 }) {
   const { t } = useTranslation('settings')
+  const { t: tShared } = useTranslation('uiShared')
   const [innerOpen, setInnerOpen] = useState(false)
   const controlled = controlledOpen !== undefined
   const open = controlled ? controlledOpen : innerOpen
@@ -63,7 +64,7 @@ export function DeleteOrganizationDialog({
         controlled ? null : (
           <DialogTrigger render={<Button variant="destructive" size="sm" />}>
             <TrashGlassIcon className="size-5" aria-hidden="true" />
-            Delete
+            {tShared('org.delete')}
           </DialogTrigger>
         )
       }
@@ -76,13 +77,9 @@ export function DeleteOrganizationDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete &ldquo;{name}&rdquo;?
+            {tShared('org.title', { name })}
           </DialogTitle>
-          <DialogDescription>
-            This removes the organization label only. Any projects filed under
-            it keep running exactly as they are, they just become
-            organization-less again. This cannot be undone from here.
-          </DialogDescription>
+          <DialogDescription>{tShared('org.body')}</DialogDescription>
         </ModalHeader>
         {projectCount !== undefined && projectCount > 0 ? (
           <p className="text-sm text-foreground">
@@ -103,7 +100,7 @@ export function DeleteOrganizationDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {tShared('cancel')}
           </Button>
           <Button
             type="button"
@@ -116,7 +113,7 @@ export function DeleteOrganizationDialog({
                   onSuccess: () => {
                     setOpen(false)
                     toast.add({
-                      title: `Organization "${name}" deleted.`,
+                      title: tShared('org.deleted', { name }),
                       type: 'success',
                     })
                     onDeleted?.()
@@ -126,8 +123,8 @@ export function DeleteOrganizationDialog({
             }}
           >
             {deleteOrganization.isPending
-              ? 'Deleting...'
-              : 'Delete organization'}
+              ? tShared('org.deleting')
+              : tShared('org.button')}
           </Button>
         </ModalFooter>
       </div>

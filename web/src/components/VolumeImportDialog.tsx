@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export function VolumeImportDialog({
   const [progress, setProgress] = useState(0)
   const stopped = detail.data?.suspended === true
   const running = detail.data?.suspended === false
-  const failure = upload.error ?? stop.error ?? start.error ?? detail.error
+  const failure = upload.error ?? stop.error ?? start.error
 
   return (
     <ModalShell
@@ -57,6 +58,12 @@ export function VolumeImportDialog({
           upload.mutate({ archive, overwrite, onProgress: setProgress })
         }}
       >
+        {detail.isError && !detail.data ? (
+          <LoadError
+            error={detail.error}
+            onRetry={() => void detail.refetch()}
+          />
+        ) : null}
         {running ? (
           <Alert variant="warning">
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">

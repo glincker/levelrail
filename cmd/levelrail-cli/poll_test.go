@@ -59,12 +59,12 @@ type flakyFetcher struct {
 	drops int
 }
 
-func (f *flakyFetcher) ListDeployAttempts(ctx context.Context, name string) ([]deployAttemptResource, error) {
+func (f *flakyFetcher) ListDeployAttemptsPage(ctx context.Context, name string, filter apiclient.DeployAttemptFilter) ([]deployAttemptResource, string, error) {
 	if f.drops > 0 {
 		f.drops--
-		return nil, droppedRead()
+		return nil, "", droppedRead()
 	}
-	return f.deployAttemptFetcher.ListDeployAttempts(ctx, name)
+	return f.deployAttemptFetcher.ListDeployAttemptsPage(ctx, name, filter)
 }
 
 func TestWaitForRollout_RidesOutTwoDroppedReads(t *testing.T) {

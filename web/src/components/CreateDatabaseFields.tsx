@@ -114,9 +114,18 @@ const DOCKER_HUB_OFFICIAL_IMAGE: Record<string, string> = {
 // or an unrecognized engine) is what onSubmit below shows.
 const createDatabaseSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required'),
-    engine: z.string().trim().min(1, 'Engine is required'),
-    version: z.string().trim().min(1, 'Version is required'),
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('databases:createForm.nameRequired') }),
+    engine: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('databases:createForm.engineRequired') }),
+    version: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('databases:createForm.versionRequired') }),
     // Optional target node id, empty string means the local node. Only
     // ever populated from the Select below, which only ever offers real
     // node ids or the local sentinel, so no further validation is needed
@@ -448,14 +457,12 @@ export function CreateDatabaseFields({
         >
           <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
           <p className="text-sm">
-            No secrets master key is configured on this control plane. This
-            database will be created but won&rsquo;t start until one is
-            configured.{' '}
+            {td('createForm.noMasterKey')}{' '}
             <Link
               to="/settings/general"
               className="underline underline-offset-2"
             >
-              Configure it in Settings &gt; General
+              {td('createForm.configureLink')}
             </Link>
             .
           </p>
@@ -463,12 +470,14 @@ export function CreateDatabaseFields({
       ) : null}
 
       <div className="space-y-4">
-        <FieldSectionLabel>Basics</FieldSectionLabel>
+        <FieldSectionLabel>{td('createForm.basics')}</FieldSectionLabel>
         <Field>
-          <FieldLabel htmlFor="database-name">Name</FieldLabel>
+          <FieldLabel htmlFor="database-name">
+            {td('createForm.name')}
+          </FieldLabel>
           <Input
             id="database-name"
-            placeholder="e.g. main"
+            placeholder={td('createForm.namePlaceholder')}
             aria-invalid={nameProblem !== null}
             {...register('name')}
           />
@@ -478,7 +487,9 @@ export function CreateDatabaseFields({
 
         {engine ? null : (
           <Field>
-            <FieldLabel htmlFor="database-engine">Engine</FieldLabel>
+            <FieldLabel htmlFor="database-engine">
+              {td('createForm.engine')}
+            </FieldLabel>
             <Controller
               control={control}
               name="engine"
@@ -497,17 +508,15 @@ export function CreateDatabaseFields({
                 </Select>
               )}
             />
-            <FieldHint>
-              Postgres or MySQL suit relational data that needs joins and
-              transactions. Redis has no credentials to configure and suits
-              caching, queues, and other ephemeral state.
-            </FieldHint>
+            <FieldHint>{td('createForm.engineHint')}</FieldHint>
             <FieldError errors={[formState.errors.engine]} />
           </Field>
         )}
 
         <Field>
-          <FieldLabel htmlFor="database-version">Version</FieldLabel>
+          <FieldLabel htmlFor="database-version">
+            {td('createForm.version')}
+          </FieldLabel>
           <DatabaseVersionPicker
             id="database-version"
             engine={watchedEngine}
@@ -525,10 +534,9 @@ export function CreateDatabaseFields({
           {DOCKER_HUB_OFFICIAL_IMAGE[watchedEngine] ? (
             <FieldHint
               href={`https://hub.docker.com/_/${DOCKER_HUB_OFFICIAL_IMAGE[watchedEngine]}/tags`}
-              linkText="See available versions"
+              linkText={td('createForm.seeVersions')}
             >
-              A major version like &quot;16&quot;, matching an image tag that
-              actually exists.
+              {td('createForm.versionHint')}
             </FieldHint>
           ) : null}
           {watchedVersion.trim() === 'latest' ? (
@@ -649,7 +657,9 @@ export function CreateDatabaseFields({
           aria-expanded={showAdvanced}
           className="w-fit text-xs font-medium text-muted-foreground hover:text-foreground"
         >
-          {showAdvanced ? 'Hide advanced options' : 'Show advanced options'}
+          {showAdvanced
+            ? td('createForm.hideAdvanced')
+            : td('createForm.showAdvanced')}
         </button>
       ) : null}
 
@@ -719,7 +729,9 @@ export function CreateDatabaseFields({
           form={formId}
           disabled={createDatabase.isPending || nameProblem !== null}
         >
-          {createDatabase.isPending ? 'Creating...' : 'Create database'}
+          {createDatabase.isPending
+            ? td('createForm.creating')
+            : td('createForm.create')}
         </Button>
       </ModalFooter>
     </CreateFormShell>

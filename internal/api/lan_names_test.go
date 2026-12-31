@@ -126,6 +126,9 @@ func TestLANNamesKeepAccessRules(t *testing.T) {
 		},
 		"password": func(db *store.DB) error { return db.SetDomainBasicAuth(t.Context(), public, "ops") },
 		"policy":   func(db *store.DB) error { return db.SetDomainTrafficPolicy(t.Context(), public, "geo", []byte(`{}`)) },
+		"api key": func(db *store.DB) error {
+			return db.SetDomainKeyGate(t.Context(), store.DomainKeyGate{Domain: public, Enabled: true, HeaderName: "X-API-Key"})
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			stubLANNetwork(t)

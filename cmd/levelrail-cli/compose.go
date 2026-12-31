@@ -283,6 +283,9 @@ func printComposePreview(out io.Writer, res apiclient.ComposePreview) {
 	if res.NeedsRoot {
 		_, _ = fmt.Fprintln(out, "note: bind-mounts a host directory, which needs the root ability")
 	}
+	for _, n := range res.Notices {
+		_, _ = fmt.Fprintf(out, "%s: %s\n", n.Level, n.Message)
+	}
 	for _, w := range res.Warnings {
 		_, _ = fmt.Fprintf(out, "warning: %s\n", w)
 	}

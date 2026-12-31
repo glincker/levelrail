@@ -20,8 +20,9 @@ func runSchedules(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "schedules", "print the result as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", 0, "days ahead to show (default: the server's setting)")
+	next := fs.Int("next", 0, "show only the next N runs")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s schedules [--days N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up\n  %s schedules pressure      where schedules start in the same minute\n  %s schedules spread        propose new times, apply with --yes, take back with --undo FILE\n", prog, prog, prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s schedules [--days N] [--next N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up\n  %s schedules pressure      where schedules start in the same minute\n  %s schedules spread        propose new times, apply with --yes, take back with --undo FILE\n", prog, prog, prog)
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -31,6 +32,9 @@ func runSchedules(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	res, err := client.Schedules(context.Background(), *days)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("schedules: %w", err))
+	}
+	if *next > 0 && len(res.Items) > *next {
+		res.Items = res.Items[:*next]
 	}
 	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Items) == 0 {

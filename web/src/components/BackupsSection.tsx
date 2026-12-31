@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { BackupDayStrip } from './databases/BackupDayStrip'
 import type { UseMutationResult } from '@tanstack/react-query'
 import {
   DownloadGlassIcon,
@@ -112,15 +113,14 @@ const BackupScheduleForm = lazy(() =>
 // CreateBackupTargetDialog's own 501 branch already follows for the
 // master-key gap.
 export function NoTargetsConfigured() {
+  const { t } = useTranslation('backups')
   return (
     <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-muted/30 px-4 py-4 text-center">
       <UploadGlassIcon
         className="size-6 text-muted-foreground"
         aria-hidden="true"
       />
-      <p className="text-sm text-muted-foreground">
-        No backup targets connected yet.
-      </p>
+      <p className="text-sm text-muted-foreground">{t('section.noTargets')}</p>
       <Suspense fallback={null}>
         <CreateBackupTargetDialog />
       </Suspense>
@@ -128,7 +128,7 @@ export function NoTargetsConfigured() {
         to="/settings/backup-targets"
         className="text-xs text-muted-foreground underline underline-offset-2"
       >
-        Connect a bucket in Settings
+        {t('section.connectBucket')}
       </Link>
     </div>
   )
@@ -187,14 +187,14 @@ export function TriggerBackupRowView({
     trigger.mutate(targetId, {
       onSuccess: () => {
         toast.add({
-          title: 'Backup started.',
-          description: 'This list updates automatically once it finishes.',
+          title: t('section.started'),
+          description: t('section.startedDescription'),
           type: 'success',
         })
       },
       onError: (error: ApiError) => {
         toast.add({
-          title: 'Could not start backup.',
+          title: t('section.startFailed'),
           description: error.message,
           type: 'error',
         })
@@ -211,7 +211,7 @@ export function TriggerBackupRowView({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end">
         <Field className="w-full sm:w-64">
-          <FieldLabel htmlFor={pickerId}>Backup target</FieldLabel>
+          <FieldLabel htmlFor={pickerId}>{t('section.target')}</FieldLabel>
           <Select
             value={targetId}
             onValueChange={(value: string | null) => {
@@ -219,7 +219,7 @@ export function TriggerBackupRowView({
             }}
           >
             <SelectTrigger id={pickerId} className="w-full">
-              <SelectValue placeholder="Choose a backup target..." />
+              <SelectValue placeholder={t('section.chooseTarget')} />
             </SelectTrigger>
             <SelectContent>
               {targets.map((target) => (
@@ -236,7 +236,9 @@ export function TriggerBackupRowView({
           disabled={!targetId || trigger.isPending}
         >
           <UploadGlassIcon size="1.4em" aria-hidden="true" />
-          {trigger.isPending ? 'Starting...' : t('databaseHistory.backUpNow')}
+          {trigger.isPending
+            ? t('section.starting')
+            : t('databaseHistory.backUpNow')}
         </Button>
       </div>
       {notConfigured ? (
@@ -270,6 +272,7 @@ function TriggerBackupRow({ database }: { database: DatabaseResource }) {
 // action, used identically for a database backup and a volume backup:
 // only the URL builder differs.
 export function DownloadBackupLinkView({ href }: { href: string }) {
+  const { t } = useTranslation('backups')
   return (
     <a
       href={href}
@@ -277,7 +280,7 @@ export function DownloadBackupLinkView({ href }: { href: string }) {
       className={buttonVariants({ variant: 'outline', size: 'sm' })}
     >
       <DownloadGlassIcon className="size-5" aria-hidden="true" />
-      Download
+      {t('section.download')}
     </a>
   )
 }
@@ -338,6 +341,7 @@ export function useBackupHistoryPagination(
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
   const [noMoreOlder, setNoMoreOlder] = useState(false)
+  const { t } = useTranslation('backups')
   const history = [...firstPage, ...olderRows]
 
   // Before any "Load older" click, a first page shorter than the page
@@ -359,7 +363,7 @@ export function useBackupHistoryPagination(
       }
     } catch (err) {
       setLoadMoreError(
-        err instanceof Error ? err.message : 'failed to load older backups',
+        err instanceof Error ? err.message : t('section.loadOlderFailed'),
       )
     } finally {
       setLoadingMore(false)
@@ -411,7 +415,7 @@ export function BackupHistoryTableView({
   const columns: ResponsiveColumn<BackupHistoryRecord>[] = [
     {
       id: 'status',
-      header: 'Status',
+      header: t('section.status'),
       primary: true,
       cell: (r) => (
         <div className="flex min-w-0 flex-col gap-1">
@@ -432,18 +436,18 @@ export function BackupHistoryTableView({
     },
     {
       id: 'target',
-      header: 'Target',
+      header: t('section.columnTarget'),
       priority: 2,
       cell: (r) => targetName(r.target_id),
     },
     {
       id: 'size',
-      header: 'Size',
+      header: t('section.size'),
       cell: (r) => <BackupSizeCell record={r} />,
     },
     {
       id: 'started',
-      header: 'Started',
+      header: t('section.startedAt'),
       priority: 2,
       cell: (r) => (
         <span className="text-muted-foreground">
@@ -453,7 +457,7 @@ export function BackupHistoryTableView({
     },
     {
       id: 'finished',
-      header: 'Finished',
+      header: t('section.finishedAt'),
       priority: 3,
       cell: (r) => (
         <span className="text-muted-foreground">
@@ -463,7 +467,7 @@ export function BackupHistoryTableView({
     },
     {
       id: 'verification',
-      header: 'Verification',
+      header: t('section.verification'),
       priority: 3,
       cell: (r) =>
         r.status === 'succeeded' ? (
@@ -581,7 +585,9 @@ function BackupHistoryTable({
     const targets = targetsQuery.data
     const byId = new Map(targets?.map((x) => [x.id, x.name]))
     // Only a list that loaded can say a target was deleted.
-    const missing = targets ? 'Deleted target' : t('targetNameUnknown')
+    const missing = targets
+      ? t('section.deletedTarget')
+      : t('targetNameUnknown')
     return (targetId: string) => byId.get(targetId) ?? missing
   }, [targetsQuery.data, t])
 
@@ -657,10 +663,11 @@ function BackupHistoryTable({
 
 export function BackupsSection({ database }: { database: DatabaseResource }) {
   const databaseName = database.name
+  const { t } = useTranslation('backups')
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Backups</CardTitle>
+        <CardTitle>{t('section.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <BackupScheduleSuggestion database={database} />
@@ -668,6 +675,7 @@ export function BackupsSection({ database }: { database: DatabaseResource }) {
           <BackupScheduleForm database={database} />
         </Suspense>
         <TriggerBackupRow database={database} />
+        <BackupDayStrip databaseName={databaseName} />
         <RestoreTestRow databaseName={databaseName} />
         <DrillScheduleRow databaseName={databaseName} />
         <BackupHistoryTable

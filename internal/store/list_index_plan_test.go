@@ -57,3 +57,20 @@ func TestListQueriesUseCompositeIndexes(t *testing.T) {
 		}
 	}
 }
+
+func TestHistoryReadsUseIndexes(t *testing.T) {
+	db := openTestDB(t)
+	cases := []struct{ name, query, index string }{
+		{"backup_target", `SELECT COUNT(*) FROM backup_history WHERE target_id = 't'`, "idx_backup_history_target"},
+		{"backup_failed", `SELECT COUNT(*), MIN(started_at) FROM backup_history WHERE status = 'failed'`, "idx_backup_history_failed"},
+		{"backup_object", `SELECT 1 FROM backup_history WHERE object_key = 'k'`, "idx_backup_history_object_key"},
+		{"probe_cleanup", `SELECT COUNT(*) FROM probe_attempts WHERE probed_at < '2026-01-01'`, "idx_probe_attempts_probed"},
+		{"node_event_cleanup", `SELECT COUNT(*) FROM node_status_events WHERE created_at < '2026-01-01'`, "idx_node_status_events_created"},
+		{"app_event_cleanup", `SELECT COUNT(*) FROM app_events WHERE created_at < '2026-01-01'`, "idx_app_events_created"},
+	}
+	for _, c := range cases {
+		if plan := planFor(t, db, c.query); !strings.Contains(plan, c.index) {
+			t.Errorf("%s plan = %q, want %s", c.name, plan, c.index)
+		}
+	}
+}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useCloudflareAccounts } from '@/queries/cloudflareAccounts'
+import { useCloudflareZones } from '@/queries/cloudflareZones'
 import type { AccountAction } from './AccountDialogs'
 
 const AccountDialogs = lazy(() => import('./AccountDialogs'))
@@ -14,6 +15,10 @@ export function CloudflareAccounts({
   const { t } = useTranslation('cloudflareHub')
   const accounts = useCloudflareAccounts(true).data?.accounts
   const [action, setAction] = useState<AccountAction | null>(null)
+  // An empty stored list can mean "never listed". With one account the live
+  // zone list is that account's, so it can answer instead.
+  const sole = accounts?.length === 1 && accounts[0]?.zones.length === 0
+  const live = useCloudflareZones(sole).data?.zones
   if (!accounts?.length) return null
 
   return (
@@ -36,7 +41,11 @@ export function CloudflareAccounts({
               <Badge variant="destructive">{t('invalid')}</Badge>
             ) : null}
             <span className="text-xs text-muted-foreground">
-              {t('accounts.zones', { count: account.zones.length })}
+              {account.zones.length > 0 || (sole && live)
+                ? t('accounts.zones', {
+                    count: account.zones.length || (live?.length ?? 0),
+                  })
+                : t('accounts.zonesUnlisted')}
             </span>
             {(['rename', 'remove'] as const).map((kind) => (
               <Button

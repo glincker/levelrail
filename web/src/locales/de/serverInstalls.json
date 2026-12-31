@@ -14,5 +14,14 @@
   "tryAgain": "Erneut versuchen",
   "dismiss": "Ausblenden",
   "remove": "Entfernen",
-  "loadError": "SSH-Installationen konnten nicht geladen werden: {{message}}"
+  "loadError": "SSH-Installationen konnten nicht geladen werden: {{message}}",
+  "hostKey": {
+    "title": "Der Host-Schlüssel des Servers hat sich geändert",
+    "body": "Der Server hat einen anderen Schlüssel angeboten als den gespeicherten. Prüfe den neuen Fingerabdruck auf dem Server, bevor du ihn akzeptierst.",
+    "pinned": "Gespeichert",
+    "offered": "Angeboten",
+    "confirm": "Ich habe den neuen Fingerabdruck geprüft",
+    "accept": "Neuen Schlüssel akzeptieren",
+    "stepUp": "Bestätige deine Identität, um den neuen Host-Schlüssel zu akzeptieren."
+  }
 }

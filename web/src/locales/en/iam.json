@@ -328,9 +328,25 @@
     "title": "Delete {{name}}?",
     "description": "Everyone it is attached to loses its rules. This cannot be undone.",
     "confirm": "Delete policy",
-    "deleted": "Policy {{name}} deleted"
+    "deleted": "Policy {{name}} deleted",
+    "deleting": "Deleting..."
   },
   "errors": {
     "generic": "The request failed. Try again."
+  },
+  "createUser": {
+    "title": "Create user",
+    "subtitle": "A local-password account with the abilities you choose below.",
+    "email": "Email",
+    "emailPlaceholder": "e.g. teammate@example.com",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Defaults to the email",
+    "password": "Password",
+    "emailRequired": "Email is required",
+    "passwordShort": "Password must be at least 8 characters",
+    "abilitiesRequired": "Select at least one ability",
+    "submit": "Create user",
+    "creating": "Creating...",
+    "created": "{{email}} created."
   }
 }

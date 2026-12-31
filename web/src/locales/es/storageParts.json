@@ -15,6 +15,7 @@
   "pruneFailed": "La poda falló.",
   "cli": "CLI: system db-space",
   "telemetry": {
+    "byApp": "Ver el volumen de logs por app",
     "title": "Presupuesto de disco para telemetría",
     "description": "Un único límite para métricas, logs, trazas, errores y datos de solicitudes.",
     "loading": "Midiendo",

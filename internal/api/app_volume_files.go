@@ -279,6 +279,10 @@ func (rt *Router) handleDownloadVolumeFile(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	p := r.URL.Query().Get("path")
+	if format := r.URL.Query().Get("archive"); format != "" {
+		rt.downloadVolumeFolder(w, r, node, dockerVolume, p, format)
+		return
+	}
 	if p == "" {
 		writeError(w, http.StatusBadRequest, "path is required")
 		return

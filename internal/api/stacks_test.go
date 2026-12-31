@@ -214,6 +214,23 @@ func TestStackIdempotencyKeyReplaysSameRevision(t *testing.T) {
 	}
 }
 
+// Sync once stored the clone URL as typed and now masks it; the same commit must still replay.
+func TestStackIdempotencyKeyReplaysWhenGitRepoIsMasked(t *testing.T) {
+	rt, _, cookie := stackFixture(t)
+	apply := func(repo string) (int, stackApplyResponse) {
+		return stackApply(t, rt, cookie, stackTestDocs("ghcr.io/acme/web:1.0.0"), map[string]any{"idempotency_key": "sync-abc123", "git_repo": repo})
+	}
+	typed := "https://bot:example-pass@git.example.com/acme/infra.git" //nolint:gosec // fake URL password that the masking under test must hide
+	code, first := apply(typed)
+	if code != http.StatusOK || first.Revision == nil {
+		t.Fatalf("first apply = %d %+v", code, first)
+	}
+	code, second := apply(maskRepoURL(typed))
+	if code != http.StatusOK || !second.Replayed || second.Revision == nil || second.Revision.Number != first.Revision.Number {
+		t.Fatalf("replay = %d %+v (first %+v)", code, second, first.Revision)
+	}
+}
+
 func TestStackNeverPersistsSecretValues(t *testing.T) {
 	rt, db := newTestRouterWithSecrets(t, &fakeSecretSetter{})
 	cookie := stackSeed(t, rt, db)

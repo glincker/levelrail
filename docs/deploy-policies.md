@@ -30,6 +30,7 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `require_error_budget` | lowest percent of error budget left (optional, default is the setting `policy.error_budget_min_percent`, 0) | `policy_error_budget_spent` |
 | `require_read_only_root` | none | `policy_read_only_root_required` |
 | `require_egress_policy` | none | `policy_egress_unrestricted` |
+| `refused_licenses` | SPDX license ids | `policy_license_refused`, `policy_license_list_unreadable`, `policy_license_list_missing` (always a warning) |
 | `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
 
 `forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode.
@@ -47,6 +48,8 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 `require_provenance_commit_match` is a consistency check on unsigned attestations, not proof of origin. It reads the SLSA provenance attached to the image through the registry referrers API and fails the deploy when the attested source commit differs from the commit the app was built from. It is off until you set a mode, applies only to apps built from git, and an unreadable registry fails the deploy when the rule is enforced. Set mode `require` (valid for this rule only, enforced like `enforce`) to also refuse an image with no attestation; the other modes pass with a "no provenance" note. The attestation signature is not verified. The lookup runs only during the deploy gate, through the public egress guard unless the registry is one you configured, and deploy reads and receipts show only the stored result.
 
 `require_read_only_root` flags an app whose container root filesystem is writable. `require_egress_policy` is satisfied only by an egress allowlist on the app. Both are off until you set a mode.
+
+`refused_licenses` reads the SBOM collected for the image and flags every package whose license is on your list. A value without a suffix also matches `-only`, `-or-later` and `+`. In an expression, `OR` is refused only when every choice is refused, and `AND` when any part is. The message names the packages. A prebuilt image is checked again after its SBOM is collected during the deploy. An image with no collected SBOM is not blocked, only reported as `policy_license_list_missing`, so turn on SBOM collection for the apps you want covered. A stored package list that cannot be read refuses the deploy. To fix a refusal, replace or upgrade the package and build again, or use **Allow for a limited time** on the blocked deploy (root). It is off until you set a mode.
 
 A ceiling treats a missing limit as exceeding it, so an app with no memory limit fails a memory ceiling.
 

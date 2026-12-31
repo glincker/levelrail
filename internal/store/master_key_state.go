@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// WrappedServiceDEK is one stored wrapped data key and the app it belongs to.
+// WrappedServiceDEK is one stored wrapped data key and its owner: an app, or "terminal recording <id>".
 type WrappedServiceDEK struct {
 	ServiceName string
 	Wrapped     []byte
@@ -41,7 +41,27 @@ func WrappedDEKsFile(ctx context.Context, path string) ([]WrappedServiceDEK, err
 }
 
 func wrappedDEKs(ctx context.Context, q *sql.DB) ([]WrappedServiceDEK, error) {
-	rows, err := q.QueryContext(ctx, `SELECT service_name, wrapped_dek FROM service_secrets ORDER BY service_name`)
+	out, err := queryWrappedDEKs(ctx, q, `SELECT service_name, wrapped_dek FROM service_secrets ORDER BY service_name`)
+	if err != nil {
+		return nil, err
+	}
+	// A backup taken by an older version has no recordings table.
+	var tables int
+	if err := q.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'terminal_recordings'`).Scan(&tables); err != nil {
+		return nil, fmt.Errorf("store: list wrapped DEKs: %w", err)
+	}
+	if tables == 0 {
+		return out, nil
+	}
+	recordings, err := queryWrappedDEKs(ctx, q, `SELECT 'terminal recording ' || id, wrapped_key FROM terminal_recordings ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	return append(out, recordings...), nil
+}
+
+func queryWrappedDEKs(ctx context.Context, q *sql.DB, query string) ([]WrappedServiceDEK, error) {
+	rows, err := q.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("store: list wrapped DEKs: %w", err)
 	}
@@ -54,7 +74,10 @@ func wrappedDEKs(ctx context.Context, q *sql.DB) ([]WrappedServiceDEK, error) {
 		}
 		out = append(out, w)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list wrapped DEKs: %w", err)
+	}
+	return out, nil
 }
 
 // RecordMasterKeyMissing records that masterFP was generated while wrapped DEKs already existed.

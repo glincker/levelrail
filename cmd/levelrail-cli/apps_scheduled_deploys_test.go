@@ -45,7 +45,7 @@ func TestRun_AppsDeployAt(t *testing.T) {
 			args := append([]string{"apps", "deploy", "web"}, tc.args...)
 			args = append(args, "--api-url", srv.URL, "--json")
 			var stdout, stderr bytes.Buffer
-			code := run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+			code := run("levelrail-cli-test", args, &stdout, &stderr, envOf(map[string]string{"CI_PIPELINE_ID": "7"}))
 			if tc.wantErr != "" {
 				if code == exitOK || !strings.Contains(stdout.String()+stderr.String(), tc.wantErr) {
 					t.Fatalf("code = %d, output %q %q, want error containing %q", code, stdout.String(), stderr.String(), tc.wantErr)

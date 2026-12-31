@@ -962,5 +962,18 @@
     "applying": "Aplicando",
     "apply": "Aplicar",
     "useToken": "Usar un token de API"
+  },
+  "importReport": {
+    "mapped": "Listo",
+    "needs-attention": "Requiere atención",
+    "unsupported": "No compatible",
+    "already-imported": "Ya importado",
+    "skipped": "Omitido",
+    "created": "Creado",
+    "failed": "Fallido",
+    "open": "Abrir {{target}}",
+    "importItem": "Importar {{name}}",
+    "as": "como {{target}}",
+    "next": "Siguiente:"
   }
 }

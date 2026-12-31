@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { InfoGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
 import type { DeployCompare, DeployCompareSide } from '../types/deployCompare'
 import type { EnvironmentResource } from '../types/environment'
@@ -39,6 +40,7 @@ export function DeployCompareView({
   appName: string
   compare: DeployCompare
 }) {
+  const { t } = useTranslation('deploys')
   const { data: app } = useApp(appName)
   const protectedEnv = useProtectedEnvironment(app)
   const [ackProtected, setAckProtected] = useState(false)
@@ -57,14 +59,14 @@ export function DeployCompareView({
       <div className="grid gap-4 sm:grid-cols-2">
         <DeployCompareSideCard
           appName={appName}
-          label="From"
+          label={t('compareView.from')}
           side={compare.from}
           protectedEnv={protectedEnv}
           ackProtected={ackProtected}
         />
         <DeployCompareSideCard
           appName={appName}
-          label="To"
+          label={t('compareView.to')}
           side={compare.to}
           protectedEnv={protectedEnv}
           ackProtected={ackProtected}
@@ -101,7 +103,9 @@ export function DeployCompareView({
           <p>{compare.note}</p>
           {compare.unsnapshotted_fields.length > 0 ? (
             <p className="mt-1.5 font-mono text-xs opacity-80">
-              Not tracked: {compare.unsnapshotted_fields.join(', ')}
+              {t('compareView.notTracked', {
+                fields: compare.unsnapshotted_fields.join(', '),
+              })}
             </p>
           ) : null}
         </AlertDescription>
@@ -123,6 +127,7 @@ function DeployCompareSideCard({
   protectedEnv: EnvironmentResource | undefined
   ackProtected: boolean
 }) {
+  const { t } = useTranslation('deploys')
   const triggerDeploy = useTriggerDeploy(appName)
 
   const handleRollback = () => {
@@ -131,8 +136,8 @@ function DeployCompareSideCard({
       {
         onSuccess: () => {
           toast.add({
-            title: 'Rollback triggered.',
-            description: `Redeploying ${side.image}.`,
+            title: t('compareView.rollbackTriggered'),
+            description: t('compareView.redeploying', { image: side.image }),
             type: 'success',
           })
         },
@@ -145,7 +150,7 @@ function DeployCompareSideCard({
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
         <CardTitle className="text-sm text-muted-foreground">{label}</CardTitle>
         {side.is_current ? (
-          <Badge variant="outline">Currently running</Badge>
+          <Badge variant="outline">{t('compareView.running')}</Badge>
         ) : side.status ? (
           <Badge variant="outline">{side.status}</Badge>
         ) : null}
@@ -173,7 +178,9 @@ function DeployCompareSideCard({
         <DeployRefLine appName={appName} deployId={side.deploy_id} />
         {side.started_at ? (
           <p className="text-xs text-muted-foreground/70">
-            Started {formatDateTime(new Date(side.started_at))}
+            {t('compareView.started', {
+              date: formatDateTime(new Date(side.started_at)),
+            })}
             {side.finished_at
               ? ` · ${formatDeployDuration(side.started_at, side.finished_at)}`
               : ''}
@@ -193,8 +200,8 @@ function DeployCompareSideCard({
           >
             <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
             {triggerDeploy.isPending
-              ? 'Rolling back...'
-              : 'Roll back to this build'}
+              ? t('compareView.rollingBack')
+              : t('compareView.rollbackTo')}
           </Button>
         ) : null}
       </CardContent>

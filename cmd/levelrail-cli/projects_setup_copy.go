@@ -583,7 +583,7 @@ func runProjectsCopySetup(prog string, args []string, stdout, stderr io.Writer, 
 	}
 	ctx := context.Background()
 	c := apiClientFromFlags(prog, apiURL, token, profile, lookupEnv)
-	// The client would resend a write on 429 or 503, over a value that may have changed by then.
+	// The client would resend a write on 429 or a 5xx gateway status, over a value that may have changed by then.
 	apiclient.WithRetry(apiclient.RetryPolicy{})(c)
 	fail := func(err error) int {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, pnmSafeError(err)))

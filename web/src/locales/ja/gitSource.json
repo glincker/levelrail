@@ -401,7 +401,11 @@
       "duplicate": "プロバイダーがこの配信を 2 回送信しました。",
       "buildOnly": "このリポジトリはパイプラインのみを実行し、デプロイしません。",
       "ciGate": "必須の CI チェックに合格していません。"
-    }
+    },
+    "stripLabel": "最近の結果（古い順）",
+    "stripSummary": "失敗: {{total}} 件中 {{failed}} 件（古い順）",
+    "stripOk": "成功、{{time}}",
+    "stripFailed": "失敗、{{time}}"
   },
   "testGate": {
     "action": "デプロイ前にテストを実行",
@@ -413,5 +417,37 @@
     "pullRequest": "ファイルを含むプルリクエストを作成",
     "gate": "テスト成功までデプロイを保留",
     "opened": "プルリクエスト #{{number}} を作成しました"
+  },
+  "deployFilters": {
+    "title": "デプロイフィルターとステータス報告",
+    "aboutLabel": "デプロイフィルターについて",
+    "about": "配布しないファイルだけを変更するプッシュのデプロイを省き、このアプリのデプロイを git プロバイダーに表示するかを選びます。",
+    "description": "パスフィルターはプッシュに適用されます。プッシュにファイル一覧がない場合は git プロバイダーから変更ファイルを読み取り、失敗してもデプロイします。",
+    "pathsLabel": "次の変更時のみデプロイ",
+    "pathsAboutLabel": "デプロイパスについて",
+    "pathsAbout": "1 行に 1 つの glob を指定します（例: src/** や Dockerfile）。変更ファイルが 1 つ以上一致する場合のみデプロイします。空欄ならすべてのプッシュをデプロイします。",
+    "ignoreLabel": "次のみが変更された場合はスキップ",
+    "ignoreAboutLabel": "無視するパスについて",
+    "ignoreAbout": "1 行に 1 つの glob を指定します（例: docs/** や **/*.md）。すべての変更ファイルが一致するとプッシュはスキップされます。理由は Webhook の配信履歴に表示されます。",
+    "reportSwitch": "デプロイとパイプライン実行を git プロバイダーに報告",
+    "reportLabel": "git プロバイダーに報告",
+    "reportAboutLabel": "ステータス報告について",
+    "reportAbout": "パイプライン実行の状態をコミットステータスとして送り、GitHub ではデプロイを Deployments API（production、プルリクエストは preview）に送ります。Azure DevOps ではオープンなプルリクエストにも表示されます。送信に失敗してもデプロイや実行は失敗しません。サーバーは APP_GIT_STATUS_ENABLED=false で全アプリの報告を無効にできます。",
+    "saved": "デプロイ設定を保存しました。",
+    "saveError": "デプロイ設定を保存できませんでした。",
+    "saving": "保存中...",
+    "save": "保存"
+  },
+  "rotate": {
+    "button": "シークレットをローテーション",
+    "newTitle": "新しい Webhook シークレット",
+    "copyNow": "今すぐコピーして、リポジトリの Webhook 設定のシークレットを更新してください。二度と表示されません。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "done": "完了",
+    "confirmTitle": "Webhook シークレットをローテーションしますか?",
+    "cancel": "キャンセル",
+    "rotating": "ローテーション中...",
+    "rotated": "Webhook シークレットをローテーションしました。"
   }
 }

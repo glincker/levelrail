@@ -188,7 +188,6 @@ POST /api/v1/network-devices/scan
 POST /api/v1/network-shares/discover
 POST /api/v1/node-provisions/{id}/confirm-gone
 POST /api/v1/nodes/certificates/renew
-POST /api/v1/nodes/join-tokens
 POST /api/v1/nodes/patch-batch
 POST /api/v1/nodes/provision
 POST /api/v1/nodes/ssh-provision
@@ -204,7 +203,6 @@ POST /api/v1/nodes/{id}/maintenance
 POST /api/v1/nodes/{id}/mesh/rejoin
 POST /api/v1/nodes/{id}/patch/preview
 POST /api/v1/nodes/{id}/profile/preview
-POST /api/v1/nodes/{id}/reenroll-token
 POST /api/v1/nodes/{id}/release
 POST /api/v1/nodes/{id}/ssh-guard/allow
 POST /api/v1/nodes/{id}/ssh-guard/unblock

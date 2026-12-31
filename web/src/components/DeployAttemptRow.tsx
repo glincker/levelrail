@@ -24,7 +24,6 @@ import { useRollbackAttempt } from '../hooks/useRollbackAttempt'
 import { computeDeployStages } from '../lib/deployStages'
 import {
   DEPLOY_ATTEMPT_STATUS_ICON,
-  DEPLOY_ATTEMPT_STATUS_LABEL,
   DEPLOY_ATTEMPT_STATUS_TONE,
 } from '../lib/deployAttemptPresentation'
 import { deployTriggerKind } from '../lib/deployHistorySummary'
@@ -113,9 +112,11 @@ export function DeployAttemptRow({
   protectedEnv: EnvironmentResource | undefined
   ackProtected: boolean
 }) {
+  useTranslation('buildAdvice', { useSuspense: false })
   const { t } = useTranslation('common')
   const { t: tSafety } = useTranslation('deploySafety')
   const { t: tDetail } = useTranslation('deployDetail')
+  const { t: tRow } = useTranslation('deploys')
   const navigate = useNavigate()
   const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
     appName,
@@ -216,8 +217,8 @@ export function DeployAttemptRow({
     },
     {
       id: 'compare',
-      label: 'Compare to current',
-      description: 'See what changed against the live release',
+      label: tRow('attemptRow.compareCurrent'),
+      description: tRow('attemptRow.compareCurrentHint'),
       icon: <GitCompareGlassIcon className="size-5" />,
       onSelect: () => {
         void navigate(compareLink)
@@ -230,7 +231,7 @@ export function DeployAttemptRow({
             label: t('deployHistory.promote'),
             description: attempt.image_digest
               ? t('deployHistory.promoteHint')
-              : 'No digest recorded: redeploys by image tag',
+              : tRow('attemptRow.noDigest'),
             icon: <RotateCcwGlassIcon className="size-5" />,
             disabled: rollbackBlocked,
             onSelect: () => {
@@ -268,11 +269,11 @@ export function DeployAttemptRow({
       ? [
           {
             id: 'cancel',
-            label: 'Cancel deploy',
+            label: tRow('attemptRow.cancelDeploy'),
             description:
               attempt.status === 'running'
-                ? 'Stops the build; the serving release is untouched'
-                : 'Removes it from the queue',
+                ? tRow('attemptRow.cancelRunningHint')
+                : tRow('attemptRow.cancelQueuedHint'),
             icon: <BanGlassIcon className="size-5" />,
             tone: 'danger' as const,
             onSelect: () => {
@@ -315,7 +316,7 @@ export function DeployAttemptRow({
           <Checkbox
             checked={isSelected}
             onCheckedChange={onToggleSelected}
-            aria-label={`Select ${title} to compare`}
+            aria-label={tRow('attemptRow.select', { title })}
           />
         </div>
         <span
@@ -327,7 +328,7 @@ export function DeployAttemptRow({
           <SpinIcon
             icon={StatusIcon}
             className={cn('size-5', attempt.status === 'running' && 'lr-spin')}
-            aria-label={DEPLOY_ATTEMPT_STATUS_LABEL[attempt.status]}
+            aria-label={tRow(`attemptRow.status.${attempt.status}`)}
           />
         </span>
         <Link
@@ -482,7 +483,7 @@ export function DeployAttemptRow({
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`More actions for ${title}`}
+                aria-label={tRow('attemptRow.moreActions', { title })}
               >
                 <EllipsisGlassIcon className="size-5" />
               </Button>

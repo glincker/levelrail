@@ -6,16 +6,32 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"testing/fstest"
 )
 
+// Long enough that gzip is smaller than the raw bytes.
+var plainJS = strings.Repeat("plain", 100)
+
+func gunzip(t *testing.T, body io.Reader) string {
+	t.Helper()
+	zr, err := gzip.NewReader(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out)
+}
+
 func staticTestFS() fstest.MapFS {
 	return fstest.MapFS{
 		"dist/index.html":                &fstest.MapFile{Data: []byte("<html><head></head></html>")},
-		"dist/assets/app-AbCd1234.js":    &fstest.MapFile{Data: []byte("plain")},
+		"dist/assets/app-AbCd1234.js":    &fstest.MapFile{Data: []byte(plainJS)},
 		"dist/assets/app-AbCd1234.js.br": &fstest.MapFile{Data: []byte("brotli")},
-		"dist/assets/app-AbCd1234.js.gz": &fstest.MapFile{Data: []byte("gzip")},
 		"dist/assets/logo-AbCd1234.png":  &fstest.MapFile{Data: []byte("png")},
 		"dist/theme-init.js":             &fstest.MapFile{Data: []byte("theme")},
 	}
@@ -33,9 +49,9 @@ func TestStaticFiles_HeadersAndEncoding(t *testing.T) {
 		wantVary     bool
 	}{
 		{"hashed js br", "/assets/app-AbCd1234.js", "gzip, br", 200, "brotli", "br", cacheImmutable, true},
-		{"hashed js gzip only", "/assets/app-AbCd1234.js", "gzip", 200, "gzip", "gzip", cacheImmutable, true},
-		{"hashed js br refused by q=0", "/assets/app-AbCd1234.js", "br;q=0, gzip", 200, "gzip", "gzip", cacheImmutable, true},
-		{"hashed js identity", "/assets/app-AbCd1234.js", "", 200, "plain", "", cacheImmutable, true},
+		{"hashed js gzip only", "/assets/app-AbCd1234.js", "gzip", 200, plainJS, "gzip", cacheImmutable, true},
+		{"hashed js br refused by q=0", "/assets/app-AbCd1234.js", "br;q=0, gzip", 200, plainJS, "gzip", cacheImmutable, true},
+		{"hashed js identity", "/assets/app-AbCd1234.js", "", 200, plainJS, "", cacheImmutable, true},
 		{"png never compressed", "/assets/logo-AbCd1234.png", "br, gzip", 200, "png", "", cacheImmutable, false},
 		{"unhashed revalidates", "/theme-init.js", "gzip", 200, "theme", "", cacheRevalidate, true},
 		{"variant not routable", "/assets/app-AbCd1234.js.br", "br", 404, "", "", "no-store", false},
@@ -59,7 +75,11 @@ func TestStaticFiles_HeadersAndEncoding(t *testing.T) {
 			if tc.wantStatus != 200 {
 				return
 			}
-			if got := rec.Body.String(); got != tc.wantBody {
+			got := rec.Body.String()
+			if rec.Header().Get("Content-Encoding") == "gzip" {
+				got = gunzip(t, rec.Body)
+			}
+			if got != tc.wantBody {
 				t.Errorf("body = %q, want %q", got, tc.wantBody)
 			}
 			if got := rec.Header().Get("Content-Encoding"); got != tc.wantEncoding {
@@ -160,5 +180,25 @@ func TestStaticFiles_GzipFallbackWithoutSibling(t *testing.T) {
 	}
 	if rec := get(""); rec.Header().Get("Content-Encoding") != "" || !bytes.Equal(rec.Body.Bytes(), raw) {
 		t.Error("identity client should get raw")
+	}
+}
+
+func TestStaticFiles_GzipCacheBounded(t *testing.T) {
+	for _, full := range []bool{false, true} {
+		s := handlerFromFS(staticTestFS(), nil).(spaHandler).static
+		if full {
+			s.gzBytes.Store(maxGzipCacheBytes)
+		}
+		b, ok := s.gzipped("assets/app-AbCd1234.js")
+		if !ok || gunzip(t, bytes.NewReader(b.data)) != plainJS {
+			t.Fatalf("full=%v: bad gzip body", full)
+		}
+		if _, cached := s.gz.Load("assets/app-AbCd1234.js"); cached == full {
+			t.Errorf("full=%v: cached = %v", full, cached)
+		}
+		again, ok := s.gzipped("assets/app-AbCd1234.js")
+		if !ok || again.etag != b.etag {
+			t.Errorf("full=%v: ETag changed between builds", full)
+		}
 	}
 }

@@ -57,6 +57,8 @@ type ImageTrigger struct {
 	RerunOf string
 	// Signature overrides the process default gate that checks the resolved image before it is saved.
 	Signature ImageSignatureHook
+	// Policy overrides the process default gate that judges the resolved content.
+	Policy ResolvedPolicyHook
 	// Locks, when set, holds the deploy instead of making it live while the
 	// app's publish lock is on. Set it on automatic triggers only.
 	Locks PublishLocks
@@ -131,6 +133,13 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 		return next
 	}
 	updated := build(existing)
+
+	// Content that already ran is a way back, so it is exempt like it is from the snapshot.
+	if hook := t.policyHook(); hook != nil && t.needsSnapshot(ctx, resolution.Digest) {
+		if err := hook.AdmitResolvedImage(ctx, updated); err != nil {
+			return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
+		}
+	}
 
 	heldID, err := t.holdIfLocked(ctx, updated)
 	if err != nil {
@@ -350,6 +359,14 @@ func (t ImageTrigger) holdIfLocked(ctx context.Context, updated store.DesiredSer
 	}
 	if err := t.Locks.SaveHeldBuild(ctx, id, updated, time.Now()); err != nil {
 		return "", fmt.Errorf("save held build: %w", err)
+	}
+	// A store that cannot re-read records no base.
+	if s, ok := t.Locks.(heldBaseStore); ok {
+		if base, err := t.reload(ctx, updated.Name); err == nil {
+			if err := s.SetHeldBuildBase(ctx, id, *base); err != nil {
+				return "", fmt.Errorf("save held build base: %w", err)
+			}
+		}
 	}
 	return id, nil
 }

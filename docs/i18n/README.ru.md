@@ -47,7 +47,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail: ваша собственная самохостинговая платформа для приложений, баз данных, ИИ-инструментов и доменов.</strong><br />
 Установите её на свой сервер, сделайте <code>git push</code> или выберите приложение в один клик, и оно уже работает по HTTPS. Один Go-бинарник с открытым исходным кодом (Apache 2.0), которым можно управлять из панели, CLI, API, Terraform или MCP.</p>
 
-<p align="center">740+ приложений в один клик, 15 движков баз данных, 282 инструментов MCP, около 288 МиБ ОЗУ в простое (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), $0 за пользователя</p>
+<p align="center">740+ приложений в один клик, 15 движков баз данных, 282 инструментов MCP, 348 МиБ ОЗУ в простое, $0 за пользователя</p>
 
 <table>
   <tr>
@@ -112,11 +112,9 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
-* Time machine: see what changed on the server and put it back after showing the plan
-* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
+* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -348,7 +346,7 @@ Do not write any token or password to a file or into this chat.
 | **[Любое облако, много серверов](../../docs/node-provisioning.md)** | Создавайте узлы в 6 облаках или подключайте любой Linux-хост. Агенты сами устанавливают соединение по mTLS, даже из-за NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[Наблюдаемость](../../docs/observability.md)** | Метрики, поиск по логам, мониторы доступности, алерты, приём OTLP и страница статуса без отдельного стека | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[Сон в простое](../../docs/sleep-when-idle.md)** | Простаивающие приложения не расходуют память и CPU и просыпаются при следующем запросе | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Лёгкая плоскость управления](../../docs/performance.md)** | Один Go-бинарник с SQLite, занимающий в простое около 288 МиБ (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), так что память достаётся вашим приложениям | CLI, HTTP API, Terraform, OpenTofu |
+| **[Лёгкая плоскость управления](../../docs/performance.md)** | Один Go-бинарник с SQLite, занимающий в простое 348 МиБ, так что память достаётся вашим приложениям | CLI, HTTP API, Terraform, OpenTofu |
 | **[Лёгкий переезд](../../docs/migrate-to-levelrail.md)** | Импортёры и руководства для платформы, которой вы пользуетесь сейчас, и [сравнения бок о бок](../../docs/comparison.md) | Coolify, Heroku, Vercel и другие |
 | **Одна редакция** | Apache 2.0, без платного тарифа и без цены за пользователя | |
 
@@ -478,7 +476,7 @@ v2.x. Levelrail работает с уже имеющимися у вас кла
 
 ### Это альтернатива Coolify, Dokku или Dokploy?
 
-Они решают одну и ту же задачу: деплой приложений на ваши серверы. Levelrail это один Go-бинарник, плоскость управления которого в простое занимает около 288 МиБ (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), и в него входят базы данных (резервные копии и ветки), превью-окружения, агент для нескольких узлов и MCP-сервер. Сравнения бок о бок: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
+Они решают одну и ту же задачу: деплой приложений на ваши серверы. Levelrail это один Go-бинарник, плоскость управления которого в простое занимает 348 МиБ (v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28), и в него входят базы данных (резервные копии и ветки), превью-окружения, агент для нескольких узлов и MCP-сервер. Сравнения бок о бок: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
 
 ### Может ли он заменить Heroku, Vercel, Netlify или Railway?
 

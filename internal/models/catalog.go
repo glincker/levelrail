@@ -4,11 +4,12 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 //go:embed catalog_local.json
@@ -27,7 +28,7 @@ const (
 // curatedLicenses are the only SPDX identifiers the curated list may carry.
 var curatedLicenses = []string{"Apache-2.0", "MIT"}
 
-var sha256Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var sha256Re = lazyre.New(`^[0-9a-f]{64}$`)
 
 // CatalogEntry is one curated local model. Weights are never shipped by
 // Levelrail: the user's server downloads them from Hugging Face on the

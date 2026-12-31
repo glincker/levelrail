@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
+import { storageKeys } from './storage'
 import { useApiMutation } from './useApiMutation'
 import { cfCache } from './cloudflareQueryOptions'
 
@@ -96,6 +97,18 @@ export interface BackupTargetInput {
   encrypt_dumps?: boolean
   create_bucket?: boolean
   dry_run: boolean
+}
+
+export interface StorageDestinationInput {
+  bucket: string
+  name: string
+  create_bucket?: boolean
+  dry_run: boolean
+}
+
+export interface R2StorageCreated {
+  destination: { id: string; name: string }
+  test: { ok: boolean; message?: string }
 }
 
 export const r2Key = ['cloudflare', 'r2'] as const
@@ -191,6 +204,23 @@ export function useBackupTarget() {
     invalidate: (v) => (v.dry_run ? [] : [[...r2Key], ['backup-targets']]),
     // Keys must not linger in the mutation cache.
     gcTime: 0,
+  })
+}
+
+// The server mints the bucket keys, so none are sent.
+export function useStorageDestination() {
+  return useApiMutation<R2Plan | R2StorageCreated, StorageDestinationInput>({
+    meta: { errorToast: false },
+    fn: ({ bucket, ...body }) =>
+      cfRequest(`${one(bucket)}/storage-destination`, {
+        method: 'POST',
+        body,
+        fallbackMessage: 'Could not add the storage destination',
+      }),
+    invalidate: (v) =>
+      v.dry_run
+        ? []
+        : [[...r2Key], ['backup-targets'], [...storageKeys.destinations()]],
   })
 }
 

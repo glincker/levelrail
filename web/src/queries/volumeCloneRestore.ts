@@ -18,6 +18,7 @@ import type {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import { volumeBackupHistoryKeys } from './volumeBackupHistory'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const volumeCloneRestoreKeys = {
   all: (appName: string, volumeName: string) =>
@@ -86,27 +87,34 @@ export async function triggerVolumeCloneRestore(
   volumeName: string,
   req: TriggerVolumeCloneRestoreRequest,
 ): Promise<VolumeCloneRestoreRecord> {
-  const res = await fetch(volumeCloneRestorePath(appName, volumeName), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'Restores require a master key to be configured on this control plane.',
-    )
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `restore as new volume failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as VolumeCloneRestoreRecord
+  const path = volumeCloneRestorePath(appName, volumeName)
+  return withKeyedInit(
+    path,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    },
+    async (init) => {
+      const res = await fetch(path, init)
+      if (res.status === 501) {
+        throw new ApiError(
+          501,
+          'Restores require a master key to be configured on this control plane.',
+        )
+      }
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `restore as new volume failed: ${res.status}`,
+          ),
+        )
+      }
+      return (await res.json()) as VolumeCloneRestoreRecord
+    },
+  )
 }
 
 // On success, the placeholder record is written straight into the

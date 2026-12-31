@@ -80,7 +80,7 @@ export function NodeSelectField({
     !withAuto && value === AUTO_NODE_VALUE ? LOCAL_NODE_VALUE : value
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Node</FieldLabel>
+      <FieldLabel htmlFor={id}>{t('placement.node')}</FieldLabel>
       {groups && groups.length > 0 ? (
         <DeployTargetPicker
           id={id}
@@ -106,7 +106,7 @@ export function NodeSelectField({
               </SelectItem>
             ) : null}
             <SelectItem value={LOCAL_NODE_VALUE}>
-              This control plane (local)
+              {t('placement.local')}
             </SelectItem>
             {/* The control plane's own row is already the local item above. */}
             {nodes
@@ -120,9 +120,7 @@ export function NodeSelectField({
         </Select>
       )}
       <FieldHint>
-        {withAuto
-          ? t('nodeSelect.autoHint')
-          : 'Which server this runs on. Leave it on local unless you\u2019ve added another server to manage.'}
+        {withAuto ? t('nodeSelect.autoHint') : t('placement.nodeHint')}
       </FieldHint>
       <FieldError errors={error} />
     </Field>
@@ -146,11 +144,12 @@ export function ProjectSelectField({
   onValueChange,
   error,
 }: ProjectSelectFieldProps) {
+  const { t } = useTranslation('common')
   if (projects.length === 0) return null
   const id = `${idPrefix}-project`
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Project</FieldLabel>
+      <FieldLabel htmlFor={id}>{t('placement.project')}</FieldLabel>
       <Select
         value={value ?? NO_PROJECT_VALUE}
         onValueChange={(v) => {
@@ -161,7 +160,9 @@ export function ProjectSelectField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NO_PROJECT_VALUE}>No project</SelectItem>
+          <SelectItem value={NO_PROJECT_VALUE}>
+            {t('placement.noProject')}
+          </SelectItem>
           {projects.map((project) => (
             <SelectItem key={project.id} value={project.id}>
               {project.name}
@@ -169,9 +170,7 @@ export function ProjectSelectField({
           ))}
         </SelectContent>
       </Select>
-      <FieldHint>
-        Optional grouping to keep related apps and databases together.
-      </FieldHint>
+      <FieldHint>{t('placement.projectHint')}</FieldHint>
       <FieldError errors={error} />
     </Field>
   )

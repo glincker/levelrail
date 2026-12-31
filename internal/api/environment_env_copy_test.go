@@ -67,6 +67,38 @@ func TestEnvironmentEnvCopy_DryRunChangesNothingAndSkipsExisting(t *testing.T) {
 	}
 }
 
+// The copy rewrites the whole target, so it must read it after a write in progress, not before.
+func TestEnvironmentEnvCopy_KeepsAVarWrittenMeanwhile(t *testing.T) {
+	rt, db, _, cookie := copyEnvFixture(t)
+	ctx := context.Background()
+	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/environments/env_b/env/copy", `{"from_environment_id":"env_a","keys":["ENV_PLAIN_A"]}`)
+	var rec *httptest.ResponseRecorder
+	holdSharedEnvWrites(t, func() { rec = serve(rt, req) }, func() {
+		// A preview writes nothing, so it does not wait.
+		if dry := postEnvCopy(t, rt, cookie, `{"from_environment_id":"env_a","keys":["ENV_PLAIN_A"],"dry_run":true}`); dry.Code != http.StatusOK {
+			t.Fatalf("dry run = %d: %s", dry.Code, dry.Body.String())
+		}
+		vars, err := db.ListEnvironmentEnvVars(ctx, "env_b")
+		if err != nil {
+			t.Fatal(err)
+		}
+		vars["WRITTEN_MEANWHILE"] = "keep"
+		if err := db.SetEnvironmentEnvVars(ctx, "env_b", vars); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("copy = %d: %s", rec.Code, rec.Body.String())
+	}
+	vars, err := db.ListEnvironmentEnvVars(ctx, "env_b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if vars["WRITTEN_MEANWHILE"] != "keep" || vars["ENV_PLAIN_A"] != "a-value" {
+		t.Fatalf("target vars = %+v, want the copied key and the one written meanwhile", vars)
+	}
+}
+
 func TestEnvironmentEnvCopy_SecretStaysSecretAndNeverReturned(t *testing.T) {
 	rt, db, manager, cookie := copyEnvFixture(t)
 	rec := postEnvCopy(t, rt, cookie, `{"from_environment_id":"env_a","keys":["ENV_PLAIN_A","ENV_ONLY_SECRET","MIXED"],"overwrite":true}`)

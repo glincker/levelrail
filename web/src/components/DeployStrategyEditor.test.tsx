@@ -4,6 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { DeployStrategyEditor } from './DeployStrategyEditor'
 import { createTestQueryClient } from '@/test/testQueryClient'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 const guard = vi.hoisted(() => vi.fn<(dirty: boolean) => null>(() => null))
 vi.mock('../hooks/useUnsavedGuard', () => ({ useUnsavedGuard: guard }))

@@ -1,0 +1,9 @@
+{
+  "title": "URL do painel",
+  "description": "Onde os operadores acessam este painel. Use um endereço https (por exemplo, o domínio principal acima) para impedir o login por HTTP sem criptografia.",
+  "label": "URL pública do painel",
+  "help": "Salve uma URL https a partir de uma aba já aberta nessa URL, para comprovar que funciona. Se falhar: defina APP_ALLOW_INSECURE_LOGIN=true no plano de controle e reinicie.",
+  "save": "Salvar",
+  "saving": "Salvando...",
+  "saved": "URL do painel salva."
+}

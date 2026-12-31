@@ -47,7 +47,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail 是属于你自己的自托管平台，用于运行应用、数据库、AI 工具和域名。</strong><br />
 把它安装到你的服务器上，执行 <code>git push</code> 或选择一个一键应用，它就能通过 HTTPS 上线。一个开源的 Go 二进制文件（Apache 2.0），可通过仪表盘、CLI、API、Terraform 或 MCP 操作。</p>
 
-<p align="center">740+ 个一键应用、15 种数据库引擎、282 个 MCP 工具、空闲时约 288 MiB 内存（v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on）、每席位 $0</p>
+<p align="center">740+ 个一键应用、15 种数据库引擎、282 个 MCP 工具、空闲时 348 MiB 内存、每席位 $0</p>
 
 <table>
   <tr>
@@ -112,11 +112,9 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
-* Time machine: see what changed on the server and put it back after showing the plan
-* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
+* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -348,7 +346,7 @@ Do not write any token or password to a file or into this chat.
 | **[任意云，多台服务器](../../docs/node-provisioning.md)** | 在 6 家云上创建节点，或加入任意 Linux 主机。agent 通过 mTLS 主动向外连接，即使位于 NAT 之后也可以 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[可观测性](../../docs/observability.md)** | 指标、日志搜索、可用性监控、告警、OTLP 接入和状态页，无需另外搭建一套系统 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[空闲时休眠](../../docs/sleep-when-idle.md)** | 空闲的应用不占用内存和 CPU，并在下一个请求到来时唤醒 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[轻量控制平面](../../docs/performance.md)** | 一个带 SQLite 的 Go 二进制文件，空闲时占用约 288 MiB（v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on），把内存留给你的应用 | CLI、HTTP API、Terraform、OpenTofu |
+| **[轻量控制平面](../../docs/performance.md)** | 一个带 SQLite 的 Go 二进制文件，空闲时占用 348 MiB，把内存留给你的应用 | CLI、HTTP API、Terraform、OpenTofu |
 | **[轻松迁入](../../docs/migrate-to-levelrail.md)** | 针对你现在所用平台的导入工具和指南，并有[逐项对比](../../docs/comparison.md) | Coolify、Heroku、Vercel 等 |
 | **只有一个版本** | Apache 2.0，没有付费档位，也不按席位收费 | |
 
@@ -478,7 +476,7 @@ v2.x。Levelrail 可与你已有的 Kubernetes 集群和云账户配合使用。
 
 ### 它能替代 Coolify、Dokku 或 Dokploy 吗？
 
-它们解决的是同一个问题：把应用部署到你自己的服务器上。Levelrail 是单个 Go 二进制文件，其控制平面空闲时占用约 288 MiB（v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on），并自带数据库（备份和分支）、预览环境、多节点 agent 和一个 MCP 服务器。逐项对比：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)。
+它们解决的是同一个问题：把应用部署到你自己的服务器上。Levelrail 是单个 Go 二进制文件，其控制平面空闲时占用 348 MiB（v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28），并自带数据库（备份和分支）、预览环境、多节点 agent 和一个 MCP 服务器。逐项对比：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)。
 
 ### 它能替代 Heroku、Vercel、Netlify 或 Railway 吗？
 

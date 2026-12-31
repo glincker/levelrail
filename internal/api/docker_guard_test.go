@@ -469,7 +469,7 @@ func TestDockerGuardUnsilencedHighRiskRuleIsNeverCutOrHidden(t *testing.T) {
 func TestEveryDockerGuardDoctorCodeHasAnExplanation(t *testing.T) {
 	t.Parallel()
 	for _, code := range []string{"docker_guard", dockerGuardHighRiskCode, "docker_privilege"} {
-		if _, ok := fixit.Explain(code, "cli"); !ok {
+		if _, ok := fixit.Explain(code); !ok {
 			t.Errorf("doctor code %q has no explain entry", code)
 		}
 	}

@@ -50,6 +50,7 @@ export function FleetMap({
   const lead = view === 'leadership'
   const { t } = useTranslation('fleetMap')
   const tc = useUntypedNamespaceT('canvas')
+  const { t: tCommon } = useTranslation('common')
   const devMode = useQuery(devModeQueryOptions())
   // Unscoped on purpose: the header's environment filter must not hide placement.
   const apps = useQuery({
@@ -217,6 +218,18 @@ export function FleetMap({
           <AlertDescription>
             {tc('zones.loadError', { reason: loadError })}
           </AlertDescription>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              for (const q of [apps, databases, nodeList]) {
+                if (q.isError) void q.refetch()
+              }
+            }}
+          >
+            {tCommon('routeError.unreachable.retry')}
+          </Button>
         </Alert>
       ) : null}
 

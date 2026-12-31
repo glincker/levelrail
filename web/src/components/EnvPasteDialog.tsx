@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ClipboardListGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import {
   classifyEnvImport,
@@ -25,12 +26,6 @@ import { cn } from '@/lib/utils'
 
 type ConflictChoice = 'overwrite' | 'keep'
 
-const STATUS_LABEL: Record<EnvImportRow['status'], string> = {
-  new: 'New',
-  changed: 'Changed',
-  unchanged: 'Unchanged',
-}
-
 function ImportPreviewTable({
   rows,
   conflict,
@@ -38,14 +33,18 @@ function ImportPreviewTable({
   rows: EnvImportRow[]
   conflict: ConflictChoice
 }) {
+  const { t } = useTranslation('envDialogs')
   return (
     <div className="max-h-56 overflow-auto rounded-md border border-border">
-      <table className="w-full text-left text-xs" aria-label="Import preview">
+      <table
+        className="w-full text-left text-xs"
+        aria-label={t('paste.preview')}
+      >
         <thead className="sticky top-0 bg-muted text-muted-foreground">
           <tr>
-            <th className="px-2 py-1 font-medium">Key</th>
-            <th className="px-2 py-1 font-medium">Value</th>
-            <th className="px-2 py-1 font-medium">Result</th>
+            <th className="px-2 py-1 font-medium">{t('paste.key')}</th>
+            <th className="px-2 py-1 font-medium">{t('paste.value')}</th>
+            <th className="px-2 py-1 font-medium">{t('paste.result')}</th>
           </tr>
         </thead>
         <tbody>
@@ -66,8 +65,8 @@ function ImportPreviewTable({
                   variant={row.status === 'unchanged' ? 'muted' : 'outline'}
                 >
                   {row.status === 'changed' && conflict === 'keep'
-                    ? 'Kept existing'
-                    : STATUS_LABEL[row.status]}
+                    ? t('paste.status.kept')
+                    : t(`paste.status.${row.status}`)}
                 </Badge>
               </td>
             </tr>
@@ -90,6 +89,7 @@ export function EnvPasteDialog({
   getCurrent: () => Record<string, string>
   onApply: (entries: EnvEntry[]) => void
 }) {
+  const { t } = useTranslation('envDialogs')
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [conflict, setConflict] = useState<ConflictChoice>('overwrite')
@@ -127,13 +127,13 @@ export function EnvPasteDialog({
     reader.onload = () => {
       const content = typeof reader.result === 'string' ? reader.result : ''
       if (parseEnvBlock(content).length === 0) {
-        setFileError(`No key=value pairs found in ${file.name}.`)
+        setFileError(t('paste.noPairs', { name: file.name }))
         return
       }
       setText(content)
     }
     reader.onerror = () => {
-      setFileError(`Could not read ${file.name}.`)
+      setFileError(t('paste.readError', { name: file.name }))
     }
     reader.readAsText(file)
   }
@@ -158,20 +158,15 @@ export function EnvPasteDialog({
           render={<Button type="button" variant="outline" size="sm" />}
         >
           <ClipboardListGlassIcon size="1.4em" />
-          Paste .env
+          {t('paste.trigger')}
         </DialogTrigger>
       }
       focusBody
     >
       <div className="grid gap-4">
         <ModalHeader>
-          <DialogTitle>Paste .env</DialogTitle>
-          <DialogDescription>
-            Paste raw .env-format text or load a .env file. Comments, an export
-            prefix and quotes are handled, and multiline values are supported.
-            Review the preview, then Import to stage the rows. Click Save
-            variables afterward to apply them.
-          </DialogDescription>
+          <DialogTitle>{t('paste.trigger')}</DialogTitle>
+          <DialogDescription>{t('paste.description')}</DialogDescription>
         </ModalHeader>
         <div
           data-testid="env-file-dropzone"
@@ -189,9 +184,7 @@ export function EnvPasteDialog({
           onDrop={handleDrop}
         >
           <UploadGlassIcon className="size-6 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
-            Drag and drop a .env file here, or
-          </p>
+          <p className="text-sm text-muted-foreground">{t('paste.drop')}</p>
           <Button
             type="button"
             variant="outline"
@@ -200,14 +193,14 @@ export function EnvPasteDialog({
               fileInputRef.current?.click()
             }}
           >
-            Browse file
+            {t('paste.browse')}
           </Button>
           <input
             ref={fileInputRef}
             type="file"
             accept=".env,text/plain"
             className="sr-only"
-            aria-label="Upload .env file"
+            aria-label={t('paste.upload')}
             onChange={(e) => {
               const file = e.target.files?.[0]
               if (file) importEnvFile(file)
@@ -227,24 +220,27 @@ export function EnvPasteDialog({
           }}
           className="min-h-32 font-mono"
           placeholder={placeholder}
-          aria-label="Paste .env content"
+          aria-label={t('paste.content')}
           autoFocus
         />
         <EnvTextWarnings text={text} />
         {rows.length > 0 ? (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">
-              {counts.new} new, {counts.changed} changed, {counts.unchanged}{' '}
-              unchanged
+              {[
+                t('paste.countNew', { count: counts.new }),
+                t('paste.countChanged', { count: counts.changed }),
+                t('paste.countUnchanged', { count: counts.unchanged }),
+              ].join(', ')}
             </p>
             <ImportPreviewTable rows={rows} conflict={conflict} />
             {counts.changed > 0 ? (
               <fieldset className="flex flex-wrap items-center gap-4 text-sm">
-                <legend className="sr-only">Conflict handling</legend>
+                <legend className="sr-only">{t('paste.conflict')}</legend>
                 {(
                   [
-                    ['overwrite', 'Overwrite changed values'],
-                    ['keep', 'Keep existing values'],
+                    ['overwrite', 'paste.overwrite'],
+                    ['keep', 'paste.keep'],
                   ] as const
                 ).map(([value, label]) => (
                   <label key={value} className="flex items-center gap-1.5">
@@ -257,7 +253,7 @@ export function EnvPasteDialog({
                         setConflict(value)
                       }}
                     />
-                    {label}
+                    {t(label)}
                   </label>
                 ))}
               </fieldset>
@@ -273,7 +269,7 @@ export function EnvPasteDialog({
               reset()
             }}
           >
-            Cancel
+            {t('paste.cancel')}
           </Button>
           <Button
             type="button"
@@ -284,7 +280,7 @@ export function EnvPasteDialog({
               reset()
             }}
           >
-            Import
+            {t('paste.import')}
           </Button>
         </ModalFooter>
       </div>

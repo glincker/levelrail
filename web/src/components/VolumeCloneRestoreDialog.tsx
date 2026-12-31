@@ -56,27 +56,22 @@ export function VolumeCloneRestoreDialog({
         }}
       >
         <CopyGlassIcon className="size-5" aria-hidden="true" />
-        Restore as new volume
+        {t('volumeDialog.button')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
         size="sm"
-        title="Restore as a new volume"
-        subtitle={
-          <>
-            Creates a brand-new, standalone Docker volume and restores this
-            backup into it. &ldquo;{appName}/{volumeName}&rdquo;&apos;s own live
-            contents are never touched. The new volume is not attached to any
-            app: reference it by name to use it elsewhere.
-          </>
-        }
+        title={t('volumeDialog.title')}
+        subtitle={t('volumeDialog.subtitle', {
+          name: `${appName}/${volumeName}`,
+        })}
         focusBody
       >
         <div className="grid gap-4">
           <Field>
             <FieldLabel htmlFor="volume-clone-restore-new-name">
-              New volume name (optional)
+              {t('volumeDialog.nameLabel')}
             </FieldLabel>
             <Input
               id="volume-clone-restore-new-name"
@@ -106,7 +101,7 @@ export function VolumeCloneRestoreDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('cloneDialog.cancel')}
             </Button>
             <Button
               type="button"
@@ -122,15 +117,16 @@ export function VolumeCloneRestoreDialog({
                       setOpen(false)
                       setNewVolumeName('')
                       toast.add({
-                        title: `Restoring backup into "${created.new_volume_name}".`,
-                        description:
-                          'This creates the new volume, then restores this backup into it.',
+                        title: t('cloneDialog.started', {
+                          name: created.new_volume_name,
+                        }),
+                        description: t('volumeDialog.startedDescription'),
                         type: 'success',
                       })
                     },
                     onError: (error) => {
                       toast.add({
-                        title: 'Could not start restore.',
+                        title: t('cloneDialog.failed'),
                         description: error.message,
                         type: 'error',
                       })
@@ -140,8 +136,8 @@ export function VolumeCloneRestoreDialog({
               }}
             >
               {triggerCloneRestore.isPending
-                ? 'Starting...'
-                : 'Restore as new volume'}
+                ? t('cloneDialog.starting')
+                : t('volumeDialog.button')}
             </Button>
           </ModalFooter>
         </div>

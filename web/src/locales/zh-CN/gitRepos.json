@@ -197,5 +197,17 @@
     "save": "保存令牌",
     "saving": "正在保存...",
     "saved": "令牌已保存。"
+  },
+  "sourceRows": {
+    "connectPrompt": "连接 {{name}} 后即可选择仓库。",
+    "connect": "连接",
+    "project": "项目",
+    "branch": "分支",
+    "selectBranch": "选择分支",
+    "searchBranches": "搜索分支...",
+    "noBranchListing": "此 GitLab 连接不支持列出分支，因此这里是一个预填了项目默认分支的文本框。",
+    "pasteUrl": "粘贴仓库 URL",
+    "deployToken": "部署令牌（可选，用于私有仓库）",
+    "pat": "个人访问令牌"
   }
 }

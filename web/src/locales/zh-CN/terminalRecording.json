@@ -1,0 +1,23 @@
+{
+  "badge": "录制中",
+  "notice": "此会话正在录制。输出以加密方式保存，应用管理员可以回放。Shell 回显的输入也会被保存，且无法保证隐藏所有机密信息。",
+  "title": "终端录制",
+  "description": "此应用终端会话的输出记录。Shell 回显的输入也会被保存，且无法保证隐藏所有机密信息。不通过终端运行的单次命令不会被录制。",
+  "empty": "暂无录制。",
+  "replay": "回放",
+  "close": "关闭",
+  "delete": "删除",
+  "confirmDelete": "确认删除",
+  "deleteFailed": "无法删除录制。",
+  "loading": "正在加载录制...",
+  "loadFailed": "无法加载录制。",
+  "damaged": "此录制已损坏，部分内容缺失。",
+  "region": "已录制的终端输出",
+  "size": "{{kb}} KB",
+  "state": {
+    "recording": "录制中",
+    "complete": "完整",
+    "truncated": "已截断",
+    "interrupted": "已中断"
+  }
+}

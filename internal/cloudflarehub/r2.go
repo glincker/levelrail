@@ -5,9 +5,10 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // R2Locations are the location hints R2 accepts at bucket creation; auto leaves the choice to Cloudflare.
@@ -16,7 +17,7 @@ var R2Locations = []string{"auto", "wnam", "enam", "weur", "eeur", "apac", "oc"}
 // R2StorageClasses are the classes a bucket can default to.
 var R2StorageClasses = []string{"Standard", "InfrequentAccess"}
 
-var r2BucketNameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
+var r2BucketNameRE = lazyre.New(`^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
 
 // ValidR2BucketName reports whether name is 3 to 63 characters of lowercase letters, digits and hyphens.
 func ValidR2BucketName(name string) bool {

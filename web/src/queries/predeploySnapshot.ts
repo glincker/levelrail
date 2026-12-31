@@ -108,11 +108,12 @@ export function useRollbackDataPreview(
 ) {
   return useQuery({
     queryKey: [...predeploySnapshotKeys.list(appName), 'preview', deployId],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       postJson<RollbackWithDataResult>(
         rollbackDataUrl(appName, deployId),
         { dry_run: true },
         'preview the data rollback',
+        signal,
       ),
     enabled,
     retry: false,

@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/mcpmeta"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -25,24 +26,11 @@ const (
 	maxTrackedSessions = 256
 )
 
-// dynamicCoreTools is the always-listed core of a progressive session: the
-// agent-core allowlist plus the lookups an agent needs before it can pick a toolset.
-var dynamicCoreTools = func() map[string]struct{} {
-	core := map[string]struct{}{"get_app": {}, "whoami": {}, "search": {}}
-	for n := range agentCoreTools {
-		core[n] = struct{}{}
-	}
-	return core
-}()
+var dynamicCoreTools = mcpmeta.CoreTools
 
 // DynamicCoreTools returns the sorted always-listed core of a progressive session.
 func DynamicCoreTools() []string {
-	names := make([]string, 0, len(dynamicCoreTools))
-	for n := range dynamicCoreTools {
-		names = append(names, n)
-	}
-	sort.Strings(names)
-	return names
+	return mcpmeta.DynamicCoreTools()
 }
 
 func isToolsetMetaTool(name string) bool {

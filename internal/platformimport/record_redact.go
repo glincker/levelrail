@@ -4,11 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"unicode"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // redactedValue replaces every string that is not on the safe list.
@@ -59,7 +60,7 @@ runtime framework language stack process formation addon addons release releases
 usable timezone time zone expires expiry last next first total data meta metadata info cursor pagination page value
 values content real shown once buildtime auth basic security certificate cert wildcard length priority weight new old current`
 
-var fieldNameRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,63}$`)
+var fieldNameRe = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]{0,63}$`)
 
 type redactor struct {
 	vocab, known map[string]bool

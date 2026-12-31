@@ -37,6 +37,8 @@ export const WIDGET_TYPES: WidgetType[] = [
   'backup_runs',
   'cloud_resources',
   'saved_query',
+  'quiet_apps',
+  'up_next',
 ]
 
 export const WIDGET_SIZES: WidgetSize[] = ['S', 'M', 'L']

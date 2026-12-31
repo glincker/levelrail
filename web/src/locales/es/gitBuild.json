@@ -319,5 +319,15 @@
     "settings": "Ajustes de GitHub",
     "search": "Buscar una carpeta",
     "empty": "No hay carpetas aquí."
+  },
+  "failureView": {
+    "loading": "Cargando detalles del error",
+    "none": "No se registró ningún error en este despliegue.",
+    "title": "Error de despliegue",
+    "failedAt": "(falló en {{step}})",
+    "retryable": "Reintentar podría funcionar.",
+    "notRetryable": "Reintentar no servirá hasta que se corrija.",
+    "docs": "Leer la documentación",
+    "logExcerpt": "Extracto del registro"
   }
 }

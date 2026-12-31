@@ -27,13 +27,14 @@ function request<T>(url: string, init?: RequestInit): Promise<T> {
   return apiRequest<T>(url, {
     method: init?.method,
     fallbackMessage: 'build cache request failed',
+    signal: init?.signal ?? undefined,
   })
 }
 
 export function useAppBuildCache(app: string) {
   return useQuery({
     queryKey: appBuildCacheKey(app),
-    queryFn: () => request<AppBuildCache>(path(app)),
+    queryFn: ({ signal }) => request<AppBuildCache>(path(app), { signal }),
     staleTime: 10_000,
     retry: false,
   })

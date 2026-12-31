@@ -42,13 +42,14 @@ function EnabledSwitch({
   appName: string
   pipeline: Pipeline
 }) {
+  const { t } = useTranslation('pipelines')
   const save = useSavePipeline(appName)
   const { data: full } = usePipeline(appName, pipeline.name)
   return (
     <Switch
       checked={pipeline.enabled}
       disabled={save.isPending || !full?.yaml}
-      aria-label={`Enable ${pipeline.name}`}
+      aria-label={t('panel.enable', { name: pipeline.name })}
       onCheckedChange={(enabled) =>
         save.mutate(
           {
@@ -69,6 +70,7 @@ function DeletePipelineDialog({
   appName: string
   pipeline: Pipeline
 }) {
+  const { t } = useTranslation('pipelines')
   const [open, setOpen] = useState(false)
   const del = useDeletePipeline(appName)
 
@@ -86,8 +88,8 @@ function DeletePipelineDialog({
           handleOpenChange(true)
         }}
       >
-        <TrashGlassIcon size="1.4em" aria-hidden="true" />
-        Delete
+        <TrashGlassIcon size="1.4em" aria-hidden="true" />{' '}
+        {t('panel.delete')}{' '}
       </Button>
       <ModalShell
         open={open}
@@ -99,10 +101,10 @@ function DeletePipelineDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete &ldquo;{pipeline.name}&rdquo;?
+            {t('panel.deleteTitle', { name: pipeline.name })}
           </span>
         }
-        subtitle="This deletes the pipeline and its run history. This cannot be undone."
+        subtitle={t('panel.deleteHint')}
         focusBody
       >
         <div className="grid gap-4">
@@ -123,7 +125,8 @@ function DeletePipelineDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {' '}
+              {t('panel.cancel')}{' '}
             </Button>
             <Button
               type="button"
@@ -134,14 +137,14 @@ function DeletePipelineDialog({
                   onSuccess: () => {
                     setOpen(false)
                     toast.add({
-                      title: `Pipeline "${pipeline.name}" deleted.`,
+                      title: t('panel.deleted', { name: pipeline.name }),
                       type: 'success',
                     })
                   },
                 })
               }}
             >
-              {del.isPending ? 'Deleting...' : 'Delete pipeline'}
+              {del.isPending ? t('panel.deleting') : t('panel.deletePipeline')}
             </Button>
           </ModalFooter>
         </div>
@@ -164,26 +167,24 @@ function PipelineRow({
       <div className="min-w-48 flex-1">
         <p className="font-medium text-foreground">{pipeline.name}</p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          {(pipeline.triggers ?? []).map((t) => (
-            <Badge key={t} variant="outline">
-              {t}
+          {(pipeline.triggers ?? []).map((trigger) => (
+            <Badge key={trigger} variant="outline">
+              {' '}
+              {trigger}
             </Badge>
           ))}
           {pipeline.source === 'repo' ? (
             <Badge variant="muted" title={pipeline.source_sha}>
-              repo {pipeline.source_sha?.slice(0, 7)}
+              {t('panel.repo', { sha: pipeline.source_sha?.slice(0, 7) })}
             </Badge>
           ) : null}
           {pipeline.diverged ? (
-            <Badge
-              variant="warning"
-              title="Edited after the last sync. The next sync keeps this version unless the repository is the source of truth."
-            >
-              edited since sync
+            <Badge variant="warning" title={t('panel.divergedTitle')}>
+              {t('panel.diverged')}
             </Badge>
           ) : null}
           {pipeline.pr_secrets === 'none' ? <PipelinePrSecretsBadge /> : null}
-          <span>{pipeline.jobs} jobs</span>
+          <span>{t('panel.jobs', { total: pipeline.jobs })}</span>
           {pipeline.last_run ? (
             <Link
               to="/apps/$name/pipelines/runs/$runId"
@@ -194,7 +195,7 @@ function PipelineRow({
               <PipelineStatusBadge status={pipeline.last_run.status} />
             </Link>
           ) : (
-            <span>never run</span>
+            <span>{t('panel.neverRun')}</span>
           )}
           {nextRun ? (
             <span>{t('nextScheduledRun', { time: nextRun })}</span>
@@ -209,8 +210,8 @@ function PipelineRow({
         params={{ name: appName, pipeline: pipeline.name }}
         className={buttonVariants({ variant: 'outline', size: 'sm' })}
       >
-        <PencilGlassIcon size="1.4em" aria-hidden="true" />
-        Edit
+        <PencilGlassIcon size="1.4em" aria-hidden="true" />{' '}
+        {t('panel.edit')}{' '}
       </Link>
       <DeletePipelineDialog appName={appName} pipeline={pipeline} />
     </li>
@@ -218,6 +219,7 @@ function PipelineRow({
 }
 
 export function PipelinesPanel({ appName }: { appName: string }) {
+  const { t } = useTranslation('pipelines')
   const { data, isLoading, error, refetch } = usePipelines(appName)
   const pipelines = data ?? []
   const newLink = (
@@ -226,8 +228,8 @@ export function PipelinesPanel({ appName }: { appName: string }) {
       params={{ name: appName }}
       className={buttonVariants({ size: 'sm' })}
     >
-      <PlusGlassIcon size="1.4em" aria-hidden="true" />
-      New pipeline
+      <PlusGlassIcon size="1.4em" aria-hidden="true" />{' '}
+      {t('panel.newPipeline')}{' '}
     </Link>
   )
   return (
@@ -239,12 +241,11 @@ export function PipelinesPanel({ appName }: { appName: string }) {
               <BinaryTreeGlassIcon
                 className="size-5 text-muted-foreground"
                 aria-hidden="true"
-              />
-              Pipelines
+              />{' '}
+              {t('panel.title')}{' '}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Test, build, and deploy with approvals, matrix jobs, and
-              schedules, defined as YAML.
+              {t('panel.hint')}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -261,7 +262,7 @@ export function PipelinesPanel({ appName }: { appName: string }) {
               icon={
                 <TriangleAlertGlassIcon className="size-7 text-tone-warning" />
               }
-              title="Pipelines could not be loaded"
+              title={t('panel.loadFailed')}
               description={error.message}
               action={
                 <Button
@@ -271,15 +272,16 @@ export function PipelinesPanel({ appName }: { appName: string }) {
                     void refetch()
                   }}
                 >
-                  Retry
+                  {' '}
+                  {t('panel.retry')}{' '}
                 </Button>
               }
             />
           ) : pipelines.length === 0 ? (
             <EmptyState
               icon={<BinaryTreeGlassIcon className="size-6" />}
-              title="No pipelines yet"
-              description="Define triggers, jobs, and steps in YAML to run tests, build images, and deploy this app."
+              title={t('panel.emptyTitle')}
+              description={t('panel.emptyHint')}
               action={newLink}
             />
           ) : (
@@ -295,7 +297,7 @@ export function PipelinesPanel({ appName }: { appName: string }) {
       <PipelineStepCacheCard appName={appName} />
       <section className="rounded-lg border border-border p-4">
         <h2 className="mb-3 text-sm font-semibold text-foreground">
-          Run history
+          {t('panel.history')}{' '}
         </h2>
         <PipelineRunsTable appName={appName} />
       </section>

@@ -77,12 +77,13 @@ func newPolicySubroute(routes []policyRoute) policySubroute {
 
 // wrapBackend inserts the cache and forwarder handlers directly in front of
 // the route's reverse proxy (handle's last element), after auth and WAF.
-func (p *RoutePolicy) wrapBackend(host string, handle []any, streamCloseDelay time.Duration) []any {
+// A gated route gets no shared cache.
+func (p *RoutePolicy) wrapBackend(host string, handle []any, streamCloseDelay time.Duration, gated bool) []any {
 	if p == nil || len(handle) == 0 {
 		return handle
 	}
 	var inserted []any
-	if c := p.Policy.Cache; c != nil && c.Enabled && len(c.Rules) > 0 {
+	if c := p.Policy.Cache; !gated && c != nil && c.Enabled && len(c.Rules) > 0 {
 		inserted = append(inserted, newCacheHandler(host, *c, p.Limits))
 	}
 	if fw := p.Policy.Forwarders; fw != nil && len(fw.Rules) > 0 {

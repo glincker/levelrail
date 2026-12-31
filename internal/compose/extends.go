@@ -18,8 +18,8 @@ var extendsConcatKeys = map[string]bool{
 	"dns_search": true, "tmpfs": true, "external_links": true,
 }
 
-// resolveExtends merges every same-file extends: {service: x} into its
-// service and returns the rewritten document. An extends with file: is left
+// resolveExtends merges every same-file extends: {service: x}, or its short
+// form extends: x, into its service and returns the rewritten document. An extends with file: is left
 // in place so the unsupported-key warning still fires for it.
 func resolveExtends(data []byte) ([]byte, error) {
 	if !bytes.Contains(data, []byte("extends")) {
@@ -78,6 +78,9 @@ func (r *extendsResolver) resolve(name string, stack []string) (map[string]any, 
 		return nil, nil
 	}
 	ext, isMap := svc["extends"].(map[string]any)
+	if short, isText := svc["extends"].(string); isText {
+		ext, isMap = map[string]any{"service": short}, true
+	}
 	if !isMap || ext["file"] != nil {
 		r.done[name] = svc
 		return svc, nil

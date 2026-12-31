@@ -1,0 +1,9 @@
+{
+  "label": "Deploy-Protokolle durchsuchen",
+  "placeholder": "Alle Deploy-Protokolle durchsuchen",
+  "search": "Suchen",
+  "none": "Kein Treffer in {{count}} Deploys.",
+  "found": "{{count}} passende Zeilen.",
+  "truncated": "Die Ergebnisse wurden gekürzt.",
+  "loadError": "Die Deploy-Protokolle konnten nicht durchsucht werden."
+}

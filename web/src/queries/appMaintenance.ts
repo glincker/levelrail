@@ -39,7 +39,7 @@ function path(app: string): string {
 
 function request(
   app: string,
-  init: { method?: string; body?: unknown } | undefined,
+  init: { method?: string; body?: unknown; signal?: AbortSignal } | undefined,
   what: string,
 ): Promise<AppMaintenance> {
   return apiRequest<AppMaintenance>(path(app), {
@@ -51,7 +51,7 @@ function request(
 export function appMaintenanceQueryOptions(app: string) {
   return queryOptions({
     queryKey: appMaintenanceKey(app),
-    queryFn: () => request(app, undefined, 'fetch app maintenance'),
+    queryFn: ({ signal }) => request(app, { signal }, 'fetch app maintenance'),
     staleTime: 30_000,
     refetchInterval: pollMs('idle'),
   })

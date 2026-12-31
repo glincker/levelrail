@@ -3,6 +3,8 @@ package plugin
 import (
 	"regexp"
 	"sort"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // KindPanelProvider is a plugin that only contributes panels and commands.
@@ -36,7 +38,7 @@ const (
 
 var (
 	idPattern    = regexp.MustCompile(`^[a-z][a-z0-9-]{0,39}$`)
-	fieldPattern = regexp.MustCompile(`^[A-Za-z0-9_]{1,40}(\.[A-Za-z0-9_]{1,40}){0,5}$`)
+	fieldPattern = lazyre.New(`^[A-Za-z0-9_]{1,40}(\.[A-Za-z0-9_]{1,40}){0,5}$`)
 	keyPattern   = regexp.MustCompile(`^[A-Za-z0-9_]{1,40}$`)
 )
 

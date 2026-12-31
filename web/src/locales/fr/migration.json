@@ -964,5 +964,18 @@
     "applying": "Application",
     "apply": "Appliquer",
     "useToken": "Utiliser un jeton d'API"
+  },
+  "importReport": {
+    "mapped": "Prêt",
+    "needs-attention": "À vérifier",
+    "unsupported": "Non pris en charge",
+    "already-imported": "Déjà importé",
+    "skipped": "Ignoré",
+    "created": "Créé",
+    "failed": "Échec",
+    "open": "Ouvrir {{target}}",
+    "importItem": "Importer {{name}}",
+    "as": "sous le nom {{target}}",
+    "next": "Ensuite :"
   }
 }

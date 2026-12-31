@@ -946,6 +946,10 @@
     }
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "Inicia sesión con una cuenta de usuario",
+      "body": "La verificación en dos pasos, las claves de acceso y la contraseña requieren una cuenta de usuario. Una sesión con enlace de acceso no puede cambiarlas."
+    },
     "access": {
       "allowed": "Permitido",
       "areas": {
@@ -1813,6 +1817,24 @@
       "none": "Vacío",
       "ofQuota": "{{used}} de {{quota}}",
       "overQuota": "Por encima de la cuota"
+    },
+    "testFailed": "No se pudo probar \"{{name}}\".",
+    "testing": "Probando...",
+    "testButton": "Probar",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar “{{name}}”?",
+    "deleteBody": "Esto elimina la conexión. Los objetos que ya están en el bucket no se borran. Primero hay que eliminar las políticas de archivado de registros que la usen.",
+    "cancel": "Cancelar",
+    "disconnected": "\"{{name}}\" desconectado.",
+    "deleting": "Eliminando...",
+    "columnName": "Nombre",
+    "columnProvider": "Proveedor",
+    "columnBucket": "Bucket",
+    "columnRegion": "Región / endpoint",
+    "columnPolicies": "Políticas de archivado",
+    "probe": {
+      "ok": "correcto",
+      "failed": "fallido"
     }
   },
   "aiAssistantPage": {
@@ -2194,7 +2216,24 @@
       "title": "¿Desactivar el registro integrado?",
       "body": "Las apps ya no podrán subir ni descargar imágenes de él. Al reactivarlo se crea una contraseña nueva y los docker login existentes dejan de funcionar.",
       "action": "Desactivar registro"
-    }
+    },
+    "running": "En ejecución",
+    "error": "Error",
+    "stopped": "Detenido",
+    "hostRequired": "Se requiere un nombre de host para activar el registro integrado.",
+    "saved": "Ajustes del registro guardados.",
+    "disabledToast": "Registro desactivado.",
+    "intro": "Ejecuta el contenedor del registro y lo enruta a través del host configurado.",
+    "enabledLabel": "Registro de contenedores activado",
+    "host": "Host",
+    "hostHint": "Con un solo nodo sirve cualquier nombre de host que resuelva a esta máquina. Con varios nodos, usa un nombre resoluble en la malla WireGuard para que todos lleguen a él.",
+    "credentials": "Usuario: <code>{{username}}</code>. La contraseña se mostró una sola vez al activar el registro por primera vez. Desactívalo y vuelve a activarlo para generar una nueva.",
+    "copyNow": "Copia esta contraseña ahora.",
+    "notShownAgain": "No se volverá a mostrar.",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "disable": "Desactivar",
+    "disabling": "Desactivando..."
   },
   "aiControl": {
     "adminUnavailable": "El modo administrador requiere que la función experimental ai-control esté activada en el servidor.",
@@ -4141,5 +4180,86 @@
     "failed": "Guardado, pero {{name}} no superó la prueba",
     "retry": "Probar de nuevo",
     "close": "Cerrar"
+  },
+  "createStorage": {
+    "connected": "Destino de almacenamiento \"{{name}}\" conectado.",
+    "addButton": "Añadir destino",
+    "title": "Añadir destino de almacenamiento",
+    "subtitle": "Un bucket compatible con S3 para archivos de registros y copias de seguridad. Las credenciales se cifran y no se vuelven a mostrar.",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. log-archive",
+    "bucket": "Bucket",
+    "endpointBecomes": "El endpoint pasa a ser https://<account-id>.r2.cloudflarestorage.com.",
+    "endpoint": "Endpoint",
+    "privateEndpoints": "Los endpoints en redes privadas se bloquean salvo que el plano de control defina APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.",
+    "region": "Región",
+    "notConfiguredTitle": "El almacenamiento no está configurado en este servidor",
+    "notConfiguredBody": "Defina APP_MASTER_KEY y reinicie el plano de control para que las credenciales puedan cifrarse.",
+    "optional": "(opcional)",
+    "virtualHosted": "Usar direccionamiento de tipo virtual-host en lugar de tipo ruta",
+    "testFirst": "Probar la conexión antes de guardar (escribe y elimina un objeto de prueba)",
+    "connecting": "Conectando...",
+    "connect": "Conectar",
+    "cancel": "Cancelar"
+  },
+  "githubCard": {
+    "connected": "Conectado",
+    "disconnectTitle": "¿Desconectar la GitHub App?",
+    "disconnectBody": "El plano de control dejará de usar la App para listar repositorios o ramas. No elimina ni desinstala la App en GitHub; quítela en github.com/settings/apps si quiere eliminarla por completo.",
+    "disconnected": "GitHub App desconectada.",
+    "disconnectFailed": "No se pudo desconectar la GitHub App.",
+    "accounts": "Cuentas conectadas",
+    "accountsFailed": "No se pudieron cargar las cuentas conectadas.",
+    "noAccounts": "Aún no hay cuentas conectadas.",
+    "disconnectAccountTitle": "¿Desconectar {{account}}?",
+    "disconnectAccountBody": "El plano de control dejará de explorar y desplegar desde los repositorios de {{account}}. Se rechaza mientras alguna fuente git apunte a uno de sus repositorios.",
+    "accountDisconnected": "{{account}} desconectada.",
+    "accountDisconnectFailed": "No se pudo desconectar {{account}}.",
+    "suspendedBadge": "suspendida en GitHub",
+    "notFoundBadge": "instalación no encontrada",
+    "asAccount": "como {{account}}",
+    "notInstalledBadge": "aún no instalada",
+    "suspendedHelp": "GitHub indica que esta instalación está suspendida. Las compilaciones y la exploración de repositorios fallarán hasta que un administrador la reactive en la página de la App en GitHub.",
+    "notFoundHelp": "GitHub ya no tiene registro de esta instalación, probablemente porque se desinstaló allí. Desconecte y reinstale la App para restaurar el acceso a repositorios privados."
+  },
+  "appAlerts": {
+    "history": "Historial de alertas",
+    "hint": "Cada activación y resolución de esta aplicación, y si su notificación se envió, silenció, agrupó, inhibió o falló."
+  },
+  "vaultCard": {
+    "addressRequired": "Se requiere una dirección de Vault para activar Vault.",
+    "roleRequired": "La autenticación AppRole requiere un ID de rol.",
+    "secretIdRequired": "Se requiere un ID secreto la primera vez que se activa Vault con AppRole.",
+    "tokenRequired": "Se requiere un token de Vault la primera vez que se activa Vault.",
+    "enableDescription": "Resolver las variables de app.yaml respaldadas por Vault al crear el contenedor.",
+    "enabledLabel": "Vault activado",
+    "address": "Dirección de Vault",
+    "authMethod": "Método de autenticación",
+    "token": "Token",
+    "roleId": "ID de rol",
+    "roleIdHelp": "No es confidencial en sí; se muestra como texto sin formato.",
+    "secretId": "ID secreto",
+    "vaultToken": "Token de Vault",
+    "paste": "Pega una credencial",
+    "configured": "Ya hay una credencial configurada. Déjalo en blanco para conservarla.",
+    "none": "Aún no hay ninguna credencial.",
+    "namespace": "Namespace (opcional)",
+    "namespacePlaceholder": "Namespace de Vault Enterprise, si hay",
+    "mountPath": "Ruta de montaje KV v2",
+    "disconnect": "Desconectar",
+    "disconnecting": "Desconectando..."
+  },
+  "orgPage": {
+    "name": "Nombre",
+    "created": "Creado",
+    "back": "Volver a organizaciones"
+  },
+  "connectionCard": {
+    "configured": "Configurado",
+    "authorized": "autorizado",
+    "notAuthorized": "aún sin autorizar",
+    "disconnect": "Desconectar",
+    "disconnecting": "Desconectando...",
+    "cancel": "Cancelar"
   }
 }

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,13 @@ export function StacksPage({
 }>) {
   const { t } = useTranslation('stacks')
   const isRoot = useIsRoot()
-  const { data: stacks, isPending, isError } = useQuery(stacksQueryOptions())
+  const {
+    data: stacks,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useQuery(stacksQueryOptions())
   const selection = toSelection(search)
 
   return (
@@ -66,7 +73,11 @@ export function StacksPage({
       ) : isPending ? (
         <TableSkeleton columnCount={5} />
       ) : isError ? (
-        <p className="text-sm text-destructive">{t('loadFailed')}</p>
+        <LoadError
+          title={t('loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : stacks.length === 0 ? (
         <EmptyState
           className="gap-2 border-0 bg-transparent py-4"

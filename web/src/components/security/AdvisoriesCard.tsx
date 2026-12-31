@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ShieldAlertGlassIcon, ShieldGlassIcon } from '@thesvg/ui-react'
@@ -8,10 +9,14 @@ import { advisoriesQueryOptions } from '../../queries/securityCenter'
 // Renders nothing until a feed is configured, so a default install sees no card.
 export function AdvisoriesCard() {
   const { t } = useTranslation('security')
-  const { data, error } = useQuery(advisoriesQueryOptions())
+  const { data, error, refetch } = useQuery(advisoriesQueryOptions())
   if (error) {
     return (
-      <p className="text-sm text-destructive">{t('advisories.loadError')}</p>
+      <LoadError
+        title={t('advisories.loadError')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
     )
   }
   if (!data?.enabled) return null

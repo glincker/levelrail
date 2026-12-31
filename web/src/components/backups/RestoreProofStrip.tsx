@@ -17,6 +17,7 @@ import { OverTargetList } from './OverTargetList'
 import { proofTiles } from './proofTiles'
 import { span } from './postureSpan'
 import { RestoreProofBoard } from './RestoreProofBoard'
+import { TestEveryRestore } from './TestEveryRestore'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -149,6 +150,7 @@ export function RestoreProofStrip({
           />
         </dl>
         <RestoreProofBoard tiles={tiles} />
+        <TestEveryRestore tiles={tiles} />
         {weak > 0 ? (
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">

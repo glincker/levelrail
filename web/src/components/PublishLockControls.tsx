@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '@/lib/apiError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LockGlassIcon } from '@thesvg/ui-react'
@@ -15,8 +17,13 @@ import { RelativeTime } from './kit'
 // PublishLockBanner explains why new builds are not going live.
 export function PublishLockBanner({ appName }: { appName: string }) {
   const { t } = useTranslation('deploySafety')
-  const { data } = usePublishLock(appName)
+  const lock = usePublishLock(appName)
+  const { data } = lock
   const { unlock } = usePublishLockActions(appName)
+  const status = lock.error instanceof ApiError ? lock.error.status : 0
+  if (lock.isError && !data && status !== 404 && status !== 501) {
+    return <LoadError error={lock.error} onRetry={() => void lock.refetch()} />
+  }
   if (!data?.locked) {
     return null
   }

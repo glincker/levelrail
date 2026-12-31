@@ -79,6 +79,9 @@ export function EcrBody({ id }: Readonly<{ id: string }>) {
       <StateLine
         pending={repos.isPending}
         error={repos.error}
+        onRetry={() => {
+          void repos.refetch()
+        }}
         empty={repos.data?.length === 0 ? t('services.ecr.empty') : undefined}
       />
       {repos.data && repos.data.length > 0 ? (
@@ -150,6 +153,9 @@ export function AcmBody({ id }: Readonly<{ id: string }>) {
       <StateLine
         pending={certs.isPending}
         error={certs.error}
+        onRetry={() => {
+          void certs.refetch()
+        }}
         empty={certs.data?.length === 0 ? t('services.acm.empty') : undefined}
       />
       {(certs.data ?? []).map((c) => (
@@ -253,6 +259,9 @@ export function SecretsBody({ id }: Readonly<{ id: string }>) {
       <StateLine
         pending={list.isPending}
         error={list.error}
+        onRetry={() => {
+          void list.refetch()
+        }}
         empty={
           rows.length === 0 && list.data
             ? t('services.secrets.empty')
@@ -318,6 +327,9 @@ export function AuditBody({ id }: Readonly<{ id: string }>) {
         <StateLine
           pending={events.isPending}
           error={events.error}
+          onRetry={() => {
+            void events.refetch()
+          }}
           empty={
             events.data?.length === 0 ? t('services.audit.empty') : undefined
           }

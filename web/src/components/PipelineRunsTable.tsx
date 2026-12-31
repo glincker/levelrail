@@ -50,7 +50,7 @@ export function PipelineRunsTable({
     () => [
       {
         id: 'run',
-        header: 'Run',
+        header: tp('runsTable.run'),
         primary: true,
         cell: (r) => (
           <Link
@@ -64,12 +64,12 @@ export function PipelineRunsTable({
       },
       {
         id: 'status',
-        header: 'Status',
+        header: tp('runsTable.status'),
         cell: (r) => <PipelineStatusBadge status={r.status} />,
       },
       {
         id: 'trigger',
-        header: 'Trigger',
+        header: tp('runsTable.trigger'),
         priority: 2,
         cell: (r) => (
           <span className="text-xs text-muted-foreground">
@@ -78,7 +78,7 @@ export function PipelineRunsTable({
             ) : (
               <>
                 {r.trigger}
-                {r.actor ? ` by ${r.actor}` : ''}
+                {r.actor ? tp('runsTable.by', { actor: r.actor }) : ''}
               </>
             )}
           </span>
@@ -86,7 +86,7 @@ export function PipelineRunsTable({
       },
       {
         id: 'ref',
-        header: 'Ref',
+        header: tp('runsTable.ref'),
         priority: 2,
         cell: (r) => (
           <TruncatedText
@@ -98,7 +98,7 @@ export function PipelineRunsTable({
       },
       {
         id: 'started',
-        header: 'Started',
+        header: tp('runsTable.started'),
         priority: 3,
         cell: (r) => (
           <span className="text-xs text-muted-foreground">
@@ -108,7 +108,7 @@ export function PipelineRunsTable({
       },
       {
         id: 'duration',
-        header: 'Duration',
+        header: tp('runsTable.duration'),
         priority: 3,
         cell: (r) => (
           <span className="text-xs tabular-nums text-muted-foreground">
@@ -118,7 +118,7 @@ export function PipelineRunsTable({
       },
       {
         id: 'forge',
-        header: 'Forge status',
+        header: tp('runsTable.forge'),
         priority: 3,
         cell: (r) => (
           <span className="text-xs">
@@ -127,7 +127,7 @@ export function PipelineRunsTable({
         ),
       },
     ],
-    [appName],
+    [appName, tp],
   )
   if (isLoading) {
     return <TableSkeleton columnCount={7} rowCount={4} />
@@ -142,7 +142,9 @@ export function PipelineRunsTable({
   }
   const runs = data ?? []
   if (runs.length === 0) {
-    return <p className="text-sm text-muted-foreground">No runs yet.</p>
+    return (
+      <p className="text-sm text-muted-foreground">{tp('runsTable.empty')}</p>
+    )
   }
   const canCompare = new Set(runs.map((r) => r.pipeline_id)).size < runs.length
   const shown = runs.filter((r) =>

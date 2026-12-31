@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { CronPreview } from '../../CronPreview'
 import { parseCron } from '../../../lib/cronNext'
@@ -51,6 +52,11 @@ function DrillStatus({ database }: { database: string }) {
   const resource = health.data?.resources.find(
     (r) => r.kind === 'database' && r.resource_name === database,
   )
+  if (health.isError && !health.data) {
+    return (
+      <LoadError error={health.error} onRetry={() => void health.refetch()} />
+    )
+  }
   const state = drillState(resource?.last_drill)
   const Icon =
     state === 'passed'
@@ -79,6 +85,11 @@ function RunStep({
   const { t } = useTranslation('databases')
   const history = useBackupHistory(database)
   const latest = started ? history.data?.[0] : undefined
+  if (started && history.isError && !history.data) {
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    )
+  }
   if (!started || !latest || latest.status === 'running') {
     return (
       <p className="flex items-center gap-2 text-sm text-foreground">
@@ -124,7 +135,8 @@ export function BackupSetupDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation(['databases', 'formChecks'])
-  const targets = useBackupTargetsOptional().data ?? []
+  const targetList = useBackupTargetsOptional()
+  const targets = targetList.data ?? []
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
   const setSchedule = useSetDatabaseBackupSchedule()
@@ -209,7 +221,12 @@ export function BackupSetupDialog({
           <DrillStatus database={database.name} />
 
           {step === 'target' ? (
-            targets.length === 0 || adding ? (
+            targetList.isError && !targetList.data ? (
+              <LoadError
+                error={targetList.error}
+                onRetry={() => void targetList.refetch()}
+              />
+            ) : targets.length === 0 || adding ? (
               <BackupTargetSetup
                 onCancel={
                   targets.length > 0

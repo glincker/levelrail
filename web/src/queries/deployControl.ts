@@ -20,11 +20,13 @@ export async function postJson<T>(
   url: string,
   body: unknown,
   what: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   return apiRequest<T>(url, {
     method: 'POST',
     body,
     fallbackMessage: `${what} failed`,
+    signal,
   })
 }
 

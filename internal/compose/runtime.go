@@ -97,7 +97,7 @@ func splitKV(s string) (string, string) {
 // runtimeFromService maps the tuning keys onto the allowlisted options. An
 // invalid option is skipped with a warning naming it; an invalid cap_drop or
 // read_only fails the deploy so hardening never fails open.
-func runtimeFromService(svc Service) (*spec.RuntimeOptions, []string, error) {
+func runtimeFromService(svc Service, networks []spec.ServiceNetwork) (*spec.RuntimeOptions, []string, error) {
 	r := &spec.RuntimeOptions{
 		Ulimits: svc.Ulimits, Init: svc.Init, ExtraHosts: svc.ExtraHosts,
 		DNS: svc.DNS, Sysctls: svc.Sysctls, PidsLimit: svc.PidsLimit,
@@ -106,6 +106,7 @@ func runtimeFromService(svc Service) (*spec.RuntimeOptions, []string, error) {
 		StopSignal:    strings.ToUpper(strings.TrimSpace(svc.StopSignal)),
 		TTY:           svc.TTY, StdinOpen: svc.StdinOpen,
 		MemoryReservation: string(svc.MemReservation),
+		Networks:          networks,
 	}
 	for _, t := range svc.Tmpfs {
 		r.Tmpfs = append(r.Tmpfs, spec.NormalizeTmpfs(t))

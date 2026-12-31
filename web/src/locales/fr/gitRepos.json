@@ -197,5 +197,17 @@
     "save": "Enregistrer le jeton",
     "saving": "Enregistrement...",
     "saved": "Jeton enregistré."
+  },
+  "sourceRows": {
+    "connectPrompt": "Connectez {{name}} pour choisir un dépôt.",
+    "connect": "Connecter",
+    "project": "Projet",
+    "branch": "Branche",
+    "selectBranch": "Sélectionner une branche",
+    "searchBranches": "Rechercher des branches...",
+    "noBranchListing": "Cette connexion GitLab ne permet pas de lister les branches ; il s’agit donc d’un champ texte prérempli avec la branche par défaut du projet.",
+    "pasteUrl": "Collez l’URL d’un dépôt",
+    "deployToken": "Jeton de déploiement (facultatif, pour un dépôt privé)",
+    "pat": "Jeton d’accès personnel"
   }
 }

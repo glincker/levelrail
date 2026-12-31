@@ -1,3 +1,4 @@
+import '../test/allI18n'
 import { render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AiChatPanel } from './AiChatPanel'

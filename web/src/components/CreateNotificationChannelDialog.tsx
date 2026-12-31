@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -165,10 +166,11 @@ export function CreateNotificationChannelDialog({
       defaultValues: DIALOG_DEFAULTS,
     })
   const kind = watch('kind')
-  const { data: descriptorSet } = useQuery({
+  const fieldSet = useQuery({
     ...fieldDescriptorsQueryOptions(FIELD_RESOURCES.notificationChannel),
     retry: false,
   })
+  const descriptorSet = fieldSet.data
   const descriptors = descriptorSet?.fields ?? []
   const descriptorValues = Object.fromEntries(
     Object.entries(watch()).map(([k, v]) => [camelToSnake(k), v]),
@@ -378,7 +380,12 @@ export function CreateNotificationChannelDialog({
             onSubmit={() => undefined}
             recommended={
               <>
-                {descriptors.length === 0 ? (
+                {fieldSet.isError && !descriptorSet ? (
+                  <LoadError
+                    error={fieldSet.error}
+                    onRetry={() => void fieldSet.refetch()}
+                  />
+                ) : descriptors.length === 0 ? (
                   <Alert variant="destructive">
                     <AlertDescription>
                       {tUi('channelForm.fieldsFailed')}

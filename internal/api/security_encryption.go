@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -315,14 +316,16 @@ func (rt *Router) encryptionBackups(ctx context.Context, dbs []store.DesiredData
 	}
 	newest := map[string]store.BackupHistory{}
 	if rt.backupHistory != nil {
-		for i, d := range dbs {
-			if i >= encryptionMaxRows {
-				break
-			}
-			history, herr := rt.backupHistory.ListBackupHistory(ctx, d.Name, encryptionHistoryDepth, nil)
-			if herr != nil {
-				continue
-			}
+		names := make([]string, 0, min(len(dbs), encryptionMaxRows))
+		for _, d := range dbs[:min(len(dbs), encryptionMaxRows)] {
+			names = append(names, d.Name)
+		}
+		// A failed read leaves the dump rows unproven.
+		byDatabase, herr := rt.recentBackupsByDatabase(ctx, names, encryptionHistoryDepth)
+		if herr != nil {
+			rt.logger.Warn("api: encryption overview: read backup history failed", slog.String("error", herr.Error()))
+		}
+		for _, history := range byDatabase {
 			for _, h := range history {
 				if h.Status == store.BackupStatusSucceeded && h.StartedAt > newest[h.TargetID].StartedAt {
 					newest[h.TargetID] = h

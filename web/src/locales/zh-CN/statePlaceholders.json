@@ -12,7 +12,32 @@
   },
   "healthTimeline": {
     "loadError": "无法加载部署历史",
-    "loadErrorHint": "时间线需要它。请稍后重试。"
+    "loadErrorHint": "时间线需要它。请稍后重试。",
+    "title": "健康时间线",
+    "sectionLabel": "应用健康时间线",
+    "range": "时间线范围",
+    "loading": "正在加载时间线...",
+    "empty": "此时间段内没有部署、重启或错误。",
+    "now": "现在",
+    "hint": "悬停或聚焦标记可查看详情。按 Enter 打开。",
+    "restartsUnavailable": "重启数据不可用 (可能未配置遥测)，因此仅显示部署。",
+    "legend": {
+      "succeeded": "部署成功",
+      "failed": "部署失败",
+      "restarts": "容器重启",
+      "window": "错误时段 (部署失败或崩溃循环)"
+    },
+    "marker": {
+      "succeeded": "部署成功{{sha}}，时间 {{time}}",
+      "failed": "部署失败{{sha}}，时间 {{time}}",
+      "running": "部署进行中{{sha}}，时间 {{time}}"
+    },
+    "restartAround_one": "{{time}} 前后容器重启 {{count}} 次",
+    "restartAround_other": "{{time}} 前后容器重启 {{count}} 次",
+    "failedWindow": "部署失败 {{id}}，时间 {{time}}",
+    "crashloop": "崩溃循环: 自 {{time}} 起重启 {{restarts}} 次",
+    "openLogs": "{{label}}。打开日志。",
+    "openDeployLogs": "{{label}}。打开部署日志。"
   },
   "mesh": {
     "title": "WireGuard mesh",
@@ -44,7 +69,12 @@
     "staleHint": "近期没有握手。请检查服务器之间的 Mesh UDP 端口是否开放,然后重新加入。",
     "notPeeredHint": "尚未连接。请检查服务器是否在线,然后重新加入。",
     "peer": "对等节点",
-    "health": "健康"
+    "health": "健康",
+    "thisControlPlane": "（本控制平面）",
+    "noAddress": "尚无 mesh 地址",
+    "noEntry": "没有活动的对等条目",
+    "peers": "Mesh 对等节点",
+    "actions": "操作"
   },
   "lb": {
     "header": {
@@ -498,6 +528,21 @@
       "submitting": "正在导入...",
       "cancel": "取消",
       "done": "负载均衡器已导入"
+    },
+    "state": {
+      "noUpstreams": "无上游",
+      "balancing": "均衡中",
+      "down": "故障",
+      "degraded": "降级",
+      "disabled": "已禁用",
+      "draining": "排空中",
+      "unknown": "未知",
+      "healthy": "正常",
+      "disabledByOperator": "已被操作员禁用",
+      "drainingNoConnections": "排空中，不接受新连接",
+      "failingChecks": "健康检查失败",
+      "notChecked": "尚未检查",
+      "passingChecks": "健康检查通过"
     }
   },
   "guided": {

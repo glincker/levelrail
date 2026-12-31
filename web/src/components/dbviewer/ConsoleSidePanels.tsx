@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SavedRemoveConfirm, type SavedItem } from '../SavedRemoveConfirm'
@@ -36,6 +37,11 @@ export function HistoryPanel({
 
   if (history.isLoading) {
     return <Skeleton className="h-24 w-full" />
+  }
+  if (history.isError && !history.data) {
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    )
   }
   const rows = history.data ?? []
   if (rows.length === 0) {
@@ -110,6 +116,11 @@ export function SavedPanel({
 
   if (saved.isLoading) {
     return <Skeleton className="h-24 w-full" />
+  }
+  if (saved.isError && !saved.data) {
+    return (
+      <LoadError error={saved.error} onRetry={() => void saved.refetch()} />
+    )
   }
   const rows = saved.data ?? []
   if (rows.length === 0) {

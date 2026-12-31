@@ -55,6 +55,7 @@ export async function fetchDnsStatus(
   domain: string,
   app?: string,
   spec?: MailStatusSpec,
+  signal?: AbortSignal,
 ): Promise<DnsStatusReport | null> {
   const q = new URLSearchParams({ domain })
   if (kind === 'app' && app) q.set('app', app)
@@ -67,7 +68,7 @@ export async function fetchDnsStatus(
   const path =
     kind === 'mail' ? '/api/v1/mail/dns/status' : '/api/v1/domains/dns-status'
   try {
-    const res = await fetch(`${path}?${q.toString()}`)
+    const res = await fetch(`${path}?${q.toString()}`, { signal })
     if (!res.ok) return null
     const body = (await res.json()) as DnsStatusReport
     return Array.isArray(body.records) ? body : null

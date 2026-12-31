@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -222,7 +223,8 @@ export function NoProviderEmptyState() {
 // their DNS record is created for them.
 export function AppsBaseDomainCard() {
   const { t } = useTranslation('domains')
-  const { data: settings } = useQuery(ingressSettingsQueryOptions())
+  const ingress = useQuery(ingressSettingsQueryOptions())
+  const { data: settings } = ingress
   const automation = useDomainAutomation()
   const update = useUpdateIngressSettings({ inlineError: true })
   const backfill = useBackfillBaseDomain()
@@ -231,6 +233,11 @@ export function AppsBaseDomainCard() {
   const debounced = useDebounced(value.trim().toLowerCase(), ZONE_HINT_DELAY_MS)
   // The base domain this card just replaced, so its apps can follow.
   const [replaced, setReplaced] = useState<{ from: string; to: string }>()
+  if (ingress.isError && !settings) {
+    return (
+      <LoadError error={ingress.error} onRetry={() => void ingress.refetch()} />
+    )
+  }
   if (!settings) return null
 
   const providerConnected = (automation.data?.dns_provider ?? 'none') !== 'none'

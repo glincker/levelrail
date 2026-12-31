@@ -24,6 +24,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -334,11 +335,22 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 		},
 	})
 	live := s.trackSession(nodeID, m)
+	// Disconnect only reaches a tracked session, so the node is read again now that this one is.
+	if _, err := s.acceptedNode(ctx, nodeID, CertFingerprint(peerCert.Raw)); err != nil {
+		if s.untrackSession(nodeID, live) {
+			if serr := s.store.UpdateNodeStatus(context.Background(), nodeID, store.NodeStatusOffline); serr != nil {
+				s.logger.Warn("agent: session: mark node offline failed", slog.String("node_id", nodeID), slog.String("error", serr.Error()))
+			}
+		}
+		return err
+	}
 	tp := newGRPCTransportWithCaps(m, caps)
 	tp.attachTunnels(s.tunnels, nodeID)
 	tp.fence = s.fence
 	tp.images = s.images
-	s.registry.Register(nodeID, tp)
+	if !s.registerSession(nodeID, live, tp) {
+		return errSessionSuperseded
+	}
 	s.observeSession(ctx, nodeID)
 	s.logger.Info("agent: node connected", slog.String("node_id", nodeID))
 
@@ -354,7 +366,6 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 			s.logger.Info("agent: superseded session ended", slog.String("node_id", nodeID))
 			return
 		}
-		s.registry.Unregister(nodeID)
 		// The stream's context is already done here; the offline mark
 		// must still reach the store.
 		if err := s.store.UpdateNodeStatus(context.Background(), nodeID, store.NodeStatusOffline); err != nil {
@@ -368,7 +379,7 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 		return nil
 	case <-live.kick:
 		if live.superseded {
-			return status.Error(codes.Aborted, "session replaced by a newer connection from this node")
+			return errSessionSuperseded
 		}
 		return status.Error(codes.PermissionDenied, "session closed by the control plane: node certificate revoked")
 	}
@@ -392,24 +403,33 @@ func (s *Server) authenticatePeer(ctx context.Context) (*store.Node, *x509.Certi
 		s.recordRejected(ctx, "", nodeID, rejectReason(verr, s.now()), fp)
 		return nil, nil, status.Errorf(codes.Unauthenticated, "client certificate refused")
 	}
+	node, err := s.acceptedNode(ctx, nodeID, fp)
+	if err != nil {
+		return nil, nil, err
+	}
+	return node, cert, nil
+}
+
+// acceptedNode loads the node and refuses a certificate it no longer accepts.
+func (s *Server) acceptedNode(ctx context.Context, nodeID, fp string) (*store.Node, error) {
 	node, err := s.store.GetNode(ctx, nodeID)
 	if errors.Is(err, store.ErrNodeNotFound) {
 		s.recordRejected(ctx, "", nodeID, store.SecurityReasonUnknownNode, fp)
-		return nil, nil, status.Errorf(codes.Unauthenticated, "unknown node %q", nodeID)
+		return nil, status.Errorf(codes.Unauthenticated, "unknown node %q", nodeID)
 	}
 	if err != nil {
 		s.logger.Error("agent: look up node failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
-		return nil, nil, status.Error(codes.Internal, "internal error")
+		return nil, status.Error(codes.Internal, "internal error")
 	}
 	if node.CertRevokedAt != nil {
 		s.recordRejected(ctx, nodeID, nodeID, store.SecurityReasonRevoked, fp)
-		return nil, nil, status.Errorf(codes.PermissionDenied, "certificate for node %q was revoked: re-enroll the node", nodeID)
+		return nil, status.Errorf(codes.PermissionDenied, "certificate for node %q was revoked: re-enroll the node", nodeID)
 	}
 	if !node.AcceptsCert(fp, s.now()) {
 		s.recordRejected(ctx, nodeID, nodeID, store.SecurityReasonFingerprintMismatch, fp)
-		return nil, nil, status.Errorf(codes.Unauthenticated, "certificate fingerprint mismatch for node %q", nodeID)
+		return nil, status.Errorf(codes.Unauthenticated, "certificate fingerprint mismatch for node %q", nodeID)
 	}
-	return node, cert, nil
+	return node, nil
 }
 
 // Disconnect ends nodeID's live Session, if any, so a node whose
@@ -428,6 +448,8 @@ func (l *liveSession) end(superseded bool) {
 		close(l.kick)
 	})
 }
+
+var errSessionSuperseded = status.Error(codes.Aborted, "session replaced by a newer connection from this node")
 
 func (s *Server) trackSession(nodeID string, m *mux) *liveSession {
 	live := &liveSession{kick: make(chan struct{}), m: m}
@@ -465,12 +487,25 @@ func (s *Server) NotifyShutdown() {
 	wg.Wait()
 }
 
-// untrackSession reports whether live was still the node's current session.
+// registerSession publishes tp only while live is the node's current session, so a replaced one
+// cannot put its dead transport over the newer one. The registry changes under sessionsMu for that.
+func (s *Server) registerSession(nodeID string, live *liveSession, tp Transport) bool {
+	s.sessionsMu.Lock()
+	defer s.sessionsMu.Unlock()
+	if s.sessions[nodeID] != live {
+		return false
+	}
+	s.registry.Register(nodeID, tp)
+	return true
+}
+
+// untrackSession reports whether live was still the node's current session, and if so drops its transport too.
 func (s *Server) untrackSession(nodeID string, live *liveSession) bool {
 	s.sessionsMu.Lock()
 	defer s.sessionsMu.Unlock()
 	if s.sessions[nodeID] == live {
 		delete(s.sessions, nodeID)
+		s.registry.Unregister(nodeID)
 		return true
 	}
 	return false
@@ -556,7 +591,7 @@ func randomNodeID() (string, error) {
 	return randomRequestID()
 }
 
-var enrollNodeNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$`)
+var enrollNodeNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$`)
 
 // Tier words and ID-shaped names are refused so a name can never alias a tier or node ID.
 var nodeIDShapeRe = regexp.MustCompile(`^[0-9a-f]{24}$`)

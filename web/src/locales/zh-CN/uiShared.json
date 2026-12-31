@@ -189,5 +189,103 @@
   },
   "metricChart": {
     "downloadCsv": "将 {{title}} 数据下载为 CSV"
+  },
+  "created": {
+    "app": "应用“{{name}}”已创建。",
+    "database": "数据库“{{name}}”已创建。",
+    "autoPlaced": "已自动放置到节点“{{node}}”（简单分散调度）。"
+  },
+  "cron": {
+    "daily": "每天",
+    "weekly": "每周",
+    "custom": "自定义 cron 表达式",
+    "weekday": "星期",
+    "time": "时间",
+    "expression": "Cron 表达式"
+  },
+  "attempt": {
+    "running": "运行中",
+    "succeeded": "成功",
+    "failed": "失败"
+  },
+  "preflight": {
+    "pass": "通过",
+    "warn": "警告",
+    "fail": "失败",
+    "empty": "暂无可检查内容。请填写更多表单后重新运行。",
+    "results": "预检结果"
+  },
+  "volumeBackup": {
+    "scheduleSaved": "备份计划已保存。",
+    "scheduleSaveFailed": "无法保存备份计划。",
+    "scheduleRemoved": "备份计划已移除。",
+    "scheduleRemoveFailed": "无法移除备份计划。",
+    "runsOn": "按计划“{{schedule}}”运行，{{retention}}。",
+    "none": "此卷未配置定期备份。",
+    "verifyStarted": "校验已开始。",
+    "verifyStartedBody": "完成后徽章会自动更新。",
+    "verifyFailed": "无法开始校验。"
+  },
+  "container": {
+    "actionsFor": "{{name}} 的操作",
+    "stopped": "已停止“{{name}}”。",
+    "stop": "停止",
+    "remove": "移除",
+    "removeTitle": "移除“{{name}}”？",
+    "removeBody": "停止并删除此容器。它不受 Levelrail 管理，不会被重新创建。此操作无法撤销。",
+    "removed": "已移除容器“{{name}}”。",
+    "removing": "正在移除...",
+    "removeButton": "移除容器"
+  },
+  "cancel": "取消",
+  "appPower": {
+    "waking": "正在唤醒“{{name}}”。",
+    "starting": "正在启动“{{name}}”。",
+    "stopping": "正在停止“{{name}}”。",
+    "wakingBusy": "唤醒中...",
+    "wakeNow": "立即唤醒",
+    "startingBusy": "启动中...",
+    "start": "启动",
+    "stoppingBusy": "停止中...",
+    "stop": "停止"
+  },
+  "invite": {
+    "revoke": "撤销",
+    "title": "撤销对 {{email}} 的邀请？",
+    "body": "邀请链接将立即失效。此操作无法撤销。",
+    "revoked": "已撤销对 {{email}} 的邀请。",
+    "revoking": "正在撤销...",
+    "button": "撤销邀请"
+  },
+  "mesh": {
+    "requested": "已请求“{{name}}”的网格重新同步。",
+    "fleet": "整个集群会立即协调，而不只是此节点。",
+    "noNudger": "此控制平面未配置协调触发器；集群将在下次定时处理时收敛。",
+    "failed": "无法请求“{{name}}”重新加入网格。",
+    "requesting": "正在请求...",
+    "rejoin": "重新加入"
+  },
+  "environment": {
+    "protected": "受保护",
+    "protect": "保护 {{name}}",
+    "unprotect": "取消保护 {{name}}",
+    "nowProtected": "环境“{{name}}”现已受保护。",
+    "nowUnprotected": "环境“{{name}}”已取消保护。",
+    "updateFailed": "无法更新环境。"
+  },
+  "envDiff": {
+    "unsaved": "未保存的更改",
+    "added": "新增",
+    "changed": "已更改",
+    "removed": "已删除",
+    "saved": "变量已保存。"
+  },
+  "org": {
+    "delete": "删除",
+    "title": "删除“{{name}}”？",
+    "body": "仅移除组织标签。其下项目照常运行，只是不再属于任何组织。此处无法撤销。",
+    "deleted": "组织“{{name}}”已删除。",
+    "deleting": "正在删除...",
+    "button": "删除组织"
   }
 }

@@ -5,7 +5,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatSeconds } from '../lib/pipelineOverview'
-import { STATUS_LABEL, STATUS_VARIANT } from '../lib/pipelineStatus'
+import { STATUS_VARIANT } from '../lib/pipelineStatus'
 import type { PipelineRunRow } from '../types/pipelineOverview'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
 import { formatDateTime } from '@/lib/formatDate'
@@ -17,11 +17,12 @@ const GRID =
 const ROW = `flex flex-wrap items-center gap-x-3 gap-y-1 px-3 ${GRID}`
 
 function StatusCell({ row }: { row: PipelineRunRow }) {
+  const { t } = useTranslation('pipelines')
   const label = row.hold_pending
-    ? 'Held'
+    ? t('status.held')
     : row.approval_pending
-      ? 'Needs approval'
-      : STATUS_LABEL[row.status]
+      ? t('status.waiting_approval')
+      : t(`status.${row.status}`)
   const variant =
     row.hold_pending || row.approval_pending
       ? 'warning'
@@ -78,6 +79,7 @@ export function PipelineOverviewTable({
   loadingMore: boolean
   onLoadMore: () => void
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t: tCommon } = useTranslation('common')
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
@@ -95,12 +97,12 @@ export function PipelineOverviewTable({
         <div
           className={`${GRID} sticky top-0 z-10 hidden border-b border-border bg-card py-2 text-[13px] font-medium text-muted-foreground`}
         >
-          <span>Status</span>
-          <span>Run</span>
-          <span>Trigger</span>
-          <span>Ref</span>
-          <span>Started</span>
-          <span>Duration</span>
+          <span>{tp('more.run.status')}</span>
+          <span>{tp('more.run.run')}</span>
+          <span>{tp('more.run.trigger')}</span>
+          <span>{tp('more.run.ref')}</span>
+          <span>{tp('more.run.started')}</span>
+          <span>{tp('more.run.duration')}</span>
         </div>
         <div
           style={{ height: virtualizer.getTotalSize(), position: 'relative' }}

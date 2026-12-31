@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -127,9 +128,10 @@ export function HubWriteFlow({
           {t('plan.checking')}
         </p>
       ) : preview.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {preview.error.message}
-        </p>
+        <LoadError
+          error={preview.error}
+          onRetry={() => void preview.refetch()}
+        />
       ) : p ? (
         <>
           {diff(p)}

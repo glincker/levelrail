@@ -286,6 +286,7 @@ function ZoneRow({
 
 export default function ZonesTab({ canWrite }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
+  const { t: tc } = useTranslation('common')
   const explain = useExplain()
   const zones = useCloudflareZones(true)
   const change = useChangeZoneSettings()
@@ -308,6 +309,18 @@ export default function ZonesTab({ canWrite }: CloudflareTabProps) {
         icon={<GlobeGlassIcon className="size-6" />}
         title={t('zones.loadError')}
         description={e.hint ? `${e.text} ${e.hint}` : e.text}
+        action={
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void zones.refetch()
+            }}
+          >
+            {tc('routeError.unreachable.retry')}
+          </Button>
+        }
       />
     )
   }

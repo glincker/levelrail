@@ -51,12 +51,13 @@ export function TrafficSpark({
 }
 
 export function P95Cell({ metrics }: { metrics: AppRowMetrics }) {
+  const { t: tp } = useTranslation('panelCopy')
   if (!metrics.hasTraffic) {
     return <span className="text-xs text-muted-foreground/60">-</span>
   }
   return (
     <span
-      title="p95 latency"
+      title={tp('more.p95')}
       className={cn(
         'text-xs tabular-nums',
         NUM_TONE[latencyTone(metrics.p95Ms)],
@@ -68,12 +69,13 @@ export function P95Cell({ metrics }: { metrics: AppRowMetrics }) {
 }
 
 export function ErrorCell({ metrics }: { metrics: AppRowMetrics }) {
+  const { t: tp } = useTranslation('panelCopy')
   if (!metrics.hasTraffic) {
     return <span className="text-xs text-muted-foreground/60">-</span>
   }
   return (
     <span
-      title="5xx error rate"
+      title={tp('more.errorRate')}
       className={cn(
         'text-xs tabular-nums',
         NUM_TONE[errorTone(metrics.errorPct)],
@@ -85,11 +87,12 @@ export function ErrorCell({ metrics }: { metrics: AppRowMetrics }) {
 }
 
 export function LastDeployCell({ metrics }: { metrics: AppRowMetrics }) {
+  const { t: tp } = useTranslation('panelCopy')
   return metrics.lastDeployAt ? (
     <span className="text-xs text-muted-foreground">
       <RelativeTime at={metrics.lastDeployAt} />
     </span>
   ) : (
-    <span className="text-xs text-muted-foreground/60">Never</span>
+    <span className="text-xs text-muted-foreground/60">{tp('more.never')}</span>
   )
 }

@@ -17,6 +17,8 @@
     "tunnelPage": "État et routes du tunnel"
   },
   "proxied": "Passer par Cloudflare",
+  "proxiedTunnel": "Un tunnel passe toujours par Cloudflare.",
+  "proxiedManual": "Aucun enregistrement DNS n’est écrit ici, il n’y a donc rien à passer par le proxy.",
   "proxiedTag": "proxy",
   "noGrant": "Il faut l'autorisation d'écriture DNS Cloudflare (et celle des tunnels pour un tunnel).",
   "preview": "Aperçu",

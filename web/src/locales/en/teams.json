@@ -162,6 +162,7 @@
     "usage": "{{used}} of {{limit}}",
     "usageUnlimited": "{{used}} used, no limit",
     "live": "In use now: {{live}} of {{reserved}} reserved ({{sampled}} of {{total}} apps reporting)",
+    "liveOnly": "In use now: {{live}} ({{sampled}} of {{total}} apps reporting)",
     "liveOfReserved": "{{percent}}% of reserved",
     "liveLabel": "{{resource}} in use now",
     "full": "At limit",
@@ -220,5 +221,14 @@
     "deleteTitle": "Delete team {{name}}?",
     "deleteBody": "Members lose access granted by this team. Move or delete its projects first. This cannot be undone.",
     "deleted": "Team deleted"
+  },
+  "editAbilities": {
+    "saved": "{{email}}'s abilities updated.",
+    "open": "Edit abilities",
+    "title": "Edit abilities for {{email}}",
+    "description": "What this account can do on this control plane.",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save"
   }
 }

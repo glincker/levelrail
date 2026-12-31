@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -77,9 +78,11 @@ export function DeleteAppSheet({
             </div>
           ) : null}
           {preview.isError && !unmanaged ? (
-            <p role="alert" className="text-sm text-destructive">
-              {accessErrorMessage(preview.error, t)}
-            </p>
+            <LoadError
+              title={accessErrorMessage(preview.error, t)}
+              error={preview.error}
+              onRetry={() => void preview.refetch()}
+            />
           ) : null}
           {preview.data ? <AccessPlanView result={preview.data} /> : null}
           {error ? (

@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 )
 
 // parkedSettingTables lists the per-domain settings tables a park keeps, in
@@ -27,11 +29,15 @@ var parkedSettingTables = []string{
 	"domain_limits",
 	"domain_tuning",
 	"domain_reach",
+	"domain_key_gates",
+	"domain_api_keys",
 }
 
 var settingColumnName = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 
 type parkedSettingsSnapshot struct {
+	// Team owned the domain when it was parked. Its keys stay live only when that team takes it back.
+	Team   string                      `json:"team,omitempty"`
 	Tables map[string][]map[string]any `json:"tables"`
 }
 
@@ -52,6 +58,11 @@ func snapshotDomainSettingsTx(ctx context.Context, tx *sql.Tx, domain string) (s
 	if len(snap.Tables) == 0 {
 		return "", nil
 	}
+	var team sql.NullString
+	if err := tx.QueryRowContext(ctx, `SELECT team_id FROM service_domains WHERE domain = ?`, domain).Scan(&team); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("store: team of parked domain %q: %w", domain, err)
+	}
+	snap.Team = team.String
 	enc, err := json.Marshal(snap)
 	if err != nil {
 		return "", fmt.Errorf("store: encode settings snapshot for %q: %w", domain, err)
@@ -137,7 +148,40 @@ func restoreDomainSettingsTx(ctx context.Context, tx *sql.Tx, domain, raw string
 		}
 		restored = append(restored, table)
 	}
+	if err := revokeKeysOfOtherTeamTx(ctx, tx, domain, snap.Team); err != nil {
+		return nil, err
+	}
 	return restored, nil
+}
+
+// revokeKeysOfOtherTeamTx revokes the live keys of domain unless team, which handed them out, owns
+// the domain now. An unknown team counts as another one. The gate stays, so the domain fails closed.
+func revokeKeysOfOtherTeamTx(ctx context.Context, tx *sql.Tx, domain, team string) error {
+	now := formatTime(time.Now())
+	if _, err := tx.ExecContext(ctx, revokeOtherTeamKeysSQL,
+		now, domain, now, domain, team); err != nil {
+		return fmt.Errorf("store: revoke keys of %q: %w", domain, err)
+	}
+	return nil
+}
+
+const revokeOtherTeamKeysSQL = `UPDATE domain_api_keys SET revoked_at = ? WHERE domain = ? AND ` + unrevokedKeySQL + `
+	AND NOT EXISTS (SELECT 1 FROM service_domains WHERE domain = ? AND team_id = ? AND team_id <> '')`
+
+// A rotated key in its grace period has a future revoked_at and still works.
+const unrevokedKeySQL = `(revoked_at = '' OR julianday(revoked_at) > julianday(?))`
+
+// revokeKeysOfMovingAppsTx revokes the keys on domains of the apps matched by apps, a condition on
+// service_name, that are about to leave their team for team. Call it before the domains are retagged.
+func revokeKeysOfMovingAppsTx(ctx context.Context, tx *sql.Tx, team, apps string, appArg any) error {
+	now := formatTime(time.Now())
+	//nolint:gosec // apps is a fixed condition
+	if _, err := tx.ExecContext(ctx, `UPDATE domain_api_keys SET revoked_at = ? WHERE `+unrevokedKeySQL+`
+		AND domain IN (SELECT domain FROM service_domains WHERE team_id <> ? AND `+apps+`)`,
+		now, now, team, appArg); err != nil {
+		return fmt.Errorf("store: revoke keys of moved apps: %w", err)
+	}
+	return nil
 }
 
 func snapshotArg(v any) any {

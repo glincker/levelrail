@@ -26,16 +26,17 @@ export function NotConnectedPrompt({
   name: string
   settingsPath: string
 }>) {
+  const { t: tg } = useTranslation('gitRepos')
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border px-3 py-2.5 text-sm">
       <span className="text-muted-foreground">
-        Connect {name} to pick a repository.
+        {tg('sourceRows.connectPrompt', { name })}
       </span>
       <Link
         to={settingsPath}
         className="shrink-0 text-xs font-medium text-primary underline underline-offset-2"
       >
-        Connect
+        {tg('sourceRows.connect')}
       </Link>
     </div>
   )
@@ -57,6 +58,7 @@ export function GitLabProviderRow({
   onSelect,
   runningRepoByUrl,
 }: ProviderRowProps) {
+  const { t: tg } = useTranslation('gitRepos')
   const enabled = provider.connected
   const [selected, setSelected] = useState<NormalizedRepoOption | null>(null)
   const [branch, setBranch] = useState('')
@@ -93,7 +95,9 @@ export function GitLabProviderRow({
     <div className="space-y-2">
       <GitConnectionBanner provider={provider} />
       <Field>
-        <FieldLabel htmlFor="git-picker-gitlab-project">Project</FieldLabel>
+        <FieldLabel htmlFor="git-picker-gitlab-project">
+          {tg('sourceRows.project')}
+        </FieldLabel>
         <GitRepoListPicker
           provider="gitlab"
           enabled={enabled}
@@ -108,15 +112,17 @@ export function GitLabProviderRow({
 
       {selected && provider.can_list_branches ? (
         <Field>
-          <FieldLabel htmlFor="git-picker-gitlab-branch">Branch</FieldLabel>
+          <FieldLabel htmlFor="git-picker-gitlab-branch">
+            {tg('sourceRows.branch')}
+          </FieldLabel>
           <Combobox
             id="git-picker-gitlab-branch"
             options={branchOptions}
             value={branch}
             isLoading={branches.isLoading}
             disabled={disabled}
-            placeholder="Select a branch"
-            searchPlaceholder="Search branches..."
+            placeholder={tg('sourceRows.selectBranch')}
+            searchPlaceholder={tg('sourceRows.searchBranches')}
             onValueChange={(ref) => {
               setBranch(ref)
               onSelect({
@@ -135,7 +141,9 @@ export function GitLabProviderRow({
 
       {selected && !provider.can_list_branches ? (
         <Field>
-          <FieldLabel htmlFor="git-picker-gitlab-branch">Branch</FieldLabel>
+          <FieldLabel htmlFor="git-picker-gitlab-branch">
+            {tg('sourceRows.branch')}
+          </FieldLabel>
           <Input
             id="git-picker-gitlab-branch"
             className="font-mono"
@@ -157,8 +165,7 @@ export function GitLabProviderRow({
             }}
           />
           <p className="text-xs text-muted-foreground">
-            This GitLab connection doesn&apos;t support branch listing, so this
-            is a text field prefilled with the project&apos;s default branch.
+            {tg('sourceRows.noBranchListing')}
           </p>
         </Field>
       ) : null}
@@ -180,6 +187,7 @@ export function ManualSourceRow({
   const [branch, setBranch] = useState('')
   const [token, setToken] = useState('')
   const { t } = useTranslation('formChecks')
+  const { t: tg } = useTranslation('gitRepos')
   const branchProblem = branchNameProblem(branch)
   const urlProblem = repoUrlProblem(repoUrl)
 
@@ -198,7 +206,7 @@ export function ManualSourceRow({
     <div className="space-y-2">
       <Field>
         <FieldLabel htmlFor="git-picker-manual-url">
-          Paste a repository URL
+          {tg('sourceRows.pasteUrl')}
         </FieldLabel>
         <Input
           id="git-picker-manual-url"
@@ -221,7 +229,9 @@ export function ManualSourceRow({
         ) : null}
       </Field>
       <Field>
-        <FieldLabel htmlFor="git-picker-manual-branch">Branch</FieldLabel>
+        <FieldLabel htmlFor="git-picker-manual-branch">
+          {tg('sourceRows.branch')}
+        </FieldLabel>
         <Input
           id="git-picker-manual-branch"
           className="font-mono"
@@ -244,14 +254,14 @@ export function ManualSourceRow({
       </Field>
       <Field>
         <FieldLabel htmlFor="git-picker-manual-token">
-          Deploy token (optional, for a private repo)
+          {tg('sourceRows.deployToken')}
         </FieldLabel>
         <Input
           id="git-picker-manual-token"
           type="password"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Personal access token"
+          placeholder={tg('sourceRows.pat')}
           disabled={disabled}
           value={token}
           onChange={(e) => {

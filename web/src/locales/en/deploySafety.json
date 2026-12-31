@@ -256,6 +256,9 @@
       "path": "Path {{n}}",
       "status": "Expected status of path {{n}}",
       "remove": "Remove path {{n}}",
+      "contains": "Text the body of path {{n}} must contain",
+      "containsPlaceholder": "Body contains (optional)",
+      "containsHint": "Leave the body text empty to check the status only. Apps on an agent node report skipped for a body text check.",
       "add": "Add a path",
       "pathsHint": "Up to {{max}} paths. A status is a code, a list or a range, such as 200 or 200-399. Do not put tokens in a path.",
       "onFailure": "When a check fails",
@@ -272,6 +275,7 @@
       "save": "Save",
       "saving": "Saving",
       "saved": "Smoke checks saved"
-    }
+    },
+    "offer": "Add a smoke check"
   }
 }

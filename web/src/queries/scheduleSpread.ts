@@ -71,11 +71,12 @@ export function useSchedulePressure() {
 export function useSpreadPlan() {
   return useQuery({
     queryKey: ['schedule-spread-plan'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<SpreadPlan>('/api/v1/schedules/spread/plan', {
         method: 'POST',
         body: {},
         fallbackMessage: 'plan schedule spread failed',
+        signal,
       }),
     // A plan is bound to the times it was made from, so never reuse an old one.
     gcTime: 0,

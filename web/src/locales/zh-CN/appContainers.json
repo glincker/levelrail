@@ -156,5 +156,20 @@
     "body": "{{container}} 将停止后重新启动，其他实例保持运行。",
     "pending": "正在重启",
     "done": "已重启 {{container}}"
+  },
+  "declaredNetworks": {
+    "title": "已声明的网络",
+    "description": "来自 Compose 文件。它们添加子网、地址和别名，但不会隔离服务。",
+    "subnet": "子网",
+    "gateway": "网关",
+    "address": "固定地址",
+    "aliases": "别名",
+    "blocked": "发布被阻止：{{reason}}",
+    "status": {
+      "applied": "已应用",
+      "pending": "待处理",
+      "blocked": "已阻止",
+      "unknown": "未知"
+    }
   }
 }

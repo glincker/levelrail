@@ -167,6 +167,9 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		func(r *http.Request) []attention.Item { return rt.pipelineApprovalAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.pluginAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.composeBackupAttentionItems(r, abilities) }, "compose_service_backups"),
+		has.when(func(r *http.Request) []attention.Item { return rt.externalBackupAttentionItems(r, abilities, now) }, "external_database_backups"),
+		has.when(func(r *http.Request) []attention.Item { return rt.logArchiveAttentionItems(r, abilities) }, "log_archive_policies"),
+		func(r *http.Request) []attention.Item { return rt.standbyAttentionItems(r, abilities) },
 		has.when(func(r *http.Request) []attention.Item { return rt.mailBackupAttentionItems(r, abilities) }, "mail_backup_schedules"),
 		has.when(func(r *http.Request) []attention.Item { return rt.majorUpgradeAttentionItems(r, abilities) }, "database_major_upgrades"),
 		func(r *http.Request) []attention.Item { return rt.eventWebhookAttentionItems(r, abilities) },
@@ -342,7 +345,7 @@ func (rt *Router) backupVerifyFailedItem(ctx context.Context, name string) (atte
 			reason = "the stored backup did not match what was written"
 		}
 		detail := reason + "; run a new backup, then verify it"
-		return feedItem(attention.Warning, attention.KindBackupVerifyFailed, name, detail, map[string]string{"since": checks[0].StartedAt}), true
+		return feedItem(attention.Warning, attention.KindBackupVerifyFailed, name, detail, map[string]string{"since": checks[0].StartedAt, "database": name, "history_id": h.ID}), true
 	}
 	return attention.Item{}, false
 }

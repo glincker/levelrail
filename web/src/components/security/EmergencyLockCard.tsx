@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -45,10 +46,17 @@ export function EmergencyLockCard() {
         <CardDescription>{t('card.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
+        {lock.isError ? (
+          <LoadError
+            title={t('card.loadError')}
+            error={lock.error}
+            onRetry={() => void lock.refetch()}
+          />
+        ) : null}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p aria-live="polite" className="min-w-0 flex-1">
             {lock.isError
-              ? t('card.loadError')
+              ? null
               : locked && state?.locked_at
                 ? t('lockedBy', {
                     who,

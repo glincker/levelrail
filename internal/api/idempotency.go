@@ -82,7 +82,7 @@ func (rt *Router) idempotent(next http.HandlerFunc) http.HandlerFunc {
 	return rt.idempotentWith(next, false)
 }
 
-// idempotentCost is idempotent for routes that spend money: an in flight record is written first and an unreadable record store refuses the call.
+// idempotentCost is idempotent for routes that spend money or overwrite live data: an in flight record is written first and an unreadable record store refuses the call.
 func (rt *Router) idempotentCost(next http.HandlerFunc) http.HandlerFunc {
 	return rt.idempotentWith(next, true)
 }
@@ -166,9 +166,8 @@ func (rt *Router) idempotentWith(next http.HandlerFunc, cost bool) http.HandlerF
 		}
 
 		rw := &recordingWriter{ResponseWriter: w}
-		var skip bool
-		next(rw, r.WithContext(context.WithValue(r.Context(), idempotencySkipKey{}, &skip)))
-		if skip || !idempotencyCacheable(rw.status) {
+		next(rw, r)
+		if !idempotencyCacheable(rw.status) {
 			if claimer != nil {
 				_ = claimer.ReleaseIdempotencyRecord(context.WithoutCancel(r.Context()), principal, key)
 			}
@@ -196,22 +195,12 @@ func (rt *Router) idempotentWith(next http.HandlerFunc, cost bool) http.HandlerF
 
 var idempotencyKeyLocks = &keyedLocks{}
 
-type idempotencySkipKey struct{}
-
-// skipIdempotencyRecord keeps this response out of the replay store, for a
-// not found that depends on state a retry may have changed.
-func skipIdempotencyRecord(r *http.Request) {
-	if p, ok := r.Context().Value(idempotencySkipKey{}).(*bool); ok {
-		*p = true
-	}
-}
-
 // idempotencyCacheable allows successes and permanent absences only. Refusals
-// that depend on mutable state (423 freeze, 409 conflict, 412/428
-// preconditions, 422 failed actions, 429, 5xx) must run again once the state
-// changes, or a retry would silently do nothing.
+// that depend on mutable state (404 for something created later, 423 freeze,
+// 409 conflict, 412/428 preconditions, 422 failed actions, 429, 5xx) must run
+// again once the state changes, or a retry would silently do nothing.
 func idempotencyCacheable(status int) bool {
-	return (status >= 200 && status < 300) || status == http.StatusNotFound || status == http.StatusGone
+	return (status >= 200 && status < 300) || status == http.StatusGone
 }
 
 // pruneIdempotency runs on the audit sweeper tick, so it adds no ticker of its own.

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"time"
 
@@ -26,10 +25,5 @@ func startBackupSizeSampling(ctx context.Context, db *store.DB, logger *slog.Log
 		}
 		return backup.SampleTargetSizes(ctx, db, ids, time.Now())
 	}
-	go func() {
-		err := footprint.Every(ctx, "backup size samples", ticker.Safe(6*time.Hour, ticker.DefaultInterval), logger, tick)
-		if err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("backup size sampling stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "backup size samples", ticker.Safe(6*time.Hour, ticker.DefaultInterval), logger, tick)
 }

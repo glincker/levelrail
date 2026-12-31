@@ -13,6 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/nginxconf"
 )
 
@@ -175,7 +176,7 @@ var known = func() map[string]bool {
 	return out
 }()
 
-var hostName = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$`)
+var hostName = lazyre.New(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$`)
 
 // hostOf returns the host of a site address on a standard port, or "".
 func hostOf(addr string) string {
@@ -394,7 +395,7 @@ func (c *converter) handle(s *site, d *directive, paths map[string]match) {
 	}
 }
 
-var appName = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var appName = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 func (c *converter) appFor(upstream string) (app string, overTLS bool) {
 	u, err := url.Parse(upstream)

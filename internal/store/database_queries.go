@@ -75,7 +75,7 @@ func (db *DB) AddDatabaseQueryHistory(ctx context.Context, h DatabaseQueryHistor
 	_, err = db.ExecContext(ctx, `
 		INSERT INTO database_query_history (id, database_name, principal_type, principal_id, mode, sql_text, fingerprint, ok, error, duration_ms, row_count, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, h.ID, h.DatabaseName, h.PrincipalType, h.PrincipalID, h.Mode, h.SQL, h.Fingerprint, ok, h.Error, h.DurationMs, h.RowCount, h.CreatedAt.UTC().Format(time.RFC3339Nano))
+	`, h.ID, h.DatabaseName, h.PrincipalType, h.PrincipalID, h.Mode, h.SQL, h.Fingerprint, ok, h.Error, h.DurationMs, h.RowCount, h.CreatedAt.UTC().Format(appEventTimeFormat))
 	if err != nil {
 		return DatabaseQueryHistory{}, fmt.Errorf("store: add query history for database %q: %w", h.DatabaseName, err)
 	}

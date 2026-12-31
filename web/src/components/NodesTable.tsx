@@ -16,7 +16,14 @@ import {
   PlusGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import {
+  nextNodeSort,
+  sortNodes,
+  type NodeSort,
+  type NodeSortKey,
+} from './nodes/nodeListFilter'
 import { Button } from '@/components/ui/button'
+import { SortHeader } from '@/components/ui/sort-header'
 import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
@@ -78,16 +85,35 @@ export function NodesTable({
     kind: DialogKind
     node: NodeResource
   } | null>(null)
+  const [sort, setSort] = useState<NodeSort | null>(null)
+  const rows = useMemo(
+    () => sortNodes(nodes, sort, usageByNodeId),
+    [nodes, sort, usageByNodeId],
+  )
   const close = (open: boolean) => {
     if (!open) setDialog(null)
   }
 
-  const columns = useMemo<ResponsiveColumn<NodeResource>[]>(
-    () => [
+  const columns = useMemo<ResponsiveColumn<NodeResource>[]>(() => {
+    const sortHeader = (field: NodeSortKey) => {
+      const dir = sort?.key === field ? sort.dir : null
+      return (
+        <SortHeader
+          label={t(`list.${field}`)}
+          dir={dir}
+          sortedLabel={dir ? t(`list.sorted.${dir}`) : undefined}
+          onSort={() => {
+            setSort((current) => nextNodeSort(current, field))
+          }}
+        />
+      )
+    }
+    return [
       {
         id: 'name',
         primary: true,
-        header: t('list.name'),
+        header: sortHeader('name'),
+        cardLabel: t('list.name'),
         cell: (node) => {
           const meta: { key: string; node: ReactNode }[] = []
           if (node.is_local) {
@@ -198,7 +224,8 @@ export function NodesTable({
       },
       {
         id: 'usage',
-        header: t('list.usage'),
+        header: sortHeader('usage'),
+        cardLabel: t('list.usage'),
         priority: 2,
         width: 'w-40',
         cell: (node) => (
@@ -250,7 +277,8 @@ export function NodesTable({
       },
       {
         id: 'lastSeen',
-        header: t('list.lastSeen'),
+        header: sortHeader('lastSeen'),
+        cardLabel: t('list.lastSeen'),
         priority: 2,
         width: 'w-28',
         cell: (node) => (
@@ -270,9 +298,8 @@ export function NodesTable({
           </span>
         ),
       },
-    ],
-    [t, usageByNodeId, counts],
-  )
+    ]
+  }, [t, usageByNodeId, counts, sort])
 
   return (
     <>
@@ -287,7 +314,7 @@ export function NodesTable({
       >
         <ResponsiveTable
           flush
-          rows={nodes}
+          rows={rows}
           columns={columns}
           getRowId={(n) => n.id}
           focusRowId={focusedId}

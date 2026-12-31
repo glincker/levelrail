@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -103,9 +104,13 @@ export function RenewHooksCard({ hosts }: { hosts: readonly string[] }) {
         <HelpLink path={DOCS} label={t('renewHooks.howTo')} variant="inline" />
       </div>
       {hooks.isError ? (
-        <p role="alert" className="text-xs text-tone-danger">
-          {forbidden ? t('renewHooks.rootOnly') : hooks.error.message}
-        </p>
+        forbidden ? (
+          <p role="alert" className="text-xs text-tone-danger">
+            {t('renewHooks.rootOnly')}
+          </p>
+        ) : (
+          <LoadError error={hooks.error} onRetry={() => void hooks.refetch()} />
+        )
       ) : hooks.data && items.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t('renewHooks.empty')}</p>
       ) : null}

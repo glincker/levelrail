@@ -169,6 +169,7 @@
     "cleared": "Kontingent-Limits entfernt",
     "readOnly": "Nur Team-Admins und Inhaber können diese Limits ändern.",
     "live": "Aktuell genutzt: {{live}} von {{reserved}} reserviert ({{sampled}} von {{total}} Apps melden)",
+    "liveOnly": "Aktuell genutzt: {{live}} ({{sampled}} von {{total}} Apps melden)",
     "liveOfReserved": "{{percent}} % der Reservierung",
     "liveLabel": "{{resource}} aktuell genutzt",
     "environmentHint": "Limits für alles in dieser Umgebung, zusätzlich zu Projekt- und Teamlimits. Die niedrigste Obergrenze gilt."
@@ -220,5 +221,14 @@
     "clear": "Standardwerte löschen",
     "saved": "Standardwerte der Umgebung gespeichert",
     "cleared": "Standardwerte der Umgebung gelöscht"
+  },
+  "editAbilities": {
+    "saved": "Berechtigungen von {{email}} aktualisiert.",
+    "open": "Berechtigungen bearbeiten",
+    "title": "Berechtigungen für {{email}} bearbeiten",
+    "description": "Was dieses Konto auf dieser Control Plane darf.",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern"
   }
 }

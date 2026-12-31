@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useBlocker } from '@tanstack/react-router'
@@ -316,11 +317,13 @@ export function ResendFailedDialog({
             </p>
           ) : null}
           {read.isError ? (
-            <p role="alert" className="break-all text-destructive">
-              {t('resend.readFailed', {
+            <LoadError
+              title={t('resend.readFailed', {
                 message: redact(read.error.message),
               })}
-            </p>
+              error={read.error}
+              onRetry={() => void read.refetch()}
+            />
           ) : null}
           {read.data && !rows ? (
             <>

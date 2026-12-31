@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Provider references a profile may carry.
@@ -46,16 +48,16 @@ type Profile struct {
 var ErrSecretShaped = errors.New("connprofile: field looks like a secret value")
 
 var (
-	nameRe      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
-	hostRe      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9.:_-]{0,252}$`)
+	nameRe      = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+	hostRe      = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9.:_-]{0,252}$`)
 	userRe      = regexp.MustCompile(`^[a-z_][a-z0-9_-]{0,31}$`)
 	fingerprint = regexp.MustCompile(`^SHA256:[A-Za-z0-9+/]{43}$`)
-	credNameRe  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$`)
-	labelKeyRe  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,62}$`)
-	idRe        = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,252}$`)
+	credNameRe  = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$`)
+	labelKeyRe  = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,62}$`)
+	idRe        = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,252}$`)
 	// ocidRe exempts a machineId from the long-run checks, since an OCID is a long opaque id.
 	// The detector is a heuristic: it can miss short or oddly shaped secrets.
-	ocidRe       = regexp.MustCompile(`^ocid1\.[a-z0-9_]+\.[a-z0-9]+\.[a-z0-9-]*\.[a-z0-9]{20,100}$`)
+	ocidRe       = lazyre.New(`^ocid1\.[a-z0-9_]+\.[a-z0-9]+\.[a-z0-9-]*\.[a-z0-9]{20,100}$`)
 	pemRe        = regexp.MustCompile(`(?i)-----\s*BEGIN`)
 	assignRe     = regexp.MustCompile(`(?i)(pass(word|wd|phrase)?|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key)\s*[=:]\s*\S`)
 	vendorTokRe  = regexp.MustCompile(`(?i)\b(ghp|gho|ghs|github_pat|glpat|xox[abp]|sk|akia|asia|aiza)[-_A-Za-z0-9]{16,}`)

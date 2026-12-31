@@ -4681,6 +4681,8 @@ type AlertRuleResource struct {
 	NotifyURL  string `json:"notify_url,omitempty"`
 	NotifyKind string `json:"notify_kind,omitempty"`
 	Enabled    bool   `json:"enabled"`
+	// OwnEnabled is response-only: the rule's stored flag, ignoring a paused channel.
+	OwnEnabled *bool `json:"own_enabled,omitempty"`
 
 	// Warnings are response-only, non-blocking problems with the saved rule.
 	Warnings []string `json:"warnings,omitempty"`

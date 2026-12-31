@@ -233,7 +233,7 @@ func (c *Client) doHeaders(ctx context.Context, method, path string, body, out a
 		h, err := c.doOnce(ctx, method, path, payload, out)
 		var apiErr *APIError
 		if err == nil || !errors.As(err, &apiErr) || attempt >= c.retry.MaxRetries ||
-			(apiErr.StatusCode != http.StatusTooManyRequests && apiErr.StatusCode != http.StatusServiceUnavailable) ||
+			!retryableStatus(apiErr.StatusCode, method, idempotencyKeyFrom(ctx)) ||
 			!retrySafe(method, idempotencyKeyFrom(ctx)) {
 			return h, err
 		}
@@ -3807,11 +3807,9 @@ func (c *Client) CreateProject(ctx context.Context, req CreateProjectRequest) (P
 	return out, err
 }
 
-// ListProjects calls GET /api/v1/projects.
+// ListProjects calls GET /api/v1/projects, following every page.
 func (c *Client) ListProjects(ctx context.Context) ([]ProjectResource, error) {
-	var out []ProjectResource
-	err := c.do(ctx, http.MethodGet, projectsCollectionPath(), nil, &out)
-	return out, err
+	return getAllPages[ProjectResource](ctx, c, projectsCollectionPath())
 }
 
 // GetProject calls GET /api/v1/projects/{id}.

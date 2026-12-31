@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/toast'
 import { RestorePreviewPanel } from './RestorePreviewPanel'
 import { BackupContents } from './databases/BackupContents'
 import { useLinkedApps } from './databases/useLinkedApps'
+import { RestoreEstimateLine } from './databases/RestoreEstimateLine'
 import { useTriggerRestore } from '../queries/restoreHistory'
 import { useRestorePreview } from '../queries/restorePreview'
 import type { ApiError } from '../lib/apiError'
@@ -85,6 +86,7 @@ export function RestoreBackupDialog({
       }}
       options={
         <>
+          <RestoreEstimateLine databaseName={databaseName} />
           {listsDatabases ? (
             <BackupContents
               contents={contents}

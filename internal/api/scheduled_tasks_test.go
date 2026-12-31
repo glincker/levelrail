@@ -394,6 +394,39 @@ func TestHandleRunScheduledTaskNow_DispatchesToRunner(t *testing.T) {
 	}
 }
 
+func TestRunNowRetriesTheSameKeyAfterNotFound(t *testing.T) {
+	runner := newFakeScheduledTaskRunner()
+	rt, db := newTestRouterWithScheduledTaskRunner(t, runner)
+	cookie := loginTestSession(t, rt, db)
+	seedScheduledTaskApp(t, db, "web")
+	seedScheduledTaskApp(t, db, "other")
+	for id, owner := range map[string]string{"sct_new": "", "sct_moved": "other"} {
+		task := store.ScheduledTask{ID: id, ServiceName: owner, Command: []string{"true"}, Schedule: "@yearly"}
+		if owner != "" {
+			if err := db.SaveScheduledTask(context.Background(), task); err != nil {
+				t.Fatal(err)
+			}
+		}
+		path := "/api/v1/apps/web/jobs/" + id + "/run"
+		if rec := postWithKey(t, rt, cookie, path, "", "key-"+id); rec.Code != http.StatusNotFound {
+			t.Fatalf("%s: first run = %d %s, want 404", id, rec.Code, rec.Body.String())
+		}
+		if owner != "" {
+			if err := db.DeleteScheduledTask(context.Background(), id); err != nil {
+				t.Fatal(err)
+			}
+		}
+		task.ServiceName = "web"
+		if err := db.SaveScheduledTask(context.Background(), task); err != nil {
+			t.Fatal(err)
+		}
+		if rec := postWithKey(t, rt, cookie, path, "", "key-"+id); rec.Code != http.StatusAccepted {
+			t.Fatalf("%s: run once the job exists = %d %s, want 202", id, rec.Code, rec.Body.String())
+		}
+		runner.waitForCall(t)
+	}
+}
+
 func TestHandleRunScheduledTaskNow_UnknownTask_NotFound(t *testing.T) {
 	runner := newFakeScheduledTaskRunner()
 	rt, db := newTestRouterWithScheduledTaskRunner(t, runner)

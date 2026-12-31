@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { appListQueryOptions } from '../../queries/apps'
@@ -16,9 +17,13 @@ export function ProjectDeleteImpact({ id }: Readonly<{ id: string }>) {
 
   if (queries.some((q) => q.isError)) {
     return (
-      <p className="text-sm text-destructive" role="alert">
-        {t('deleteImpact.failed')}
-      </p>
+      <LoadError
+        title={t('deleteImpact.failed')}
+        error={queries.find((q) => q.isError)?.error}
+        onRetry={() => {
+          for (const q of queries) if (q.isError) void q.refetch()
+        }}
+      />
     )
   }
   if (queries.some((q) => q.isPending)) {

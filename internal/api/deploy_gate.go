@@ -19,6 +19,7 @@ type DeployGateStore interface {
 	GetDeploySafetySettings(ctx context.Context, serviceName string) (store.DeploySafetySettings, error)
 	SaveDeploySafetySettings(ctx context.Context, s store.DeploySafetySettings) error
 	ListRollbackPins(ctx context.Context, serviceName string) ([]store.RollbackPin, error)
+	ListRollbackPinsForServices(ctx context.Context, names []string) (map[string][]store.RollbackPin, error)
 	GetRollbackPin(ctx context.Context, serviceName, attemptID string) (*store.RollbackPin, error)
 	RecordGateEvent(ctx context.Context, e store.DeployGateEvent) error
 	GetDeploySmokeSettings(ctx context.Context, serviceName string) (store.DeploySmokeSettings, error)

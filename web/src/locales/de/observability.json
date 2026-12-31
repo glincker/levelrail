@@ -183,7 +183,11 @@
     "addFilter": "Filter hinzufügen",
     "removeFilter": "Filter {{filter}} entfernen",
     "copyPermalink": "Permalink kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "matching": "passend zu „{{query}}“",
+    "output": "Log-Ausgabe",
+    "exitFullscreen": "Vollbild verlassen",
+    "viewFullscreen": "Vollbild anzeigen"
   },
   "live": {
     "pause": "Live-Tail pausieren",
@@ -482,7 +486,26 @@
     "firing": "Ausgelöst",
     "budgetRemaining": "Verbleibendes Fehlerbudget",
     "tierWindow": "{{name}} ({{long}} und {{short}})",
-    "burnRate": "{{rate}}x Verbrauch"
+    "burnRate": "{{rate}}x Verbrauch",
+    "burnRateTip": "Die Burn Rate gibt an, um wie viel schneller als verträglich Ihr Fehlerbudget verbraucht wird: 1x verbraucht genau das Budget in 30 Tagen, 14.4x leert es in etwa zwei Tagen.",
+    "aboutBudget": "Über das Fehlerbudget",
+    "budgetTip": "Der Anteil der erlaubten Fehler, den Sie im 30-Tage-Fenster noch nicht verbraucht haben. Bei einem Ziel von 99.9% dürfen 0.1% der Anfragen fehlschlagen; ist das Budget bei null, ist das SLO verletzt.",
+    "loadingPreview": "Vorschau wird geladen...",
+    "previewUnavailable": "Die Vorschau ist erst verfügbar, wenn das Ziel gültig ist und Anfragemetriken erfasst werden.",
+    "noRequestTraffic": "Für diese App wurde noch kein Anfrageverkehr erfasst, also wurde nichts verbraucht. Die Regel wertet aus, sobald Anfragen eintreffen.",
+    "currentBurn": "Aktuelle Burn Rates",
+    "aboutBurn": "Über die Burn Rate",
+    "page": "Alarm",
+    "ticket": "Ticket",
+    "windowLine": "{{severity}} bei {{factor}}x über {{long}} und {{short}}",
+    "intro": "Warnt, wenn die App ihr 30-Tage-Fehlerbudget zu schnell verbraucht. Bewertet werden zwei Fenster gleichzeitig, damit ein kurzer Ausreißer niemanden weckt, ein echter Ausfall aber schon.",
+    "objective": "Zielgröße",
+    "availability": "Verfügbarkeit (Anfragen ohne 5xx)",
+    "latency": "Latenz (Anfragen unter einem Zeitlimit)",
+    "target": "Ziel (% guter Anfragen)",
+    "targetHint": "99.9 erlaubt zum Beispiel eine fehlgeschlagene Anfrage pro tausend.",
+    "latencyLimit": "Latenzgrenze (ms)",
+    "latencyHint": "Wird auf die nächstniedrigere Histogrammgrenze abgerundet (5, 10, 25, 50, 100, 250, 500 ms, 1, 2.5, 5, 10 s)."
   },
   "appScrape": {
     "title": "App-Metriken",
@@ -606,5 +629,59 @@
     "byline": "{{author}}, {{time}}",
     "delete": "Löschen",
     "deleteNote": "Notiz löschen: {{text}}"
+  },
+  "levelChips": {
+    "filter": "Nach Log-Level filtern",
+    "noLevel": "ohne Level"
+  },
+  "fleetSummary": {
+    "title": "Flottenauslastung",
+    "cpu": "CPU (Summe der Container)",
+    "noData": "Noch keine Daten",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "noCapacity": "Keine Kapazitätsdaten",
+    "reporting": "({{reporting}}/{{total}} Knoten melden)",
+    "nodes_one": "{{count}} Knoten",
+    "nodes_other": "{{count}} Knoten",
+    "across_one": "auf {{count}} Knoten",
+    "across_other": "auf {{count}} Knoten"
+  },
+  "alertHistory": {
+    "hideChanged": "Änderungen vor dem Auslösen von {{rule}} ausblenden",
+    "showChanged": "Änderungen vor dem Auslösen von {{rule}} anzeigen",
+    "onNode": "auf {{node}}",
+    "allOutcomes": "Alle Ergebnisse",
+    "allEvents": "Alle Ereignisse",
+    "time": "Zeit",
+    "rule": "Regel",
+    "app": "App",
+    "event": "Ereignis",
+    "outcome": "Ergebnis",
+    "detail": "Detail"
+  },
+  "fleetResources": {
+    "title": "Ressourcennutzung der Flotte",
+    "across_one": "Über {{count}} App",
+    "across_other": "Über {{count}} Apps",
+    "totalCpu": "CPU gesamt",
+    "totalMemory": "Arbeitsspeicher gesamt",
+    "noData": "Noch keine Daten.",
+    "collecting": "Daten werden erfasst..."
+  },
+  "settingsCard": {
+    "remoteRead": "Remote Read (Prometheus)",
+    "remoteReadDescription": "Diese Control Plane beantwortet bereits Prometheus-Remote-Read-Abfragen. Jede Grafana-Instanz, die Sie betreiben, in der Cloud oder im eigenen Netz, kann sie als Prometheus-Datenquelle hinzufügen.",
+    "remoteReadUrl": "Remote-Read-URL",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "remoteReadHint": "Fügen Sie in Grafana eine Prometheus-Datenquelle mit dieser URL und dem Abfragetyp \"remote read\" hinzu.",
+    "tokenNotice": "Dieser Endpunkt erfordert ein API-Token mit mindestens dem Scope <code>read</code>. Erstellen Sie eines auf der Seite <tokens>Tokens</tokens> und hinterlegen Sie es als Authorization-Header (Bearer) der Grafana-Datenquelle. Ohne Token hat dieser Build darüber hinaus keine eigene Zugriffssperre: Geben Sie ihn ohne Token nicht in ein nicht vertrauenswürdiges Netz frei.",
+    "urlInvalid": "Muss eine absolute http://- oder https://-URL sein",
+    "saved": "Observability-Einstellungen gespeichert.",
+    "dashboardTitle": "Externes Dashboard",
+    "dashboardDescription": "Wo Ihr eigenes Grafana (oder ein anderes Dashboard) läuft. Danach erscheint neben den Metrikdiagrammen auf den Detailseiten von Apps und Nodes ein Link \"View in Grafana\". Es ist ein reiner Link, hier wird nichts eingebettet.",
+    "dashboardUrl": "Dashboard-URL",
+    "dashboardHint": "Leer lassen, um den Link auszublenden. Verweist auf eine Instanz, die Sie selbst betreiben, Grafana Cloud oder selbst gehostet in Ihrem Netz."
   }
 }

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -96,10 +97,11 @@ export function TargetSetupForm({
   const localRoot = existing?.find((x) => x.local_root)?.local_root
   const { t } = useTranslation('backups')
   const { t: tKey } = useTranslation()
-  const { data: registry } = useQuery({
+  const fields = useQuery({
     ...backupTargetFieldsQueryOptions(),
     retry: false,
   })
+  const registry = fields.data
   const descriptors = (registry?.fields ?? [])
     .filter((f) => S3_FIELD_IDS.includes(f.id))
     // Visibility is decided here by preset, the registry rule keys on the dialog's provider.
@@ -295,9 +297,16 @@ export function TargetSetupForm({
       ) : null}
 
       {part === 'provider' ? null : descriptors.length === 0 ? (
-        <Alert variant="destructive">
-          <AlertDescription>{t('target.fieldsUnavailable')}</AlertDescription>
-        </Alert>
+        fields.isError ? (
+          <LoadError
+            error={fields.error}
+            onRetry={() => void fields.refetch()}
+          />
+        ) : (
+          <Alert variant="destructive">
+            <AlertDescription>{t('target.fieldsUnavailable')}</AlertDescription>
+          </Alert>
+        )
       ) : (
         <div
           className={cn(

@@ -42,7 +42,9 @@
       "certs_expiring": "期限が近い証明書",
       "backup_runs": "最近のバックアップ実行",
       "cloud_resources": "クラウドリソース",
-      "saved_query": "保存済みクエリのグラフ"
+      "saved_query": "保存済みクエリのグラフ",
+      "quiet_apps": "静かなアプリ",
+      "up_next": "次の予定"
     },
     "noTraffic": "直近のウィンドウにリクエストはありません。",
     "p95": "p95レイテンシ",
@@ -206,6 +208,16 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "quiet": {
+      "empty_one": "過去 {{count}} 日に静かなアプリはありません。",
+      "empty_other": "過去 {{count}} 日間に静かなアプリはありません。",
+      "unknown": "トラフィック不明",
+      "never": "未デプロイ",
+      "more": "他 {{count}} 件"
+    },
+    "upNext": {
+      "empty": "予定はありません。"
+    },
     "map": {
       "online": "オンラインのサーバー: {{total}} 台中 {{online}} 台",
       "workloads": "アプリとデータベース: {{total}}",

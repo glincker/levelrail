@@ -5,7 +5,7 @@ import { PlusGlassIcon, ShareGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
 import { LoadError } from '@/components/LoadError'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
 import { KINDS } from '../../lib/dataExportForm'
@@ -49,16 +49,28 @@ function DataExportPage() {
       title={t('title')}
       description={t('description')}
       actions={
-        notConfigured ? null : (
-          <Button
-            onClick={() => {
-              setOpen(true)
-            }}
-          >
-            <PlusGlassIcon className="size-5" aria-hidden="true" />
-            {t('add')}
-          </Button>
-        )
+        <div className="flex flex-wrap gap-2">
+          {(['csv', 'md'] as const).map((f) => (
+            <a
+              key={f}
+              className={buttonVariants({ variant: 'outline' })}
+              href={`/api/v1/inventory/export?format=${f}`}
+              download={`inventory.${f}`}
+            >
+              {t(`inventory.${f}`)}
+            </a>
+          ))}
+          {notConfigured ? null : (
+            <Button
+              onClick={() => {
+                setOpen(true)
+              }}
+            >
+              <PlusGlassIcon className="size-5" aria-hidden="true" />
+              {t('add')}
+            </Button>
+          )}
+        </div>
       }
     >
       {isPending ? (

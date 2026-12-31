@@ -6,7 +6,7 @@ services:
             AUTH_AUTOVERIFY: "true"
             AUTH_SIGNUP: "true"
             COLONEL: admin@example.com
-            HOST: localhost:3000
+            HOST: ${SERVICE_FQDN_ONETIMESECRET:-localhost:3000}
             REDIS_URL: redis://redis:6379/0
             SECRET: ${SERVICE_HEX_64_SECRET}
             SSL: "false"

@@ -27,6 +27,11 @@ export interface TerminalExitEvent {
   message?: string
 }
 
+/** Sent once at the start of a session the server records. */
+export interface TerminalRecordingEvent {
+  type: 'recording'
+}
+
 /**
  * Builds the WebSocket URL for one app's terminal, relative to the page
  * this runs on, so the session cookie the endpoint authenticates with is
@@ -51,10 +56,12 @@ export function terminalSocketUrl(
 
 /**
  * Reads the server's text frame, returning null for anything that is not
- * a recognizable exit event rather than throwing into the socket's
+ * a recognizable event rather than throwing into the socket's
  * message handler.
  */
-export function parseTerminalEvent(data: string): TerminalExitEvent | null {
+export function parseTerminalEvent(
+  data: string,
+): TerminalExitEvent | TerminalRecordingEvent | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(data)
@@ -64,6 +71,7 @@ export function parseTerminalEvent(data: string): TerminalExitEvent | null {
   if (typeof parsed !== 'object' || parsed === null) return null
 
   const candidate = parsed as Record<string, unknown>
+  if (candidate.type === 'recording') return { type: 'recording' }
   if (candidate.type !== 'exit') return null
   return {
     type: 'exit',

@@ -1,0 +1,23 @@
+{
+  "healthy": "Исправно",
+  "attentionNeeded": "Требует внимания",
+  "reconciling": "Согласование",
+  "stopped": "Остановлено",
+  "notDeployed": "Не развернуто",
+  "noStatus": "Статуса пока нет",
+  "nodeOffline": "Узел не в сети",
+  "asleep": "Спит",
+  "startingUp": "Запускается",
+  "waitingStatus": "Ожидание первого статуса",
+  "restartToApply": "Перезапустите, чтобы применить изменения",
+  "lastDeployFailed": "Работает, последнее развертывание не удалось",
+  "deploying": "Развертывание",
+  "deployingPhase": "Развертывание: {{phase}}",
+  "phase": {
+    "build": "сборка образа",
+    "rollout": "выкатка",
+    "health": "проверка состояния",
+    "cutover": "переключение трафика",
+    "cleanup": "очистка"
+  }
+}

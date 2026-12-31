@@ -597,5 +597,36 @@
   "nodeFull": {
     "freeDisk": "Libérer de l'espace disque",
     "scope": "Le nettoyage ne concerne que ce serveur."
+  },
+  "customDelete": {
+    "ariaLabel": "Supprimer le modèle \"{{name}}\"",
+    "title": "Supprimer « {{name}} » ?",
+    "body": "Retire ce modèle du catalogue. L'application dont il a été enregistré et les applications déjà déployées à partir de lui ne sont pas affectées. Cette action est irréversible.",
+    "toast": "Modèle \"{{name}}\" supprimé.",
+    "cancel": "Annuler",
+    "pending": "Suppression...",
+    "confirm": "Supprimer"
+  },
+  "saveAs": {
+    "nameRequired": "Le nom est obligatoire",
+    "savedBody": "« {{name}} » est enregistré. Il apparaît désormais sous « Vos modèles » dans la place de marché, prêt à être redéployé.",
+    "noSecrets": "Aucune valeur secrète n’a été capturée",
+    "secretHint": "Les valeurs d’environnement secrètes, de base de données ou issues d’un coffre ne sont jamais copiées dans un modèle, seulement le nom de la clé. Le déploiement de ce modèle demandera une vraie valeur avant de démarrer, comme le fait déjà une entrée du catalogue intégré qui nécessite une configuration.",
+    "savedToast": "« {{name}} » enregistré comme modèle.",
+    "trigger": "Enregistrer comme modèle",
+    "savedTitle": "Modèle enregistré",
+    "savedDesc": "La configuration actuelle de « {{name}} » est désormais un modèle réutilisable.",
+    "done": "Terminé",
+    "title": "Enregistrer « {{name}} » comme modèle",
+    "desc": "Capture l’image, les ports, l’environnement, les volumes, la commande, le contrôle de santé et les limites de cette application dans un modèle en un clic que vous ou un collègue pouvez redéployer. Les valeurs secrètes, de base de données ou issues d’un coffre ne sont jamais capturées, seulement leurs noms de clé.",
+    "nameLabel": "Nom du modèle",
+    "descLabel": "Description (facultative)",
+    "descPlaceholder": "Ce qu’est cette pile, pour qu’un collègue la reconnaisse plus tard",
+    "cancel": "Annuler",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer le modèle",
+    "needValue_one": "{{count}} variable d’environnement nécessitera une valeur",
+    "needValue_many": "{{count}} variables d’environnement nécessiteront une valeur",
+    "needValue_other": "{{count}} variables d’environnement nécessiteront une valeur"
   }
 }

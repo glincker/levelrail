@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { RestoreGlassIcon } from '@thesvg/ui-react'
 import { useAppConfigActivity } from '../queries/auditLog'
@@ -24,6 +25,7 @@ function formatDate(iso: string): string {
 // bodies, so it has nothing to diff and can never leak an env or secret
 // value). "Configuration updated" is all this panel can honestly say.
 export function EnvActivityPanel({ appName }: { appName: string }) {
+  const { t } = useTranslation('envDialogs')
   const { data, isLoading, isError, error, refetch } = useAppConfigActivity(
     appName,
     5,
@@ -35,7 +37,7 @@ export function EnvActivityPanel({ appName }: { appName: string }) {
     if (error instanceof ApiError && error.status === 403) return null
     return (
       <LoadError
-        title="Recent activity"
+        title={t('activity.title')}
         error={error}
         onRetry={() => void refetch()}
       />
@@ -47,17 +49,21 @@ export function EnvActivityPanel({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <RestoreGlassIcon className="size-5" />
-          Recent activity
+          {t('activity.title')}
         </CardTitle>
         <CardDescription>
-          Configuration changes to this app, newest first. See{' '}
-          <Link
-            to="/settings/audit-log"
-            className="underline underline-offset-2"
-          >
-            Settings &gt; Audit log
-          </Link>{' '}
-          for the full trail across every resource.
+          <Trans
+            t={t}
+            i18nKey="activity.description"
+            components={{
+              auditLink: (
+                <Link
+                  to="/settings/audit-log"
+                  className="underline underline-offset-2"
+                />
+              ),
+            }}
+          />
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -76,14 +82,12 @@ export function EnvActivityPanel({ appName }: { appName: string }) {
                 <span className="font-medium text-foreground">
                   {entry.actor_name}
                 </span>
-                <Badge variant="outline">Configuration updated</Badge>
+                <Badge variant="outline">{t('activity.updated')}</Badge>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No recorded configuration changes yet.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('activity.empty')}</p>
         )}
       </CardContent>
     </Card>

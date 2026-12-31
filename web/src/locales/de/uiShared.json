@@ -190,5 +190,103 @@
   },
   "metricChart": {
     "downloadCsv": "Daten von {{title}} als CSV herunterladen"
+  },
+  "created": {
+    "app": "App „{{name}}“ erstellt.",
+    "database": "Datenbank „{{name}}“ erstellt.",
+    "autoPlaced": "Automatisch auf Knoten „{{node}}“ platziert (einfache Verteilung)."
+  },
+  "cron": {
+    "daily": "Täglich",
+    "weekly": "Wöchentlich",
+    "custom": "Eigener Cron-Ausdruck",
+    "weekday": "Wochentag",
+    "time": "Uhrzeit",
+    "expression": "Cron-Ausdruck"
+  },
+  "attempt": {
+    "running": "Läuft",
+    "succeeded": "Erfolgreich",
+    "failed": "Fehlgeschlagen"
+  },
+  "preflight": {
+    "pass": "Bestanden",
+    "warn": "Warnung",
+    "fail": "Fehlgeschlagen",
+    "empty": "Noch nichts zu prüfen. Fülle mehr vom Formular aus und starte erneut.",
+    "results": "Vorabprüfung: Ergebnisse"
+  },
+  "volumeBackup": {
+    "scheduleSaved": "Sicherungsplan gespeichert.",
+    "scheduleSaveFailed": "Sicherungsplan konnte nicht gespeichert werden.",
+    "scheduleRemoved": "Sicherungsplan entfernt.",
+    "scheduleRemoveFailed": "Sicherungsplan konnte nicht entfernt werden.",
+    "runsOn": "Läuft nach Plan „{{schedule}}“, {{retention}}.",
+    "none": "Für dieses Volume ist keine wiederkehrende Sicherung eingerichtet.",
+    "verifyStarted": "Überprüfung gestartet.",
+    "verifyStartedBody": "Das Abzeichen aktualisiert sich nach Abschluss automatisch.",
+    "verifyFailed": "Überprüfung konnte nicht gestartet werden."
+  },
+  "container": {
+    "actionsFor": "Aktionen für {{name}}",
+    "stopped": "„{{name}}“ gestoppt.",
+    "stop": "Stoppen",
+    "remove": "Entfernen",
+    "removeTitle": "„{{name}}“ entfernen?",
+    "removeBody": "Stoppt und löscht diesen Container. Er wird nicht von Levelrail verwaltet, also erstellt ihn nichts neu. Das lässt sich nicht rückgängig machen.",
+    "removed": "Container „{{name}}“ entfernt.",
+    "removing": "Wird entfernt...",
+    "removeButton": "Container entfernen"
+  },
+  "cancel": "Abbrechen",
+  "appPower": {
+    "waking": "„{{name}}“ wird aufgeweckt.",
+    "starting": "„{{name}}“ wird gestartet.",
+    "stopping": "„{{name}}“ wird gestoppt.",
+    "wakingBusy": "Wird aufgeweckt...",
+    "wakeNow": "Jetzt aufwecken",
+    "startingBusy": "Wird gestartet...",
+    "start": "Starten",
+    "stoppingBusy": "Wird gestoppt...",
+    "stop": "Stoppen"
+  },
+  "invite": {
+    "revoke": "Widerrufen",
+    "title": "Einladung für {{email}} widerrufen?",
+    "body": "Der Einladungslink funktioniert sofort nicht mehr. Das lässt sich nicht rückgängig machen.",
+    "revoked": "Einladung für {{email}} widerrufen.",
+    "revoking": "Wird widerrufen...",
+    "button": "Einladung widerrufen"
+  },
+  "mesh": {
+    "requested": "Mesh-Neuabgleich für „{{name}}“ angefordert.",
+    "fleet": "Die gesamte Flotte wird sofort abgeglichen, nicht nur dieser Knoten.",
+    "noNudger": "Auf dieser Steuerungsebene ist kein Abgleich-Anstoß eingerichtet; die Flotte gleicht sich beim nächsten geplanten Durchlauf an.",
+    "failed": "Mesh-Wiederbeitritt für „{{name}}“ konnte nicht angefordert werden.",
+    "requesting": "Wird angefordert...",
+    "rejoin": "Erneut beitreten"
+  },
+  "environment": {
+    "protected": "Geschützt",
+    "protect": "{{name}} schützen",
+    "unprotect": "Schutz für {{name}} aufheben",
+    "nowProtected": "Umgebung „{{name}}“ ist jetzt geschützt.",
+    "nowUnprotected": "Umgebung „{{name}}“ ist jetzt ungeschützt.",
+    "updateFailed": "Umgebung konnte nicht aktualisiert werden."
+  },
+  "envDiff": {
+    "unsaved": "Nicht gespeicherte Änderungen",
+    "added": "Hinzugefügt",
+    "changed": "Geändert",
+    "removed": "Entfernt",
+    "saved": "Variablen gespeichert."
+  },
+  "org": {
+    "delete": "Löschen",
+    "title": "„{{name}}“ löschen?",
+    "body": "Es wird nur die Organisationszuordnung entfernt. Zugeordnete Projekte laufen unverändert weiter, nur ohne Organisation. Das lässt sich hier nicht rückgängig machen.",
+    "deleted": "Organisation „{{name}}“ gelöscht.",
+    "deleting": "Wird gelöscht...",
+    "button": "Organisation löschen"
   }
 }

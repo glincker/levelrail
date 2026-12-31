@@ -267,6 +267,29 @@
         "heartbeat": "ハートビート",
         "checks": "チェック"
       }
+    },
+    "actions": {
+      "redeploying": "{{app}} を再デプロイしています",
+      "rollingBack": "{{app}} をロールバックしています",
+      "redeploy": "再デプロイ",
+      "rollback": "ロールバック",
+      "deploys": "デプロイ",
+      "restartLabel": "{{name}} を再起動",
+      "restarting": "{{name}} を再起動しています",
+      "restartingShort": "再起動中...",
+      "restart": "再起動",
+      "viewLogsFor": "{{name}} のログを表示",
+      "viewLogs": "ログを表示",
+      "deploysFor": "{{name}} のデプロイ",
+      "openNodeLabel": "ノード {{id}} を開く",
+      "openNode": "ノードを開く",
+      "openDomains": "ドメインを開く",
+      "openSystemStatus": "システムステータスを開く"
+    },
+    "severity": {
+      "critical": "重大",
+      "warning": "警告",
+      "info": "情報"
     }
   },
   "history": {
@@ -309,5 +332,22 @@
     "approvedBody": "端末に戻って続行してください。",
     "deniedTitle": "サインインを拒否しました",
     "deniedBody": "コマンドラインはサインインされていません。"
+  },
+  "deviceTable": {
+    "justNow": "たった今",
+    "secondsAgo": "{{n}}秒前",
+    "minutesAgo": "{{n}}分前",
+    "hoursAgo": "{{n}}時間前",
+    "expiring": "まもなく失効",
+    "seconds": "{{n}}秒",
+    "minutes": "{{n}}分",
+    "code": "コード",
+    "device": "デバイス",
+    "from": "接続元",
+    "requested": "リクエスト日時",
+    "expires": "有効期限",
+    "unknownDevice": "不明なデバイス",
+    "denied": "「{{name}}」のログインを拒否しました。",
+    "deny": "拒否"
   }
 }

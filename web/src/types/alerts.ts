@@ -196,6 +196,7 @@ export interface AlertRule {
   escalate_channel_id?: string
   escalate_after?: string
   runbook?: string
+  action?: string
 
   // Response-only: an active silence or maintenance window mutes this rule.
   silenced?: boolean
@@ -247,6 +248,7 @@ export interface CreateAlertRuleRequest {
   escalate_channel_id?: string
   escalate_after?: string
   runbook?: string
+  action?: string
 }
 
 // Kinds that watch one of the app's scheduled jobs through scheduled_task_id.

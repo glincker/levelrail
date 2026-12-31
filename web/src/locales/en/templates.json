@@ -587,5 +587,35 @@
   "nodeFull": {
     "freeDisk": "Free up disk space",
     "scope": "Cleanup covers this server only."
+  },
+  "customDelete": {
+    "ariaLabel": "Delete template \"{{name}}\"",
+    "title": "Delete “{{name}}”?",
+    "body": "Removes this template from the catalog. The app it was saved from, and any apps already deployed from it, are unaffected. This cannot be undone.",
+    "toast": "Template \"{{name}}\" deleted.",
+    "cancel": "Cancel",
+    "pending": "Deleting...",
+    "confirm": "Delete"
+  },
+  "saveAs": {
+    "nameRequired": "Name is required",
+    "savedBody": "“{{name}}” is saved. It now appears under “Your templates” in the template marketplace, ready to deploy again.",
+    "noSecrets": "No secret values were captured",
+    "secretHint": "Secret, database, and vault-backed env values are never copied into a template, only the key name. Deploying this template will ask for a real value before it can start, the same way a built-in catalog entry that needs configuration already does.",
+    "savedToast": "Saved \"{{name}}\" as a template.",
+    "trigger": "Save as template",
+    "savedTitle": "Template saved",
+    "savedDesc": "“{{name}}”’s current configuration is now a reusable template.",
+    "done": "Done",
+    "title": "Save “{{name}}” as a template",
+    "desc": "Captures this app’s image, ports, env, volumes, command, health check, and limits as a one-click template you or a teammate can deploy again. Secret, database, and vault-backed env values are never captured, only their key names.",
+    "nameLabel": "Template name",
+    "descLabel": "Description (optional)",
+    "descPlaceholder": "What this stack is, so a teammate recognizes it later",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save template",
+    "needValue_one": "{{count}} env var will need a value",
+    "needValue_other": "{{count}} env vars will need a value"
   }
 }

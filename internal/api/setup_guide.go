@@ -399,6 +399,24 @@ func (rt *Router) countAlertRules(ctx context.Context) int {
 	if err != nil {
 		return 0
 	}
+	if batch, ok := rt.alertRules.(interface {
+		ListRulesForResources(ctx context.Context, resourceIDs []string) (map[string][]alerting.Rule, error)
+	}); ok {
+		ids := make([]string, len(apps))
+		for i, a := range apps {
+			ids[i] = resourceIDForApp(a.Name)
+		}
+		byResource, err := batch.ListRulesForResources(ctx, ids)
+		if err != nil {
+			return 0
+		}
+		for _, rules := range byResource {
+			if len(rules) > 0 {
+				return len(rules)
+			}
+		}
+		return 0
+	}
 	total := 0
 	for _, a := range apps {
 		rules, err := rt.alertRules.ListRulesForResource(ctx, resourceIDForApp(a.Name))

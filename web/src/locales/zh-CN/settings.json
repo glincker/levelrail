@@ -1462,7 +1462,24 @@
       "title": "停用内置镜像仓库?",
       "body": "应用将无法向其推送或从中拉取镜像。重新启用会生成新密码,现有的 docker login 将失效。",
       "action": "停用仓库"
-    }
+    },
+    "running": "运行中",
+    "error": "错误",
+    "stopped": "已停止",
+    "hostRequired": "启用内置镜像仓库需要填写主机名。",
+    "saved": "镜像仓库设置已保存。",
+    "disabledToast": "镜像仓库已禁用。",
+    "intro": "运行镜像仓库容器，并通过所配置的主机进行路由。",
+    "enabledLabel": "启用容器镜像仓库",
+    "host": "主机",
+    "hostHint": "单节点时，任何解析到本机的主机名均可。多节点时，请使用 WireGuard mesh 内可解析的名称，让每个节点都能访问。",
+    "credentials": "用户名：<code>{{username}}</code>。密码仅在首次启用仓库时显示过一次。要生成新密码，请禁用后重新启用。",
+    "copyNow": "请立即复制此密码。",
+    "notShownAgain": "之后不会再次显示。",
+    "copied": "已复制",
+    "copy": "复制",
+    "disable": "禁用",
+    "disabling": "正在禁用..."
   },
   "backupCopies": {
     "title": "第二目标位置",
@@ -1812,6 +1829,10 @@
     }
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "请使用用户账户登录",
+      "body": "两步验证、通行密钥和密码设置需要用户账户。通过登录链接建立的会话无法更改这些设置。"
+    },
     "title": "账户",
     "profile": {
       "emailVerified": "已验证",
@@ -2956,6 +2977,24 @@
     "empty": {
       "title": "没有存储目标",
       "description": "连接 AWS S3、Cloudflare R2、Backblaze B2、MinIO、Wasabi、任意兼容 S3 的存储桶，或已注册的节点，用于存储备份、归档和数据转储。"
+    },
+    "testFailed": "无法测试“{{name}}”。",
+    "testing": "正在测试...",
+    "testButton": "测试",
+    "delete": "删除",
+    "deleteTitle": "删除“{{name}}”？",
+    "deleteBody": "这将移除连接。存储桶中已有的对象不会删除。使用它的日志归档策略必须先移除。",
+    "cancel": "取消",
+    "disconnected": "“{{name}}”已断开连接。",
+    "deleting": "正在删除...",
+    "columnName": "名称",
+    "columnProvider": "提供商",
+    "columnBucket": "存储桶",
+    "columnRegion": "区域 / 端点",
+    "columnPolicies": "归档策略",
+    "probe": {
+      "ok": "成功",
+      "failed": "失败"
     }
   },
   "controlPlaneDrKeygen": {
@@ -4135,5 +4174,86 @@
     "failed": "已保存，但 {{name}} 测试失败",
     "retry": "重新测试",
     "close": "关闭"
+  },
+  "createStorage": {
+    "connected": "存储目的地“{{name}}”已连接。",
+    "addButton": "添加目的地",
+    "title": "添加存储目的地",
+    "subtitle": "用于日志归档和备份的 S3 兼容存储桶。凭据会加密保存，不再显示。",
+    "name": "名称",
+    "namePlaceholder": "例如 log-archive",
+    "bucket": "存储桶",
+    "endpointBecomes": "端点将为 https://<account-id>.r2.cloudflarestorage.com。",
+    "endpoint": "端点",
+    "privateEndpoints": "除非控制平面设置 APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true，否则私有网络上的端点会被阻止。",
+    "region": "区域",
+    "notConfiguredTitle": "此服务器未配置存储",
+    "notConfiguredBody": "请设置 APP_MASTER_KEY 并重启控制平面，以便加密凭据。",
+    "optional": "（可选）",
+    "virtualHosted": "使用虚拟主机寻址而非路径样式",
+    "testFirst": "保存前测试连接（写入并删除一个探测对象）",
+    "connecting": "正在连接...",
+    "connect": "连接",
+    "cancel": "取消"
+  },
+  "githubCard": {
+    "connected": "已连接",
+    "disconnectTitle": "要断开 GitHub App 吗？",
+    "disconnectBody": "控制平面将停止使用该 App 列出仓库或分支。这不会在 GitHub 上删除或卸载该 App；如需彻底移除，请在 github.com/settings/apps 中删除。",
+    "disconnected": "GitHub App 已断开连接。",
+    "disconnectFailed": "无法断开 GitHub App。",
+    "accounts": "已连接的账户",
+    "accountsFailed": "无法加载已连接的账户。",
+    "noAccounts": "尚未连接任何账户。",
+    "disconnectAccountTitle": "要断开 {{account}} 吗？",
+    "disconnectAccountBody": "控制平面将无法再浏览或部署 {{account}} 下的仓库。只要仍有 git 源指向其中某个仓库，操作就会被拒绝。",
+    "accountDisconnected": "已断开 {{account}}。",
+    "accountDisconnectFailed": "无法断开 {{account}}。",
+    "suspendedBadge": "在 GitHub 上已暂停",
+    "notFoundBadge": "未找到安装",
+    "asAccount": "账户 {{account}}",
+    "notInstalledBadge": "尚未安装",
+    "suspendedHelp": "GitHub 报告此安装已暂停。在管理员于 GitHub 的 App 页面解除暂停之前，构建和仓库浏览将失败。",
+    "notFoundHelp": "GitHub 已没有此安装的记录，很可能是在那边被卸载了。请断开并重新安装 App，以恢复对私有仓库的访问。"
+  },
+  "appAlerts": {
+    "history": "告警历史",
+    "hint": "此应用的每次触发和恢复，以及其通知是已发送、已静默、已分组、已抑制还是发送失败。"
+  },
+  "vaultCard": {
+    "addressRequired": "启用 Vault 需要填写 Vault 地址。",
+    "roleRequired": "AppRole 认证需要 Role ID。",
+    "secretIdRequired": "首次以 AppRole 启用 Vault 时需要 Secret ID。",
+    "tokenRequired": "首次启用 Vault 时需要 Vault 令牌。",
+    "enableDescription": "在创建容器时解析 app.yaml 中由 Vault 提供的环境变量。",
+    "enabledLabel": "Vault 已启用",
+    "address": "Vault 地址",
+    "authMethod": "认证方式",
+    "token": "令牌",
+    "roleId": "Role ID",
+    "roleIdHelp": "本身不敏感，因此以明文显示。",
+    "secretId": "Secret ID",
+    "vaultToken": "Vault 令牌",
+    "paste": "粘贴凭据",
+    "configured": "凭据已配置。留空则保持不变。",
+    "none": "尚未设置凭据。",
+    "namespace": "命名空间（可选）",
+    "namespacePlaceholder": "Vault Enterprise 命名空间（如有）",
+    "mountPath": "KV v2 挂载路径",
+    "disconnect": "断开连接",
+    "disconnecting": "正在断开..."
+  },
+  "orgPage": {
+    "name": "名称",
+    "created": "创建时间",
+    "back": "返回组织列表"
+  },
+  "connectionCard": {
+    "configured": "已配置",
+    "authorized": "已授权",
+    "notAuthorized": "尚未授权",
+    "disconnect": "断开连接",
+    "disconnecting": "正在断开...",
+    "cancel": "取消"
   }
 }

@@ -105,7 +105,9 @@
     "polling": "Flux en direct indisponible. Actualisation toutes les 3 s.",
     "closed": "Deploy terminé. Flux en direct fermé.",
     "connecting": "Connexion",
-    "logComplete": "Journal de build terminé. En attente que l’application soit saine."
+    "logComplete": "Journal de build terminé. En attente que l’application soit saine.",
+    "running": "en cours depuis {{elapsed}}",
+    "runningUsual": "en cours depuis {{elapsed}}, habituellement environ {{usual}}"
   },
   "build": {
     "source": "Source",
@@ -690,5 +692,12 @@
       "database_unreachable": "La base de données est injoignable.",
       "unknown": "La comparaison n'est pas disponible."
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "Restauration lancée.",
+    "redeploying": "Redéploiement de {{image}}.",
+    "causeTitle": "Cause probable et correctif",
+    "viewLogs": "Voir les journaux complets",
+    "rollbackLastGood": "Revenir à la dernière version saine"
   }
 }

@@ -301,5 +301,15 @@
     "remove": "Supprimer l'horaire",
     "empty": "Rien à mettre en veille pour le moment.",
     "covers": "Comprend : {{names}}"
+  },
+  "sharedSecrets": {
+    "project": "Valeurs chiffrées partagées avec toutes les applications de ce projet, résolues à chaque déploiement. Une valeur enregistrée n'est plus consultable : elle est écrite, jamais relue.",
+    "organization": "Valeurs chiffrées partagées avec toutes les applications de cette organisation, résolues à chaque déploiement. Une valeur enregistrée n'est plus consultable : elle est écrite, jamais relue.",
+    "environment": "Valeurs chiffrées partagées avec toutes les applications de cet environnement, résolues à chaque déploiement. Une valeur enregistrée n'est plus consultable : elle est écrite, jamais relue.",
+    "saved": "Variable partagée secrète enregistrée.",
+    "title": "Variables partagées secrètes",
+    "remove": "Retirer {{key}}",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer la variable secrète"
   }
 }

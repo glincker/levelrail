@@ -4,13 +4,13 @@ package registrymirror
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/registrypin"
 )
 
-var digestPattern = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+var digestPattern = lazyre.New(`^sha256:[0-9a-f]{64}$`)
 
 // ownerPath is the namespace our agent images are published under on the
 // default registry; fallback candidates swap it for each fallback entry.

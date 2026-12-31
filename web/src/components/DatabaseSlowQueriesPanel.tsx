@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link } from '@tanstack/react-router'
 import {
   ChevronDownGlassIcon,
@@ -25,6 +26,8 @@ import { Skeleton } from './ui/skeleton'
 import { SlowQueryGroupsTable } from './SlowQueryGroupsTable'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ResponsiveTable, type ResponsiveColumn } from './ui/responsive-table'
+import { LoadError } from './LoadError'
+import { SlowQueryChart } from './SlowQueryChart'
 import { formatDateTime, formatNumber } from '@/lib/formatDate'
 
 // Slow query log viewer for a Postgres/MySQL database, the slow-query
@@ -85,11 +88,14 @@ export function DatabaseSlowQueriesPanel({
     [rangeKey, refreshNonce],
   )
 
-  const { data, isLoading, error } = useDatabaseSlowQueries(databaseName, {
-    from: range.from,
-    to: range.to,
-    limit: MAX_FETCH_LIMIT,
-  })
+  const { data, isLoading, error, refetch } = useDatabaseSlowQueries(
+    databaseName,
+    {
+      from: range.from,
+      to: range.to,
+      limit: MAX_FETCH_LIMIT,
+    },
+  )
   const total = data?.total ?? 0
   const groups = useDatabaseSlowQueryGroups(
     databaseName,
@@ -127,13 +133,7 @@ export function DatabaseSlowQueriesPanel({
       filtered.map((entry, i) => ({ id: `${entry.timestamp}-${i}`, entry })),
     [filtered],
   )
-  const columns = buildColumns(
-    sortField,
-    sortDir,
-    toggleSort,
-    databaseName,
-    t('slowQueries.openInConsole'),
-  )
+  const columns = buildColumns(sortField, sortDir, toggleSort, databaseName, t)
 
   return (
     <section id="slow-queries" className="rounded-lg border border-border p-4">
@@ -144,11 +144,10 @@ export function DatabaseSlowQueriesPanel({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Slow queries
+            {t('slowQueries.title')}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Statements parsed from this database&apos;s own slow query log.
-            Postgres, MySQL, and MariaDB only.
+            {t('slowQueries.help')}
           </p>
         </div>
         {supported ? (
@@ -166,11 +165,11 @@ export function DatabaseSlowQueriesPanel({
         <EmptyState
           className="mt-3"
           icon={<GaugeGlassIcon className="size-6" />}
-          title="Slow query log not available for this engine"
+          title={t('slowQueries.unsupportedTitle')}
           description={
             engine
-              ? `Slow query log parsing is only wired up for Postgres, MySQL, and MariaDB databases; "${engine}" isn't supported. Redis-family engines expose SLOWLOG on the live server instead of a log file, a different data source this view doesn't read.`
-              : 'Loading database details...'
+              ? t('slowQueries.unsupportedBody', { engine })
+              : t('slowQueries.loadingDetails')
           }
         />
       ) : (
@@ -195,9 +194,10 @@ export function DatabaseSlowQueriesPanel({
               {groups.isLoading ? (
                 <SlowQueriesSkeleton />
               ) : groups.error ? (
-                <p className="px-1 py-2 text-sm text-destructive">
-                  {groups.error.message}
-                </p>
+                <LoadError
+                  error={groups.error}
+                  onRetry={() => void groups.refetch()}
+                />
               ) : (
                 <SlowQueryGroupsTable
                   databaseName={databaseName}
@@ -216,8 +216,8 @@ export function DatabaseSlowQueriesPanel({
                     onChange={(e) => {
                       setMinDurationMs(e.target.value)
                     }}
-                    placeholder="Min duration (ms)"
-                    aria-label="Minimum duration in milliseconds"
+                    placeholder={t('slowQueries.minDurationPlaceholder')}
+                    aria-label={t('slowQueries.minDurationLabel')}
                   />
                   {minDurationMs ? (
                     <button
@@ -225,7 +225,7 @@ export function DatabaseSlowQueriesPanel({
                       onClick={() => {
                         setMinDurationMs('')
                       }}
-                      aria-label="Clear minimum duration filter"
+                      aria-label={t('slowQueries.clearMinDuration')}
                       className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       <XGlassIcon className="size-5" aria-hidden="true" />
@@ -238,36 +238,37 @@ export function DatabaseSlowQueriesPanel({
                 {isLoading ? (
                   <SlowQueriesSkeleton />
                 ) : error ? (
-                  <p className="px-1 py-2 text-sm text-destructive">
-                    {error.message}
-                  </p>
+                  <LoadError error={error} onRetry={() => void refetch()} />
                 ) : filtered.length === 0 ? (
                   <EmptyState
                     icon={<GaugeGlassIcon className="size-6" />}
-                    title="No slow queries in range"
-                    description="No statement in the selected time range crossed this engine's configured slow-query threshold."
+                    title={t('slowQueries.emptyTitle')}
+                    description={t('slowQueries.emptyBody')}
                   />
                 ) : (
                   <>
                     <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-                      {formatNumber(filtered.length)} of {formatNumber(total)}{' '}
-                      {total === 1 ? 'entry' : 'entries'} in range
+                      {t('slowQueries.inRange', {
+                        shown: formatNumber(filtered.length),
+                        total: formatNumber(total),
+                      })}
                       {minDurationNum !== undefined
-                        ? ` at or above ${minDurationNum}ms`
+                        ? ` ${t('slowQueries.atLeast', { ms: minDurationNum })}`
                         : ''}
                     </p>
+                    <SlowQueryChart entries={filtered} />
                     <div className="mb-2 flex items-center gap-3 text-xs text-muted-foreground md:hidden">
                       <span>{t('slowQueries.sortBy')}</span>
                       <SortHeader
                         field="timestamp"
-                        label="Timestamp"
+                        label={t('slowQueries.timestamp')}
                         sortField={sortField}
                         sortDir={sortDir}
                         onToggle={toggleSort}
                       />
                       <SortHeader
                         field="duration_ms"
-                        label="Duration"
+                        label={t('slowQueries.duration')}
                         sortField={sortField}
                         sortDir={sortDir}
                         onToggle={toggleSort}
@@ -343,7 +344,7 @@ function buildColumns(
   sortDir: SortDir,
   onToggle: (field: SortField) => void,
   databaseName: string,
-  openLabel: string,
+  t: TFunction<'databases'>,
 ): ResponsiveColumn<SlowRow>[] {
   return [
     {
@@ -351,13 +352,13 @@ function buildColumns(
       header: (
         <SortHeader
           field="timestamp"
-          label="Timestamp"
+          label={t('slowQueries.timestamp')}
           sortField={sortField}
           sortDir={sortDir}
           onToggle={onToggle}
         />
       ),
-      cardLabel: 'Timestamp',
+      cardLabel: t('slowQueries.timestamp'),
       cell: ({ entry }) => (
         <span className="text-xs text-muted-foreground">
           {formatDateTime(new Date(entry.timestamp))}
@@ -369,13 +370,13 @@ function buildColumns(
       header: (
         <SortHeader
           field="duration_ms"
-          label="Duration"
+          label={t('slowQueries.duration')}
           sortField={sortField}
           sortDir={sortDir}
           onToggle={onToggle}
         />
       ),
-      cardLabel: 'Duration',
+      cardLabel: t('slowQueries.duration'),
       cell: ({ entry }) => (
         <span
           className={
@@ -384,16 +385,17 @@ function buildColumns(
               : 'font-medium text-foreground'
           }
         >
-          {formatNumber(entry.duration_ms, {
-            maximumFractionDigits: 2,
-          })}{' '}
-          ms
+          {t('slowQueries.durationValue', {
+            value: formatNumber(entry.duration_ms, {
+              maximumFractionDigits: 2,
+            }),
+          })}
         </span>
       ),
     },
     {
       id: 'rows',
-      header: 'Rows examined',
+      header: t('slowQueries.rowsExamined'),
       priority: 2,
       cell: ({ entry }) => (
         <span className="text-xs text-muted-foreground">
@@ -405,7 +407,7 @@ function buildColumns(
     },
     {
       id: 'query',
-      header: 'Query',
+      header: t('slowQueries.query'),
       primary: true,
       cell: ({ entry }) => (
         <div className="space-y-1">
@@ -423,7 +425,7 @@ function buildColumns(
             search={{ sql: entry.query }}
             className="text-xs text-primary underline-offset-4 hover:underline"
           >
-            {openLabel}
+            {t('slowQueries.openInConsole')}
           </Link>
         </div>
       ),

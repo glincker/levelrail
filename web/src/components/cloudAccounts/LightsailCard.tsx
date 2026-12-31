@@ -24,6 +24,9 @@ function StaticIps({ id }: Readonly<{ id: string }>) {
       <StateLine
         pending={list.isPending}
         error={list.error}
+        onRetry={() => {
+          void list.refetch()
+        }}
         empty={
           list.data?.length === 0
             ? t('services.lightsail.noStaticIps')
@@ -72,7 +75,14 @@ export function LightsailCard({
           {messageOf(act.error)}
         </p>
       ) : null}
-      <StateLine pending={list.isPending} error={list.error} empty={empty} />
+      <StateLine
+        pending={list.isPending}
+        error={list.error}
+        empty={empty}
+        onRetry={() => {
+          void list.refetch()
+        }}
+      />
       <ul className="space-y-1">
         {(list.data ?? []).map((i) => (
           <li

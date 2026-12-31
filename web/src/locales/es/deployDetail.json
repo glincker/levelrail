@@ -105,7 +105,9 @@
     "polling": "Flujo en directo no disponible, actualizando cada 3 s",
     "closed": "El despliegue terminó, el flujo en directo se ha cerrado",
     "connecting": "Conectando",
-    "logComplete": "Registro de compilación completo. Esperando a que la app esté en buen estado."
+    "logComplete": "Registro de compilación completo. Esperando a que la app esté en buen estado.",
+    "running": "en ejecución {{elapsed}}",
+    "runningUsual": "en ejecución {{elapsed}}, normalmente unos {{usual}}"
   },
   "build": {
     "source": "Origen",
@@ -686,5 +688,12 @@
       "database_unreachable": "No se pudo acceder a la base de datos.",
       "unknown": "La comparación no está disponible."
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "Reversión iniciada.",
+    "redeploying": "Redesplegando {{image}}.",
+    "causeTitle": "Causa probable y solución",
+    "viewLogs": "Ver registros completos",
+    "rollbackLastGood": "Revertir a la última correcta"
   }
 }

@@ -319,5 +319,15 @@
     "settings": "Configurações do GitHub",
     "search": "Buscar uma pasta",
     "empty": "Nenhuma pasta aqui."
+  },
+  "failureView": {
+    "loading": "Carregando detalhes da falha",
+    "none": "Nenhuma falha registrada para esta implantação.",
+    "title": "Falha na implantação",
+    "failedAt": "(falhou em {{step}})",
+    "retryable": "Tentar novamente pode funcionar.",
+    "notRetryable": "Tentar novamente não ajudará até que isso seja corrigido.",
+    "docs": "Ler a documentação",
+    "logExcerpt": "Trecho do log"
   }
 }

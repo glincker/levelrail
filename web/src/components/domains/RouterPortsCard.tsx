@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
@@ -39,6 +40,11 @@ export function RouterPortsCard() {
     invalidate: [KEY],
   })
   const data = state.data
+  if (state.isError && !data) {
+    return (
+      <LoadError error={state.error} onRetry={() => void state.refetch()} />
+    )
+  }
   if (!data) return null
   const ports = (data.enabled ? (data.ports ?? []) : data.wanted).join(', ')
   return (

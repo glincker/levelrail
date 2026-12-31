@@ -15,6 +15,7 @@
   "pruneFailed": "Bereinigen fehlgeschlagen.",
   "cli": "CLI: system db-space",
   "telemetry": {
+    "byApp": "Logvolumen nach App ansehen",
     "title": "Telemetrie-Speicherbudget",
     "description": "Ein Limit für Metriken, Logs, Traces, Fehler und Anfragedaten.",
     "loading": "Wird gemessen",

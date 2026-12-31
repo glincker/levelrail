@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -35,7 +36,8 @@ function versionOf(c: DeployCandidate): string {
 export function DeployCandidateCard({ appName }: { appName: string }) {
   const { t } = useTranslation('deployCandidate')
   const { can } = useAbilities()
-  const { data } = useQuery(deployCandidateQueryOptions(appName))
+  const candidate = useQuery(deployCandidateQueryOptions(appName))
+  const { data } = candidate
   const [picked, setPicked] = useState<string | null>(null)
   const services = data?.services ?? []
   const own = services.some((s) => s.name === appName)
@@ -46,6 +48,14 @@ export function DeployCandidateCard({ appName }: { appName: string }) {
       : (services.find((s) => s.active || !s.reason)?.name ?? appName))
   const reason = services.find((s) => s.name === target)?.reason
   const mayDeploy = can('deploy')
+  if (candidate.isError && !data) {
+    return (
+      <LoadError
+        error={candidate.error}
+        onRetry={() => void candidate.refetch()}
+      />
+    )
+  }
   if (!data) return null
   if (services.length < 2)
     return <CandidateCard key={target} appName={target} listedOn={appName} />

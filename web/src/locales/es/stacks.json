@@ -268,7 +268,7 @@
     },
     "cli": {
       "title": "Aplicar desde la CLI",
-      "hint": "Escribe los archivos en una carpeta nueva y luego los aplica como un stack. Aplicar desde el panel aún no está disponible."
+      "hint": "Escribe los archivos en una carpeta nueva y luego los aplica como un stack."
     }
   },
   "unmanaged": {

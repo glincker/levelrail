@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // ImageSignatureHook checks the signature of a resolved registry image. A
@@ -50,7 +50,7 @@ func (t ImageTrigger) signatureHook() ImageSignatureHook {
 	return nil
 }
 
-var registryDigest = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+var registryDigest = lazyre.New(`^sha256:[a-f0-9]{64}$`)
 
 func (p *Pipeline) checkImageSignature(ctx context.Context, req Request, res ImageResolution, credentialID string) error {
 	if p.imageSig == nil {

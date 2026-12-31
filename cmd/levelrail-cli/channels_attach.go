@@ -82,7 +82,7 @@ func runChannelsAttach(prog string, args []string, stdout, stderr io.Writer, loo
 	var dryRun, yes bool
 	var concurrency int
 	fs.BoolVar(&sel.all, "all", false, "every app you can see, preview apps left out")
-	fs.StringVar(&sel.project, "project", "", "every app you can see in this project (id), preview apps left out")
+	fs.StringVar(&sel.project, "project", "", "every app you can see in this project (id or name), preview apps left out")
 	fs.Var(&sel.apps, "app", "one app by name, repeatable")
 	fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation")

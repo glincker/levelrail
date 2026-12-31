@@ -258,5 +258,12 @@
       "outcome": "Resultado",
       "detail": "Detalle"
     }
+  },
+  "pageUi": {
+    "title": "Alertas",
+    "description": "Historial de cada activación, además de silencios y ventanas de mantenimiento periódicas. Las alertas silenciadas se siguen evaluando y quedan en el historial.",
+    "history": "Historial",
+    "silences": "Silencios",
+    "maintenance": "Mantenimiento"
   }
 }

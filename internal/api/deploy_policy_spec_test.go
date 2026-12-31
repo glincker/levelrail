@@ -167,6 +167,28 @@ func TestSpecDeployPreviewObeysPreviewEnvironment(t *testing.T) {
 	}
 }
 
+// A spec deploy is judged by the content its tag resolves to, not by what the tag held last time.
+func TestSpecDeployJudgesLicensesOfResolvedContent(t *testing.T) {
+	for name, tc := range map[string]struct {
+		tagged, content string
+		refused         bool
+	}{
+		"tag moved to clean content":   {refusedSBOM, cleanSBOM, false},
+		"tag moved to refused content": {cleanSBOM, refusedSBOM, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, db, _, digest := newMovedTagRouter(t, tc.tagged, tc.content)
+			p := deploy.New(nil, db, deploy.WithImageResolver(stubResolver{digest: digest}))
+			p.SetPolicyAdmitter(rt)
+			_, err := p.Deploy(t.Context(), deploy.Request{ServiceName: "web",
+				Service: spec.Service{Port: 80, Build: spec.Build{Type: spec.BuildImage, Image: "nginx:2"}}}, nil)
+			if (err != nil) != tc.refused || tc.refused && !strings.Contains(err.Error(), "GPL-3.0") {
+				t.Fatalf("Deploy() error = %v, want refused %v", err, tc.refused)
+			}
+		})
+	}
+}
+
 func TestSpecDeployRefusesImageBuiltForAnotherApp(t *testing.T) {
 	rt, db := newTestRouter(t)
 	seedBuiltApp(t, db)

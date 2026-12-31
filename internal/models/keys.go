@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -25,7 +25,7 @@ var ErrKeyNotFound = errors.New("models: key not found")
 // ErrKeyExists is returned when a live key of the model already has the name.
 var ErrKeyExists = errors.New("models: a key with this name already exists")
 
-var keyNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$`)
+var keyNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$`)
 
 const maxAllowEntries = 50
 

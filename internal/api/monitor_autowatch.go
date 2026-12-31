@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/monitor"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -52,18 +53,11 @@ const (
 // RunMonitorAutoWatch watches new domains until ctx ends.
 func (rt *Router) RunMonitorAutoWatch(ctx context.Context, every time.Duration, state MonitorAutoWatchState) {
 	// ref: 06859de3f1d1
-	tick := time.NewTicker(every)
-	defer tick.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-tick.C:
-			if err := rt.sweepMonitorAutoWatch(ctx, state, rt.autoWatchRows); err != nil {
-				rt.logger.Warn("api: monitor auto watch skipped", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, every, every, func(ctx context.Context) {
+		if err := rt.sweepMonitorAutoWatch(ctx, state, rt.autoWatchRows); err != nil {
+			rt.logger.Warn("api: monitor auto watch skipped", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 // autoWatchRows are the app domains with the same annotations GET /api/v1/domains shows.

@@ -437,16 +437,21 @@ func (rt *Router) collectPostureShield(ctx context.Context, in *postureInput) {
 		return
 	}
 	seen := map[string]bool{}
+	var keys []string
 	for _, d := range domains {
 		key := strings.ToLower(strings.TrimSpace(d.Domain))
 		if key == "" || seen[key] {
 			continue
 		}
 		seen[key] = true
-		row, found, err := rt.domainPolicy.store.GetDomainTrafficPolicy(ctx, key, trafficpolicy.KindShield)
-		if err != nil {
-			return
-		}
+		keys = append(keys, key)
+	}
+	shields, err := rt.shieldPoliciesFor(ctx, keys)
+	if err != nil {
+		return
+	}
+	for _, key := range keys {
+		row, found := shields[key]
 		var sh trafficpolicy.Shield
 		if found {
 			_ = json.Unmarshal(row.Spec, &sh)

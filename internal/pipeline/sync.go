@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"log/slog"
 	"path"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -35,7 +35,7 @@ const (
 	maxSyncFileSize = 256 * 1024
 )
 
-var syncNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
+var syncNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
 
 // ErrSHAUnavailable means the requested commit could not be fetched, so the
 // definitions at that commit are unknown.

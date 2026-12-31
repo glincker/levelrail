@@ -4,13 +4,14 @@ import (
 	"context"
 	"fmt"
 	"net/netip"
-	"regexp"
 	"strconv"
 
 	dockerclient "github.com/moby/moby/client"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var fullContainerID = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var fullContainerID = lazyre.New(`^[0-9a-f]{64}$`)
 
 // publishesLoopbackPort reports whether this instance's running publisher container is published on
 // 127.0.0.1:port and the listener there belongs to this user, as the engine's port forwarder does.

@@ -34,7 +34,8 @@ export function useAssetRecords(enabled: boolean) {
   return useQuery({
     enabled,
     queryKey: KEY,
-    queryFn: () => apiRequest<{ items: AssetRecord[] }>(BASE, options),
+    queryFn: ({ signal }) =>
+      apiRequest<{ items: AssetRecord[] }>(BASE, { ...options, signal }),
     retry: false,
   })
 }

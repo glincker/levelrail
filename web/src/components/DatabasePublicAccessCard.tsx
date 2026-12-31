@@ -57,12 +57,6 @@ const NO_AUTH_ENGINES = new Set(['redis', 'keydb', 'dragonfly', 'valkey'])
 const BIND_ADDRESS_MODES = ['private', 'public', 'custom'] as const
 type BindAddressMode = (typeof BIND_ADDRESS_MODES)[number]
 
-const BIND_ADDRESS_LABELS: Record<BindAddressMode, string> = {
-  private: 'Private (127.0.0.1)',
-  public: 'Public (0.0.0.0)',
-  custom: 'Custom IP',
-}
-
 export function DatabasePublicAccessCard({
   database,
 }: {
@@ -77,6 +71,11 @@ export function DatabasePublicAccessCard({
   const setPublicAccess = useSetDatabasePublicAccess()
   const clearPublicAccess = useClearDatabasePublicAccess()
   const [copied, setCopied] = useState(false)
+  const bindLabels: Record<BindAddressMode, string> = {
+    private: t('publicAccess.card.private'),
+    public: t('publicAccess.card.public'),
+    custom: t('publicAccess.card.custom'),
+  }
 
   const enabled = database.publicly_accessible ?? false
   const pending = setPublicAccess.isPending || clearPublicAccess.isPending
@@ -100,14 +99,17 @@ export function DatabasePublicAccessCard({
         {
           onSuccess: (result) => {
             toast.add({
-              title: 'Public access enabled.',
-              description: `Reachable on port ${result.public_port}, bound to ${result.bind_address}.`,
+              title: t('publicAccess.card.enabled'),
+              description: t('publicAccess.card.enabledDescription', {
+                port: result.public_port,
+                address: result.bind_address,
+              }),
               type: 'success',
             })
           },
           onError: (error) => {
             toast.add({
-              title: 'Could not enable public access.',
+              title: t('publicAccess.card.enableFailed'),
               description: error.message,
               type: 'error',
             })
@@ -126,7 +128,7 @@ export function DatabasePublicAccessCard({
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not disable public access.',
+          title: t('publicAccess.card.disableFailed'),
           description: error.message,
           type: 'error',
         })
@@ -151,24 +153,23 @@ export function DatabasePublicAccessCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Public access</CardTitle>
+        <CardTitle>{t('publicAccess.card.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-foreground">
-              Expose to a host port
+              {t('publicAccess.card.expose')}
             </p>
             <p className="text-sm text-muted-foreground">
-              Lets a database GUI tool (pgAdmin, TablePlus, RedisInsight)
-              connect from your own machine.
+              {t('publicAccess.card.exposeHint')}
             </p>
           </div>
           <Switch
             checked={enabled}
             onCheckedChange={handleToggle}
             disabled={pending || (requiresNoAuthAck && !noAuthAcknowledged)}
-            aria-label="Publicly accessible"
+            aria-label={t('publicAccess.card.switchLabel')}
           />
         </div>
 
@@ -188,7 +189,7 @@ export function DatabasePublicAccessCard({
                   setNoAuthAcknowledged(checked === true)
                 }}
               />
-              I understand this database has no password.
+              {t('publicAccess.card.acknowledge')}
             </label>
           </>
         )}
@@ -196,13 +197,13 @@ export function DatabasePublicAccessCard({
         {!enabled && (
           <Field>
             <FieldLabel htmlFor="public-access-port">
-              Host port (optional)
+              {t('publicAccess.card.hostPort')}
             </FieldLabel>
             <Input
               id="public-access-port"
               type="number"
               inputMode="numeric"
-              placeholder="Auto-assign"
+              placeholder={t('publicAccess.card.autoAssign')}
               value={portInput}
               onChange={(e) => {
                 setPortInput(e.target.value)
@@ -211,7 +212,7 @@ export function DatabasePublicAccessCard({
               className="max-w-40"
             />
             <FieldDescription>
-              Leave blank to auto-assign a free port.
+              {t('publicAccess.card.portHint')}
             </FieldDescription>
             <PortHolderHint
               port={portInput}
@@ -234,7 +235,7 @@ export function DatabasePublicAccessCard({
         {!enabled && (
           <Field>
             <FieldLabel htmlFor="public-access-bind-address">
-              Network interface
+              {t('publicAccess.card.interface')}
             </FieldLabel>
             <Select
               value={bindAddressMode}
@@ -248,14 +249,13 @@ export function DatabasePublicAccessCard({
               <SelectContent>
                 {BIND_ADDRESS_MODES.map((value) => (
                   <SelectItem key={value} value={value}>
-                    {BIND_ADDRESS_LABELS[value]}
+                    {bindLabels[value]}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <FieldDescription>
-              Private is reachable only from this host. Public exposes it to any
-              network that can reach this host.
+              {t('publicAccess.card.interfaceHint')}
             </FieldDescription>
             {bindAddressMode === 'custom' && (
               <Input
@@ -276,10 +276,12 @@ export function DatabasePublicAccessCard({
           <div className="space-y-4">
             {database.public_bind_address ? (
               <p className="text-sm text-muted-foreground">
-                Bound to{' '}
-                {BIND_ADDRESS_LABELS[
-                  database.public_bind_address as BindAddressMode
-                ] ?? database.public_bind_address}
+                {t('publicAccess.card.boundTo', {
+                  address:
+                    bindLabels[
+                      database.public_bind_address as BindAddressMode
+                    ] ?? database.public_bind_address,
+                })}
               </p>
             ) : null}
             <Banner
@@ -305,7 +307,9 @@ export function DatabasePublicAccessCard({
                 ) : (
                   <CopyGlassIcon size="1.4em" />
                 )}
-                {copied ? 'Copied' : 'Copy'}
+                {copied
+                  ? t('publicAccess.card.copied')
+                  : t('publicAccess.card.copy')}
               </Button>
             </div>
           </div>

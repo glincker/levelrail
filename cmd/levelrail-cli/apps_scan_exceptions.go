@@ -25,6 +25,7 @@ func appsScanExceptionsUsage(prog string) string {
   %[1]s apps scan exceptions list <app>
   %[1]s apps scan exceptions add <app> --cve ID --owner NAME --reason TEXT --expires DATE|DURATION
   %[1]s apps scan exceptions remove <app> <id> [--yes]
+  %[1]s apps scan exceptions import <app> <file> --owner NAME --expires DATE|DURATION [--reason TEXT]
   %[1]s apps scan exceptions export <app> [--status S]   OpenVEX document of the accepted findings
 
 An exception lets one known vulnerability pass the scan gate of one app until it
@@ -94,6 +95,8 @@ func runAppsScanExceptions(prog string, args []string, stdout, stderr io.Writer,
 		return runScanExceptionsAdd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "remove", "rm":
 		return runScanExceptionsRemove(prog, args[1:], stdout, stderr, lookupEnv)
+	case "import":
+		return runScanExceptionsImport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "export":
 		return runScanExceptionsExport(prog, args[1:], stdout, stderr, lookupEnv)
 	default:

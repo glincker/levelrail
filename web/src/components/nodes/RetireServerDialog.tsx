@@ -87,13 +87,16 @@ const WAITING: Steps = {
   remove: 'waiting',
 }
 
-async function loadRetirePlan(nodeId: string): Promise<Loaded> {
+async function loadRetirePlan(
+  nodeId: string,
+  signal?: AbortSignal,
+): Promise<Loaded> {
   let node
   try {
-    node = await fetchNode(nodeId)
+    node = await fetchNode(nodeId, signal)
   } catch (err) {
     if (!(err instanceof ApiError && err.status === 404)) throw err
-    const rows = (await fetchNodeProvisions()).filter(
+    const rows = (await fetchNodeProvisions(signal)).filter(
       (p) => p.node_id === nodeId,
     )
     if (rows.length > 0 && rows.every((p) => p.status === 'destroyed')) {
@@ -101,7 +104,7 @@ async function loadRetirePlan(nodeId: string): Promise<Loaded> {
     }
     throw err
   }
-  const drain = await fetchNodeRetirePlan(nodeId)
+  const drain = await fetchNodeRetirePlan(nodeId, signal)
   const check = drain.retire
   if (!check) return 'unsupported'
   const plan = {
@@ -244,7 +247,7 @@ export default function RetireServerDialog({
   const planKey = ['node-retire-plan', nodeId]
   const query = useQuery({
     queryKey: planKey,
-    queryFn: () => loadRetirePlan(nodeId),
+    queryFn: ({ signal }) => loadRetirePlan(nodeId, signal),
     gcTime: 0,
     staleTime: Infinity,
     retry: false,

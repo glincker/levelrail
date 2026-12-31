@@ -96,7 +96,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 				parts = append(parts, v)
 			}
 		}
-		idemKey = idempotencyKey(lookupEnv, time.Now(), "promote", parts...)
+		idemKey = idempotencyKey(lookupEnv, "promote", parts...)
 	}
 	var replayed bool
 	var sentAt time.Time
@@ -280,7 +280,7 @@ Flags:
   --timeout duration         how long --wait waits
   --preview                 show what would change, don't apply it
   --dry-run                 alias for --preview
-  --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
+  --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id, none outside CI)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

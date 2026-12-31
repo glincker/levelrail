@@ -67,13 +67,14 @@ export function useGitHubConnectPoll(flow: GitHubConnectFlow | undefined) {
     queryKey: githubConnectKeys.poll(flow?.flow_id ?? ''),
     enabled: flow !== undefined,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await request<GitHubConnectPoll>(
         '/api/v1/github-connect/poll',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ flow_id: flow?.flow_id }),
+          signal,
         },
       )
       if (res.status === 'connected') refreshGitHubAccounts(queryClient)

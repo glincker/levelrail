@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { RestoreGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { useAiSessions, useDeleteAiSession } from '../queries/aiAssistant'
 import { formatAge } from '../lib/format'
@@ -30,6 +31,7 @@ export function AiChatHistoryMenu({
   activeSessionId: string | null
   onResume: (sessionId: string) => void
 }>) {
+  const { t } = useTranslation('panelCopy')
   const { data: sessions } = useAiSessions()
   const deleteSession = useDeleteAiSession()
   const tf = useActionFeedbackT()
@@ -40,12 +42,12 @@ export function AiChatHistoryMenu({
         render={<Button type="button" variant="outline" size="sm" />}
       >
         <RestoreGlassIcon size="1.4em" />
-        History
+        {t('chat.history')}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {sessions.length === 0 ? (
           <div className="px-2 py-1.5 text-sm text-muted-foreground">
-            No previous sessions yet.
+            {t('chat.noSessions')}
           </div>
         ) : (
           sessions.map((session, i) => (
@@ -59,8 +61,8 @@ export function AiChatHistoryMenu({
                 <RestoreGlassIcon size="1.4em" />
                 <span className="truncate">
                   {session.id === activeSessionId
-                    ? 'Current session'
-                    : 'Resume session'}{' '}
+                    ? t('chat.current')
+                    : t('chat.resume')}{' '}
                   <span className="text-muted-foreground">
                     · {formatAge(session.updated_at)}
                   </span>
@@ -81,7 +83,7 @@ export function AiChatHistoryMenu({
                 }}
               >
                 <TrashGlassIcon size="1.4em" />
-                Delete this session
+                {t('chat.delete')}
               </DropdownMenuItem>
             </div>
           ))

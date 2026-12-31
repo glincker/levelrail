@@ -1,8 +1,7 @@
+import { LoadError } from '@/components/LoadError'
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { EmptyState } from '@/components/ui/empty-state'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ActivityGlassIcon } from '@thesvg/ui-react'
@@ -52,13 +51,14 @@ function TimelineStrip({
   onOpenDeploy,
   onOpenLogs,
 }: StripProps) {
+  const { t } = useTranslation('statePlaceholders')
   const x = (pos: number) => pos * VIEW_W
   return (
     <svg
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       className="h-auto w-full"
       role="group"
-      aria-label="Health timeline"
+      aria-label={t('healthTimeline.title')}
     >
       <line
         x1={0}
@@ -89,7 +89,7 @@ function TimelineStrip({
           key={r.key}
           role="link"
           tabIndex={0}
-          aria-label={`${r.label}. Open logs.`}
+          aria-label={t('healthTimeline.openLogs', { label: r.label })}
           className="group cursor-pointer outline-none"
           onClick={onOpenLogs}
           onKeyDown={activateOnKey(onOpenLogs)}
@@ -118,7 +118,7 @@ function TimelineStrip({
           key={d.id}
           role="link"
           tabIndex={0}
-          aria-label={`${d.label}. Open deploy logs.`}
+          aria-label={t('healthTimeline.openDeployLogs', { label: d.label })}
           className="group cursor-pointer outline-none"
           onClick={() => onOpenDeploy(d.id)}
           onKeyDown={activateOnKey(() => onOpenDeploy(d.id))}
@@ -143,6 +143,7 @@ function TimelineStrip({
 }
 
 function Legend() {
+  const { t } = useTranslation('statePlaceholders')
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
@@ -150,25 +151,25 @@ function Legend() {
           className="size-2.5 rounded-full bg-emerald-500"
           aria-hidden="true"
         />
-        Deploy succeeded
+        {t('healthTimeline.legend.succeeded')}
       </li>
       <li className="flex items-center gap-1.5">
         <span
           className="size-2.5 rounded-full bg-destructive"
           aria-hidden="true"
         />
-        Deploy failed
+        {t('healthTimeline.legend.failed')}
       </li>
       <li className="flex items-center gap-1.5">
         <span className="size-2.5 rotate-45 bg-amber-500" aria-hidden="true" />
-        Container restarts
+        {t('healthTimeline.legend.restarts')}
       </li>
       <li className="flex items-center gap-1.5">
         <span
           className="h-2.5 w-4 rounded-sm bg-destructive/20"
           aria-hidden="true"
         />
-        Error window (failed deploy or crashloop)
+        {t('healthTimeline.legend.window')}
       </li>
     </ul>
   )
@@ -197,7 +198,9 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
         from: range.from.getTime(),
         to: range.to.getTime(),
       }),
-    [attemptsQuery.data, restartsQuery.data, range],
+    // Marker labels are translated, so rebuild them when the language changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [attemptsQuery.data, restartsQuery.data, range, t],
   )
 
   const isLoading = attemptsQuery.isPending
@@ -220,26 +223,21 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
   if (isLoading) {
     body = (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        Loading timeline...
+        {t('healthTimeline.loading')}
       </p>
     )
   } else if (hasError) {
     body = (
-      <div role="alert">
-        <EmptyState
-          kind="error"
-          icon={
-            <TriangleAlertGlassIcon className="size-5" aria-hidden="true" />
-          }
-          title={t('healthTimeline.loadError')}
-          description={t('healthTimeline.loadErrorHint')}
-        />
-      </div>
+      <LoadError
+        title={t('healthTimeline.loadError')}
+        error={attemptsQuery.error}
+        onRetry={() => void attemptsQuery.refetch()}
+      />
     )
   } else if (isEmpty) {
     body = (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        No deploys, restarts, or errors in this window.
+        {t('healthTimeline.empty')}
       </p>
     )
   } else {
@@ -253,14 +251,14 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
         />
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>{formatTimelineTime(range.from.getTime())}</span>
-          <span>now</span>
+          <span>{t('healthTimeline.now')}</span>
         </div>
         <p
           className="min-h-5 text-xs text-foreground"
           aria-live="polite"
           data-testid="timeline-caption"
         >
-          {hovered ?? 'Hover or focus a marker for details. Enter opens it.'}
+          {hovered ?? t('healthTimeline.hint')}
         </p>
       </>
     )
@@ -269,7 +267,7 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
   return (
     <section
       className="space-y-3 rounded-lg border border-border p-4"
-      aria-label="App health timeline"
+      aria-label={t('healthTimeline.sectionLabel')}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-1.5 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
@@ -277,10 +275,10 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
-          Health timeline
+          {t('healthTimeline.title')}
         </h2>
         <SegmentedControl
-          aria-label="Timeline range"
+          aria-label={t('healthTimeline.range')}
           value={rangeKey}
           onValueChange={setRangeKey}
           options={RANGES}
@@ -290,8 +288,7 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
       <Legend />
       {restartsUnavailable ? (
         <p className="text-xs text-muted-foreground">
-          Restart data is unavailable (telemetry may not be configured), so only
-          deploys are shown.
+          {t('healthTimeline.restartsUnavailable')}
         </p>
       ) : null}
     </section>

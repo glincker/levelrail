@@ -43,7 +43,7 @@ func registerVolumeSnapshotTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_volume_snapshot",
-		Description: "Without confirm, previews a rollback. With the volume name typed by the user as confirm and the previewed destroys, puts the volume back.",
+		Description: "Preview a volume rollback; applies only with the previewed destroys and confirm = volume name typed by the user.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in volumeRollbackInput) (*mcp.CallToolResult, apiclient.VolumeRollbackPreview, error) {
 		r, err := client.PreviewVolumeRollback(ctx, in.Volume, in.Snapshot)
 		if err == nil && in.Confirm != "" {

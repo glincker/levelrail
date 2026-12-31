@@ -342,6 +342,27 @@ func TestUnreadableServerNeverDeploysNow(t *testing.T) {
 	}
 }
 
+type failingHistoryPage struct{ *store.DB }
+
+func (failingHistoryPage) ListDeployAttemptsPage(context.Context, string, *store.DeployAttemptKey, int) ([]store.DeployAttempt, error) {
+	return nil, errors.New("history unavailable")
+}
+
+func TestUnreadableHistoryKeepsTheHeldDeploy(t *testing.T) {
+	rt, db, cookie := seedOfflineNodeApp(t)
+	id := waitForNode(t, rt, cookie)
+	setWorkerOnline(t, db)
+	readable := rt.deployAttempts
+	rt.deployAttempts = failingHistoryPage{db}
+	if got, why := rt.HeldDeployGate(context.Background(), attemptStatus(t, db, id), false); got != deploy.GateWait {
+		t.Fatalf("gate = %v %q, want wait", got, why)
+	}
+	rt.deployAttempts = readable
+	if got, why := rt.HeldDeployGate(context.Background(), attemptStatus(t, db, id), false); got != deploy.GateOpen {
+		t.Fatalf("gate once history is readable = %v %q, want open", got, why)
+	}
+}
+
 type failingAttemptSave struct{ DeploySafetyStore }
 
 func (failingAttemptSave) SaveDeployAttempt(context.Context, store.DeployAttempt) error {

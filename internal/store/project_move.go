@@ -293,6 +293,9 @@ func applyProjectMove(ctx context.Context, tx *sql.Tx, m ProjectMove, dest strin
 	if _, err := tx.ExecContext(ctx, `UPDATE projects SET org_id = ? WHERE id = ?`, dest, m.ProjectID); err != nil {
 		return fmt.Errorf("store: move project: set team: %w", err)
 	}
+	if err := revokeKeysOfMovingAppsTx(ctx, tx, dest, `service_name IN (SELECT name FROM desired_services WHERE project_id = ?)`, m.ProjectID); err != nil {
+		return fmt.Errorf("store: move project: %w", err)
+	}
 	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = ?2 WHERE service_name IN `+moveProjectApps, m.ProjectID, dest); err != nil {
 		return fmt.Errorf("store: move project: retag domains: %w", err)
 	}

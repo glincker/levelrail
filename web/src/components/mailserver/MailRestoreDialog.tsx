@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -84,13 +85,14 @@ export function MailRestoreDialog({
       focusBody
     >
       <div className="grid gap-4">
-        {dryError && (
-          <p role="alert" className="text-xs text-tone-danger">
-            {dryError instanceof EnvApiError && dryError.status === 409
-              ? t('restore.conflict')
-              : dryError.message}
-          </p>
-        )}
+        {dryError &&
+          (dryError instanceof EnvApiError && dryError.status === 409 ? (
+            <p role="alert" className="text-xs text-tone-danger">
+              {t('restore.conflict')}
+            </p>
+          ) : (
+            <LoadError error={dry.error} onRetry={() => void dry.refetch()} />
+          ))}
         {info && (
           <div className="space-y-2">
             <p className="text-xs text-tone-warning">{t('restore.warning')}</p>

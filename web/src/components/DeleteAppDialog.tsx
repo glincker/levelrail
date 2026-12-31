@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import type { DialogControl } from './dialogControl'
 import { useNavigate } from '@tanstack/react-router'
@@ -185,6 +186,12 @@ export function DeleteAppDialog({
           checked={deleteData}
           onCheckedChange={setDeleteData}
         />
+        {detail.isError ? (
+          <LoadError
+            error={detail.error}
+            onRetry={() => void detail.refetch()}
+          />
+        ) : null}
         {deleteData ? (
           <DeleteVolumeList app={name} volumes={detail.data?.volumes ?? []} />
         ) : null}

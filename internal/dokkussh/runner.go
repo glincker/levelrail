@@ -8,7 +8,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -16,11 +15,12 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/glincker/levelrail/internal/dockerssh"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // argRe is the only shape an argument may have, so a command line needs no
 // shell quoting: names and subcommands like config:export or postgres:links.
-var argRe = regexp.MustCompile(`^[a-z0-9][a-z0-9:_-]{0,80}$`)
+var argRe = lazyre.New(`^[a-z0-9][a-z0-9:_-]{0,80}$`)
 
 // readOnlySubcommands is every subcommand the importer may run, besides the
 // per-engine :list and :links reads checked in allowed.

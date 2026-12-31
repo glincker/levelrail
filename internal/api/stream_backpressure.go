@@ -38,3 +38,31 @@ func (d deadlineFlusher) Flush() {
 	d.flusher.Flush()
 	_ = d.rc.SetWriteDeadline(time.Time{})
 }
+
+// deadlineWriter gives every write its own deadline, so a slow but live peer can take a large
+// download for hours while a stalled one is cut. A slow source never trips it.
+type deadlineWriter struct {
+	rc      *http.ResponseController
+	w       http.ResponseWriter
+	timeout time.Duration
+}
+
+func newDeadlineWriter(w http.ResponseWriter, timeout time.Duration) deadlineWriter {
+	d := deadlineWriter{rc: http.NewResponseController(w), w: w, timeout: timeout}
+	_ = d.rc.SetWriteDeadline(time.Time{})
+	return d
+}
+
+func (d deadlineWriter) Write(p []byte) (int, error) {
+	_ = d.rc.SetWriteDeadline(time.Now().Add(d.timeout))
+	n, err := d.w.Write(p)
+	_ = d.rc.SetWriteDeadline(time.Time{})
+	return n, err
+}
+
+// Flush sends the buffered tail under the same deadline.
+func (d deadlineWriter) Flush() {
+	_ = d.rc.SetWriteDeadline(time.Now().Add(d.timeout))
+	_ = d.rc.Flush()
+	_ = d.rc.SetWriteDeadline(time.Time{})
+}

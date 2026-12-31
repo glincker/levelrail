@@ -209,7 +209,7 @@ func (f *DeleteFinalizer) removeAppNetworkOn(ctx context.Context, appID, nodeID 
 			}
 			f.logger.Info("application: removed app network", slog.String("app_id", appID), slog.String("node_id", nodeID), slog.String("network", name), slog.String("network_id", d.ID))
 		}
-		return nil
+		return f.removeUserNetworks(ctx, admin, ctrl, appID)
 	}
 	// Older agents create unlabeled networks. Those go only on the node that ran this app's
 	// service, by exact name; residual risk: a sibling's same-named unlabeled network there.

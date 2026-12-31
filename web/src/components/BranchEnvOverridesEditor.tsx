@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
@@ -39,9 +39,9 @@ import {
 import { LoadError } from './LoadError'
 
 const branchEnvOverrideSchema = z.object({
-  branchPattern: z.string().trim().min(1, 'Branch pattern is required'),
-  key: z.string().trim().min(1, 'Key is required'),
-  value: z.string().min(1, 'Value is required'),
+  branchPattern: z.string().trim().min(1, 'branchOverrides.patternRequired'),
+  key: z.string().trim().min(1, 'overrideForm.keyRequired'),
+  value: z.string().min(1, 'overrideForm.valueRequired'),
 })
 
 type BranchEnvOverrideFormValues = z.infer<typeof branchEnvOverrideSchema>
@@ -87,7 +87,7 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
         onSuccess: () => {
           reset({ branchPattern: '', key: '', value: '' })
           setSecret(false)
-          toast.add({ title: 'Branch env override saved.', type: 'success' })
+          toast.add({ title: t('branchOverrides.saved'), type: 'success' })
         },
       },
     )
@@ -100,15 +100,14 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <GitBranchGlassIcon className="size-5" />
-          Branch env overrides
+          {t('branchOverrides.title')}
         </CardTitle>
         <CardDescription>
-          Replaces one env var&apos;s value only when a preview is created from
-          a branch matching a pattern below (an exact branch name, or a shell
-          glob like <code className="font-mono">release/*</code>), winning over
-          both this app&apos;s own env and any unscoped preview env override.
-          Never touches this app&apos;s own running deploy, and a non-matching
-          branch inherits normally.
+          <Trans
+            t={t}
+            i18nKey="branchOverrides.description"
+            components={{ code: <code className="font-mono" /> }}
+          />
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -131,7 +130,7 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
                   {o.secret ? (
                     <span className="flex items-center gap-1 text-muted-foreground">
                       <LockGlassIcon className="size-5" />
-                      hidden
+                      {t('branchOverrides.hidden')}
                     </span>
                   ) : (
                     <span className="text-muted-foreground">{o.value}</span>
@@ -150,7 +149,10 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
                       branch: o.branchPattern,
                     })
                   }}
-                  aria-label={`Remove ${o.key} for ${o.branchPattern}`}
+                  aria-label={t('branchOverrides.removeAria', {
+                    key: o.key,
+                    branch: o.branchPattern,
+                  })}
                 >
                   <TrashGlassIcon className="size-5 text-muted-foreground" />
                 </Button>
@@ -166,7 +168,7 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
           <FieldGroup className="grid gap-3 sm:grid-cols-3 sm:items-start">
             <Field>
               <FieldLabel htmlFor="branch-env-pattern">
-                Branch or pattern
+                {t('branchOverrides.pattern')}
               </FieldLabel>
               <Input
                 id="branch-env-pattern"
@@ -179,14 +181,16 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
               />
               <FieldError
                 errors={
-                  formState.errors.branchPattern
-                    ? [formState.errors.branchPattern]
+                  formState.errors.branchPattern?.message
+                    ? [{ message: t(formState.errors.branchPattern.message) }]
                     : undefined
                 }
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="branch-env-key">Env var</FieldLabel>
+              <FieldLabel htmlFor="branch-env-key">
+                {t('overrideForm.envVar')}
+              </FieldLabel>
               <Input
                 id="branch-env-key"
                 className="font-mono"
@@ -200,23 +204,29 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
               <FieldProblem problem={keyProblem} />
               <FieldError
                 errors={
-                  formState.errors.key ? [formState.errors.key] : undefined
+                  formState.errors.key?.message
+                    ? [{ message: t(formState.errors.key.message) }]
+                    : undefined
                 }
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="branch-env-value">Value</FieldLabel>
+              <FieldLabel htmlFor="branch-env-value">
+                {t('overrideForm.value')}
+              </FieldLabel>
               <Input
                 id="branch-env-value"
                 type={secret ? 'password' : 'text'}
                 className="font-mono"
-                placeholder="branch-specific value"
+                placeholder={t('branchOverrides.valuePlaceholder')}
                 autoComplete="off"
                 {...register('value')}
               />
               <FieldError
                 errors={
-                  formState.errors.value ? [formState.errors.value] : undefined
+                  formState.errors.value?.message
+                    ? [{ message: t(formState.errors.value.message) }]
+                    : undefined
                 }
               />
             </Field>
@@ -229,7 +239,7 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
                 }}
               />
               <FieldLabel htmlFor="branch-env-secret">
-                Store encrypted (secret); never shown again once saved
+                {t('branchOverrides.secret')}
               </FieldLabel>
             </Field>
           </FieldGroup>
@@ -239,7 +249,9 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
               size="sm"
               disabled={setOverride.isPending || keyProblem !== null}
             >
-              {setOverride.isPending ? 'Saving...' : 'Save'}
+              {setOverride.isPending
+                ? t('overrideForm.saving')
+                : t('overrideForm.save')}
             </Button>
           </div>
           <EnvOverrideWarnings warnings={setOverride.data?.warnings} />

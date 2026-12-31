@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useTranslation } from 'react-i18next'
-import { WEEKDAY_LABEL, type CronFieldsValues } from '../lib/cronSchedule'
+import { weekdayLabel, type CronFieldsValues } from '../lib/cronSchedule'
 import { scheduleToCron } from '../lib/scheduleWords'
 import { CronWordsOffer } from './schedule/CronWordsOffer'
 
@@ -45,12 +45,18 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
   /** Set by forms that know their zone; enables a run preview for typed words. */
   timezone?: string
 }) {
+  const { t: tp } = useTranslation('panelCopy', { useSuspense: false })
   const { t } = useTranslation('backups', { useSuspense: false })
+  const { t: tShared, i18n } = useTranslation('uiShared', {
+    useSuspense: false,
+  })
   const [blurred, setBlurred] = useState(false)
   return (
     <>
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-frequency`}>Frequency</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-frequency`}>
+          {tp('more.frequency')}
+        </FieldLabel>
         <Controller
           control={control}
           name={'frequency' as never}
@@ -65,9 +71,9 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="daily">Daily</SelectItem>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="custom">Custom cron expression</SelectItem>
+                <SelectItem value="daily">{tShared('cron.daily')}</SelectItem>
+                <SelectItem value="weekly">{tShared('cron.weekly')}</SelectItem>
+                <SelectItem value="custom">{tShared('cron.custom')}</SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -76,7 +82,9 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
 
       {frequency === 'weekly' ? (
         <Field>
-          <FieldLabel htmlFor={`${idPrefix}-weekday`}>Day of week</FieldLabel>
+          <FieldLabel htmlFor={`${idPrefix}-weekday`}>
+            {tShared('cron.weekday')}
+          </FieldLabel>
           <Controller
             control={control}
             name={'weekday' as never}
@@ -91,11 +99,13 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(WEEKDAY_LABEL).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
+                  {Array.from({ length: 7 }, (_, day) => String(day)).map(
+                    (value) => (
+                      <SelectItem key={value} value={value}>
+                        {weekdayLabel(Number(value), i18n.language)}
+                      </SelectItem>
+                    ),
+                  )}
                 </SelectContent>
               </Select>
             )}
@@ -105,7 +115,9 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
 
       {frequency !== 'custom' ? (
         <Field>
-          <FieldLabel htmlFor={`${idPrefix}-time`}>Time</FieldLabel>
+          <FieldLabel htmlFor={`${idPrefix}-time`}>
+            {tShared('cron.time')}
+          </FieldLabel>
           <Input
             id={`${idPrefix}-time`}
             type="time"
@@ -117,7 +129,9 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
         </Field>
       ) : (
         <Field className="sm:col-span-2">
-          <FieldLabel htmlFor={`${idPrefix}-cron`}>Cron expression</FieldLabel>
+          <FieldLabel htmlFor={`${idPrefix}-cron`}>
+            {tShared('cron.expression')}
+          </FieldLabel>
           <Controller
             control={control}
             name={'customCron' as never}
@@ -156,8 +170,7 @@ export function CronScheduleFields<T extends FieldValues & CronFieldsValues>({
             }}
           />
           <FieldDescription>
-            Standard 5-field cron: minute hour day-of-month month day-of-week.{' '}
-            {t('scheduleWords.hint')}
+            {tp('more.cronHelp')} {t('scheduleWords.hint')}
           </FieldDescription>
           <FieldError
             errors={[

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"sort"
 	"strings"
 	"time"
 
@@ -115,27 +114,27 @@ func (rt *Router) commitDeployState(ctx context.Context, name, sha string) strin
 	if sha == "" || rt.deployAttempts == nil {
 		return ""
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	state := ""
+	err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
+		var found string
+		switch a.Status {
+		case store.DeployAttemptStatusSucceeded:
+			found = "deployed"
+		case store.DeployAttemptStatusQueued, store.DeployAttemptStatusRunning:
+			found = "in flight"
+		default:
+			return false
+		}
+		if a.CommitSHA == sha {
+			state = found
+		}
+		return true
+	})
 	if err != nil {
 		rt.logger.Warn("api: git push webhook: list attempts for dedupe failed", slog.String("error", err.Error()), slog.String("name", name))
 		return ""
 	}
-	sort.SliceStable(attempts, func(i, j int) bool { return attempts[i].StartedAt.After(attempts[j].StartedAt) })
-	for _, a := range attempts {
-		switch a.Status {
-		case store.DeployAttemptStatusSucceeded:
-			if a.CommitSHA == sha {
-				return "deployed"
-			}
-			return ""
-		case store.DeployAttemptStatusQueued, store.DeployAttemptStatusRunning:
-			if a.CommitSHA == sha {
-				return "in flight"
-			}
-			return ""
-		}
-	}
-	return ""
+	return state
 }
 
 // enqueueGitPushDeploy records the push as a queued attempt and returns

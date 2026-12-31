@@ -14,7 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// Environment variables that bound the client retry of 429 and 503.
+// Environment variables that bound the client retry of 429, 502, 503 and 504.
 const (
 	envRetryMax     = "LEVELRAIL_RETRY_MAX"      // retries after the first attempt, 0 disables
 	envRetryMaxWait = "LEVELRAIL_RETRY_MAX_WAIT" // total wait budget, seconds or a Go duration
@@ -65,11 +65,11 @@ var ciRunVars = []struct{ env, attemptEnv, prefix string }{
 	{"BUILD_TAG", "", "jenkins:"},
 }
 
-// idempotencyKey derives a stable Idempotency-Key from op, the parts, and the CI run:
-// the first of ciRunVars set, else the current minute (a double-click retry dedupes).
-func idempotencyKey(lookup func(string) (string, bool), now time.Time, op string, parts ...string) string {
+// idempotencyKey derives a stable Idempotency-Key from op, the parts, and the CI run (the first
+// of ciRunVars set). Outside CI it is empty, so a deliberate repeat of a command always runs.
+func idempotencyKey(lookup func(string) (string, bool), op string, parts ...string) string {
 	get := func(k string) string { v, _ := lookup(k); return strings.TrimSpace(v) }
-	run := now.UTC().Format("200601021504")
+	run := ""
 	for _, v := range ciRunVars {
 		if id := get(v.env); id != "" {
 			run = v.prefix + id
@@ -78,6 +78,9 @@ func idempotencyKey(lookup func(string) (string, bool), now time.Time, op string
 			}
 			break
 		}
+	}
+	if run == "" {
+		return ""
 	}
 	sum := sha256.Sum256([]byte(op + "\x00" + strings.Join(parts, "\x00") + "\x00" + run))
 	return "lr-" + hex.EncodeToString(sum[:16])

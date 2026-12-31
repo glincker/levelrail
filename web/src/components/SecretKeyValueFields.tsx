@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import {
   EyeGlassIcon,
@@ -24,6 +25,7 @@ import type { SecretKeyValueFormValues } from '@/lib/secretKeyValueSchema'
 // GET either could poll to learn the master key was configured after the
 // fact, so a page reload is what re-checks on next submit.
 export function SecretNotConfiguredCard({ title }: { title: string }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <Card>
       <CardHeader>
@@ -34,12 +36,8 @@ export function SecretNotConfiguredCard({ title }: { title: string }) {
       </CardHeader>
       <CardContent>
         <Alert variant="destructive">
-          <AlertTitle>Secrets are not configured on this server</AlertTitle>
-          <AlertDescription>
-            The control plane was started without APP_MASTER_KEY set, so it
-            cannot encrypt or store secret values. Set APP_MASTER_KEY and
-            restart the control plane to enable this.
-          </AlertDescription>
+          <AlertTitle>{t('secret.notConfigured')}</AlertTitle>
+          <AlertDescription>{t('secret.notConfiguredBody')}</AlertDescription>
         </Alert>
       </CardContent>
     </Card>
@@ -61,14 +59,15 @@ export function SecretAgeBadge({
   updatedAt: string | undefined
   stale: boolean | undefined
 }) {
+  const { t } = useTranslation('panelCopy')
   if (!updatedAt) return null
   return (
     <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span>Set {formatAge(updatedAt)}</span>
+      <span>{t('secret.set', { age: formatAge(updatedAt) })}</span>
       {stale ? (
         <Badge variant="warning">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          Needs rotation
+          {t('secret.needsRotation')}
         </Badge>
       ) : null}
     </span>
@@ -96,6 +95,7 @@ export function SecretKeyValueFields({
   revealValue: boolean
   onToggleReveal: () => void
 }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <FieldGroup
       className={
@@ -103,7 +103,7 @@ export function SecretKeyValueFields({
       }
     >
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-key`}>Key</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-key`}>{t('secret.key')}</FieldLabel>
         <Input
           id={`${idPrefix}-key`}
           className="font-mono"
@@ -116,20 +116,22 @@ export function SecretKeyValueFields({
         <FieldError errors={errors.key ? [errors.key] : undefined} />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-value`}>Value</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-value`}>
+          {t('secret.value')}
+        </FieldLabel>
         <div className="relative">
           <Input
             id={`${idPrefix}-value`}
             type={revealValue ? 'text' : 'password'}
             className="pr-9 font-mono"
-            placeholder="secret value"
+            placeholder={t('secret.valuePlaceholder')}
             autoComplete="off"
             {...register('value')}
           />
           <button
             type="button"
             onClick={onToggleReveal}
-            aria-label={revealValue ? 'Hide value' : 'Show value'}
+            aria-label={revealValue ? t('secret.hide') : t('secret.show')}
             aria-pressed={revealValue}
             className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
           >

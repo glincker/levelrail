@@ -160,5 +160,12 @@
       "stability": "Verificação de estabilidade",
       "drain": "Drenagem dos contêineres antigos"
     }
+  },
+  "drawerActions": {
+    "rollback": "Reverter para este",
+    "cancel": "Cancelar",
+    "promote": "Promover",
+    "redeploy": "Refazer deploy",
+    "compare": "Comparar"
   }
 }

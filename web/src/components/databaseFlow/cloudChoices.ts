@@ -1,12 +1,10 @@
 import type { NodeProviderResource } from '../../types/nodeProvision'
 
-// The providers worth offering, in display order. Others the API returns are
-// appended, missing ones are marked coming soon.
+// Display order for the providers the API returns; unknown ones are appended.
 const WANTED = ['aws', 'azure', 'gcp', 'oracle', 'hetzner', 'digitalocean']
 
 export interface CloudChoice {
   id: string
-  wired: boolean
   connected: boolean
 }
 
@@ -19,12 +17,9 @@ export function cloudChoices(
     ...WANTED,
     ...providers.map((p) => p.provider).filter((p) => !WANTED.includes(p)),
   ]
-  return ids.map((id) => {
+  return ids.flatMap((id) => {
     const p = byId.get(id)
-    return {
-      id,
-      wired: p !== undefined,
-      connected: p?.connected === true || p?.status === 'connected',
-    }
+    if (!p) return []
+    return [{ id, connected: p.connected === true || p.status === 'connected' }]
   })
 }

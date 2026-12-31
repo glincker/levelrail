@@ -51,17 +51,6 @@ To apply every app that waits, run `levelrail-cli apps apply --all`. It lists ea
 - It exits non-zero when an app failed, was denied or could not be checked. `APP_APPLY_ALL_CONCURRENCY` (default 4) limits how many apps are read at once.
 - Changes to shared variables are not seen as pending. Use `levelrail-cli shared-env set ... --apply` for those.
 
-### Drift report
-
-`levelrail-cli drift` lists saved changes that are not live yet and proxy routes that differ from the saved settings. Add `--app NAME` to check one app. It exits 2 when there is a finding.
-
-```bash
-levelrail-cli drift
-levelrail-cli drift fix <id>
-```
-
-`drift fix` restarts the app for a pending change, or writes the proxy routes again. A finding without `[fixable]` has to be handled by hand. The Status page shows the same list, and the API is `GET /api/v1/drift`. To compare one app with its last successful deploy, run `levelrail-cli apps drift NAME`.
-
 ### App timeline
 
 `GET /api/v1/apps/{name}/timeline?limit=50&before=<cursor>` merges recorded events (`restart`, `env_change`, `secret_change`, `config_change`, `scale`, `suspend`, `resume`, `freeze_override`) with deploy attempts (`deploy`, `rollback`, and `in_progress` for a running one), commit statuses Levelrail posted to the git forge (`commit_status`, from pipeline runs and MR or PR previews, with an optional `url` to the run or preview) and connection bindings (`connection_bound`), newest first. Status rows are kept for `retention.forge_status_days` (default 30, seeded from `APP_RETENTION_FORGE_STATUS_DAYS`). Each item has `id`, `at`, `kind`, `status`, `actor` (a user, `token:<name>`, or `system`), `title`, an optional `detail`, and for deploys `ref: { type: "deploy_attempt", id }`. Events carry env and secret key names and non-secret scalar from and to values only. Pass the previous page's `next_cursor` as `before`. CLI: `levelrail-cli apps timeline NAME`. MCP: `get_app_timeline`.
@@ -109,6 +98,17 @@ levelrail-cli apps secrets lock NAME KEY --locked=true
 - **Setting** declares the key as secret-backed on the app (the list `secret_env` shows). Deleting undeclares it. The value reaches the container on its next creation, so run `apps apply NAME` or pass `--apply`. The API is `PUT` and `DELETE /api/v1/apps/{name}/secrets/{key}`, with `?force=true` for a locked key. There is no batch endpoint, so a bulk import makes one call per key.
 - **Locks** guard against accidental overwrites: a locked secret cannot be changed from the dashboard or CLI until unlocked (`POST /api/v1/apps/{name}/secrets/{key}/lock` with `{ "locked": true }`). A lock does not change how the value is stored. The dashboard marks it with a **Locked** badge, and unlocking asks you to confirm (**Unlock secret**).
 - **Age.** Every secret records when it was last set, and is flagged stale at 90 days by default. `APP_SECRET_ROTATION_WARN_DAYS` changes the threshold cluster-wide. The dashboard shows "Set N days ago" and a **Needs rotation** badge, `apps secrets list` has `AGE` and `STALE` columns, and `levelrail-cli shared-env list --scope project|organization|environment --id ID` shows the same for shared variables. `GET /api/v1/system/doctor` includes a `stale_secrets` check across all apps and scopes.
+
+#### The commit at build time
+
+A build can stamp a version or a source map release with the commit being deployed. A Dockerfile opts in by declaring the argument:
+
+```dockerfile
+ARG LEVELRAIL_GIT_COMMIT
+RUN echo "$LEVELRAIL_GIT_COMMIT" > version.txt
+```
+
+A static build (`build.command`) gets `LEVELRAIL_GIT_COMMIT` in the environment of the command without declaring anything. The value is passed only when it is a git commit SHA and the `deploy.system_env` runtime setting is on. A value you set in `build.args` wins. A Dockerfile without the `ARG` gets the same build args as before. The branch is not available at build time.
 
 #### External secrets from HashiCorp Vault
 

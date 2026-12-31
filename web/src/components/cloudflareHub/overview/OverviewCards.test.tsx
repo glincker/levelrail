@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import { OverviewCards } from './OverviewCards'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
@@ -95,7 +97,7 @@ describe('OverviewCards', () => {
       }),
     )
     renderWithQueryI18n(<OverviewCards onSelectTab={vi.fn()} />)
-    expect(await screen.findByText('cloudflare.sync.tunnels')).toBeTruthy()
+    expect(await screen.findByText('Sync run')).toBeTruthy()
     expect(screen.queryByText(/tunnels tunnels/)).toBeNull()
     expect(screen.getByText(/www\.example\.com/)).toBeTruthy()
     expect(screen.queryByText(/cloudflare\.dns\.update/)).toBeNull()

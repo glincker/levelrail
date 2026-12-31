@@ -26,6 +26,7 @@ import { settlePasswordDue } from '../lib/passwordDue'
 import { clearSessionCache } from './shell'
 import { clearUserStorage } from '../lib/clearUserStorage'
 import { removeBrowserPushSubscription } from './pushSubscriptions'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AuthUser {
   username: string
@@ -177,11 +178,16 @@ export interface SessionLinkRedeem {
   switchAccount?: boolean
 }
 
-async function postSessionLink<T>(verb: string, body: object): Promise<T> {
+async function postSessionLink<T>(
+  verb: string,
+  body: object,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(`/api/v1/auth/session-links/${verb}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal: readSignal(signal),
   })
   if (!res.ok) {
     await throwAuthError(res, `session link ${verb} failed: ${res.status}`)
@@ -190,8 +196,8 @@ async function postSessionLink<T>(verb: string, body: object): Promise<T> {
 }
 
 // previewSessionLink asks the server whose account a link signs in to, without using it.
-export function previewSessionLink(token: string) {
-  return postSessionLink<SessionLinkPreview>('preview', { token })
+export function previewSessionLink(token: string, signal?: AbortSignal) {
+  return postSessionLink<SessionLinkPreview>('preview', { token }, signal)
 }
 
 // consumeSessionLink exchanges a one-time link for a session, same response shape as login.

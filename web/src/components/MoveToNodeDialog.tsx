@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { SetupLink } from '@/components/SetupLink'
 import { toast } from '@/components/ui/toast'
 import { useNodeListOptional } from '../queries/nodes'
 import {
@@ -237,7 +238,8 @@ export function MoveToNodeDialog({
           <>
             {noTargets ? (
               <p className="text-sm text-muted-foreground">
-                {t('move.noTargets')}
+                {t('move.noTargets')}{' '}
+                <SetupLink to="/nodes" labelKey="addServer" />
               </p>
             ) : (
               <RecommendFirstShell

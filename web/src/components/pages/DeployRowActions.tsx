@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { copyText } from '@/lib/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -17,11 +18,17 @@ export default function DeployRowActions({
   deployId,
 }: Readonly<{ name: string; deployId: string }>) {
   const { t } = useTranslation('pagesSites')
-  const { data } = useQuery(pagesDeploysQueryOptions(name))
+  const deploys = useQuery(pagesDeploysQueryOptions(name))
+  const data = deploys.data
   const promote = usePromoteDeploy(name)
   const [confirming, setConfirming] = useState(false)
   const [copied, setCopied] = useState(false)
   const entry = data?.find((d) => d.id === deployId)
+  if (deploys.isError && !data) {
+    return (
+      <LoadError error={deploys.error} onRetry={() => void deploys.refetch()} />
+    )
+  }
   if (!entry) return null
   const url = entry.url
   return (

@@ -50,7 +50,7 @@ func runAttentionFixAll(prog string, args []string, stdout, stderr io.Writer, lo
 			fs.BoolVar(&f.dryRun, "dry-run", false, "show the plan and change nothing")
 			fs.BoolVar(&f.yes, "yes", false, "run the plan")
 			fs.StringVar(&approved, "plan", "", "hash of the shown plan, required to run without a prompt")
-			fs.StringVar(&f.target, "target", "", "backup target id (default: the only configured target)")
+			fs.StringVar(&f.target, "target", "", "backup target id or name (default: the only configured target)")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			items, unread, err := attention.CollectReport(ctx, c)

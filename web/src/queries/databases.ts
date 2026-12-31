@@ -24,6 +24,7 @@ import {
   readErrorMessage,
 } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { IDEMPOTENCY_HEADER, withIdempotencyKey } from '../lib/idempotencyKey'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 import { summarizeDatabaseStatus } from '../lib/databaseStatus'
@@ -220,32 +221,38 @@ export interface CreateDatabaseRequest {
 export async function createDatabase(
   req: CreateDatabaseRequest,
 ): Promise<CreatedDatabase> {
-  const res = await fetch('/api/v1/databases', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as {
-      error?: string
-      message?: string
-      code?: string
-      fix?: { id: string; label: string }
-      request_id?: string
-      volumes?: ExistingVolumeInfo[]
-    } | null
-    if (res.status === 409 && body?.code === 'existing_volume') {
-      throw new ExistingVolumeError(body.error ?? '', body.volumes ?? [])
+  const body = JSON.stringify(req)
+  return withIdempotencyKey(`databases ${body}`, async (key) => {
+    const res = await fetch('/api/v1/databases', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        [IDEMPOTENCY_HEADER]: key,
+      },
+      body,
+    })
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as {
+        error?: string
+        message?: string
+        code?: string
+        fix?: { id: string; label: string }
+        request_id?: string
+        volumes?: ExistingVolumeInfo[]
+      } | null
+      if (res.status === 409 && body?.code === 'existing_volume') {
+        throw new ExistingVolumeError(body.error ?? '', body.volumes ?? [])
+      }
+      throw new ApiError(
+        res.status,
+        body?.message ?? body?.error ?? `create database failed: ${res.status}`,
+        body?.code
+          ? { code: body.code, fix: body.fix, requestId: body.request_id }
+          : undefined,
+      )
     }
-    throw new ApiError(
-      res.status,
-      body?.message ?? body?.error ?? `create database failed: ${res.status}`,
-      body?.code
-        ? { code: body.code, fix: body.fix, requestId: body.request_id }
-        : undefined,
-    )
-  }
-  return (await res.json()) as CreatedDatabase
+    return (await res.json()) as CreatedDatabase
+  })
 }
 
 // version_resolution is set only when an omitted or "latest" version was resolved.
@@ -353,10 +360,20 @@ async function startDatabase(name: string): Promise<DatabaseResource> {
 }
 
 export async function restartDatabase(name: string): Promise<DatabaseResource> {
-  return apiRequest<DatabaseResource>(
-    `/api/v1/databases/${encodeURIComponent(name)}/restart`,
-    { method: 'POST', fallbackMessage: 'restart database failed' },
-  )
+  const path = `/api/v1/databases/${encodeURIComponent(name)}/restart`
+  return withIdempotencyKey(path, async (key) => {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { [IDEMPOTENCY_HEADER]: key },
+    })
+    if (!res.ok) {
+      throw new ApiError(
+        res.status,
+        await readErrorMessage(res, `restart database failed: ${res.status}`),
+      )
+    }
+    return (await res.json()) as DatabaseResource
+  })
 }
 
 export function useStopDatabase() {

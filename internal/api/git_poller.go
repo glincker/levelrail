@@ -124,27 +124,23 @@ func (c gitPollConfig) backoff(failures int, retryAfter time.Duration) time.Dura
 
 // RunGitPoller periodically compares each git source's remote branch head
 // with what it last saw and queues a deploy when a webhook was missed. It
-// returns when ctx is cancelled. Builds never run here: a missed head is
-// queued like a webhook push and the deploy queue runs it.
+// returns at once and polls until ctx is cancelled. Builds never run here: a
+// missed head is queued like a webhook push and the deploy queue runs it.
 func (rt *Router) RunGitPoller(ctx context.Context) {
 	state := newGitPollState()
 	cfg := rt.gitPollConfig(ctx)
 	loop := footprint.Track("git-poller", cfg.Interval)
-	defer loop.Active()()
-	for {
+	context.AfterFunc(ctx, loop.Active())
+	// A disabled poller keeps this cheap tick so enabling it later needs no restart.
+	wait := func(context.Context) time.Duration { return max(cfg.Interval/4, time.Second) }
+	footprint.AfterVar(ctx, 0, wait, func(ctx context.Context) {
+		cfg = rt.gitPollConfig(ctx)
 		if cfg.Enabled {
 			start := time.Now()
 			rt.pollGitSourcesOnce(ctx, cfg, state, start)
 			loop.Observe(start, nil)
 		}
-		// A disabled poller keeps this cheap tick so enabling it later needs no restart.
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(max(cfg.Interval/4, time.Second)):
-		}
-		cfg = rt.gitPollConfig(ctx)
-	}
+	})
 }
 
 // pollGitSourcesOnce polls every due auto-deploy git source with bounded concurrency.

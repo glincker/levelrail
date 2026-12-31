@@ -294,6 +294,7 @@ func TestLeftoverSources_CoverEveryDomainTable(t *testing.T) {
 		"released_domains", "domain_limits", "domain_basic_auth", "domain_traffic_policies", "domain_moves", "domain_move_values",
 		"domain_maintenance", "domain_waf", "domain_error_page", "domain_search_visibility", "domain_tls_cert", "domain_acme_challenge",
 		"domain_auth_gate", "domain_client_certs", "domain_tuning", "domain_automation_runs", "domain_conditions_state", "domain_reach", "theauth_sso_domains",
+		"domain_key_gates", "domain_api_keys", "domain_api_key_usage",
 	}
 	files, err := filepath.Glob("../store/migrations/*.sql")
 	if err != nil || len(files) == 0 {

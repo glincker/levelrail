@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -132,10 +134,73 @@ func TestPreflightHostPortUsesSaveHolders(t *testing.T) {
 		{25003, nil, all, "a process on this host"},
 		{25001, &store.DesiredService{Name: "pinned", HostPort: &pinned}, all, ""},
 	} {
-		got, inUse, err := rt.hostPortHolder(ctx, "", tc.port, tc.existing, tc.visible)
+		got, inUse, err := rt.hostPortHolder(ctx, "", tc.port, tc.existing, tc.visible, true)
 		if err != nil || got != tc.want || inUse != (tc.want != "") {
 			t.Errorf("port %d: %q %v %v, want %q", tc.port, got, inUse, err, tc.want)
 		}
+	}
+}
+
+type volumeListingPruner struct{ DockerPruner }
+
+func (volumeListingPruner) LocalImageVolumes(context.Context, string) ([]string, error) {
+	return []string{"/var/lib/private"}, nil
+}
+
+// A tenant must not learn what listens on the server, its figures, or what its local images declare.
+func TestHandlePreflight_HidesHostDetailsFromTenants(t *testing.T) {
+	f := newTeamFixture(t)
+	f.rt.dockerPruner = volumeListingPruner{}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	dialed := ln.Addr().(*net.TCPAddr).Port
+	const listed, idle = 25003, 25004
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return []int{listed} }
+	t.Cleanup(func() { hostListeningPorts = prev })
+
+	tenant := f.cookies[store.TeamRoleDeveloper]
+	root := sessionCookieForTest(t, f.rt, storeUserWithAbilitiesForTest(t, f.db, "root@example.com", []string{AbilityRoot}).ID)
+	run := func(cookie *http.Cookie, port int) map[string]preflight.Check {
+		t.Helper()
+		body := fmt.Sprintf(`{"name":"fresh","project_id":%q,"environment_id":%q,"host_port":%d}`, projA, envA, port)
+		rec := serve(f.rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/preflight", body))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("preflight = %d %s", rec.Code, rec.Body.String())
+		}
+		var rep preflight.Report
+		if err := json.Unmarshal(rec.Body.Bytes(), &rep); err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]preflight.Check{}
+		for _, c := range rep.Checks {
+			out[c.ID] = c
+		}
+		return out
+	}
+
+	want := run(tenant, idle)["host_port"]
+	if want.Status != preflight.StatusWarn {
+		t.Errorf("idle port for a tenant = %+v, want a warning", want)
+	}
+	for _, port := range []int{dialed, listed} {
+		got := run(tenant, port)["host_port"]
+		if got.Status != want.Status || got.Reason != want.Reason {
+			t.Errorf("port %d for a tenant = %s %q, an idle one = %s %q", port, got.Status, got.Reason, want.Status, want.Reason)
+		}
+		if got := run(root, port)["host_port"]; got.Status != preflight.StatusFail {
+			t.Errorf("port %d for root = %+v, want a failure", port, got)
+		}
+	}
+	visible := func(portHolder) bool { return true }
+	if env := f.rt.preflightEnv(preflight.Request{}, nil, visible, false); env.ImageVolumes != nil || !env.HideHostNumbers {
+		t.Error("a tenant gets the image volumes or the host figures")
+	}
+	if env := f.rt.preflightEnv(preflight.Request{}, nil, visible, true); env.ImageVolumes == nil || env.HideHostNumbers {
+		t.Error("an instance member lost the image volumes or the host figures")
 	}
 }
 

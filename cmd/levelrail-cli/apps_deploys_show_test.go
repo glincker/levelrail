@@ -127,3 +127,18 @@ func TestPrintDeployResume(t *testing.T) {
 		})
 	}
 }
+
+func TestPrintDiagnosisDropsUnknownFailureBesideACause(t *testing.T) {
+	d := diagnosisResource{Failure: &apiclient.DeployFailure{Code: "unknown", Cause: "no class matched"}}
+	var alone bytes.Buffer
+	printDiagnosisHuman(&alone, d)
+	if !strings.Contains(alone.String(), "failure:  unknown") {
+		t.Fatalf("lone unknown failure hidden:\n%s", alone.String())
+	}
+	d.Causes = append(d.Causes, apiclient.DiagnosisCause{Code: "IMAGE_PULL_FAILED"})
+	var both bytes.Buffer
+	printDiagnosisHuman(&both, d)
+	if strings.Contains(both.String(), "failure:") {
+		t.Fatalf("unknown failure printed beside a cause:\n%s", both.String())
+	}
+}

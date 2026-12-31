@@ -65,7 +65,7 @@ export function EditUserAbilitiesDialog({
         onSuccess: () => {
           handleOpenChange(false)
           toast.add({
-            title: `${user.email}'s abilities updated.`,
+            title: t('editAbilities.saved', { email: user.email }),
             type: 'success',
           })
         },
@@ -82,7 +82,7 @@ export function EditUserAbilitiesDialog({
         controlled ? null : (
           <DialogTrigger render={<Button variant="outline" size="sm" />}>
             <PencilGlassIcon size="1.4em" />
-            Edit abilities
+            {t('editAbilities.open')}
           </DialogTrigger>
         )
       }
@@ -90,9 +90,11 @@ export function EditUserAbilitiesDialog({
     >
       <div className="grid gap-4">
         <ModalHeader>
-          <DialogTitle>Edit abilities for {user.email}</DialogTitle>
+          <DialogTitle>
+            {t('editAbilities.title', { email: user.email })}
+          </DialogTitle>
           <DialogDescription>
-            What this account can do on this control plane.
+            {t('editAbilities.description')}
           </DialogDescription>
         </ModalHeader>
 
@@ -129,14 +131,16 @@ export function EditUserAbilitiesDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('editAbilities.cancel')}
           </Button>
           <Button
             type="button"
             disabled={updateAbilities.isPending || abilities.length === 0}
             onClick={handleSave}
           >
-            {updateAbilities.isPending ? 'Saving...' : 'Save'}
+            {updateAbilities.isPending
+              ? t('editAbilities.saving')
+              : t('editAbilities.save')}
           </Button>
         </ModalFooter>
       </div>

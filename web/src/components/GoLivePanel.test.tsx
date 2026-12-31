@@ -11,8 +11,12 @@ import {
   ZoneHint,
 } from './AppsBaseDomainCard'
 import domainsEn from '../locales/en/domains.json'
+import statusFixEn from '../locales/en/statusFix.json'
 import type { GoLiveResult } from '../queries/goLive'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+const root = vi.hoisted(() => ({ value: true }))
+vi.mock('../hooks/useIsRoot', () => ({ useIsRoot: () => root.value }))
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -37,9 +41,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['domains'],
+  ns: ['domains', 'statusFix'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  resources: { en: { domains: domainsEn, statusFix: statusFixEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -218,6 +222,52 @@ describe('GoLivePanel', () => {
       />,
     )
     expect(screen.getByText(/was left alone/)).toBeInTheDocument()
+  })
+})
+
+describe('GoLivePanel certificate retry', () => {
+  afterEach(() => {
+    root.value = true
+    vi.unstubAllGlobals()
+  })
+
+  const failed = result({
+    state: 'failed',
+    steps: [{ id: 'certificate', state: 'failed' }],
+  })
+
+  it('shows a rate limit refusal as text', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.includes('/cert/renew')
+            ? res({ error: 'rate limited, try again later' }, 429)
+            : res(failed),
+        ),
+      ),
+    )
+    renderWith(<GoLivePanel app="web" domain="app.example.com" />)
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: statusFixEn.retryCert.button,
+      }),
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('rate limited')
+  })
+
+  it('offers no retry to a caller who is not root', () => {
+    root.value = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(res(failed))),
+    )
+    renderWith(
+      <GoLivePanel app="web" domain="app.example.com" initial={failed} />,
+    )
+    expect(
+      screen.queryByRole('button', { name: statusFixEn.retryCert.button }),
+    ).not.toBeInTheDocument()
   })
 })
 

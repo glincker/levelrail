@@ -4,6 +4,7 @@
 import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { offerEnvReload, putPlainEnv } from './sharedEnvRevision'
 import { scopePath, sharedEnvKeys, type SharedEnvScope } from './sharedEnv'
 import { useApiMutation } from './useApiMutation'
 
@@ -59,15 +60,19 @@ export function useForceSetSharedEnv(
   const queryClient = useQueryClient()
   return useApiMutation<Record<string, string>, Record<string, string>>({
     meta: { errorToast: false },
-    fn: async (vars) => {
-      return apiRequest<Record<string, string>>(
-        `${scopePath(scope, id)}/env?force=true`,
-        { method: 'PUT', body: vars, fallbackMessage: 'set shared env failed' },
-      )
-    },
+    fn: (vars) =>
+      putPlainEnv(
+        `${scopePath(scope, id)}/env`,
+        vars,
+        'set shared env failed',
+        '?force=true',
+      ),
     invalidate: [sharedEnvKeys.all],
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKey, updated)
+    },
+    onError: (error) => {
+      offerEnvReload(error, queryClient, queryKey)
     },
   })
 }

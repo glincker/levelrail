@@ -13,6 +13,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { useCloudAccountActions } from '../../hooks/useCloudAccountActions'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { LoadError } from '../LoadError'
 import { NodeHandoffDialog } from './NodeHandoffDialog'
 import {
   useConnectionProfiles,
@@ -390,7 +391,14 @@ function TrustedList() {
           {t('profiles.thisInstance', { key: list.data.self.keyId })}
         </p>
       ) : null}
-      {rows.length === 0 ? (
+      {list.isError ? (
+        <LoadError
+          error={list.error}
+          onRetry={() => {
+            void list.refetch()
+          }}
+        />
+      ) : rows.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           {t('profiles.trustedEmpty')}
         </p>
@@ -540,9 +548,12 @@ export function ConnectionProfilesSection() {
           {t('profiles.loading')}
         </p>
       ) : list.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {list.error.message}
-        </p>
+        <LoadError
+          error={list.error}
+          onRetry={() => {
+            void list.refetch()
+          }}
+        />
       ) : profiles.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('profiles.empty')}</p>
       ) : (

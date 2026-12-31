@@ -33,6 +33,7 @@ import {
   suggestDbName,
 } from './databaseSectionLogic'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { SetupLink } from '@/components/SetupLink'
 
 type Mode = 'new' | 'existing'
 
@@ -74,7 +75,8 @@ export function DatabaseSection({
   const listed = useDatabases().data
   const existing = Array.isArray(listed) ? listed : []
   const taken = existing.map((d) => d.name)
-  const target = useBackupTargetsOptional().data?.[0]
+  const targets = useBackupTargetsOptional().data
+  const target = targets?.[0]
   const info = [...registry, ...FALLBACK_ENGINES].find((e) => e.id === engine)
   const versions = useDatabaseVersions(engine ?? '').data?.versions ?? []
   const version = pickVersion(
@@ -248,6 +250,14 @@ export function DatabaseSection({
                       : t('importDatabase.backups')}
                   </span>
                 </label>
+              ) : null}
+              {canBackup && targets?.length === 0 ? (
+                <p className="text-sm">
+                  <SetupLink
+                    to="/settings/backup-targets"
+                    labelKey="addBackupTarget"
+                  />
+                </p>
               ) : null}
             </div>
           ) : null}

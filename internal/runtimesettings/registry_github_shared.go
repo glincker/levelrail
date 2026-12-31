@@ -2,7 +2,8 @@ package runtimesettings
 
 import (
 	"errors"
-	"regexp"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Shared public GitHub App for device flow sign in. Empty hides the option.
@@ -11,7 +12,7 @@ const (
 	KeyGitHubSharedAppSlug  = "git.github_shared_app_slug"
 )
 
-var gitHubSharedValue = regexp.MustCompile(`^[A-Za-z0-9._-]{0,100}$`)
+var gitHubSharedValue = lazyre.New(`^[A-Za-z0-9._-]{0,100}$`)
 
 func gitHubSharedCheck(v string) error {
 	// ref: 65659fc3c020

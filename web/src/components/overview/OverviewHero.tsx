@@ -12,6 +12,7 @@ import type { ReconcileCondition } from '../../types/deploy'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { computeDeployStages } from '../../lib/deployStages'
 import { ASLEEP_LABEL } from '../../lib/appStatus'
+import { statusText } from '../../lib/statusText'
 import { useAppAsleep } from '../../queries/appSleep'
 import { deriveHeroStatus, phaseWords } from './heroStatus'
 import { HeroActions } from './HeroActions'
@@ -67,10 +68,12 @@ export function OverviewHero({
   summary?: ReactNode
   domainCount?: number
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation('common')
   const { t: tAccess } = useTranslation('appAccess')
   const { t: tApp } = useTranslation('appOverview')
   const { t: tRows } = useTranslation('appRows')
+  useTranslation('statusText', { useSuspense: false })
   const asleep = useAppAsleep(app.name)
   const runningStage = latestAttempt
     ? computeDeployStages(latestAttempt, conditions, true).find(
@@ -122,7 +125,7 @@ export function OverviewHero({
                   label={
                     status.label === ASLEEP_LABEL
                       ? tRows('status.asleep')
-                      : status.label
+                      : statusText(status.label)
                   }
                   live={status.live}
                   title={status.title}
@@ -138,7 +141,7 @@ export function OverviewHero({
                     params={{ name: app.name, deployId: latestAttempt.id }}
                     className="text-xs whitespace-nowrap text-primary underline underline-offset-2 max-sm:hidden"
                   >
-                    Watch live
+                    {tp('more.watchLive')}
                   </Link>
                 ) : null}
               </div>

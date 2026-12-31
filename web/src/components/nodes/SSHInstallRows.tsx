@@ -1,7 +1,7 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,6 +17,7 @@ import {
   useSSHNodeProvisions,
   visibleSSHInstalls,
 } from '../../queries/nodeSSHProvision'
+import { SSHInstallActions } from './SSHInstallActions'
 
 const AddNodeWizard = lazy(() =>
   import('../AddNodeWizard').then((m) => ({ default: m.AddNodeWizard })),
@@ -75,15 +76,16 @@ export function SSHInstallRows() {
     )
       ? installs.error.message
       : null
+  const retry = () => void installs.refetch()
 
   return (
     <>
       {loadError ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {t('loadError', { message: loadError })}
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('loadError', { message: loadError })}
+          error={installs.error}
+          onRetry={retry}
+        />
       ) : null}
       {rows.length > 0 ? (
         <Card>
@@ -132,25 +134,11 @@ export function SSHInstallRows() {
                     </div>
                   ) : null}
                   {row.status === 'failed' ? (
-                    <span className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        writeAction
-                        onClick={() => setRetryName(row.name)}
-                      >
-                        {t('tryAgain')}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => dismiss(row.id)}
-                      >
-                        {t('dismiss')}
-                      </Button>
-                    </span>
+                    <SSHInstallActions
+                      id={row.id}
+                      onRetry={() => setRetryName(row.name)}
+                      onDismiss={() => dismiss(row.id)}
+                    />
                   ) : null}
                 </li>
               ))}

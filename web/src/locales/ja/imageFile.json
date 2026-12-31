@@ -11,5 +11,8 @@
   "loaded": "{{ref}} を読み込みました",
   "name": "アプリ名",
   "port": "コンテナポート",
-  "create": "アプリを作成"
+  "create": "アプリを作成",
+  "progress": "アップロード中: {{percent}}%",
+  "processing": "処理中...",
+  "cancel": "キャンセル"
 }

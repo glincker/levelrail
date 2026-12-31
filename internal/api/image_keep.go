@@ -753,6 +753,22 @@ func (rt *Router) keptImageUses(ctx context.Context) ([]keptUse, error) {
 		return nil, err
 	}
 	records := rt.localImageRecords(ctx)
+	names := make([]string, len(services))
+	for i, svc := range services {
+		names[i] = svc.Name
+	}
+	attemptsOf := map[string][]store.DeployAttempt{}
+	if len(names) > 0 {
+		if attemptsOf, err = rt.imageAttempts(ctx, names); err != nil {
+			return nil, err
+		}
+	}
+	var pinsOf map[string][]store.RollbackPin
+	if rt.deployGate != nil {
+		if pinsOf, err = rt.deployGate.ListRollbackPinsForServices(ctx, names); err != nil {
+			return nil, fmt.Errorf("list rollback pins: %w", err)
+		}
+	}
 	var out []keptUse
 	add := func(app, image string, digests ...string) {
 		digests = slices.DeleteFunc(digests, func(d string) bool { return d == "" })
@@ -764,10 +780,7 @@ func (rt *Router) keptImageUses(ctx context.Context) ([]keptUse, error) {
 		}
 	}
 	for _, svc := range services {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
-		if err != nil {
-			return nil, fmt.Errorf("list deploys of %s: %w", svc.Name, err)
-		}
+		attempts := attemptsOf[svc.Name]
 		digest, _ := runningDigest(ctx, svc, attempts, records)
 		add(svc.Name, svc.Image, digest)
 		for _, image := range waiting[svc.Name] {
@@ -798,14 +811,7 @@ func (rt *Router) keptImageUses(ctx context.Context) ([]keptUse, error) {
 			}
 			add(svc.Name, a.Image, a.ImageDigest, docker.ImageDigestOf(a.Image))
 		}
-		if rt.deployGate == nil {
-			continue
-		}
-		pins, err := rt.deployGate.ListRollbackPins(ctx, svc.Name)
-		if err != nil {
-			return nil, fmt.Errorf("list rollback pins of %s: %w", svc.Name, err)
-		}
-		for _, p := range pins {
+		for _, p := range pinsOf[svc.Name] {
 			add(svc.Name, p.Image, deployed[p.DeployAttemptID], docker.ImageDigestOf(p.Image))
 		}
 	}

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -177,9 +178,61 @@ func localRolloutOutcome(attempt deployAttemptResource, conditions []conditionRe
 	return rolloutOutcome{state: "pending"}
 }
 
+// deployPollPage is how many of the newest attempts a wait or follow loop reads.
+const deployPollPage = 20
+
+// rolloutHistoryMaxPages bounds the search for the attempt before the waited one.
+const rolloutHistoryMaxPages = 100
+
+// rolloutAttempt reads the waited attempt with one request: the newest page, or
+// the attempt itself once it is known to be older than that page.
+func rolloutAttempt(ctx context.Context, client deployAttemptFetcher, name, id string, offPage *bool) (deployAttemptResource, []deployAttemptResource, string, error) {
+	var none deployAttemptResource
+	if !*offPage {
+		rows, next, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: deployPollPage})
+		if err != nil {
+			return none, nil, "", fmt.Errorf("list deploy attempts for app %q: %w", name, err)
+		}
+		if a, ok := findDeployAttempt(rows, id); ok {
+			return a, rows, next, nil
+		}
+		if id == "" {
+			return none, nil, "", nil
+		}
+		*offPage = true
+	}
+	a, err := client.GetDeploy(ctx, name, id)
+	if isAPINotFound(err) {
+		return none, nil, "", nil
+	}
+	if err != nil {
+		return none, nil, "", fmt.Errorf("get deploy %q for app %q: %w", id, name, err)
+	}
+	return a, nil, "", nil
+}
+
+// rolloutHistory extends rows until it holds the attempt before id. A failed
+// read keeps what there is, which only changes the success wording.
+func rolloutHistory(ctx context.Context, client deployAttemptFetcher, name, id string, rows []deployAttemptResource, next string) []deployAttemptResource {
+	cursor := next
+	// rows is nil when the attempt was read on its own, so the search starts at the newest page.
+	for more, pages := rows == nil || next != "", 0; more && pages < rolloutHistoryMaxPages; more, pages = cursor != "", pages+1 {
+		if i := slices.IndexFunc(rows, func(a deployAttemptResource) bool { return a.ID == id }); i >= 0 && i+1 < len(rows) {
+			break
+		}
+		page, n, err := client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: deployPollPage, Cursor: cursor})
+		if err != nil {
+			break
+		}
+		rows, cursor = append(rows, page...), n
+	}
+	return rows
+}
+
 // Both resources are fetched each poll so convergence is checked against this exact attempt.
 type deployAttemptFetcher interface {
-	ListDeployAttempts(ctx context.Context, name string) ([]deployAttemptResource, error)
+	ListDeployAttemptsPage(ctx context.Context, name string, f apiclient.DeployAttemptFilter) ([]deployAttemptResource, string, error)
+	GetDeploy(ctx context.Context, name, deployID string) (deployAttemptResource, error)
 	GetDeployStatus(ctx context.Context, name string) ([]conditionResource, error)
 }
 
@@ -211,16 +264,16 @@ func waitForRollout(ctx context.Context, client deployAttemptFetcher, config rol
 		}
 	}
 
+	offPage := false
 	for {
-		attempts, err := client.ListDeployAttempts(ctx, config.Name)
+		attempt, attempts, next, err := rolloutAttempt(ctx, client, config.Name, config.AttemptID, &offPage)
 		if err != nil {
-			if err := retry(fmt.Errorf("list deploy attempts for app %q: %w", config.Name, err)); err != nil {
+			if err := retry(err); err != nil {
 				return rolloutOutcome{state: "pending"}, err
 			}
 			continue
 		}
-		attempt, found := findDeployAttempt(attempts, config.AttemptID)
-		if !found {
+		if attempt.ID == "" {
 			if config.AttemptID != "" {
 				return rolloutOutcome{}, fmt.Errorf("deploy attempt %q not found for app %q", config.AttemptID, config.Name)
 			}
@@ -246,6 +299,7 @@ func waitForRollout(ctx context.Context, client deployAttemptFetcher, config rol
 					timeline = resp.Items
 				}
 			}
+			attempts = rolloutHistory(ctx, client, config.Name, attempt.ID, attempts, next)
 			outcome.result = summarizeRollout(attempts, attempt, outcome.condition, timeline)
 		}
 		if config.OnTick != nil {

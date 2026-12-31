@@ -1,0 +1,78 @@
+{
+  "stage": {
+    "build": "Build",
+    "rollout": "Publicação",
+    "readiness": "Prontidão",
+    "healthCheck": "Verificação de saúde",
+    "cutover": "Troca",
+    "cleanup": "Limpeza"
+  },
+  "detail": {
+    "prebuilt": "Usando uma imagem pronta; nenhuma etapa de build foi executada.",
+    "buildFailed": "O build falhou antes de a publicação começar.",
+    "notTracked": "Não registrado para tentativas anteriores: o status de reconciliação reflete apenas o estado atual do aplicativo.",
+    "neverHealthy": "O novo contêiner nunca passou na verificação de saúde."
+  },
+  "hints": {
+    "npm-registry-auth": {
+      "title": "O registro de pacotes rejeitou as credenciais",
+      "hint": "Adicione ou atualize o login em Registros de pacotes nas configurações de credenciais de registro e implante novamente."
+    },
+    "npm-dependency-not-found": {
+      "title": "Não foi possível resolver uma dependência",
+      "hint": "Confirme o nome e a versão do pacote no package.json e se o registro privado está acessível."
+    },
+    "pip-dependency-not-found": {
+      "title": "Não foi possível resolver uma dependência Python",
+      "hint": "Confirme o nome e a versão fixada do pacote e se a URL do índice está acessível."
+    },
+    "node-heap-oom": {
+      "title": "O build ficou sem memória",
+      "hint": "O processo de build esgotou a memória disponível. Aumente a memória do nó de build ou reduza uma etapa pesada."
+    },
+    "go-runtime-oom": {
+      "title": "O build ficou sem memória",
+      "hint": "O build do Go esgotou a memória disponível. Aumente a memória do nó de build."
+    },
+    "disk-space": {
+      "title": "O nó de build ficou sem espaço em disco",
+      "hint": "Libere espaço no nó de build ou reduza o tamanho do cache ou do contexto."
+    },
+    "registry-auth": {
+      "title": "O registro de contêineres rejeitou as credenciais",
+      "hint": "Verifique a credencial de registro deste aplicativo e se o token tem acesso de leitura (e de escrita para envios)."
+    },
+    "image-not-found": {
+      "title": "Imagem ou tag não encontrada",
+      "hint": "Confirme se o nome e a tag da imagem existem no registro (erro em uma linha FROM ou tag nunca enviada)."
+    },
+    "dockerfile-path": {
+      "title": "Dockerfile ou contexto de build não encontrado",
+      "hint": "Verifique o caminho do Dockerfile e o diretório de contexto no app.yaml (caminhos relativos à raiz do repositório)."
+    },
+    "oom-killed": {
+      "title": "O contêiner foi encerrado por falta de memória",
+      "hint": "Aumente o limite de memória no app.yaml (resources.memory) ou reduza o uso de memória na inicialização."
+    },
+    "missing-env-var": {
+      "title": "Falta uma variável de ambiente obrigatória",
+      "hint": "Adicione a variável na página Environment (ou marque-a como obrigatória no app.yaml) e implante novamente."
+    },
+    "port-mismatch": {
+      "title": "Porta incompatível",
+      "hint": "Garanta que o aplicativo escute na porta declarada no app.yaml (em 0.0.0.0, não 127.0.0.1) e que nada mais a use."
+    },
+    "health-check-timeout": {
+      "title": "A verificação de saúde nunca passou",
+      "hint": "Verifique se o caminho de prontidão retorna 2xx logo após iniciar e aumente o tempo limite se o aplicativo demorar."
+    },
+    "dependency-install": {
+      "title": "A instalação de dependências falhou",
+      "hint": "Verifique o lockfile e as versões e se o nó de build alcança o registro de pacotes."
+    },
+    "permission-denied": {
+      "title": "Uma etapa do build teve erro de permissão",
+      "hint": "Verifique o dono e as permissões dos arquivos e as instruções USER no Dockerfile."
+    }
+  }
+}

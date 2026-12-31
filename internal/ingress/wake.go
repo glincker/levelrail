@@ -36,7 +36,9 @@ type WakeRoute struct {
 	AuthGate  *AuthGate
 	// PreviewGuest works as on an awake route.
 	PreviewGuest *AuthGate
-	Abuse        *AbusePolicy
+	// AppKey works as on an awake route.
+	AppKey *AuthGate
+	Abuse  *AbusePolicy
 	// FrontPolicy is the host's shield, redirect, geo and header rules when CachePolicy is unset.
 	FrontPolicy *RoutePolicy
 	// Stable makes this the wake chain of the app's switch route (stable_route.go).
@@ -72,7 +74,7 @@ func (r WakeRoute) handlers() ([]any, error) {
 	// The hook answers the waking page (503) or the 307 replay itself, so its
 	// response passes through untouched.
 	wake := []any{NewPlatformProbeHandler()}
-	if r.BasicAuth == nil && r.AuthGate == nil {
+	if r.BasicAuth == nil && r.AuthGate == nil && r.AppKey == nil {
 		wake = append(wake, asleepBotRoutes(r.Hidden))
 	}
 	wake = append(wake, RewriteHandler{Handler: "rewrite", URI: WakePath, Method: "GET"}, proxy)
@@ -87,8 +89,8 @@ func (r WakeRoute) handlers() ([]any, error) {
 		// Marks what got past the checks in front, as an awake route does.
 		handle = append([]any{ReachedAppHandler{Handler: "levelrail_reached_app"}}, handle...)
 	}
-	// Same order as an awake route: WAF and rate limit, basic auth, auth gate.
-	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest)
+	// Same order as an awake route: WAF and rate limit, basic auth, auth gate, app key.
+	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest, r.AppKey)
 	if err != nil {
 		return nil, err
 	}

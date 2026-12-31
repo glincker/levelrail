@@ -38,28 +38,28 @@ Pick the line that fits where you are posting.
 
 | Image | Where |
 | --- | --- |
-| [Your own Vercel. On your server.](/assets/og-home.png) 1200x630 | Link previews, the default |
-| [Push to git. Get a running app.](/assets/brand/social/headline-push-1200x630.jpg) 1200x630 | Link previews, the plain version |
-| [One command. Your own cloud.](/assets/og/install.jpg) 1200x630 | Install guides |
-| [Leaving Coolify? Bring your apps.](/assets/og/migrate.jpg) 1200x630 | Migration posts |
-| [690+ templates. One click each.](/assets/og/templates.jpg) 1200x630 | Template posts |
-| [Canary deploys, no service mesh.](/assets/og/canary.jpg) 1200x630 | Deploy strategy posts |
-| [Idle apps sleep. Requests wake.](/assets/og/sleep.jpg) 1200x630 | Resource and cost posts |
-| [Ask your server what broke.](/assets/og/mcp.jpg) 1200x630 | AI and MCP posts |
+| [Your own Vercel. On your server.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og-home.png) 1200x630 | Link previews, the default |
+| [Push to git. Get a running app.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/headline-push-1200x630.jpg) 1200x630 | Link previews, the plain version |
+| [One command. Your own cloud.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og/install.jpg) 1200x630 | Install guides |
+| [Leaving Coolify? Bring your apps.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og/migrate.jpg) 1200x630 | Migration posts |
+| [690+ templates. One click each.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og/templates.jpg) 1200x630 | Template posts |
+| [Canary deploys, no service mesh.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og/canary.jpg) 1200x630 | Deploy strategy posts |
+| [Idle apps sleep. Requests wake.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og/sleep.jpg) 1200x630 | Resource and cost posts |
+| [Ask your server what broke.](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og/mcp.jpg) 1200x630 | AI and MCP posts |
 
-<img src="/assets/og-home.png" alt="Levelrail social card: Your own Vercel. On your server." loading="lazy" style="width:100%;border-radius:8px" />
+<img src="https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/og-home.png" alt="Levelrail social card: Your own Vercel. On your server." loading="lazy" style="width:100%;border-radius:8px" />
 
 ### Sizes per platform
 
 | Platform | Image |
 | --- | --- |
-| GitHub social preview | [1280x640](/assets/brand/social/github-social-1280x640.jpg) |
-| X card | [1200x675](/assets/brand/social/twitter-card-1200x675.jpg) |
-| X header | [1500x500](/assets/brand/social/x-header-1500x500.jpg) |
-| LinkedIn banner | [1584x396](/assets/brand/social/linkedin-banner-1584x396.jpg) |
-| Product Hunt gallery | [1270x760](/assets/brand/social/producthunt-gallery-1270x760.jpg) |
-| dev.to cover | [1000x420](/assets/brand/social/devto-cover-1000x420.jpg) |
-| Square (Instagram, Discord) | [1080x1080](/assets/brand/social/square-1080x1080.jpg) |
+| GitHub social preview | [1280x640](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/github-social-1280x640.jpg) |
+| X card | [1200x675](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/twitter-card-1200x675.jpg) |
+| X header | [1500x500](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/x-header-1500x500.jpg) |
+| LinkedIn banner | [1584x396](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/linkedin-banner-1584x396.jpg) |
+| Product Hunt gallery | [1270x760](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/producthunt-gallery-1270x760.jpg) |
+| dev.to cover | [1000x420](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/devto-cover-1000x420.jpg) |
+| Square (Instagram, Discord) | [1080x1080](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/social/square-1080x1080.jpg) |
 
 ## Badges
 

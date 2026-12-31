@@ -63,7 +63,7 @@ type Service struct {
 	store  Store
 	lookup func(string) (string, bool)
 	defs   []Definition
-	index  map[string]Definition
+	index  map[string]*Definition
 	// live follows the global registry, so a setting registered after New (a cleanup target) still resolves.
 	live bool
 
@@ -103,32 +103,32 @@ func New(s Store, lookup func(string) (string, bool)) *Service {
 
 type registrySnapshot struct {
 	defs []Definition
-	idx  map[string]Definition
+	idx  map[string]*Definition
 }
 
 var shared atomic.Pointer[registrySnapshot]
 
 // sharedSnapshot is one read-only copy of the registry for every live Service; a private copy each cost about 0.5 MB.
-func sharedSnapshot() ([]Definition, map[string]Definition) {
+func sharedSnapshot() ([]Definition, map[string]*Definition) {
 	if cur := shared.Load(); cur != nil && len(cur.defs) == registryLen() {
 		return cur.defs, cur.idx
 	}
-	defs := Definitions()
-	next := &registrySnapshot{defs: defs[:len(defs):len(defs)], idx: indexOf(defs)}
+	defs := registeredDefinitions()
+	next := &registrySnapshot{defs: defs, idx: indexOf(defs)}
 	shared.Store(next)
 	return next.defs, next.idx
 }
 
-func indexOf(defs []Definition) map[string]Definition {
-	idx := make(map[string]Definition, len(defs))
-	for _, d := range defs {
-		idx[d.Key] = d
+func indexOf(defs []Definition) map[string]*Definition {
+	idx := make(map[string]*Definition, len(defs))
+	for i := range defs {
+		idx[defs[i].Key] = &defs[i]
 	}
 	return idx
 }
 
 // snapshot returns the definitions and index, refreshing them first when the global registry grew.
-func (s *Service) snapshot() ([]Definition, map[string]Definition) {
+func (s *Service) snapshot() ([]Definition, map[string]*Definition) {
 	if s.live && registryLen() != len(s.defsLocked()) {
 		defs, idx := sharedSnapshot()
 		s.mu.Lock()
@@ -151,7 +151,7 @@ func NewWithDefinitions(s Store, lookup func(string) (string, bool), defs []Defi
 	return newService(s, lookup, defs, indexOf(defs))
 }
 
-func newService(s Store, lookup func(string) (string, bool), defs []Definition, idx map[string]Definition) *Service {
+func newService(s Store, lookup func(string) (string, bool), defs []Definition, idx map[string]*Definition) *Service {
 	if lookup == nil {
 		lookup = os.LookupEnv
 	}
@@ -179,8 +179,10 @@ func (s *Service) definition(key string) (Definition, bool) {
 		return Definition{}, false
 	}
 	_, idx := s.snapshot()
-	d, ok := idx[key]
-	return d, ok
+	if d, ok := idx[key]; ok {
+		return *d, true
+	}
+	return Definition{}, false
 }
 
 func (s *Service) load(ctx context.Context) (map[string]store.RuntimeSettingRow, error) {

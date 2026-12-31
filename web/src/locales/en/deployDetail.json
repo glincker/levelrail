@@ -105,7 +105,9 @@
     "polling": "Live stream unavailable. Refreshing every 3s.",
     "closed": "Deploy finished. Live stream closed.",
     "connecting": "Connecting",
-    "logComplete": "Build log complete. Waiting for the app to be healthy."
+    "logComplete": "Build log complete. Waiting for the app to be healthy.",
+    "running": "running {{elapsed}}",
+    "runningUsual": "running {{elapsed}}, usually about {{usual}}"
   },
   "build": {
     "source": "Source",
@@ -686,5 +688,12 @@
       "database_unreachable": "The database could not be reached.",
       "unknown": "The comparison is not available."
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "Rollback triggered.",
+    "redeploying": "Redeploying {{image}}.",
+    "causeTitle": "Likely cause and fix",
+    "viewLogs": "View full logs",
+    "rollbackLastGood": "Roll back to last good"
   }
 }

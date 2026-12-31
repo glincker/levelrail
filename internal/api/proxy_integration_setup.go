@@ -126,6 +126,13 @@ func (rt *Router) planProxySetup(ctx context.Context, deps *proxyIntegrationDeps
 	if err != nil {
 		return proxySetupPlan{}, nil, err
 	}
+	if !ingress.TLSTerminatedUpstream {
+		if keyed, err := rt.anyKeyGateEnabled(ctx); err != nil {
+			return proxySetupPlan{}, nil, err
+		} else if keyed {
+			return proxySetupPlan{}, &proxyConflict{Code: proxyCodeKeyGate, Error: keyGateUpstreamTLSMessage}, nil
+		}
+	}
 	if c := rt.checkSetupUpstreams(deps, det, ingress.PrimaryDomain != ""); c != nil {
 		return proxySetupPlan{}, c, nil
 	}

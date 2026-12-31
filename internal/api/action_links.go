@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"sort"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -42,28 +41,29 @@ func (rt *Router) rollbackTargetFor(ctx context.Context, app, failedID string) (
 	if err != nil {
 		return "", "", errNoRollbackTarget
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, app)
+	var failed *store.DeployAttempt
+	err = rt.walkDeployAttempts(ctx, app, func(a store.DeployAttempt) bool {
+		if failed == nil {
+			if a.ID != failedID {
+				return false
+			}
+			failed = &a
+			return unpinnedRef(a.Image) != unpinnedRef(svc.Image)
+		}
+		if a.ID != failed.ID && a.Status == store.DeployAttemptStatusSucceeded && a.Image != "" &&
+			a.StartedAt.Before(failed.StartedAt) && unpinnedRef(a.Image) != unpinnedRef(svc.Image) {
+			id, image = a.ID, a.Image
+			return true
+		}
+		return false
+	})
 	if err != nil {
 		return "", "", err
 	}
-	sort.SliceStable(attempts, func(i, j int) bool { return attempts[i].StartedAt.After(attempts[j].StartedAt) })
-	var failed *store.DeployAttempt
-	for i := range attempts {
-		if attempts[i].ID == failedID {
-			failed = &attempts[i]
-			break
-		}
-	}
-	if failed == nil || unpinnedRef(failed.Image) != unpinnedRef(svc.Image) {
+	if id == "" {
 		return "", "", errNoRollbackTarget
 	}
-	for _, a := range attempts {
-		if a.ID != failed.ID && a.Status == store.DeployAttemptStatusSucceeded && a.Image != "" &&
-			a.StartedAt.Before(failed.StartedAt) && unpinnedRef(a.Image) != unpinnedRef(svc.Image) {
-			return a.ID, a.Image, nil
-		}
-	}
-	return "", "", errNoRollbackTarget
+	return id, image, nil
 }
 
 // withTarget fills the rollback target on a verified link; mute links pass through.

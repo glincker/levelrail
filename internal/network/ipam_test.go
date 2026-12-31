@@ -4,6 +4,8 @@ import (
 	"errors"
 	"net/netip"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 func addrs(ss ...string) []netip.Addr {
@@ -217,5 +219,9 @@ func TestDefaultMeshCIDR_IsUsable(t *testing.T) {
 	}
 	if !DefaultMeshCIDR.Addr().IsPrivate() {
 		t.Errorf("DefaultMeshCIDR %s is not in RFC 1918 space", DefaultMeshCIDR)
+	}
+	// Compose networks refuse this range by the copy in spec.
+	if spec.DefaultMeshRange != DefaultMeshCIDR.String() {
+		t.Errorf("spec.DefaultMeshRange = %s, want %s", spec.DefaultMeshRange, DefaultMeshCIDR)
 	}
 }

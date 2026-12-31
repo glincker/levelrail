@@ -8,11 +8,11 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -29,7 +29,7 @@ const (
 // ErrInvalidBuildCacheApp is returned for an app name that cannot be a key prefix.
 var ErrInvalidBuildCacheApp = errors.New("objectstore: invalid app name for build cache")
 
-var buildCacheAppPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+var buildCacheAppPattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
 // BuildCacheOptions bounds the build cache bucket operations.
 type BuildCacheOptions struct {

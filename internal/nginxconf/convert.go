@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Options controls one import.
@@ -145,7 +147,7 @@ func eachBlock(ds []*directive, name string, fn func(*directive)) {
 	}
 }
 
-var appName = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var appName = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // appFor derives an app from an upstream address: an override, or a bare service name.
 func (c *converter) appFor(hostPort string) string {
@@ -283,7 +285,7 @@ func (c *converter) host(name string) *host {
 	return h
 }
 
-var hostName = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$`)
+var hostName = lazyre.New(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$`)
 
 func (c *converter) server(srv *directive, up inherited) {
 	var names []string

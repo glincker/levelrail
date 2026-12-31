@@ -61,7 +61,7 @@ A build killed by the out of memory killer (exit 137) fails with a message namin
 
 ## Sizing a VPS
 
-Measured on real hosts: the control plane resident memory is 264 MB in a 2048 MiB guest (about 434 MiB used by the whole guest after a clean restart) and 137 to 295 MiB on a 6 GiB Oracle arm64 host. Those are earlier releases. The current published figure is about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on). Uptime Kuma idles at about 102 to 130 MiB. n8n idles at about 128 MiB.
+Measured on real hosts: the control plane resident memory is 264 MB in a 2048 MiB guest (about 434 MiB used by the whole guest after a clean restart) and 137 to 295 MiB on a 6 GiB Oracle arm64 host. Uptime Kuma idles at about 102 to 130 MiB. n8n idles at about 128 MiB.
 
 Not measured: the idle memory of a Next.js app. The table assumes 150 MiB per small Next.js site, and the site counts are arithmetic, not a benchmark. They leave 20 percent of the RAM free and use 434 MiB for the platform.
 

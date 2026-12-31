@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const vultrBaseURL = "https://api.vultr.com/v2"
@@ -23,7 +25,7 @@ const vultrUnassignedIP = "0.0.0.0"
 
 // vultrIDRe is the shape of an instance id (a UUID). It keeps an empty or
 // odd stored id from turning a delete into a different route.
-var vultrIDRe = regexp.MustCompile(`^[A-Za-z0-9-]{8,64}$`)
+var vultrIDRe = lazyre.New(`^[A-Za-z0-9-]{8,64}$`)
 
 // vultrUbuntuRe picks "Ubuntu 24.04 LTS x64" style names out of /os.
 var vultrUbuntuRe = regexp.MustCompile(`^Ubuntu (\d+)\.(\d+) LTS x64$`)

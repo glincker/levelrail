@@ -534,7 +534,19 @@
       "check_nameservers": "请检查没有其他 DNS 提供商拥有权威:你的注册商处的名称服务器必须是持有此记录的那些。"
     },
     "certPending": "等待证书",
-    "recheck": "重新检查 DNS"
+    "recheck": "重新检查 DNS",
+    "pill": {
+      "connected": "已连接",
+      "propagating": "传播中",
+      "notResolving": "尚未解析",
+      "elsewhere": "指向其他位置",
+      "unconfigured": "无法检查"
+    },
+    "addOne": "请在域名注册商处添加此记录：",
+    "addMany": "请在域名注册商处添加以下记录之一：",
+    "resolvesElsewhere": "当前解析到其他位置，请检查您添加的记录。",
+    "inferredConnected": "这是根据您访问此控制台的方式做出的推测，并非已确认的地址。请在控制平面上设置 <code>APP_PUBLIC_HOST</code>，以便按已确认的地址检查。",
+    "inferredOther": "这只是根据您访问此控制台的方式做出的推测，并非已确认的地址。请在控制平面上设置 <code>APP_PUBLIC_HOST</code>，以便按已确认的地址检查。"
   },
   "goLive": {
     "loading": "正在检查进度...",
@@ -1846,5 +1858,65 @@
     "confirmTitle": "要求 {{domain}} 提供客户端证书？",
     "confirmBody": "这会为此服务器上的所有域名启用严格 SNI。TLS 服务器名称与 Host 请求头不一致或未发送该名称的请求（部分外部代理和健康检查）将以 421 拒绝。",
     "pending": "已保存，但边缘尚未应用。"
+  },
+  "checkAll": {
+    "button": "检查所有域名",
+    "description": "对每个域名运行诊断。",
+    "running": "已检查 {{done}}/{{total}}",
+    "summary": "就绪 {{ready}} 个，失败 {{failing}} 个",
+    "certificates": "在证书页打开 TLS 报告",
+    "copyPending": "复制待处理的 DNS 记录（{{count}}）",
+    "copied": "已复制"
+  },
+  "errorPageControl": {
+    "customPages_one": "{{count}} 个自定义错误页",
+    "customPages_other": "{{count}} 个自定义错误页",
+    "none": "没有自定义错误页",
+    "manage": "管理",
+    "add": "添加错误页",
+    "hide": "隐藏",
+    "remove": "移除",
+    "statusCode": "状态码",
+    "chooseCode": "选择状态码",
+    "html": "自定义 HTML",
+    "htmlHint": "使用相同状态码返回，替换后端（或容器不可达时的 Caddy）原本的响应。",
+    "saving": "正在保存...",
+    "save": "保存"
+  },
+  "redirectControl": {
+    "redirectingTo": "正在重定向到 {{url}}",
+    "none": "无重定向",
+    "manage": "管理",
+    "add": "添加重定向",
+    "hide": "隐藏",
+    "targetUrl": "目标 URL",
+    "targetHint": "对 {{domain}} 的所有请求都会重定向到此处，而不会到达其容器。",
+    "type": "重定向类型",
+    "permanent": "301 永久（推荐）",
+    "temporary": "302 临时",
+    "permanentHint": "浏览器和搜索引擎会记住此重定向，不再检查原域名。",
+    "temporaryHint": "适用于以后要撤销的重定向：浏览器在之后访问时仍会检查原域名。",
+    "saving": "正在保存...",
+    "save": "保存",
+    "removing": "正在移除...",
+    "remove": "移除重定向"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "必须填写用户名。",
+    "passwordRequired": "首次保护该域名时必须设置密码。",
+    "on": "Basic 认证已开启",
+    "off": "未保护",
+    "manage": "管理",
+    "protect": "使用 Basic 认证保护",
+    "hide": "收起",
+    "username": "用户名",
+    "password": "密码",
+    "choosePassword": "设置密码",
+    "keepHelp": "密码已设置。留空则保持不变。",
+    "newHelp": "访问该域名的任何人都需要输入这些凭据。",
+    "saving": "保存中...",
+    "save": "保存",
+    "removing": "正在移除...",
+    "remove": "移除保护"
   }
 }

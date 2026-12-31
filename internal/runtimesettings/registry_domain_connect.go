@@ -3,8 +3,9 @@ package runtimesettings
 import (
 	"fmt"
 	"net/url"
-	"regexp"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Domain Connect settings (ADR 091). The feature is off by default and nothing
@@ -20,7 +21,7 @@ const (
 	KeyDomainConnectStartRate     = "domainconnect.start_rate_per_hour"
 )
 
-var domainConnectProviderID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+var domainConnectProviderID = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
 // domainConnectSignerURLCheck accepts empty (off), an https URL, or http on exactly localhost or 127.0.0.1 for development.
 func domainConnectSignerURLCheck(v string) error {

@@ -53,8 +53,6 @@
     "clear": "Auswahl aufheben"
   },
   "dialog": {
-    "addTitle": "Tag zu {{count}} Ressourcen hinzufügen",
-    "removeTitle": "Tag von {{count}} Ressourcen entfernen",
     "description": "Sehen Sie sich zuerst die Änderung in der Vorschau an. Es wird nichts geschrieben, bis Sie sie anwenden.",
     "tagLabel": "Tag",
     "tagPlaceholder": "team:shop",
@@ -68,7 +66,12 @@
     "summaryDry": "Vorschau: {{would}} würden sich ändern, {{skipped}} bereits wie gewünscht, {{blocked}} blockiert.",
     "summaryDone": "Fertig: {{done}} geändert, {{skipped}} bereits wie gewünscht, {{blocked}} blockiert.",
     "failed": "Die Änderung konnte nicht in der Vorschau angezeigt oder angewendet werden.",
-    "doneToast": "Tag {{tag}} auf {{count}} Ressourcen aktualisiert"
+    "addTitle_one": "Tag zu {{count}} Ressource hinzufügen",
+    "addTitle_other": "Tag zu {{count}} Ressourcen hinzufügen",
+    "removeTitle_one": "Tag von {{count}} Ressource entfernen",
+    "removeTitle_other": "Tag von {{count}} Ressourcen entfernen",
+    "doneToast_one": "Tag {{tag}} auf {{count}} Ressource aktualisiert",
+    "doneToast_other": "Tag {{tag}} auf {{count}} Ressourcen aktualisiert"
   },
   "appAction": {
     "restart": "Apps neu starten",

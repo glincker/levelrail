@@ -47,7 +47,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail は、アプリ、データベース、AI ツール、ドメインのための、あなた自身のセルフホスティングプラットフォームです。</strong><br />
 サーバーにインストールし、<code>git push</code> するかワンクリックアプリを選ぶだけで、HTTPS で公開されます。オープンソースの Go 製単一バイナリ（Apache 2.0）を、ダッシュボード、CLI、API、Terraform、MCP から操作できます。</p>
 
-<p align="center">740+ のワンクリックアプリ、15 のデータベースエンジン、282 の MCP ツール、アイドル時 約 288 MiB の RAM (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)、1 ユーザーあたり $0</p>
+<p align="center">740+ のワンクリックアプリ、15 のデータベースエンジン、282 の MCP ツール、アイドル時 348 MiB の RAM、1 ユーザーあたり $0</p>
 
 <table>
   <tr>
@@ -112,11 +112,9 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
-* Time machine: see what changed on the server and put it back after showing the plan
-* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
+* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -348,7 +346,7 @@ Do not write any token or password to a file or into this chat.
 | **[どのクラウドでも、複数サーバー](../../docs/node-provisioning.md)** | 6 つのクラウドでノードを作成するか、任意の Linux ホストを参加させます。エージェントは NAT の内側からでも mTLS で外向きに接続します | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[オブザーバビリティ](../../docs/observability.md)** | 別のスタックなしで、メトリクス、ログ検索、稼働監視、アラート、OTLP 取り込み、ステータスページ | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[アイドル時はスリープ](../../docs/sleep-when-idle.md)** | アイドル状態のアプリはメモリも CPU も使わず、次のリクエストで復帰します | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[軽量なコントロールプレーン](../../docs/performance.md)** | SQLite を使う単一の Go バイナリで、アイドル時は約 288 MiB (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)。メモリはアプリに回せます | CLI、HTTP API、Terraform、OpenTofu |
+| **[軽量なコントロールプレーン](../../docs/performance.md)** | SQLite を使う単一の Go バイナリで、アイドル時は 348 MiB。メモリはアプリに回せます | CLI、HTTP API、Terraform、OpenTofu |
 | **[簡単に移行](../../docs/migrate-to-levelrail.md)** | 現在使っているプラットフォーム向けのインポーターとガイド、[並べて比較](../../docs/comparison.md) | Coolify、Heroku、Vercel など |
 | **単一エディション** | Apache 2.0。有料プランもユーザー単位の課金もありません | |
 
@@ -478,7 +476,7 @@ v2.x。Levelrail は、すでにお持ちの Kubernetes クラスターやクラ
 
 ### Coolify、Dokku、Dokploy の代替になりますか？
 
-どれも同じ課題、つまり自分のサーバーへのアプリのデプロイを解決します。Levelrail は単一の Go バイナリで、コントロールプレーンはアイドル時に約 288 MiB を使います（v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on）。データベース（バックアップとブランチ）、プレビュー環境、マルチノードエージェント、MCP サーバーも備えています。個別の比較：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)。
+どれも同じ課題、つまり自分のサーバーへのアプリのデプロイを解決します。Levelrail は単一の Go バイナリで、コントロールプレーンはアイドル時に 348 MiB を使います（v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28）。データベース（バックアップとブランチ）、プレビュー環境、マルチノードエージェント、MCP サーバーも備えています。個別の比較：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)。
 
 ### Heroku、Vercel、Netlify、Railway の代わりになりますか？
 

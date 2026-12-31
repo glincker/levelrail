@@ -14,6 +14,8 @@ import { BrandIcon } from '../BrandIcon'
 import { CreateProjectDialog } from '../CreateProjectDialog'
 import { MoveToProjectDialog } from '../MoveToProjectDialog'
 import { RECENT_SHOWN, UNASSIGNED_SHOWN, type BoardData } from './boardData'
+import { useTranslation } from 'react-i18next'
+import { statusText } from '../../lib/statusText'
 
 const DOT: Record<string, string> = {
   success: 'bg-tone-success-solid',
@@ -33,6 +35,7 @@ const Dot = ({ variant }: { variant: string }) => (
 export function UnassignedCard({ data }: { data: BoardData }) {
   const t = useUntypedNamespaceT('canvas')
   const { can } = useAbilities()
+  useTranslation('statusText', { useSuspense: false })
   const rows = [
     ...data.apps
       .filter((a) => !a.project_id)
@@ -81,7 +84,7 @@ export function UnassignedCard({ data }: { data: BoardData }) {
               className="min-w-0 flex-1 rounded-sm text-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <TruncatedText text={r.name} />
-              <span className="sr-only">{r.status.label}</span>
+              <span className="sr-only">{statusText(r.status.label)}</span>
             </Link>
             {can('write') ? (
               <MoveToProjectDialog kind={r.kind} name={r.name} />

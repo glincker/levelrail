@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AppDetail } from '../types/appDetail'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface SetAppVaultEnvInput {
   key: string
@@ -24,21 +25,14 @@ export async function setAppVaultEnv(
   appName: string,
   input: SetAppVaultEnvInput,
 ): Promise<{ path: string; key: string }> {
-  const res = await fetch(
+  return apiRequest<{ path: string; key: string }>(
     `/api/v1/apps/${encodeURIComponent(appName)}/vault-env/${encodeURIComponent(input.key)}`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: input.path, key: input.vaultKey }),
+      body: { path: input.path, key: input.vaultKey },
+      fallbackMessage: 'set vault env var failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set vault env var failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as { path: string; key: string }
 }
 
 // Updates the cached AppDetail's vault_env map directly rather than

@@ -68,7 +68,7 @@ export function DrainNodeDialog({
   // A drain outlives the dialog and the page, so reopening must show it.
   const drains = useQuery({
     queryKey: nodeMoveKeys.drains(node.id),
-    queryFn: () => fetchNodeDrains(node.id),
+    queryFn: ({ signal }) => fetchNodeDrains(node.id, signal),
     enabled: open && drainId === null,
     retry: false,
   })

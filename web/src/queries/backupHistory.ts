@@ -23,6 +23,7 @@ import type {
 } from '../types/backupHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { IDEMPOTENCY_HEADER, withIdempotencyKey } from '../lib/idempotencyKey'
 import { allBackupHistoryKeys } from './allBackupHistory'
 
 export const backupHistoryKeys = {
@@ -118,27 +119,33 @@ export async function triggerBackup(
   databaseName: string,
   req: TriggerBackupRequest,
 ): Promise<BackupHistoryRecord> {
-  const res = await fetch(
-    `/api/v1/databases/${encodeURIComponent(databaseName)}/backups`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
-  )
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'Backups require a master key to be configured on this control plane.',
+  const body = JSON.stringify(req)
+  return withIdempotencyKey(`backups ${databaseName} ${body}`, async (key) => {
+    const res = await fetch(
+      `/api/v1/databases/${encodeURIComponent(databaseName)}/backups`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          [IDEMPOTENCY_HEADER]: key,
+        },
+        body,
+      },
     )
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `trigger backup failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BackupHistoryRecord
+    if (res.status === 501) {
+      throw new ApiError(
+        501,
+        'Backups require a master key to be configured on this control plane.',
+      )
+    }
+    if (!res.ok) {
+      throw new ApiError(
+        res.status,
+        await readErrorMessage(res, `trigger backup failed: ${res.status}`),
+      )
+    }
+    return (await res.json()) as BackupHistoryRecord
+  })
 }
 
 // On success, the placeholder record is written straight into the

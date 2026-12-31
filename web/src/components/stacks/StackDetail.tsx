@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -74,7 +75,13 @@ export function StackDetail({
 
   const stack = stackQuery.data
   if (stackQuery.isError) {
-    return <p className="text-sm text-destructive">{t('detail.loadFailed')}</p>
+    return (
+      <LoadError
+        title={t('detail.loadFailed')}
+        error={stackQuery.error}
+        onRetry={() => void stackQuery.refetch()}
+      />
+    )
   }
   if (!stack) return <SkeletonLine />
 

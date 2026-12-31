@@ -197,5 +197,17 @@
     "save": "Token speichern",
     "saving": "Wird gespeichert...",
     "saved": "Token gespeichert."
+  },
+  "sourceRows": {
+    "connectPrompt": "Verbinden Sie {{name}}, um ein Repository auszuwählen.",
+    "connect": "Verbinden",
+    "project": "Projekt",
+    "branch": "Branch",
+    "selectBranch": "Branch auswählen",
+    "searchBranches": "Branches suchen...",
+    "noBranchListing": "Diese GitLab-Verbindung unterstützt das Auflisten von Branches nicht. Daher ist dies ein Textfeld, vorausgefüllt mit dem Standard-Branch des Projekts.",
+    "pasteUrl": "Repository-URL einfügen",
+    "deployToken": "Deploy-Token (optional, für private Repositorys)",
+    "pat": "Persönliches Zugriffstoken"
   }
 }

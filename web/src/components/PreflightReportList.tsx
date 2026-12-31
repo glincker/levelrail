@@ -11,12 +11,6 @@ import type { RegistryLogin } from '../lib/registryLogin'
 // Matches imageVolumeCheckPrefix (internal/preflight/image_volumes.go).
 const IMAGE_VOLUME_PREFIX = 'image_volume:'
 
-const STATUS_LABEL: Record<PreflightStatus, string> = {
-  pass: 'Passed',
-  warn: 'Warning',
-  fail: 'Failed',
-}
-
 function StatusIcon({ status }: { status: PreflightStatus }) {
   if (status === 'pass') {
     return (
@@ -55,20 +49,21 @@ export function PreflightReportList({
   onAddLogin?: (host: string) => void
 }) {
   const { t } = useTranslation('newApp')
+  const { t: tShared } = useTranslation('uiShared')
   if (report.checks.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Nothing to check yet. Fill in more of the form and run it again.
+        {tShared('preflight.empty')}
       </p>
     )
   }
   return (
-    <ul className="space-y-2" aria-label="Preflight results">
+    <ul className="space-y-2" aria-label={tShared('preflight.results')}>
       {report.checks.map((c) => (
         <li key={c.id} className="flex items-start gap-2 text-sm">
           <span className="mt-0.5">
             <StatusIcon status={c.status} />
-            <span className="sr-only">{STATUS_LABEL[c.status]}</span>
+            <span className="sr-only">{tShared(`preflight.${c.status}`)}</span>
           </span>
           <div>
             <p className="font-medium text-foreground">{c.name}</p>

@@ -6,13 +6,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const fileExt = ".jpg"
 
-var safeName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+var safeName = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
 // FileStore keeps thumbnails at <root>/<app>/<deployment>.jpg.
 type FileStore struct{ root string }

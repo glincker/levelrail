@@ -25,5 +25,12 @@
     "add": "Añadir destino externo",
     "subtitle": "Las pruebas de restauración leen las copias desde un almacenamiento fuera de este servidor.",
     "needed": "Requiere destino externo"
+  },
+  "testAll": {
+    "button": "Probar todas las restauraciones",
+    "progress": "{{done}} de {{total}} probadas",
+    "testing": "{{name}}: probando",
+    "passed": "{{name}}: correcta",
+    "failed": "{{name}}: fallida, {{error}}"
   }
 }

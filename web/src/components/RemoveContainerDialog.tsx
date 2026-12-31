@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -14,6 +15,7 @@ export function RemoveContainerDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useTranslation('uiShared')
   const removeContainer = useRemoveOrphanedContainer()
 
   function handleOpenChange(next: boolean) {
@@ -32,10 +34,10 @@ export function RemoveContainerDialog({
             className="size-6 text-tone-warning"
             aria-hidden="true"
           />
-          Remove &ldquo;{containerName}&rdquo;?
+          {t('container.removeTitle', { name: containerName })}
         </span>
       }
-      subtitle="Stops and deletes this container. It is not managed by Levelrail, so nothing recreates it. This cannot be undone."
+      subtitle={t('container.removeBody')}
       focusBody
     >
       <div className="grid gap-4">
@@ -56,7 +58,7 @@ export function RemoveContainerDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             type="button"
@@ -67,7 +69,7 @@ export function RemoveContainerDialog({
                 onSuccess: () => {
                   onOpenChange(false)
                   toast.add({
-                    title: `Removed container "${containerName}".`,
+                    title: t('container.removed', { name: containerName }),
                     type: 'success',
                   })
                 },
@@ -75,7 +77,9 @@ export function RemoveContainerDialog({
             }}
           >
             <TrashGlassIcon className="size-5" aria-hidden="true" />
-            {removeContainer.isPending ? 'Removing...' : 'Remove container'}
+            {removeContainer.isPending
+              ? t('container.removing')
+              : t('container.removeButton')}
           </Button>
         </ModalFooter>
       </div>

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -257,7 +258,13 @@ export default function GitSiteMode({
           {t('git.detecting')}
         </p>
       ) : null}
-      {valid && (preview.isError || (preview.data && !data)) ? (
+      {valid && preview.isError ? (
+        <LoadError
+          title={t('git.unreadable')}
+          error={preview.error}
+          onRetry={() => void preview.refetch()}
+        />
+      ) : valid && preview.data && !data ? (
         <Alert role="alert">
           <AlertDescription>{t('git.unreadable')}</AlertDescription>
         </Alert>

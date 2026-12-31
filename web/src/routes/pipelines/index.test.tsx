@@ -11,6 +11,8 @@ import type {
 } from '../../types/pipelineOverview'
 import type { Brand } from '../../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 vi.mock('../../hooks/useBrand', () => ({
   useBrand: (): Brand => ({
@@ -169,21 +171,19 @@ describe('Pipelines page', () => {
   it('offers templates that fit the scope and no app runs', async () => {
     stubApi({ runs: [], requests: [], posts: [] })
     renderPage()
-    expect(await screen.findByText('page.noAppRuns')).toBeTruthy()
-    expect(screen.getByText('page.templates.health-check.title')).toBeTruthy()
-    await userEvent.click(screen.getByRole('radio', { name: 'page.scope.app' }))
-    expect(screen.queryByText('page.templates.health-check.title')).toBeNull()
+    expect(await screen.findByText('No app pipeline runs yet.')).toBeTruthy()
+    expect(screen.getByText('Scheduled health check')).toBeTruthy()
+    await userEvent.click(screen.getByRole('radio', { name: 'App' }))
+    expect(screen.queryByText('Scheduled health check')).toBeNull()
   })
 
   it('creates a project pipeline from a template and runs it', async () => {
     const fx: Fixture = { runs: [], requests: [], posts: [] }
     stubApi(fx)
     renderPage()
-    await userEvent.click(
-      await screen.findByText('page.templates.health-check.title'),
-    )
+    await userEvent.click(await screen.findByText('Scheduled health check'))
     const submit = await screen.findByRole('button', {
-      name: 'page.createAndRun',
+      name: 'Create and run',
     })
     await waitFor(() => expect(submit).toHaveProperty('disabled', false))
     await userEvent.click(submit)
@@ -209,7 +209,7 @@ describe('Pipelines page', () => {
     expect(screen.getByText('75%')).toBeTruthy()
     expect(screen.getByText('Failed (24h)')).toBeTruthy()
     expect(screen.getByText(/ci #7/)).toBeTruthy()
-    expect(screen.queryByText('attention.title')).toBeNull()
+    expect(screen.queryByText('Needs attention')).toBeNull()
   })
 
   it('shows the attention strip and posts an approval inline', async () => {
@@ -235,11 +235,9 @@ describe('Pipelines page', () => {
     }
     stubApi(fx)
     renderPage()
-    expect(await screen.findByText('attention.title')).toBeTruthy()
+    expect(await screen.findByText('Needs attention')).toBeTruthy()
     expect(screen.getByText('job test failed')).toBeTruthy()
-    await userEvent.click(
-      screen.getByRole('button', { name: 'attention.approve' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() =>
       expect(fx.posts).toContain(
         '/api/v1/apps/web/pipeline-runs/gate/approvals/9',
@@ -261,10 +259,8 @@ describe('Pipelines page', () => {
       posts: [],
     })
     renderPage()
-    expect(await screen.findByText('attention.title')).toBeTruthy()
-    expect(
-      screen.queryByRole('button', { name: 'attention.approve' }),
-    ).toBeNull()
+    expect(await screen.findByText('Needs attention')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })
 
   it('shows a failed project list with Retry, never needProject', async () => {
@@ -285,12 +281,10 @@ describe('Pipelines page', () => {
     )
     renderPage()
     expect(await screen.findByText('projects broke')).toBeTruthy()
-    await userEvent.click(
-      screen.getByRole('radio', { name: 'page.scope.project' }),
-    )
-    expect(screen.queryByText('page.needProject')).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: 'Project' }))
+    expect(screen.queryByText('Create a project first.')).toBeNull()
     failing = false
-    await userEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await waitFor(() => expect(screen.queryByText('projects broke')).toBeNull())
     expect(screen.getByRole('combobox')).toBeTruthy()
   })

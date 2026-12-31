@@ -99,7 +99,7 @@ Add `--database NAME` when the app is linked to more than one. In the dashboard,
 - Backups kept only on a local or node target cannot be drilled.
 - A person has to start it. Agent tokens are refused.
 
-The [`require_rehearsal` deploy rule](deploy-policies.md) can require a passed restore before a release.
+The [`require_rehearsal` deploy rule](deploy-policies.md) can require a passed restore before a release. See [Rehearsed releases](rehearsed-releases.md).
 
 ## Limits
 

@@ -55,16 +55,19 @@ function CloneOptions({
   copyData: boolean
   onCopyData: (next: boolean) => void
 }) {
+  const { t } = useTranslation('newApp')
   if (!preview) return null
   const volumes = preview.data_volumes ?? []
   return (
     <div className="space-y-3 rounded-md border border-border p-3 text-xs">
       <div className="space-y-1">
-        <p className="font-medium text-foreground">Copied</p>
+        <p className="font-medium text-foreground">{t('cloneDialog.copied')}</p>
         <p className="text-muted-foreground">{preview.will_copy.join('; ')}</p>
       </div>
       <div className="space-y-1">
-        <p className="font-medium text-foreground">Not copied</p>
+        <p className="font-medium text-foreground">
+          {t('cloneDialog.notCopied')}
+        </p>
         <p className="text-muted-foreground">
           {preview.will_not_copy.join('; ')}
         </p>
@@ -73,10 +76,9 @@ function CloneOptions({
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={copyData} onCheckedChange={onCopyData} />
           <span>
-            Copy volume data ({volumes.join(', ')})
+            {t('cloneDialog.copyData', { volumes: volumes.join(', ') })}
             <span className="block text-xs text-muted-foreground">
-              The clone starts once the copy ends. A running app may be copied
-              mid write; stop it first for a consistent copy.
+              {t('cloneDialog.copyDataHelp')}
             </span>
           </span>
         </label>
@@ -85,11 +87,11 @@ function CloneOptions({
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={copySecrets} onCheckedChange={onCopySecrets} />
           <span>
-            Copy {preview.secret_names.length} secret value
-            {preview.secret_names.length === 1 ? '' : 's'}
+            {t('cloneDialog.copySecrets', {
+              count: preview.secret_names.length,
+            })}
             <span className="block text-xs text-muted-foreground">
-              Re-encrypted for the clone, never shown. Off by default: names are
-              copied, values stay empty.
+              {t('cloneDialog.copySecretsHelp')}
             </span>
           </span>
         </label>
@@ -98,10 +100,11 @@ function CloneOptions({
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={copyDomains} onCheckedChange={onCopyDomains} />
           <span>
-            Derive new domains from {preview.source_domains.join(', ')}
+            {t('cloneDialog.deriveDomains', {
+              domains: preview.source_domains.join(', '),
+            })}
             <span className="block text-xs text-muted-foreground">
-              Adds the new app name to the first label. Off by default: the
-              clone starts with no domains.
+              {t('cloneDialog.deriveHelp')}
             </span>
           </span>
         </label>
@@ -110,10 +113,12 @@ function CloneOptions({
   )
 }
 
-const cloneAppSchema = z.object({
-  newName: z.string().trim().min(1, 'Name is required'),
-})
-type CloneAppFormValues = z.infer<typeof cloneAppSchema>
+function cloneAppSchema(nameRequired: string) {
+  return z.object({
+    newName: z.string().trim().min(1, nameRequired),
+  })
+}
+type CloneAppFormValues = z.infer<ReturnType<typeof cloneAppSchema>>
 
 // One app's clone action, split out of routes/apps/$name.tsx's header
 // the same way RestartAppButton/DeleteAppDialog are. POST
@@ -147,6 +152,7 @@ export function CloneAppDialog({
   const [copySecrets, setCopySecrets] = useState(false)
   const [copyDomains, setCopyDomains] = useState(false)
   const [copyData, setCopyData] = useState(false)
+  const { t } = useTranslation('newApp')
   const {
     register,
     handleSubmit,
@@ -155,11 +161,10 @@ export function CloneAppDialog({
     control: form,
     setValue,
   } = useForm<CloneAppFormValues>({
-    resolver: zodResolver(cloneAppSchema),
+    resolver: zodResolver(cloneAppSchema(t('cloneDialog.nameRequired'))),
     defaultValues: { newName: '' },
   })
 
-  const { t } = useTranslation('newApp')
   const newName = useWatch({ control: form, name: 'newName' }).trim()
   const nameBad = appNameProblem(newName) !== null
   const taken = useNameFree('app', newName, open && !nameBad) === false
@@ -202,7 +207,7 @@ export function CloneAppDialog({
         onSuccess: (cloned) => {
           setOpen(false)
           toast.add({
-            title: `App "${name}" cloned to "${cloned.name}".`,
+            title: t('cloneDialog.cloned', { name, newName: cloned.name }),
             type: 'success',
           })
           void navigate({
@@ -225,7 +230,7 @@ export function CloneAppDialog({
             render={<Button type="button" variant="outline" size="sm" />}
           >
             <CopyGlassIcon className="size-5" aria-hidden="true" />
-            Clone
+            {t('cloneDialog.clone')}
           </DialogTrigger>
         )
       }
@@ -233,12 +238,8 @@ export function CloneAppDialog({
     >
       <div className="grid gap-4">
         <ModalHeader>
-          <DialogTitle>Clone &ldquo;{name}&rdquo;</DialogTitle>
-          <DialogDescription>
-            Copies the app&apos;s configuration into a new app. Cloning never
-            starts a deploy, so approvals and freeze windows apply when you
-            first deploy the clone.
-          </DialogDescription>
+          <DialogTitle>{t('cloneDialog.title', { name })}</DialogTitle>
+          <DialogDescription>{t('cloneDialog.description')}</DialogDescription>
         </ModalHeader>
         <form
           onSubmit={(e) => {
@@ -247,10 +248,12 @@ export function CloneAppDialog({
           className="space-y-4"
         >
           <Field>
-            <FieldLabel htmlFor="clone-new-name">New app name</FieldLabel>
+            <FieldLabel htmlFor="clone-new-name">
+              {t('cloneDialog.newName')}
+            </FieldLabel>
             <Input
               id="clone-new-name"
-              placeholder="e.g. web-staging"
+              placeholder={t('cloneDialog.newNamePlaceholder')}
               {...register('newName')}
             />
             <FieldError errors={[formState.errors.newName]} />
@@ -307,14 +310,16 @@ export function CloneAppDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('cloneDialog.cancel')}
             </Button>
             <CopyCommandButton command={command} />
             <Button
               type="submit"
               disabled={cloneApp.isPending || nameBad || taken}
             >
-              {cloneApp.isPending ? 'Cloning...' : 'Clone app'}
+              {cloneApp.isPending
+                ? t('cloneDialog.cloning')
+                : t('cloneDialog.cloneApp')}
             </Button>
           </ModalFooter>
         </form>

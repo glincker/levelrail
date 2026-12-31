@@ -49,9 +49,11 @@ export const updatesKeys = {
 
 export async function fetchUpdateStatus(
   refresh = false,
+  signal?: AbortSignal,
 ): Promise<UpdateStatus> {
   const res = await fetch(
     refresh ? '/api/v1/updates?refresh=true' : '/api/v1/updates',
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -65,7 +67,7 @@ export async function fetchUpdateStatus(
 export function updatesQueryOptions() {
   return queryOptions({
     queryKey: updatesKeys.status(),
-    queryFn: () => fetchUpdateStatus(),
+    queryFn: ({ signal }) => fetchUpdateStatus(false, signal),
   })
 }
 

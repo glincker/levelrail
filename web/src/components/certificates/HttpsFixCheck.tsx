@@ -57,7 +57,7 @@ function ConnectDnsToFix({
   // Same key as the DNS wizard, so connecting an account refetches it.
   const det = useQuery({
     queryKey: ['dns-setup', 'detect', domain],
-    queryFn: () => detectDnsProvider(domain),
+    queryFn: ({ signal }) => detectDnsProvider(domain, signal),
     enabled: can('root'),
     staleTime: 60_000,
     retry: false,

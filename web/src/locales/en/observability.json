@@ -193,7 +193,11 @@
     "addFilter": "Add filter",
     "removeFilter": "Remove filter {{filter}}",
     "copyPermalink": "Copy permalink",
-    "copied": "Copied"
+    "copied": "Copied",
+    "matching": "matching \"{{query}}\"",
+    "output": "Log output",
+    "exitFullscreen": "Exit fullscreen",
+    "viewFullscreen": "View fullscreen"
   },
   "live": {
     "pause": "Pause live tail",
@@ -492,7 +496,26 @@
     "firing": "Firing",
     "budgetRemaining": "Error budget remaining",
     "tierWindow": "{{name}} ({{long}} and {{short}})",
-    "burnRate": "{{rate}}x burn"
+    "burnRate": "{{rate}}x burn",
+    "burnRateTip": "Burn rate is how many times faster than sustainable your error budget is being spent: 1x uses exactly the budget over 30 days, 14.4x empties it in about two days.",
+    "aboutBudget": "About the error budget",
+    "budgetTip": "The share of allowed failures you have not used yet in the 30 day window. At a 99.9% target, 0.1% of requests may fail; when the budget hits zero the SLO is broken.",
+    "loadingPreview": "Loading preview...",
+    "previewUnavailable": "Preview unavailable until the target is valid and request metrics are being collected.",
+    "noRequestTraffic": "No request traffic recorded for this app yet, so nothing has burned. The rule starts evaluating as soon as requests arrive.",
+    "currentBurn": "Current burn rates",
+    "aboutBurn": "About burn rate",
+    "page": "Page",
+    "ticket": "Ticket",
+    "windowLine": "{{severity}} at {{factor}}x over {{long}} and {{short}}",
+    "intro": "Alerts when the app spends its 30 day error budget too fast, judged over two windows at once so a brief blip does not page anyone and a real outage does.",
+    "objective": "Objective",
+    "availability": "Availability (requests without a 5xx)",
+    "latency": "Latency (requests under a time limit)",
+    "target": "Target (% of good requests)",
+    "targetHint": "For example 99.9 allows one failed request in a thousand.",
+    "latencyLimit": "Latency limit (ms)",
+    "latencyHint": "Rounded down to the nearest histogram bound (5, 10, 25, 50, 100, 250, 500 ms, 1, 2.5, 5, 10 s)."
   },
   "appScrape": {
     "title": "App metrics",
@@ -606,5 +629,59 @@
     "json": "Export JSON",
     "empty": "No data in this range to export.",
     "failed": "Export failed."
+  },
+  "levelChips": {
+    "filter": "Filter by log level",
+    "noLevel": "no level"
+  },
+  "fleetSummary": {
+    "title": "Fleet utilization",
+    "cpu": "CPU (sum of containers)",
+    "noData": "No data yet",
+    "memory": "Memory",
+    "disk": "Disk",
+    "noCapacity": "No capacity data",
+    "reporting": "({{reporting}}/{{total}} nodes reporting)",
+    "nodes_one": "{{count}} node",
+    "nodes_other": "{{count}} nodes",
+    "across_one": "across {{count}} node",
+    "across_other": "across {{count}} nodes"
+  },
+  "alertHistory": {
+    "hideChanged": "Hide what changed before {{rule}} fired",
+    "showChanged": "Show what changed before {{rule}} fired",
+    "onNode": "on {{node}}",
+    "allOutcomes": "All outcomes",
+    "allEvents": "All events",
+    "time": "Time",
+    "rule": "Rule",
+    "app": "App",
+    "event": "Event",
+    "outcome": "Outcome",
+    "detail": "Detail"
+  },
+  "fleetResources": {
+    "title": "Fleet resource usage",
+    "across_one": "Across {{count}} app",
+    "across_other": "Across {{count}} apps",
+    "totalCpu": "Total CPU",
+    "totalMemory": "Total memory",
+    "noData": "No data yet.",
+    "collecting": "Collecting data..."
+  },
+  "settingsCard": {
+    "remoteRead": "Remote read (Prometheus)",
+    "remoteReadDescription": "This control plane already answers Prometheus remote-read queries, so any Grafana instance you run, cloud-hosted or on your own network, can add it as a Prometheus data source.",
+    "remoteReadUrl": "Remote read URL",
+    "copied": "Copied",
+    "copy": "Copy",
+    "remoteReadHint": "In Grafana, add a Prometheus data source with this as the URL, query type \"remote read\".",
+    "tokenNotice": "This endpoint requires an API token scoped to at least <code>read</code>. Create one on the <tokens>Tokens</tokens> page and set it as Grafana's data source authorization header (Bearer). No token means this build has no auth gate on its own beyond that: don't expose it to an untrusted network without one.",
+    "urlInvalid": "Must be an absolute http:// or https:// URL",
+    "saved": "Observability settings saved.",
+    "dashboardTitle": "External dashboard",
+    "dashboardDescription": "Where your own Grafana (or other dashboard) lives. Once set, a \"View in Grafana\" link appears next to the metrics charts on app and node detail pages. This is a plain link, nothing is embedded here.",
+    "dashboardUrl": "Dashboard URL",
+    "dashboardHint": "Leave blank to hide the link. Points at an instance you run yourself, Grafana Cloud or self-hosted on your own network."
   }
 }

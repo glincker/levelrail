@@ -58,9 +58,9 @@ export function ComposeMoveDialog({ appId }: { appId: string }) {
   const move = useQuery({
     queryKey: ['composeMove', appId],
     // A stack that was never moved answers 404, which is not an error here.
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       try {
-        return await send<ComposeMove>(url)
+        return await send<ComposeMove>(url, { signal })
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) return null
         throw err

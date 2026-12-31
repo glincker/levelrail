@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -298,6 +299,11 @@ export function SimulatorPanel({
           </span>
         ) : null}
       </div>
+      {[principals, resources, catalog].map((q, i) =>
+        q.isError && !q.data ? (
+          <LoadError key={i} error={q.error} onRetry={() => void q.refetch()} />
+        ) : null,
+      )}
       {simulate.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{simulate.error.message}</AlertDescription>

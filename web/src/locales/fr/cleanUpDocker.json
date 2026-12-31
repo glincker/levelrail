@@ -5,5 +5,20 @@
   "images": "Images",
   "volumes": "Volumes",
   "none": "Aucun",
-  "buildCache": "Cache de build inactif : {{size}} (tous les builds du serveur, pas seulement ceux de Levelrail)"
+  "buildCache": "Cache de build inactif : {{size}} (tous les builds du serveur, pas seulement ceux de Levelrail)",
+  "dialog": {
+    "trigger": "Nettoyer maintenant",
+    "title": "Nettoyer le stockage Docker ?",
+    "removes": "Seront supprimés :",
+    "stopped": "Conteneurs arrêtés dont aucune application n’a besoin",
+    "dangling": "Images orphelines (restes de build sans tag et inutilisés)",
+    "anonymous": "Volumes anonymes non rattachés à un conteneur",
+    "buildkit": "Cache de build BuildKit inutilisé",
+    "never": "Aucun conteneur en cours d’exécution, image taguée (y compris les versions conservées pour le rollback) ni volume de base de données nommé n’est supprimé. Cette action est irréversible.",
+    "cancel": "Annuler",
+    "cleaning": "Nettoyage...",
+    "issues": "Nettoyage terminé avec {{total}} problème(s). {{size}} récupérés.",
+    "done": "Nettoyage terminé. {{size}} récupérés.",
+    "nothing": "Nettoyage terminé. Rien à récupérer."
+  }
 }

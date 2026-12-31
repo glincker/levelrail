@@ -35,6 +35,7 @@ import type {
 } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { IDEMPOTENCY_HEADER, withIdempotencyKey } from '../lib/idempotencyKey'
 import { isHeldBody } from '../lib/heldAction'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
@@ -703,10 +704,21 @@ export async function restartApp(
   name: string,
   signal?: AbortSignal,
 ): Promise<AppDetail> {
-  return apiRequest<AppDetail>(
-    `/api/v1/apps/${encodeURIComponent(name)}/restart`,
-    { method: 'POST', signal, fallbackMessage: 'restart app failed' },
-  )
+  const path = `/api/v1/apps/${encodeURIComponent(name)}/restart`
+  return withIdempotencyKey(path, async (key) => {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { [IDEMPOTENCY_HEADER]: key },
+      signal,
+    })
+    if (!res.ok) {
+      throw new ApiError(
+        res.status,
+        await readErrorMessage(res, `restart app failed: ${res.status}`),
+      )
+    }
+    return (await res.json()) as AppDetail
+  })
 }
 
 export function useRestartApp() {
@@ -877,24 +889,20 @@ export async function cloneApp(
   options: CloneAppOptions = {},
 ): Promise<AppDetail> {
   const suffix = options.domainSuffix?.trim()
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/clone`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      new_name: newName,
-      copy_secrets: options.copySecrets || undefined,
-      domains: suffix ? 'suffix' : undefined,
-      domain_suffix: suffix || undefined,
-      copy_data: options.copyData || undefined,
-    }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `clone app failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppDetail
+  return apiRequest<AppDetail>(
+    `/api/v1/apps/${encodeURIComponent(name)}/clone`,
+    {
+      method: 'POST',
+      body: {
+        new_name: newName,
+        copy_secrets: options.copySecrets || undefined,
+        domains: suffix ? 'suffix' : undefined,
+        domain_suffix: suffix || undefined,
+        copy_data: options.copyData || undefined,
+      },
+      fallbackMessage: 'clone app failed',
+    },
+  )
 }
 
 // Mirrors useCreateApp's cache-write shape exactly: the 201 response is

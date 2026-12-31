@@ -27,8 +27,8 @@ func (rt *Router) environmentEnvScope() sharedEnvScope {
 			_, err := rt.environments.GetEnvironment(ctx, id)
 			return err
 		},
-		list: rt.environments.ListEnvironmentEnvVars,
-		set:  rt.environments.SetEnvironmentEnvVars,
+		listAll: rt.environments.ListEnvironmentEnvVarsDetailed,
+		set:     rt.environments.SetEnvironmentEnvVars,
 	}
 }
 

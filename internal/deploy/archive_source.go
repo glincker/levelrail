@@ -8,12 +8,13 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 var (
 	archiveRepoPattern   = regexp.MustCompile(`^[A-Za-z0-9][\w.-]*/[\w.-]+$`)
-	archiveSHA256Pattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	archiveSHA256Pattern = lazyre.New(`^[0-9a-f]{64}$`)
 )
 
 // ValidateArchiveSource checks and normalizes a source before it is stored.

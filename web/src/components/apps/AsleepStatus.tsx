@@ -8,6 +8,7 @@ import { statusTone } from '../../lib/dashboardApps'
 import type { AppListEntry } from '../../types/appDetail'
 import { AsleepFor } from '../AsleepFor'
 import { RolloutPill } from './RolloutPill'
+import { statusText } from '../../lib/statusText'
 
 /** AsleepStatus is the one way a list shows a sleeping app: moon, info tone, and since when. */
 export function AsleepStatus({
@@ -37,6 +38,7 @@ export function AppStatusText({
   app,
   className,
 }: Readonly<{ app: AppListEntry; className?: string }>) {
+  useTranslation('statusText', { useSuspense: false })
   if (isAsleepStatus(app.status)) {
     return (
       <AsleepStatus
@@ -58,7 +60,7 @@ export function AppStatusText({
         aria-hidden="true"
         className={cn('size-2 rounded-full', tone.solid)}
       />
-      {app.status.label}
+      {statusText(app.status.label)}
       <RolloutPill rollout={app.summary?.rollout} />
     </span>
   )

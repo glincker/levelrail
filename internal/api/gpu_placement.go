@@ -15,9 +15,6 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// errGPUCapacity replaces capacity errors, which name other teams' workloads.
-var errGPUCapacity = errors.New("not enough GPU capacity")
-
 // errNoGPUTarget marks a GPU workload that no candidate node can host.
 type errNoGPUTarget struct{ reason string }
 
@@ -30,8 +27,6 @@ type gpuPlanner struct {
 	localID string
 	nodes   map[string]models.GPUNode
 	claims  map[string][]gpu.Claim
-	// redact hides who holds the GPUs and which nodes were tried.
-	redact bool
 }
 
 func (rt *Router) newGPUPlanner(ctx context.Context) (*gpuPlanner, error) {
@@ -42,7 +37,7 @@ func (rt *Router) newGPUPlanner(ctx context.Context) (*gpuPlanner, error) {
 	if err != nil {
 		return nil, fmt.Errorf("api: list gpu nodes: %w", err)
 	}
-	p := &gpuPlanner{localID: rt.localNodeID, nodes: make(map[string]models.GPUNode, len(nodes)), claims: make(map[string][]gpu.Claim, len(nodes)), redact: !instanceWideCaller(ctx)}
+	p := &gpuPlanner{localID: rt.localNodeID, nodes: make(map[string]models.GPUNode, len(nodes)), claims: make(map[string][]gpu.Claim, len(nodes))}
 	for _, n := range nodes {
 		p.nodes[n.PlacementID] = n
 		p.claims[n.PlacementID] = append([]gpu.Claim(nil), n.Claims...)
@@ -69,11 +64,7 @@ func (p *gpuPlanner) fit(nodeID string, c gpu.Claim) error {
 			claims = append(claims, existing)
 		}
 	}
-	err := gpu.NewLedger(n.Info, claims).Fit(c)
-	if p.redact && (errors.Is(err, gpu.ErrInsufficient) || errors.Is(err, gpu.ErrDeviceTaken)) {
-		return errGPUCapacity
-	}
-	return err
+	return gpu.NewLedger(n.Info, claims).Fit(c)
 }
 
 func (p *gpuPlanner) reserve(nodeID string, c gpu.Claim) {
@@ -95,9 +86,6 @@ func (p *gpuPlanner) pick(candidates []nodePlacementLoad, c gpu.Claim) (string, 
 		fitting = append(fitting, cand)
 	}
 	if len(fitting) == 0 {
-		if p.redact {
-			return "", &errNoGPUTarget{reason: errGPUCapacity.Error()}
-		}
 		reason := "no GPU node available"
 		if len(why) > 0 {
 			reason += " (" + strings.Join(why, "; ") + ")"
@@ -141,7 +129,7 @@ func (p *gpuPlanner) spread(nodes []store.Node, counts map[string]int, exclude s
 		return "", nil
 	}
 	var blocked *errNoGPUTarget
-	if !p.redact && errors.As(err, &blocked) {
+	if errors.As(err, &blocked) {
 		return "", &errNoGPUTarget{reason: strings.TrimSuffix(blocked.reason, ")") + "; " + models.LocalNodeName + ": " + localErr.Error() + ")"}
 	}
 	return "", err
@@ -149,8 +137,8 @@ func (p *gpuPlanner) spread(nodes []store.Node, counts map[string]int, exclude s
 
 // gpuPlacementError explains why svc cannot move to nodeID, or returns ""
 // when the move is fine. A node that has not reported a GPU snapshot yet
-// is given the benefit of the doubt.
-func (rt *Router) gpuPlacementError(ctx context.Context, svc *store.DesiredService, nodeID string) (string, error) {
+// is given the benefit of the doubt. visible, when given, limits which holders are named.
+func (rt *Router) gpuPlacementError(ctx context.Context, svc *store.DesiredService, nodeID string, visible ...func(portHolder) bool) (string, error) {
 	claim, ok := models.ServiceClaim(*svc)
 	if !ok || rt.models == nil {
 		return "", nil
@@ -165,6 +153,9 @@ func (rt *Router) gpuPlacementError(ctx context.Context, svc *store.DesiredServi
 	planner, err := rt.newGPUPlanner(ctx)
 	if err != nil {
 		return "", err
+	}
+	if len(visible) > 0 {
+		planner.redactHolders(ctx, visible[0])
 	}
 	err = planner.fit(nodeID, claim)
 	switch {

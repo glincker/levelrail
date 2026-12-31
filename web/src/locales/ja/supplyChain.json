@@ -1,0 +1,37 @@
+{
+  "severity": {
+    "critical": "重大{{count}}件",
+    "high": "高{{count}}件",
+    "medium": "中{{count}}件",
+    "low": "低{{count}}件",
+    "unknown": "不明{{count}}件"
+  },
+  "clean": "既知の脆弱性はありません",
+  "gate": {
+    "allow": "許可",
+    "warn": "警告付きでリリース",
+    "block": "ブロックしました。以前のリリースが稼働を継続しています",
+    "override": "運用者の上書きによりリリース"
+  },
+  "noLicense": "ライセンスなし{{count}}件",
+  "noLicenseData": "ライセンス情報なし",
+  "scanFailed": "前回のスキャンは失敗しました: {{error}}",
+  "unknownError": "不明なエラー",
+  "notScanned": "まだスキャンしていません。",
+  "fixedIn": "{{version}} で修正",
+  "noFix": "修正はまだありません",
+  "noSbom": "このデプロイのソフトウェア部品表は記録されていません。サーバーで <code>APP_BUILD_ATTEST=true</code> を設定すると、Dockerfile ビルドで SBOM が作成されます。",
+  "loadError": "ソフトウェア部品表を読み込めませんでした。",
+  "serverOff": "このサーバーではスキャンが無効です。",
+  "appOff": "このデプロイをスキャンするには、デプロイ設定でスキャンを有効にしてください。",
+  "deploySettings": "デプロイ設定",
+  "scanFinished": "スキャンが完了しました。",
+  "scanFailedTitle": "スキャンに失敗しました。",
+  "packages": "パッケージ",
+  "licenses": "ライセンス",
+  "provenance": "来歴を記録済み",
+  "scanning": "スキャン中",
+  "scanNow": "今すぐスキャン",
+  "about": "スキャンについて",
+  "aboutBody": "このデプロイの SBOM に対して、使い捨てコンテナでスキャナーを実行します。初回はスキャナーのイメージと脆弱性データベースを取得するため、数分かかることがあります。"
+}

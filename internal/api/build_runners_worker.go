@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/buildrunners"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -66,22 +67,17 @@ func (rt *Router) elasticBuildWorker() *elasticWorker {
 	return rt.elasticWorker
 }
 
-// RunElasticBuildRunners ticks until ctx ends. With the module off a tick only tears down leftover elastic runners.
+// RunElasticBuildRunners ticks until ctx ends and returns at once. With the module off a tick only tears down leftover elastic runners.
 func (rt *Router) RunElasticBuildRunners(ctx context.Context) {
 	if rt.nodeProvisions == nil || rt.nodes == nil {
 		return
 	}
 	w := rt.elasticBuildWorker()
-	for {
+	footprint.AfterVar(ctx, 0, w.interval, func(ctx context.Context) {
 		w.tick(ctx, time.Now())
 		// Servers whose delete is not finished are followed up here too, so nobody has to open the page for it.
 		rt.followUpServerDeletes(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(w.interval(ctx)):
-		}
-	}
+	})
 }
 
 // followUpServerDeletes has its own recover: this loop runs outside any request, so a panic would end the control plane.

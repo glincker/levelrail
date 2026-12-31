@@ -301,5 +301,15 @@
     "remove": "Remove schedule",
     "empty": "Nothing to sleep yet.",
     "covers": "Covers: {{names}}"
+  },
+  "sharedSecrets": {
+    "project": "Encrypted values shared with every app filed under this project, resolved fresh at deploy time. There is no way to view a value once saved: this only writes a value, it never reads one back.",
+    "organization": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. There is no way to view a value once saved: this only writes a value, it never reads one back.",
+    "environment": "Encrypted values shared with every app filed under this environment, resolved fresh at deploy time. There is no way to view a value once saved: this only writes a value, it never reads one back.",
+    "saved": "Secret shared variable saved.",
+    "title": "Secret shared variables",
+    "remove": "Remove {{key}}",
+    "saving": "Saving...",
+    "save": "Save secret variable"
   }
 }

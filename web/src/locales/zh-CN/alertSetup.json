@@ -73,7 +73,11 @@
     "emptyTitle": "暂无告警规则",
     "emptyDescription": "当指标越过阈值或容器开始崩溃循环时,通过 webhook、Slack 或 Discord 第一时间收到通知。",
     "noChannel": "无通知渠道",
-    "addChannel": "添加渠道"
+    "addChannel": "添加渠道",
+    "duplicate": "复制",
+    "duplicateAria": "复制规则 {{name}}",
+    "duplicateName": "{{name}}（副本）",
+    "duplicateWebhookLost": "此规则发送到保存在规则本身的 webhook。密钥 URL 不会被复制：请在下方选择一个渠道。"
   },
   "slo": {
     "title": "跟踪 {{target}}% 可用性 SLO",

@@ -41,7 +41,8 @@ export function useExternalApps() {
   const isRoot = useIsRoot()
   return useQuery({
     queryKey: externalAppsKey,
-    queryFn: () => apiRequest<ExternalApp[] | null>(BASE, options),
+    queryFn: ({ signal }) =>
+      apiRequest<ExternalApp[] | null>(BASE, { ...options, signal }),
     enabled: isRoot,
     refetchInterval: pollMs('active'),
     retry: false,
@@ -51,7 +52,8 @@ export function useExternalApps() {
 export function useExternalApp(name: string) {
   return useQuery({
     queryKey: [...externalAppsKey, name],
-    queryFn: () => apiRequest<ExternalApp>(pathOf(name), options),
+    queryFn: ({ signal }) =>
+      apiRequest<ExternalApp>(pathOf(name), { ...options, signal }),
     refetchInterval: pollMs('active'),
     retry: false,
   })
@@ -60,10 +62,10 @@ export function useExternalApp(name: string) {
 export function useExternalAppLogs(name: string, container: string) {
   return useQuery({
     queryKey: [...externalAppsKey, name, 'logs', container],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ container: string; logs: string }>(
         `${pathOf(name)}/logs?${new URLSearchParams({ container }).toString()}`,
-        options,
+        { ...options, signal },
       ),
     enabled: container !== '',
     refetchInterval: pollMs('live'),
@@ -103,10 +105,10 @@ export interface ExternalAppVolume {
 export function useExternalAppVolumes(name: string) {
   return useQuery({
     queryKey: [...externalAppsKey, name, 'volumes'],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ExternalAppVolume[]>(
         `${pathOf(name)}/volumes?include=skipped`,
-        options,
+        { ...options, signal },
       ),
     refetchInterval: pollMs('active'),
     retry: false,

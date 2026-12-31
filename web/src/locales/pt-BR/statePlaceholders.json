@@ -12,7 +12,33 @@
   },
   "healthTimeline": {
     "loadError": "Não foi possível carregar o histórico de deploys",
-    "loadErrorHint": "A linha do tempo precisa dele. Tente novamente em instantes."
+    "loadErrorHint": "A linha do tempo precisa dele. Tente novamente em instantes.",
+    "title": "Linha do tempo de integridade",
+    "sectionLabel": "Linha do tempo de integridade do app",
+    "range": "Intervalo da linha do tempo",
+    "loading": "Carregando linha do tempo...",
+    "empty": "Nenhuma implantação, reinicialização ou erro neste intervalo.",
+    "now": "agora",
+    "hint": "Passe o mouse ou foque um marcador para ver detalhes. Enter o abre.",
+    "restartsUnavailable": "Dados de reinicialização indisponíveis (a telemetria pode não estar configurada), por isso só as implantações são mostradas.",
+    "legend": {
+      "succeeded": "Implantação concluída",
+      "failed": "Implantação falhou",
+      "restarts": "Reinicializações do contêiner",
+      "window": "Janela de erro (implantação com falha ou crashloop)"
+    },
+    "marker": {
+      "succeeded": "Implantação concluída{{sha}} em {{time}}",
+      "failed": "Implantação com falha{{sha}} em {{time}}",
+      "running": "Implantação em andamento{{sha}} em {{time}}"
+    },
+    "restartAround_one": "{{count}} reinicialização de contêiner por volta de {{time}}",
+    "restartAround_other": "{{count}} reinicializações de contêiner por volta de {{time}}",
+    "restartAround_many": "{{count}} reinicializações de contêiner por volta de {{time}}",
+    "failedWindow": "Implantação com falha {{id}} em {{time}}",
+    "crashloop": "Crashloop: {{restarts}} reinicializações a partir de {{time}}",
+    "openLogs": "{{label}}. Abrir logs.",
+    "openDeployLogs": "{{label}}. Abrir logs da implantação."
   },
   "mesh": {
     "title": "Malha WireGuard",
@@ -44,7 +70,12 @@
     "staleHint": "Sem handshake recente. Verifique se a porta UDP da malha está aberta entre os servidores e entre novamente.",
     "notPeeredHint": "Ainda sem conexão. Verifique se o servidor está online e entre novamente.",
     "peer": "Peer",
-    "health": "Saúde"
+    "health": "Saúde",
+    "thisControlPlane": "(este plano de controle)",
+    "noAddress": "Ainda sem endereço na mesh",
+    "noEntry": "Sem entrada de peer ativa",
+    "peers": "Peers da mesh",
+    "actions": "Ações"
   },
   "lb": {
     "header": {
@@ -498,6 +529,21 @@
       "submitting": "Importando...",
       "cancel": "Cancelar",
       "done": "Balanceador importado"
+    },
+    "state": {
+      "noUpstreams": "Sem upstreams",
+      "balancing": "Balanceando",
+      "down": "Fora do ar",
+      "degraded": "Degradado",
+      "disabled": "Desativado",
+      "draining": "Drenando",
+      "unknown": "Desconhecido",
+      "healthy": "Saudável",
+      "disabledByOperator": "desativado pelo operador",
+      "drainingNoConnections": "drenando, sem novas conexões",
+      "failingChecks": "Verificações de integridade falhando",
+      "notChecked": "Ainda não verificado",
+      "passingChecks": "Verificações de integridade aprovadas"
     }
   },
   "guided": {

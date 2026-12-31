@@ -183,6 +183,10 @@
     "ratelimit": {
       "why": "Die Registry begrenzt das Laden von Images. Mit einem Docker-Hub-Token anmelden, um das Limit zu erhöhen.",
       "action": "Docker Hub verbinden und wiederholen"
+    },
+    "license": {
+      "action": "Befristet erlauben",
+      "why": "Das Image enthält eine Lizenz, die Ihre Richtlinie ablehnt."
     }
   },
   "maintenanceDialog": {

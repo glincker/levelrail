@@ -163,7 +163,8 @@
       "start": "iniciar um app parado",
       "stop": "parar o app",
       "pr_comment": "um comentário de pull request"
-    }
+    },
+    "fullRef": "Referência completa da imagem"
   },
   "imageAutoUpdate": {
     "title": "Atualizar quando a imagem mudar",
@@ -1343,5 +1344,190 @@
   "specResult": {
     "failed": "Falhou",
     "started": "Iniciado"
+  },
+  "cancelDialog": {
+    "title": "Cancelar este deploy?",
+    "running": "Interrompe o build em andamento. A release que está atendendo o tráfego não é alterada.",
+    "queued": "Remove este deploy da fila.",
+    "keep": "Deixar rodando",
+    "toast": "Deploy cancelado.",
+    "pending": "Cancelando...",
+    "confirm": "Cancelar deploy"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "Resolvido no registry no momento do deploy",
+      "AlreadyPinned": "A referência implantada já trazia este digest",
+      "LocalBuild": "ID da imagem que este deploy construiu",
+      "PullFailedUsingCached": "O registry estava inacessível, então a imagem em cache local foi implantada",
+      "Unresolved": "Nem o registry nem o cache local conheciam esta tag; o nó a resolve ao iniciar o contêiner"
+    },
+    "noDigest": "sem digest",
+    "unresolved": "não resolvido",
+    "cached": "em cache",
+    "serving": "Atendendo",
+    "mismatch": "Imagem divergente",
+    "runningInstead": "Rodando {{id}} em vez da imagem implantada",
+    "unknown": "desconhecido"
+  },
+  "quickLinks": {
+    "logs": "Logs",
+    "logsDesc": "Saída do contêiner, ao vivo e histórica",
+    "metrics": "Métricas",
+    "metricsDesc": "Uso de CPU, memória e rede",
+    "alerts": "Alertas",
+    "alertsDesc": "Regras de notificação deste app",
+    "history": "Histórico de deploys",
+    "historyDesc": "Todas as tentativas deste app"
+  },
+  "buildStrain": {
+    "title": "Este nó está sob carga contínua",
+    "detail": "Builds e apps rodam neste único nó, então um build pesado compete com tudo o que está atendendo tráfego. Adicione um segundo nó para distribuir a carga e depois direcione os builds para ele na página de detalhes desse nó.",
+    "guide": "Ler o guia de roteamento de builds"
+  },
+  "repoBar": {
+    "private": "Repositório privado",
+    "select": "Selecione um branch",
+    "search": "Buscar branches...",
+    "change": "Alterar"
+  },
+  "deploymentNote": {
+    "blockedBy": "(bloqueado por <ref/>)",
+    "canceled": "Cancelado",
+    "canceledBy": "Cancelado por {{name}}",
+    "replacedBy": "Substituído por <ref/>",
+    "supersededBy": "Substituído por <ref/>. Um deploy mais novo do mesmo branch substituiu este antes do build.",
+    "queued": "Na fila",
+    "queuedAt": "Na fila #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "Seções do deploy"
+  },
+  "stages": {
+    "title": "Etapas do deploy",
+    "status": {
+      "pending": "Pendente",
+      "running": "Em execução",
+      "done": "Concluído",
+      "failed": "Falhou",
+      "skipped": "Ignorado",
+      "unknown": "Desconhecido"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "Captura de tela",
+      "siteImage": "Imagem do site",
+      "card": "Cartão"
+    },
+    "captureFailed": "Não foi possível iniciar a captura da prévia.",
+    "alt": "Prévia do deploy {{id}}",
+    "noPreview": "Sem prévia",
+    "capturing": "Capturando...",
+    "recapture": "Capturar novamente"
+  },
+  "compareView": {
+    "from": "De",
+    "to": "Para",
+    "notTracked": "Não rastreado: {{fields}}",
+    "rollbackTriggered": "Reversão iniciada.",
+    "redeploying": "Reimplantando {{image}}.",
+    "running": "Em execução",
+    "started": "Iniciado {{date}}",
+    "rollingBack": "Revertendo...",
+    "rollbackTo": "Reverter para este build"
+  },
+  "specForm": {
+    "keyRequired": "A chave do serviço é obrigatória",
+    "imageRequired": "A referência da imagem é obrigatória para o tipo de build \"image\"",
+    "composeRequired": "O caminho do arquivo Compose é obrigatório para o tipo de build \"compose\"",
+    "repoRequired": "A URL do repositório é obrigatória",
+    "refRequired": "Branch, tag ou commit é obrigatório",
+    "servicesRequired": "É necessário pelo menos um serviço",
+    "duplicateKey": "Chave de serviço duplicada",
+    "title": "Implantar vários serviços",
+    "intro": "Desdobre um mapa services: no estilo app.yaml em builds independentes, todos neste aplicativo.",
+    "repoUrl": "URL do repositório",
+    "ref": "Branch, tag ou commit",
+    "imagePrefix": "Prefixo do nome da imagem (opcional)",
+    "addService": "Adicionar serviço",
+    "deploying": "Implantando...",
+    "deploy": "Implantar serviços",
+    "key": "Chave do serviço",
+    "buildType": "Tipo de build",
+    "port": "Porta (opcional)",
+    "removeService": "Remover serviço",
+    "imageRef": "Referência da imagem",
+    "domains": "Domínios (opcional, separados por vírgulas)",
+    "placeholderNote": "A chave de serviço acima é um marcador: cada serviço declarado neste arquivo compose vira um serviço real deste aplicativo, usando o próprio nome, porta e domínios do arquivo.",
+    "composePath": "Caminho do arquivo Compose",
+    "dockerfilePath": "Caminho do Dockerfile (opcional)",
+    "buildPath": "Caminho de build (opcional)",
+    "triggered": "Implantação iniciada para app_id {{id}}"
+  },
+  "strategyEditor": {
+    "replicasRequired": "Réplicas é obrigatório",
+    "replicasWhole": "Réplicas deve ser um número inteiro",
+    "replicasMin": "Réplicas deve ser no mínimo 1",
+    "recreate": "Recriar",
+    "blueGreen": "Blue-green",
+    "rolling": "Gradual",
+    "saved": "Estratégia de implantação salva.",
+    "title": "Estratégia de implantação",
+    "intro": "Como as novas implantações são aplicadas e quantas réplicas permanecem em execução.",
+    "strategy": "Estratégia",
+    "replicas": "Réplicas",
+    "saving": "Salvando...",
+    "save": "Salvar estratégia de implantação"
+  },
+  "promotePlan": {
+    "untouched": "Sem alterações: {{list}}. Os valores nunca são exibidos.",
+    "anyway": "Promover mesmo assim",
+    "freeze": "Congelamento de deploys",
+    "freezeActive": "Há uma janela de congelamento ativa.",
+    "override": "Ignorar o congelamento",
+    "reasonLabel": "Motivo para ignorar o congelamento",
+    "reasonPlaceholder": "Motivo (registrado no deploy)",
+    "applyEnv_one": "Aplicar também {{count}} alteração de chave de ambiente",
+    "applyEnv_many": "Aplicar também as {{count}} alterações de chaves de ambiente",
+    "applyEnv_other": "Aplicar também as {{count}} alterações de chaves de ambiente"
+  },
+  "list": {
+    "loading": "Carregando deploys",
+    "loadMoreFailed": "Não foi possível carregar mais.",
+    "loadingShort": "Carregando",
+    "retry": "Tentar novamente",
+    "loadMore": "Carregar mais"
+  },
+  "comparePage": {
+    "emptyTitle": "Nada selecionado para comparar",
+    "emptyHint": "Escolha dois deploys (ou um deploy e “comparar com o atual”) no histórico de deploys.",
+    "back": "Voltar ao histórico de deploys",
+    "comparing": "Comparando deploys"
+  },
+  "indexPage": {
+    "title": "Histórico de deploys"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "Concluído",
+      "failed": "Falhou",
+      "running": "Em execução",
+      "held": "Retido (congelado)",
+      "awaiting_approval": "Aguardando aprovação",
+      "superseded": "Substituído",
+      "queued": "Na fila",
+      "canceled": "Cancelado",
+      "refused": "Recusado",
+      "pending": "Na fila até o nó voltar"
+    },
+    "compareCurrent": "Comparar com o atual",
+    "compareCurrentHint": "Veja o que mudou em relação ao release no ar",
+    "noDigest": "Sem digest registrado: reimplanta pela tag da imagem",
+    "cancelDeploy": "Cancelar deploy",
+    "cancelRunningHint": "Interrompe o build; o release no ar não é afetado",
+    "cancelQueuedHint": "Remove da fila",
+    "select": "Selecionar {{title}} para comparar",
+    "moreActions": "Mais ações para {{title}}"
   }
 }

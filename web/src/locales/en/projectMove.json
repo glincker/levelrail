@@ -85,6 +85,8 @@
     "current": "(current)",
     "needProject": "Assign this app to a project first: environments belong to a project.",
     "noEnvironments": "This project has no environments yet. Create one from the project page first.",
+    "goProjects": "Go to projects",
+    "addEnvironment": "Add an environment",
     "protected": "This environment is protected. Saving confirms moving {{name}} into it.",
     "cancel": "Cancel",
     "save": "Save",

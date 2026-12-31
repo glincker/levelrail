@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -35,7 +36,7 @@ const (
 
 var (
 	namePattern     = regexp.MustCompile(`^levelrail-(\d{8}T\d{6}Z)\.db$`)
-	checksumPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	checksumPattern = lazyre.New(`^[0-9a-f]{64}$`)
 )
 
 var (

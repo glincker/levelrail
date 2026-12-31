@@ -20,6 +20,7 @@ import {
 } from '../queries/goLive'
 import { formatDate } from '@/lib/formatDate'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { RetryCert } from './status/actions/RetryCertAction'
 
 function StepIcon({ state }: { state: GoLiveStep['state'] }) {
   const cls = 'mt-0.5 size-4 shrink-0'
@@ -113,7 +114,10 @@ export function GoLiveSteps({
   result,
   dns,
   hideOpenLink = false,
+  certAction,
 }: {
+  /** Shown under the certificate step while it is not issued. */
+  certAction?: ReactNode
   result: GoLiveResult
   dns?: DomainDnsResult
   /** The caller already shows a primary open-site action for this domain. */
@@ -124,6 +128,13 @@ export function GoLiveSteps({
   const dnsStep = result.steps.find((s) => s.id === 'dns')
   const noProvider = dnsStep?.state === 'manual' && !dnsStep.provider
   const liveUrl = result.url
+  // The server reports an unissued certificate as pending, so it counts as
+  // stuck only once DNS has arrived.
+  const certStep = result.steps.find((s) => s.id === 'certificate')
+  const certStuck =
+    certStep?.state === 'failed' ||
+    (certStep?.state === 'pending' &&
+      result.steps.some((s) => s.id === 'propagation' && s.state === 'done'))
   return (
     <div className="space-y-2">
       <ul className="space-y-1.5" aria-live="polite">
@@ -141,6 +152,11 @@ export function GoLiveSteps({
                 <p className="font-mono text-xs text-muted-foreground">
                   {step.record.type} {step.record.name} {step.record.value}
                 </p>
+              ) : null}
+              {step.id === 'certificate' && certStuck && certAction ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  {certAction}
+                </div>
               ) : null}
             </div>
             {step.id === 'dns' && step.provider === 'cloudflare' ? (
@@ -195,5 +211,22 @@ export function GoLivePanel({
       <p className="text-xs text-muted-foreground">{t('goLive.loading')}</p>
     )
   }
-  return <GoLiveSteps result={result} dns={dns} hideOpenLink={hideOpenLink} />
+  // A plan has not tried to issue anything yet.
+  const tried = result.state === 'pending' || result.state === 'failed'
+  return (
+    <GoLiveSteps
+      result={result}
+      dns={dns}
+      hideOpenLink={hideOpenLink}
+      certAction={
+        tried ? (
+          <RetryCert
+            app={app}
+            domain={domain}
+            onSettled={() => void status.refetch()}
+          />
+        ) : undefined
+      }
+    />
+  )
 }

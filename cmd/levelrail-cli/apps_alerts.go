@@ -376,6 +376,7 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 	fs.StringVar(&notifyURL, "notify-url", "", "legacy alternative to --channel-id: a raw webhook URL/destination")
 	fs.StringVar(&notifyKind, "notify-kind", "", "legacy alternative to --channel-id: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip")
 	fs.BoolVar(&disabled, "disabled", false, "create the rule disabled (default: enabled)")
+	from := fs.String("from", "", "copy an existing rule of this app (id or name); other flags override it")
 	noise := registerAlertNoiseFlags(fs)
 	slo := registerSLOFlags(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsAlertsCreateUsage(prog)) }
@@ -388,6 +389,16 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 	appName, ok := requireOneArg(fs, stderr, prog, "apps alerts create", "app name")
 	if !ok {
 		return exitUsage
+	}
+
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	copiedResourceID := ""
+	if *from != "" {
+		var err error
+		copiedResourceID, err = copyAlertRule(context.Background(), client, fs, appName, *from, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 
 	if name == "" {
@@ -418,8 +429,10 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 	if err := slo.apply(kind, &req); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
+	if req.ResourceID == "" {
+		req.ResourceID = copiedResourceID
+	}
 
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	created, err := client.CreateAlertRule(context.Background(), appName, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create alert rule for app %q: %w", appName, err))
@@ -448,6 +461,7 @@ func appsAlertsCreateUsage(prog string) string {
   %[1]s apps alerts create <app> --name NAME --kind log_archive_stale [flags]
   %[1]s apps alerts create <app> --name NAME --kind backup_missing --backup-resource-kind database --backup-database-name NAME [flags]
   %[1]s apps alerts create <app> --name NAME --kind backup_missing --backup-resource-kind volume --backup-volume-name NAME [flags]
+  %[1]s apps alerts create <app> --from RULE [--name NAME] [flags]
 
 Creates a new alert rule for <app>. cert_expiry, patch_status,
 node_disk_space, and node_resource_usage rules are platform-wide
@@ -472,6 +486,7 @@ backup trails that schedule's own expected interval by more than
 
 Flags:
   --name string                        display name for the rule (required)
+  --from string                        copy an existing rule of <app> (id or name); its legacy raw webhook is not copied
   --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, backup_duration, replica_lag, deploy_duration_regression, queue_backlog, queue_failures, or slo_burn (required)
   --metric string                      metric name (--kind threshold only)
   --comparator string                  >, <, >=, or <= (--kind threshold only)

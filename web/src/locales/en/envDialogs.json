@@ -118,5 +118,42 @@
       "auto_promote_production_source": "Auto-promote only works for apps outside production.",
       "auto_promote_credential": "This sign-in cannot keep promoting on its own. Use a user account or a token that can deploy both apps."
     }
+  },
+  "paste": {
+    "trigger": "Paste .env",
+    "description": "Paste raw .env-format text or load a .env file. Comments, an export prefix and quotes are handled, and multiline values are supported. Review the preview, then Import to stage the rows. Click Save variables afterward to apply them.",
+    "drop": "Drag and drop a .env file here, or",
+    "browse": "Browse file",
+    "upload": "Upload .env file",
+    "content": "Paste .env content",
+    "noPairs": "No key=value pairs found in {{name}}.",
+    "readError": "Could not read {{name}}.",
+    "preview": "Import preview",
+    "key": "Key",
+    "value": "Value",
+    "result": "Result",
+    "status": {
+      "new": "New",
+      "changed": "Changed",
+      "unchanged": "Unchanged",
+      "kept": "Kept existing"
+    },
+    "countNew_one": "{{count}} new",
+    "countNew_other": "{{count}} new",
+    "countChanged_one": "{{count}} changed",
+    "countChanged_other": "{{count}} changed",
+    "countUnchanged_one": "{{count}} unchanged",
+    "countUnchanged_other": "{{count}} unchanged",
+    "conflict": "Conflict handling",
+    "overwrite": "Overwrite changed values",
+    "keep": "Keep existing values",
+    "cancel": "Cancel",
+    "import": "Import"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "description": "Configuration changes to this app, newest first. See <auditLink>Settings &gt; Audit log</auditLink> for the full trail across every resource.",
+    "updated": "Configuration updated",
+    "empty": "No recorded configuration changes yet."
   }
 }

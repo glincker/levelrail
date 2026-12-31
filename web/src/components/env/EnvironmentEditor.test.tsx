@@ -12,6 +12,10 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EnvironmentEditor } from './EnvironmentEditor'
+import envContractEn from '../../locales/en/envContract.json'
+import appSetupEn from '../../locales/en/appSetup.json'
+import inlineSettingsEn from '../../locales/en/inlineSettings.json'
+import commonEn from '../../locales/en/common.json'
 import envEditorEn from '../../locales/en/envEditor.json'
 import { MASKED_VALUE } from '../../lib/envRows'
 import type { AppDetail } from '../../types/appDetail'
@@ -41,9 +45,17 @@ vi.mock('../HelpLink', () => ({ HelpLink: () => null }))
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['envEditor'],
+  ns: ['envEditor', 'envContract', 'appSetup', 'inlineSettings', 'common'],
   defaultNS: 'envEditor',
-  resources: { en: { envEditor: envEditorEn } },
+  resources: {
+    en: {
+      envEditor: envEditorEn,
+      envContract: envContractEn,
+      appSetup: appSetupEn,
+      inlineSettings: inlineSettingsEn,
+      common: commonEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -80,6 +92,7 @@ function json(body: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
     status,
+    headers: new Headers(),
     json: () => Promise.resolve(body),
     text: () =>
       Promise.resolve(typeof body === 'string' ? body : JSON.stringify(body)),

@@ -338,9 +338,25 @@
     "title": "Excluir {{name}}?",
     "description": "Todos aqueles a quem ela está anexada perdem as regras dela. Isto não pode ser desfeito.",
     "confirm": "Excluir política",
-    "deleted": "Política {{name}} excluída"
+    "deleted": "Política {{name}} excluída",
+    "deleting": "Excluindo..."
   },
   "errors": {
     "generic": "A requisição falhou. Tente novamente."
+  },
+  "createUser": {
+    "title": "Criar usuário",
+    "subtitle": "Uma conta com senha local e as permissões escolhidas abaixo.",
+    "email": "E-mail",
+    "emailPlaceholder": "ex.: teammate@example.com",
+    "displayName": "Nome de exibição",
+    "displayNamePlaceholder": "Por padrão, o e-mail",
+    "password": "Senha",
+    "emailRequired": "O e-mail é obrigatório",
+    "passwordShort": "A senha deve ter pelo menos 8 caracteres",
+    "abilitiesRequired": "Selecione pelo menos uma permissão",
+    "submit": "Criar usuário",
+    "creating": "Criando...",
+    "created": "{{email}} criado."
   }
 }

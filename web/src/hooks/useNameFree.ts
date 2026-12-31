@@ -16,9 +16,10 @@ export function useNameFree(kind: NameKind, name: string, enabled: boolean) {
   const active = enabled && debounced !== '' && debounced === name.trim()
   const query = useQuery({
     queryKey: [kind === 'app' ? 'apps' : 'databases', 'name-check', debounced],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `${NAME_PATHS[kind]}/${encodeURIComponent(debounced)}`,
+        { signal },
       )
       return !res.ok
     },

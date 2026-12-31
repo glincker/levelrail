@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // ErrRestoreHistoryNotFound is returned by FinishRestoreHistory when id
@@ -172,6 +173,34 @@ func (db *DB) ListServiceVolumeRestoreHistory(ctx context.Context, serviceName, 
 	out, err := scanRestoreHistoryRows(rows)
 	if err != nil {
 		return nil, fmt.Errorf("store: list restore history for service %q volume %q: %w", serviceName, volumeName, err)
+	}
+	return out, nil
+}
+
+// ListSucceededRestoreDurations returns how long each succeeded restore of databaseName took.
+func (db *DB) ListSucceededRestoreDurations(ctx context.Context, databaseName string) ([]time.Duration, error) {
+	rows, err := db.reader().QueryContext(ctx, `SELECT started_at, finished_at FROM restore_history
+		WHERE database_name = ? AND resource_kind = ? AND status = ?`,
+		databaseName, BackupResourceKindDatabase, BackupStatusSucceeded)
+	if err != nil {
+		return nil, fmt.Errorf("store: list restore durations for %q: %w", databaseName, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []time.Duration
+	for rows.Next() {
+		var started, finished string
+		if err := rows.Scan(&started, &finished); err != nil {
+			return nil, fmt.Errorf("store: scan restore duration for %q: %w", databaseName, err)
+		}
+		from, errFrom := time.Parse(time.RFC3339, started)
+		to, errTo := time.Parse(time.RFC3339, finished)
+		if errFrom != nil || errTo != nil || to.Before(from) {
+			continue
+		}
+		out = append(out, to.Sub(from))
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate restore durations for %q: %w", databaseName, err)
 	}
 	return out, nil
 }

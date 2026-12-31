@@ -44,7 +44,7 @@ it('asks before a save that stops passkeys, then resends with the confirmation',
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: 'https://new.test' },
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  fireEvent.click(screen.getByRole('button', { name: 'save' }))
   fireEvent.click(
     await screen.findByRole('button', { name: 'urlChange.confirm' }),
   )
@@ -86,7 +86,7 @@ it('asks before saving an address the server cannot check', async () => {
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: 'https://nas.local' },
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  fireEvent.click(screen.getByRole('button', { name: 'save' }))
   expect(await screen.findByText('urlUnverified.title')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'urlChange.confirm' }))
   await waitFor(() => {

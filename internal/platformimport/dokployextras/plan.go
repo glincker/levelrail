@@ -14,6 +14,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
@@ -46,7 +47,7 @@ const (
 
 var (
 	// s3BucketRE is the S3 bucket naming rule; anything else is never put into a create call or a hint.
-	s3BucketRE   = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$`)
+	s3BucketRE   = lazyre.New(`^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$`)
 	invalidChars = regexp.MustCompile(`[^a-z0-9-]+`)
 	// NameRE is the resource name rule a journal and an import accept.
 	NameRE = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)

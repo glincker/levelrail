@@ -37,6 +37,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/network-devices/{id}/snmp/history",
 	// These answer for apps, projects or people the agent was not given.
 	"GET /api/v1/dns/zones/{zone}/leftovers",
+	"GET /api/v1/domains/tls-report",
+	"GET /api/v1/inventory/export",
 	"GET /api/v1/images/keep",
 	"GET /api/v1/jobs/health",
 	"GET /api/v1/oncall/check",

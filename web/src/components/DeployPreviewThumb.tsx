@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ImageGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -29,10 +30,15 @@ export interface DeployPreviewThumbProps {
   className?: string
 }
 
-const SOURCE_LABEL: Record<PreviewSource, string> = {
-  screenshot: 'Screenshot',
-  og_image: 'Site image',
-  card: 'Card',
+function sourceLabelKey(source: PreviewSource) {
+  switch (source) {
+    case 'screenshot':
+      return 'previewThumb.source.screenshot' as const
+    case 'og_image':
+      return 'previewThumb.source.siteImage' as const
+    case 'card':
+      return 'previewThumb.source.card' as const
+  }
 }
 
 const WIDTH: Record<NonNullable<DeployPreviewThumbProps['size']>, string> = {
@@ -50,6 +56,7 @@ export function DeployPreviewThumb({
   hideWhenEmpty = false,
   className,
 }: DeployPreviewThumbProps) {
+  const { t } = useTranslation('deploys')
   const history = usePreviewHistory(appName)
   const status = usePreviewStatus(appName)
   const capture = useCapturePreview(appName)
@@ -63,7 +70,7 @@ export function DeployPreviewThumb({
   const isCard = record?.status === 'ok' && record.source === 'card'
   const sourceLabel =
     record?.status === 'ok' && (canShow || isCard)
-      ? SOURCE_LABEL[record.source]
+      ? t(sourceLabelKey(record.source))
       : undefined
   const previewsOn = status.data?.enabled === true && status.data.server_enabled
   const capturing =
@@ -83,7 +90,7 @@ export function DeployPreviewThumb({
     capture.mutate(undefined, {
       onError: (error) =>
         toast.add({
-          title: 'Could not start a preview capture.',
+          title: t('previewThumb.captureFailed'),
           description: error.message,
           type: 'error',
         }),
@@ -101,7 +108,7 @@ export function DeployPreviewThumb({
         {canShow ? (
           <img
             src={src}
-            alt={`Preview of deployment ${deploymentId}`}
+            alt={t('previewThumb.alt', { id: deploymentId })}
             loading="lazy"
             decoding="async"
             className="size-full object-cover object-top"
@@ -137,7 +144,11 @@ export function DeployPreviewThumb({
       </div>
       {!canShow && !isCard && !loading && !capturing && record ? (
         <div className="flex flex-col items-start gap-1">
-          <StatusPill tone="neutral" size="sm" label="No preview" />
+          <StatusPill
+            tone="neutral"
+            size="sm"
+            label={t('previewThumb.noPreview')}
+          />
           <p className="line-clamp-3 text-xs leading-snug text-muted-foreground">
             {previewReasonText(record.reason)}
           </p>
@@ -157,7 +168,9 @@ export function DeployPreviewThumb({
             )}
             data-icon="inline-start"
           />
-          {capturing ? 'Capturing...' : 'Recapture'}
+          {capturing
+            ? t('previewThumb.capturing')
+            : t('previewThumb.recapture')}
         </Button>
       ) : null}
     </div>

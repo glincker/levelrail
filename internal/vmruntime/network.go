@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
 )
 
@@ -191,7 +192,7 @@ func (s Settings) guestNoProxy() []string {
 }
 
 var (
-	labelRe = regexp.MustCompile(`^[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$`)
+	labelRe = lazyre.New(`^[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$`)
 	// The C library reads a last part such as 1 or 0x7f as a number, so 0x7f.1 would be an address.
 	numericRe = regexp.MustCompile(`^(0x[0-9a-f]*|[0-9]+)$`)
 )

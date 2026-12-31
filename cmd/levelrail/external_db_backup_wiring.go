@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 
 	"filippo.io/age"
@@ -39,10 +38,7 @@ func externalDBBackupOption(ctx context.Context, db *store.DB, client *docker.Cl
 			logger.Warn("external database backups: recovery failed", slog.String("error", err.Error()))
 		}
 		ext.SweepScratch(ctx)
-		err := footprint.Every(ctx, "external database backups", ticker.Safe(backupSchedulerInterval(logger), ticker.DefaultInterval), logger, ext.Tick)
-		if err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("external database backup scheduler stopped", slog.String("error", err.Error()))
-		}
+		footprint.Schedule(ctx, "external database backups", ticker.Safe(backupSchedulerInterval(logger), ticker.DefaultInterval), logger, ext.Tick)
 	}()
 	return api.WithExternalDBBackups(db, ext)
 }

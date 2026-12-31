@@ -89,6 +89,8 @@ type ProxyRoute struct {
 	AuthGate *AuthGate
 	// PreviewGuest, if non-nil, lets a preview guest link stand in for BasicAuth and AuthGate.
 	PreviewGuest *AuthGate
+	// AppKey, if non-nil, requires an API key on every request. A guest link does not replace it.
+	AppKey *AuthGate
 	// ErrorPages, if non-empty, replaces the response for each listed
 	// status code with the operator's own HTML, covering both a status
 	// the backend itself returns (via ReverseProxyHandler.HandleResponse)
@@ -695,7 +697,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 				Handle: []any{NewHiddenRobotsResponse()},
 			})
 		}
-		access, err := accessHandlers(r.BasicAuth, r.AuthGate, nil)
+		access, err := accessHandlers(r.BasicAuth, r.AuthGate, nil, nil)
 		if err != nil {
 			return nil, fmt.Errorf("ingress: build routes config: static route %d: %w", i, err)
 		}
@@ -1051,7 +1053,7 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 	if r.Tuning != nil && r.Tuning.StreamCloseDelay > 0 {
 		streamDelay = r.Tuning.StreamCloseDelay
 	}
-	handle = r.Policy.wrapBackend(r.Hosts[0], handle, streamDelay)
+	handle = r.Policy.wrapBackend(r.Hosts[0], handle, streamDelay, r.AuthGate != nil || r.AppKey != nil)
 	if r.Upstream != nil && (r.LB == nil || len(r.LB.Upstreams) == 0) {
 		// After forwarders so their path rules match the original path.
 		handle = r.Upstream.apply(handle)
@@ -1060,7 +1062,7 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 	handle = applyDomainTuning(handle, r.Tuning)
 	// Prepended, not appended: Caddy runs a route's handlers in order, so authentication
 	// must answer before reverse_proxy ever dials the backend. It sits after WAF and rate limit.
-	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest)
+	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest, r.AppKey)
 	if err != nil {
 		return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
 	}

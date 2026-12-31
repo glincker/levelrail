@@ -89,5 +89,26 @@
     "cron": "Cron",
     "duration": "Duración",
     "reason": "Motivo"
+  },
+  "app": {
+    "cron": "Cron",
+    "duration": "Duración",
+    "timezone": "Zona horaria",
+    "reason": "Motivo",
+    "remove": "Eliminar ventana de congelación {{n}}",
+    "title": "Congelación de despliegues",
+    "saved": "Congelación de despliegues guardada.",
+    "saveFailed": "No se pudo guardar la congelación de despliegues.",
+    "frozen": "Congelado",
+    "frozenUntil": "Congelado hasta {{until}}",
+    "open": "Abierto",
+    "guide": "Guía de congelación de despliegues",
+    "intro": "Cada ventana comienza en cada coincidencia de su expresión cron, en su zona horaria, y dura lo indicado. Los despliegues automáticos (push de git, pasos de despliegue de pipelines) se retienen y se ejecutan al terminar la ventana. Los despliegues manuales requieren una excepción con un motivo, que queda registrado en el despliegue.",
+    "empty": "No hay ventanas de congelación para esta aplicación.",
+    "inherited": "Heredado de la congelación global",
+    "addWindow": "Añadir ventana",
+    "saving": "Guardando...",
+    "save": "Guardar",
+    "discard": "Descartar cambios"
   }
 }

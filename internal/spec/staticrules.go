@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Static routing validation lives here, not in the package that serves it,
@@ -48,7 +50,7 @@ const DefaultStaticMaxProxyRules = 20
 // EnvStaticMaxProxyRules tunes the proxy rule cap.
 const EnvStaticMaxProxyRules = "APP_PAGES_PROXY_MAX_RULES"
 
-var staticProxyAppRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$`)
+var staticProxyAppRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$`)
 
 // StaticQueryMatch requires a query parameter; Value is a literal or ":name".
 type StaticQueryMatch struct {

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -233,7 +234,9 @@ function EdgeForm({ settings }: { settings: EdgeSettings }) {
 
 export function IngressEdgeCard({ id }: { id?: string } = {}) {
   const { t } = useTranslation('domains')
-  const { data, isPending, isError } = useQuery(edgeSettingsQueryOptions())
+  const { data, isPending, isError, error, refetch } = useQuery(
+    edgeSettingsQueryOptions(),
+  )
 
   return (
     <SettingsSection
@@ -247,9 +250,11 @@ export function IngressEdgeCard({ id }: { id?: string } = {}) {
         <TrustedProxyFix />
         {isPending ? <Skeleton className="h-32 w-full" /> : null}
         {isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t('edge.loadFailed')}</AlertDescription>
-          </Alert>
+          <LoadError
+            title={t('edge.loadFailed')}
+            error={error}
+            onRetry={() => void refetch()}
+          />
         ) : null}
         {data ? <EdgeForm key={JSON.stringify(data)} settings={data} /> : null}
       </div>

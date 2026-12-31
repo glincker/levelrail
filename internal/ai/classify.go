@@ -1,7 +1,7 @@
 package ai
 
 import (
-	"github.com/glincker/levelrail/internal/mcptools"
+	"github.com/glincker/levelrail/internal/mcpmeta"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -27,8 +27,8 @@ func TraitsFromMCP(a *mcp.ToolAnnotations, meta map[string]any) ToolTraits {
 	}
 	t := ToolTraits{Known: true, ReadOnly: a.ReadOnlyHint, OpenWorld: a.OpenWorldHint == nil || *a.OpenWorldHint}
 	t.Destructive = !a.ReadOnlyHint && (a.DestructiveHint == nil || *a.DestructiveHint)
-	t.Sensitive, _ = meta[mcptools.MetaSensitiveKey].(bool)
-	t.UntrustedOutput, _ = meta[mcptools.MetaUntrustedKey].(bool)
+	t.Sensitive, _ = meta[mcpmeta.MetaSensitiveKey].(bool)
+	t.UntrustedOutput, _ = meta[mcpmeta.MetaUntrustedKey].(bool)
 	return t
 }
 

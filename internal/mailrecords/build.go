@@ -16,12 +16,12 @@ import (
 	"net/mail"
 	"net/netip"
 	"os"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/dnszones"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Record kinds, also the values ReplaceExisting accepts.
@@ -86,7 +86,7 @@ type Record struct {
 	Set  dnszones.RecordSet `json:"set"`
 }
 
-var labelRE = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var labelRE = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // ValidHost enforces the package convention: a lower case absolute name with
 // at least two labels and no trailing dot, scheme, port or spaces.

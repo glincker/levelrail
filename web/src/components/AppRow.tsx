@@ -8,6 +8,7 @@ import {
   STATUS_TEXT_COLOR,
   isAsleepStatus,
 } from '../lib/appStatus'
+import { statusText } from '../lib/statusText'
 import { AsleepStatus } from './apps/AsleepStatus'
 import { RolloutPill } from './apps/RolloutPill'
 import { TONE } from '@/components/kit/tone'
@@ -102,6 +103,8 @@ export function AppRow({
 // title gives mouse users the label as a tooltip; role="img" +
 // aria-label carries the same text to screen readers.
 export function StatusDot({ status }: { status: AppStatusSummary }) {
+  useTranslation('statusText', { useSuspense: false })
+  const label = statusText(status.label)
   const deploying = statusBucket({ status }) === 'deploying'
   return (
     <span
@@ -114,8 +117,8 @@ export function StatusDot({ status }: { status: AppStatusSummary }) {
             : STATUS_DOT_COLOR[status.variant],
       )}
       role="img"
-      aria-label={status.label}
-      title={status.label}
+      aria-label={label}
+      title={label}
     >
       {deploying ? (
         <span
@@ -138,6 +141,7 @@ export function StatusLabel({
   since?: string
 }) {
   const deploying = statusBucket({ status }) === 'deploying'
+  useTranslation('statusText', { useSuspense: false })
   if (isAsleepStatus(status)) return <AsleepStatus since={since} />
   return (
     <span
@@ -157,7 +161,7 @@ export function StatusLabel({
           deploying ? TONE.warning.text : STATUS_TEXT_COLOR[status.variant],
         )}
       >
-        {status.label}
+        {statusText(status.label)}
       </span>
     </span>
   )

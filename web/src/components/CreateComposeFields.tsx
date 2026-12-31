@@ -39,6 +39,7 @@ import { useNodeParam } from '../hooks/useNodeParam'
 import { ComposePreviewPanel } from './ComposePreviewPanel'
 import { TemplateDeployProgress } from './templates/TemplateDeployProgress'
 import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { defaultCreateProject } from '../lib/createProject'
 import { appNameProblem, isAppName } from '../lib/appName'
@@ -48,10 +49,13 @@ const createComposeSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Name is required')
+    .min(1, { error: () => i18n.t('compose:fields.nameRequired') })
     // AppNameHint shows the reason, so the issue needs no message of its own.
     .refine((name) => name === '' || appNameProblem(name) === null),
-  compose: z.string().trim().min(1, 'A compose.yaml body is required'),
+  compose: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('compose:fields.bodyRequired') }),
 })
 
 const NAME_CHECK_MS = 400
@@ -82,19 +86,14 @@ const COMPOSE_PLACEHOLDER = `services:
 // mount, 403 otherwise), this only avoids showing a control that would
 // just come back rejected for a non-root caller.
 function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
+  const { t } = useTranslation('compose')
   const isRoot = useIsRoot()
   const [hostPath, setHostPath] = useState('')
   const [containerPath, setContainerPath] = useState('')
   const [readOnly, setReadOnly] = useState(false)
 
   if (!isRoot) {
-    return (
-      <FieldHint>
-        Bind-mounting a real host directory (unlike a Docker-managed named
-        volume above) requires the root ability. Ask an admin for access if this
-        service needs one.
-      </FieldHint>
-    )
+    return <FieldHint>{t('bindMount.needsRoot')}</FieldHint>
   }
 
   const canInsert = hostPath.startsWith('/') && containerPath.startsWith('/')
@@ -114,21 +113,19 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
           className="size-5 text-amber-600 dark:text-amber-400"
           aria-hidden="true"
         />
-        <p className="text-sm font-medium text-foreground">Add a bind mount</p>
+        <p className="text-sm font-medium text-foreground">
+          {t('bindMount.title')}
+        </p>
       </div>
       <Alert variant="destructive">
         <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-        <AlertDescription>
-          This gives the container direct access to a real directory on the host
-          machine it runs on, not a Docker-managed volume. Never point this at a
-          system directory: paths like /, /etc, /root, /boot, /sys, /proc,
-          /var/lib/docker, and /var/run (including the Docker socket) are always
-          rejected, even for a root caller.
-        </AlertDescription>
+        <AlertDescription>{t('bindMount.warning')}</AlertDescription>
       </Alert>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field>
-          <FieldLabel htmlFor="bind-mount-host-path">Host path</FieldLabel>
+          <FieldLabel htmlFor="bind-mount-host-path">
+            {t('bindMount.hostPath')}
+          </FieldLabel>
           <Input
             id="bind-mount-host-path"
             placeholder="/srv/myapp/data"
@@ -140,7 +137,7 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
         </Field>
         <Field>
           <FieldLabel htmlFor="bind-mount-container-path">
-            Container path
+            {t('bindMount.containerPath')}
           </FieldLabel>
           <Input
             id="bind-mount-container-path"
@@ -160,7 +157,9 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
             setReadOnly(checked === true)
           }}
         />
-        <FieldLabel htmlFor="bind-mount-read-only">Read-only</FieldLabel>
+        <FieldLabel htmlFor="bind-mount-read-only">
+          {t('bindMount.readOnly')}
+        </FieldLabel>
       </Field>
       <div className="flex items-center gap-2">
         <Button
@@ -170,11 +169,11 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
           disabled={!canInsert}
           onClick={handleInsert}
         >
-          Insert into compose.yaml
+          {t('bindMount.insert')}
         </Button>
         {!canInsert && (hostPath || containerPath) ? (
           <span className="text-xs text-muted-foreground">
-            Both paths must be absolute (start with &ldquo;/&rdquo;).
+            {t('bindMount.absolute')}
           </span>
         ) : null}
       </div>
@@ -188,10 +187,10 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
 // a single raw-text field (CreateComposeFields' own doc comment), so
 // this is a paste helper, not structured per-service editing.
 function PullPolicyHelper({ onInsert }: { onInsert: (line: string) => void }) {
+  const { t } = useTranslation('compose')
   return (
     <FieldHint>
-      To force a fresh image pull on every deploy for a service (useful for a
-      mutable tag like :latest), add{' '}
+      {t('pullPolicy.before')}{' '}
       <button
         type="button"
         className="font-mono text-primary underline underline-offset-2"
@@ -201,7 +200,7 @@ function PullPolicyHelper({ onInsert }: { onInsert: (line: string) => void }) {
       >
         pull_policy: always
       </button>{' '}
-      under that service in the compose.yaml below.
+      {t('pullPolicy.after')}
     </FieldHint>
   )
 }
@@ -334,9 +333,7 @@ export function CreateComposeFields({
         setFileError(null)
       })
       .catch(() => {
-        setFileError(
-          'Could not read that file. Paste the YAML directly instead.',
-        )
+        setFileError(t('fields.readFailed'))
       })
   }
 
@@ -381,10 +378,12 @@ export function CreateComposeFields({
                     className="truncate text-sm font-medium text-foreground"
                   />
                   {service.replicas > 1 ? (
-                    <Badge variant="outline">{service.replicas} replicas</Badge>
+                    <Badge variant="outline">
+                      {t('fields.replicas', { count: service.replicas })}
+                    </Badge>
                   ) : null}
                   {service.pull_policy === 'always' ? (
-                    <Badge variant="outline">always pulls latest</Badge>
+                    <Badge variant="outline">{t('fields.alwaysPulls')}</Badge>
                   ) : null}
                 </div>
                 <TruncatedText
@@ -406,7 +405,7 @@ export function CreateComposeFields({
                 }
                 nativeButton={false}
               >
-                View
+                {t('fields.view')}
               </Button>
             </li>
           ))}
@@ -451,15 +450,13 @@ export function CreateComposeFields({
       ) : null}
 
       <Field>
-        <FieldLabel htmlFor="compose-app-name">Name</FieldLabel>
+        <FieldLabel htmlFor="compose-app-name">{t('fields.name')}</FieldLabel>
         <Input
           id="compose-app-name"
-          placeholder="e.g. my-stack"
+          placeholder={t('fields.namePlaceholder')}
           {...register('name')}
         />
-        <FieldHint>
-          Groups every service in this compose file under one app name.
-        </FieldHint>
+        <FieldHint>{t('fields.nameHint')}</FieldHint>
         <AppNameHint
           value={watch('name')}
           onUse={(name) => {
@@ -495,7 +492,7 @@ export function CreateComposeFields({
             }}
           >
             <UploadGlassIcon size="1.4em" />
-            Upload file
+            {t('fields.uploadFile')}
           </Button>
           <input
             ref={fileInputRef}
@@ -543,10 +540,10 @@ export function CreateComposeFields({
           disabled={deployCompose.isPending || target.status === 'loading'}
         >
           {deployCompose.isPending
-            ? 'Deploying...'
+            ? t('fields.deploying')
             : taken
               ? t('wizard.nameTaken.update')
-              : 'Deploy'}
+              : t('fields.deploy')}
         </Button>
       </ModalFooter>
     </form>

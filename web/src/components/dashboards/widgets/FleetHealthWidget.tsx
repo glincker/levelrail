@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -21,7 +22,14 @@ export function FleetHealthWidget() {
   const apps = useQuery({ ...appsSummaryQueryOptions(), retry: false })
   const nodes = useNodeListOptional()
   if (apps.isLoading) return <WidgetSkeleton />
-  if (apps.error || !apps.data) return <Muted>{t('fleet.loadFailed')}</Muted>
+  if (apps.error || !apps.data)
+    return (
+      <LoadError
+        title={t('fleet.loadFailed')}
+        error={apps.error}
+        onRetry={() => void apps.refetch()}
+      />
+    )
   const s = apps.data
   if (s.total === 0) return <Muted>{t('fleet.health.empty')}</Muted>
   const values = SEGMENTS.map((x) => s[x.key])

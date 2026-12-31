@@ -94,7 +94,7 @@ func (rt *Router) handleListProjects(w http.ResponseWriter, r *http.Request) {
 		},
 		"created": func(a, b projectResource) int { return strings.Compare(a.CreatedAt, b.CreatedAt) },
 	})
-	writeJSON(w, http.StatusOK, pageQuery(w, r, out))
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 // handleGetProject handles GET /api/v1/projects/{id}, the same

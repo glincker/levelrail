@@ -211,7 +211,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_storage_bucket",
-		Description: "Create a bucket on a storage destination, optionally bound to an app (S3 env vars on next deploy). Returns env key names, never values.",
+		Description: "Create a bucket on a storage destination, optionally bound to an app (S3 env on next deploy). Returns env key names, never values.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createBucketInput) (*mcp.CallToolResult, apiclient.StorageBucket, error) {
 		b, err := client.CreateStorageBucket(ctx, apiclient.CreateStorageBucketRequest{Name: in.Name, TargetID: in.TargetID, AppName: in.AppName, EnvPrefix: in.EnvPrefix, Public: in.Public, QuotaBytes: in.QuotaBytes, LifecycleDays: in.LifecycleDays})
 		if err != nil {

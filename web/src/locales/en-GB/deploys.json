@@ -30,5 +30,13 @@
     "changed": "Upgraded or downgraded",
     "removed": "Removed",
     "truncated": "The list was cut at the server limit."
+  },
+  "cancelDialog": {
+    "toast": "Deploy cancelled.",
+    "pending": "Cancelling..."
+  },
+  "deploymentNote": {
+    "canceled": "Cancelled",
+    "canceledBy": "Cancelled by {{name}}"
   }
 }

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbauthz"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/queueview"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -127,26 +128,23 @@ func (rt *Router) sampleQueueHistory(ctx context.Context, w sampleWriter, now ti
 }
 
 // RunQueueHistorySampler records the depth and age of every linked queue.
-func (rt *Router) RunQueueHistorySampler(ctx context.Context) error {
+func (rt *Router) RunQueueHistorySampler(ctx context.Context) {
 	if rt.apps == nil || rt.databases == nil || rt.execRuntime == nil {
-		return nil
+		return
 	}
 	w, ok := telemetrySink[sampleWriter](rt.telemetry)
 	if !ok {
 		rt.logger.Warn("api: queue history: no telemetry writer, history is not recorded")
-		return nil
+		return
 	}
-	for {
-		every := envDuration("APP_QUEUE_HISTORY_INTERVAL", time.Minute)
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(every):
-			if err := rt.sampleQueueHistory(ctx, w, time.Now()); err != nil && !errors.Is(err, context.Canceled) {
-				rt.logger.Warn("api: queue history: sample failed", slog.String("error", err.Error()))
-			}
+	every := func(context.Context) time.Duration {
+		return envDuration("APP_QUEUE_HISTORY_INTERVAL", time.Minute)
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
+		if err := rt.sampleQueueHistory(ctx, w, time.Now()); err != nil && !errors.Is(err, context.Canceled) {
+			rt.logger.Warn("api: queue history: sample failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 type queueHistoryPoint struct {

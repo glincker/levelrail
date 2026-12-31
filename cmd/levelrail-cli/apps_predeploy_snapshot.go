@@ -47,7 +47,7 @@ func runAppsPredeploySnapshot(prog string, args []string, stdout, stderr io.Writ
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps settings predeploy-snapshot", "print the policy as JSON to stdout and nothing else", stderr)
 	var mode, target string
 	fs.StringVar(&mode, "mode", "", "off, on or require (omit to show the current policy)")
-	fs.StringVar(&target, "target", "", "backup target id (default: keep the current one)")
+	fs.StringVar(&target, "target", "", "backup target id or name (default: keep the current one)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsSettingsUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)

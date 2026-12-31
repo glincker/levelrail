@@ -75,6 +75,10 @@ func (h *policyHistory) add(app string, set policy.Set, attempts []store.DeployA
 	}
 }
 
+type deployAttemptLightLister interface {
+	ListDeployAttemptsLightByService(ctx context.Context, names []string) (map[string][]store.DeployAttempt, error)
+}
+
 // policyHistoryFor is nil when no past deploy can be judged by the rules in force.
 func (rt *Router) policyHistoryFor(ctx context.Context, sets map[string]policy.Set, days int, now time.Time) (*policyHistory, error) {
 	if rt.deployAttempts == nil || len(sets) == 0 {
@@ -87,10 +91,21 @@ func (rt *Router) policyHistoryFor(ctx context.Context, sets map[string]policy.S
 		names = append(names, name)
 	}
 	slices.Sort(names)
-	for _, name := range names {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
-		if err != nil {
+	var batch map[string][]store.DeployAttempt
+	lister, batched := rt.deployAttempts.(deployAttemptLightLister)
+	if batched {
+		var err error
+		if batch, err = lister.ListDeployAttemptsLightByService(ctx, names); err != nil {
 			return nil, err
+		}
+	}
+	for _, name := range names {
+		attempts := batch[name]
+		if !batched {
+			var err error
+			if attempts, err = rt.deployAttempts.ListDeployAttempts(ctx, name); err != nil {
+				return nil, err
+			}
 		}
 		h.add(name, sets[name], attempts, cutoff)
 	}

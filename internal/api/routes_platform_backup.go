@@ -13,7 +13,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// using a previously-stored credential, the same sensitivity class
 	// creating or deleting the backup target itself already carries.
 	// History listing is ordinary AbilityRead.
-	mux.HandleFunc("POST /api/v1/databases/{name}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleTriggerBackup))
+	mux.HandleFunc("POST /api/v1/databases/{name}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.idempotent(rt.handleTriggerBackup)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/backups", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListBackupHistory))
 	// Restore test: newest backup into a throwaway container, result kept in the drill history.
 	mux.HandleFunc("POST /api/v1/databases/{name}/restore-test", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStartDatabaseRestoreTest))
@@ -89,7 +89,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// desired-state edit.
 	mux.HandleFunc("POST /api/v1/databases/{name}/stop", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStopDatabase))
 	mux.HandleFunc("POST /api/v1/databases/{name}/start", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStartDatabase))
-	mux.HandleFunc("POST /api/v1/databases/{name}/restart", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleRestartDatabase))
+	mux.HandleFunc("POST /api/v1/databases/{name}/restart", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.idempotent(rt.handleRestartDatabase)))
 
 	// Sleep and wake (database_sleep.go): sleeping stops the database, so it matches stop; wake stays on Deploy.
 	mux.HandleFunc("GET /api/v1/databases/{name}/sleep", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseSleep))
@@ -102,7 +102,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// same top tier as node management and placement. History listing is
 	// ordinary AbilityRead, the same boundary the backup history route
 	// above already draws.
-	mux.HandleFunc("POST /api/v1/databases/{name}/restore", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleTriggerRestore))
+	mux.HandleFunc("POST /api/v1/databases/{name}/restore", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.idempotentCost(rt.handleTriggerRestore)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListRestoreHistory))
 	mux.HandleFunc("GET /api/v1/databases/{name}/restores/{restoreId}/verification", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetRestoreVerification))
 	mux.HandleFunc("POST /api/v1/databases/{name}/restores/{restoreId}/verify", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleVerifyRestore))
@@ -123,7 +123,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/oplog-capture", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleEnableOplogCapture))
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/oplog-capture", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleDisableOplogCapture))
 	mux.HandleFunc("GET /api/v1/databases/{name}/oplog-capture", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetOplogCapture))
-	mux.HandleFunc("POST /api/v1/databases/{name}/pitr-restore", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleTriggerPITRRestore))
+	mux.HandleFunc("POST /api/v1/databases/{name}/pitr-restore", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.idempotentCost(rt.handleTriggerPITRRestore)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/pitr-restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListPITRRestoreHistory))
 	mux.HandleFunc("POST /api/v1/databases/{name}/major-upgrade", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleMajorUpgrade))
 	mux.HandleFunc("GET /api/v1/databases/{name}/major-upgrade/check", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleMajorUpgradeCheck))
@@ -156,10 +156,10 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleRetentionPreview))
 	// Measure what a set of exclude paths would leave out of the next backup: read:sensitive like browsing the files.
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backup-policy/exclude-check", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleVolumeExcludeCheck))
-	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-to", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeRestoreTo))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-to", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.idempotent(rt.handleVolumeRestoreTo)))
 	// Restore proof of one app: newest passed restore drill of each volume and database.
 	mux.HandleFunc("GET /api/v1/apps/{name}/restore-proof", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppRestoreProof))
-	mux.HandleFunc("POST /api/v1/apps/{name}/restore-to-node", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleAppRestoreToNode))
+	mux.HandleFunc("POST /api/v1/apps/{name}/restore-to-node", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.idempotent(rt.handleAppRestoreToNode)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleTriggerVolumeBackup))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeBackupHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/download", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleDownloadVolumeBackup))
@@ -187,7 +187,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose-db-services/{service}/backups", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListComposeDBBackupRuns))
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose-db-services/{service}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleTriggerComposeDBBackup))
 	// AbilityRoot like the volume restore: it replaces the live database in place.
-	mux.HandleFunc("POST /api/v1/apps/{name}/compose-db-services/{service}/backups/{run}/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRestoreComposeDBBackup))
+	mux.HandleFunc("POST /api/v1/apps/{name}/compose-db-services/{service}/backups/{run}/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.idempotentCost(rt.handleRestoreComposeDBBackup)))
 
 	// Volume file browser: reads need read:sensitive (contents can hold secrets), edits need write plus read:sensitive, so an operator can fix a config file without SSH.
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/files", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleListVolumeFiles))
@@ -203,14 +203,14 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// AbilityRoot, matching the database restore route above exactly: see
 	// handleTriggerVolumeRestore's own doc comment for why this is not a
 	// lesser risk tier just because the target is a filesystem.
-	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleTriggerVolumeRestore))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.idempotentCost(rt.handleTriggerVolumeRestore)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/restores", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeRestoreHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetVolumeRestoreVerification))
 	// Restore as a new volume (app_volume_clone_restore.go): the
 	// non-destructive counterpart just above, the same AbilityWriteSensitive
 	// tier the database clone-restore route below uses, see
 	// handleVolumeCloneRestore's own doc comment for why.
-	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeCloneRestore))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.idempotent(rt.handleVolumeCloneRestore)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/clone-restores", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeCloneRestores))
 	// Restore as a new database (database_clone_restore.go): the
 	// non-destructive counterpart just above, AbilityWriteSensitive
@@ -221,10 +221,10 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// Import (database_import.go): a dump streamed into the database; AbilityRoot like restore since it can replace live data.
 	mux.HandleFunc("GET /api/v1/databases/{name}/import", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDatabaseImportCheck))
 	mux.HandleFunc("POST /api/v1/databases/{name}/import", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDatabaseImport))
-	mux.HandleFunc("POST /api/v1/databases/{name}/restore-as-new", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleCloneRestore))
+	mux.HandleFunc("POST /api/v1/databases/{name}/restore-as-new", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.idempotent(rt.handleCloneRestore)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/clone-restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListCloneRestores))
 	// Restore one table of a backup under a new name: root like the other writes into a live database.
-	mux.HandleFunc("POST /api/v1/databases/{name}/restore-table", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleRestoreDatabaseTable))
+	mux.HandleFunc("POST /api/v1/databases/{name}/restore-table", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.idempotentCost(rt.handleRestoreDatabaseTable)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/table-restores", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListTableRestores))
 	// Branch (database_branch.go): a new independent database from a backup or point in time, same tier as restore-as-new.
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCreateDatabaseBranch))

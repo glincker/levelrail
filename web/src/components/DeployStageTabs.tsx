@@ -4,6 +4,7 @@ import {
   CircleDashedGlassIcon,
   LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import type { DeployStage } from '../lib/deployStages'
 import { formatDeployDuration } from '../lib/deployDuration'
 import { cn } from '@/lib/utils'
@@ -60,26 +61,27 @@ export function DeployStageTabs({
   value: string
   onChange: (id: string) => void
 }) {
+  const { t } = useTranslation('deploys')
   return (
     <div
       role="tablist"
-      aria-label="Deploy sections"
+      aria-label={t('stageTabs.ariaLabel')}
       className="flex gap-1 overflow-x-auto border-b border-border"
     >
-      {tabs.map((t) => {
-        const active = t.id === value
+      {tabs.map((tab) => {
+        const active = tab.id === value
         const duration =
-          t.stage?.startedAt && t.stage.status !== 'pending'
-            ? formatDeployDuration(t.stage.startedAt, t.stage.finishedAt)
+          tab.stage?.startedAt && tab.stage.status !== 'pending'
+            ? formatDeployDuration(tab.stage.startedAt, tab.stage.finishedAt)
             : ''
         return (
           <button
-            key={t.id}
+            key={tab.id}
             type="button"
             role="tab"
             aria-selected={active}
             onClick={() => {
-              onChange(t.id)
+              onChange(tab.id)
             }}
             className={cn(
               '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60',
@@ -88,16 +90,16 @@ export function DeployStageTabs({
                 : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
-            {t.stage ? <StageIcon stage={t.stage} /> : null}
-            {t.label}
+            {tab.stage ? <StageIcon stage={tab.stage} /> : null}
+            {tab.label}
             {duration ? (
               <span className="font-mono text-xs font-normal text-muted-foreground">
                 {duration}
               </span>
             ) : null}
-            {t.hint ? (
+            {tab.hint ? (
               <span className="rounded-full bg-muted px-1.5 text-xs font-normal text-muted-foreground">
-                {t.hint}
+                {tab.hint}
               </span>
             ) : null}
           </button>

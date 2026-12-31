@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { UserEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { EnvVarsForm } from './EnvVarsForm'
+import '../test/allI18n'
 
 // Same open+pick shape PromoteAppDialog.test.tsx's own pickOption
 // documents: fireEvent opens the trigger (unaffected by base-ui's

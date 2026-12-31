@@ -162,6 +162,7 @@ func (r *Router) build(ctx context.Context, req Request, progress func(ProgressE
 	if req.Network, err = EffectiveNetwork(ctx, req.Network); err != nil {
 		return nil, err
 	}
+	reportContextSize(ctx, req, progress)
 	want, err := r.wantPlatform(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err

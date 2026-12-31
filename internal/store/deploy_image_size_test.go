@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 )
@@ -34,6 +35,24 @@ func TestDeployImageSizes(t *testing.T) {
 		t.Fatalf("prune build runs: %v", err)
 	}
 	deploy(5, "d5", "web:1", DeployAttemptStatusSucceeded, 0)
+
+	history, err := db.ListDeployImageSizes(ctx, "web", 10)
+	if err != nil {
+		t.Fatalf("history: %v", err)
+	}
+	var listed []string
+	for _, p := range history {
+		if p.Bytes <= 0 {
+			t.Errorf("%s listed with unknown size", p.DeployID)
+		}
+		listed = append(listed, p.DeployID)
+	}
+	if want := []string{"d5", "d3", "d1"}; !slices.Equal(listed, want) {
+		t.Errorf("history = %v, want %v (d2 failed, d4 unknown size)", listed, want)
+	}
+	if other, err := db.ListDeployImageSizes(ctx, "api", 10); err != nil || len(other) != 0 {
+		t.Errorf("history of another app = %+v, %v", other, err)
+	}
 
 	for id, want := range map[string]DeployImageSizes{
 		"d1": {Bytes: 180},

@@ -32,7 +32,10 @@ type Config struct {
 	// Limits.MaxRedirects); an explicit false judges the 3xx itself.
 	FollowRedirects *bool
 	ExpectedStatus  string
-	Exec            []string
+	// BodyContains, when set, must appear in the first MaxBodyMatchBytes of an
+	// HTTP answer. A RemoteChecker does not look at it.
+	BodyContains string
+	Exec         []string
 	// TCP makes it a connect probe against the target address, no HTTP.
 	TCP      bool
 	Interval time.Duration

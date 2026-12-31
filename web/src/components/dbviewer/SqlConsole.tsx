@@ -35,6 +35,7 @@ import {
   useSaveQuery,
 } from '../../queries/databaseViewer'
 import type { DbQueryResponse } from '../../types/databaseViewer'
+import { AskBar } from './AskBar'
 import { ConsoleSidebar } from './ConsoleSidebar'
 import { ExplainTree } from './ExplainTree'
 import { ResultGrid } from './ResultGrid'
@@ -81,7 +82,7 @@ export function SqlConsole({
   /** False for engines whose changes cannot run on a schedule. */
   canScheduleWrites?: boolean
 }) {
-  const { t } = useTranslation(['databases', 'sqlSchedules'])
+  const { t } = useTranslation(['databases', 'sqlSchedules', 'databaseAsk'])
   const [state, dispatch] = useReducer(
     tabsReducer,
     { database: databaseName, initialSql },
@@ -269,6 +270,18 @@ export function SqlConsole({
             <PlusGlassIcon className="size-5" aria-hidden="true" />
           </Button>
         </div>
+
+        <AskBar
+          databaseName={databaseName}
+          onSql={(next) => {
+            // A generated statement must run on the read-only route.
+            if (writes) {
+              unlock.lock()
+              toast.add({ title: t('databaseAsk:writesLocked'), type: 'info' })
+            }
+            dispatch({ type: 'open', sql: next })
+          }}
+        />
 
         <SqlEditor
           key={activeTab.id}

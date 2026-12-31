@@ -3,7 +3,6 @@ package alerting
 import (
 	"context"
 	"encoding/json"
-	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -41,15 +40,6 @@ func TestMaybeAutoRollbackWarnsAboutSchema(t *testing.T) {
 		rows: []store.DatabaseSchemaChange{{At: now.Format(time.RFC3339), Changes: string(changes), Deploys: "[]"}},
 	}
 
-	prev := JudgeSchemaChanges
-	t.Cleanup(func() { JudgeSchemaChanges = prev })
-	JudgeSchemaChanges = func(rows []store.DatabaseSchemaChange, app string, since, _ time.Time) (int, error) {
-		if app != "web" || !since.Equal(old) {
-			t.Errorf("judged app %q since %v, want web since %v", app, since, old)
-		}
-		return len(rows), nil
-	}
-
 	warning := MaybeAutoRollback(context.Background(), st, &fakeAutoRollbackNudger{}, nil, "service:web", nil)
 
 	if len(st.savedServices) != 1 || st.savedServices[0].Image != "web:v1" {
@@ -57,18 +47,5 @@ func TestMaybeAutoRollbackWarnsAboutSchema(t *testing.T) {
 	}
 	if !strings.Contains(warning, "1 breaking changes in 1 databases") || strings.Contains(warning, "zz") {
 		t.Errorf("warning = %q, want counts and no table or column name", warning)
-	}
-}
-
-func TestRollbackSchemaWarningWithoutJudge(t *testing.T) {
-	prev := JudgeSchemaChanges
-	t.Cleanup(func() { JudgeSchemaChanges = prev })
-	JudgeSchemaChanges = nil
-	now := time.Now().UTC()
-	st := schemaRollbackStore{fakeAutoRollbackStore: &fakeAutoRollbackStore{}, rows: []store.DatabaseSchemaChange{{At: now.Format(time.RFC3339)}}}
-	svc := store.DesiredService{Name: "web", DatabaseEnv: map[string]store.DatabaseEnvRef{"DATABASE_URL": {Database: "pg"}}}
-	attempts := []store.DeployAttempt{{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded, StartedAt: now}}
-	if got := rollbackSchemaWarning(context.Background(), st, svc, attempts, "web:v1", slog.Default()); got != "" {
-		t.Errorf("warning = %q, want none", got)
 	}
 }

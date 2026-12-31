@@ -51,7 +51,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.idempotent(rt.handleCreateRestorePoint))))
 	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListRestorePoints)))
 	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetRestorePoint)))
-	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points/{pointId}/restore", rt.requireAbility(AbilityRoot, rt.requireProjectAccess(AbilityRoot, rt.handleRestoreRestorePoint)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points/{pointId}/restore", rt.requireAbility(AbilityRoot, rt.requireProjectAccess(AbilityRoot, rt.idempotentCost(rt.handleRestoreRestorePoint))))
 	mux.HandleFunc("GET /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetRestoreSchedule)))
 	mux.HandleFunc("PUT /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.handlePutRestoreSchedule)))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.handleDeleteRestorePoint)))

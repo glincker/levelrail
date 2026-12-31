@@ -1,6 +1,7 @@
 import type { CertificateStatus } from '../queries/certificates'
 import type { Domain } from '../queries/domains'
 import { formatDate } from './formatDate'
+import { translateShared } from './activeLocale'
 
 // Shared between DomainRow.tsx (centralized domains list) and
 // DomainEditor.tsx (per-app guided add flow), both render the same
@@ -9,9 +10,24 @@ export const certStatusMeta: Record<
   CertificateStatus['status'],
   { label: string; variant: 'success' | 'warning' | 'destructive' }
 > = {
-  healthy: { label: 'Healthy', variant: 'success' },
-  expiring_soon: { label: 'Expiring soon', variant: 'warning' },
-  expired: { label: 'Expired', variant: 'destructive' },
+  healthy: {
+    get label() {
+      return translateShared('certStatus:healthy', 'Healthy')
+    },
+    variant: 'success',
+  },
+  expiring_soon: {
+    get label() {
+      return translateShared('certStatus:expiringSoon', 'Expiring soon')
+    },
+    variant: 'warning',
+  },
+  expired: {
+    get label() {
+      return translateShared('certStatus:expired', 'Expired')
+    },
+    variant: 'destructive',
+  },
 }
 
 // isInternalCert is true for a certificate Caddy's built-in CA signed: it
@@ -73,11 +89,19 @@ export function certRenewalBadge(
     return null
   }
   const reason = cert.acme_failure?.error
+  const hint = translateShared(
+    'certStatus:stalledHint',
+    CERT_RENEWAL_STALLED_HINT,
+  )
   return {
-    label: 'Renewal stalled',
+    label: translateShared('certStatus:renewalStalled', 'Renewal stalled'),
     hint: reason
-      ? `${CERT_RENEWAL_STALLED_HINT} The certificate authority said: ${reason}`
-      : CERT_RENEWAL_STALLED_HINT,
+      ? translateShared(
+          'certStatus:stalledHintCa',
+          '{{hint}} The certificate authority said: {{reason}}',
+          { hint, reason },
+        )
+      : hint,
   }
 }
 
@@ -127,11 +151,20 @@ export function certExpiryLabel(notAfter: string, now = new Date()): string {
   }
   const diff = end - now.getTime()
   const days = Math.floor(Math.abs(diff) / DAY_MS)
-  const unit = days === 1 ? 'day' : 'days'
   if (diff < 0) {
-    return days === 0 ? 'expired today' : `expired ${days} ${unit} ago`
+    return days === 0
+      ? translateShared('certStatus:expiredToday', 'expired today')
+      : translateShared('certStatus:expiredAgo', 'expired {{count}} days ago', {
+          count: days,
+          defaultValue_one: 'expired {{count}} day ago',
+        })
   }
-  return days === 0 ? 'expires today' : `expires in ${days} ${unit}`
+  return days === 0
+    ? translateShared('certStatus:expiresToday', 'expires today')
+    : translateShared('certStatus:expiresIn', 'expires in {{count}} days', {
+        count: days,
+        defaultValue_one: 'expires in {{count}} day',
+      })
 }
 
 const PROXY_CERT_WARN_DAYS = 30

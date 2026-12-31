@@ -15,7 +15,8 @@ export function EnvironmentApprovals({
   const { t } = useTranslation('deploys')
   const pending = useQuery({
     queryKey: deployApprovalKeys.list('pending', undefined, environmentId),
-    queryFn: () => fetchDeployApprovals('pending', undefined, environmentId),
+    queryFn: ({ signal }) =>
+      fetchDeployApprovals('pending', undefined, environmentId, signal),
     refetchInterval: pollUnlessMissing(30_000, 'deploys'),
   })
   if (pending.isError && !pending.data)

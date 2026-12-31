@@ -69,11 +69,16 @@ export const tunnelPublishKeys = {
 }
 
 // The step-up dialog needs the error code, so keep the Cloudflare error shape.
-async function post(path: string, input: object): Promise<PublishResult> {
+async function post(
+  path: string,
+  input: object,
+  signal?: AbortSignal,
+): Promise<PublishResult> {
   const res = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
+    signal,
   })
   if (!res.ok) throw await readCfError(res, 'tunnel publish request failed')
   return (await res.json()) as PublishResult
@@ -82,8 +87,8 @@ async function post(path: string, input: object): Promise<PublishResult> {
 export function usePublishAdvice(app: string) {
   return useQuery({
     queryKey: tunnelPublishKeys.advice(app),
-    queryFn: () =>
-      post('/api/v1/domains/publish', { app_id: app, dry_run: true }),
+    queryFn: ({ signal }) =>
+      post('/api/v1/domains/publish', { app_id: app, dry_run: true }, signal),
     retry: false,
   })
 }
@@ -96,12 +101,16 @@ export function usePublishPreview(
 ) {
   return useQuery({
     queryKey: [...tunnelPublishKeys.advice(app), hostname] as const,
-    queryFn: () =>
-      post('/api/v1/domains/publish', {
-        app_id: app,
-        hostname,
-        dry_run: true,
-      }),
+    queryFn: ({ signal }) =>
+      post(
+        '/api/v1/domains/publish',
+        {
+          app_id: app,
+          hostname,
+          dry_run: true,
+        },
+        signal,
+      ),
     enabled,
     retry: false,
   })

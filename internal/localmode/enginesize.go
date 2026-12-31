@@ -2,9 +2,7 @@ package localmode
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -12,14 +10,13 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/netclient"
 )
 
 // Env names and defaults for the small engine warning.
 const (
 	EnvEngineMinMemoryMiB = "APP_DEV_ENGINE_MIN_MEMORY_MIB"
 	EnvEngineMinCPUs      = "APP_DEV_ENGINE_MIN_CPUS"
-
-	maxEngineInfoBytes = 4 << 20
 
 	defaultEngineMinMemoryMiB = 3584
 	defaultEngineMinCPUs      = 2
@@ -79,7 +76,7 @@ func ReadEngineSize(ctx context.Context, sock string) (EngineSize, error) {
 		MemTotal int64
 		NCPU     int
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, maxEngineInfoBytes)).Decode(&info); err != nil {
+	if err := netclient.DecodeJSON(resp.Body, &info); err != nil {
 		return EngineSize{}, fmt.Errorf("read engine info: %w", err)
 	}
 	return EngineSize{MemoryMiB: int(info.MemTotal / (1 << 20)), CPUs: info.NCPU}, nil

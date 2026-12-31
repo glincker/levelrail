@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +17,8 @@ export function StackTemplatesPage() {
     data: templates,
     isPending,
     isError,
+    error,
+    refetch,
   } = useQuery(stackTemplatesQueryOptions())
 
   return (
@@ -27,7 +30,11 @@ export function StackTemplatesPage() {
       {isPending ? (
         <CardSkeleton />
       ) : isError ? (
-        <p className="text-sm text-destructive">{t('templates.loadFailed')}</p>
+        <LoadError
+          title={t('templates.loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : templates.length === 0 ? (
         <EmptyState
           className="gap-2 border-0 bg-transparent py-4"

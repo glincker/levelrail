@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SupplyChainSettingsCard } from './SupplyChainSettingsCard'
 import type { SupplyChainSettings } from '../types/supplyChain'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import '../test/allI18n'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {

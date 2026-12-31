@@ -236,6 +236,10 @@ func ruleProcessCrashed(in Input, lines []line) *Cause {
 	if !failing && !exited && !looping {
 		return nil
 	}
+	// With no exit on record, a port mismatch explains the failing probe better than a crash line.
+	if _, down := notStayingUp(in, lines); !down && !exited && !looping && ruleWrongPort(in, lines) != nil {
+		return nil
+	}
 	ev := []Signal{evidence(l)}
 	if in.Facts.HasExit && in.Facts.ExitCode != 0 {
 		ev = append(ev, Signal{Source: "container_state", Excerpt: "exit code " + strconv.Itoa(in.Facts.ExitCode)})

@@ -217,7 +217,7 @@ export function CreateStorageDestinationDialog({
         }
         handleOpenChange(false)
         toast.add({
-          title: `Storage destination "${target.name}" connected.`,
+          title: t('createStorage.connected', { name: target.name }),
           type: 'success',
         })
       },
@@ -266,7 +266,7 @@ export function CreateStorageDestinationDialog({
             handleOpenChange(true)
           }}
         >
-          Add destination
+          {t('createStorage.addButton')}
         </Button>
       ) : null}
       <ModalShell
@@ -279,10 +279,10 @@ export function CreateStorageDestinationDialog({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Add storage destination
+            {t('createStorage.title')}
           </span>
         }
-        subtitle="An S3-compatible bucket for log archives and backups. Credentials are encrypted and never shown again."
+        subtitle={t('createStorage.subtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -341,10 +341,12 @@ export function CreateStorageDestinationDialog({
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field>
-                      <FieldLabel htmlFor="storage-name">Name</FieldLabel>
+                      <FieldLabel htmlFor="storage-name">
+                        {t('createStorage.name')}
+                      </FieldLabel>
                       <Input
                         id="storage-name"
-                        placeholder="e.g. log-archive"
+                        placeholder={t('createStorage.namePlaceholder')}
                         value={form.name}
                         onChange={(e) => {
                           set('name', e.target.value)
@@ -352,7 +354,9 @@ export function CreateStorageDestinationDialog({
                       />
                     </Field>
                     <Field>
-                      <FieldLabel htmlFor="storage-bucket">Bucket</FieldLabel>
+                      <FieldLabel htmlFor="storage-bucket">
+                        {t('createStorage.bucket')}
+                      </FieldLabel>
                       <Input
                         id="storage-bucket"
                         value={form.bucket}
@@ -381,8 +385,7 @@ export function CreateStorageDestinationDialog({
                       />
                       {form.preset === 'r2' ? (
                         <FieldDescription>
-                          The endpoint becomes https://&lt;account-id&gt;
-                          .r2.cloudflarestorage.com.
+                          {t('createStorage.endpointBecomes')}
                         </FieldDescription>
                       ) : null}
                     </Field>
@@ -390,7 +393,7 @@ export function CreateStorageDestinationDialog({
                   {provider?.needs_endpoint ? (
                     <Field>
                       <FieldLabel htmlFor="storage-endpoint">
-                        Endpoint
+                        {t('createStorage.endpoint')}
                       </FieldLabel>
                       <Input
                         id="storage-endpoint"
@@ -401,15 +404,15 @@ export function CreateStorageDestinationDialog({
                         }}
                       />
                       <FieldDescription>
-                        Endpoints on private networks are blocked unless the
-                        control plane sets
-                        APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.
+                        {t('createStorage.privateEndpoints')}
                       </FieldDescription>
                     </Field>
                   ) : null}
                   {provider?.needs_region ? (
                     <Field>
-                      <FieldLabel htmlFor="storage-region">Region</FieldLabel>
+                      <FieldLabel htmlFor="storage-region">
+                        {t('createStorage.region')}
+                      </FieldLabel>
                       <Input
                         id="storage-region"
                         placeholder={
@@ -471,11 +474,10 @@ export function CreateStorageDestinationDialog({
                   {notConfigured ? (
                     <Alert variant="destructive">
                       <AlertTitle>
-                        Storage is not configured on this server
+                        {t('createStorage.notConfiguredTitle')}
                       </AlertTitle>
                       <AlertDescription>
-                        Set APP_MASTER_KEY and restart the control plane so
-                        credentials can be encrypted.
+                        {t('createStorage.notConfiguredBody')}
                       </AlertDescription>
                     </Alert>
                   ) : create.isError ? (
@@ -501,10 +503,10 @@ export function CreateStorageDestinationDialog({
                   {showRegion && !provider?.needs_region ? (
                     <Field>
                       <FieldLabel htmlFor="storage-region">
-                        Region
+                        {t('createStorage.region')}
                         <span className="text-muted-foreground">
                           {' '}
-                          (optional)
+                          {t('createStorage.optional')}
                         </span>
                       </FieldLabel>
                       <Input
@@ -528,7 +530,7 @@ export function CreateStorageDestinationDialog({
                       }}
                     />
                     <label htmlFor="storage-virtual-hosted">
-                      Use virtual-hosted addressing instead of path style
+                      {t('createStorage.virtualHosted')}
                     </label>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -540,8 +542,7 @@ export function CreateStorageDestinationDialog({
                       }}
                     />
                     <label htmlFor="storage-verify">
-                      Test the connection before saving (writes and deletes a
-                      probe object)
+                      {t('createStorage.testFirst')}
                     </label>
                   </div>
                 </div>
@@ -549,7 +550,9 @@ export function CreateStorageDestinationDialog({
               footer={
                 <>
                   <Button type="submit" disabled={missing || create.isPending}>
-                    {create.isPending ? 'Connecting...' : 'Connect'}
+                    {create.isPending
+                      ? t('createStorage.connecting')
+                      : t('createStorage.connect')}
                   </Button>
                   <Button
                     type="button"
@@ -558,7 +561,7 @@ export function CreateStorageDestinationDialog({
                       handleOpenChange(false)
                     }}
                   >
-                    Cancel
+                    {t('createStorage.cancel')}
                   </Button>
                 </>
               }

@@ -1,6 +1,6 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
   CircleAlertGlassIcon,
@@ -39,12 +39,6 @@ const STATUS_VARIANT: Record<
   stopped: 'muted',
 }
 
-const STATUS_LABEL: Record<RegistrySettings['status'], string> = {
-  running: 'Running',
-  error: 'Error',
-  stopped: 'Stopped',
-}
-
 const STATUS_ICON: Record<RegistrySettings['status'], UiIcon> = {
   running: CircleCheckGlassIcon,
   error: CircleAlertGlassIcon,
@@ -56,10 +50,11 @@ export function RegistryStatusBadge({
 }: {
   status: RegistrySettings['status']
 }) {
+  const { t } = useTranslation('settings')
   return (
     <StatusBadge
       variant={STATUS_VARIANT[status]}
-      label={STATUS_LABEL[status]}
+      label={t(`registryPage.${status}`)}
       icon={STATUS_ICON[status]}
     />
   )
@@ -133,14 +128,14 @@ export function RegistrySettingsCard({
     setFormError(null)
     setRevealedPassword(null)
     if (enabled && !host.trim()) {
-      setFormError('A hostname is required to enable the built-in registry.')
+      setFormError(t('registryPage.hostRequired'))
       return
     }
     updateSettings.mutate(
       { enabled, host: host.trim() || undefined },
       {
         onSuccess: (updated) => {
-          toast.add({ title: 'Registry settings saved.', type: 'success' })
+          toast.add({ title: t('registryPage.saved'), type: 'success' })
           if (updated.password) {
             setRevealedPassword(updated.password)
           }
@@ -156,7 +151,7 @@ export function RegistrySettingsCard({
         setEnabled(false)
         setHost('')
         setRevealedPassword(null)
-        toast.add({ title: 'Registry disabled.', type: 'success' })
+        toast.add({ title: t('registryPage.disabledToast'), type: 'success' })
       },
     })
   }
@@ -182,15 +177,17 @@ export function RegistrySettingsCard({
           className="space-y-4"
         >
           <SettingsEnabledRow
-            description="Runs the registry container and routes it through the configured host."
+            description={t('registryPage.intro')}
             checked={enabled}
             onCheckedChange={setEnabled}
             disabled={pending}
-            ariaLabel="Container registry enabled"
+            ariaLabel={t('registryPage.enabledLabel')}
           />
 
           <Field>
-            <FieldLabel htmlFor="registry-host">Host</FieldLabel>
+            <FieldLabel htmlFor="registry-host">
+              {t('registryPage.host')}
+            </FieldLabel>
             <Input
               id="registry-host"
               value={host}
@@ -200,18 +197,17 @@ export function RegistrySettingsCard({
               disabled={pending}
               placeholder="registry.internal.example.com"
             />
-            <FieldDescription>
-              For a single node, any hostname that resolves to this machine
-              works. For multi-node, use a WireGuard mesh-resolvable name so
-              every node can reach it.
-            </FieldDescription>
+            <FieldDescription>{t('registryPage.hostHint')}</FieldDescription>
           </Field>
 
           {settings.has_credentials ? (
             <p className="text-sm text-muted-foreground">
-              Username: <code className="text-xs">{settings.username}</code>.
-              Password was shown once when the registry was first enabled.
-              Disable and re-enable to generate a new one.
+              <Trans
+                t={t}
+                i18nKey="registryPage.credentials"
+                values={{ username: settings.username }}
+                components={{ code: <code className="text-xs" /> }}
+              />
             </p>
           ) : null}
 
@@ -224,8 +220,8 @@ export function RegistrySettingsCard({
 
           {revealedPassword ? (
             <div className="space-y-4">
-              <Banner variant="warning" title="Copy this password now.">
-                It will not be shown again.
+              <Banner variant="warning" title={t('registryPage.copyNow')}>
+                {t('registryPage.notShownAgain')}
               </Banner>
               <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2">
                 <code className="min-w-0 flex-1 overflow-x-auto text-xs break-all">
@@ -242,7 +238,7 @@ export function RegistrySettingsCard({
                   ) : (
                     <CopyGlassIcon size="1.4em" />
                   )}
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? t('registryPage.copied') : t('registryPage.copy')}
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -272,8 +268,8 @@ export function RegistrySettingsCard({
             savePending={updateSettings.isPending}
             showSecondary={settings.enabled || settings.has_credentials}
             secondaryPending={disable.isPending}
-            secondaryLabel="Disable"
-            secondaryPendingLabel="Disabling..."
+            secondaryLabel={t('registryPage.disable')}
+            secondaryPendingLabel={t('registryPage.disabling')}
             onSecondaryClick={() => {
               disable.reset()
               setConfirmingDisable(true)

@@ -73,7 +73,7 @@ function LiveBar({
     <div className="space-y-1">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
-          {t('quota.live', {
+          {t(reserved > 0 ? 'quota.live' : 'quota.liveOnly', {
             live,
             reserved,
             sampled: q.live_usage.sampled_apps,

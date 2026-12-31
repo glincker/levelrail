@@ -191,5 +191,103 @@
   },
   "metricChart": {
     "downloadCsv": "Télécharger les données de {{title}} en CSV"
+  },
+  "created": {
+    "app": "Application « {{name}} » créée.",
+    "database": "Base de données « {{name}} » créée.",
+    "autoPlaced": "Placé automatiquement sur le nœud « {{node}} » (répartition simple)."
+  },
+  "cron": {
+    "daily": "Quotidien",
+    "weekly": "Hebdomadaire",
+    "custom": "Expression cron personnalisée",
+    "weekday": "Jour de la semaine",
+    "time": "Heure",
+    "expression": "Expression cron"
+  },
+  "attempt": {
+    "running": "En cours",
+    "succeeded": "Réussi",
+    "failed": "Échoué"
+  },
+  "preflight": {
+    "pass": "Réussi",
+    "warn": "Avertissement",
+    "fail": "Échoué",
+    "empty": "Rien à vérifier pour l’instant. Remplissez davantage le formulaire et relancez.",
+    "results": "Résultats du contrôle préalable"
+  },
+  "volumeBackup": {
+    "scheduleSaved": "Planification des sauvegardes enregistrée.",
+    "scheduleSaveFailed": "Impossible d’enregistrer la planification.",
+    "scheduleRemoved": "Planification des sauvegardes supprimée.",
+    "scheduleRemoveFailed": "Impossible de supprimer la planification.",
+    "runsOn": "S’exécute selon « {{schedule}} », {{retention}}.",
+    "none": "Aucune sauvegarde récurrente configurée pour ce volume.",
+    "verifyStarted": "Vérification lancée.",
+    "verifyStartedBody": "Le badge se met à jour automatiquement à la fin.",
+    "verifyFailed": "Impossible de lancer la vérification."
+  },
+  "container": {
+    "actionsFor": "Actions pour {{name}}",
+    "stopped": "« {{name}} » arrêté.",
+    "stop": "Arrêter",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer « {{name}} » ?",
+    "removeBody": "Arrête et supprime ce conteneur. Il n’est pas géré par Levelrail, rien ne le recréera. Cette action est irréversible.",
+    "removed": "Conteneur « {{name}} » supprimé.",
+    "removing": "Suppression...",
+    "removeButton": "Supprimer le conteneur"
+  },
+  "cancel": "Annuler",
+  "appPower": {
+    "waking": "Réveil de « {{name}} ».",
+    "starting": "Démarrage de « {{name}} ».",
+    "stopping": "Arrêt de « {{name}} ».",
+    "wakingBusy": "Réveil...",
+    "wakeNow": "Réveiller",
+    "startingBusy": "Démarrage...",
+    "start": "Démarrer",
+    "stoppingBusy": "Arrêt...",
+    "stop": "Arrêter"
+  },
+  "invite": {
+    "revoke": "Révoquer",
+    "title": "Révoquer l’invitation de {{email}} ?",
+    "body": "Le lien d’invitation cesse aussitôt de fonctionner. Cette action est irréversible.",
+    "revoked": "Invitation de {{email}} révoquée.",
+    "revoking": "Révocation...",
+    "button": "Révoquer l’invitation"
+  },
+  "mesh": {
+    "requested": "Resynchronisation du maillage demandée pour « {{name}} ».",
+    "fleet": "Toute la flotte se réconcilie immédiatement, pas seulement ce nœud.",
+    "noNudger": "Aucun déclencheur de réconciliation n’est configuré sur ce plan de contrôle ; la flotte convergera au prochain passage prévu.",
+    "failed": "Impossible de demander la réintégration au maillage de « {{name}} ».",
+    "requesting": "Demande en cours...",
+    "rejoin": "Réintégrer"
+  },
+  "environment": {
+    "protected": "Protégé",
+    "protect": "Protéger {{name}}",
+    "unprotect": "Retirer la protection de {{name}}",
+    "nowProtected": "L’environnement « {{name}} » est désormais protégé.",
+    "nowUnprotected": "L’environnement « {{name}} » n’est plus protégé.",
+    "updateFailed": "Impossible de mettre à jour l’environnement."
+  },
+  "envDiff": {
+    "unsaved": "Modifications non enregistrées",
+    "added": "Ajoutées",
+    "changed": "Modifiées",
+    "removed": "Supprimées",
+    "saved": "Variables enregistrées."
+  },
+  "org": {
+    "delete": "Supprimer",
+    "title": "Supprimer « {{name}} » ?",
+    "body": "Seul le libellé d’organisation est supprimé. Les projets rattachés continuent de fonctionner, sans organisation. Action irréversible depuis cet écran.",
+    "deleted": "Organisation « {{name}} » supprimée.",
+    "deleting": "Suppression...",
+    "button": "Supprimer l’organisation"
   }
 }

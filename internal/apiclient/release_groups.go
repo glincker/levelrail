@@ -53,7 +53,7 @@ func releaseGroupPath(name string) string {
 
 // ListReleaseGroups lists readable groups.
 func (c *Client) ListReleaseGroups(ctx context.Context) ([]ReleaseGroup, error) {
-	return getJSON[[]ReleaseGroup](ctx, c, "/api/v1/release-groups")
+	return getAllPages[ReleaseGroup](ctx, c, "/api/v1/release-groups")
 }
 
 // PutReleaseGroup creates or replaces a group.

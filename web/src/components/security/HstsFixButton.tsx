@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
+import { SetupLink } from '@/components/SetupLink'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -77,7 +78,8 @@ export function HstsFixButton() {
               </ul>
               {status.hosts.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  {t('hsts.noDomains')}
+                  {t('hsts.noDomains')}{' '}
+                  <SetupLink to="/domains" labelKey="addDomain" />
                 </p>
               ) : null}
               {!status.ready ? (

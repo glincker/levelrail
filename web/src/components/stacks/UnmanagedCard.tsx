@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -15,13 +16,19 @@ const CHIP =
 export default function UnmanagedCard() {
   const { t } = useTranslation('stacks')
   const { t: ta } = useTranslation('stackApply')
-  const { data, isError } = useQuery(iacUnmanagedQueryOptions())
+  const { data, isError, error, refetch } = useQuery(iacUnmanagedQueryOptions())
   const projects = useQuery({ ...projectListQueryOptions(), retry: false })
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [open, setOpen] = useState(false)
 
   if (isError) {
-    return <p className="text-sm text-destructive">{t('unmanaged.failed')}</p>
+    return (
+      <LoadError
+        title={t('unmanaged.failed')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
   }
   if (!data) return null
   const count = data.apps.length + data.databases.length

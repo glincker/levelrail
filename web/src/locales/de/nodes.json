@@ -378,8 +378,8 @@
     "empty": "{{metric}}: noch kein Verlauf"
   },
   "list": {
-    "title": "Knoten",
-    "tableLabel": "Knoten",
+    "title": "Server",
+    "tableLabel": "Server",
     "cardTitle": "Server",
     "description": "Server, auf denen diese Control Plane Apps und Datenbanken platziert.",
     "help": "Anleitung zu mehreren Nodes",
@@ -402,7 +402,11 @@
     "addServer": "Server hinzufügen",
     "addAnother": "Weiteren Server hinzufügen",
     "thisMachine": "Dieser Rechner",
-    "agentBuiltIn": "Integriert"
+    "agentBuiltIn": "Integriert",
+    "sorted": {
+      "asc": "aufsteigend sortiert",
+      "desc": "absteigend sortiert"
+    }
   },
   "status": {
     "pending": "Ausstehend",

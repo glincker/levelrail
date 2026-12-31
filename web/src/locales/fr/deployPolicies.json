@@ -105,6 +105,11 @@
     "require_egress_policy": {
       "title": "Exiger une règle de trafic sortant",
       "hint": "Les applications doivent limiter le trafic sortant par une liste autorisée."
+    },
+    "refused_licenses": {
+      "title": "Licences refusées",
+      "hint": "Identifiants SPDX séparés par des virgules. Nécessite un SBOM de l’image ; une image sans SBOM est acceptée.",
+      "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
   "save": "Enregistrer la politique",
@@ -257,5 +262,10 @@
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
     "days_many": "{{count}} jours"
+  },
+  "licenseFix": {
+    "allow": "Autoriser temporairement",
+    "hint": "Mettez à jour le paquet et reconstruisez, ou",
+    "askAdmin": "Un administrateur peut autoriser cette règle temporairement."
   }
 }

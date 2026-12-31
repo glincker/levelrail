@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQueries, useQuery } from '@tanstack/react-query'
@@ -110,9 +111,10 @@ function AddProjectsBody({
   }
   if (projects.isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {projects.error.message}
-      </p>
+      <LoadError
+        error={projects.error}
+        onRetry={() => void projects.refetch()}
+      />
     )
   }
   if (candidates.length === 0) {
@@ -155,9 +157,10 @@ function AddProjectsBody({
                   ) : null}
                   {preview.data ? <PlanSummary plan={preview.data} /> : null}
                   {preview.isError ? (
-                    <p role="alert" className="text-sm text-destructive">
-                      {preview.error.message}
-                    </p>
+                    <LoadError
+                      error={preview.error}
+                      onRetry={() => void preview.refetch()}
+                    />
                   ) : null}
                 </div>
               ) : null}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ShieldAlertGlassIcon } from '@thesvg/ui-react'
 import { Switch } from '@/components/ui/switch'
 import { useSetEnvironmentProtected } from '../queries/environments'
@@ -20,6 +21,7 @@ export function ProtectedEnvironmentToggle({
   protectedFlag: boolean
   projectId: string
 }) {
+  const { t } = useTranslation('uiShared')
   const setProtected = useSetEnvironmentProtected(projectId)
 
   return (
@@ -28,24 +30,32 @@ export function ProtectedEnvironmentToggle({
         className={protectedFlag ? 'size-5 text-destructive' : 'size-5'}
         aria-hidden="true"
       />
-      Protected
+      {t('environment.protected')}
       <Switch
         checked={protectedFlag}
         disabled={setProtected.isPending}
-        aria-label={`${protectedFlag ? 'Unprotect' : 'Protect'} ${name}`}
+        aria-label={t(
+          protectedFlag ? 'environment.unprotect' : 'environment.protect',
+          { name },
+        )}
         onCheckedChange={(next) => {
           setProtected.mutate(
             { id, protected: next },
             {
               onSuccess: (updated) => {
                 toast.add({
-                  title: `Environment "${updated.name}" is now ${updated.protected ? 'protected' : 'unprotected'}.`,
+                  title: t(
+                    updated.protected
+                      ? 'environment.nowProtected'
+                      : 'environment.nowUnprotected',
+                    { name: updated.name },
+                  ),
                   type: 'success',
                 })
               },
               onError: (error) => {
                 toast.add({
-                  title: 'Could not update environment.',
+                  title: t('environment.updateFailed'),
                   description: error.message,
                   type: 'error',
                 })

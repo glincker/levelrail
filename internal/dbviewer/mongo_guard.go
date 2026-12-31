@@ -7,9 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // DialectMongo marks a MongoDB target. It is never a SQL dialect: only the
@@ -40,7 +41,7 @@ const (
 // ErrMongoDenied reports a request the Mongo guard refuses.
 var ErrMongoDenied = errors.New("mongodb request is not allowed")
 
-var mongoNameRE = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}$`)
+var mongoNameRE = lazyre.New(`^[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}$`)
 
 // Query, projection and extended JSON operators a request may use. Anything
 // else, including every $_ internal and all JavaScript forms, is rejected.

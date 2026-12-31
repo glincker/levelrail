@@ -82,7 +82,7 @@ function PolicyForm({
           },
           {
             onSuccess: () => {
-              toast.add({ title: 'Log archive policy saved.', type: 'success' })
+              toast.add({ title: t('archivePolicy.saved'), type: 'success' })
             },
           },
         )
@@ -91,7 +91,7 @@ function PolicyForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <Field>
           <FieldLabel htmlFor={`archive-target-${appName}`}>
-            Destination
+            {t('archivePolicy.destination')}
           </FieldLabel>
           <Select
             value={target}
@@ -100,7 +100,7 @@ function PolicyForm({
             }}
           >
             <SelectTrigger id={`archive-target-${appName}`} className="w-full">
-              <SelectValue placeholder="Choose a destination" />
+              <SelectValue placeholder={t('archivePolicy.chooseDestination')} />
             </SelectTrigger>
             <SelectContent>
               {destinations.map((d) => (
@@ -113,7 +113,7 @@ function PolicyForm({
         </Field>
         <Field>
           <FieldLabel htmlFor={`archive-interval-${appName}`}>
-            Ship every
+            {t('archivePolicy.shipEvery')}
           </FieldLabel>
           <Select
             value={interval}
@@ -141,7 +141,7 @@ function PolicyForm({
         </Field>
         <Field>
           <FieldLabel htmlFor={`archive-retention-${appName}`}>
-            Keep for (days)
+            {t('archivePolicy.keepDays')}
           </FieldLabel>
           <Input
             id={`archive-retention-${appName}`}
@@ -151,7 +151,7 @@ function PolicyForm({
               setRetention(e.target.value)
             }}
           />
-          <FieldDescription>0 keeps objects forever.</FieldDescription>
+          <FieldDescription>{t('archivePolicy.forever')}</FieldDescription>
         </Field>
       </div>
       <div className="flex items-center gap-2 text-sm">
@@ -160,17 +160,20 @@ function PolicyForm({
           checked={enabled}
           onCheckedChange={setEnabled}
         />
-        <label htmlFor={`archive-enabled-${appName}`}>Enabled</label>
+        <label htmlFor={`archive-enabled-${appName}`}>
+          {t('archivePolicy.enabled')}
+        </label>
       </div>
       {policy?.last_error ? (
         <Alert variant="destructive">
-          <AlertTitle>Last run failed</AlertTitle>
+          <AlertTitle>{t('archivePolicy.lastFailed')}</AlertTitle>
           <AlertDescription>{policy.last_error}</AlertDescription>
         </Alert>
       ) : policy?.last_success_at ? (
         <p className="text-sm text-muted-foreground">
-          Last successful archive:{' '}
-          {formatDateTime(new Date(policy.last_success_at))}
+          {t('archivePolicy.lastSuccess', {
+            time: formatDateTime(new Date(policy.last_success_at)),
+          })}
         </p>
       ) : null}
       {save.isError ? (
@@ -183,7 +186,7 @@ function PolicyForm({
           type="submit"
           disabled={save.isPending || target === '' || !retentionValid}
         >
-          {policy ? 'Update policy' : 'Start archiving'}
+          {policy ? t('archivePolicy.update') : t('archivePolicy.start')}
         </Button>
         {policy ? (
           <Button
@@ -195,7 +198,7 @@ function PolicyForm({
               setConfirming(true)
             }}
           >
-            Stop archiving
+            {t('archivePolicy.stop')}
           </Button>
         ) : null}
       </div>
@@ -217,7 +220,7 @@ function PolicyForm({
             onSuccess: () => {
               setConfirming(false)
               toast.add({
-                title: 'Log archive policy removed.',
+                title: t('archivePolicy.removed'),
                 type: 'success',
               })
             },
@@ -233,7 +236,8 @@ function PolicyForm({
 export function LogArchivePanel({ appName }: { appName: string }) {
   const destinations = useStorageDestinationsOptional()
   const policies = useLogArchivePolicies()
-  const scope = appName === '' ? 'all apps' : appName
+  const { t } = useTranslation('storage')
+  const scope = appName === '' ? t('archiveRuns.allApps') : appName
 
   if (destinations.isError || policies.isError) {
     const error = destinations.error ?? policies.error
@@ -242,13 +246,13 @@ export function LogArchivePanel({ appName }: { appName: string }) {
       <Alert>
         <AlertTitle>
           {notConfigured
-            ? 'Log archive is not configured on this server'
-            : 'Could not load log archive settings'}
+            ? t('archivePolicy.notConfigured')
+            : t('archivePolicy.loadError')}
         </AlertTitle>
         <AlertDescription>
           {notConfigured
-            ? 'Set APP_MASTER_KEY and restart the control plane to connect object storage.'
-            : (error?.message ?? 'Unknown error')}
+            ? t('archivePolicy.setKey')
+            : (error?.message ?? t('archivePolicy.unknownError'))}
         </AlertDescription>
       </Alert>
     )
@@ -263,10 +267,9 @@ export function LogArchivePanel({ appName }: { appName: string }) {
   if (dests.length === 0) {
     return (
       <Alert>
-        <AlertTitle>No storage destination yet</AlertTitle>
+        <AlertTitle>{t('archivePolicy.noDestination')}</AlertTitle>
         <AlertDescription>
-          Connect a bucket under Settings, Storage destinations, then archive
-          logs for {scope} here.
+          {t('archivePolicy.connectBucket', { scope })}
         </AlertDescription>
       </Alert>
     )
@@ -282,7 +285,7 @@ export function LogArchivePanel({ appName }: { appName: string }) {
           className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"
         >
           <ArchiveGlassIcon className="size-5" aria-hidden="true" />
-          Archive schedule for {scope}
+          {t('archivePolicy.schedule', { scope })}
         </h2>
         <PolicyForm
           key={policy?.id ?? 'new'}

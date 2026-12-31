@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +29,9 @@ export function UpdateMigrations() {
 
   const list: PendingMigration[] = plan.data?.pending_migration_list ?? []
   const count = plan.data?.pending_migrations ?? list.length
+  if (plan.isError && !plan.data) {
+    return <LoadError error={plan.error} onRetry={() => void plan.refetch()} />
+  }
   if (!plan.data || (count === 0 && list.length === 0)) {
     return plan.data && plan.data.pending_migrations === 0 ? (
       <p className="text-sm text-muted-foreground">

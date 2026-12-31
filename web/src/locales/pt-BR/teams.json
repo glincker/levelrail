@@ -171,6 +171,7 @@
     "cleared": "Limites da cota removidos",
     "readOnly": "Somente administradores e proprietários da equipe podem alterar estes limites.",
     "live": "Em uso agora: {{live}} de {{reserved}} reservados ({{sampled}} de {{total}} apps informando)",
+    "liveOnly": "Em uso agora: {{live}} ({{sampled}} de {{total}} apps informando)",
     "liveOfReserved": "{{percent}}% do reservado",
     "liveLabel": "{{resource}} em uso agora",
     "environmentHint": "Limites para tudo o que está neste ambiente, além dos limites do projeto e da equipe. Vale o teto mais baixo."
@@ -222,5 +223,14 @@
     "deleteTitle": "Excluir a equipe {{name}}?",
     "deleteBody": "Os membros perdem o acesso concedido por esta equipe. Mova ou exclua os projetos antes. Não é possível desfazer.",
     "deleted": "Equipe excluída"
+  },
+  "editAbilities": {
+    "saved": "Permissões de {{email}} atualizadas.",
+    "open": "Editar permissões",
+    "title": "Editar permissões de {{email}}",
+    "description": "O que esta conta pode fazer neste plano de controle.",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "save": "Salvar"
   }
 }

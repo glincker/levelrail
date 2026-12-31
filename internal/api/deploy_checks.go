@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apicontract"
 	"github.com/glincker/levelrail/internal/deploysmoke"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -297,20 +298,18 @@ func (rt *Router) warnSave(app string, err error) {
 
 // RunDeployCheckSampler reads each app's start page and API document after a
 // deploy. It never changes a deploy's status.
-func (rt *Router) RunDeployCheckSampler(ctx context.Context) error {
+func (rt *Router) RunDeployCheckSampler(ctx context.Context) {
 	if rt.apps == nil || rt.deployAttempts == nil || rt.execRuntime == nil || rt.dataDir == "" {
-		return nil
+		return
 	}
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(envDuration("APP_DEPLOY_CHECK_INTERVAL", time.Minute)):
-			if err := rt.sampleDeployChecks(ctx, time.Now()); err != nil {
-				rt.logger.Warn("api: deploy checks: sample failed", slog.String("error", err.Error()))
-			}
+	every := func(context.Context) time.Duration {
+		return envDuration("APP_DEPLOY_CHECK_INTERVAL", time.Minute)
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
+		if err := rt.sampleDeployChecks(ctx, time.Now()); err != nil {
+			rt.logger.Warn("api: deploy checks: sample failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 // succeededAttempts lists an app's succeeded deploys, newest first.

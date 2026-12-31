@@ -1,9 +1,9 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { BugGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -212,11 +212,13 @@ export function ErrorsFleetView({
       </div>
 
       {failure ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {t('list.loadError', { message: failure.message })}
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          error={failure}
+          onRetry={() => {
+            if (list.isError) void list.refetch()
+            if (causes.isError) void causes.refetch()
+          }}
+        />
       ) : null}
 
       {causes.isPending ? <ListSkeleton rows={2} /> : null}

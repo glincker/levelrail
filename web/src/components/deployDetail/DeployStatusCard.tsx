@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
@@ -14,6 +16,11 @@ import type { DeployAction, DeployState } from '../../lib/deployState'
 import { useDeployDetailT } from './useDeployDetailT'
 import { FieldLabel } from '@/components/ui/typography'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { useAbilities } from '@/hooks/useAbilities'
+import { useDeploySmoke, useSmokeChecks } from '../../queries/deploySmoke'
+import type { SmokeState } from '../../types/deploySmoke'
+import { SmokeChecksDialog } from '../deploySmoke/SmokeChecksDialog'
 
 const TONE_ICON: Record<Tone, UiIcon> = {
   neutral: InfoGlassIcon,
@@ -24,23 +31,99 @@ const TONE_ICON: Record<Tone, UiIcon> = {
   accent: InfoGlassIcon,
 }
 
+const SMOKE_TONE: Record<SmokeState, Tone> = {
+  passed: 'success',
+  failed: 'danger',
+  skipped: 'warning',
+  pending: 'info',
+  off: 'neutral',
+  none: 'neutral',
+}
+
+// What the smoke checks found, or an offer to add one when none is set.
+function SmokeSummary({
+  appName,
+  deployId,
+}: {
+  appName: string
+  deployId: string
+}) {
+  const { t } = useTranslation('deploySafety')
+  const { can } = useAbilities()
+  const [editing, setEditing] = useState(false)
+  const checks = useSmokeChecks(appName)
+  const result = useDeploySmoke(appName, deployId)
+  if (!checks.data || !result.data) return null
+
+  const { state, runs } = result.data
+  const unset = checks.data.checks.length === 0
+  const failures = runs
+    .flatMap((r) => r.results)
+    .filter((r) => r.outcome === 'failed')
+
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium text-foreground">{t('smoke.title')}</span>
+        <StatusBadge
+          tone={SMOKE_TONE[state]}
+          label={t(`smoke.state.${state}`)}
+        />
+        {unset && can('deploy') ? (
+          <Button
+            variant="link"
+            size="sm"
+            onClick={() => {
+              setEditing(true)
+            }}
+          >
+            {t('smoke.offer')}
+          </Button>
+        ) : null}
+      </div>
+      {state === 'failed'
+        ? failures.map((r, i) => (
+            <p
+              key={`${r.path}-${String(i)}`}
+              className="text-sm break-all text-muted-foreground"
+            >
+              <span className="font-mono text-foreground">{r.path}</span>{' '}
+              {r.error}
+            </p>
+          ))
+        : null}
+      {editing ? (
+        <SmokeChecksDialog
+          appName={appName}
+          saved={checks.data}
+          onClose={() => {
+            setEditing(false)
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}
+
 /** DeployStatusCard is the single authoritative statement of where a deploy is. */
 export function DeployStatusCard({
   appName,
+  deployId,
   state,
   onOpenBuild,
 }: {
   appName: string
+  deployId: string
   state: DeployState
   onOpenBuild: () => void
 }) {
-  const { t, msg } = useDeployDetailT()
+  const { t: dt, msg } = useDeployDetailT()
   const StateIcon = TONE_ICON[state.tone]
   const spinning = state.phase === 'building' || state.phase === 'rolling_out'
 
   return (
     <section
-      aria-label={t('state.title')}
+      aria-label={dt('state.title')}
       aria-live="polite"
       className={cn(
         'space-y-3 rounded-lg border p-4',
@@ -80,12 +163,16 @@ export function DeployStatusCard({
       {state.stuck && state.stuckCause ? (
         <div className="space-y-2 rounded-md border border-tone-warning-border bg-background/60 px-3 py-2">
           <p className="text-sm font-medium text-foreground">
-            {t('state.stuck.title')}
+            {dt('state.stuck.title')}
           </p>
           <p className="text-sm text-muted-foreground">
             {msg(state.stuckCause)}
           </p>
         </div>
+      ) : null}
+
+      {state.phase === 'live' && !state.isStatic ? (
+        <SmokeSummary appName={appName} deployId={deployId} />
       ) : null}
 
       {state.actions.length > 0 ? (
@@ -95,7 +182,7 @@ export function DeployStatusCard({
               key={action}
               action={action}
               appName={appName}
-              label={t(`state.action.${action}`)}
+              label={dt(`state.action.${action}`)}
               onOpenBuild={onOpenBuild}
             />
           ))}

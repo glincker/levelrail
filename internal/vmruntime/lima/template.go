@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
 	"github.com/glincker/levelrail/internal/vmruntime/mirror"
 )
@@ -42,7 +42,7 @@ const (
 	provisionModeSys = "system"
 )
 
-var sha256Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var sha256Re = lazyre.New(`^[0-9a-f]{64}$`)
 
 // RenderOptions carries caller choices that are not VM settings.
 type RenderOptions struct {

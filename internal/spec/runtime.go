@@ -12,6 +12,8 @@ import (
 	"sync/atomic"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Limits are runtime settings (APP_RUNTIME_* only seeds them) so an operator
@@ -28,6 +30,7 @@ const (
 	envRuntimePidsMax        = "APP_RUNTIME_PIDS_LIMIT_MAX"
 	envRuntimeUlimitCount    = "APP_RUNTIME_ULIMIT_COUNT_MAX"
 	envRuntimeUlimitBytes    = "APP_RUNTIME_ULIMIT_BYTES_MAX"
+	envRuntimeNetworkBits    = "APP_RUNTIME_NETWORK_MIN_PREFIX"
 	// Both gates default off: an app may not add capabilities or turn
 	// no-new-privileges off until the operator allows it.
 	envRuntimeCapAddEnabled = "APP_RUNTIME_CAP_ADD_ENABLED"
@@ -42,6 +45,7 @@ const (
 	defaultRuntimePidsMax        = 32768
 	defaultRuntimeUlimitCount    = 4194304
 	defaultRuntimeUlimitBytes    = 1 << 30
+	defaultRuntimeNetworkBits    = 20
 )
 
 // runtimeLimitSource resolves a limit by its env name from the runtime
@@ -114,6 +118,8 @@ type RuntimeOptions struct {
 	Logging           *LogOptions `yaml:"logging,omitempty" json:"logging,omitempty"`
 	MemoryReservation string      `yaml:"mem_reservation,omitempty" json:"mem_reservation,omitempty"`
 	CPUShares         int         `yaml:"cpu_shares,omitempty" json:"cpu_shares,omitempty"`
+	// Networks come from a compose file only, so the app spec does not read them.
+	Networks []ServiceNetwork `yaml:"-" json:"networks,omitempty"`
 }
 
 // Ulimit is a soft and hard resource limit. In YAML a bare integer sets both.
@@ -172,7 +178,7 @@ func rejectRefusedRuntime(doc any) error {
 
 var (
 	tmpfsOptPattern  = regexp.MustCompile(`^(size=[0-9]+[kKmMgG]?|mode=[0-7]{3,4}|uid=[0-9]+|gid=[0-9]+|noexec|nosuid|nodev|exec)$`)
-	hostnamePattern  = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
+	hostnamePattern  = lazyre.New(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
 	sysctlValPattern = regexp.MustCompile(`^[0-9]+( [0-9]+)*$`)
 )
 
@@ -244,7 +250,7 @@ func (r *RuntimeOptions) Validate() error {
 			return fmt.Errorf("runtime.shm_size: %w", err)
 		}
 	}
-	for _, check := range []func() error{r.validateTmpfs, r.validateUlimits, r.validateHosts, r.validateSysctls, r.validateCaps, r.validateCapAdd, r.validateNoNewPrivileges, r.validateNumbers, r.validatePlatform, r.validateStopSignal, r.validateLogging, r.validateReservations} {
+	for _, check := range []func() error{r.validateTmpfs, r.validateUlimits, r.validateHosts, r.validateSysctls, r.validateCaps, r.validateCapAdd, r.validateNoNewPrivileges, r.validateNumbers, r.validatePlatform, r.validateStopSignal, r.validateLogging, r.validateReservations, r.validateNetworks} {
 		if err := check(); err != nil {
 			return err
 		}
@@ -462,6 +468,9 @@ func (r *RuntimeOptions) ComposeKeys() map[string]any {
 	if r.VolumeOverlap != nil {
 		out["x-levelrail-volume-overlap"] = *r.VolumeOverlap
 	}
+	if len(r.Networks) > 0 {
+		out["networks"] = r.composeNetworks()
+	}
 	r.addExtraComposeKeys(out)
 	return out
 }
@@ -528,6 +537,7 @@ func (r *RuntimeOptions) Sanitize() (*RuntimeOptions, []string, error) {
 		{"logging", false, func(d, s *RuntimeOptions) { d.Logging = s.Logging }},
 		{"mem_reservation", false, func(d, s *RuntimeOptions) { d.MemoryReservation = s.MemoryReservation }},
 		{"cpu_shares", false, func(d, s *RuntimeOptions) { d.CPUShares = s.CPUShares }},
+		{"networks", true, func(d, s *RuntimeOptions) { d.Networks = s.Networks }},
 	}
 	out := &RuntimeOptions{}
 	var warns []string
@@ -576,8 +586,9 @@ func (r *RuntimeOptions) IdentityKey() string {
 		Logging     *LogOptions       `json:"logging,omitempty"`
 		MemReserve  string            `json:"mem_reservation,omitempty"`
 		CPUShares   int               `json:"cpu_shares,omitempty"`
+		Networks    []ServiceNetwork  `json:"networks,omitempty"`
 	}{r.Tmpfs, r.Ulimits, r.Init, r.StopTimeout, r.ExtraHosts, r.DNS, r.Sysctls, r.PidsLimit, r.Platform, r.CapAdd, r.NoNewPrivileges,
-		r.StopSignal, r.TTY, r.StdinOpen, r.Logging, r.MemoryReservation, r.CPUShares}
+		r.StopSignal, r.TTY, r.StdinOpen, r.Logging, r.MemoryReservation, r.CPUShares, r.Networks}
 	raw, err := json.Marshal(v)
 	if err != nil || string(raw) == "{}" {
 		return ""

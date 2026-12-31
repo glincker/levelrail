@@ -1,7 +1,7 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -68,11 +68,10 @@ export function TemplatePreview({
         </div>
       </div>
       {preview.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {t('templates.preview.error', { message: preview.error.message })}
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          error={preview.error}
+          onRetry={() => void preview.refetch()}
+        />
       ) : null}
       {preview.data ? (
         <div className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-3">

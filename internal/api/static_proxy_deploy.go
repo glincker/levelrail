@@ -56,18 +56,23 @@ func (rt *Router) proxyFacts(ctx context.Context, app string) (proxyguard.Facts,
 			return f, err
 		}
 	}
+	if rt.appKeys != nil {
+		if f.KeyGates, err = rt.appKeys.ListDomainKeyGates(ctx); err != nil {
+			return f, err
+		}
+	}
 	if rt.domainBasicAuth != nil {
 		if f.Basic, err = rt.domainBasicAuth.ListDomainBasicAuth(ctx); err != nil {
 			return f, err
 		}
 	}
 	if rt.domainPolicy.store != nil {
+		names := make([]string, 0, len(f.Domains))
 		for _, d := range f.Domains {
-			rows, err := rt.domainPolicy.store.ListDomainTrafficPoliciesFor(ctx, d.Domain)
-			if err != nil {
-				return f, err
-			}
-			f.Policies = append(f.Policies, rows...)
+			names = append(names, d.Domain)
+		}
+		if f.Policies, err = rt.trafficPoliciesFor(ctx, names); err != nil {
+			return f, err
 		}
 	}
 	return f, nil

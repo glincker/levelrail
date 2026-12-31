@@ -3,7 +3,6 @@ package api
 import (
 	"net/http"
 
-	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/fixit"
 )
 
@@ -15,7 +14,7 @@ func (rt *Router) handleDoctorExplain(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, doctorExplainList{Explanations: allDoctorExplanations()})
 		return
 	}
-	e, ok := fixit.Explain(id, brand.DefaultClientCommand())
+	e, ok := fixit.Explain(id)
 	if !ok {
 		writeError(w, http.StatusNotFound, "unknown check id")
 		return
@@ -31,7 +30,7 @@ func allDoctorExplanations() []fixit.Explanation {
 	ids := fixit.ExplainIDs()
 	out := make([]fixit.Explanation, 0, len(ids))
 	for _, id := range ids {
-		e, _ := fixit.Explain(id, brand.DefaultClientCommand())
+		e, _ := fixit.Explain(id)
 		out = append(out, e)
 	}
 	return out

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { GaugeGlassIcon } from '@thesvg/ui-react'
 import { useFleetResourceUsage } from '../queries/fleetResourceUsage'
 import { formatBytes } from '../lib/format'
@@ -15,6 +16,7 @@ import { formatCpuPercent } from '../lib/cpuAlerts'
 // shape FleetResourceChart already uses for a telemetry-not-configured
 // (501) control plane.
 export function FleetUtilizationSummary() {
+  const { t } = useTranslation('observability')
   const { data, isPending, isError, error, refetch } = useFleetResourceUsage()
 
   if (
@@ -24,7 +26,7 @@ export function FleetUtilizationSummary() {
   ) {
     return (
       <LoadError
-        title="Fleet utilization"
+        title={t('fleetSummary.title')}
         error={error}
         onRetry={() => void refetch()}
       />
@@ -45,10 +47,10 @@ export function FleetUtilizationSummary() {
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
-          Fleet utilization
+          {t('fleetSummary.title')}
         </CardTitle>
         <span className="text-xs text-muted-foreground">
-          {fleet.node_count} node{fleet.node_count === 1 ? '' : 's'}
+          {t('fleetSummary.nodes', { count: fleet.node_count })}
         </span>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -57,7 +59,7 @@ export function FleetUtilizationSummary() {
           nodeCount={fleet.node_count}
         />
         <CapacitySummary
-          label="Memory"
+          label={t('fleetSummary.memory')}
           usedBytes={fleet.total_memory_usage_bytes}
           totalBytes={fleet.total_memory_bytes}
           usedPercent={fleet.memory_used_percent}
@@ -65,7 +67,7 @@ export function FleetUtilizationSummary() {
           nodeCount={fleet.node_count}
         />
         <CapacitySummary
-          label="Disk"
+          label={t('fleetSummary.disk')}
           usedBytes={fleet.total_disk_used_bytes}
           totalBytes={fleet.total_disk_bytes}
           usedPercent={fleet.disk_used_percent}
@@ -89,16 +91,19 @@ function CPUSummary({
   totalCpuPercent?: number
   nodeCount: number
 }) {
+  const { t } = useTranslation('observability')
   return (
     <div>
-      <p className="text-xs text-muted-foreground">CPU (sum of containers)</p>
+      <p className="text-xs text-muted-foreground">{t('fleetSummary.cpu')}</p>
       {totalCpuPercent === undefined ? (
-        <p className="mt-1 text-sm text-muted-foreground">No data yet</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t('fleetSummary.noData')}
+        </p>
       ) : (
         <p className="mt-1 font-mono text-lg font-semibold text-foreground">
           {formatCpuPercent(totalCpuPercent)}
           <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-            across {nodeCount} node{nodeCount === 1 ? '' : 's'}
+            {t('fleetSummary.across', { count: nodeCount })}
           </span>
         </p>
       )}
@@ -125,9 +130,10 @@ function CapacitySummary({
   nodesWithCapacity: number
   nodeCount: number
 }) {
+  const { t } = useTranslation('observability')
   const coverage =
     nodesWithCapacity < nodeCount
-      ? ` (${nodesWithCapacity}/${nodeCount} nodes reporting)`
+      ? ` ${t('fleetSummary.reporting', { reporting: nodesWithCapacity, total: nodeCount })}`
       : ''
 
   return (
@@ -135,7 +141,8 @@ function CapacitySummary({
       <p className="text-xs text-muted-foreground">{label}</p>
       {usedPercent === undefined || totalBytes === undefined ? (
         <p className="mt-1 text-sm text-muted-foreground">
-          No capacity data{coverage}
+          {t('fleetSummary.noCapacity')}
+          {coverage}
         </p>
       ) : (
         <>

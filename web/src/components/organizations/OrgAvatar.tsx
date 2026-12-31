@@ -41,6 +41,7 @@ export function OrgAvatar({
         <img
           src={avatarUrl}
           alt=""
+          loading="lazy"
           className="size-full object-cover"
           onError={() => setFailedUrl(avatarUrl ?? '')}
         />

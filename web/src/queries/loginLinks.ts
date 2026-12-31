@@ -58,8 +58,12 @@ function post(body: unknown): RequestInit {
 
 export async function previewLoginLink(
   token: string,
+  signal?: AbortSignal,
 ): Promise<LoginLinkPreview> {
-  const res = await fetch(`${BASE}/redeem`, post({ token, preview: true }))
+  const res = await fetch(`${BASE}/redeem`, {
+    ...post({ token, preview: true }),
+    signal: readSignal(signal),
+  })
   return (
     await checked(res, 'check login link')
   ).json() as Promise<LoginLinkPreview>

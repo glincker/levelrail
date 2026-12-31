@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Controller, type Control, type FieldErrors } from 'react-hook-form'
 import { InfoTip } from '@/components/kit'
 import { Input } from '@/components/ui/input'
@@ -32,9 +33,6 @@ export interface SloFormShape {
 
 const PREVIEW_DEBOUNCE_MS = 400
 
-const BURN_RATE_TIP =
-  'Burn rate is how many times faster than sustainable your error budget is being spent: 1x uses exactly the budget over 30 days, 14.4x empties it in about two days.'
-
 function windowLabel(seconds: number): string {
   if (seconds % 86400 === 0) return `${seconds / 86400}d`
   if (seconds % 3600 === 0) return `${seconds / 3600}h`
@@ -46,18 +44,15 @@ function formatBurn(v: number): string {
 }
 
 function BudgetMeter({ preview }: { preview: SloPreview }) {
+  const { t } = useTranslation('observability')
   const remaining = preview.budget_remaining * 100
   const shown = Math.max(0, Math.min(100, remaining))
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
         <span className="flex items-center gap-1 font-medium text-foreground">
-          Error budget remaining
-          <InfoTip label="About the error budget">
-            The share of allowed failures you have not used yet in the 30 day
-            window. At a 99.9% target, 0.1% of requests may fail; when the
-            budget hits zero the SLO is broken.
-          </InfoTip>
+          {t('slo.budgetRemaining')}
+          <InfoTip label={t('slo.aboutBudget')}>{t('slo.budgetTip')}</InfoTip>
         </span>
         <span
           className={
@@ -69,7 +64,7 @@ function BudgetMeter({ preview }: { preview: SloPreview }) {
           {remaining.toFixed(1)}%
         </span>
       </div>
-      <Progress value={shown} aria-label="Error budget remaining" />
+      <Progress value={shown} aria-label={t('slo.budgetRemaining')} />
     </div>
   )
 }
@@ -83,25 +78,26 @@ export function SloPreviewPanel({
   app: string
   config: SloConfig
 }) {
+  const { t } = useTranslation('observability')
   const debounced = useDebouncedValue(config, PREVIEW_DEBOUNCE_MS)
   const { data, isLoading, isError } = useSloPreview(app, debounced)
 
   if (isLoading) {
-    return <p className="text-xs text-muted-foreground">Loading preview...</p>
+    return (
+      <p className="text-xs text-muted-foreground">{t('slo.loadingPreview')}</p>
+    )
   }
   if (isError || data === null || data === undefined) {
     return (
       <p className="text-xs text-muted-foreground">
-        Preview unavailable until the target is valid and request metrics are
-        being collected.
+        {t('slo.previewUnavailable')}
       </p>
     )
   }
   if (!data.has_traffic) {
     return (
       <p className="text-xs text-muted-foreground">
-        No request traffic recorded for this app yet, so nothing has burned. The
-        rule starts evaluating as soon as requests arrive.
+        {t('slo.noRequestTraffic')}
       </p>
     )
   }
@@ -113,27 +109,31 @@ export function SloPreviewPanel({
       <BudgetMeter preview={data} />
       <div>
         <p className="mb-1 flex items-center gap-1 text-xs font-medium text-foreground">
-          Current burn rates
-          <InfoTip label="About burn rate">{BURN_RATE_TIP}</InfoTip>
+          {t('slo.currentBurn')}
+          <InfoTip label={t('slo.aboutBurn')}>{t('slo.burnRateTip')}</InfoTip>
         </p>
         <ul className="space-y-1 text-xs">
-          {data.tiers.map((t) => (
+          {data.tiers.map((tier) => (
             <li
-              key={t.name}
+              key={tier.name}
               className="flex items-center justify-between gap-2 text-muted-foreground"
             >
               <span>
-                {t.page ? 'Page' : 'Ticket'} at {t.factor}x over{' '}
-                {windowLabel(t.long_seconds)} and {windowLabel(t.short_seconds)}
+                {t('slo.windowLine', {
+                  severity: tier.page ? t('slo.page') : t('slo.ticket'),
+                  factor: tier.factor,
+                  long: windowLabel(tier.long_seconds),
+                  short: windowLabel(tier.short_seconds),
+                })}
               </span>
               <span
                 className={
-                  t.firing
+                  tier.firing
                     ? 'font-mono font-semibold text-destructive'
                     : 'font-mono text-foreground'
                 }
               >
-                {formatBurn(t.long_burn)} / {formatBurn(t.short_burn)}
+                {formatBurn(tier.long_burn)} / {formatBurn(tier.short_burn)}
               </span>
             </li>
           ))}
@@ -162,19 +162,18 @@ export function SloRuleFields({
   target,
   latencyMs,
 }: SloRuleFieldsProps) {
+  const { t } = useTranslation('observability')
   const config = useMemo(
     () => sloConfigFromForm(objective, target, latencyMs),
     [objective, target, latencyMs],
   )
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        Alerts when the app spends its 30 day error budget too fast, judged over
-        two windows at once so a brief blip does not page anyone and a real
-        outage does.
-      </p>
+      <p className="text-sm text-muted-foreground">{t('slo.intro')}</p>
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-slo-objective`}>Objective</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-slo-objective`}>
+          {t('slo.objective')}
+        </FieldLabel>
         <Controller
           control={control}
           name="sloObjective"
@@ -188,11 +187,9 @@ export function SloRuleFields({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="availability">
-                  Availability (requests without a 5xx)
+                  {t('slo.availability')}
                 </SelectItem>
-                <SelectItem value="latency">
-                  Latency (requests under a time limit)
-                </SelectItem>
+                <SelectItem value="latency">{t('slo.latency')}</SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -201,9 +198,9 @@ export function SloRuleFields({
       <Field>
         <div className="flex items-center gap-1">
           <FieldLabel htmlFor={`${idPrefix}-slo-target`}>
-            Target (% of good requests)
+            {t('slo.target')}
           </FieldLabel>
-          <InfoTip label="About burn rate">{BURN_RATE_TIP}</InfoTip>
+          <InfoTip label={t('slo.aboutBurn')}>{t('slo.burnRateTip')}</InfoTip>
         </div>
         <Controller
           control={control}
@@ -221,15 +218,13 @@ export function SloRuleFields({
             />
           )}
         />
-        <FieldDescription>
-          For example 99.9 allows one failed request in a thousand.
-        </FieldDescription>
+        <FieldDescription>{t('slo.targetHint')}</FieldDescription>
         <FieldError errors={[errors.sloTarget]} />
       </Field>
       {objective === 'latency' ? (
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-slo-latency`}>
-            Latency limit (ms)
+            {t('slo.latencyLimit')}
           </FieldLabel>
           <Controller
             control={control}
@@ -246,10 +241,7 @@ export function SloRuleFields({
               />
             )}
           />
-          <FieldDescription>
-            Rounded down to the nearest histogram bound (5, 10, 25, 50, 100,
-            250, 500 ms, 1, 2.5, 5, 10 s).
-          </FieldDescription>
+          <FieldDescription>{t('slo.latencyHint')}</FieldDescription>
           <FieldError errors={[errors.sloLatencyMs]} />
         </Field>
       ) : null}

@@ -67,6 +67,7 @@ function OcspBadge({ cert }: { cert: CertificateStatus }) {
 // One line per domain: name, one status chip, expiry, Renew now. Uploading
 // a certificate of your own is a collapsed action so it stays out of the way.
 function CertificateRow({ row }: { row: CertificateCenterRow }) {
+  useTranslation('certStatus', { useSuspense: false })
   const { t } = useTranslation('https')
   const { t: ts } = useTranslation('settings')
   const { t: td } = useTranslation('domains')

@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Path match kinds.
@@ -30,7 +32,7 @@ type Match struct {
 	Headers []HeaderMatch `json:"headers,omitempty"`
 }
 
-var headerNameRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+var headerNameRe = lazyre.New(`^[A-Za-z0-9-]{1,64}$`)
 
 func validateHeaderMatches(col *collector, field string, hs []HeaderMatch, l Limits) {
 	if len(hs) > l.MaxMatchHeaders {

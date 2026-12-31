@@ -86,7 +86,7 @@ func registerPreviewActionTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "run_held_preview",
-		Description: "Approve a held fork preview: this RUNS THE PULL REQUEST'S CODE on your server. Never shares secrets. dry_run first, have the user review head_sha, then confirm equal to name.",
+		Description: "Approve a held fork preview: RUNS THE PULL REQUEST'S CODE on your server, no secrets. dry_run first, have the user review head_sha, then confirm = name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in approvePreviewInput) (*mcp.CallToolResult, previewActionOutput, error) {
 		out := previewActionOutput{App: in.Name, PR: in.PR, DryRun: in.DryRun, Warning: approveWarning}
 		if in.DryRun {

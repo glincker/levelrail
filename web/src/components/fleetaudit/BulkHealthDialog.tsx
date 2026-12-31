@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -218,6 +219,8 @@ export function BulkHealthDialog({
             })}
           </TableBody>
         </Table>
+      ) : plan.isError ? (
+        <LoadError error={plan.error} onRetry={() => void plan.refetch()} />
       ) : (
         <div className="space-y-2" role="status">
           <p className="text-muted-foreground">{t('bulk.probing')}</p>

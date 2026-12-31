@@ -120,7 +120,7 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 		}
 	}
 	if idemKey == "" && !req.DryRun {
-		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-undo-promotion", rest[0], rest[1], requestDigest(req))
+		idemKey = idempotencyKey(lookupEnv, "environments-undo-promotion", rest[0], rest[1], requestDigest(req))
 	}
 	if idemKey != "" {
 		ctx = apiclient.WithIdempotencyKey(ctx, idemKey)

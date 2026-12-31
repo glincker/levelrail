@@ -1,4 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FunnelGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
@@ -41,6 +42,7 @@ const GitPushFilterSection = lazy(() =>
 // and whether deploy state is posted back to the git provider. It renders
 // only once a git source is connected.
 export function GitDeploySettingsCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('gitSource')
   const source = useGitSource(appName)
   if (!source.data) {
     return null
@@ -55,17 +57,12 @@ export function GitDeploySettingsCard({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FunnelGlassIcon className="size-5 text-muted-foreground" />
-          Deploy filters and status reporting
-          <InfoTip label="About deploy filters">
-            Skip deploys for pushes that only touch files you do not ship, and
-            choose whether the git provider sees this app's deploys.
+          {t('deployFilters.title')}
+          <InfoTip label={t('deployFilters.aboutLabel')}>
+            {t('deployFilters.about')}
           </InfoTip>
         </CardTitle>
-        <CardDescription>
-          Path filters apply to pushes. When a push carries no file list, the
-          changed files are read from the git provider; if that fails the push
-          deploys anyway.
-        </CardDescription>
+        <CardDescription>{t('deployFilters.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <DeploySettingsForm
@@ -91,6 +88,7 @@ function DeploySettingsForm({
   appName: string
   current: GitDeploySettings
 }) {
+  const { t } = useTranslation('gitSource')
   const save = useSetGitDeploySettings(appName)
   const [paths, setPaths] = useState(toLines(current.deploy_paths))
   const [ignore, setIgnore] = useState(toLines(current.deploy_paths_ignore))
@@ -117,10 +115,13 @@ function DeploySettingsForm({
       },
       {
         onSuccess: () =>
-          toast.add({ title: 'Deploy settings saved.', type: 'success' }),
+          toast.add({
+            title: t('deployFilters.saved'),
+            type: 'success',
+          }),
         onError: (e) =>
           toast.add({
-            title: 'Could not save deploy settings.',
+            title: t('deployFilters.saveError'),
             description: e.message,
             type: 'error',
           }),
@@ -133,11 +134,9 @@ function DeploySettingsForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="deploy-paths" className="flex items-center gap-1.5">
-            Only deploy for changes to
-            <InfoTip label="About deploy paths">
-              One glob per line, such as src/** or Dockerfile. A push deploys
-              only when a changed file matches at least one. Leave empty to
-              deploy every push.
+            {t('deployFilters.pathsLabel')}
+            <InfoTip label={t('deployFilters.pathsAboutLabel')}>
+              {t('deployFilters.pathsAbout')}
             </InfoTip>
           </Label>
           <Textarea
@@ -155,11 +154,9 @@ function DeploySettingsForm({
             htmlFor="deploy-paths-ignore"
             className="flex items-center gap-1.5"
           >
-            Skip when only these change
-            <InfoTip label="About ignored paths">
-              One glob per line, such as docs/** or **/*.md. A push is skipped
-              when every changed file matches. The skip reason shows in webhook
-              deliveries.
+            {t('deployFilters.ignoreLabel')}
+            <InfoTip label={t('deployFilters.ignoreAboutLabel')}>
+              {t('deployFilters.ignoreAbout')}
             </InfoTip>
           </Label>
           <Textarea
@@ -178,25 +175,21 @@ function DeploySettingsForm({
           id="deploy-report-status"
           checked={report}
           onCheckedChange={setReport}
-          aria-label="Report deploys and pipeline runs to the git provider"
+          aria-label={t('deployFilters.reportSwitch')}
         />
         <Label
           htmlFor="deploy-report-status"
           className="flex items-center gap-1.5"
         >
-          Report to the git provider
-          <InfoTip label="About status reporting">
-            Posts pipeline run states as commit statuses and, on GitHub, deploys
-            to the Deployments API (production, or preview for pull requests).
-            Azure DevOps also shows them on open pull requests. A failed post
-            never fails a deploy or a run. The server can switch this off for
-            every app with APP_GIT_STATUS_ENABLED=false.
+          {t('deployFilters.reportLabel')}
+          <InfoTip label={t('deployFilters.reportAboutLabel')}>
+            {t('deployFilters.reportAbout')}
           </InfoTip>
         </Label>
       </div>
       <div>
         <Button size="sm" onClick={submit} disabled={!dirty || save.isPending}>
-          {save.isPending ? 'Saving...' : 'Save'}
+          {t(save.isPending ? 'deployFilters.saving' : 'deployFilters.save')}
         </Button>
       </div>
       <GitPathFilterCheck appName={appName} dirty={dirty} />

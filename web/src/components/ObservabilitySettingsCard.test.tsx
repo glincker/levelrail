@@ -7,6 +7,17 @@ import {
 } from './ObservabilitySettingsCard'
 import type { ObservabilitySettings } from '../queries/observabilitySettings'
 import { renderWithQuery as renderWithClient } from '@/test/renderWithQuery'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
+import i18next from 'i18next'
+import observabilityEn from '@/locales/en/observability.json'
+
+// The zod schema reads the default instance, not react-i18next's.
+void i18next.init({
+  lng: 'en',
+  resources: { en: { observability: observabilityEn } },
+  interpolation: { escapeValue: false },
+})
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()

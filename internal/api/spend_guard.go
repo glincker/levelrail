@@ -109,12 +109,21 @@ func (rt *Router) pauseLoads(ctx context.Context, view costBudgetView, apps []st
 			byDay[r.Name][r.Day] += c
 		}
 	}
+	running := map[string]int{}
+	if len(apps) > 0 {
+		svcs, err := rt.apps.ListDesiredServices(ctx)
+		if err != nil {
+			rt.logger.Warn("api: spend dry-run: list apps failed", slog.String("error", err.Error()))
+		}
+		for _, svc := range svcs {
+			if !svc.Suspended {
+				running[svc.Name] = max(svc.Replicas, 1)
+			}
+		}
+	}
 	out := make([]spendcap.AppLoad, 0, len(apps))
 	for _, name := range apps {
-		replicas := 0
-		if svc, err := rt.apps.GetDesiredService(ctx, name); err == nil && !svc.Suspended {
-			replicas = max(svc.Replicas, 1)
-		}
+		replicas := running[name]
 		out = append(out, spendcap.AppLoad{Name: name, Replicas: replicas, MonthToDate: mtd[name], RecentDaily: recentDaily(byDay[name], view.now)})
 	}
 	return out

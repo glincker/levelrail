@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -62,20 +63,17 @@ func (rt *Router) previewState(ctx context.Context, p store.PreviewEnvironment, 
 }
 
 func (rt *Router) anyAsleep(ctx context.Context, services []store.DesiredService) bool {
-	if rt.appSleep == nil {
+	if rt.appSleep == nil || len(services) == 0 {
 		return false
 	}
-	for _, s := range services {
-		sleep, err := rt.appSleep.GetAppSleep(ctx, s.Name)
-		if err != nil {
-			rt.logger.Warn("api: preview state: read sleep failed", slog.String("error", err.Error()), slog.String("service", s.Name))
-			continue
-		}
-		if sleep.Sleeping {
-			return true
-		}
+	rows, err := rt.appSleep.ListAppSleep(ctx)
+	if err != nil {
+		rt.logger.Warn("api: preview state: read sleep failed", slog.String("error", err.Error()))
+		return false
 	}
-	return false
+	return slices.ContainsFunc(rows, func(row store.AppSleep) bool {
+		return row.Sleeping && slices.ContainsFunc(services, func(s store.DesiredService) bool { return s.Name == row.ServiceName })
+	})
 }
 
 // previewIdleRemoval is when a preview with a pending idle notice is removed. A deploy or an

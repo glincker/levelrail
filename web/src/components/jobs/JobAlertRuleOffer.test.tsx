@@ -62,6 +62,22 @@ describe('JobAlertRuleOffer', () => {
     })
   })
 
+  it('preselects the last used of several channels', async () => {
+    window.localStorage.setItem('levelrail.lastChoice.jobAlert', 'chan_2')
+    const { posted } = stubFetch(
+      [],
+      [channel, { id: 'chan_2', name: 'Ops', kind: 'slack' }],
+    )
+    renderOffer()
+    await userEvent.click(
+      await screen.findByRole('button', { name: /create the alert/i }),
+    )
+    await waitFor(() => {
+      expect(posted[0]).toMatchObject({ channel_id: 'chan_2' })
+    })
+    window.localStorage.clear()
+  })
+
   it('links to notification channels when there are none', async () => {
     stubFetch([], [])
     renderOffer()

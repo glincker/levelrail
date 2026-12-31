@@ -39,6 +39,7 @@ import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
 import { FixDomainsButton } from '../../components/domains/FixDomainsDialog'
+import { CheckAllDomainsButton } from '../../components/domains/CheckAllDomains'
 import { DomainAttachButton } from '../../components/domainAttach/DomainAttachActions'
 import { DomainMoveButton } from '../../components/domainMoveAll/DomainMoveButton'
 import { TrafficProblemsBanner } from '../../components/domains/TrafficProblemsBanner'
@@ -256,6 +257,7 @@ function DomainsPage() {
               <>
                 <FixDomainsButton domains={domains} />
                 <DomainMoveButton />
+                <CheckAllDomainsButton domains={domains} />
                 <Button
                   type="button"
                   size="sm"

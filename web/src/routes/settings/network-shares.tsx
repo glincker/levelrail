@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { networkShareListQueryOptions } from '../../queries/networkShares'
 import { NetworkSharesPage } from '../../components/networkShares/NetworkSharesPage'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -24,9 +25,10 @@ function NetworkSharesRoute() {
 // NetworkShareTable's own 5-column shape so the skeleton doesn't jump
 // when real rows swap in.
 function NetworkSharesPending() {
+  const { t } = useTranslation('settings')
   return (
     <div className="space-y-6">
-      <PageHeader title="Network shares" />
+      <PageHeader title={t('networkSharesPage.title')} />
       <TableSkeleton columnCount={5} />
     </div>
   )

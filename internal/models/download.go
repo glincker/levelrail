@@ -12,13 +12,13 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/kit/diskspace"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -48,8 +48,8 @@ const (
 )
 
 var (
-	dlFileRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,200}\.gguf$`)
-	hexRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	dlFileRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,200}\.gguf$`)
+	hexRe    = lazyre.New(`^[0-9a-f]{64}$`)
 )
 
 // DownloadError is a classified download failure.

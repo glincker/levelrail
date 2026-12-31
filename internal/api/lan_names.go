@@ -175,18 +175,19 @@ func (rt *Router) guardedNewLANName(ctx context.Context, app string, domains []s
 			return "", err
 		}
 	}
+	if rt.appKeys != nil {
+		if f.KeyGates, err = rt.appKeys.ListDomainKeyGates(ctx); err != nil {
+			return "", err
+		}
+	}
 	if rt.domainBasicAuth != nil {
 		if f.Basic, err = rt.domainBasicAuth.ListDomainBasicAuth(ctx); err != nil {
 			return "", err
 		}
 	}
 	if rt.domainPolicy.store != nil {
-		for _, d := range domains {
-			rows, err := rt.domainPolicy.store.ListDomainTrafficPoliciesFor(ctx, d)
-			if err != nil {
-				return "", err
-			}
-			f.Policies = append(f.Policies, rows...)
+		if f.Policies, err = rt.trafficPoliciesFor(ctx, domains); err != nil {
+			return "", err
 		}
 	}
 	for _, d := range domains {

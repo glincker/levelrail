@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { TriangleAlertGlassIcon, UserPlusGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -22,9 +23,9 @@ import { useRoles, roleForAbilities } from '../queries/roles'
 // a root session to load the Users page's edit affordances in the first
 // place, but the server enforces this regardless.
 const createUserSchema = z.object({
-  email: z.string().trim().min(1, 'Email is required'),
+  email: z.string().trim().min(1, 'createUser.emailRequired'),
   displayName: z.string().trim(),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(8, 'createUser.passwordShort'),
   abilities: z
     .array(
       z.enum([
@@ -36,12 +37,13 @@ const createUserSchema = z.object({
         'root',
       ]),
     )
-    .min(1, 'Select at least one ability'),
+    .min(1, 'createUser.abilitiesRequired'),
 })
 
 type CreateUserFormValues = z.infer<typeof createUserSchema>
 
 export function CreateUserDialog() {
+  const { t } = useTranslation('iam')
   const formId = useId()
   const [open, setOpen] = useState(false)
   const createUser = useCreateUser()
@@ -84,7 +86,10 @@ export function CreateUserDialog() {
       {
         onSuccess: (user) => {
           handleOpenChange(false)
-          toast.add({ title: `${user.email} created.`, type: 'success' })
+          toast.add({
+            title: t('createUser.created', { email: user.email }),
+            type: 'success',
+          })
         },
       },
     )
@@ -98,7 +103,7 @@ export function CreateUserDialog() {
         }}
       >
         <UserPlusGlassIcon size="1.4em" />
-        Create user
+        {t('createUser.title')}
       </Button>
       <ModalShell
         open={open}
@@ -107,10 +112,10 @@ export function CreateUserDialog() {
         title={
           <span className="flex items-center gap-2">
             <UserPlusGlassIcon className="size-5 text-muted-foreground" />
-            Create user
+            {t('createUser.title')}
           </span>
         }
-        subtitle="A local-password account with the abilities you choose below."
+        subtitle={t('createUser.subtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -122,36 +127,52 @@ export function CreateUserDialog() {
             className="space-y-4"
           >
             <Field>
-              <FieldLabel htmlFor="new-user-email">Email</FieldLabel>
+              <FieldLabel htmlFor="new-user-email">
+                {t('createUser.email')}
+              </FieldLabel>
               <Input
                 id="new-user-email"
                 type="email"
-                placeholder="e.g. teammate@example.com"
+                placeholder={t('createUser.emailPlaceholder')}
                 {...register('email')}
               />
-              <FieldError errors={[formState.errors.email]} />
+              <FieldError
+                errors={
+                  formState.errors.email?.message
+                    ? [{ message: t(formState.errors.email.message) }]
+                    : undefined
+                }
+              />
             </Field>
 
             <Field>
               <FieldLabel htmlFor="new-user-display-name">
-                Display name
+                {t('createUser.displayName')}
               </FieldLabel>
               <Input
                 id="new-user-display-name"
-                placeholder="Defaults to the email"
+                placeholder={t('createUser.displayNamePlaceholder')}
                 {...register('displayName')}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="new-user-password">Password</FieldLabel>
+              <FieldLabel htmlFor="new-user-password">
+                {t('createUser.password')}
+              </FieldLabel>
               <Input
                 id="new-user-password"
                 type="password"
                 autoComplete="new-password"
                 {...register('password')}
               />
-              <FieldError errors={[formState.errors.password]} />
+              <FieldError
+                errors={
+                  formState.errors.password?.message
+                    ? [{ message: t(formState.errors.password.message) }]
+                    : undefined
+                }
+              />
             </Field>
 
             <Controller
@@ -167,7 +188,11 @@ export function CreateUserDialog() {
                   <AbilitiesField
                     value={field.value}
                     onChange={field.onChange}
-                    error={formState.errors.abilities}
+                    error={
+                      formState.errors.abilities?.message
+                        ? { message: t(formState.errors.abilities.message) }
+                        : undefined
+                    }
                   />
                 </div>
               )}
@@ -189,7 +214,9 @@ export function CreateUserDialog() {
                 form={formId}
                 disabled={createUser.isPending}
               >
-                {createUser.isPending ? 'Creating...' : 'Create user'}
+                {createUser.isPending
+                  ? t('createUser.creating')
+                  : t('createUser.submit')}
               </Button>
             </ModalFooter>
           </form>

@@ -143,7 +143,14 @@ export function SsmCard({
     list.data && rows.length === 0 ? t('services.ssm.empty') : undefined
   return (
     <div className="space-y-2">
-      <StateLine pending={list.isPending} error={list.error} empty={empty} />
+      <StateLine
+        pending={list.isPending}
+        error={list.error}
+        empty={empty}
+        onRetry={() => {
+          void list.refetch()
+        }}
+      />
       <ul className="space-y-1">
         {rows.map((i) => (
           <li key={i.id} className="flex flex-wrap items-center gap-2 text-sm">

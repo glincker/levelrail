@@ -2,14 +2,9 @@ import i18n from 'i18next'
 import { z } from 'zod'
 import { CRON_MACROS, parseCron } from './cronNext'
 
-const CRON_VALUES_FALLBACK =
-  'Cron expression has a value out of range or a bad step'
-
-function cronValuesMessage(): string {
-  if (!i18n.isInitialized) return CRON_VALUES_FALLBACK
-  return i18n.t('formChecks:cronValues', {
-    defaultValue: CRON_VALUES_FALLBACK,
-  })
+function formCheck(key: string, fallback: string): string {
+  if (!i18n.isInitialized) return fallback
+  return i18n.t(`formChecks:${key}`, { defaultValue: fallback })
 }
 
 // Shared cron-schedule form logic between BackupScheduleForm (a
@@ -20,14 +15,12 @@ function cronValuesMessage(): string {
 // daily/weekly at a fixed time plus a raw cron escape hatch, not the
 // full grammar internal/cronexpr actually parses.
 
-export const WEEKDAY_LABEL: Record<string, string> = {
-  '0': 'Sunday',
-  '1': 'Monday',
-  '2': 'Tuesday',
-  '3': 'Wednesday',
-  '4': 'Thursday',
-  '5': 'Friday',
-  '6': 'Saturday',
+// Weekday name for a cron day-of-week (0 = Sunday); 2023-01-01 was a Sunday.
+export function weekdayLabel(day: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    timeZone: 'UTC',
+  }).format(Date.UTC(2023, 0, 1 + day))
 }
 
 export interface CronFieldsValues {
@@ -46,9 +39,9 @@ export function refineCronFields(
   data: Pick<CronFieldsValues, 'frequency' | 'time' | 'customCron'>,
   ctx: z.RefinementCtx,
 ): void {
+  // Warm the lazy namespace so messages are translated by the next check.
+  if (i18n.isInitialized) void i18n.loadNamespaces('formChecks')
   if (data.frequency === 'custom') {
-    // Warm the lazy namespace so the message is translated by the next check.
-    if (i18n.isInitialized) void i18n.loadNamespaces('formChecks')
     const fields = data.customCron.split(/\s+/).filter(Boolean)
     const isMacro =
       fields.length === 1 &&
@@ -56,21 +49,26 @@ export function refineCronFields(
     if (!isMacro && fields.length !== 5) {
       ctx.addIssue({
         code: 'custom',
-        message:
+        message: formCheck(
+          'cronFields',
           'Cron expression needs 5 fields: minute hour day-of-month month day-of-week',
+        ),
         path: ['customCron'],
       })
     } else if (!parseCron(data.customCron)) {
       ctx.addIssue({
         code: 'custom',
-        message: cronValuesMessage(),
+        message: formCheck(
+          'cronValues',
+          'Cron expression has a value out of range or a bad step',
+        ),
         path: ['customCron'],
       })
     }
   } else if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(data.time)) {
     ctx.addIssue({
       code: 'custom',
-      message: 'Enter a valid time',
+      message: formCheck('time', 'Enter a valid time'),
       path: ['time'],
     })
   }
@@ -78,7 +76,12 @@ export function refineCronFields(
 
 export const scheduleSchema = z
   .object({
-    targetId: z.string().trim().min(1, 'Choose a backup target'),
+    targetId: z
+      .string()
+      .trim()
+      .min(1, {
+        error: () => formCheck('backupTarget', 'Choose a backup target'),
+      }),
     frequency: z.enum(['daily', 'weekly', 'custom']),
     time: z.string().trim(),
     weekday: z.string().trim(),
@@ -92,7 +95,10 @@ export const scheduleSchema = z
     if (!Number.isInteger(retain) || retain < 0) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Retention must be a whole number, 0 or more',
+        message: formCheck(
+          'retention',
+          'Retention must be a whole number, 0 or more',
+        ),
         path: ['retain'],
       })
     }
@@ -100,7 +106,10 @@ export const scheduleSchema = z
     if (!Number.isInteger(retainDays) || retainDays < 0) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Retention must be a whole number, 0 or more',
+        message: formCheck(
+          'retention',
+          'Retention must be a whole number, 0 or more',
+        ),
         path: ['retainDays'],
       })
     }
@@ -151,6 +160,14 @@ export function fromCron(cron: string | undefined): CronFieldsValues {
   return { frequency: 'custom', time: '03:00', weekday: '0', customCron: raw }
 }
 
+function retentionText(key: string, fallback: string, count?: number): string {
+  if (!i18n.isInitialized) return fallback
+  return i18n.t(`common:scheduleRetention.${key}`, {
+    count,
+    defaultValue: fallback,
+  })
+}
+
 // scheduleRetentionSummary describes the retain/retainDays pair in the
 // same "keeping the last N backups" / "deleting backups older than N
 // days" / "keeping every backup" language both forms' summary line uses.
@@ -162,13 +179,15 @@ export function scheduleRetentionSummary(
   const r = retain ?? 0
   const rd = retainDays ?? 0
   if (r > 0) {
-    parts.push(`keeping the last ${r} backups`)
+    parts.push(retentionText('last', `keeping the last ${r} backups`, r))
   }
   if (rd > 0) {
-    parts.push(`deleting backups older than ${rd} days`)
+    parts.push(
+      retentionText('older', `deleting backups older than ${rd} days`, rd),
+    )
   }
   if (r <= 0 && rd <= 0) {
-    parts.push('keeping every backup')
+    parts.push(retentionText('all', 'keeping every backup'))
   }
   return parts.join(', ')
 }

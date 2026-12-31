@@ -540,7 +540,19 @@
       "check_nameservers": "Check another DNS provider is not authoritative: the name servers at your registrar must be the ones holding this record."
     },
     "certPending": "Waiting for certificate",
-    "recheck": "Recheck DNS"
+    "recheck": "Recheck DNS",
+    "pill": {
+      "connected": "Connected",
+      "propagating": "Propagating",
+      "notResolving": "Not resolving yet",
+      "elsewhere": "Points elsewhere",
+      "unconfigured": "Unable to check"
+    },
+    "addOne": "Add this record at your registrar:",
+    "addMany": "Add one of these records at your registrar:",
+    "resolvesElsewhere": "it currently resolves somewhere else, double check the record you added.",
+    "inferredConnected": "This is a best guess based on how you reached this dashboard, not a confirmed address. Set <code>APP_PUBLIC_HOST</code> on the control plane to check against a confirmed one instead.",
+    "inferredOther": "This is only a best guess based on how you reached this dashboard, not a confirmed address. Set <code>APP_PUBLIC_HOST</code> on the control plane to check against a confirmed one instead."
   },
   "goLive": {
     "loading": "Checking progress...",
@@ -1876,5 +1888,65 @@
     "confirmTitle": "Require a client certificate on {{domain}}?",
     "confirmBody": "This turns on strict SNI for every domain on this server. A request whose TLS server name differs from its Host header, or that sends none (some outside proxies and health checks), is refused with 421.",
     "pending": "Saved, but the edge has not applied it yet."
+  },
+  "checkAll": {
+    "button": "Check all domains",
+    "description": "Runs the diagnosis on every domain.",
+    "running": "Checked {{done}} of {{total}}",
+    "summary": "{{ready}} ready, {{failing}} failing",
+    "certificates": "Open TLS report in Certificates",
+    "copyPending": "Copy pending DNS records ({{count}})",
+    "copied": "Copied"
+  },
+  "errorPageControl": {
+    "customPages_one": "{{count}} custom error page",
+    "customPages_other": "{{count}} custom error pages",
+    "none": "No custom error pages",
+    "manage": "Manage",
+    "add": "Add error page",
+    "hide": "Hide",
+    "remove": "Remove",
+    "statusCode": "Status code",
+    "chooseCode": "Choose a status code",
+    "html": "Custom HTML",
+    "htmlHint": "Served with the same status code, replacing whatever the backend (or Caddy itself, if the container is unreachable) would otherwise return.",
+    "saving": "Saving...",
+    "save": "Save"
+  },
+  "redirectControl": {
+    "redirectingTo": "Redirecting to {{url}}",
+    "none": "No redirect",
+    "manage": "Manage",
+    "add": "Add redirect",
+    "hide": "Hide",
+    "targetUrl": "Target URL",
+    "targetHint": "Every request to {{domain}} is redirected here instead of reaching its container.",
+    "type": "Redirect type",
+    "permanent": "301 Permanent (recommended)",
+    "temporary": "302 Temporary",
+    "permanentHint": "Browsers and search engines remember this redirect and stop checking the original domain.",
+    "temporaryHint": "Browsers re-check the original domain on future visits, for a redirect you expect to undo.",
+    "saving": "Saving...",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove redirect"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "A username is required.",
+    "passwordRequired": "A password is required the first time this domain is protected.",
+    "on": "Basic auth on",
+    "off": "Not protected",
+    "manage": "Manage",
+    "protect": "Protect with basic auth",
+    "hide": "Hide",
+    "username": "Username",
+    "password": "Password",
+    "choosePassword": "Choose a password",
+    "keepHelp": "A password is already set. Leave blank to keep it.",
+    "newHelp": "Anyone visiting this domain will be asked for these credentials.",
+    "saving": "Saving...",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove protection"
   }
 }

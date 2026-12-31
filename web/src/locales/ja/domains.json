@@ -534,7 +534,19 @@
       "check_nameservers": "別の DNS プロバイダーが権威になっていないことを確認してください。レジストラのネームサーバーは、このレコードを保持しているものでなければなりません。"
     },
     "certPending": "証明書を待機中",
-    "recheck": "DNS を再確認"
+    "recheck": "DNS を再確認",
+    "pill": {
+      "connected": "接続済み",
+      "propagating": "反映中",
+      "notResolving": "まだ名前解決できません",
+      "elsewhere": "別の場所を指しています",
+      "unconfigured": "確認できません"
+    },
+    "addOne": "レジストラでこのレコードを追加してください:",
+    "addMany": "レジストラで次のいずれかのレコードを追加してください:",
+    "resolvesElsewhere": "現在は別の場所に解決されています。追加したレコードを確認してください。",
+    "inferredConnected": "これはこのダッシュボードへのアクセス方法に基づく推定であり、確認済みのアドレスではありません。確認済みのアドレスで検証するには、コントロールプレーンに <code>APP_PUBLIC_HOST</code> を設定してください。",
+    "inferredOther": "これはこのダッシュボードへのアクセス方法に基づく推定にすぎず、確認済みのアドレスではありません。確認済みのアドレスで検証するには、コントロールプレーンに <code>APP_PUBLIC_HOST</code> を設定してください。"
   },
   "goLive": {
     "loading": "進捗を確認中...",
@@ -1846,5 +1858,65 @@
     "confirmTitle": "{{domain}} でクライアント証明書を必須にしますか？",
     "confirmBody": "このサーバーのすべてのドメインで厳格な SNI が有効になります。TLS サーバー名が Host ヘッダーと異なるリクエストや、サーバー名を送らないリクエスト（一部の外部プロキシやヘルスチェック）は 421 で拒否されます。",
     "pending": "保存しましたが、エッジにはまだ反映されていません。"
+  },
+  "checkAll": {
+    "button": "すべてのドメインを確認",
+    "description": "各ドメインの診断を実行します。",
+    "running": "{{total}} 件中 {{done}} 件を確認済み",
+    "summary": "準備完了 {{ready}} 件、失敗 {{failing}} 件",
+    "certificates": "証明書の TLS レポートを開く",
+    "copyPending": "未完了の DNS レコードをコピー（{{count}}）",
+    "copied": "コピーしました"
+  },
+  "errorPageControl": {
+    "customPages_one": "カスタムエラーページ {{count}} 件",
+    "customPages_other": "カスタムエラーページ {{count}} 件",
+    "none": "カスタムエラーページなし",
+    "manage": "管理",
+    "add": "エラーページを追加",
+    "hide": "隠す",
+    "remove": "削除",
+    "statusCode": "ステータスコード",
+    "chooseCode": "ステータスコードを選択",
+    "html": "カスタム HTML",
+    "htmlHint": "同じステータスコードで配信し、バックエンド（コンテナに到達できない場合は Caddy 自体）の応答を置き換えます。",
+    "saving": "保存中...",
+    "save": "保存"
+  },
+  "redirectControl": {
+    "redirectingTo": "{{url}} へリダイレクト中",
+    "none": "リダイレクトなし",
+    "manage": "管理",
+    "add": "リダイレクトを追加",
+    "hide": "隠す",
+    "targetUrl": "転送先 URL",
+    "targetHint": "{{domain}} へのすべてのリクエストは、コンテナに届かずここへリダイレクトされます。",
+    "type": "リダイレクトの種類",
+    "permanent": "301 恒久的（推奨）",
+    "temporary": "302 一時的",
+    "permanentHint": "ブラウザと検索エンジンはこのリダイレクトを記憶し、元のドメインを確認しなくなります。",
+    "temporaryHint": "後で解除する予定のリダイレクト向けです。ブラウザは次回以降も元のドメインを確認します。",
+    "saving": "保存中...",
+    "save": "保存",
+    "removing": "削除中...",
+    "remove": "リダイレクトを削除"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "ユーザー名は必須です。",
+    "passwordRequired": "このドメインを初めて保護するときはパスワードが必須です。",
+    "on": "Basic 認証オン",
+    "off": "保護なし",
+    "manage": "管理",
+    "protect": "Basic 認証で保護",
+    "hide": "閉じる",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "choosePassword": "パスワードを設定",
+    "keepHelp": "パスワードは設定済みです。維持する場合は空欄のままにしてください。",
+    "newHelp": "このドメインの訪問者はこの認証情報の入力を求められます。",
+    "saving": "保存中...",
+    "save": "保存",
+    "removing": "解除中...",
+    "remove": "保護を解除"
   }
 }

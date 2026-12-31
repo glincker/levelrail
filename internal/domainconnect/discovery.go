@@ -8,18 +8,19 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"golang.org/x/net/publicsuffix"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Memory bound for the result cache, not a tunable.
 const maxCacheEntries = 512
 
-var dnsLabel = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+var dnsLabel = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 type txtLookup func(ctx context.Context, name string) ([]string, error)
 

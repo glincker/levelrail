@@ -168,10 +168,10 @@ export function stackRollbackPlanQueryOptions(name: string, n: number | null) {
     retry: false,
     gcTime: 0,
     staleTime: 0,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<StackDiff>(
         `${base(name)}/revisions/${String(n)}/rollback`,
-        json('POST', { dry_run: true }),
+        { ...json('POST', { dry_run: true }), signal },
         'preview rollback',
       ),
   })

@@ -7,6 +7,7 @@ import { useDatabases } from '../../queries/databases'
 import { useDashboardAttention } from './useDashboardAttention'
 import { useDiskOver } from './useFleetHeadline'
 import { useRecoveryWarning } from './useRecoveryState'
+import { statusText } from '../../lib/statusText'
 
 export const RECOVERY_ID = 'recovery'
 
@@ -20,6 +21,7 @@ const headline = (key: Problem['headline']['key'], name: string) => ({
 /** Everything wrong right now, worst first: the attention feed plus what only the lists and checks know. */
 export function useRailProblems() {
   const { t } = useTranslation(['dashboard', 'recovery'])
+  useTranslation('statusText', { useSuspense: false })
   const attention = useDashboardAttention()
   const databases = useDatabases().data ?? []
   const recovery = useRecoveryWarning()
@@ -32,7 +34,7 @@ export function useRailProblems() {
   // The attention feed has no item for a broken database, only the list does.
   for (const { name, provision_state, status } of databases) {
     if (statusBucket({ status }) !== 'failing') continue
-    const raw = status.message ?? status.reason ?? status.label
+    const raw = status.message ?? status.reason ?? statusText(status.label)
     const down =
       provision_state === 'failed' ||
       /^(Create|Start)Failed/.test(status.reason ?? '')

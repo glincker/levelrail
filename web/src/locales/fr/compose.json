@@ -122,7 +122,10 @@
     "plan_many": "Crée {{app}} avec {{count}} services",
     "plan_other": "Crée {{app}} avec {{count}} services",
     "secrets": "Secrets à définir après l'import : {{names}}",
-    "done": "{{app}} importée. Définissez ses secrets, puis démarrez-la."
+    "done": "{{app}} importée. Définissez ses secrets, puis démarrez-la.",
+    "progress": "Envoi : {{percent}} %",
+    "processing": "Traitement en cours...",
+    "cancel": "Annuler"
   },
   "source": {
     "title": "Déployer depuis git",
@@ -392,5 +395,33 @@
       "reachable_over_mesh": "y accède par le réseau privé",
       "move_database": "déplacez aussi cette base vers le serveur cible"
     }
+  },
+  "fields": {
+    "nameRequired": "Le nom est obligatoire",
+    "bodyRequired": "Le contenu de compose.yaml est obligatoire",
+    "readFailed": "Impossible de lire ce fichier. Collez plutôt le YAML directement.",
+    "replicas": "{{count}} répliques",
+    "alwaysPulls": "télécharge toujours la dernière",
+    "view": "Voir",
+    "name": "Nom",
+    "namePlaceholder": "p. ex. my-stack",
+    "nameHint": "Regroupe tous les services de ce fichier compose sous un même nom d’application.",
+    "uploadFile": "Importer un fichier",
+    "deploying": "Déploiement...",
+    "deploy": "Déployer"
+  },
+  "bindMount": {
+    "needsRoot": "Le montage d’un véritable répertoire de l’hôte (contrairement à un volume nommé géré par Docker) nécessite la capacité root. Demandez l’accès à un administrateur si ce service en a besoin.",
+    "title": "Ajouter un montage bind",
+    "warning": "Cela donne au conteneur un accès direct à un véritable répertoire de la machine hôte, et non à un volume géré par Docker. Ne visez jamais un répertoire système : les chemins comme /, /etc, /root, /boot, /sys, /proc, /var/lib/docker et /var/run (y compris le socket Docker) sont toujours refusés, même pour un appelant root.",
+    "hostPath": "Chemin sur l’hôte",
+    "containerPath": "Chemin dans le conteneur",
+    "readOnly": "Lecture seule",
+    "insert": "Insérer dans compose.yaml",
+    "absolute": "Les deux chemins doivent être absolus (commencer par « / »)."
+  },
+  "pullPolicy": {
+    "before": "Pour forcer un nouveau téléchargement de l’image à chaque déploiement d’un service (utile pour un tag modifiable comme :latest), ajoutez",
+    "after": "sous ce service dans le compose.yaml ci-dessous."
   }
 }

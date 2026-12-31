@@ -2,6 +2,7 @@ package api
 
 import (
 	"io"
+	"log/slog"
 	"net/http"
 	"slices"
 	"sort"
@@ -61,18 +62,32 @@ func (rt *Router) handlePreviewCompose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, "compose file is larger than 1 MiB")
 		return
 	}
-	out := previewCompose(body, splitProfiles(r.URL.Query().Get("profiles")))
+	// ?app= previews a redeploy; only a stack the store holds and the caller may deploy counts as existing.
+	existing := false
+	if app := r.URL.Query().Get("app"); app != "" {
+		if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
+			return
+		}
+		members, err := rt.appGroups.ListServicesByApp(r.Context(), app)
+		if err != nil {
+			rt.internalError(w, "api: compose preview: list services failed", err, slog.String("name", app))
+			return
+		}
+		existing = len(members) > 0
+	}
+	out := previewCompose(body, splitProfiles(r.URL.Query().Get("profiles")), existing)
 	out.Notices = append(out.Notices, rt.previewComposeModels(r, previewModelUses(body, out.Skipped))...)
 	writeJSON(w, http.StatusOK, out)
 }
 
-func previewCompose(body []byte, profiles []string) composePreviewResponse {
+func previewCompose(body []byte, profiles []string, existing bool) composePreviewResponse {
 	out := composePreviewResponse{Services: []composePreviewService{}}
 	f, err := compose.Parse(body)
 	if err != nil {
 		out.Errors = []string{err.Error()}
 		return out
 	}
+	f.TolerateUndeclaredNetworks = existing
 	out.Profiles = f.Profiles()
 	out.Skipped, err = f.ApplyProfiles(profiles)
 	if err != nil {
@@ -95,7 +110,7 @@ func previewCompose(body []byte, profiles []string) composePreviewResponse {
 		out.Errors = append(out.Errors, splitValidationErrors(verr.Error())...)
 	}
 	if len(out.Errors) == 0 {
-		out.Warnings = translationWarnings(body, profiles)
+		out.Warnings = translationWarnings(body, profiles, existing)
 	}
 	out.Valid = len(out.Errors) == 0
 	return out
@@ -169,11 +184,12 @@ func splitValidationErrors(msg string) []string {
 
 // translationWarnings runs the real translation with stand-in secrets to
 // surface healthchecks that cannot become readiness probes.
-func translationWarnings(body []byte, profiles []string) []string {
+func translationWarnings(body []byte, profiles []string, existing bool) []string {
 	f, err := compose.Parse(body)
 	if err != nil {
 		return nil
 	}
+	f.TolerateUndeclaredNetworks = existing
 	if _, err := f.ApplyProfiles(profiles); err != nil {
 		return nil
 	}

@@ -18,7 +18,12 @@ import {
   type RerunStop,
 } from '../../lib/rerunFailedRuns'
 import { pipelineOverviewKeys } from '../../queries/pipelineOverview'
-import { jsonInit, pipelineKeys, requestJson } from '../../queries/pipelines'
+import {
+  jsonInit,
+  pipelineKeys,
+  requestJson,
+  keyedRequest,
+} from '../../queries/pipelines'
 import type { PipelineRunRowsPage } from '../../types/pipelineOverview'
 import type { PipelineRun } from '../../types/pipelines'
 import type { GlobalEnvironment } from '../../types/environment'
@@ -54,7 +59,7 @@ const requests: RerunRequests = {
       'list environments',
     ),
   rerun: (app, id) =>
-    requestJson<unknown>(
+    keyedRequest<unknown>(
       `${runUrl(app, id)}/rerun?failed=true`,
       'rerun failed jobs',
       jsonInit('POST'),

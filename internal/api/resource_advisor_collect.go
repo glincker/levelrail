@@ -274,6 +274,12 @@ func (rt *Router) advisorNode(ctx context.Context, n resourceadvisor.Node, from,
 			n.DiskTotal = total[len(total)-1].Value
 		}
 	}
+	// A remote node's telemetry has no memory total until a sample lands; its agent's report does.
+	if !isLocal && n.MemoryTotal <= 0 && rt.nodeHostReports != nil {
+		if rep, ok := rt.nodeHostReports.Get(n.ID); ok {
+			n.MemoryTotal = float64(rep.MemoryTotalBytes)
+		}
+	}
 	if n.NoIdentity {
 		readMem := rt.hostMemory
 		if readMem == nil {

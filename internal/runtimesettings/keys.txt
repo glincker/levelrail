@@ -57,6 +57,12 @@ agent.sign_in_poll_interval_seconds
 agent.sign_in_start_per_ip_per_hour
 agent.write_projects
 agent.write_scope
+ai.database_ask.enabled
+ai.database_ask.max_columns
+ai.database_ask.max_question_chars
+ai.database_ask.max_tables
+ai.database_ask.per_user_per_minute
+ai.database_ask.timeout_seconds
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.action_link_ttl
@@ -389,6 +395,7 @@ build.cache_node_dep_cap_gb
 build.cache_prune_age_hours
 build.cache_reclaim_max_records
 build.cache_reclaim_timeout
+build.context_warn_mb
 build.cpu_percent
 build.fair_share
 build.guardrail_app_floor_mb
@@ -807,6 +814,9 @@ deploy.image_growth_warn_percent
 deploy.inline_source_keep
 deploy.inline_source_max_bytes
 deploy.inline_source_max_files
+deploy.log_search_attempts
+deploy.log_search_matches
+deploy.log_search_timeout
 deploy.max_concurrent
 deploy.max_concurrent_per_project
 deploy.offline_wait_hours
@@ -1158,6 +1168,11 @@ incidents.postmortem_field_max
 incidents.timeline_max_rows
 incidents.timeline_padding
 ingress.allow_local_domains
+ingress.app_keys.default_rpm
+ingress.app_keys.flush_seconds
+ingress.app_keys.max_per_domain
+ingress.app_keys.rotate_grace_hours
+ingress.app_keys.usage_retention_days
 ingress.auto_dns01_delegation_budget
 ingress.auto_dns01_delegation_retry
 ingress.auto_dns01_delegation_ttl
@@ -1996,6 +2011,13 @@ templates.sources_max_mb
 templates.sources_max_wire_mb
 templates.sources_timeout_seconds
 templates.upgrade_run_history
+terminal.recording.enabled
+terminal.recording.max_app_mb
+terminal.recording.max_session_mb
+terminal.recording.max_total_mb
+terminal.recording.queue_chunks
+terminal.recording.required
+terminal.recording.retention_days
 threat.cpu_percent
 threat.enabled
 threat.min_runtime

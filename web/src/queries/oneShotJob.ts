@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { IDEMPOTENCY_HEADER, withIdempotencyKey } from '../lib/idempotencyKey'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface OneShotJob {
   id: string
@@ -30,39 +32,36 @@ export async function startOneShotJob(
   command: string[],
   timeoutSeconds = 0,
 ): Promise<OneShotJob> {
-  const res = await fetch('/api/v1/jobs/runs', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      app,
-      command,
-      backoff_limit: 0,
-      ...(timeoutSeconds > 0 ? { timeout_seconds: timeoutSeconds } : {}),
-    }),
+  const body = JSON.stringify({
+    app,
+    command,
+    backoff_limit: 0,
+    ...(timeoutSeconds > 0 ? { timeout_seconds: timeoutSeconds } : {}),
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `run failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as OneShotJob
+  return withIdempotencyKey(`jobs/runs ${body}`, async (key) => {
+    const res = await fetch('/api/v1/jobs/runs', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        [IDEMPOTENCY_HEADER]: key,
+      },
+      body,
+    })
+    if (!res.ok) {
+      throw new ApiError(
+        res.status,
+        await readErrorMessage(res, `run failed: ${res.status}`),
+      )
+    }
+    return (await res.json()) as OneShotJob
+  })
 }
 
 export async function cancelOneShotJob(id: string): Promise<OneShotJob> {
-  const res = await fetch(
+  return apiRequest<OneShotJob>(
     `/api/v1/jobs/runs/${encodeURIComponent(id)}/cancel`,
-    {
-      method: 'POST',
-    },
+    { method: 'POST', fallbackMessage: 'cancel failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `cancel failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as OneShotJob
 }
 
 export async function getOneShotJob(id: string): Promise<OneShotJob> {

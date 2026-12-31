@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -50,7 +51,8 @@ function RollbackOutcome({ result }: { result: RollbackResult }) {
 export function DomainRollbackStrip({ domain }: { domain: string }) {
   const { t } = useTranslation('domains')
   const now = useNow()
-  const { data } = useQuery(domainChangesQueryOptions(domain))
+  const changesQuery = useQuery(domainChangesQueryOptions(domain))
+  const { data } = changesQuery
   const rollback = useRollbackDomainChange(domain)
   const [open, setOpen] = useState(false)
   const [done, setDone] = useState<RollbackResult | null>(null)
@@ -62,6 +64,14 @@ export function DomainRollbackStrip({ domain }: { domain: string }) {
     (c) => c.can_rollback && Date.parse(c.rollback_until) > now,
   )
   const latest = live ?? changes[0]
+  if (changesQuery.isError && !data) {
+    return (
+      <LoadError
+        error={changesQuery.error}
+        onRetry={() => void changesQuery.refetch()}
+      />
+    )
+  }
   if (!latest && !done) return null
 
   const minutes = live

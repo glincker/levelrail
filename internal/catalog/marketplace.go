@@ -11,6 +11,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // License classes shown on the marketplace. The site prints the class label, never a judgment.
@@ -57,7 +58,7 @@ var (
 	httpsURLPattern   = regexp.MustCompile(`^https://[^\s/]+(/\S*)?$`)
 	githubRepoPattern = regexp.MustCompile(`^https://github\.com/([A-Za-z0-9][A-Za-z0-9-]*)/[A-Za-z0-9._-]+$`)
 	bareMajorPattern  = regexp.MustCompile(`^v?\d+$`)
-	digestPattern     = regexp.MustCompile(`@sha256:[0-9a-f]{64}$`)
+	digestPattern     = lazyre.New(`@sha256:[0-9a-f]{64}$`)
 	shortTagPattern   = regexp.MustCompile(`^v?\d+\.\d+$`)
 	fetchPattern      = regexp.MustCompile(`\b(curl|wget|git clone|pip3? install|npm (i|install)|apk add|apt(-get)? (install|update))\b`)
 )

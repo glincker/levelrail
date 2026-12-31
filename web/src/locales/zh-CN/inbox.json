@@ -243,5 +243,12 @@
       "outcome": "结果",
       "detail": "详情"
     }
+  },
+  "pageUi": {
+    "title": "告警",
+    "description": "所有触发记录，以及静默和周期性维护窗口。已静默的告警仍会评估并保留在历史中。",
+    "history": "历史",
+    "silences": "静默",
+    "maintenance": "维护"
   }
 }

@@ -10,6 +10,7 @@ import {
   PencilGlassIcon,
   PlayGlassIcon,
   RestoreGlassIcon,
+  CopyGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -42,6 +43,7 @@ import { MonitorForm, PingPanel } from './MonitorForm'
 import { MonitorHistoryModal } from './MonitorHistoryModal'
 import { WatchAllDomains } from './WatchAllDomains'
 import { ImportMonitors } from './ImportMonitors'
+import { PauseAllMonitors } from './PauseAllMonitors'
 
 const STATE_VARIANT: Record<
   MonitorState,
@@ -64,6 +66,7 @@ export function MonitorRow({
   onRotate,
   onToggle,
   onEdit,
+  onDuplicate,
   onHistory,
 }: {
   monitor: Monitor
@@ -71,6 +74,7 @@ export function MonitorRow({
   onRotate?: (m: Monitor) => void
   onToggle?: (m: Monitor) => void
   onEdit?: (m: Monitor) => void
+  onDuplicate?: (m: Monitor) => void
   onHistory?: (m: Monitor) => void
 }) {
   const { t } = useTranslation('monitors')
@@ -160,6 +164,19 @@ export function MonitorRow({
           <PencilGlassIcon className="size-5" aria-hidden="true" />
         </Button>
       ) : null}
+      {onDuplicate ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t('duplicate.action', { name: monitor.name })}
+          onClick={() => {
+            onDuplicate(monitor)
+          }}
+        >
+          <CopyGlassIcon className="size-5" aria-hidden="true" />
+        </Button>
+      ) : null}
       {onToggle ? (
         <Button
           type="button"
@@ -231,6 +248,7 @@ export function MonitorsList({
   onRotate,
   onToggle,
   onEdit,
+  onDuplicate,
   onHistory,
 }: {
   monitors: Monitor[]
@@ -238,6 +256,7 @@ export function MonitorsList({
   onRotate?: (m: Monitor) => void
   onToggle?: (m: Monitor) => void
   onEdit?: (m: Monitor) => void
+  onDuplicate?: (m: Monitor) => void
   onHistory?: (m: Monitor) => void
 }) {
   const { t } = useTranslation('monitors')
@@ -267,6 +286,7 @@ export function MonitorsList({
         <span className="size-8" />
         {onToggle ? <span className="size-8" /> : null}
         {onEdit ? <span className="size-8" /> : null}
+        {onDuplicate ? <span className="size-8" /> : null}
         {onHistory ? <span className="size-8" /> : null}
         {onRotate ? <span className="size-8" /> : null}
       </li>
@@ -278,6 +298,7 @@ export function MonitorsList({
           onRotate={onRotate}
           onToggle={onToggle}
           onEdit={onEdit}
+          onDuplicate={onDuplicate}
           onHistory={onHistory}
         />
       ))}
@@ -295,6 +316,7 @@ export function MonitorsSection() {
   const setEnabled = useUpdateMonitor()
   const [editing, setEditing] = useState<Monitor | null>(null)
   const [history, setHistory] = useState<Monitor | null>(null)
+  const [duplicating, setDuplicating] = useState<Monitor | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Monitor | null>(null)
   const [pendingRotate, setPendingRotate] = useState<Monitor | null>(null)
   const [rotated, setRotated] = useState<Monitor | null>(null)
@@ -310,6 +332,9 @@ export function MonitorsSection() {
         <div className="flex flex-wrap items-center gap-2">
           {query.data ? <WatchAllDomains monitors={query.data} /> : null}
           {query.data ? <ImportMonitors monitors={query.data} /> : null}
+          {query.data?.length ? (
+            <PauseAllMonitors monitors={query.data} />
+          ) : null}
           <Button
             type="button"
             size="sm"
@@ -330,6 +355,15 @@ export function MonitorsSection() {
           }}
         />
       ) : null}
+      {duplicating ? (
+        <MonitorForm
+          key={duplicating.id}
+          duplicateOf={duplicating}
+          onDone={() => {
+            setDuplicating(null)
+          }}
+        />
+      ) : null}
       <MonitorAlertNotice monitors={query.data ?? []} />
       {query.isError ? (
         <LoadError error={query.error} onRetry={() => void query.refetch()} />
@@ -339,6 +373,7 @@ export function MonitorsSection() {
           onDelete={setPendingDelete}
           onRotate={setPendingRotate}
           onEdit={setEditing}
+          onDuplicate={setDuplicating}
           onHistory={setHistory}
           onToggle={(m) => {
             setEnabled.mutate(

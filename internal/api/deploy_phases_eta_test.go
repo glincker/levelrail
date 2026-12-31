@@ -112,3 +112,44 @@ func TestApplyETAPlatformFallbackAndNone(t *testing.T) {
 		t.Fatalf("expected no estimate: %+v", resp)
 	}
 }
+
+func TestPickBaselineReadsBoundedAndReuses(t *testing.T) {
+	_, db := newTestRouter(t)
+	ctx := context.Background()
+	history := etaHistory("h", 3*deployAttemptWalkPage)
+	// Save leaves finished_at empty, so each row is finished like a real deploy.
+	save := func(a store.DeployAttempt) {
+		t.Helper()
+		if err := db.SaveDeployAttempt(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.FinishDeployAttempt(ctx, a.ID, a.Status, *a.FinishedAt, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, a := range history {
+		save(a)
+	}
+	counter := &countingAttempts{DB: db}
+	rt := &Router{deployAttempts: counter}
+	running, _ := etaRunning(time.Second)
+
+	first, basis := rt.pickBaseline(ctx, running)
+	if basis != etaBasisApp || first.n != rt.phaseSampleCount(ctx) {
+		t.Fatalf("basis=%s samples=%d", basis, first.n)
+	}
+	if got := counter.rows.Load(); got != deployAttemptWalkPage || counter.full.Load() != 0 {
+		t.Fatalf("rows=%d full=%d", got, counter.full.Load())
+	}
+	if again, _ := rt.pickBaseline(ctx, running); again.total != first.total || counter.rows.Load() != deployAttemptWalkPage {
+		t.Fatalf("repeat poll read again: rows=%d", counter.rows.Load())
+	}
+
+	newer := history[len(history)-1]
+	newer.ID, newer.StartedAt = "newer", newer.StartedAt.Add(time.Hour)
+	save(newer)
+	rt.pickBaseline(ctx, running)
+	if counter.rows.Load() != 2*deployAttemptWalkPage {
+		t.Fatalf("a newer success must rebuild: rows=%d", counter.rows.Load())
+	}
+}

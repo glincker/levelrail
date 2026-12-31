@@ -140,9 +140,10 @@ export function ComposeServiceSettings({ appId }: { appId: string }) {
   const { t } = useTranslation('compose')
   const list = useQuery({
     queryKey: ['composeOverrides', appId],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<{ services: ComposeOverride[] }>(
         `/api/v1/apps/${encodeURIComponent(appId)}/compose/overrides`,
+        { signal },
       ),
   })
   if (list.isPending) return null

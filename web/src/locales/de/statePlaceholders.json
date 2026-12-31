@@ -12,7 +12,32 @@
   },
   "healthTimeline": {
     "loadError": "Der Deploy-Verlauf konnte nicht geladen werden",
-    "loadErrorHint": "Die Zeitachse braucht ihn. Versuchen Sie es gleich noch einmal."
+    "loadErrorHint": "Die Zeitachse braucht ihn. Versuchen Sie es gleich noch einmal.",
+    "title": "Zustandsverlauf",
+    "sectionLabel": "Zustandsverlauf der App",
+    "range": "Zeitraum des Verlaufs",
+    "loading": "Verlauf wird geladen...",
+    "empty": "Keine Deployments, Neustarts oder Fehler in diesem Zeitraum.",
+    "now": "jetzt",
+    "hint": "Für Details mit der Maus über eine Markierung fahren oder sie fokussieren. Eingabetaste öffnet sie.",
+    "restartsUnavailable": "Neustartdaten sind nicht verfügbar (Telemetrie ist möglicherweise nicht eingerichtet), daher werden nur Deployments angezeigt.",
+    "legend": {
+      "succeeded": "Deployment erfolgreich",
+      "failed": "Deployment fehlgeschlagen",
+      "restarts": "Container-Neustarts",
+      "window": "Fehlerzeitraum (fehlgeschlagenes Deployment oder Crashloop)"
+    },
+    "marker": {
+      "succeeded": "Deployment erfolgreich{{sha}} um {{time}}",
+      "failed": "Fehlgeschlagenes Deployment{{sha}} um {{time}}",
+      "running": "Deployment läuft{{sha}} seit {{time}}"
+    },
+    "restartAround_one": "{{count}} Container-Neustart gegen {{time}}",
+    "restartAround_other": "{{count}} Container-Neustarts gegen {{time}}",
+    "failedWindow": "Fehlgeschlagenes Deployment {{id}} um {{time}}",
+    "crashloop": "Crashloop: {{restarts}} Neustarts ab {{time}}",
+    "openLogs": "{{label}}. Logs öffnen.",
+    "openDeployLogs": "{{label}}. Deployment-Logs öffnen."
   },
   "mesh": {
     "title": "WireGuard-Mesh",
@@ -44,7 +69,12 @@
     "staleHint": "Kein aktueller Handshake. Prüfen Sie, ob der Mesh-UDP-Port zwischen den Servern offen ist, und treten Sie dann erneut bei.",
     "notPeeredHint": "Noch nicht verbunden. Prüfen Sie, ob der Server online ist, und treten Sie dann erneut bei.",
     "peer": "Peer",
-    "health": "Zustand"
+    "health": "Zustand",
+    "thisControlPlane": "(diese Control Plane)",
+    "noAddress": "Noch keine Mesh-Adresse",
+    "noEntry": "Kein aktiver Peer-Eintrag",
+    "peers": "Mesh-Peers",
+    "actions": "Aktionen"
   },
   "lb": {
     "header": {
@@ -498,6 +528,21 @@
       "submitting": "Wird importiert...",
       "cancel": "Abbrechen",
       "done": "Load Balancer importiert"
+    },
+    "state": {
+      "noUpstreams": "Keine Upstreams",
+      "balancing": "Verteilt",
+      "down": "Ausgefallen",
+      "degraded": "Eingeschränkt",
+      "disabled": "Deaktiviert",
+      "draining": "Wird geleert",
+      "unknown": "Unbekannt",
+      "healthy": "Fehlerfrei",
+      "disabledByOperator": "vom Betreiber deaktiviert",
+      "drainingNoConnections": "wird geleert, keine neuen Verbindungen",
+      "failingChecks": "Health-Checks schlagen fehl",
+      "notChecked": "Noch nicht geprüft",
+      "passingChecks": "Health-Checks erfolgreich"
     }
   },
   "guided": {

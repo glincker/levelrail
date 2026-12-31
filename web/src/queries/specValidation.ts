@@ -23,10 +23,16 @@ export interface SpecValidationResult {
 export async function validateSpecYaml(
   appName: string,
   yaml: string,
+  signal?: AbortSignal,
 ): Promise<SpecValidationResult> {
   return apiRequest<SpecValidationResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/validate-spec`,
-    { method: 'POST', body: { yaml }, fallbackMessage: 'validate spec failed' },
+    {
+      method: 'POST',
+      body: { yaml },
+      fallbackMessage: 'validate spec failed',
+      signal,
+    },
   )
 }
 
@@ -42,7 +48,7 @@ export const specValidationKeys = {
 export function useSpecValidation(appName: string, yaml: string) {
   return useQuery({
     queryKey: specValidationKeys.detail(appName, yaml),
-    queryFn: () => validateSpecYaml(appName, yaml),
+    queryFn: ({ signal }) => validateSpecYaml(appName, yaml, signal),
     enabled: yaml.trim().length > 0,
     staleTime: 0,
     retry: false,

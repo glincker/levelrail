@@ -45,7 +45,7 @@ func runNodesRetire(prog string, args []string, stdout, stderr io.Writer, lookup
 	// ref: 56eb2cccdae5
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes retire", "print the plan or the result as JSON to stdout and nothing else", stderr)
 	var o nodeRetireOpts
-	fs.StringVar(&o.target, "target", "", "node id to move everything to (default: the scheduler spreads)")
+	fs.StringVar(&o.target, "target", "", "node id or name to move everything to (default: the scheduler spreads)")
 	fs.BoolVar(&o.apply, "apply", false, "carry the plan out after you type the node name")
 	fs.BoolVar(&o.dryRun, "dry-run", false, "only show the plan (the default)")
 	fs.StringVar(&o.confirm, "confirm", "", "must equal the node name, instead of typing it; needs --plan")

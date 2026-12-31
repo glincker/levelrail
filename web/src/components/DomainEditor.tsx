@@ -79,6 +79,7 @@ export function DomainEditor({
   initialDomain?: string
   onInitialDomainUsed?: () => void
 }) {
+  useTranslation('certStatus', { useSuspense: false })
   const { t } = useTranslation('domains')
   const isStatic = useIsStaticSite(app.name)
   const [wizardOpen, setWizardOpen] = useState(false)

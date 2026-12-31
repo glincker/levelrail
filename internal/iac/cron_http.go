@@ -2,9 +2,9 @@ package iac
 
 import (
 	"net/http"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -29,7 +29,7 @@ type jobHeaderField struct {
 	Prefix    string `json:"prefix,omitempty"`
 }
 
-var cronHeaderNameRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+var cronHeaderNameRe = lazyre.New(`^[A-Za-z0-9-]{1,64}$`)
 
 var cronHTTPMethods = map[string]bool{
 	http.MethodGet: true, http.MethodPost: true, http.MethodPut: true, http.MethodPatch: true, http.MethodDelete: true,

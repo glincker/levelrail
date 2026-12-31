@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -99,9 +100,11 @@ export function ImageScanningPage() {
         {policy.isPending ? (
           <p className="text-sm text-muted-foreground">{t('loading')}</p>
         ) : policy.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t('error')}
-          </p>
+          <LoadError
+            title={t('error')}
+            error={policy.error}
+            onRetry={() => void policy.refetch()}
+          />
         ) : (
           <div className="space-y-3">
             <PolicyForm policy={policy.data} />

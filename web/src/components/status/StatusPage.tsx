@@ -52,12 +52,13 @@ function FailedDeployActions({
   lastGoodImage?: string
 }) {
   const deploy = useTriggerDeploy(app)
-  const run = (target: string, label: string) => {
+  const { t } = useTranslation('attention')
+  const run = (target: string, message: string) => {
     deploy.mutate(
       { image: target },
       {
         onSuccess: () => {
-          toast.add({ title: `${label} ${app}`, type: 'success' })
+          toast.add({ title: message, type: 'success' })
         },
         onError: (err) => {
           toast.add({ title: err.message, type: 'error' })
@@ -71,18 +72,20 @@ function FailedDeployActions({
         size="sm"
         variant="outline"
         disabled={deploy.isPending}
-        onClick={() => run(image, 'Redeploying')}
+        onClick={() => run(image, t('statusPage.actions.redeploying', { app }))}
       >
-        Redeploy
+        {t('statusPage.actions.redeploy')}
       </Button>
       {lastGoodImage ? (
         <Button
           size="sm"
           variant="outline"
           disabled={deploy.isPending}
-          onClick={() => run(lastGoodImage, 'Rolling back')}
+          onClick={() =>
+            run(lastGoodImage, t('statusPage.actions.rollingBack', { app }))
+          }
         >
-          Rollback
+          {t('statusPage.actions.rollback')}
         </Button>
       ) : null}
       <Button
@@ -90,7 +93,7 @@ function FailedDeployActions({
         variant="outline"
         render={<Link to="/apps/$name/deploys" params={{ name: app }} />}
       >
-        Deploys
+        {t('statusPage.actions.deploys')}
       </Button>
     </div>
   )
@@ -125,12 +128,16 @@ function ItemActions({ item }: { item: AttentionItem }) {
           size="sm"
           variant="outline"
           disabled={restart.isPending}
-          aria-label={`Restart ${target.name}`}
+          aria-label={t('statusPage.actions.restartLabel', {
+            name: target.name,
+          })}
           onClick={() => {
             restart.mutate(target.name, {
               onSuccess: () => {
                 toast.add({
-                  title: `Restarting ${target.name}`,
+                  title: t('statusPage.actions.restarting', {
+                    name: target.name,
+                  }),
                   type: 'success',
                 })
               },
@@ -140,25 +147,29 @@ function ItemActions({ item }: { item: AttentionItem }) {
             })
           }}
         >
-          {restart.isPending ? 'Restarting...' : 'Restart'}
+          {restart.isPending
+            ? t('statusPage.actions.restartingShort')
+            : t('statusPage.actions.restart')}
         </Button>
         <Button
           size="sm"
           variant="outline"
-          aria-label={`View logs for ${target.name}`}
+          aria-label={t('statusPage.actions.viewLogsFor', {
+            name: target.name,
+          })}
           render={<Link to="/apps/$name/logs" params={{ name: target.name }} />}
         >
-          View logs
+          {t('statusPage.actions.viewLogs')}
         </Button>
         <Button
           size="sm"
           variant="outline"
-          aria-label={`Deploys for ${target.name}`}
+          aria-label={t('statusPage.actions.deploysFor', { name: target.name })}
           render={
             <Link to="/apps/$name/deploys" params={{ name: target.name }} />
           }
         >
-          Deploys
+          {t('statusPage.actions.deploys')}
         </Button>
       </div>
     )
@@ -177,10 +188,10 @@ function ItemActions({ item }: { item: AttentionItem }) {
       <Button
         size="sm"
         variant="outline"
-        aria-label={`Open node ${target.id}`}
+        aria-label={t('statusPage.actions.openNodeLabel', { id: target.id })}
         render={<Link to="/nodes/$id" params={{ id: target.id }} />}
       >
-        Open node
+        {t('statusPage.actions.openNode')}
       </Button>
     )
   }
@@ -231,7 +242,9 @@ function ItemActions({ item }: { item: AttentionItem }) {
         variant="outline"
         render={<Link to={domainPath(target.name)} />}
       >
-        {target.name ? t('items.openItem') : 'Open domains'}
+        {target.name
+          ? t('items.openItem')
+          : t('statusPage.actions.openDomains')}
       </Button>
     )
   }
@@ -241,7 +254,7 @@ function ItemActions({ item }: { item: AttentionItem }) {
       variant="outline"
       render={<Link to="/settings/system-status" />}
     >
-      Open system status
+      {t('statusPage.actions.openSystemStatus')}
     </Button>
   )
 }
@@ -311,7 +324,7 @@ function StatusRow({ item }: { item: AttentionItem }) {
             >
               {item.device
                 ? t(`deviceLogin.state.${item.device.state}`)
-                : item.severity}
+                : t(`statusPage.severity.${item.severity}`)}
             </Badge>
           </p>
           <p className="text-xs break-words text-muted-foreground">

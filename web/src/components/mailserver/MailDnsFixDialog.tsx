@@ -38,7 +38,7 @@ export default function MailDnsFixDialog({
     replace.length > 0 ? { ...spec, replace_existing: replace } : spec
   const plan = useQuery({
     queryKey: ['mail', 'delivery-dns-plan', request],
-    queryFn: () => planMailDns(request),
+    queryFn: ({ signal }) => planMailDns(request, signal),
     gcTime: 0,
     staleTime: Infinity,
     retry: false,

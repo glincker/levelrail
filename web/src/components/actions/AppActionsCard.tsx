@@ -18,9 +18,14 @@ const DEPLOYS_SHOWN = 3
 const CHANGES_SHOWN = 5
 const AUDIT_FETCH = 50
 
-async function fetchRecentDeploys(app: string): Promise<Deployment[]> {
+async function fetchRecentDeploys(
+  app: string,
+  signal?: AbortSignal,
+): Promise<Deployment[]> {
   const params = new URLSearchParams({ app, limit: String(DEPLOYS_SHOWN) })
-  const res = await fetch(`/api/v1/deployments?${params.toString()}`)
+  const res = await fetch(`/api/v1/deployments?${params.toString()}`, {
+    signal,
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -75,17 +80,20 @@ export function AppActionsCard({ appName }: Readonly<{ appName: string }>) {
   const { t } = useTranslation('appOverview')
   const deploys = useQuery({
     queryKey: [...deploymentKeys.all, 'app-actions', appName],
-    queryFn: () => fetchRecentDeploys(appName),
+    queryFn: ({ signal }) => fetchRecentDeploys(appName, signal),
     refetchInterval: () => topicPollMs('steady', 'deploys'),
     retry: false,
   })
   const audit = useQuery({
     queryKey: [...auditLogKeys.all, 'app', appName],
-    queryFn: () =>
-      fetchAuditLog({
-        pathUnder: `/api/v1/apps/${appName}`,
-        limit: AUDIT_FETCH,
-      }),
+    queryFn: ({ signal }) =>
+      fetchAuditLog(
+        {
+          pathUnder: `/api/v1/apps/${appName}`,
+          limit: AUDIT_FETCH,
+        },
+        signal,
+      ),
     refetchInterval: pollMs('steady'),
     retry: false,
   })

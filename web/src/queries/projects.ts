@@ -26,6 +26,7 @@ import type {
 } from '../types/projectDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { fetchAllPages } from '../lib/fetchAllPages'
 import { appKeys, fetchApps } from './apps'
 import { projectHealth } from '../lib/projectHealth'
 import { useApiMutation } from './useApiMutation'
@@ -37,18 +38,18 @@ export const projectKeys = {
   detail: (id: string) => [...projectKeys.all, 'detail', id] as const,
 }
 
-// GET /api/v1/projects (handleListProjects), a bare array, no cursor,
-// the same "everything in one response" shape appListQueryOptions/
-// nodeListQueryOptions already document for their own resources.
+// GET /api/v1/projects (handleListProjects), a bare array capped per page.
 export async function fetchProjects(
   signal?: AbortSignal,
 ): Promise<ProjectResource[]> {
-  return (
-    (await apiRequest<ProjectResource[] | null>('/api/v1/projects', {
-      fallbackMessage: 'fetch projects failed',
-      signal,
-    })) ?? []
+  const pages = await fetchAllPages<ProjectResource[] | null>(
+    '/api/v1/projects',
+    (body) => body?.length ?? 0,
+    'fetch projects',
+    [],
+    signal,
   )
+  return pages.flatMap((body) => body ?? [])
 }
 
 export function projectListQueryOptions() {

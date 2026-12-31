@@ -47,7 +47,7 @@ networks:
   frontend: {}
 `,
 			wants: []Notice{
-				{Level: NoticeLevelWarning, Message: "networks: is declared but not enforced; every service in this app shares one network and can already reach every other service, regardless of any networks: assignment"},
+				{Level: NoticeLevelWarning, Message: "networks: is declared but no service joins one, so every service shares the app network and can reach the others"},
 			},
 		},
 		{
@@ -59,7 +59,7 @@ services:
     networks: [frontend]
 `,
 			wants: []Notice{
-				{Level: NoticeLevelWarning, Message: "networks: is declared but not enforced; every service in this app shares one network and can already reach every other service, regardless of any networks: assignment"},
+				{Level: NoticeLevelWarning, Message: "networks: cannot be applied until the errors in this file are fixed"},
 			},
 		},
 		{
@@ -76,7 +76,7 @@ services:
 `,
 			wants: []Notice{
 				{Level: NoticeLevelNote, Message: `service "web": restart: "on-failure:3" runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff (N is accepted and ignored, there is no retry cap)`},
-				{Level: NoticeLevelWarning, Message: "networks: is declared but not enforced; every service in this app shares one network and can already reach every other service, regardless of any networks: assignment"},
+				{Level: NoticeLevelWarning, Message: "networks: cannot be applied until the errors in this file are fixed"},
 			},
 		},
 		{

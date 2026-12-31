@@ -148,3 +148,32 @@ func TestRebaseEnvColumnsKeepsConcurrentKeys(t *testing.T) {
 		t.Fatal("env changed relative to base, env_dirty must be set")
 	}
 }
+
+func TestRebaseEnvColumnsMergesReferencesPerKey(t *testing.T) {
+	db := func(name string) DatabaseEnvRef { return DatabaseEnvRef{Database: name, Field: "url"} }
+	vault := func(path string) VaultEnvRef { return VaultEnvRef{Path: path, Key: "k"} }
+	base := DesiredService{
+		SecretEnv:   []SecretEnvRef{{Name: "KEEP"}, {Name: "GONE"}},
+		DatabaseEnv: map[string]DatabaseEnvRef{"KEEP": db("a"), "GONE": db("a")},
+		VaultEnv:    map[string]VaultEnvRef{"KEEP": vault("a"), "GONE": vault("a")},
+	}
+	mine := DesiredService{
+		SecretEnv:   []SecretEnvRef{{Name: "KEEP", Required: true}, {Name: "MINE"}},
+		DatabaseEnv: map[string]DatabaseEnvRef{"KEEP": db("b"), "MINE": db("a")},
+		VaultEnv:    map[string]VaultEnvRef{"KEEP": vault("b"), "MINE": vault("a")},
+	}
+	fresh := DesiredService{
+		SecretEnv:   []SecretEnvRef{{Name: "THEIRS"}, {Name: "KEEP"}, {Name: "GONE"}},
+		DatabaseEnv: map[string]DatabaseEnvRef{"KEEP": db("a"), "GONE": db("a"), "THEIRS": db("c")},
+		VaultEnv:    map[string]VaultEnvRef{"KEEP": vault("a"), "GONE": vault("a"), "THEIRS": vault("c")},
+	}
+	got := RebaseEnvColumns(base, mine, fresh)
+	want := DesiredService{
+		SecretEnv:   []SecretEnvRef{{Name: "THEIRS"}, {Name: "KEEP", Required: true}, {Name: "MINE"}},
+		DatabaseEnv: map[string]DatabaseEnvRef{"KEEP": db("b"), "MINE": db("a"), "THEIRS": db("c")},
+		VaultEnv:    map[string]VaultEnvRef{"KEEP": vault("b"), "MINE": vault("a"), "THEIRS": vault("c")},
+	}
+	if !EnvColumnsEqual(got, want) {
+		t.Fatalf("got secrets %v databases %v vault %v", got.SecretEnv, got.DatabaseEnv, got.VaultEnv)
+	}
+}

@@ -1,5 +1,6 @@
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
+import { translateShared } from './activeLocale'
 
 // A deploy attempt's real, structural stage timeline: Build (this
 // package's internal/deploy.Pipeline.Deploy: build the image, or nothing
@@ -114,7 +115,7 @@ export function computeDeployStages(
       },
       {
         key: 'health-check',
-        label: 'Readiness',
+        label: stageLabel('readiness', 'Readiness'),
         status: 'failed',
         detail: attempt.error,
       },
@@ -123,8 +124,12 @@ export function computeDeployStages(
   const unstarted = unstartedStatus(attempt)
   if (unstarted) {
     return [
-      { key: 'build', label: 'Build', status: unstarted },
-      { key: 'rollout', label: 'Roll out', status: unstarted },
+      { key: 'build', label: stageLabel('build', 'Build'), status: unstarted },
+      {
+        key: 'rollout',
+        label: stageLabel('rollout', 'Roll out'),
+        status: unstarted,
+      },
     ]
   }
   return [
@@ -137,14 +142,17 @@ function computeBuildStage(attempt: DeployAttempt): DeployStage {
   if (attempt.source === 'image') {
     return {
       key: 'build',
-      label: 'Build',
+      label: stageLabel('build', 'Build'),
       status: 'skipped',
-      detail: 'Using a pre-built image, no build step ran.',
+      detail: translateShared(
+        'buildAdvice:detail.prebuilt',
+        'Using a pre-built image, no build step ran.',
+      ),
     }
   }
   return {
     key: 'build',
-    label: 'Build',
+    label: stageLabel('build', 'Build'),
     status:
       attempt.status === 'running'
         ? 'running'
@@ -169,14 +177,14 @@ function computeRolloutStage(
   isLatestAttempt: boolean,
 ): DeployStage {
   const key = 'rollout' as const
-  const label = 'Roll out'
+  const label = stageLabel('rollout', 'Roll out')
 
   if (attempt.status === 'failed') {
     return {
       key,
       label,
       status: 'skipped',
-      detail: 'The build failed before a roll out could start.',
+      detail: buildFailedDetail(),
     }
   }
   if (attempt.status === 'running') {
@@ -187,8 +195,7 @@ function computeRolloutStage(
       key,
       label,
       status: 'unknown',
-      detail:
-        "Not tracked for past attempts: reconcile status only reflects the app's current state.",
+      detail: notTrackedDetail(),
     }
   }
 
@@ -329,8 +336,30 @@ const ROLLOUT_SUCCESS_REASONS = [
   CLEANUP_FAILURE_REASON,
 ]
 
-const NOT_LATEST_ATTEMPT_DETAIL =
-  "Not tracked for past attempts: reconcile status only reflects the app's current state."
+function notTrackedDetail(): string {
+  return translateShared(
+    'buildAdvice:detail.notTracked',
+    "Not tracked for past attempts: reconcile status only reflects the app's current state.",
+  )
+}
+
+function buildFailedDetail(): string {
+  return translateShared(
+    'buildAdvice:detail.buildFailed',
+    'The build failed before a roll out could start.',
+  )
+}
+
+function neverHealthyDetail(): string {
+  return translateShared(
+    'buildAdvice:detail.neverHealthy',
+    'The new container never passed its health check.',
+  )
+}
+
+function stageLabel(id: string, defaultValue: string): string {
+  return translateShared(`buildAdvice:stage.${id}`, defaultValue)
+}
 
 export type RolloutSubStage = [DeployStage, DeployStage, DeployStage]
 
@@ -339,9 +368,14 @@ function rolloutSubStageShells(
   detail?: string,
 ): RolloutSubStage {
   return [
-    { key: 'health-check', label: 'Health check', status, detail },
-    { key: 'cutover', label: 'Cutover', status, detail },
-    { key: 'cleanup', label: 'Cleanup', status, detail },
+    {
+      key: 'health-check',
+      label: stageLabel('healthCheck', 'Health check'),
+      status,
+      detail,
+    },
+    { key: 'cutover', label: stageLabel('cutover', 'Cutover'), status, detail },
+    { key: 'cleanup', label: stageLabel('cleanup', 'Cleanup'), status, detail },
   ]
 }
 
@@ -388,10 +422,7 @@ export function computeRolloutSubStages(
     return shells
   }
   if (attempt.status === 'failed') {
-    return rolloutSubStageShells(
-      'skipped',
-      'The build failed before a roll out could start.',
-    )
+    return rolloutSubStageShells('skipped', buildFailedDetail())
   }
   const unstarted = unstartedStatus(attempt)
   if (unstarted) {
@@ -401,7 +432,7 @@ export function computeRolloutSubStages(
     return rolloutSubStageShells('pending')
   }
   if (!isLatestAttempt) {
-    return rolloutSubStageShells('unknown', NOT_LATEST_ATTEMPT_DETAIL)
+    return rolloutSubStageShells('unknown', notTrackedDetail())
   }
 
   const referenceMs = attempt.finished_at
@@ -417,7 +448,7 @@ export function computeRolloutSubStages(
     return [
       {
         key: 'health-check',
-        label: 'Health check',
+        label: stageLabel('healthCheck', 'Health check'),
         status: 'failed',
         detail: failedCondition.Message,
         startedAt: attempt.finished_at,
@@ -425,15 +456,15 @@ export function computeRolloutSubStages(
       },
       {
         key: 'cutover',
-        label: 'Cutover',
+        label: stageLabel('cutover', 'Cutover'),
         status: 'skipped',
-        detail: 'The new container never passed its health check.',
+        detail: neverHealthyDetail(),
       },
       {
         key: 'cleanup',
-        label: 'Cleanup',
+        label: stageLabel('cleanup', 'Cleanup'),
         status: 'skipped',
-        detail: 'The new container never passed its health check.',
+        detail: neverHealthyDetail(),
       },
     ]
   }
@@ -448,21 +479,21 @@ export function computeRolloutSubStages(
     return [
       {
         key: 'health-check',
-        label: 'Health check',
+        label: stageLabel('healthCheck', 'Health check'),
         status: 'done',
         startedAt: attempt.finished_at,
         finishedAt: successCondition.LastTransitionTime,
       },
       {
         key: 'cutover',
-        label: 'Cutover',
+        label: stageLabel('cutover', 'Cutover'),
         status: 'done',
         startedAt: attempt.finished_at,
         finishedAt: successCondition.LastTransitionTime,
       },
       {
         key: 'cleanup',
-        label: 'Cleanup',
+        label: stageLabel('cleanup', 'Cleanup'),
         status: cleanupFailed ? 'failed' : 'done',
         detail: cleanupFailed ? successCondition.Message : undefined,
         startedAt: attempt.finished_at,
@@ -474,11 +505,19 @@ export function computeRolloutSubStages(
   return [
     {
       key: 'health-check',
-      label: 'Health check',
+      label: stageLabel('healthCheck', 'Health check'),
       status: 'running',
       startedAt: attempt.finished_at,
     },
-    { key: 'cutover', label: 'Cutover', status: 'pending' },
-    { key: 'cleanup', label: 'Cleanup', status: 'pending' },
+    {
+      key: 'cutover',
+      label: stageLabel('cutover', 'Cutover'),
+      status: 'pending',
+    },
+    {
+      key: 'cleanup',
+      label: stageLabel('cleanup', 'Cleanup'),
+      status: 'pending',
+    },
   ]
 }

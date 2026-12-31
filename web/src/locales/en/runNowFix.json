@@ -1,0 +1,11 @@
+{
+  "button": "Run now",
+  "label": "Run {{name}} now",
+  "open": "Open page",
+  "openLabel": "Open the page of {{name}}",
+  "done": "Done",
+  "restartTitle": "Restart {{name}} now?",
+  "restartBody": "The app restarts and may be briefly unavailable.",
+  "stopTitle": "Stop {{name}} now?",
+  "stopBody": "The app stays stopped until it is started again."
+}

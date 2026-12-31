@@ -42,7 +42,9 @@
       "certs_expiring": "Ablaufende Zertifikate",
       "backup_runs": "Letzte Backup-Läufe",
       "cloud_resources": "Cloud-Ressourcen",
-      "saved_query": "Diagramm aus gespeicherter Abfrage"
+      "saved_query": "Diagramm aus gespeicherter Abfrage",
+      "quiet_apps": "Ruhige Apps",
+      "up_next": "Als Nächstes"
     },
     "noTraffic": "Keine Anfragen im letzten Zeitfenster.",
     "p95": "p95-Latenz",
@@ -206,6 +208,16 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "quiet": {
+      "empty_one": "Keine ruhigen Apps am letzten {{count}} Tag.",
+      "empty_other": "Keine ruhigen Apps in den letzten {{count}} Tagen.",
+      "unknown": "Traffic unbekannt",
+      "never": "Nie bereitgestellt",
+      "more": "{{count}} weitere"
+    },
+    "upNext": {
+      "empty": "Nichts ist geplant."
+    },
     "map": {
       "online": "Server online: {{online}} von {{total}}",
       "workloads": "Apps und Datenbanken: {{total}}",

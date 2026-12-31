@@ -81,7 +81,7 @@ A job running `apps deploy --wait` fails on any non-zero code, which is what you
 
 ## Safe retries
 
-`apps deploy` sends an `Idempotency-Key`, so re-running the same job applies the deploy once and replays the first result. The CLI derives the key from the app, the image and the run id. It reads these run variables: `GITHUB_RUN_ID` with `GITHUB_RUN_ATTEMPT`, `CI_PIPELINE_ID` (GitLab CI), `CIRCLE_WORKFLOW_ID` (CircleCI), `BUILDKITE_BUILD_ID` (Buildkite) and `BUILD_TAG` (Jenkins). On any other CI it falls back to the current minute, so pass your own key from the CI's build id:
+`apps deploy` sends an `Idempotency-Key`, so re-running the same job applies the deploy once and replays the first result. The CLI derives the key from the app, the image and the run id. It reads these run variables: `GITHUB_RUN_ID` with `GITHUB_RUN_ATTEMPT`, `CI_PIPELINE_ID` (GitLab CI), `CIRCLE_WORKFLOW_ID` (CircleCI), `BUILDKITE_BUILD_ID` (Buildkite) and `BUILD_TAG` (Jenkins). On any other CI it sends no key, so a re-run deploys again and a failed request is not retried. Pass your own key from the CI's build id:
 
 ```bash
 levelrail-cli apps deploy my-app --image "$IMAGE" --idempotency-key "ci-$BUILD_ID"

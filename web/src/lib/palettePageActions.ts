@@ -2,7 +2,14 @@
 // `cli` is the real CLI verb shown as secondary text; `chordTo` resolves a go chord when one exists.
 
 export type PageActionKind =
-  'restart' | 'redeploy' | 'stop' | 'start' | 'navigate' | 'cordon' | 'uncordon'
+  | 'restart'
+  | 'redeploy'
+  | 'stop'
+  | 'start'
+  | 'backup'
+  | 'navigate'
+  | 'cordon'
+  | 'uncordon'
 
 export interface PageActionSpec {
   id: string
@@ -25,12 +32,14 @@ export interface PageActionContext {
   resource: string
   /** Node schedulable flag, when known; picks cordon or uncordon. */
   schedulable?: boolean
-  /** App suspended flag; unknown offers neither stop nor start. */
+  /** App or database suspended flag; unknown offers neither stop nor start. */
   suspended?: boolean
   /** Static sites have no container to stop or start. */
   isStatic?: boolean
   /** Owning app of the domain on the page, needed to verify it. */
   domainApp?: string
+  /** Database has a backup target and can be backed up right now. */
+  backupReady?: boolean
 }
 
 export type PageResource = 'app' | 'database' | 'node' | 'domain'
@@ -60,6 +69,22 @@ export function pageResource(
     return { kind, id }
   }
   return null
+}
+
+// The database page opens its own confirm for ?action=, so none is set here.
+function databasePowerActions(ctx: PageActionContext): PageActionSpec[] {
+  if (ctx.suspended === undefined) return []
+  const verbs = ctx.suspended
+    ? (['start'] as const)
+    : (['restart', 'stop'] as const)
+  return verbs.map((verb) => ({
+    id: verb,
+    kind: 'navigate',
+    labelKey: verb,
+    cli: `lrail databases ${verb} {name}`,
+    to: '/databases/$name/overview',
+    search: { action: verb },
+  }))
 }
 
 function powerActions(ctx: PageActionContext): PageActionSpec[] {
@@ -117,9 +142,10 @@ export function pageActionSpecs(
       ]
     case 'database':
       return [
+        ...databasePowerActions(ctx),
         {
           id: 'backup',
-          kind: 'navigate',
+          kind: ctx.backupReady ? 'backup' : 'navigate',
           labelKey: 'backupNow',
           cli: 'lrail databases bulk backup {name}',
           to: '/databases/$name/overview',

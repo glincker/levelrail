@@ -35,6 +35,8 @@ type NodeCert struct {
 	Serial      string
 	NotAfter    time.Time
 	KeyOrigin   string
+	// TokenIssuedAt is when the re-enroll token was minted; a revocation at or after it wins.
+	TokenIssuedAt time.Time
 }
 
 // NodeAgentInfo is what an agent reports about its own build and platform.
@@ -94,8 +96,8 @@ func (db *DB) RotateNodeCert(ctx context.Context, id, presentedFingerprint strin
 }
 
 // ReenrollNodeCert installs a certificate issued through a re-enrollment
-// token: the previous certificate is dropped and any revocation cleared,
-// since minting the token was the operator's authorization.
+// token: the previous certificate is dropped and a revocation older than the
+// token is cleared, since minting the token was the operator's authorization.
 func (db *DB) ReenrollNodeCert(ctx context.Context, id string, c NodeCert, now time.Time) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE nodes SET
@@ -103,18 +105,33 @@ func (db *DB) ReenrollNodeCert(ctx context.Context, id string, c NodeCert, now t
 			cert_fingerprint = ?, cert_serial = ?, cert_not_after = ?, cert_key_origin = ?,
 			cert_renewed_at = ?, cert_generation = cert_generation + 1,
 			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-		WHERE id = ?
-	`, c.Fingerprint, c.Serial, formatTime(c.NotAfter), c.KeyOrigin, formatTime(now), id)
+		WHERE id = ? AND (cert_revoked_at IS NULL OR julianday(cert_revoked_at) < julianday(?))
+	`, c.Fingerprint, c.Serial, formatTime(c.NotAfter), c.KeyOrigin, formatTime(now), id, formatTime(c.TokenIssuedAt))
 	if err != nil {
 		return fmt.Errorf("store: re-enroll cert for node %q: %w", id, err)
 	}
-	return requireOneRow(res, ErrNodeNotFound, "re-enroll cert for node "+id)
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: re-enroll cert for node %q: rows affected: %w", id, err)
+	}
+	if n == 0 {
+		if _, err := db.GetNode(ctx, id); err != nil {
+			return err
+		}
+		return ErrNodeCertRevoked
+	}
+	return nil
 }
 
-// RevokeNodeCert marks the node's certificate revoked. Session and renewal
-// refuse it from then on; only a re-enrollment token brings the node back.
+// RevokeNodeCert marks the node's certificate revoked and expires its unused
+// re-enrollment tokens. Only a token minted afterwards brings the node back.
 func (db *DB) RevokeNodeCert(ctx context.Context, id string, now time.Time) error {
-	res, err := db.ExecContext(ctx, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: revoke cert for node %q: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `
 		UPDATE nodes SET cert_revoked_at = ?, prev_cert_fingerprint = '', prev_cert_valid_until = NULL,
 			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE id = ?
@@ -122,7 +139,19 @@ func (db *DB) RevokeNodeCert(ctx context.Context, id string, now time.Time) erro
 	if err != nil {
 		return fmt.Errorf("store: revoke cert for node %q: %w", id, err)
 	}
-	return requireOneRow(res, ErrNodeNotFound, "revoke cert for node "+id)
+	if err := requireOneRow(res, ErrNodeNotFound, "revoke cert for node "+id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE node_join_tokens SET expires_at = ?
+		WHERE node_id = ? AND purpose = ? AND used_at IS NULL AND julianday(expires_at) > julianday(?)
+	`, formatTime(now), id, NodeJoinTokenPurposeReenroll, formatTime(now)); err != nil {
+		return fmt.Errorf("store: revoke cert for node %q: expire re-enroll tokens: %w", id, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: revoke cert for node %q: commit: %w", id, err)
+	}
+	return nil
 }
 
 // SyncNodeCertDetails records the real expiry and serial of the node's

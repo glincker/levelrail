@@ -17,6 +17,7 @@ import {
 } from '../../queries/logAlerts'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 import type { CreateAlertRuleRequest, LogSelector } from '../../types/alerts'
+import { defaultChoiceOf, rememberChoice } from '../../hooks/useDefaultChoice'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 
 const SOURCES = ['app', 'node', 'hub', 'syslog'] as const
@@ -62,7 +63,11 @@ function ScopedAlertDialog({
   const [value, setValue] = useState('')
   const [count, setCount] = useState('10')
   const [windowSeconds, setWindowSeconds] = useState('300')
-  const [channelId, setChannelId] = useState('')
+  // Unset follows the default; '' is an explicit "no channel".
+  const [picked, setChannelId] = useState<string>()
+  const channelList = Array.isArray(channels.data) ? channels.data : []
+  const channelId =
+    picked ?? defaultChoiceOf('scopedLogAlert', channelList) ?? ''
 
   const valid =
     name.trim() !== '' &&
@@ -171,7 +176,7 @@ function ScopedAlertDialog({
             onChange={(e) => setChannelId(e.target.value)}
           >
             <option value="">{t('scoped.noChannel')}</option>
-            {(Array.isArray(channels.data) ? channels.data : []).map((c) => (
+            {channelList.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
@@ -228,6 +233,7 @@ function ScopedAlertDialog({
           onClick={() =>
             create.mutate(request(), {
               onSuccess: () => {
+                rememberChoice('scopedLogAlert', channelId)
                 toast.add({ title: t('scoped.created'), type: 'success' })
                 onClose()
               },

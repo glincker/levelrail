@@ -1,0 +1,32 @@
+{
+  "failedDeployCause": "前回のデプロイに失敗: {{cause}}",
+  "failedDeploy": "前回のデプロイに失敗しました",
+  "seeFix": "対処法を見る",
+  "viewDeploy": "デプロイを表示",
+  "unhealthy": "アプリに異常があります: {{cause}}",
+  "errorRate": "リクエストの {{percent}}% が失敗しています",
+  "openLogs": "ログを開く",
+  "notApplied_other": "未適用の変更が {{count}} 件あります",
+  "restartToApply": "再起動して適用",
+  "redeployToApply": "再デプロイして適用",
+  "envNotApplied": "環境変数の変更が未適用です",
+  "noHealthCheck": "ヘルスチェックがありません",
+  "usualPath": "通常のパスは {{path}} です",
+  "setUpHealthCheck": "ヘルスチェックを設定",
+  "memoryNoLimit": "上限なしでメモリ使用率 {{percent}}%",
+  "setLimit": "上限を設定",
+  "notPointing": "{{domain}} はまだこのサーバーを指していません",
+  "checkDns": "DNS を確認",
+  "newerImage": "このイメージの新しいバージョンがあります",
+  "imageRange": "{{current}} から {{latest}}",
+  "reviewUpdate": "更新を確認",
+  "deployOnPush": "push のたびにデプロイ",
+  "noGitSource": "git ソースが接続されていません",
+  "connectGit": "git を接続",
+  "setup": {
+    "domain": "ドメインを接続",
+    "health": "ヘルスチェックを追加",
+    "git": "git ソースを接続",
+    "limits": "リソース上限を設定"
+  }
+}

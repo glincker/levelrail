@@ -54,6 +54,7 @@ type systemNetworksPruneResponse struct {
 
 type networkAppSource interface {
 	ListApps(ctx context.Context) ([]store.App, error)
+	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
 	GetOrCreateInstanceID(ctx context.Context) (string, error)
 }
 
@@ -79,11 +80,19 @@ func (rt *Router) networkInventory(ctx context.Context) (docker.NetworkAdmin, []
 		return nil, nil, networkPoolResource{}, fmt.Errorf("list apps: %w", err)
 	}
 	prefix = application.NetworkPrefixOrDefault(prefix)
-	details, err := admin.DescribeNetworks(ctx, prefix+"-app-")
+	details, err := application.DescribeAppNetworks(ctx, admin, prefix)
 	if err != nil {
 		return nil, nil, networkPoolResource{}, err
 	}
-	views := application.ClassifyNetworks(prefix, instanceID, details, apps, time.Now(), application.NetworkGraceFromEnv())
+	services, err := src.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, nil, networkPoolResource{}, fmt.Errorf("list services: %w", err)
+	}
+	kept, err := application.KeptUserNetworks(ctx, admin, prefix, services, details)
+	if err != nil {
+		return nil, nil, networkPoolResource{}, err
+	}
+	views := application.ClassifyNetworks(prefix, instanceID, details, apps, kept, time.Now(), application.NetworkGraceFromEnv())
 	usage, err := admin.NetworkPoolUsage(ctx)
 	if err != nil {
 		return nil, nil, networkPoolResource{}, err
@@ -121,7 +130,7 @@ func (rt *Router) handleGetSystemNetworks(w http.ResponseWriter, r *http.Request
 }
 
 // handlePruneSystemNetworks removes only networks ClassifyNetworks marks
-// removable: ownerless, empty, past the grace period, not another instance's.
+// removable: ownerless or no longer declared, empty, past the grace period, not another instance's.
 func (rt *Router) handlePruneSystemNetworks(w http.ResponseWriter, r *http.Request) {
 	var req systemNetworksPruneRequest
 	if err := decodeJSONBody(r, &req); err != nil {

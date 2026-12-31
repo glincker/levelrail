@@ -73,22 +73,28 @@ func (rt *Router) handleSleepFleet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// fleetSleepStats reads each readable app's history once; one failed read makes the total unknown.
+// fleetSleepStats reads the readable apps' histories in one batch; one missing app makes the total unknown.
 func (rt *Router) fleetSleepStats(ctx context.Context, rows []store.AppSleep, canRead func(string) bool, now time.Time) (map[string]*int64, *int64) {
 	measured := map[string]*int64{}
 	s := rt.sleepEvents()
 	if s == nil {
 		return measured, nil
 	}
-	var total int64
-	complete := true
+	enabled := make([]store.AppSleep, 0, len(rows))
+	names := make([]string, 0, len(rows))
 	for _, a := range rows {
 		if a.IdleMinutes <= 0 || !canRead(a.ServiceName) {
 			continue
 		}
-		st, err := s.GetSleepStats(ctx, a.ServiceName, now)
-		if err != nil {
-			rt.logger.Warn("api: sleep fleet: stats failed", slog.String("app", a.ServiceName), slog.String("error", err.Error()))
+		enabled = append(enabled, a)
+		names = append(names, a.ServiceName)
+	}
+	stats := rt.overviewSleepStats(ctx, s, names, now)
+	var total int64
+	complete := true
+	for _, a := range enabled {
+		st, ok := stats[a.ServiceName]
+		if !ok {
 			complete = false
 			continue
 		}

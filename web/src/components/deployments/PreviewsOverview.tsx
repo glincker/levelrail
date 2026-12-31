@@ -23,6 +23,7 @@ import { PreviewRunControls } from '../PreviewRunControls'
 import { PreviewRemovalRetry } from '../PreviewRemovalRetry'
 import { PreviewStateBadge } from '../PreviewStateBadge'
 import { PreviewGroups } from './PreviewGroups'
+import { PreviewBudgetEditor } from './PreviewBudgetEditor'
 
 const PreviewsBulkBar = lazy(() => import('./PreviewsBulkBar'))
 
@@ -87,6 +88,7 @@ export function PreviewsOverview() {
           {t('overview.budgetChange')}
         </Link>
       ) : null}
+      <PreviewBudgetEditor />
       {query.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{query.error.message}</AlertDescription>

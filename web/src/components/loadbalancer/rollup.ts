@@ -1,4 +1,5 @@
 import type { Tone } from '@/components/kit'
+import { lbT } from '../../lib/lbText'
 import type { LoadBalancerAlgorithm } from '../../queries/appLoadBalancer'
 import type {
   LiveUpstream,
@@ -30,7 +31,7 @@ export function rollupPool(upstreams: LiveUpstream[]): PoolRollup {
       level: 'idle',
       healthy,
       total,
-      label: 'No upstreams',
+      label: lbT('state.noUpstreams', 'No upstreams'),
       tone: 'neutral',
       allDown: false,
     }
@@ -40,7 +41,7 @@ export function rollupPool(upstreams: LiveUpstream[]): PoolRollup {
       level: 'balancing',
       healthy,
       total,
-      label: 'Balancing',
+      label: lbT('state.balancing', 'Balancing'),
       tone: 'success',
       allDown: false,
     }
@@ -50,7 +51,7 @@ export function rollupPool(upstreams: LiveUpstream[]): PoolRollup {
       level: 'down',
       healthy,
       total,
-      label: 'Down',
+      label: lbT('state.down', 'Down'),
       tone: 'danger',
       allDown: true,
     }
@@ -59,7 +60,7 @@ export function rollupPool(upstreams: LiveUpstream[]): PoolRollup {
     level: 'degraded',
     healthy,
     total,
-    label: 'Degraded',
+    label: lbT('state.degraded', 'Degraded'),
     tone: 'warning',
     allDown: false,
   }
@@ -77,39 +78,42 @@ export function upstreamView(u: LiveUpstream): UpstreamView {
   if (admin === 'disabled' || u.state === 'disabled') {
     return {
       tone: 'neutral',
-      label: 'Disabled',
-      reason: u.reason || 'disabled by operator',
+      label: lbT('state.disabled', 'Disabled'),
+      reason:
+        u.reason || lbT('state.disabledByOperator', 'disabled by operator'),
       glyph: 'off',
     }
   }
   if (admin === 'draining' || u.state === 'draining') {
     return {
       tone: 'warning',
-      label: 'Draining',
-      reason: u.reason || 'draining, no new connections',
+      label: lbT('state.draining', 'Draining'),
+      reason:
+        u.reason ||
+        lbT('state.drainingNoConnections', 'draining, no new connections'),
       glyph: 'warn',
     }
   }
   if (u.state === 'unhealthy' || (!u.healthy && u.state !== 'unknown')) {
     return {
       tone: 'danger',
-      label: 'Down',
-      reason: u.reason || 'Failing health checks',
+      label: lbT('state.down', 'Down'),
+      reason: u.reason || lbT('state.failingChecks', 'Failing health checks'),
       glyph: 'down',
     }
   }
   if (u.state === 'unknown') {
     return {
       tone: 'neutral',
-      label: 'Unknown',
-      reason: u.reason || 'Not checked yet',
+      label: lbT('state.unknown', 'Unknown'),
+      reason: u.reason || lbT('state.notChecked', 'Not checked yet'),
       glyph: 'unknown',
     }
   }
   return {
     tone: 'success',
-    label: 'Healthy',
-    reason: u.reason || 'Passing health checks',
+    label: lbT('state.healthy', 'Healthy'),
+    reason: u.reason || lbT('state.passingChecks', 'Passing health checks'),
     glyph: 'ok',
   }
 }

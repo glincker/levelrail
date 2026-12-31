@@ -27,6 +27,7 @@ const PLACEHOLDER_KEYS = {
   allowed_registries: 'rules.allowed_registries.placeholder',
   forbid_host_mounts: 'rules.forbid_host_mounts.placeholder',
   required_labels: 'rules.required_labels.placeholder',
+  refused_licenses: 'rules.refused_licenses.placeholder',
   max_memory_mb: 'rules.max_memory_mb.placeholder',
   max_cpu: 'rules.max_cpu.placeholder',
   max_replicas: 'rules.max_replicas.placeholder',

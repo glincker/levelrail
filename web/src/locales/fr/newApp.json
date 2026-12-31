@@ -894,5 +894,26 @@
       "created": "Créée",
       "failed": "Échec"
     }
+  },
+  "cloneDialog": {
+    "copied": "Copié",
+    "notCopied": "Non copié",
+    "copyData": "Copier les données des volumes ({{volumes}})",
+    "copyDataHelp": "Le clone démarre à la fin de la copie. Une application en cours peut être copiée en pleine écriture ; arrêtez-la d'abord pour une copie cohérente.",
+    "copySecrets_one": "Copier {{count}} valeur secrète",
+    "copySecrets_other": "Copier {{count}} valeurs secrètes",
+    "copySecretsHelp": "Rechiffrées pour le clone, jamais affichées. Désactivé par défaut : les noms sont copiés, les valeurs restent vides.",
+    "deriveDomains": "Dériver de nouveaux domaines de {{domains}}",
+    "deriveHelp": "Ajoute le nom de la nouvelle application au premier label. Désactivé par défaut : le clone démarre sans domaine.",
+    "nameRequired": "Le nom est obligatoire",
+    "cloned": "Application \"{{name}}\" clonée vers \"{{newName}}\".",
+    "clone": "Cloner",
+    "title": "Cloner \"{{name}}\"",
+    "description": "Copie la configuration dans une nouvelle application. Le clonage ne lance jamais de déploiement : approbations et fenêtres de gel s'appliquent au premier déploiement du clone.",
+    "newName": "Nom de la nouvelle application",
+    "newNamePlaceholder": "par ex. web-staging",
+    "cancel": "Annuler",
+    "cloning": "Clonage...",
+    "cloneApp": "Cloner l'application"
   }
 }

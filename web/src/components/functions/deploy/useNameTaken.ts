@@ -11,8 +11,10 @@ export function useNameState(name: string, valid: boolean): NameState {
   const enabled = valid && debounced !== '' && debounced === name.trim()
   const query = useQuery({
     queryKey: ['functions', 'name-check', debounced],
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/apps/${encodeURIComponent(debounced)}`)
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`/api/v1/apps/${encodeURIComponent(debounced)}`, {
+        signal,
+      })
       return res.ok
     },
     enabled,

@@ -22,6 +22,11 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { topicPollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
+import {
+  IDEMPOTENCY_HEADER,
+  withIdempotencyKey,
+  withKeyedInit,
+} from '../lib/idempotencyKey'
 
 // Poll cadence while a run is in flight.
 const POLL_2000_MS = 2000
@@ -339,23 +344,26 @@ export async function runScheduledTaskNow(
   appName: string,
   id: string,
 ): Promise<ScheduledTask> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(id)}/run`,
-    { method: 'POST' },
-  )
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'scheduled task execution is not configured on this control plane',
-    )
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `run scheduled task failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ScheduledTask
+  const path = `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(id)}/run`
+  return withIdempotencyKey(path, async (key) => {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { [IDEMPOTENCY_HEADER]: key },
+    })
+    if (res.status === 501) {
+      throw new ApiError(
+        501,
+        'scheduled task execution is not configured on this control plane',
+      )
+    }
+    if (!res.ok) {
+      throw new ApiError(
+        res.status,
+        await readErrorMessage(res, `run scheduled task failed: ${res.status}`),
+      )
+    }
+    return (await res.json()) as ScheduledTask
+  })
 }
 
 export function useRunScheduledTaskNow(appName: string) {
@@ -384,21 +392,25 @@ export interface RerunJobRunVars {
 export function useRerunJobRun() {
   return useApiMutation<{ id: string }, RerunJobRunVars>({
     fn: async ({ appName, taskId, runId, command, env }) => {
-      const res = await fetch(
-        `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}/rerun`,
+      const path = `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}/rerun`
+      return withKeyedInit(
+        path,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ command, env }),
         },
+        async (init) => {
+          const res = await fetch(path, init)
+          if (!res.ok) {
+            throw new ApiError(
+              res.status,
+              await readErrorMessage(res, `rerun failed: ${res.status}`),
+            )
+          }
+          return (await res.json()) as { id: string }
+        },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `rerun failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as { id: string }
     },
     invalidate: (vars) => [scheduledTaskKeys.all(vars.appName)],
   })

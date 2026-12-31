@@ -116,11 +116,12 @@ export function useUpdateSnapshot() {
 export function useRestorePlan(id: number, resources: ResourceRef[]) {
   return useQuery({
     queryKey: timeMachineKeys.plan(id, resources),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<RestorePlan>(`${BASE}/${id}/plan`, {
         method: 'POST',
         body: { resources },
         fallbackMessage: 'plan failed',
+        signal,
       }),
     // A plan is only good for the state it was made from.
     gcTime: 0,

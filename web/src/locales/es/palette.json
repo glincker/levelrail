@@ -617,5 +617,33 @@
       "node": "nodo",
       "text": "palabra"
     }
+  },
+  "goTargets": {
+    "a": "Aplicaciones",
+    "n": "Nodos",
+    "s": "Estado",
+    "d": "Dominios",
+    "r": "DNS",
+    "x": "Proxy",
+    "b": "Copias de seguridad",
+    "l": "Balanceadores de carga",
+    "p": "Pipelines",
+    "m": "Modelos de IA",
+    "h": "Inicio",
+    "j": "Proyectos",
+    "y": "Despliegues",
+    "i": "Bandeja de entrada",
+    "t": "Ajustes"
+  },
+  "baseDocs": {
+    "palette": "Abrir la paleta de comandos",
+    "quickNav": "Abrir la navegación rápida",
+    "openCli": "Abrir la configuración de la CLI",
+    "search": "Ir al campo de búsqueda de esta página",
+    "close": "Cerrar un diálogo o salir del campo de búsqueda",
+    "moveRows": "Moverse por las filas de la lista",
+    "selectRow": "Seleccionar la fila enfocada de la lista",
+    "openRow": "Abrir la fila enfocada de la lista",
+    "show": "Mostrar todos los atajos de teclado"
   }
 }

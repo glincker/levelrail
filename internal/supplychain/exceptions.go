@@ -5,11 +5,11 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -43,7 +43,7 @@ const (
 	maxExceptionsPerApp     = 200
 )
 
-var vulnIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$`)
+var vulnIDPattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$`)
 
 // ExceptionMaxDays is the longest an exception may run, from the runtime setting.
 func (s *Service) ExceptionMaxDays(ctx context.Context) int {

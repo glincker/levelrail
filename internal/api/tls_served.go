@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -274,28 +275,24 @@ func (rt *Router) StartTLSServedCheck(ctx context.Context) {
 		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSServedCheckIntervalMinutes)) * time.Minute
 	}
 	rt.loadTLSServedResult(ctx)
-	go func() {
-		wait := tlsServedStartDelay
-		if every := interval(); every > 0 {
-			wait = min(every, tlsServedStartDelay)
+	first := tlsServedStartDelay
+	if every := interval(); every > 0 {
+		first = min(every, tlsServedStartDelay)
+	}
+	footprint.AfterVar(ctx, first, func(context.Context) time.Duration {
+		every := interval()
+		if every <= 0 {
+			return tlsServedIdleWait
 		}
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(wait):
-			}
-			every := interval()
-			if every <= 0 {
-				wait = tlsServedIdleWait
-				continue
-			}
-			if _, err := rt.CheckTLSServed(ctx); err != nil {
-				rt.logger.Warn("api: served certificate check failed", slog.String("error", err.Error()))
-			}
-			wait = every + rand.N(every/10+1) //nolint:gosec,forbidigo // schedule jitter, not a secret
+		return every + rand.N(every/10+1) //nolint:gosec,forbidigo // schedule jitter, not a secret
+	}, func(ctx context.Context) {
+		if interval() <= 0 {
+			return
 		}
-	}()
+		if _, err := rt.CheckTLSServed(ctx); err != nil {
+			rt.logger.Warn("api: served certificate check failed", slog.String("error", err.Error()))
+		}
+	})
 }
 
 // handleGetTLSServed returns what every routed host served at the last check.

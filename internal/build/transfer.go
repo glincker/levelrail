@@ -13,7 +13,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -21,6 +20,8 @@ import (
 	"github.com/docker/cli/cli/config/types"
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/session/auth/authprovider"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // SettingTransferMode is the runtime setting key that picks how a remote
@@ -250,7 +251,7 @@ func SplitRef(ref string) (repo, tag string, err error) {
 	return ref[:colon], ref[colon+1:], nil
 }
 
-var digestPattern = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+var digestPattern = lazyre.New(`^sha256:[a-f0-9]{64}$`)
 
 // DigestVerifier asks the control plane's registry which digest a tag points at.
 type DigestVerifier interface {

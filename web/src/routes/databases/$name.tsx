@@ -30,6 +30,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import { statusText } from '../../lib/statusText'
 
 // Last path segment to the sidebar's own label for that page.
 const SECTION_KEYS: Readonly<Record<string, string>> = {
@@ -96,6 +97,7 @@ function DatabaseDetailLayout() {
   const { data: conditions } = useDatabaseStatus(name)
   const status = summarizeDatabaseStatus(conditions)
   const { t } = useTranslation(['databases', 'dbNav', 'dbExtensions'])
+  useTranslation('statusText', { useSuspense: false })
   const section = useRouterState({
     select: (s) => s.location.pathname.split('/').filter(Boolean).pop(),
   })
@@ -113,7 +115,9 @@ function DatabaseDetailLayout() {
       breadcrumb={
         <Breadcrumbs projectId={database.project_id} page={database.name} />
       }
-      status={<Badge variant={status.variant}>{status.label}</Badge>}
+      status={
+        <Badge variant={status.variant}>{statusText(status.label)}</Badge>
+      }
       actions={
         database.external ? (
           <DeleteExternalDatabaseDialog name={database.name} />

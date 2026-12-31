@@ -376,6 +376,7 @@ func (rt *Router) prCommandBlock(ctx context.Context, svc store.DesiredService, 
 			return "the deploy policy could not be loaded, so nothing was run"
 		}
 		subj := deployPolicySubject(svc)
+		subj.Licenses = rt.licenseState(ctx, set, svc)
 		subj.Backup = rt.backupState(ctx, set, svc)
 		if blocking := policy.Blocking(rt.evaluatePolicy(ctx, svc.Name, set, subj)); len(blocking) > 0 {
 			return "blocked by deploy policy" + reasonSuffix(blocking[0].Message)

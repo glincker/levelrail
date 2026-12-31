@@ -3,9 +3,10 @@ package spec
 import (
 	"encoding/json"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // ScaffoldOptions picks the values a starter app.yaml is filled with.
@@ -22,7 +23,7 @@ type ScaffoldOptions struct {
 // defaultScaffoldPort is the conventional web port the spec requires for non-static services.
 const defaultScaffoldPort = 3000
 
-var scaffoldName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+var scaffoldName = lazyre.New(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 type scaffoldSchema struct {
 	Defs map[string]struct {

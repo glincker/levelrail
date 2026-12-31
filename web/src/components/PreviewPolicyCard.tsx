@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { SlidersHorizontalGlassIcon } from '@thesvg/ui-react'
 import {
@@ -29,15 +30,7 @@ import { PreviewMigrateFields } from './PreviewMigrateFields'
 import { PreviewScopeFields } from './PreviewScopeFields'
 import type { PreviewOnLimit, PreviewPolicy } from '../types/previewEnvironment'
 
-const ON_LIMIT_LABEL: Record<PreviewOnLimit, string> = {
-  evict_oldest: 'Remove the oldest preview',
-  reject: 'Skip the new pull request',
-  queue: 'Queue the new pull request',
-}
-
-function capText(cap: number): string {
-  return cap > 0 ? String(cap) : 'no limit'
-}
+const ON_LIMITS: readonly PreviewOnLimit[] = ['evict_oldest', 'reject', 'queue']
 
 function UsageLine({
   label,
@@ -48,11 +41,15 @@ function UsageLine({
   live: number
   cap: number
 }) {
+  const { t } = useTranslation('previews')
   return (
     <div>
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-medium text-foreground">
-        {live} live of {capText(cap)}
+        {t('policy.usage', {
+          live,
+          cap: cap > 0 ? String(cap) : t('policy.noLimit'),
+        })}
       </dd>
     </div>
   )
@@ -62,6 +59,7 @@ function UsageLine({
 // /api/v1/apps/{name}/preview-policy): what happens at the concurrency cap,
 // whether fork pull requests may deploy, and how long a preview lives.
 export function PreviewPolicyCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('previews')
   const gitSource = useGitSource(appName)
   const policy = usePreviewPolicy(appName)
   const imageStatus = useImageStatus(appName)
@@ -73,28 +71,20 @@ export function PreviewPolicyCard({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <SlidersHorizontalGlassIcon className="size-5 text-muted-foreground" />
-          Preview limits and safety
-          <InfoTip label="About preview limits">
-            Caps come from the control plane settings
-            APP_PREVIEW_ENV_MAX_PER_APP and APP_PREVIEW_ENV_MAX_TOTAL. The
-            choices below decide what happens when a cap is full, whether pull
-            requests from forks may deploy, and how long an idle preview lives.
-          </InfoTip>
+          {t('policy.title')}
+          <InfoTip label={t('policy.aboutLabel')}>{t('policy.about')}</InfoTip>
         </CardTitle>
-        <CardDescription>
-          Keep previews from piling up, and decide whether code from forks may
-          run.
-        </CardDescription>
+        <CardDescription>{t('policy.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {policy.isPending ? (
-          <div className="space-y-2" aria-label="Loading preview policy">
+          <div className="space-y-2" aria-label={t('policy.loading')}>
             <SkeletonLine width="60%" />
             <SkeletonLine width="40%" />
           </div>
         ) : policy.isError ? (
           <p className="text-sm text-muted-foreground">
-            Preview policy is not available on this control plane.
+            {t('policy.unavailable')}
           </p>
         ) : (
           <PreviewPolicyForm
@@ -130,7 +120,7 @@ function PreviewPolicyForm({
       onSuccess: () => toast.add({ title, type: 'success' }),
       onError: (error) =>
         toast.add({
-          title: 'Could not update preview policy.',
+          title: t('policy.updateError'),
           description: error.message,
           type: 'error',
         }),
@@ -141,12 +131,12 @@ function PreviewPolicyForm({
     <div className="space-y-5">
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <UsageLine
-          label="This app"
+          label={t('policy.thisApp')}
           live={policy.live_count}
           cap={policy.max_per_app}
         />
         <UsageLine
-          label="All apps"
+          label={t('policy.allApps')}
           live={policy.live_total}
           cap={policy.max_total}
         />
@@ -154,11 +144,9 @@ function PreviewPolicyForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="preview-on-limit" className="flex items-center gap-1.5">
-          When the limit is full
-          <InfoTip label="About the limit policy">
-            Removing the oldest preview keeps the newest pull requests live.
-            Skipping the new pull request leaves what is running alone and shows
-            why on the pull request.
+          {t('policy.onLimitLabel')}
+          <InfoTip label={t('policy.onLimitAboutLabel')}>
+            {t('policy.onLimitAbout')}
           </InfoTip>
         </Label>
         <Select
@@ -169,7 +157,7 @@ function PreviewPolicyForm({
               value === 'reject' ||
               value === 'queue'
             ) {
-              save({ on_limit: value }, 'Limit policy saved.')
+              save({ on_limit: value }, t('policy.onLimitSaved'))
             }
           }}
         >
@@ -181,9 +169,9 @@ function PreviewPolicyForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {(Object.keys(ON_LIMIT_LABEL) as PreviewOnLimit[]).map((key) => (
+            {ON_LIMITS.map((key) => (
               <SelectItem key={key} value={key}>
-                {ON_LIMIT_LABEL[key]}
+                {t(`policy.onLimit.${key}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -194,16 +182,13 @@ function PreviewPolicyForm({
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-              Deploy previews for pull requests from forks
-              <InfoTip label="About fork previews">
-                A fork can change the code that runs. A preview gets this
-                app&apos;s environment variables and secrets, so by default a
-                fork waits until someone approves it.
+              {t('policy.forkTitle')}
+              <InfoTip label={t('policy.forkAboutLabel')}>
+                {t('policy.forkAbout')}
               </InfoTip>
             </p>
             <p className="text-sm text-muted-foreground">
-              Off by default. When off, fork pull requests wait for you to
-              approve them.
+              {t('policy.forkHint')}
             </p>
           </div>
           <Switch
@@ -212,21 +197,15 @@ function PreviewPolicyForm({
             onCheckedChange={(next) => {
               save(
                 { allow_fork_previews: next },
-                next
-                  ? 'Fork previews allowed.'
-                  : 'Fork previews need approval.',
+                t(next ? 'policy.forkAllowed' : 'policy.forkNeedsApproval'),
               )
             }}
-            aria-label="Deploy previews for pull requests from forks"
+            aria-label={t('policy.forkTitle')}
           />
         </div>
         {policy.allow_fork_previews ? (
           <Alert variant="destructive">
-            <AlertDescription>
-              Anyone who can open a pull request from a fork can run code with
-              this app&apos;s environment variables and secrets. Turn this off
-              unless every contributor is trusted.
-            </AlertDescription>
+            <AlertDescription>{t('policy.forkWarning')}</AlertDescription>
           </Alert>
         ) : null}
       </div>
@@ -259,11 +238,9 @@ function PreviewPolicyForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="preview-ttl" className="flex items-center gap-1.5">
-          Remove idle previews after (hours)
-          <InfoTip label="About the preview lifetime">
-            A preview with no new commits for this long is removed, in case the
-            pull request close event never arrived. 0 uses the platform default
-            of {policy.effective_ttl_hours} hours.
+          {t('policy.ttlLabel')}
+          <InfoTip label={t('policy.ttlAboutLabel')}>
+            {t('policy.ttlAbout', { hours: policy.effective_ttl_hours })}
           </InfoTip>
         </Label>
         <div className="flex items-center gap-2">
@@ -281,10 +258,10 @@ function PreviewPolicyForm({
             size="sm"
             disabled={!ttlDirty || !ttlValid || setPolicy.isPending}
             onClick={() => {
-              save({ ttl_hours: ttlValue }, 'Preview lifetime saved.')
+              save({ ttl_hours: ttlValue }, t('policy.ttlSaved'))
             }}
           >
-            Save
+            {t('policy.save')}
           </Button>
         </div>
       </div>

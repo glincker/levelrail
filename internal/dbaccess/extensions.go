@@ -5,8 +5,9 @@ import (
 	"encoding/csv"
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Sentinel errors the API maps to status codes.
@@ -29,7 +30,7 @@ type Extension struct {
 const listExtensionsSQL = `SELECT a.name, coalesce(a.default_version, ''), coalesce(e.extversion, ''), (e.extname IS NOT NULL)::text, coalesce(a.comment, '')
 FROM pg_available_extensions a LEFT JOIN pg_extension e ON e.extname = a.name ORDER BY a.name;`
 
-var extensionNameRE = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,63}$`)
+var extensionNameRE = lazyre.New(`^[A-Za-z0-9_.-]{1,63}$`)
 
 // ListExtensions returns every extension the server ships, with installed state.
 func (p Postgres) ListExtensions(ctx context.Context) ([]Extension, error) {

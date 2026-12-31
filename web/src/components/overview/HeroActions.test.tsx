@@ -3,18 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AppDetail } from '../../types/appDetail'
 import { HeroActions } from './HeroActions'
-import commonEn from '../../locales/en/common.json'
+import '../../test/allI18n'
 
 // Resolve overviewHero keys to their English copy without a provider.
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) =>
-      (commonEn.overviewHero as Record<string, string>)[
-        key.replace('overviewHero.', '')
-      ] ?? key,
-  }),
-}))
-
 const redeploy = vi.fn()
 const openApp = vi.hoisted(() => vi.fn())
 const reachState = vi.hoisted(() => ({

@@ -6,7 +6,7 @@ services:
             TZ: Etc/UTC
             PUID: "1000"
             PGID: "1000"
-            BASE_URL: http://localhost:9078
+            BASE_URL: ${SERVICE_URL_MULTI_SCROBBLER:-http://localhost:9078}
         volumes:
             - config:/config
         healthcheck:

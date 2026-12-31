@@ -106,6 +106,38 @@ func TestPublishLock_PublishHeldBuild(t *testing.T) {
 	}
 }
 
+func TestPublishLock_PublishKeepsEnvSetAfterHold(t *testing.T) {
+	rt, db, cookie := newLockRouter(t)
+	ctx := context.Background()
+	holdBuild(t, db.DB, "dep_held", "web:new")
+	base := store.DesiredService{Name: "web", Image: "web:live", Port: 80}
+	held := store.DesiredService{Name: "web", Image: "web:new", Port: 80, Env: map[string]string{"FROM_BUILD": "1"}}
+	if err := db.SaveHeldBuild(ctx, "dep_held", held, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetHeldBuildBase(ctx, "dep_held", base); err != nil {
+		t.Fatal(err)
+	}
+	cur, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cur.Env = map[string]string{"AFTER_HOLD": "1"}
+	if err := db.SaveDesiredService(ctx, *cur); err != nil {
+		t.Fatal(err)
+	}
+	if got := lockCall(t, rt, cookie, http.MethodPost, "/deploys/dep_held/publish", ""); got != http.StatusOK {
+		t.Fatalf("publish = %d", got)
+	}
+	live, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if live.Image != "web:new" || live.Env["AFTER_HOLD"] != "1" || live.Env["FROM_BUILD"] != "1" {
+		t.Fatalf("live = %q %v", live.Image, live.Env)
+	}
+}
+
 func TestPublishLock_HeldBuildsSurviveUnlockAndShowInHistory(t *testing.T) {
 	rt, db, cookie := newLockRouter(t)
 	holdBuild(t, db.DB, "dep_held", "web:new")

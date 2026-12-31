@@ -272,5 +272,12 @@
       "outcome": "Resultado",
       "detail": "Detalhe"
     }
+  },
+  "pageUi": {
+    "title": "Alertas",
+    "description": "Histórico de cada disparo, além de silenciamentos e janelas de manutenção recorrentes. Alertas silenciados continuam sendo avaliados e ficam no histórico.",
+    "history": "Histórico",
+    "silences": "Silenciamentos",
+    "maintenance": "Manutenção"
   }
 }

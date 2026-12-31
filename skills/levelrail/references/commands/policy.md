@@ -25,6 +25,7 @@ Deploy guardrails. MODE is enforce, warn or off. Rules:
   required_labels=warn:team,cost-center           max_replicas=enforce:5
   require_error_budget=enforce[:MIN_PERCENT_LEFT] require_recent_backup=enforce[:HOURS]
   require_read_only_root=warn                      require_egress_policy=warn
+  refused_licenses=enforce:GPL-3.0,AGPL-3.0
 set replaces the whole scope; the most specific scope wins per rule. check is a dry run
 against current apps and never changes anything. --fail exits non-zero when any app would fail.
 compliance judges current apps by the saved rules; --fail-on makes it a CI gate. fix shows

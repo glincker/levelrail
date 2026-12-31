@@ -1,0 +1,33 @@
+{
+  "failedDeployCause": "Le dernier déploiement a échoué : {{cause}}",
+  "failedDeploy": "Le dernier déploiement a échoué",
+  "seeFix": "Voir la solution",
+  "viewDeploy": "Voir le déploiement",
+  "unhealthy": "L'application est en mauvais état : {{cause}}",
+  "errorRate": "{{percent}} % des requêtes échouent",
+  "openLogs": "Ouvrir les journaux",
+  "notApplied_one": "{{count}} modification non appliquée",
+  "notApplied_other": "{{count}} modifications non appliquées",
+  "restartToApply": "Redémarrer pour appliquer",
+  "redeployToApply": "Redéployer pour appliquer",
+  "envNotApplied": "Modifications d'environnement non appliquées",
+  "noHealthCheck": "Aucune vérification d'état",
+  "usualPath": "{{path}} est le chemin habituel",
+  "setUpHealthCheck": "Configurer la vérification",
+  "memoryNoLimit": "Mémoire à {{percent}} % sans limite",
+  "setLimit": "Définir une limite",
+  "notPointing": "{{domain}} ne pointe pas encore ici",
+  "checkDns": "Vérifier le DNS",
+  "newerImage": "Une version plus récente de cette image est disponible",
+  "imageRange": "de {{current}} à {{latest}}",
+  "reviewUpdate": "Examiner la mise à jour",
+  "deployOnPush": "Déployer à chaque push",
+  "noGitSource": "Aucune source git connectée",
+  "connectGit": "Connecter git",
+  "setup": {
+    "domain": "Connecter un domaine",
+    "health": "Ajouter une vérification d'état",
+    "git": "Connecter une source git",
+    "limits": "Définir des limites de ressources"
+  }
+}

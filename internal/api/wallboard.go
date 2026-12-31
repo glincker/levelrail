@@ -34,7 +34,7 @@ type WallboardStore interface {
 	GetWallboardTokenByHash(ctx context.Context, hash string) (store.WallboardToken, error)
 	DeleteWallboardToken(ctx context.Context, id string) error
 	ListDesiredDatabases(ctx context.Context) ([]store.DesiredDatabase, error)
-	ListBackupHistory(ctx context.Context, databaseName string, limit int, before *time.Time) ([]store.BackupHistory, error)
+	LatestBackupsForDatabases(ctx context.Context, names []string) (map[string]store.BackupHistory, error)
 }
 
 type wallboardState struct {
@@ -254,20 +254,23 @@ func (rt *Router) wallboardBoard(ctx context.Context) (wallboardBoard, error) {
 	if err != nil {
 		return b, err
 	}
+	scheduled := make([]string, 0, len(dbs))
 	for _, d := range dbs {
-		if d.BackupSchedule == "" {
-			continue
+		if d.BackupSchedule != "" {
+			scheduled = append(scheduled, d.Name)
 		}
-		history, err := rt.wallboard.store.ListBackupHistory(ctx, d.Name, 1, nil)
-		if err != nil {
-			rt.logger.Warn("api: wall board: backup history skipped", slog.String("error", err.Error()))
-			continue
+	}
+	latest, err := rt.wallboard.store.LatestBackupsForDatabases(ctx, scheduled)
+	if err != nil {
+		rt.logger.Warn("api: wall board: backup history skipped", slog.String("error", err.Error()))
+	} else {
+		for _, name := range scheduled {
+			state := "none"
+			if h, ok := latest[name]; ok {
+				state = h.Status
+			}
+			b.Backups = append(b.Backups, wallboardItem{Name: name, State: state})
 		}
-		state := "none"
-		if len(history) > 0 {
-			state = history[0].Status
-		}
-		b.Backups = append(b.Backups, wallboardItem{Name: d.Name, State: state})
 	}
 	b.Alerts, err = rt.wallboardAlerts(ctx)
 	return b, err

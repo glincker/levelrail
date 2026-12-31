@@ -3,9 +3,15 @@ package deploy
 import (
 	"bufio"
 	"bytes"
+	"context"
+	"maps"
+	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/frameworks"
@@ -13,6 +19,42 @@ import (
 )
 
 const stepBuildEnv = "build env"
+
+// buildArgGitCommit matches the LEVELRAIL_GIT_COMMIT a running container gets.
+const buildArgGitCommit = "LEVELRAIL_GIT_COMMIT"
+
+var gitCommitSHA = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+
+// systemEnvGate holds the live deploy.system_env reader, wired at boot.
+var systemEnvGate atomic.Pointer[func(context.Context) bool]
+
+// SetSystemEnvEnabled wires the saved deploy.system_env setting; nil restores the env seed.
+func SetSystemEnvEnabled(on func(context.Context) bool) {
+	if on == nil {
+		systemEnvGate.Store(nil)
+		return
+	}
+	systemEnvGate.Store(&on)
+}
+
+func systemEnvEnabled(ctx context.Context) bool {
+	if on := systemEnvGate.Load(); on != nil {
+		return (*on)(ctx)
+	}
+	on, err := strconv.ParseBool(strings.TrimSpace(os.Getenv("APP_DEPLOY_SYSTEM_ENV")))
+	return err != nil || on
+}
+
+// withCommitBuildArg returns args plus the deploy's commit. An explicit value wins.
+func withCommitBuildArg(ctx context.Context, args map[string]string, sha string) map[string]string {
+	if _, set := args[buildArgGitCommit]; set || !gitCommitSHA.MatchString(sha) || !systemEnvEnabled(ctx) {
+		return args
+	}
+	out := make(map[string]string, len(args)+1)
+	maps.Copy(out, args)
+	out[buildArgGitCommit] = sha
+	return out
+}
 
 // dockerfilePathOrDefault is the Dockerfile the build will read.
 func dockerfilePathOrDefault(buildRoot, dockerfilePath string) string {

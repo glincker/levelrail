@@ -4,15 +4,21 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import appRowsEn from '../locales/en/appRows.json'
 import newAppEn from '../locales/en/newApp.json'
 import newAppNoGitEn from '../locales/en/newAppNoGit.json'
+import panelCopyEn from '../locales/en/panelCopy.json'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['newApp', 'newAppNoGit', 'appRows'],
+  ns: ['newApp', 'newAppNoGit', 'appRows', 'panelCopy'],
   defaultNS: 'newApp',
   resources: {
-    en: { newApp: newAppEn, newAppNoGit: newAppNoGitEn, appRows: appRowsEn },
+    en: {
+      newApp: newAppEn,
+      newAppNoGit: newAppNoGitEn,
+      appRows: appRowsEn,
+      panelCopy: panelCopyEn,
+    },
   },
   interpolation: { escapeValue: false },
 })

@@ -32,6 +32,8 @@ export type WidgetType =
   | 'backup_runs'
   | 'cloud_resources'
   | 'saved_query'
+  | 'quiet_apps'
+  | 'up_next'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -156,9 +157,11 @@ export function LeadershipView({
               {t('lead.changesLoading')}
             </p>
           ) : deploys.error ? (
-            <p className="text-sm text-muted-foreground">
-              {t('lead.changesError')}
-            </p>
+            <LoadError
+              title={t('lead.changesError')}
+              error={deploys.error}
+              onRetry={() => void deploys.refetch()}
+            />
           ) : changes.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('lead.noChanges')}

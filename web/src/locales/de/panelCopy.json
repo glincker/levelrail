@@ -1,0 +1,228 @@
+{
+  "top": {
+    "title": "Größte Ressourcenverbraucher",
+    "cpu": "CPU",
+    "memory": "Arbeitsspeicher",
+    "network": "Netzwerk",
+    "disk": "Datenträger",
+    "inOut": "{{rx}} ein / {{tx}} aus",
+    "readWritten": "{{read}} gelesen / {{written}} geschrieben"
+  },
+  "stage": {
+    "title": "Schnellnavigation",
+    "description": "Halte jederzeit L gedrückt, um dies zu öffnen. Wähle ein Ziel oder wechsle mit den Pfeiltasten. Mit Escape schließen.",
+    "goTo": "Gehe zu",
+    "goToLabel": "Zu {{label}} wechseln",
+    "close": "Schließen"
+  },
+  "gitRepo": {
+    "selected": "Ausgewählt:"
+  },
+  "integration": {
+    "attach": "Integration anbinden",
+    "attachTitle": "Eine Integration anbinden",
+    "fillHint": "Fülle die benötigten Felder aus. Die Werte werden verschlüsselt gespeichert und nie wieder angezeigt.",
+    "pickHint": "Wähle ein Tool und füge seine Schlüssel ein. Sie erreichen die App beim nächsten Deployment als Umgebungsvariablen.",
+    "back": "Zurück",
+    "optional": " (optional)",
+    "defaultsTo": "Ohne Eingabe wird {{value}} verwendet.",
+    "docs": "Einrichtungsanleitung für {{name}}",
+    "attaching": "Wird angebunden...",
+    "submit": "Anbinden",
+    "search": "Integrationen suchen",
+    "searchPlaceholder": "Integrationen suchen...",
+    "allAttached": "Alle verfügbaren Integrationen sind bereits angebunden.",
+    "noMatch": "Keine Integration passt zu „{{search}}“.",
+    "required": "{{name}} ist erforderlich",
+    "attachedTitle": "Integration angebunden.",
+    "attachedDescription": "Die Umgebungsvariablen von {{name}} werden beim nächsten Deployment von {{app}} eingefügt.",
+    "failed": "Integration konnte nicht angebunden werden."
+  },
+  "secret": {
+    "notConfigured": "Secrets sind auf diesem Server nicht eingerichtet",
+    "notConfiguredBody": "Die Control Plane wurde ohne APP_MASTER_KEY gestartet und kann keine Secrets verschlüsseln oder speichern. Setze APP_MASTER_KEY und starte sie neu.",
+    "set": "Gesetzt {{age}}",
+    "needsRotation": "Rotation erforderlich",
+    "key": "Schlüssel",
+    "value": "Wert",
+    "valuePlaceholder": "geheimer Wert",
+    "hide": "Wert verbergen",
+    "show": "Wert anzeigen"
+  },
+  "chat": {
+    "history": "Verlauf",
+    "noSessions": "Noch keine früheren Sitzungen.",
+    "current": "Aktuelle Sitzung",
+    "resume": "Sitzung fortsetzen",
+    "delete": "Diese Sitzung löschen",
+    "newChat": "Neuer Chat",
+    "emptyTitle": "Frag zu deiner Plattform",
+    "emptyDescription": "Logs, Metriken, Deployment-Verlauf und Crashloop-Diagnose werden automatisch gelesen. Alles, was den Zustand ändert (Deployment, Rollback, Neustart), wartet immer auf deine Freigabe."
+  },
+  "env": {
+    "notFound": "Umgebung im Projekt „{{name}}“ nicht gefunden.",
+    "backTo": "Zurück zu {{name}}",
+    "compare": "Vergleichen",
+    "others": "Andere Umgebungen",
+    "backToProjects": "Zurück zu den Projekten"
+  },
+  "api": {
+    "noDescription": "Für diese Route gibt es noch keine Beschreibung.",
+    "requestBody": "Anfragetext (JSON)",
+    "exampleResponse": "Beispielantwort",
+    "sending": "Wird gesendet…",
+    "tryIt": "Ausprobieren",
+    "mutating": "Dies sendet eine echte {{method}}-Anfrage an diese Instanz, keine Simulation.",
+    "networkError": "Netzwerkfehler"
+  },
+  "meshKey": {
+    "rotate": "Schlüssel rotieren",
+    "title": "WireGuard-Schlüssel für „{{name}}“ rotieren?",
+    "subtitle": "Erzeugt ein neues Schlüsselpaar und macht es sofort zur Mesh-Identität dieses Knotens. Die anderen Knoten übernehmen den neuen öffentlichen Schlüssel erst beim nächsten Abgleich, daher kann es kurz zu einer Neuverbindung kommen. Der Rotationsstatus unten zeigt, wann sie bestätigt ist.",
+    "cancel": "Abbrechen",
+    "rotating": "Wird rotiert...",
+    "done": "Schlüssel für „{{name}}“ rotiert.",
+    "waiting": "Warten auf die Bestätigung des neuen Schlüssels durch die Flotte."
+  },
+  "tiles": {
+    "cpu": "CPU",
+    "memory": "Arbeitsspeicher",
+    "about": "Info zu {{label}}",
+    "trend": "{{label}}-Verlauf",
+    "usage": "{{label}}-Auslastung",
+    "na": "k. A.",
+    "cpuLimit": "von {{cores}} CPU Limit",
+    "noCpuLimit": "kein CPU-Limit gesetzt",
+    "memLimit": "von {{limit}}",
+    "noMemLimit": "kein Speicherlimit gesetzt",
+    "cpuInfo": "CPU-Nutzung des Containers in den letzten 15 Minuten.",
+    "memInfo": "Vom Container genutzter Speicher, gemessen am Limit, falls gesetzt."
+  },
+  "image": {
+    "copyLabel": "Fixierte Image-Referenz kopieren",
+    "noDigest": "Kein verifizierter Digest zum Kopieren",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "tagOnly": "Nur Tag. Der Registry-Digest wurde bei diesem Deployment nicht verifiziert.",
+    "mismatch": "Der laufende Container passt nicht zu diesem Image."
+  },
+  "preflight": {
+    "checking": "Wird geprüft...",
+    "title": "Vorabprüfung",
+    "run": "Vorabprüfung starten",
+    "beforeCreate": "Vor dem Erstellen prüfen"
+  },
+  "move": {
+    "plan": "Plan",
+    "downtime": "Ausfallzeit",
+    "duration": "Die Ausfallzeit dauert, bis alle Volumes kopiert sind, und wächst mit deren Größe. Quell-Volumes werden nie gelöscht.",
+    "noRollback": "Es gibt keine automatische Zustandsprüfung und kein Rollback: Schlägt ein Schritt fehl, bleibt die App gestoppt, der Schritt wird hier angezeigt und du kannst gefahrlos erneut versuchen."
+  },
+  "githubApp": {
+    "installedTitle": "GitHub App installiert.",
+    "installedDescription": "Repositorys stehen jetzt zur Auswahl."
+  },
+  "wizard": {
+    "continue": "Weiter",
+    "skip": "Diesen Schritt überspringen"
+  },
+  "confirm": {
+    "keep": "So lassen"
+  },
+  "role": {
+    "label": "Rolle",
+    "custom": "Benutzerdefiniert",
+    "customDescription": "Eine manuell gewählte Rechtemenge, die zu keiner vordefinierten Rolle passt."
+  },
+  "protected": {
+    "notice": "„{{name}}“ ist eine geschützte Umgebung. Bestätige, dass du fortfahren willst.",
+    "ack": "Ich verstehe und möchte fortfahren."
+  },
+  "probe": {
+    "title": "Versuche der Readiness-Probe",
+    "attempt": "Versuch Nr. {{number}}",
+    "ok": "ok",
+    "okWithCode": "ok ({{code}})",
+    "failed": "fehlgeschlagen",
+    "badgeOk": "OK",
+    "badgeFail": "FEHLER"
+  },
+  "more": {
+    "abilities": "Berechtigungen",
+    "filterByAgent": "Nach Agent filtern",
+    "createRule": "Regel erstellen",
+    "git": {
+      "created": "App \"{{name}}\" erstellt, Build gestartet.",
+      "watching": "Das Build-Protokoll wird jetzt verfolgt.",
+      "source": "Quelle",
+      "name": "Name",
+      "namePlaceholder": "z. B. marketing-site",
+      "build": "Build",
+      "creating": "Wird erstellt...",
+      "connecting": "Verbindung wird hergestellt...",
+      "building": "Wird gebaut...",
+      "retry": "Build erneut versuchen",
+      "submit": "Bauen und bereitstellen"
+    },
+    "create": {
+      "docker-image": {
+        "label": "Docker-Image",
+        "description": "Sie haben bereits ein Image gebaut und dorthin gepusht, wo Docker es laden kann."
+      },
+      "dockerfile-git": {
+        "label": "Aus Git bereitstellen",
+        "description": "Geben Sie Ihr Repository an, wir bauen und stellen es für Sie bereit."
+      },
+      "docker-compose": {
+        "label": "Docker Compose",
+        "description": "Fügen Sie eine compose.yaml ein oder laden Sie sie hoch und stellen Sie alle Dienste auf einmal bereit."
+      },
+      "browse-templates": {
+        "label": "Vorlagen durchsuchen",
+        "description": "Wählen Sie aus einem kuratierten Katalog einsatzbereiter Dienste wie n8n, Gitea und MinIO."
+      }
+    },
+    "noResources": "Keine Ressourcen passen zu „{{search}}“.",
+    "frequency": "Häufigkeit",
+    "cronHelp": "Standard-Cron mit 5 Feldern: Minute Stunde Tag Monat Wochentag.",
+    "chart": {
+      "memory_usage_bytes": "Nutzung",
+      "memory_limit_bytes": "Limit",
+      "network_rx_bytes": "Empfangen",
+      "network_tx_bytes": "Gesendet",
+      "disk_read_bytes": "Gelesen",
+      "disk_write_bytes": "Geschrieben"
+    },
+    "detecting": "Wird erkannt...",
+    "detected": "Erkannt: {{name}}",
+    "role": "Rolle",
+    "run": {
+      "status": "Status",
+      "run": "Lauf",
+      "trigger": "Auslöser",
+      "ref": "Ref",
+      "started": "Gestartet",
+      "duration": "Dauer"
+    },
+    "view": "Ansehen",
+    "restores": "Wiederherstellungen",
+    "trial": "Test",
+    "p95": "p95-Latenz",
+    "errorRate": "5xx-Fehlerrate",
+    "never": "Nie",
+    "currentProduction": "Aktuelles Produktions-Release",
+    "currentRelease": "(aktuelles Release)",
+    "formFieldsFailed": "Die Formularfelder konnten nicht geladen werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "thisControlPlane": "Diese Steuerungsebene (lokal)",
+    "noPublicUrl": "Noch keine öffentliche URL.",
+    "addDomain": "Domain hinzufügen",
+    "urlCopied": "URL kopiert",
+    "copyUrl": "URL kopieren",
+    "watchLive": "Live ansehen",
+    "allApps": "Alle Apps",
+    "requestRate": "Anfragerate, letzte Stunde",
+    "noApps": "Noch keine Apps",
+    "repository": "Repository",
+    "breadcrumb": "Brotkrumennavigation"
+  }
+}

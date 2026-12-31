@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { labelOf } from '@/lib/labelOf'
+import { defaultChoiceOf, rememberChoice } from '../../hooks/useDefaultChoice'
 import { useAlertRules, useCreateAlertRule } from '../../queries/alerts'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 import { CHANNEL_KIND_LABEL } from '../notificationChannelKind'
@@ -27,7 +28,8 @@ export default function JobAlertRuleOffer({ appName }: { appName: string }) {
   if (rules.data.some((r) => r.kind === 'job_failing')) return null
 
   const list = channels.data
-  const selected = channelId || list[0]?.id || ''
+  const selected =
+    channelId || defaultChoiceOf('jobAlert', list) || list[0]?.id || ''
 
   function createRule() {
     create.mutate(
@@ -39,6 +41,7 @@ export default function JobAlertRuleOffer({ appName }: { appName: string }) {
       },
       {
         onSuccess: () => {
+          rememberChoice('jobAlert', selected)
           toast.add({ title: t('guards.alertRule.created'), type: 'success' })
         },
       },

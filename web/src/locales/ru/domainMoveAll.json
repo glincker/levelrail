@@ -80,6 +80,7 @@
     "domain_traffic_policies": "правила трафика, включая страны",
     "domain_limits": "ограничения запросов",
     "domain_tuning": "настройки прокси",
+    "domain_key_gates": "проверка ключей API",
     "domain_reach": "режим доступности",
     "domain_acme_challenge": "тип проверки сертификата"
   },

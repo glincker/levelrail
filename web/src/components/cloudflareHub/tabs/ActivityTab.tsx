@@ -104,6 +104,7 @@ function Row({
 
 export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
+  const { t: tc } = useTranslation('common')
   // Deep links restore the filters; every change writes them back to the URL.
   const [view, setView] = useState<ActivityView>(() =>
     parseActivityUrl(window.location.search),
@@ -322,6 +323,18 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
           icon={icon}
           title={t('activity.loadError')}
           description={q.error.message}
+          action={
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                void q.refetch()
+              }}
+            >
+              {tc('routeError.unreachable.retry')}
+            </Button>
+          }
         />
       ) : rows.length === 0 && hasActiveFilter(view) ? (
         <EmptyState

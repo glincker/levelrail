@@ -159,5 +159,12 @@
       "stability": "Stabilitätsprüfung",
       "drain": "Alte Container werden entleert"
     }
+  },
+  "drawerActions": {
+    "rollback": "Auf diesen Stand zurücksetzen",
+    "cancel": "Abbrechen",
+    "promote": "Übernehmen",
+    "redeploy": "Neu deployen",
+    "compare": "Vergleichen"
   }
 }

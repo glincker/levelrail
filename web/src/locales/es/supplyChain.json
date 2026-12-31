@@ -1,0 +1,37 @@
+{
+  "severity": {
+    "critical": "{{count}} críticas",
+    "high": "{{count}} altas",
+    "medium": "{{count}} medias",
+    "low": "{{count}} bajas",
+    "unknown": "{{count}} desconocidas"
+  },
+  "clean": "Sin vulnerabilidades conocidas",
+  "gate": {
+    "allow": "Permitido",
+    "warn": "Publicado con una advertencia",
+    "block": "Bloqueado, la versión anterior siguió en servicio",
+    "override": "Publicado por anulación del operador"
+  },
+  "noLicense": "{{count}} sin licencia",
+  "noLicenseData": "Sin datos de licencias",
+  "scanFailed": "El último análisis falló: {{error}}",
+  "unknownError": "error desconocido",
+  "notScanned": "Aún sin analizar.",
+  "fixedIn": "corregido en {{version}}",
+  "noFix": "sin corrección aún",
+  "noSbom": "No se registró una lista de materiales de software para este despliegue. Los SBOM se generan en compilaciones con Dockerfile cuando el servidor define <code>APP_BUILD_ATTEST=true</code>.",
+  "loadError": "No se pudo cargar la lista de materiales de software.",
+  "serverOff": "El análisis está desactivado en este servidor.",
+  "appOff": "Activa el análisis en los ajustes de despliegue para analizar este despliegue.",
+  "deploySettings": "Ajustes de despliegue",
+  "scanFinished": "Análisis terminado.",
+  "scanFailedTitle": "El análisis falló.",
+  "packages": "Paquetes",
+  "licenses": "Licencias",
+  "provenance": "procedencia registrada",
+  "scanning": "Analizando",
+  "scanNow": "Analizar ahora",
+  "about": "Acerca del análisis",
+  "aboutBody": "Ejecuta el analizador en un contenedor temporal sobre el SBOM de este despliegue. El primer análisis descarga la imagen del analizador y su base de vulnerabilidades, así que puede tardar unos minutos."
+}

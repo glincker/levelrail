@@ -577,5 +577,34 @@
   "nodeFull": {
     "freeDisk": "释放磁盘空间",
     "scope": "清理仅针对本服务器。"
+  },
+  "customDelete": {
+    "ariaLabel": "删除模板\"{{name}}\"",
+    "title": "删除“{{name}}”？",
+    "body": "从目录中移除此模板。保存此模板所用的应用以及已从此模板部署的应用均不受影响。此操作无法撤销。",
+    "toast": "模板\"{{name}}\"已删除。",
+    "cancel": "取消",
+    "pending": "删除中...",
+    "confirm": "删除"
+  },
+  "saveAs": {
+    "nameRequired": "名称为必填项",
+    "savedBody": "“{{name}}”已保存。它现在显示在模板市场的“你的模板”下，可再次部署。",
+    "noSecrets": "未捕获任何密钥值",
+    "secretHint": "密钥、数据库和 vault 中的环境变量值永远不会复制到模板中，只保存键名。部署此模板时会在启动前要求填写实际值，与需要配置的内置目录条目相同。",
+    "savedToast": "已将“{{name}}”保存为模板。",
+    "trigger": "保存为模板",
+    "savedTitle": "模板已保存",
+    "savedDesc": "“{{name}}”的当前配置现在是可复用的模板。",
+    "done": "完成",
+    "title": "将“{{name}}”保存为模板",
+    "desc": "将此应用的镜像、端口、环境变量、卷、命令、健康检查和限制捕获为一键模板，你或队友可以再次部署。密钥、数据库和 vault 中的值永远不会捕获，只保存键名。",
+    "nameLabel": "模板名称",
+    "descLabel": "描述（可选）",
+    "descPlaceholder": "说明此技术栈是什么，方便队友日后识别",
+    "cancel": "取消",
+    "saving": "保存中...",
+    "save": "保存模板",
+    "needValue_other": "{{count}} 个环境变量需要填写值"
   }
 }

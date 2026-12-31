@@ -317,5 +317,24 @@
     "addPassword": "为检查添加密码",
     "accept401": "将 401 视为正常",
     "accept401Note": "将 401 视为正常只能证明服务器有响应，不能证明应用正常运行。"
+  },
+  "duplicate": {
+    "action": "复制 {{name}}",
+    "name": "{{name}}（副本）",
+    "title": "{{name}} 的副本",
+    "secretsLost": "请求头的值和请求正文不会再次显示，因此副本不包含它们。请重新添加（API 和 WebSocket 在此处添加，HTTP 使用 CLI：monitors edit --header）。",
+    "newPingUrl": "副本会获得自己的 ping URL，保存时仅显示一次。原 URL 继续有效。"
+  },
+  "bulk": {
+    "pauseAll": "全部暂停",
+    "resumeAll": "全部恢复",
+    "pauseDescription": "将暂停的监控：{{count}}。恢复前不会检查或告警。",
+    "resumeRemembered": "将恢复的监控：{{count}}。仅恢复由“全部暂停”暂停的监控，其他保持暂停。",
+    "resumeEvery": "将恢复的监控：{{count}}。没有“全部暂停”的记录，因此恢复所有已暂停的监控。",
+    "pending": "处理中...",
+    "paused": "已暂停的监控：{{count}}",
+    "resumed": "已恢复的监控：{{count}}",
+    "failed": "失败的监控：{{count}}",
+    "failure": "{{name}}：{{message}}"
   }
 }

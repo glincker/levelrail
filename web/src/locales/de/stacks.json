@@ -268,7 +268,7 @@
     },
     "cli": {
       "title": "Über die CLI anwenden",
-      "hint": "Schreibt die Dateien in einen neuen Ordner und wendet sie dann als Stack an. Das Anwenden über das Dashboard ist noch nicht verfügbar."
+      "hint": "Schreibt die Dateien in einen neuen Ordner und wendet sie dann als Stack an."
     }
   },
   "unmanaged": {

@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -17,6 +16,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
@@ -41,7 +41,7 @@ var (
 
 	ssoSettingsFn atomic.Pointer[func() SSOSettings]
 
-	ssoRoleRe = regexp.MustCompile(`^[A-Za-z0-9+=,.@_-]{1,64}$`)
+	ssoRoleRe = lazyre.New(`^[A-Za-z0-9+=,.@_-]{1,64}$`)
 )
 
 // SSOSettings are the live tunables of the aws_sso path; the API layer feeds them from runtime settings.

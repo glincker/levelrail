@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_PromoteReplayFollowsEarlierDeploy(t *testing.T) {
@@ -91,8 +93,17 @@ func TestRun_PromoteReplayFollowsEarlierDeploy(t *testing.T) {
 
 type attemptsByApp map[string][]deployAttemptResource
 
-func (f attemptsByApp) ListDeployAttempts(_ context.Context, name string) ([]deployAttemptResource, error) {
-	return f[name], nil
+func (f attemptsByApp) ListDeployAttemptsPage(_ context.Context, name string, _ apiclient.DeployAttemptFilter) ([]deployAttemptResource, string, error) {
+	return f[name], "", nil
+}
+
+func (f attemptsByApp) GetDeploy(_ context.Context, name, id string) (deployAttemptResource, error) {
+	for _, a := range f[name] {
+		if a.ID == id {
+			return a, nil
+		}
+	}
+	return deployAttemptResource{}, fmt.Errorf("no attempt %q", id)
 }
 
 func (f attemptsByApp) GetDeployStatus(context.Context, string) ([]conditionResource, error) {

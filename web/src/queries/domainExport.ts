@@ -9,9 +9,10 @@ export interface DomainExport {
 async function fetchDomainExport(
   app: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainExport> {
   const params = new URLSearchParams({ app, domain })
-  const res = await fetch(`/api/v1/export?${params.toString()}`)
+  const res = await fetch(`/api/v1/export?${params.toString()}`, { signal })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -25,7 +26,7 @@ async function fetchDomainExport(
 export function domainExportQuery(app: string, domain: string) {
   return queryOptions({
     queryKey: ['domain-export', app, domain],
-    queryFn: () => fetchDomainExport(app, domain),
+    queryFn: ({ signal }) => fetchDomainExport(app, domain, signal),
     staleTime: 0,
   })
 }

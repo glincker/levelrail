@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { DeployFailureView } from './DeployFailureView'
 import type { DeployFailure } from '../types/deployFailure'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 const failure: DeployFailure = {
   code: 'build_failed',

@@ -11,5 +11,8 @@
   "loaded": "Loaded {{ref}}",
   "name": "App name",
   "port": "Container port",
-  "create": "Create app"
+  "create": "Create app",
+  "progress": "Uploading: {{percent}}%",
+  "processing": "Processing...",
+  "cancel": "Cancel"
 }

@@ -328,9 +328,25 @@
     "title": "{{name}} löschen?",
     "description": "Alle, denen sie zugewiesen ist, verlieren ihre Regeln. Das lässt sich nicht rückgängig machen.",
     "confirm": "Richtlinie löschen",
-    "deleted": "Richtlinie {{name}} gelöscht"
+    "deleted": "Richtlinie {{name}} gelöscht",
+    "deleting": "Wird gelöscht..."
   },
   "errors": {
     "generic": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut."
+  },
+  "createUser": {
+    "title": "Benutzer anlegen",
+    "subtitle": "Ein Konto mit lokalem Passwort und den unten gewählten Berechtigungen.",
+    "email": "E-Mail",
+    "emailPlaceholder": "z. B. teammate@example.com",
+    "displayName": "Anzeigename",
+    "displayNamePlaceholder": "Standard ist die E-Mail",
+    "password": "Passwort",
+    "emailRequired": "E-Mail ist erforderlich",
+    "passwordShort": "Das Passwort muss mindestens 8 Zeichen haben",
+    "abilitiesRequired": "Mindestens eine Berechtigung wählen",
+    "submit": "Benutzer anlegen",
+    "creating": "Wird angelegt...",
+    "created": "{{email}} wurde angelegt."
   }
 }

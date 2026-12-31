@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useBlocker } from '@tanstack/react-router'
@@ -235,6 +236,9 @@ export function ChannelReplacePanel({
             <p role="status" className="text-sm text-muted-foreground">
               {t('replaceChannel.checking')}
             </p>
+          ) : null}
+          {scan.isError ? (
+            <LoadError error={scan.error} onRetry={() => void scan.refetch()} />
           ) : null}
           {unused ? (
             <p className="text-sm">{t('replaceChannel.unused')}</p>

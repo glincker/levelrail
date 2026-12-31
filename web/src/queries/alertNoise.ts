@@ -161,7 +161,7 @@ function useAlertHistoryRequest(filter: AlertHistoryFilter) {
     ? `/api/v1/apps/${encodeURIComponent(filter.app)}/alert-history`
     : '/api/v1/alert-history'
   // before is exclusive: only entries strictly older than it come back.
-  const fetchPage = (before?: string) => {
+  const fetchPage = (before?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams()
     if (scope) withScope(params, scope)
     if (filter.outcome) params.set('outcome', filter.outcome)
@@ -171,6 +171,7 @@ function useAlertHistoryRequest(filter: AlertHistoryFilter) {
     return request<AlertHistoryEntry[]>(
       `${path}?${params.toString()}`,
       'list alert history',
+      { signal },
     )
   }
   return {
@@ -184,7 +185,7 @@ export function useAlertHistory(filter: AlertHistoryFilter) {
   const { queryKey, fetchPage } = useAlertHistoryRequest(filter)
   return useQuery({
     queryKey,
-    queryFn: () => fetchPage(),
+    queryFn: ({ signal }) => fetchPage(undefined, signal),
     refetchInterval: () => topicPollMs('steady', 'inbox'),
   })
 }
@@ -194,7 +195,7 @@ export function useAlertHistoryPages(filter: AlertHistoryFilter) {
   const { queryKey, limit, fetchPage } = useAlertHistoryRequest(filter)
   return useInfiniteQuery({
     queryKey: [...queryKey, 'pages'],
-    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    queryFn: ({ pageParam, signal }) => fetchPage(pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.length < limit ? undefined : last[last.length - 1]?.at,

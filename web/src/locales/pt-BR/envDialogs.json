@@ -123,5 +123,42 @@
       "auto_promote_production_source": "A promoção automática funciona apenas para apps fora de produção.",
       "auto_promote_credential": "Este acesso não pode promover sozinho. Use uma conta de usuário ou um token que possa implantar os dois apps."
     }
+  },
+  "paste": {
+    "trigger": "Colar .env",
+    "description": "Cole texto no formato .env ou carregue um arquivo .env. Comentários, o prefixo export, aspas e valores de várias linhas são aceitos. Revise a prévia e importe as linhas. Depois clique em Salvar variáveis para aplicá-las.",
+    "drop": "Arraste um arquivo .env aqui ou",
+    "browse": "Procurar arquivo",
+    "upload": "Enviar arquivo .env",
+    "content": "Colar conteúdo .env",
+    "noPairs": "Nenhum par chave=valor encontrado em {{name}}.",
+    "readError": "Não foi possível ler {{name}}.",
+    "preview": "Prévia da importação",
+    "key": "Chave",
+    "value": "Valor",
+    "result": "Resultado",
+    "status": {
+      "new": "Novo",
+      "changed": "Alterado",
+      "unchanged": "Sem alteração",
+      "kept": "Mantido o atual"
+    },
+    "countNew_one": "{{count}} novo",
+    "countNew_other": "{{count}} novos",
+    "countChanged_one": "{{count}} alterado",
+    "countChanged_other": "{{count}} alterados",
+    "countUnchanged_one": "{{count}} sem alteração",
+    "countUnchanged_other": "{{count}} sem alterações",
+    "conflict": "Tratamento de conflitos",
+    "overwrite": "Substituir valores alterados",
+    "keep": "Manter valores atuais",
+    "cancel": "Cancelar",
+    "import": "Importar"
+  },
+  "activity": {
+    "title": "Atividade recente",
+    "description": "Alterações de configuração deste app, das mais recentes às mais antigas. Veja <auditLink>Configurações &gt; Log de auditoria</auditLink> para o histórico completo de todos os recursos.",
+    "updated": "Configuração atualizada",
+    "empty": "Nenhuma alteração de configuração registrada ainda."
   }
 }

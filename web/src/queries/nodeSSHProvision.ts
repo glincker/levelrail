@@ -4,12 +4,16 @@ import {
   type SSHNodeProvisionResource,
   type SSHProvisionPreflightResource,
 } from '../types/nodeSSHProvision'
-import { apiRequest } from '../lib/apiRequest'
+import { apiRequest, readSignal } from '../lib/apiRequest'
+import { parseError, type NodeSSHHostKey } from './nodeSSHHostKey'
+import { useApiMutation } from './useApiMutation'
 
 export const sshNodeProvisionKeys = {
   all: ['ssh-node-provisions'] as const,
   list: () => [...sshNodeProvisionKeys.all, 'list'] as const,
   detail: (id: string) => [...sshNodeProvisionKeys.all, 'detail', id] as const,
+  hostKey: (id: string) =>
+    [...sshNodeProvisionKeys.all, 'host-key', id] as const,
 }
 
 // CreateSSHNodeProvisionInput mirrors internal/api's
@@ -146,5 +150,37 @@ export function visibleSSHInstalls(
     seen.add(row.name)
     if (row.status === 'ready') return false
     return !(row.status === 'failed' && nodeNames.has(row.name))
+  })
+}
+
+const hostKeyUrl = (id: string) =>
+  `/api/v1/ssh-node-provisions/${encodeURIComponent(id)}/host-key`
+
+export function useSSHProvisionHostKey(id: string) {
+  return useQuery({
+    queryKey: sshNodeProvisionKeys.hostKey(id),
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const res = await fetch(hostKeyUrl(id), { signal: readSignal(signal) })
+      if (res.status === 404) return null
+      if (!res.ok) return parseError(res)
+      return (await res.json()) as NodeSSHHostKey
+    },
+  })
+}
+
+export function useAcceptSSHProvisionHostKey(id: string) {
+  return useApiMutation<NodeSSHHostKey, string>({
+    meta: { errorToast: false },
+    invalidate: [sshNodeProvisionKeys.hostKey(id)],
+    fn: async (fingerprint) => {
+      const res = await fetch(`${hostKeyUrl(id)}/accept`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fingerprint }),
+      })
+      if (!res.ok) return parseError(res)
+      return (await res.json()) as NodeSSHHostKey
+    },
   })
 }

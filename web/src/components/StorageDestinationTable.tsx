@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { formatSize as formatBytes } from '../lib/format'
 import { useState, type ReactNode } from 'react'
 import {
@@ -41,9 +42,14 @@ import type { StorageDestination, StorageProbeResult } from '../types/storage'
 
 function describeProbe(result: StorageProbeResult): string {
   const steps = result.steps
-    .map((s) => `${s.name}: ${s.ok ? 'ok' : 'failed'}`)
+    .map(
+      (s) =>
+        `${s.name}: ${s.ok ? i18n.t('settings:storageDestinations.probe.ok') : i18n.t('settings:storageDestinations.probe.failed')}`,
+    )
     .join(', ')
-  return result.ok ? steps : `${result.message ?? 'failed'} (${steps})`
+  return result.ok
+    ? steps
+    : `${result.message ?? i18n.t('settings:storageDestinations.probe.failed')} (${steps})`
 }
 
 function TestButton({ dest }: { dest: StorageDestination }) {
@@ -74,7 +80,9 @@ function TestButton({ dest }: { dest: StorageDestination }) {
             },
             onError: (error) => {
               toast.add({
-                title: `"${dest.name}" could not be tested.`,
+                title: t('storageDestinations.testFailed', {
+                  name: dest.name,
+                }),
                 description: error.message,
                 type: 'error',
               })
@@ -83,7 +91,9 @@ function TestButton({ dest }: { dest: StorageDestination }) {
         }}
       >
         <PlugGlassIcon className="size-5" aria-hidden="true" />
-        {test.isPending ? 'Testing...' : 'Test'}
+        {test.isPending
+          ? t('storageDestinations.testing')
+          : t('storageDestinations.testButton')}
       </Button>
       {failed ? (
         <StorageTestResultDialog
@@ -123,17 +133,18 @@ function DeleteButton({ dest }: { dest: StorageDestination }) {
       trigger={
         <DialogTrigger render={<Button variant="destructive" size="sm" />}>
           <TrashGlassIcon className="size-5" aria-hidden="true" />
-          Delete
+          {t('storageDestinations.delete')}
         </DialogTrigger>
       }
       focusBody
     >
       <div className="grid gap-4">
         <ModalHeader>
-          <DialogTitle>Delete &ldquo;{dest.name}&rdquo;?</DialogTitle>
+          <DialogTitle>
+            {t('storageDestinations.deleteTitle', { name: dest.name })}
+          </DialogTitle>
           <DialogDescription>
-            This removes the connection. Objects already in the bucket are not
-            deleted. Log archive policies using it must be removed first.
+            {t('storageDestinations.deleteBody')}
           </DialogDescription>
         </ModalHeader>
         <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -175,7 +186,7 @@ function DeleteButton({ dest }: { dest: StorageDestination }) {
               setOpen(false)
             }}
           >
-            Cancel
+            {t('storageDestinations.cancel')}
           </Button>
           <Button
             type="button"
@@ -186,14 +197,18 @@ function DeleteButton({ dest }: { dest: StorageDestination }) {
                 onSuccess: () => {
                   setOpen(false)
                   toast.add({
-                    title: `"${dest.name}" disconnected.`,
+                    title: t('storageDestinations.disconnected', {
+                      name: dest.name,
+                    }),
                     type: 'success',
                   })
                 },
               })
             }}
           >
-            {del.isPending ? 'Deleting...' : 'Delete'}
+            {del.isPending
+              ? t('storageDestinations.deleting')
+              : t('storageDestinations.delete')}
           </Button>
         </ModalFooter>
       </div>
@@ -224,14 +239,14 @@ export function StorageDestinationTable({
     {
       id: 'name',
       primary: true,
-      header: 'Name',
+      header: t('storageDestinations.columnName'),
       cell: (d) => (
         <span className="font-medium text-foreground">{d.name}</span>
       ),
     },
     {
       id: 'provider',
-      header: 'Provider',
+      header: t('storageDestinations.columnProvider'),
       priority: 2,
       cell: (d) =>
         d.preset === 'agent' ? (
@@ -252,7 +267,7 @@ export function StorageDestinationTable({
     },
     {
       id: 'bucket',
-      header: 'Bucket',
+      header: t('storageDestinations.columnBucket'),
       cell: (d) => (
         <span className="text-muted-foreground">
           {d.kind === 'agent'
@@ -266,7 +281,7 @@ export function StorageDestinationTable({
     },
     {
       id: 'location',
-      header: 'Region / endpoint',
+      header: t('storageDestinations.columnRegion'),
       priority: 3,
       cell: (d) => (
         <div className="flex flex-col gap-0.5 text-muted-foreground">
@@ -335,7 +350,7 @@ export function StorageDestinationTable({
     },
     {
       id: 'policies',
-      header: 'Archive policies',
+      header: t('storageDestinations.columnPolicies'),
       priority: 3,
       cell: (d) => (
         <span className="text-muted-foreground">{d.archive_policies}</span>

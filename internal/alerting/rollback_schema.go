@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbschema"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -15,20 +16,12 @@ type schemaChangeReader interface {
 	ListDatabaseSchemaChanges(ctx context.Context, database string, limit int) ([]store.DatabaseSchemaChange, error)
 }
 
-// JudgeSchemaChanges counts the recorded changes since app's release that may break it. internal/api
-// registers it, so this package does not carry the schema judge to everything that imports it.
-var JudgeSchemaChanges func(rows []store.DatabaseSchemaChange, app string, since, next time.Time) (int, error)
-
 // rollbackSchemaWarning says from stored history alone whether the release of image may break against
 // app's databases. It never blocks a rollback, and carries counts only since it leaves the server.
 func rollbackSchemaWarning(ctx context.Context, st AutoRollbackStore, svc store.DesiredService, attempts []store.DeployAttempt, image string, logger *slog.Logger) string {
 	// ref: 3f49a0d2ad50
 	history, ok := st.(schemaChangeReader)
 	if !ok {
-		return ""
-	}
-	if JudgeSchemaChanges == nil {
-		logger.Warn("alerting: auto-rollback: schema history not judged, no judge registered", slog.String("name", svc.Name))
 		return ""
 	}
 	var since time.Time
@@ -60,16 +53,20 @@ func rollbackSchemaWarning(ctx context.Context, st AutoRollbackStore, svc store.
 	changes, databases := 0, 0
 	for database := range linked {
 		rows, err := history.ListDatabaseSchemaChanges(ctx, database, rollbackSchemaRows)
-		var breaking int
+		var recorded []dbschema.Recorded
 		if err == nil {
-			breaking, err = JudgeSchemaChanges(rows, svc.Name, since, next)
+			list := make([]dbschema.HistoryRow, 0, len(rows))
+			for _, r := range rows {
+				list = append(list, dbschema.HistoryRow{At: r.At, Changes: r.Changes, Deploys: r.Deploys})
+			}
+			recorded, _, err = dbschema.SinceRelease(list, svc.Name, since, next)
 		}
 		if err != nil {
 			logger.Warn("alerting: auto-rollback: schema history unreadable", slog.String("name", svc.Name), slog.String("database", database), slog.String("error", err.Error()))
 			continue
 		}
-		if breaking > 0 {
-			changes += breaking
+		if _, breaks := dbschema.Judge(dbschema.Facts{Changes: recorded}); len(breaks) > 0 {
+			changes += len(breaks)
 			databases++
 		}
 	}

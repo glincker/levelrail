@@ -53,8 +53,6 @@
     "clear": "Borrar selección"
   },
   "dialog": {
-    "addTitle": "Agregar una etiqueta a {{count}} recursos",
-    "removeTitle": "Quitar una etiqueta de {{count}} recursos",
     "description": "Primero revisa una vista previa del cambio. No se escribe nada hasta que lo apliques.",
     "tagLabel": "Etiqueta",
     "tagPlaceholder": "team:shop",
@@ -68,7 +66,12 @@
     "summaryDry": "Vista previa: {{would}} cambiarían, {{skipped}} ya están como se pidió, {{blocked}} bloqueados.",
     "summaryDone": "Listo: {{done}} cambiados, {{skipped}} ya estaban como se pidió, {{blocked}} bloqueados.",
     "failed": "No se pudo previsualizar ni aplicar el cambio.",
-    "doneToast": "Etiqueta {{tag}} actualizada en {{count}} recursos"
+    "addTitle_one": "Agregar una etiqueta a {{count}} recurso",
+    "addTitle_other": "Agregar una etiqueta a {{count}} recursos",
+    "removeTitle_one": "Quitar una etiqueta de {{count}} recurso",
+    "removeTitle_other": "Quitar una etiqueta de {{count}} recursos",
+    "doneToast_one": "Etiqueta {{tag}} actualizada en {{count}} recurso",
+    "doneToast_other": "Etiqueta {{tag}} actualizada en {{count}} recursos"
   },
   "appAction": {
     "restart": "Reiniciar aplicaciones",

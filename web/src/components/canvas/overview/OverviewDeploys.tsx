@@ -28,9 +28,14 @@ const TONES: Partial<Record<DeploymentStatus, Tone>> = {
   held: 'warning',
 }
 
-async function fetchSummary(project: string): Promise<DeploymentsSummary> {
+async function fetchSummary(
+  project: string,
+  signal?: AbortSignal,
+): Promise<DeploymentsSummary> {
   const params = new URLSearchParams({ project })
-  const res = await fetch(`/api/v1/deployments/summary?${params.toString()}`)
+  const res = await fetch(`/api/v1/deployments/summary?${params.toString()}`, {
+    signal,
+  })
   if (!res.ok)
     throw new ApiError(
       res.status,
@@ -78,13 +83,14 @@ export function OverviewDeploys({ projectId }: { projectId: string }) {
   const t = useUntypedNamespaceT('canvas')
   const summary = useQuery({
     queryKey: ['deployments', 'overview-summary', projectId],
-    queryFn: () => fetchSummary(projectId),
+    queryFn: ({ signal }) => fetchSummary(projectId, signal),
     refetchInterval: REFRESH_MS,
     retry: false,
   })
   const recent = useQuery({
     queryKey: ['deployments', 'overview-recent', projectId],
-    queryFn: () => fetchDeploymentPage(EMPTY_FILTERS, '', projectId),
+    queryFn: ({ signal }) =>
+      fetchDeploymentPage(EMPTY_FILTERS, '', projectId, signal),
     refetchInterval: REFRESH_MS,
     retry: false,
   })

@@ -156,7 +156,7 @@ export function HeroActions({
             <Button
               size="icon-lg"
               className="h-10 w-9 rounded-l-none border-l border-primary-foreground/25"
-              aria-label="More deploy options"
+              aria-label={t('heroUi.moreDeploy')}
             >
               <ChevronDownGlassIcon size="1.4em" aria-hidden="true" />
             </Button>
@@ -165,8 +165,8 @@ export function HeroActions({
             {
               id: 'redeploy',
               label: actions.redeploying
-                ? 'Redeploying...'
-                : 'Redeploy current',
+                ? t('heroUi.redeploying')
+                : t('heroUi.redeployCurrent'),
               icon: <RotateCwGlassIcon size="1.4em" />,
               disabled: actions.redeploying,
               onSelect: actions.redeploy,
@@ -176,20 +176,20 @@ export function HeroActions({
               : [
                   {
                     id: 'deploy-image',
-                    label: 'Deploy image...',
+                    label: t('heroUi.deployImage'),
                     icon: <RocketGlassIcon size="1.4em" />,
                     onSelect: () => onDeploy('existing-image'),
                   },
                   {
                     id: 'build-source',
-                    label: 'Build from source...',
+                    label: t('heroUi.buildSource'),
                     icon: <GitBranchGlassIcon size="1.4em" />,
                     onSelect: () => onDeploy('build-from-source'),
                   },
                 ]),
             {
               id: 'rollback',
-              label: 'Rollback...',
+              label: t('heroUi.rollback'),
               icon: <UndoGlassIcon size="1.4em" />,
               onSelect: actions.goToDeploys,
             },
@@ -203,7 +203,7 @@ export function HeroActions({
             variant="ghost"
             size="icon-lg"
             className="size-10"
-            aria-label="More actions"
+            aria-label={t('heroUi.moreActions')}
           >
             <EllipsisGlassIcon size="1.4em" aria-hidden="true" />
           </Button>
@@ -234,10 +234,10 @@ export function HeroActions({
                 {
                   id: 'toggle',
                   label: app.suspended
-                    ? 'Start'
+                    ? t('heroUi.start')
                     : actions.stopping
-                      ? 'Stopping...'
-                      : 'Stop',
+                      ? t('heroUi.stopping')
+                      : t('heroUi.stop'),
                   icon: app.suspended ? (
                     <PlayGlassIcon size="1.4em" />
                   ) : (
@@ -267,7 +267,7 @@ export function HeroActions({
           },
           {
             id: 'copy-url',
-            label: 'Copy URL',
+            label: t('heroUi.copyUrl'),
             icon: <CopyGlassIcon size="1.4em" />,
             disabled: !url,
             onSelect: actions.copyUrl,
@@ -280,25 +280,25 @@ export function HeroActions({
           },
           {
             id: 'promote',
-            label: 'Promote...',
+            label: t('heroUi.promote'),
             icon: <RocketGlassIcon size="1.4em" />,
             onSelect: () => setPromoteOpen(true),
           },
           {
             id: 'clone',
-            label: 'Clone...',
+            label: t('heroUi.clone'),
             icon: <CopyGlassIcon size="1.4em" />,
             onSelect: () => setCloneOpen(true),
           },
           {
             id: 'save-as-template',
-            label: 'Save as template...',
+            label: t('heroUi.saveTemplate'),
             icon: <PackageGlassIcon size="1.4em" />,
             onSelect: () => setSaveAsTemplateOpen(true),
           },
           {
             id: 'delete',
-            label: 'Delete...',
+            label: t('heroUi.delete'),
             icon: <TrashGlassIcon size="1.4em" />,
             tone: 'danger',
             onSelect: () => setDeleteOpen(true),

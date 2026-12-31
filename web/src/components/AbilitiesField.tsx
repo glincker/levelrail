@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Field,
@@ -26,9 +27,10 @@ export function AbilitiesField({
   onChange: (next: Ability[]) => void
   error?: { message?: string }
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   return (
     <Field>
-      <FieldLabel>Abilities</FieldLabel>
+      <FieldLabel>{tp('more.abilities')}</FieldLabel>
       <div className="space-y-2">
         {ABILITY_OPTIONS.map((option) => {
           const rootSelected = value.includes('root')

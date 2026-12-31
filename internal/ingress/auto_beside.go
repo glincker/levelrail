@@ -115,6 +115,18 @@ func LoadAutoBesideRules(ctx context.Context, src any, now time.Time) (AutoBesid
 		},
 		func() error {
 			return protectRows(r, src, func(s interface {
+				ListDomainKeyGates(context.Context) ([]store.DomainKeyGate, error)
+			}) ([]store.DomainKeyGate, error) {
+				return s.ListDomainKeyGates(ctx)
+			}, func(x store.DomainKeyGate) string {
+				if !x.Enabled {
+					return ""
+				}
+				return x.Domain
+			})
+		},
+		func() error {
+			return protectRows(r, src, func(s interface {
 				ActiveHubProtectedHosts(context.Context) ([]string, error)
 			}) ([]string, error) {
 				return s.ActiveHubProtectedHosts(ctx)

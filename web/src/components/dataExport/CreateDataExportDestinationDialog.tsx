@@ -53,6 +53,7 @@ import {
   parseExportPaste,
   type ExportPaste,
 } from './exportPaste'
+import { SetupLink } from '@/components/SetupLink'
 
 const OTLP_KINDS = new Set<DataExportKind>([
   'logs_otlp',
@@ -361,7 +362,11 @@ export function CreateDataExportDestinationDialog({
                         </Select>
                         {targets.length === 0 ? (
                           <FieldDescription>
-                            {t('form.storageTargetNone')}
+                            {t('form.storageTargetNone')}{' '}
+                            <SetupLink
+                              to="/settings/storage"
+                              labelKey="addStorage"
+                            />
                           </FieldDescription>
                         ) : null}
                       </Field>

@@ -283,6 +283,29 @@
         "heartbeat": "Heartbeat",
         "checks": "Checks"
       }
+    },
+    "actions": {
+      "redeploying": "Redeploying {{app}}",
+      "rollingBack": "Rolling back {{app}}",
+      "redeploy": "Redeploy",
+      "rollback": "Rollback",
+      "deploys": "Deploys",
+      "restartLabel": "Restart {{name}}",
+      "restarting": "Restarting {{name}}",
+      "restartingShort": "Restarting...",
+      "restart": "Restart",
+      "viewLogsFor": "View logs for {{name}}",
+      "viewLogs": "View logs",
+      "deploysFor": "Deploys for {{name}}",
+      "openNodeLabel": "Open node {{id}}",
+      "openNode": "Open node",
+      "openDomains": "Open domains",
+      "openSystemStatus": "Open system status"
+    },
+    "severity": {
+      "critical": "critical",
+      "warning": "warning",
+      "info": "info"
     }
   },
   "history": {
@@ -325,5 +348,22 @@
     "approvedBody": "Return to your terminal to continue.",
     "deniedTitle": "Sign-in denied",
     "deniedBody": "The command line was not signed in."
+  },
+  "deviceTable": {
+    "justNow": "just now",
+    "secondsAgo": "{{n}}s ago",
+    "minutesAgo": "{{n}}m ago",
+    "hoursAgo": "{{n}}h ago",
+    "expiring": "expiring",
+    "seconds": "{{n}}s",
+    "minutes": "{{n}}m",
+    "code": "Code",
+    "device": "Device",
+    "from": "From",
+    "requested": "Requested",
+    "expires": "Expires",
+    "unknownDevice": "Unknown device",
+    "denied": "Denied login for \"{{name}}\".",
+    "deny": "Deny"
   }
 }

@@ -399,11 +399,11 @@ func (rt *Router) failedAttemptSince(ctx context.Context, services []store.Desir
 		return ""
 	}
 	for _, s := range services {
-		list, err := rt.deployAttempts.ListDeployAttempts(ctx, s.Name)
-		if err != nil || len(list) == 0 {
+		a, err := rt.newestDeployAttempt(ctx, s.Name)
+		if err != nil || a == nil {
 			continue
 		}
-		if a := list[0]; a.Status == store.DeployAttemptStatusFailed && !a.StartedAt.Before(since) {
+		if a.Status == store.DeployAttemptStatusFailed && !a.StartedAt.Before(since) {
 			return s.Name
 		}
 	}

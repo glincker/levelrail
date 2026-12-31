@@ -93,7 +93,7 @@ export function EditFileDialog({
   const t = useUntypedNamespaceT('containerManager')
   const file = useQuery({
     queryKey: ['container-file-text', app, path],
-    queryFn: () => fetchContainerFileText(app, path),
+    queryFn: ({ signal }) => fetchContainerFileText(app, path, signal),
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,

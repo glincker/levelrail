@@ -192,3 +192,25 @@ func TestTemplates_TagBackfill(t *testing.T) {
 		t.Fatalf("%d templates carry tags, want at least 20", tagged)
 	}
 }
+
+func TestRender_DomainDefaultGivesWayToOperatorValue(t *testing.T) {
+	m := Manifest{
+		ID:      "x",
+		Env:     []EnvPrompt{{Key: "PUBLIC_URL", Default: "http://localhost:8000"}},
+		Compose: "services:\n  x:\n    image: x:1\n    environment:\n      PUBLIC_URL: a,${SERVICE_URL_X:-${PUBLIC_URL}}\n",
+	}
+	for value, want := range map[string]string{
+		"":                        "PUBLIC_URL: a,${SERVICE_URL_X:-http://localhost:8000}",
+		"http://localhost:8000":   "PUBLIC_URL: a,${SERVICE_URL_X:-http://localhost:8000}",
+		"https://git.example.com": "PUBLIC_URL: a,https://git.example.com",
+	} {
+		in := InstallInput{}
+		if value != "" {
+			in.Env = map[string]string{"PUBLIC_URL": value}
+		}
+		got, err := m.Render(in, false)
+		if err != nil || !strings.Contains(got, want) {
+			t.Errorf("Render(%q) = %q, %v; want %q", value, got, err, want)
+		}
+	}
+}

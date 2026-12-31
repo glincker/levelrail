@@ -1080,6 +1080,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/tracking/connections/{id}/test":                                           "root only: the connection holds an organization wide API key, no per team or per app reach",
 	"DELETE /api/v1/network-devices/{id}":                                                   "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleDeleteNetworkDevice",
 	"PUT /api/v1/network-devices/{id}":                                                      "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleUpdateNetworkDevice",
+	"DELETE /api/v1/terminal-recordings/{id}":                                               "root only: handler answers 404 for an app the caller is denied: handleDeleteTerminalRecording",
 	"DELETE /api/v1/server-links/{id}":                                                      "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleRevokeServerLink",
 	"GET /api/v1/server-links/{id}":                                                         "requireAbility(AbilityReadSensitive), instance level resource with no app or database scope: handleGetServerLink",
 	"GET /api/v1/server-links/{id}/status":                                                  "requireAbility(AbilityReadSensitive), instance level resource with no app or database scope: handleGetServerLinkStatus",

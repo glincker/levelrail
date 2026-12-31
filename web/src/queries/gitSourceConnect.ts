@@ -4,7 +4,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import type { GitSourceBuildType } from '../types/gitSource'
 
@@ -63,6 +62,7 @@ export async function fetchGitSourcePlan(
   repoUrl: string,
   branch: string,
   connectionId = '',
+  signal?: AbortSignal,
 ): Promise<GitSourcePlan> {
   return apiRequest<GitSourcePlan>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/plan`,
@@ -74,6 +74,7 @@ export async function fetchGitSourcePlan(
         ...(connectionId ? { connection_id: connectionId } : {}),
       },
       fallbackMessage: 'plan git source failed',
+      signal,
     },
   )
 }
@@ -87,7 +88,8 @@ export function gitSourcePlanOptions(
 ) {
   return queryOptions({
     queryKey: gitSourceConnectKeys.plan(name, repoUrl, branch, connectionId),
-    queryFn: () => fetchGitSourcePlan(name, repoUrl, branch, connectionId),
+    queryFn: ({ signal }) =>
+      fetchGitSourcePlan(name, repoUrl, branch, connectionId, signal),
     retry: false,
   })
 }
@@ -115,21 +117,14 @@ export async function deployGitSource(
   name: string,
   branch?: string,
 ): Promise<GitSourceDeployResult> {
-  const res = await fetch(
+  return apiRequest<GitSourceDeployResult>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/deploy`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(branch ? { branch } : {}),
+      body: branch ? { branch } : {},
+      fallbackMessage: 'start deploy failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `start deploy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourceDeployResult
 }
 
 export function useDeployGitSource(name: string) {

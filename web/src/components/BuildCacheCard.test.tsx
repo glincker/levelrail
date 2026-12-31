@@ -99,6 +99,9 @@ describe('BuildCacheCard', () => {
     expect(
       await screen.findByText('No storage destination yet'),
     ).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: 'Add storage' }),
+    ).toHaveAttribute('href', '/settings/storage')
   })
 
   it('reports that build cache is not configured on a 501', async () => {

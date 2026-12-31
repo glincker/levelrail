@@ -1,3 +1,5 @@
+import { ApiError } from '@/lib/apiError'
+import { LoadError } from '@/components/LoadError'
 import {
   lazy,
   Suspense,
@@ -39,7 +41,8 @@ const KeepFilesDialog = lazy(() => import('./KeepFilesDialog'))
 export default function UnsavedDataCard({ appName }: { appName: string }) {
   const { t } = useTranslation('unsavedData')
   const client = useQueryClient()
-  const { data } = useUnsavedData(appName)
+  const unsaved = useUnsavedData(appName)
+  const data = unsaved.data
   const [open, setOpen] = useState(false)
   const again = useMutation({
     mutationFn: () => fetchUnsavedData(appName, true),
@@ -58,6 +61,18 @@ export default function UnsavedDataCard({ appName }: { appName: string }) {
     before.current = state
   }, [state, client, appName])
 
+  if (
+    unsaved.isError &&
+    !data &&
+    !(
+      unsaved.error instanceof ApiError &&
+      [403, 404, 501].includes(unsaved.error.status)
+    )
+  ) {
+    return (
+      <LoadError error={unsaved.error} onRetry={() => void unsaved.refetch()} />
+    )
+  }
   if (!data?.status) return null
   const found = data.status === 'found'
   if (data.status === 'none' && !data.run && !open) return null

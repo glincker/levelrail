@@ -1,0 +1,22 @@
+{
+  "connection": {
+    "title": "Não foi possível acessar o plano de controle. Tentando novamente...",
+    "checking": "Verificando a conexão.",
+    "attempts": "Tentativas de reconexão até agora: {{attempt}}. As atualizações ao vivo ficam pausadas até ele voltar.",
+    "retry": "Tentar agora",
+    "dismiss": "Ocultar por enquanto"
+  },
+  "tags": {
+    "button": "Tags",
+    "clear": "Limpar filtro"
+  },
+  "grafana": {
+    "view": "Ver no Grafana"
+  },
+  "projectsTree": {
+    "expandProjects": "Expandir projetos",
+    "collapseProjects": "Recolher projetos",
+    "expandNamed": "Expandir {{name}}",
+    "collapseNamed": "Recolher {{name}}"
+  }
+}

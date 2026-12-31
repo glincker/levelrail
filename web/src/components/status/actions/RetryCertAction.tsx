@@ -7,13 +7,23 @@ import { useRefreshFeed } from './useRefreshFeed'
 
 /** Asks again for a domain's first certificate. */
 export function RetryCertAction({ feed }: FixActionProps) {
-  const isRoot = useIsRoot()
   const app = feed.params?.app
-  if (!isRoot || !app) return null
-  return <Retry app={app} domain={feed.subject} />
+  return app ? <RetryCert app={app} domain={feed.subject} /> : null
 }
 
-function Retry({ app, domain }: { app: string; domain: string }) {
+interface RetryCertProps {
+  app: string
+  domain: string
+  onSettled?: () => void
+}
+
+/** The retry button for one app domain, shown to root only. */
+export function RetryCert(props: RetryCertProps) {
+  const isRoot = useIsRoot()
+  return isRoot ? <Retry {...props} /> : null
+}
+
+function Retry({ app, domain, onSettled }: RetryCertProps) {
   const { t } = useTranslation('statusFix')
   const renew = useRenewDomainCertificate(app, domain)
   const refresh = useRefreshFeed()
@@ -24,7 +34,12 @@ function Retry({ app, domain }: { app: string; domain: string }) {
         writeAction
         disabled={renew.isPending}
         onClick={() => {
-          renew.mutate(undefined, { onSettled: refresh })
+          renew.mutate(undefined, {
+            onSettled: () => {
+              refresh()
+              onSettled?.()
+            },
+          })
         }}
       >
         {renew.isPending ? t('retryCert.pending') : t('retryCert.button')}

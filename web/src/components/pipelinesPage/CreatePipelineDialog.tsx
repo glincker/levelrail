@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Summary } from '@/components/ui/summary'
 import { useId, useState } from 'react'
 import { useNavigate, Link } from '@tanstack/react-router'
@@ -183,7 +184,10 @@ export default function CreatePipelineDialog({
               <FieldProblem problem={nameProblem} />
             </div>
           </div>
-          {!apps.isLoading && options.length === 0 ? (
+          {apps.isError && !apps.data ? (
+            <LoadError error={apps.error} onRetry={() => void apps.refetch()} />
+          ) : null}
+          {!apps.isLoading && !apps.isError && options.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               <Link
                 to={scoped ? '/projects' : '/apps'}
