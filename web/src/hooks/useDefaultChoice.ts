@@ -18,6 +18,16 @@ export function rememberChoice(form: string, id: string): void {
   }
 }
 
+/** The only option, else the last one used on this form. */
+export function defaultChoiceOf(
+  form: string,
+  options: readonly { id: string }[],
+): string | undefined {
+  if (options.length === 1) return options[0]?.id
+  const last = lastChoice(form)
+  return options.some((o) => o.id === last) ? last : undefined
+}
+
 // Fills a required select that is still empty: the only option, else the last
 // one used on this form. Not for destructive dialogs.
 export function useDefaultChoice(
@@ -27,9 +37,7 @@ export function useDefaultChoice(
   onChoose: (id: string) => void,
   active = true,
 ): void {
-  const only = options.length === 1 ? options[0]?.id : undefined
-  const last = lastChoice(form)
-  const pick = only ?? (options.some((o) => o.id === last) ? last : undefined)
+  const pick = defaultChoiceOf(form, options)
   useEffect(() => {
     if (active && value === '' && pick) onChoose(pick)
   }, [active, value, pick, onChoose])

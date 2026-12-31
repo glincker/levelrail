@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ import {
   useSqliteMoveAction,
   useSqlitePlan,
 } from '../../queries/sqliteMove'
+import { volumeFilesQueryOptions } from '../../queries/volumeFiles'
 
 function Picker({
   id,
@@ -271,6 +273,29 @@ function MoveBody({ app, volumes }: { app: string; volumes: string[] }) {
   )
 }
 
+const SQLITE_FILE = /\.(db|sqlite|sqlite3)$/i
+
+// A volume that cannot be listed, or is listed only in part, may still hold one.
+function useMayHoldSqlite(app: string, volumes: string[], enabled: boolean) {
+  return useQueries({
+    queries: volumes.map((volume) => ({
+      ...volumeFilesQueryOptions(app, volume, ''),
+      retry: false,
+      enabled,
+    })),
+    combine: (results) =>
+      results.some(
+        (r) =>
+          r.isError ||
+          r.data?.truncated === true ||
+          (Array.isArray(r.data?.entries) &&
+            r.data.entries.some(
+              (e) => e.type !== 'dir' && SQLITE_FILE.test(e.name),
+            )),
+      ),
+  })
+}
+
 /** SqliteMoveCard offers to move an app's SQLite file into a managed Postgres. */
 export function SqliteMoveCard({
   app,
@@ -282,7 +307,10 @@ export function SqliteMoveCard({
   const { t } = useTranslation('sqliteMove')
   const { can } = useAbilities()
   const [open, setOpen] = useState(false)
-  if (volumes.length === 0 || !can('root')) return null
+  const allowed = can('root')
+  const found = useMayHoldSqlite(app, volumes, allowed)
+  // An open dialog stays mounted while the listing refetches.
+  if (!allowed || (!found && !open)) return null
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-md border border-border px-4 py-3">
       <BrandIcon name="postgres" className="size-6" aria-hidden="true" />

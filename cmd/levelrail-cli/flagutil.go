@@ -342,7 +342,7 @@ func parseAPIFlags(fs *flag.FlagSet, args []string, flags apiFlagPtrs, prog stri
 		format = outputJSON
 	}
 	structuredOutput = *flags.jsonOut || jsonFields != "" || format == outputJSON || format == outputNDJSON || format == outputYAML
-	if err := resolveRefFlags(prog, fs, structuredOutput, stderr); err != nil {
+	if err := resolveAllRefFlags(prog, fs, structuredOutput, stderr); err != nil {
 		return "", "", "", false, outputFlags{}, reportError(os.Stdout, stderr, structuredOutput, err), false
 	}
 	// --output json must report errors as JSON exactly like --json does.

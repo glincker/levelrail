@@ -346,6 +346,16 @@ func (rt *Router) handleSleepOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	out := sleepOverviewResource{Sleeping: []sleepOverviewApp{}, TopSavers: []sleepSaver{}}
 	now := time.Now()
+	var stats map[string]store.SleepStats
+	if s != nil {
+		names := make([]string, 0, len(rows))
+		for _, a := range rows {
+			if canRead(a.ServiceName) {
+				names = append(names, a.ServiceName)
+			}
+		}
+		stats = rt.overviewSleepStats(r.Context(), s, names, now)
+	}
 	for _, a := range rows {
 		if !canRead(a.ServiceName) {
 			continue
@@ -354,14 +364,7 @@ func (rt *Router) handleSleepOverview(w http.ResponseWriter, r *http.Request) {
 			since := a.Since
 			out.Sleeping = append(out.Sleeping, sleepOverviewApp{Name: a.ServiceName, Since: &since, IdleMinutes: a.IdleMinutes, MemoryLimitBytes: limits[a.ServiceName]})
 		}
-		if s == nil {
-			continue
-		}
-		st, err := s.GetSleepStats(r.Context(), a.ServiceName, now)
-		if err != nil {
-			rt.logger.Warn("api: sleep overview: stats failed", slog.String("app", a.ServiceName), slog.String("error", err.Error()))
-			continue
-		}
+		st := stats[a.ServiceName]
 		if st.AsleepSeconds7d == 0 {
 			continue
 		}

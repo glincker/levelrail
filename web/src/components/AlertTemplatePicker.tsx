@@ -18,6 +18,7 @@ import {
 } from '../queries/alertSetup'
 import { useAlertRules } from '../queries/alerts'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
+import { NoChannelsLink } from '@/components/NoChannelsLink'
 
 const PROFILES: AlertProfile[] = ['web', 'worker', 'database']
 
@@ -92,6 +93,11 @@ export function AlertTemplatePicker({
         <WandGlassIcon size="1.4em" />
         {apply.isPending ? t('template.applying') : t('template.apply')}
       </Button>
+      {!channel && channels.data?.length === 0 ? (
+        <p className="basis-full text-xs text-muted-foreground">
+          <NoChannelsLink />
+        </p>
+      ) : null}
       {templates.isError ? (
         <p className="basis-full text-xs text-muted-foreground">
           {t('template.listFailed')}

@@ -351,5 +351,13 @@ func (t ImageTrigger) holdIfLocked(ctx context.Context, updated store.DesiredSer
 	if err := t.Locks.SaveHeldBuild(ctx, id, updated, time.Now()); err != nil {
 		return "", fmt.Errorf("save held build: %w", err)
 	}
+	// A store that cannot re-read records no base.
+	if s, ok := t.Locks.(heldBaseStore); ok {
+		if base, err := t.reload(ctx, updated.Name); err == nil {
+			if err := s.SetHeldBuildBase(ctx, id, *base); err != nil {
+				return "", fmt.Errorf("save held build base: %w", err)
+			}
+		}
+	}
 	return id, nil
 }

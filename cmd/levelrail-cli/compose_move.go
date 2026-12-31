@@ -13,7 +13,7 @@ func runComposeMove(prog string, args []string, stdout, stderr io.Writer, lookup
 	var node string
 	var dryRun, cancel bool
 	cmd, code, ok := parseComposeCmd(prog, "compose move", "compose move <app> [--node N [--dry-run] | --cancel]   without flags: show the latest move", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
-		fs.StringVar(&node, "node", "", "target node id")
+		fs.StringVar(&node, "node", "", "target node id or name")
 		fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
 		fs.BoolVar(&cancel, "cancel", false, "stop the running move and put the stack back")
 	})

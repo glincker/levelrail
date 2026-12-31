@@ -17,6 +17,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useNodeListOptional } from '../queries/nodes'
 import { useCreateNodeStorageDestination } from '../queries/storage'
+import { SetupLink } from '@/components/SetupLink'
 
 const BYTES_PER_GB = 1_000_000_000
 
@@ -140,7 +141,8 @@ export function CreateNodeStorageDestinationDialog() {
               </Select>
               {nodes.length === 0 ? (
                 <FieldDescription>
-                  {t('storageDestinations.node.noNodes')}
+                  {t('storageDestinations.node.noNodes')}{' '}
+                  <SetupLink to="/nodes" labelKey="addServer" />
                 </FieldDescription>
               ) : null}
             </Field>

@@ -83,6 +83,37 @@ func (db *DB) SaveHeldBuild(ctx context.Context, deployID string, svc DesiredSer
 	return nil
 }
 
+// SetHeldBuildBase records the app row a held build was made from, so publishing
+// can tell the build's own env edits from env written while it was held.
+func (db *DB) SetHeldBuildBase(ctx context.Context, deployID string, base DesiredService) error {
+	raw, err := json.Marshal(base)
+	if err != nil {
+		return fmt.Errorf("store: marshal held build base %q: %w", deployID, err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE held_builds SET desired_json = json_set(desired_json, '$.HeldBase', json(?)) WHERE deploy_id = ?`,
+		string(raw), deployID); err != nil {
+		return fmt.Errorf("store: save held build base %q: %w", deployID, err)
+	}
+	return nil
+}
+
+// GetHeldBuildBase returns the recorded base of a held build, nil when none was.
+func (db *DB) GetHeldBuildBase(ctx context.Context, deployID string) (*DesiredService, error) {
+	var raw sql.NullString
+	err := db.QueryRowContext(ctx, `SELECT json_extract(desired_json, '$.HeldBase') FROM held_builds WHERE deploy_id = ?`, deployID).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && !raw.Valid) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("store: get held build base %q: %w", deployID, err)
+	}
+	var base DesiredService
+	if err := json.Unmarshal([]byte(raw.String), &base); err != nil {
+		return nil, fmt.Errorf("store: decode held build base %q: %w", deployID, err)
+	}
+	return &base, nil
+}
+
 // WaitingPublishLock is a lock with the builds held since the newest published one.
 type WaitingPublishLock struct {
 	PublishLock

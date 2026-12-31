@@ -66,6 +66,9 @@ describe('AlertingQuickSetupPrompt', () => {
 
     await screen.findByText(/connect a notification channel first/i)
     expect(
+      screen.getByRole('link', { name: 'Add a channel' }),
+    ).toBeInTheDocument()
+    expect(
       screen.getByRole('button', { name: /connect channel/i }),
     ).toBeInTheDocument()
     expect(

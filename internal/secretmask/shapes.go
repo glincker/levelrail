@@ -145,5 +145,25 @@ func RedactText(s string) string {
 	s = urlToken.ReplaceAllString(s, "${1}"+TextRedacted+"${2}")
 	s = secretFlag.ReplaceAllString(s, "${1}"+TextRedacted)
 	s = jsonSecret.ReplaceAllString(s, "${1}"+TextRedacted+"${2}")
-	return secretAssign.ReplaceAllString(s, "${1}${2}"+TextRedacted)
+	return redactAssignments(s)
+}
+
+// A plain word after "/path/secrets: " is an OS error ("permission denied"), not a value.
+var pathErrorWord = regexp.MustCompile(`^[a-z][a-z-]*:?$`)
+
+func redactAssignments(s string) string {
+	var b strings.Builder
+	last := 0
+	for _, m := range secretAssign.FindAllStringSubmatchIndex(s, -1) {
+		isPath := m[2] > 0 && s[m[2]-1] == '/' && strings.HasSuffix(s[m[2]:m[3]], "secrets") &&
+			strings.HasPrefix(s[m[4]:m[5]], ": ") && pathErrorWord.MatchString(s[m[6]:m[7]])
+		if isPath {
+			continue
+		}
+		b.WriteString(s[last:m[6]])
+		b.WriteString(TextRedacted)
+		last = m[1]
+	}
+	b.WriteString(s[last:])
+	return b.String()
 }

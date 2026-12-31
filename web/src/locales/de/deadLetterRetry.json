@@ -1,0 +1,4 @@
+{
+  "all": "Alle erneut versuchen ({{count}})",
+  "result": "{{sent}} gesendet, {{failed}} fehlgeschlagen"
+}

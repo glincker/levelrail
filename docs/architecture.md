@@ -192,7 +192,7 @@ Caddy runs inside the control plane process and is driven through its admin API.
 | Store and migrations | `internal/store/store.go`, `internal/store/migrate.go`, `internal/store/migrations` |
 | Secrets | `internal/secrets`, `internal/vault` |
 | Docker socket guard | `internal/dockerguard`, `test/execgate` |
-| Plugins and egress | `internal/plugin`, `internal/plugin/egress`, `cmd/levelrail/plugin_egress.go` |
+| Plugins and egress | `internal/plugin`, `internal/plugin/egress`, `internal/plugin/egressproxy`, `cmd/levelrail-egress` |
 | MCP server | `cmd/levelrail-mcp`, `internal/mcptools` |
 | Ingress | `internal/ingress` |
 | Builds | `internal/build`, `internal/deploy` |

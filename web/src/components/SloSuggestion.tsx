@@ -7,6 +7,7 @@ import { useCreateAlertRule } from '../queries/alerts'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import { DEFAULT_SLO_TARGET, useSloPreview } from '../queries/sloPreview'
 import type { AlertRule, SloConfig } from '../types/alerts'
+import { NoChannelsLink } from '@/components/NoChannelsLink'
 
 const DEFAULT_SLO: SloConfig = {
   objective: 'availability',
@@ -50,9 +51,18 @@ export function SloSuggestion({
       tone="info"
       icon={<TargetGlassIcon size="1.4em" />}
       title={t('slo.title', { target: DEFAULT_SLO_TARGET })}
-      detail={`${t('slo.detail', { target: DEFAULT_SLO_TARGET })}${
-        channelId ? '' : ` ${t('slo.noChannel')}`
-      }`}
+      detail={
+        <>
+          {t('slo.detail', { target: DEFAULT_SLO_TARGET })}
+          {channelId ? null : ` ${t('slo.noChannel')}`}
+          {!channelId && channels.data?.length === 0 ? (
+            <>
+              {' '}
+              <NoChannelsLink />
+            </>
+          ) : null}
+        </>
+      }
       actions={[
         {
           label: t('slo.create'),

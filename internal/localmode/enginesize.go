@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -18,8 +17,6 @@ import (
 const (
 	EnvEngineMinMemoryMiB = "APP_DEV_ENGINE_MIN_MEMORY_MIB"
 	EnvEngineMinCPUs      = "APP_DEV_ENGINE_MIN_CPUS"
-
-	maxEngineInfoBytes = 4 << 20
 
 	defaultEngineMinMemoryMiB = 3584
 	defaultEngineMinCPUs      = 2
@@ -79,7 +76,7 @@ func ReadEngineSize(ctx context.Context, sock string) (EngineSize, error) {
 		MemTotal int64
 		NCPU     int
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, maxEngineInfoBytes)).Decode(&info); err != nil {
+	if err := json.NewDecoder(resp.Body).Decode(&info); err != nil {
 		return EngineSize{}, fmt.Errorf("read engine info: %w", err)
 	}
 	return EngineSize{MemoryMiB: int(info.MemTotal / (1 << 20)), CPUs: info.NCPU}, nil

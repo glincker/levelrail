@@ -16,7 +16,7 @@ export interface SuggestionProps {
   tone?: Tone
   icon?: ReactNode
   title: string
-  detail?: string
+  detail?: ReactNode
   actions: SuggestionAction[]
   onDismiss?: () => void
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { SetupLink } from '@/components/SetupLink'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
@@ -240,6 +241,11 @@ export function RestoreToNewServerWizard({
                 </SelectContent>
               </Select>
             )}
+            {nodes.isSuccess && nodeList.length <= 1 ? (
+              <FieldHint>
+                <SetupLink to="/nodes" labelKey="addServer" />
+              </FieldHint>
+            ) : null}
           </Field>
           {restore.isError ? (
             <p role="alert" className="text-sm text-destructive">

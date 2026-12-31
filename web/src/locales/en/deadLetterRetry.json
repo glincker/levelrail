@@ -1,0 +1,4 @@
+{
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed"
+}

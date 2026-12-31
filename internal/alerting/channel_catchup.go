@@ -4,11 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/glincker/levelrail/internal/store"
 	"log/slog"
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/dbauthz"
 )
 
 // KindChannelCatchup is the history kind that claims the one summary of a repaired channel. It is not a user rule.
@@ -41,7 +42,7 @@ func (w *ChannelWatch) mayName(ctx context.Context, ch NotificationChannel, r Hi
 	}
 	rule := Rule{ID: r.RuleID, Kind: Kind(r.RuleKind), ResourceID: r.ResourceID}
 	// History keeps no owner of a database rule, so it comes from the rule; a deleted one is left out.
-	if strings.HasPrefix(r.ResourceID, store.DatabaseResourcePrefix) {
+	if strings.HasPrefix(r.ResourceID, dbauthz.ResourcePrefix) {
 		cur, err := w.store.GetRule(ctx, r.RuleID)
 		if err != nil {
 			w.logger.Warn("alerting: missed alert left out of summary", slog.String("channel_id", ch.ID), slog.String("error", err.Error()))

@@ -16,6 +16,11 @@ type PublishLocks interface {
 	SaveHeldBuild(ctx context.Context, deployID string, svc store.DesiredService, at time.Time) error
 }
 
+// heldBaseStore is implemented by lock stores that keep a held build's base row.
+type heldBaseStore interface {
+	SetHeldBuildBase(ctx context.Context, deployID string, base store.DesiredService) error
+}
+
 // WithPublishLocks makes builds of a locked app finish without becoming
 // live: the would-be desired state is saved as a held build instead.
 func WithPublishLocks(l PublishLocks) Option {
@@ -52,6 +57,11 @@ func (p *Pipeline) holdForLock(ctx context.Context, req Request, desired store.D
 	}
 	if err := p.locks.SaveHeldBuild(ctx, id, desired, time.Now()); err != nil {
 		return false, fmt.Errorf("save held build: %w", err)
+	}
+	if s, ok := p.locks.(heldBaseStore); ok && req.baseline != nil {
+		if err := s.SetHeldBuildBase(ctx, id, *req.baseline); err != nil {
+			return false, fmt.Errorf("save held build base: %w", err)
+		}
 	}
 	p.logger.Info("deploy: build held by publish lock", slog.String("service", req.ServiceName), slog.String("deploy_id", id))
 	return true, nil

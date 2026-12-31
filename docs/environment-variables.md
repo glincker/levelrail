@@ -2746,7 +2746,6 @@ Read by `levelrail-cli` on the Mac (the `vm` commands and `dev`).
 | `APP_VM_SOCKET_PATH_MAX` | `104` | Longest socket path used to choose the Lima folder. |
 | `APP_VM_UPGRADE_HEALTH_TIMEOUT` | `5m` | How long `vm upgrade` waits for the new server before rolling back. Stored at `vm init`. |
 | `APP_VM_UPGRADE_RESERVE_MIB` | `1024` | Disk space that must stay free in the VM after the upgrade backup. |
-| `APP_VM_ENABLED` | `on` | The `vm` commands are on. Set `off` to turn them off. |
 | `APP_VM_EXPERIMENTAL` | `off` | Set it to turn on the build-only node that `builder start` needs. |
 
 ## Internal and developer

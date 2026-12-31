@@ -30,6 +30,7 @@ import {
   type ExternalBackupRun,
   type ExternalBackupSchedule,
 } from '../../queries/externalDbBackups'
+import { SetupLink } from '@/components/SetupLink'
 
 const DEFAULT_CRON = '0 3 * * *'
 const DEFAULT_KEEP = 7
@@ -61,7 +62,12 @@ function ScheduleFields({
   const valid = target !== '' && cron.trim() !== '' && keepCount >= 0
 
   if (targets.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t('noTargets')}</p>
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('noTargets')}{' '}
+        <SetupLink to="/settings/backup-targets" labelKey="addBackupTarget" />
+      </p>
+    )
   }
   return (
     <div className="space-y-3">

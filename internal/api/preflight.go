@@ -40,11 +40,7 @@ var (
 
 func preflightImageInspector() *preflight.RegistryInspector {
 	preflightImagesOnce.Do(func() {
-		lim := preflight.LimitsFromEnv()
-		preflightImages = &preflight.RegistryInspector{
-			Client: netguard.DefaultTrust.Wrap(netguard.NewClient()), TTL: lim.ImageCacheTTL,
-			MaxRefLen: lim.ImageCacheMaxRefLen, MaxEntries: lim.ImageCacheMaxEntries,
-		}
+		preflightImages = &preflight.RegistryInspector{Client: netguard.DefaultTrust.Wrap(netguard.NewClient()), TTL: preflight.LimitsFromEnv().ImageCacheTTL}
 	})
 	return preflightImages
 }
@@ -101,7 +97,7 @@ func (rt *Router) handlePreflightNew(w http.ResponseWriter, r *http.Request) {
 		Privileged: body.Privileged, Labels: body.Labels,
 	}
 	req.MeshUsable, req.MeshReason = rt.preflightMesh(r.Context(), body.NodeID)
-	env := rt.preflightEnv(r.Context(), req, nil, rt.portHolderVisible(r))
+	env := rt.preflightEnv(req, nil, rt.portHolderVisible(r))
 	// An environment alone still carries its project's rules.
 	projectID := body.ProjectID
 	if projectID == "" && body.EnvironmentID != "" && rt.environments != nil {
@@ -183,7 +179,7 @@ func (rt *Router) handlePreflightApp(w http.ResponseWriter, r *http.Request) {
 	}
 	req := rt.preflightRequestFor(ctx, svc)
 	req.RequiredEnv = append(req.RequiredEnv, body.RequiredEnv...)
-	env := rt.preflightEnv(ctx, req, svc, rt.portHolderVisible(r))
+	env := rt.preflightEnv(req, svc, rt.portHolderVisible(r))
 	env.Policy = rt.policyForPreflight(ctx, svc.ProjectID, svc.EnvironmentID)
 	env.PolicyExceptions = rt.appExceptions(ctx, svc.Name)
 	writeJSON(w, http.StatusOK, preflight.Run(ctx, req, env))
@@ -240,9 +236,9 @@ func (rt *Router) preflightRequestFor(ctx context.Context, svc *store.DesiredSer
 }
 
 // preflightEnv wires the probes. Disk and memory are only known for this
-// control plane's own node, and host facts only go to instance wide callers. existing is the stored app being checked (nil for a
+// control plane's own node. existing is the stored app being checked (nil for a
 // new one), whose own ports do not count. visible says which holders may be named.
-func (rt *Router) preflightEnv(ctx context.Context, req preflight.Request, existing *store.DesiredService, visible func(portHolder) bool) preflight.Env {
+func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredService, visible func(portHolder) bool) preflight.Env {
 	lim := preflight.LimitsFromEnv()
 	env := preflight.Env{
 		NodeBlocked: rt.nodeBlockReason,
@@ -251,6 +247,13 @@ func (rt *Router) preflightEnv(ctx context.Context, req preflight.Request, exist
 		Git:         &preflight.SmartHTTPChecker{Client: gitprovider.NewGuardedClient()},
 		LookupHost: func(ctx context.Context, host string) ([]string, error) {
 			return net.DefaultResolver.LookupHost(ctx, host)
+		},
+		PublicIP: func(ctx context.Context) (string, error) {
+			endpoint := rt.doctorPublicIPEndpoint
+			if endpoint == "" {
+				endpoint = defaultDoctorPublicIPEndpoint
+			}
+			return doctorFetchPublicIP(ctx, rt.doctorPublicIPClient(), endpoint)
 		},
 		HostPortHolder: func(ctx context.Context, nodeID string, port int) (string, bool, error) {
 			return rt.hostPortHolder(ctx, nodeID, port, existing, visible)
@@ -262,23 +265,6 @@ func (rt *Router) preflightEnv(ctx context.Context, req preflight.Request, exist
 			}
 			return p.fit(nodeID, gpu.Claim{Name: req.Name})
 		},
-	}
-	if !instanceWideCaller(ctx) {
-		// The block reason carries the host's disk and memory figures.
-		env.NodeBlocked = func(ctx context.Context, nodeID string) string {
-			if rt.nodeBlockReason(ctx, nodeID) == "" {
-				return ""
-			}
-			return "resource limits reached"
-		}
-		return env
-	}
-	env.PublicIP = func(ctx context.Context) (string, error) {
-		endpoint := rt.doctorPublicIPEndpoint
-		if endpoint == "" {
-			endpoint = defaultDoctorPublicIPEndpoint
-		}
-		return doctorFetchPublicIP(ctx, rt.doctorPublicIPClient(), endpoint)
 	}
 	if rt.isLocalNode(req.NodeID) {
 		if d, ok := rt.dockerPruner.(imageVolumeLister); ok {
@@ -373,8 +359,7 @@ func (rt *Router) hostPortHolder(ctx context.Context, nodeID string, port int, e
 	}
 	if !taken {
 		// The socket table is Linux only, so a new app's port is also dialed.
-		// Dialing loopback would let a tenant scan the host's private services.
-		if existing != nil || !instanceWideCaller(ctx) {
+		if existing != nil {
 			return "", false, nil
 		}
 		d := net.Dialer{Timeout: portDialTimeout}
@@ -393,12 +378,6 @@ func (rt *Router) preflightMesh(ctx context.Context, nodeID string) (usable bool
 	if rt.isLocalNode(nodeID) {
 		return true, ""
 	}
-	// Tenants get the verdict without the host's mesh errors.
-	defer func() {
-		if !instanceWideCaller(ctx) {
-			reason = ""
-		}
-	}()
 	if rt.meshPaths == nil {
 		return false, "mesh networking is off on this control plane (set APP_MESH_ENABLED=1 and restart it)"
 	}

@@ -451,8 +451,8 @@ func (rt *Router) handleImageVerify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		for _, rec := range records {
-			if rec.ID == req.ID && len(rec.RepoDigests) > 0 {
-				ref = rec.RepoDigests[0]
+			if rec.ID == req.ID {
+				ref = verifyDigestRef(rec)
 			}
 		}
 		if ref == "" {
@@ -461,6 +461,26 @@ func (rt *Router) handleImageVerify(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, rt.verifyImageRef(r.Context(), ref))
+}
+
+// verifyDigestRef picks the registry digest of the image's own repository,
+// never that of a local rollback pin. Empty when there is none.
+func verifyDigestRef(rec docker.ImageRecord) string {
+	local := func(ref string) bool { return strings.Contains(ref, "-rollback/") }
+	for _, tag := range rec.Tags {
+		if local(tag) {
+			continue
+		}
+		if rd := docker.RepoDigestFor(tag, rec.RepoDigests); rd != "" {
+			return rd
+		}
+	}
+	for _, rd := range rec.RepoDigests {
+		if !local(rd) {
+			return rd
+		}
+	}
+	return ""
 }
 
 func (rt *Router) verifyImageRef(ctx context.Context, ref string) imageVerifyResponse {

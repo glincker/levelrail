@@ -353,33 +353,3 @@ func TestSmartHTTPChecker(t *testing.T) {
 		t.Fatalf("ssh: %v", err)
 	}
 }
-
-type notFoundTransport struct{}
-
-func (notFoundTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody, Request: req}, nil
-}
-
-func TestRegistryInspectorBoundsCache(t *testing.T) {
-	t.Setenv("APP_PREFLIGHT_IMAGE_CACHE_MAX_REF_LEN", "16")
-	t.Setenv("APP_PREFLIGHT_IMAGE_CACHE_MAX_ENTRIES", "2")
-	lim := LimitsFromEnv()
-	insp := &RegistryInspector{
-		Client: &http.Client{Transport: notFoundTransport{}}, TTL: time.Minute,
-		MaxRefLen: lim.ImageCacheMaxRefLen, MaxEntries: lim.ImageCacheMaxEntries,
-	}
-	for _, ref := range []string{"a", "b", "c", "this-ref-is-longer-than-sixteen"} {
-		if _, err := insp.Inspect(context.Background(), ref); !errors.Is(err, ErrImageNotFound) {
-			t.Fatalf("Inspect(%q) = %v, want not found", ref, err)
-		}
-		time.Sleep(time.Millisecond)
-	}
-	if len(insp.cache) != 2 {
-		t.Fatalf("cached = %d, want 2", len(insp.cache))
-	}
-	for _, ref := range []string{"b", "c"} {
-		if _, ok := insp.cache[ref]; !ok {
-			t.Fatalf("%q evicted, want the oldest gone", ref)
-		}
-	}
-}

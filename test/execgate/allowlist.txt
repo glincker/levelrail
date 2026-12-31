@@ -92,17 +92,4 @@ internal/hostactions/host.go | fixed set of root binaries (shutdown, systemctl, 
 internal/hostactions/accounts.go | fixed account commands, username checked against passwd first, argv only, no user shell
 internal/hostdisk/format.go | disk format tools with fixed verbs, device operands validated, argv only, no shell
 internal/hostdisk/grow.go | allowlisted disk grow tools, args are sysfs-derived device names, argv only, no shell
-cmd/levelrail-cli/deploy_local_build.go | CLI only: fixed build tools, a docker buildx version probe, and docker save or rmi of the tag it made, in the operator's own directory, argv only, no shell
-cmd/levelrail-cli/connect_ssh.go | `connect --ssh` starts the operator's own ssh to forward a loopback port: literal "ssh", fixed options and two integer ports, the typed [user@]host must match a strict pattern (no leading dash, no metacharacters) and follows "--", argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/deploy_casecheck.go | deploy upload case warnings: literal git ls-files -z with core.fsmonitor forced off, the only variable is the upload folder as the value of -C, argv form, no shell, bounded timeout; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/doctor_client.go | macOS doctor reads the system proxy: literal scutil --proxy, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/doctor_engine.go | holds no spawn of its own: imports os/exec only to pass exec.LookPath to the Docker credential helper presence check, nothing is run by it
-cmd/levelrail-cli/doctor_localnames.go | macOS doctor name check: literal dscacheutil with fixed flags and two names built from a constant, and sw_vers -productVersion, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/doctor_power.go | `doctor --always-on` runs the read-only probes named in internal/macosrt readiness (pmset, fdesetup, sw_vers, sysctl, defaults read) with literal names and arguments, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/doctor_sysext.go | `doctor --security-tools`: literal systemextensionsctl list, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/lan_hint.go | macOS connection hint: literal sw_vers -productVersion, argv form, no shell, the server URL never reaches argv; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/vm_autostart_check.go | only exec.LookPath to see whether a Lima binary still exists; starts no process
-cmd/levelrail-cli/vm_awake_darwin.go | keeps the Mac awake during VM work: literal caffeinate -i -w with this process's own pid, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/vm_host.go | macOS VM host tools: literal netstat -rn -f inet, and /usr/bin/tmutil with a fixed verb and the VM folder path derived from the user's home, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-cmd/levelrail-cli/vm_unclean.go | read-only process listing before unclean shutdown recovery: literal ps with fixed flags, argv form, no shell; operator-run CLI, not reachable from the API or MCP
-internal/apiclient/ssh_forward.go | CLI only: runs lsof (fixed path or LookPath) with fixed flags, the one variable operand is the tunnel port from the dial address and the current uid, argv form, no shell; confirms the user own ssh holds the port before a sign-in is sent; not reachable from the API or MCP
+cmd/levelrail-cli/deploy_local_build.go | CLI only: fixed build tools and docker save or rmi of the tag it made, in the operator's own directory, argv only, no shell

@@ -21,6 +21,7 @@ import {
   useSetControlPlaneStandby,
   type ControlPlaneStandby,
 } from '../queries/controlPlaneStandby'
+import { SetupLink } from '@/components/SetupLink'
 
 const NONE = 'none'
 
@@ -52,7 +53,12 @@ function StandbyForm({ status }: { status: ControlPlaneStandby }) {
   }
   if (!list.data) return null
   if (targets.length === 0 && status.target_id === '') {
-    return <p className="text-sm text-muted-foreground">{t('noTargets')}</p>
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('noTargets')}{' '}
+        <SetupLink to="/settings/backup-targets" labelKey="addBackupTarget" />
+      </p>
+    )
   }
 
   return (

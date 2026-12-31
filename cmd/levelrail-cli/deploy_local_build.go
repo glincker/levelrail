@@ -143,8 +143,8 @@ func runDeployLocalBuild(prog string, args []string, stdout, stderr io.Writer, l
 			if _, err := dockerCLI(); err != nil {
 				return fail(macNoDocker(err, runtime.GOOS, lookupEnv))
 			}
-			if bin, err := dockerCLI(); err == nil && !hasBuildx(ctx, bin) {
-				return fail(fmt.Errorf("%s. Or leave out --build-local to build on the server", buildxHelp))
+			if bin, err := dockerCLI(); err == nil && !localbuild.HasBuildx(ctx, bin) {
+				return fail(fmt.Errorf("%s. Or leave out --build-local to build on the server", localbuild.BuildxHelp))
 			}
 		}
 		cmd := exec.CommandContext(ctx, build.Args[0], build.Args[1:]...) //nolint:gosec // fixed tools, the operator's own directory
@@ -244,13 +244,4 @@ func uploadLocalImage(ctx context.Context, client *Client, tool, app, tag string
 		return "", err
 	}
 	return image, <-saved
-}
-
-// buildxHelp says what to do when docker has no buildx plugin.
-const buildxHelp = "docker has no buildx plugin. With Homebrew: brew install docker-buildx, then add its plugin folder to \"cliPluginsExtraDirs\" in the Docker config (brew info docker-buildx shows it)"
-
-// hasBuildx asks the docker command at bin whether it can run buildx.
-func hasBuildx(ctx context.Context, bin string) bool {
-	// ref: b995151ceb10
-	return exec.CommandContext(ctx, bin, "buildx", "version").Run() == nil //nolint:gosec // docker from PATH, fixed argv
 }

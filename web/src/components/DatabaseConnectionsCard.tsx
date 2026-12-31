@@ -35,6 +35,7 @@ import {
   type AppConnection,
 } from '../queries/appConnections'
 import type { AppDetail } from '../types/appDetail'
+import { SetupLink } from '@/components/SetupLink'
 
 // "Connections" section for the app detail page: the DatabaseEnv-map-
 // backed sibling of DatabaseAttachmentCard's single-slot "Database"
@@ -302,7 +303,8 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
             />
           ) : candidates.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {t('databaseAttachment.noDatabases')}
+              {t('databaseAttachment.noDatabases')}{' '}
+              <SetupLink to="/databases/new" labelKey="createDatabase" />
             </p>
           ) : (
             <Field>

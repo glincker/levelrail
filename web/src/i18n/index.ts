@@ -540,6 +540,9 @@ export const NAMESPACES = [
   'committerNotify',
   'hostFixes',
   'deployChanges',
+  'previewBudget',
+  'deadLetterRetry',
+  'setupLinks',
 ] as const
 
 void i18n

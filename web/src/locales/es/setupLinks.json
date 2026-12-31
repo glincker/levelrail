@@ -1,0 +1,8 @@
+{
+  "addBackupTarget": "Añadir un destino de copias de seguridad",
+  "addStorage": "Añadir almacenamiento",
+  "addServer": "Añadir un servidor",
+  "createDatabase": "Crear una base de datos",
+  "addDomain": "Añadir un dominio",
+  "addEnvironment": "Añadir un entorno"
+}

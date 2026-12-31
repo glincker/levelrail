@@ -181,6 +181,15 @@ var defaultClient = sync.OnceValue(func() string {
 // DefaultClientCommand serves packages that are not handed a loaded Brand.
 func DefaultClientCommand() string { return defaultClient() }
 
+// DefaultSecretFilesDir is the host directory secret files are staged in when none is configured.
+func DefaultSecretFilesDir() string {
+	short := "app"
+	if b, err := LoadEmbedded(); err == nil {
+		short = strings.ToLower(b.ShortName)
+	}
+	return "/var/lib/" + short + "-secrets"
+}
+
 func override(field *string, envVar string) {
 	if v, ok := os.LookupEnv(envVar); ok && v != "" {
 		*field = v

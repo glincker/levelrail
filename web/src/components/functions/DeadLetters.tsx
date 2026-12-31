@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCwGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,8 @@ export function DeadLetters() {
   const { data, error } = useDeadLetters()
   const retry = useRetryInvocation()
   const discard = useDiscardInvocation()
+  const { t: tr } = useTranslation('deadLetterRetry')
+  const [sending, setSending] = useState(false)
 
   if (error) {
     return (
@@ -26,6 +29,23 @@ export function DeadLetters() {
     toast.add({ title: err.message, type: 'error' })
   }
 
+  async function retryAll(ids: string[]) {
+    setSending(true)
+    let failed = 0
+    for (const id of ids) {
+      try {
+        await retry.mutateAsync(id)
+      } catch {
+        failed += 1
+      }
+    }
+    setSending(false)
+    toast.add({
+      title: tr('result', { sent: ids.length - failed, failed }),
+      type: failed > 0 ? 'error' : 'success',
+    })
+  }
+
   return (
     <section className="space-y-3" aria-labelledby="dead-letters-title">
       <div>
@@ -36,6 +56,20 @@ export function DeadLetters() {
           {t('triggers.dead.description')}
         </p>
       </div>
+      {data && data.length > 1 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={sending || retry.isPending}
+          onClick={() => {
+            void retryAll(data.map((inv) => inv.id))
+          }}
+        >
+          <RotateCwGlassIcon size="1.4em" />
+          {tr('all', { count: data.length })}
+        </Button>
+      ) : null}
       {!data || data.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('triggers.dead.empty')}
@@ -67,7 +101,7 @@ export function DeadLetters() {
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={retry.isPending}
+                disabled={sending || retry.isPending}
                 onClick={() => {
                   retry.mutate(inv.id, { onError })
                 }}

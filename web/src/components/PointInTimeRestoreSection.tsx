@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { InfoGlassIcon } from '@thesvg/ui-react'
@@ -89,9 +89,16 @@ function PointInTimeRestoreCard({
   const { t: tv } = useTranslation('restoreVerification')
   const enablePITR = useEnablePITR(databaseName)
   const disablePITR = useDisablePITR(databaseName)
+  const card = useRef<HTMLDivElement>(null)
+
+  // The card loads lazily, after the router has already tried the hash.
+  useEffect(() => {
+    if (window.location.hash === '#point-in-time')
+      card.current?.scrollIntoView?.({ block: 'start' })
+  }, [])
 
   return (
-    <Card id="point-in-time" className="scroll-mt-20">
+    <Card ref={card} id="point-in-time" className="scroll-mt-20">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
         <CardTitle>Point-in-time restore</CardTitle>
         {status.data?.enabled ? (

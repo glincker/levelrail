@@ -572,6 +572,7 @@ var DispatchedVerbs = []string{
 	"guard",
 	"guardrails",
 	"guest-link",
+	"guide",
 	"harden",
 	"harden-confirm",
 	"harden-rollback",

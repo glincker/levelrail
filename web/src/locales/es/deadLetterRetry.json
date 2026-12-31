@@ -1,0 +1,4 @@
+{
+  "all": "Reintentar todo ({{count}})",
+  "result": "{{sent}} enviadas, {{failed}} fallidas"
+}

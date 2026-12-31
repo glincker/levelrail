@@ -173,7 +173,7 @@ func (m *Manager) sidecarSpec() docker.ContainerSpec {
 		Env:        env,
 		Resources:  &docker.Resources{MemoryBytes: m.cfg.MemoryBytes, SwapMemoryBytes: m.cfg.MemoryBytes, NanoCPUs: m.cfg.NanoCPUs},
 		BindMounts: []docker.BindMount{{HostPath: m.egressDir(), ContainerPath: egressRunDir}},
-		Labels:     map[string]string{m.labelKey() + ".egress": "proxy"},
+		Labels:     map[string]string{m.labelKey() + ".egress": "proxy", m.egressImageLabel(): m.cfg.EgressImage},
 		Hardened:   true,
 		User:       strconv.Itoa(uid) + ":" + strconv.Itoa(gid),
 		PidsLimit:  m.cfg.PidsLimit,
@@ -181,6 +181,25 @@ func (m *Manager) sidecarSpec() docker.ContainerSpec {
 		Network:       &docker.NetworkAttachment{Name: m.egressNetwork(), Alias: m.egressName()},
 		RestartPolicy: "unless-stopped",
 	}
+}
+
+func (m *Manager) egressImageLabel() string { return m.labelKey() + ".egress-image" }
+
+// sidecarOutdated reports a sidecar from another image whose replacement is
+// already on the host. If the pull fails the running one stays.
+func (m *Manager) sidecarOutdated(ctx context.Context, st *docker.ContainerState) bool {
+	if st.Labels[m.egressImageLabel()] == m.cfg.EgressImage {
+		return false
+	}
+	p, ok := m.docker.(docker.ImagePuller)
+	if !ok {
+		return false
+	}
+	if err := p.PullImage(ctx, m.cfg.EgressImage, nil); err != nil {
+		m.log.Warn("plugin egress proxy not replaced, new image unavailable", "image", m.cfg.EgressImage, "error", err)
+		return false
+	}
+	return true
 }
 
 // ensureSidecar makes the proxy container exist and run on both networks.
@@ -197,7 +216,7 @@ func (m *Manager) ensureSidecar(ctx context.Context) error {
 	}
 	if st, err := m.docker.InspectByName(ctx, m.egressName()); err != nil {
 		return fmt.Errorf("inspect egress proxy: %w", err)
-	} else if st != nil && st.Running {
+	} else if st != nil && st.Running && !m.sidecarOutdated(ctx, st) {
 		return nil
 	} else if st != nil {
 		if err := m.docker.Remove(ctx, st.ID, true); err != nil {
