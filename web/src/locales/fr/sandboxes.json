@@ -69,5 +69,13 @@
   "filter": {
     "label": "Filtrer par nom",
     "noMatch": "Aucun bac à sable ne correspond."
+  },
+  "bulk": {
+    "action": "Supprimer les terminées ({{count}})",
+    "title": "Supprimer les sandboxes en échec et expirées ({{count}}) ?",
+    "consequence": "Leurs apps, environnements et URL sont supprimés maintenant.",
+    "confirm": "Supprimer les sandboxes",
+    "pending": "Suppression...",
+    "result": "{{deleted}} supprimées, {{failed}} en échec"
   }
 }

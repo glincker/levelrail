@@ -122,10 +122,11 @@ export function useRehearsalDrill(drillId: string | undefined) {
   return useQuery({
     queryKey: ['backup-rehearsal-drill', drillId],
     enabled: !!drillId,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJson<BackupDrill>(
         await fetch(
           `/api/v1/backups/drills/${encodeURIComponent(drillId ?? '')}`,
+          { signal },
         ),
         'read backup rehearsal',
       ),

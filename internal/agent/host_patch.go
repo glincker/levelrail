@@ -16,6 +16,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/hostpatch"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // CapHostPatch means the agent previews and installs OS updates on its own host.
@@ -36,7 +37,7 @@ const (
 
 var (
 	hostPatchRunID       = regexp.MustCompile(`^[0-9a-f]{16}$`)
-	hostPatchFingerprint = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	hostPatchFingerprint = lazyre.New(`^[0-9a-f]{64}$`)
 	hostPatchUnit        = regexp.MustCompile(`^` + hostPatchStem + `-patch-[0-9a-f]{16}\.service$`)
 )
 

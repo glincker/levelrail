@@ -1,0 +1,24 @@
+{
+  "report": {
+    "download": "レポートをダウンロード"
+  },
+  "schema": {
+    "markdown": "Markdown でエクスポート",
+    "mermaid": "Mermaid でエクスポート"
+  },
+  "estimate": {
+    "unknown": "復元時間: 不明です。このデータベースの過去の復元はありません",
+    "seconds": "過去の復元は約 {{value}} 秒でした（{{samples}} 件の中央値）",
+    "minutes": "過去の復元は約 {{value}} 分でした（{{samples}} 件の中央値）"
+  },
+  "days": {
+    "title": "過去 30 日間のバックアップ",
+    "state": {
+      "succeeded": "成功",
+      "mixed": "一部失敗",
+      "failed": "失敗のみ",
+      "running": "実行中",
+      "none": "実行なし"
+    }
+  }
+}

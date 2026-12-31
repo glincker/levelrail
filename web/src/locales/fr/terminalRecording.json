@@ -1,0 +1,23 @@
+{
+  "badge": "Enregistrement",
+  "notice": "Cette session est enregistrée. La sortie est stockée chiffrée et les administrateurs de l’application peuvent la rejouer. La saisie affichée par le shell est incluse et le masquage des secrets n’est pas garanti.",
+  "title": "Enregistrements du terminal",
+  "description": "Sortie enregistrée des sessions de terminal de cette application. La saisie affichée par le shell est incluse et le masquage des secrets n’est pas garanti. Les commandes ponctuelles exécutées sans terminal ne sont pas enregistrées.",
+  "empty": "Aucun enregistrement pour le moment.",
+  "replay": "Rejouer",
+  "close": "Fermer",
+  "delete": "Supprimer",
+  "confirmDelete": "Confirmer la suppression",
+  "deleteFailed": "Impossible de supprimer l’enregistrement.",
+  "loading": "Chargement de l’enregistrement...",
+  "loadFailed": "Impossible de charger l’enregistrement.",
+  "damaged": "Cet enregistrement est endommagé. Des parties manquent.",
+  "region": "Sortie de terminal enregistrée",
+  "size": "{{kb}} Ko",
+  "state": {
+    "recording": "En cours",
+    "complete": "Terminé",
+    "truncated": "Tronqué",
+    "interrupted": "Interrompu"
+  }
+}

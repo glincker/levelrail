@@ -273,8 +273,21 @@ func printStatusApps(w io.Writer, st clistyle.Styler, prog string, rows []status
 	}
 }
 
+// gateUnhealthy turns a successful read into exit 1 when --fail-on finds a failing app.
+func gateUnhealthy(code int, enabled bool, rows []statusAppRow) int {
+	if code != exitOK || !enabled {
+		return code
+	}
+	for _, r := range rows {
+		if r.State == "failed" {
+			return exitCheckFailed
+		}
+	}
+	return exitOK
+}
+
 // runStatusApps draws the app view: one named app, or every app when name is empty.
-func runStatusApps(prog, name string, client *Client, wo *watchOpts, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+func runStatusApps(prog, name string, client *Client, wo *watchOpts, failUnhealthy bool, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
 	st := errorStyler(stdout, jsonOut)
 	return wo.run(stdout, jsonOut, func() int {
 		ctx := context.Background()
@@ -284,7 +297,8 @@ func runStatusApps(prog, name string, client *Client, wo *watchOpts, stdout, std
 				return reportError(stdout, stderr, jsonOut, err)
 			}
 			row.NextCommand = row.fixCommand(prog)
-			return writeResult(stdout, stderr, of, row, func() { printStatusApp(stdout, st, prog, row, time.Now()) })
+			code := writeResult(stdout, stderr, of, row, func() { printStatusApp(stdout, st, prog, row, time.Now()) })
+			return gateUnhealthy(code, failUnhealthy, []statusAppRow{row})
 		}
 		rows, err := collectStatusApps(ctx, client)
 		if err != nil {
@@ -293,6 +307,7 @@ func runStatusApps(prog, name string, client *Client, wo *watchOpts, stdout, std
 		for i := range rows {
 			rows[i].NextCommand = rows[i].fixCommand(prog)
 		}
-		return writeResult(stdout, stderr, of, rows, func() { printStatusApps(stdout, st, prog, rows, time.Now()) })
+		code := writeResult(stdout, stderr, of, rows, func() { printStatusApps(stdout, st, prog, rows, time.Now()) })
+		return gateUnhealthy(code, failUnhealthy, rows)
 	})
 }

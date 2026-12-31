@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -131,14 +130,8 @@ func TestQueueHistorySampler_WritesThroughTheLocalFederator(t *testing.T) {
 		t.Error("autoscale gauges have no writer")
 	}
 
-	done := make(chan error, 1)
-	go func() { done <- rt.RunQueueHistorySampler(ctx) }()
-	defer func() {
-		cancel()
-		if err := <-done; !errors.Is(err, context.Canceled) {
-			t.Errorf("sampler returned %v, want context canceled", err)
-		}
-	}()
+	defer cancel()
+	rt.RunQueueHistorySampler(ctx)
 
 	id := queueResourceID("cache", "bull", "emails")
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {

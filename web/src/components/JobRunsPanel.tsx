@@ -103,7 +103,7 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
   const rerun = useRerunJobRun()
   const { data: tasks } = useQuery({
     queryKey: ['job-rerun-tasks', appName],
-    queryFn: () => fetchScheduledTasks(appName),
+    queryFn: ({ signal }) => fetchScheduledTasks(appName, signal),
     enabled: open,
   })
   const stored = tasks?.find((x) => x.id === run.task_id)?.command ?? []

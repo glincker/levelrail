@@ -138,7 +138,7 @@
     "replicas_other": "{{count}} réplicas",
     "saves": "économise environ {{value}}",
     "total": "{{replicas}} réplicas s'arrêteraient, économisant environ {{value}} sur les {{days}} jours restants.",
-    "noChanges": "Une vraie pause n'est pas encore disponible. Cet aperçu ne change rien.",
+    "noChanges": "Une application en pause répond avec une page de maintenance. Ses conteneurs ne s'arrêtent que si le réglage \"Spend cap pause stops containers\" (spend.pause_stops_apps, désactivé par défaut) est activé. Cet aperçu ne change rien.",
     "close": "Fermer"
   },
   "alertRule": {

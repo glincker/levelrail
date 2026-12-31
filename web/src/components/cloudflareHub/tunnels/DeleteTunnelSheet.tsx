@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -85,9 +86,10 @@ export function DeleteTunnelSheet({
             </p>
           ) : null}
           {preview.isError && !blocked && !notManaged ? (
-            <p role="alert" className="text-sm text-destructive">
-              {preview.error.message}
-            </p>
+            <LoadError
+              error={preview.error}
+              onRetry={() => void preview.refetch()}
+            />
           ) : null}
           {preview.data ? (
             <section className="grid gap-1">

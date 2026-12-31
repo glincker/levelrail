@@ -126,5 +126,40 @@
     "noLines": "No hay líneas archivadas en este intervalo.",
     "saved": "Líneas guardadas: {{count}}",
     "tooLarge": "Este intervalo supera {{size}}. Elige uno más corto."
+  },
+  "archiveRuns": {
+    "allApps": "todas las apps",
+    "summary": "{{lines}} líneas, {{objects}} objetos, {{size}}",
+    "heading": "Volcar un intervalo ahora",
+    "started": "Volcado iniciado.",
+    "destination": "Destino",
+    "from": "Desde",
+    "to": "Hasta",
+    "starting": "Iniciando...",
+    "dumpNow": "Volcar ahora",
+    "recent": "Ejecuciones de archivado recientes",
+    "none": "Aún no hay ejecuciones de archivado."
+  },
+  "archivePolicy": {
+    "saved": "Política de archivado de registros guardada.",
+    "destination": "Destino",
+    "chooseDestination": "Elige un destino",
+    "shipEvery": "Enviar cada",
+    "keepDays": "Conservar (días)",
+    "forever": "0 conserva los objetos para siempre.",
+    "enabled": "Activado",
+    "lastFailed": "La última ejecución falló",
+    "lastSuccess": "Último archivado correcto: {{time}}",
+    "update": "Actualizar política",
+    "start": "Iniciar archivado",
+    "stop": "Detener archivado",
+    "removed": "Política de archivado de registros eliminada.",
+    "notConfigured": "El archivado de registros no está configurado en este servidor",
+    "loadError": "No se pudo cargar la configuración del archivado de registros",
+    "setKey": "Define APP_MASTER_KEY y reinicia el plano de control para conectar el almacenamiento de objetos.",
+    "unknownError": "Error desconocido",
+    "noDestination": "Aún no hay destino de almacenamiento",
+    "connectBucket": "Conecta un bucket en Ajustes, Destinos de almacenamiento, y luego archiva aquí los registros de {{scope}}.",
+    "schedule": "Programación de archivado de {{scope}}"
   }
 }

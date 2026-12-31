@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var secretIDRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
+var secretIDRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
 
 func checkIsolation(v string) error {
 	switch v {

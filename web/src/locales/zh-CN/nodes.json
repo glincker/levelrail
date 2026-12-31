@@ -374,8 +374,8 @@
     "empty": "{{metric}}：暂无历史数据"
   },
   "list": {
-    "title": "节点",
-    "tableLabel": "节点",
+    "title": "服务器",
+    "tableLabel": "服务器",
     "cardTitle": "服务器",
     "description": "此控制平面用来放置应用和数据库的服务器。",
     "help": "多节点指南",
@@ -396,7 +396,11 @@
     "addServer": "添加服务器",
     "addAnother": "添加另一台服务器",
     "thisMachine": "本机",
-    "agentBuiltIn": "内置"
+    "agentBuiltIn": "内置",
+    "sorted": {
+      "asc": "按升序排列",
+      "desc": "按降序排列"
+    }
   },
   "status": {
     "pending": "待处理",

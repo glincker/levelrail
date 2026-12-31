@@ -21,5 +21,12 @@
     "add": "外部の保存先を追加",
     "subtitle": "リストアテストは、このサーバー外のストレージからバックアップを読み戻します。",
     "needed": "外部の保存先が必要"
+  },
+  "testAll": {
+    "button": "すべての復元をテスト",
+    "progress": "{{total}} 件中 {{done}} 件テスト済み",
+    "testing": "{{name}}: テスト中",
+    "passed": "{{name}}: 成功",
+    "failed": "{{name}}: 失敗、{{error}}"
   }
 }

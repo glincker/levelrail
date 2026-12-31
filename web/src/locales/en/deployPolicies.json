@@ -105,6 +105,11 @@
     "require_egress_policy": {
       "title": "Require an egress policy",
       "hint": "Apps must limit outbound traffic with an allowlist."
+    },
+    "refused_licenses": {
+      "title": "Refused licenses",
+      "hint": "Comma separated SPDX ids. Needs an SBOM for the image; an image without one passes.",
+      "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
   "save": "Save policy",
@@ -251,5 +256,10 @@
     "submit": "Allow",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days"
+  },
+  "licenseFix": {
+    "allow": "Allow for a limited time",
+    "hint": "Upgrade the package and rebuild, or",
+    "askAdmin": "An admin can allow this rule for a limited time."
   }
 }

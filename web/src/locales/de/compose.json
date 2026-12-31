@@ -121,7 +121,10 @@
     "plan_one": "Erstellt {{app}} mit {{count}} Dienst",
     "plan_other": "Erstellt {{app}} mit {{count}} Diensten",
     "secrets": "Nach dem Import zu setzende Secrets: {{names}}",
-    "done": "{{app}} importiert. Setzen Sie die Secrets und starten Sie die App dann."
+    "done": "{{app}} importiert. Setzen Sie die Secrets und starten Sie die App dann.",
+    "progress": "Wird hochgeladen: {{percent}} %",
+    "processing": "Wird verarbeitet...",
+    "cancel": "Abbrechen"
   },
   "source": {
     "title": "Aus Git deployen",
@@ -390,5 +393,33 @@
       "reachable_over_mesh": "erreicht sie über das private Netzwerk",
       "move_database": "diese Datenbank ebenfalls auf den Zielserver verschieben"
     }
+  },
+  "fields": {
+    "nameRequired": "Name ist erforderlich",
+    "bodyRequired": "Der Inhalt von compose.yaml ist erforderlich",
+    "readFailed": "Die Datei konnte nicht gelesen werden. Fügen Sie das YAML stattdessen direkt ein.",
+    "replicas": "{{count}} Replikate",
+    "alwaysPulls": "zieht immer die neueste Version",
+    "view": "Ansehen",
+    "name": "Name",
+    "namePlaceholder": "z. B. my-stack",
+    "nameHint": "Fasst alle Dienste dieser Compose-Datei unter einem App-Namen zusammen.",
+    "uploadFile": "Datei hochladen",
+    "deploying": "Wird bereitgestellt...",
+    "deploy": "Bereitstellen"
+  },
+  "bindMount": {
+    "needsRoot": "Das Bind-Mounten eines echten Host-Verzeichnisses (anders als ein von Docker verwaltetes benanntes Volume oben) erfordert die Root-Berechtigung. Bitten Sie einen Administrator um Zugriff, falls dieser Dienst eines benötigt.",
+    "title": "Bind-Mount hinzufügen",
+    "warning": "Damit erhält der Container direkten Zugriff auf ein echtes Verzeichnis des Hostrechners, nicht auf ein von Docker verwaltetes Volume. Verweisen Sie niemals auf ein Systemverzeichnis: Pfade wie /, /etc, /root, /boot, /sys, /proc, /var/lib/docker und /var/run (einschließlich des Docker-Sockets) werden immer abgelehnt, auch für Root-Aufrufer.",
+    "hostPath": "Host-Pfad",
+    "containerPath": "Container-Pfad",
+    "readOnly": "Schreibgeschützt",
+    "insert": "In compose.yaml einfügen",
+    "absolute": "Beide Pfade müssen absolut sein (mit „/“ beginnen)."
+  },
+  "pullPolicy": {
+    "before": "Um bei jedem Deployment eines Dienstes das Image neu zu ziehen (nützlich für veränderliche Tags wie :latest), fügen Sie",
+    "after": "unter diesem Dienst in der compose.yaml unten hinzu."
   }
 }

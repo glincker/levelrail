@@ -218,6 +218,9 @@ func (n *netAdminRuntime) NetworkPoolUsage(context.Context) (docker.PoolUsage, e
 func TestDeleteFinalizer_RemoveAppNetwork(t *testing.T) {
 	name := NetworkName("lr", "shop")
 	own := map[string]string{appspec.InstanceLabelKey: "inst-1"}
+	composeNet := func(instance, app string) map[string]string {
+		return map[string]string{appspec.InstanceLabelKey: instance, docker.OwnerKindLabelKey(appspec.InstanceLabelKey): "app", docker.OwnerNameLabelKey(appspec.InstanceLabelKey): app}
+	}
 	tests := []struct {
 		name    string
 		detail  docker.NetworkDetail
@@ -228,6 +231,11 @@ func TestDeleteFinalizer_RemoveAppNetwork(t *testing.T) {
 		{"foreign instance", docker.NetworkDetail{Name: name, Labels: map[string]string{appspec.InstanceLabelKey: "other"}}, false},
 		{"unlabeled", docker.NetworkDetail{Name: name}, false},
 		{"prefix sibling", docker.NetworkDetail{Name: name + "-2", Labels: own}, false},
+		{"compose network", docker.NetworkDetail{Name: "lr-net-1", Labels: composeNet("inst-1", "shop")}, true},
+		{"compose network in use", docker.NetworkDetail{Name: "lr-net-1", Labels: composeNet("inst-1", "shop"), Attached: 1}, false},
+		{"compose network of another app", docker.NetworkDetail{Name: "lr-net-1", Labels: composeNet("inst-1", "blog")}, false},
+		{"compose network of another instance", docker.NetworkDetail{Name: "lr-net-1", Labels: composeNet("other", "shop")}, false},
+		{"compose network without owner", docker.NetworkDetail{Name: "lr-net-1", Labels: own}, false},
 	}
 	// RemoveAppNetwork never touches the store, so one shared DB (a ~0.7s
 	// migrate) serves every case.

@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { toast } from '@/components/ui/toast'
 import { useNavigate } from '@tanstack/react-router'
 import {
@@ -40,7 +41,10 @@ export function autoPlacementToastDescription(created: {
   node_id?: string
 }): string | undefined {
   return created.auto_placed
-    ? `Auto-placed on node "${created.node_id}" (simple spread scheduling).`
+    ? i18n.t('uiShared:created.autoPlaced', {
+        node: created.node_id,
+        defaultValue: `Auto-placed on node "${created.node_id}" (simple spread scheduling).`,
+      })
     : undefined
 }
 
@@ -63,16 +67,25 @@ export function buildCreateResourceSuccessHandler<
     deploy_attempt_id?: string
   },
 >(opts: {
-  resourceLabel: string
+  resourceLabel: 'App' | 'Database'
   clearDraft: () => void
   onCreated: () => void
   onNavigate: (name: string, deployAttemptId?: string) => void
 }) {
+  if (i18n.isInitialized) void i18n.loadNamespaces('uiShared')
   return (created: T) => {
     opts.clearDraft()
     opts.onCreated()
     toast.add({
-      title: `${opts.resourceLabel} "${created.name}" created.`,
+      title: i18n.t(
+        opts.resourceLabel === 'App'
+          ? 'uiShared:created.app'
+          : 'uiShared:created.database',
+        {
+          name: created.name,
+          defaultValue: `${opts.resourceLabel} "${created.name}" created.`,
+        },
+      ),
       description: autoPlacementToastDescription(created),
       type: 'success',
     })

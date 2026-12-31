@@ -617,5 +617,33 @@
       "node": "node",
       "text": "word"
     }
+  },
+  "goTargets": {
+    "a": "Apps",
+    "n": "Nodes",
+    "s": "Status",
+    "d": "Domains",
+    "r": "DNS",
+    "x": "Proxy",
+    "b": "Backups",
+    "l": "Load balancers",
+    "p": "Pipelines",
+    "m": "AI models",
+    "h": "Home",
+    "j": "Projects",
+    "y": "Deployments",
+    "i": "Inbox",
+    "t": "Settings"
+  },
+  "baseDocs": {
+    "palette": "Open the command palette",
+    "quickNav": "Open quick navigation",
+    "openCli": "Open CLI setup",
+    "search": "Focus the search field on this page",
+    "close": "Close a dialog, or leave the search field",
+    "moveRows": "Move through list rows",
+    "selectRow": "Select the focused list row",
+    "openRow": "Open the focused list row",
+    "show": "Show every keyboard shortcut"
   }
 }

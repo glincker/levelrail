@@ -3,10 +3,11 @@ package napmem
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // CgroupFS is a Host backed by cgroup v2. The zero value reads the usual paths.
@@ -16,7 +17,7 @@ type CgroupFS struct {
 	MountInfo string
 }
 
-var containerIDPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var containerIDPattern = lazyre.New(`^[0-9a-f]{64}$`)
 
 func (c CgroupFS) root() string {
 	// ref: 08bcb5638814

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,7 @@ import { isPendingApproval } from '@/queries/deploys'
 import { appDetailQueryOptions } from '@/queries/apps'
 import { useProtectedEnvironment } from '@/queries/environments'
 import type { RollbackTarget } from '@/types/deployGate'
-import { ActionError, type FixActionProps } from './shared'
+import type { FixActionProps } from './shared'
 import { useRefreshFeed } from './useRefreshFeed'
 
 export function RollbackAfterErrorsAction({ feed }: FixActionProps) {
@@ -119,7 +120,12 @@ function Rollback({ app }: Readonly<{ app: string }>) {
           ) : null}
         </ConfirmDialog>
       ) : null}
-      <ActionError error={targets.error} />
+      {targets.error ? (
+        <LoadError
+          error={targets.error}
+          onRetry={() => void targets.refetch()}
+        />
+      ) : null}
     </>
   )
 }

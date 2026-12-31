@@ -15,8 +15,11 @@ import (
 )
 
 // maxDrainBytes bounds how much of a response body is read so the
-// connection can be reused; probe bodies are never inspected.
+// connection can be reused.
 const maxDrainBytes = 64 * 1024
+
+// MaxBodyMatchBytes bounds how much of a body Config.BodyContains searches.
+const MaxBodyMatchBytes = 64 * 1024
 
 var (
 	errTooManyRedirects = errors.New("too many redirects")
@@ -109,7 +112,7 @@ func (p *Prober) httpAttempt(ctx context.Context, addr string, cfg Config, timeo
 	statusCode = resp.StatusCode
 
 	if want.Contains(resp.StatusCode) {
-		return nil
+		return matchBody(desc, resp, cfg.BodyContains)
 	}
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 && !cfg.followRedirects() {
 		loc := resp.Header.Get("Location")
@@ -122,6 +125,20 @@ func (p *Prober) httpAttempt(ctx context.Context, addr string, cfg Config, timeo
 		Kind:   FailureStatus,
 		Reason: fmt.Sprintf("%s returned %d, expected %s", desc, resp.StatusCode, want),
 	}
+}
+
+func matchBody(desc string, resp *http.Response, text string) error {
+	if text == "" {
+		return nil
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, MaxBodyMatchBytes))
+	if err != nil {
+		return &Failure{Kind: FailureStatus, Reason: fmt.Sprintf("%s returned %d but the body could not be read: %v", desc, resp.StatusCode, err), Err: err}
+	}
+	if !strings.Contains(string(body), text) {
+		return &Failure{Kind: FailureStatus, Reason: fmt.Sprintf("%s returned %d but the first %d bytes of the body do not contain %q", desc, resp.StatusCode, MaxBodyMatchBytes, text)}
+	}
+	return nil
 }
 
 func (p *Prober) transportFailure(desc string, cfg Config, timeout time.Duration, timedOut bool, err error) error {

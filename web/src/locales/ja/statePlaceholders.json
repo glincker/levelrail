@@ -12,7 +12,32 @@
   },
   "healthTimeline": {
     "loadError": "デプロイ履歴を読み込めませんでした",
-    "loadErrorHint": "タイムラインにはデプロイ履歴が必要です。しばらくしてからもう一度お試しください。"
+    "loadErrorHint": "タイムラインにはデプロイ履歴が必要です。しばらくしてからもう一度お試しください。",
+    "title": "ヘルスタイムライン",
+    "sectionLabel": "アプリのヘルスタイムライン",
+    "range": "タイムラインの期間",
+    "loading": "タイムラインを読み込み中...",
+    "empty": "この期間にデプロイ、再起動、エラーはありません。",
+    "now": "現在",
+    "hint": "マーカーにカーソルを合わせるかフォーカスすると詳細が表示されます。Enter で開きます。",
+    "restartsUnavailable": "再起動データは利用できません (テレメトリが未設定の可能性があります)。デプロイのみを表示します。",
+    "legend": {
+      "succeeded": "デプロイ成功",
+      "failed": "デプロイ失敗",
+      "restarts": "コンテナの再起動",
+      "window": "エラー期間 (デプロイ失敗またはクラッシュループ)"
+    },
+    "marker": {
+      "succeeded": "デプロイ成功{{sha}} ({{time}})",
+      "failed": "デプロイ失敗{{sha}} ({{time}})",
+      "running": "デプロイ実行中{{sha}} ({{time}})"
+    },
+    "restartAround_one": "{{time}} 頃にコンテナの再起動 {{count}} 回",
+    "restartAround_other": "{{time}} 頃にコンテナの再起動 {{count}} 回",
+    "failedWindow": "デプロイ失敗 {{id}} ({{time}})",
+    "crashloop": "クラッシュループ: {{time}} から再起動 {{restarts}} 回",
+    "openLogs": "{{label}}。ログを開きます。",
+    "openDeployLogs": "{{label}}。デプロイログを開きます。"
   },
   "mesh": {
     "title": "WireGuardメッシュ",
@@ -44,7 +69,12 @@
     "staleHint": "最近のハンドシェイクがありません。サーバー間でメッシュの UDP ポートが開いているか確認し、再参加してください。",
     "notPeeredHint": "まだ接続されていません。サーバーがオンラインか確認し、再参加してください。",
     "peer": "ピア",
-    "health": "状態"
+    "health": "状態",
+    "thisControlPlane": "（このコントロールプレーン）",
+    "noAddress": "メッシュアドレスはまだありません",
+    "noEntry": "稼働中のピア情報なし",
+    "peers": "メッシュピア",
+    "actions": "操作"
   },
   "lb": {
     "header": {
@@ -498,6 +528,21 @@
       "submitting": "インポート中...",
       "cancel": "キャンセル",
       "done": "ロードバランサーをインポートしました"
+    },
+    "state": {
+      "noUpstreams": "アップストリームなし",
+      "balancing": "分散中",
+      "down": "ダウン",
+      "degraded": "低下",
+      "disabled": "無効",
+      "draining": "ドレイン中",
+      "unknown": "不明",
+      "healthy": "正常",
+      "disabledByOperator": "オペレーターが無効化",
+      "drainingNoConnections": "ドレイン中、新規接続なし",
+      "failingChecks": "ヘルスチェックに失敗",
+      "notChecked": "未チェック",
+      "passingChecks": "ヘルスチェックに合格"
     }
   },
   "guided": {

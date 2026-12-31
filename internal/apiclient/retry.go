@@ -41,7 +41,20 @@ func markReplayed(ctx context.Context, h http.Header) {
 	}
 }
 
-// RetryPolicy bounds the retry of HTTP 429 and 503. Zero MaxRetries disables it.
+// retryableStatus covers throttling and a proxy in front of a restarting server.
+// A 502 or 504 write may already have been applied, so only reads and keyed requests repeat it.
+func retryableStatus(code int, method, idempotencyKey string) bool {
+	switch code {
+	case http.StatusTooManyRequests, http.StatusServiceUnavailable:
+		return true
+	case http.StatusBadGateway, http.StatusGatewayTimeout:
+		m := strings.ToUpper(method)
+		return m == http.MethodGet || m == http.MethodHead || m == http.MethodOptions || idempotencyKey != ""
+	}
+	return false
+}
+
+// RetryPolicy bounds the retry of HTTP 429, 502, 503 and 504. Zero MaxRetries disables it.
 type RetryPolicy struct {
 	MaxRetries int           // retries after the first attempt
 	MaxWait    time.Duration // total time spent waiting across all retries

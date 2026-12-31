@@ -514,7 +514,9 @@ func TestHandleDeployCompose_RestartAndNetworksNotices(t *testing.T) {
 				"  web:\n" +
 				"    image: nginx:1.27\n" +
 				"    restart: " + tc.restart + "\n" +
-				"    networks: [frontend]\n"
+				"    networks: [frontend]\n" +
+				"networks:\n" +
+				"  frontend:\n"
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/compose", yaml))
 			if rec.Code != http.StatusOK {

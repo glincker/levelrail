@@ -410,7 +410,7 @@ export function LogTerminal({
           ref={parentRef}
           onScroll={handleScroll}
           role="region"
-          aria-label="Log output"
+          aria-label={t('logs.output')}
           tabIndex={0}
           className={`glinr-terminal ${isFullscreen ? 'h-full' : heightClassName} scrollbar-stable overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg font-mono text-xs leading-5 text-glinr-code-fg selection:bg-glinr-code-selection focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
         >
@@ -490,7 +490,9 @@ export function LogTerminal({
           onClick={() => {
             setIsFullscreen((prev) => !prev)
           }}
-          aria-label={isFullscreen ? 'Exit fullscreen' : 'View fullscreen'}
+          aria-label={
+            isFullscreen ? t('logs.exitFullscreen') : t('logs.viewFullscreen')
+          }
           className="glinr-terminal absolute top-2 right-2 rounded p-2 text-glinr-code-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight hover:text-glinr-code-fg"
         >
           {isFullscreen ? (
@@ -545,7 +547,7 @@ export function LogTerminal({
         showCloseButton={false}
         className="flex flex-col"
       >
-        <DialogTitle className="sr-only">Log output</DialogTitle>
+        <DialogTitle className="sr-only">{t('logs.output')}</DialogTitle>
         {body}
       </DialogContent>
     </Dialog>

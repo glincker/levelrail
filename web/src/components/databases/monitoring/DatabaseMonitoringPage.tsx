@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -300,9 +301,7 @@ export function DatabaseMonitoringPage({
       ) : null}
 
       {series.error && !blocked ? (
-        <p role="alert" className="text-sm text-destructive">
-          {series.error.message}
-        </p>
+        <LoadError error={series.error} onRetry={refresh} />
       ) : null}
 
       <StatCards

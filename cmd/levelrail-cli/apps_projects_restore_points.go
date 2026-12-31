@@ -22,7 +22,7 @@ func runAppsProjectsRestorePoints(prog string, args []string, stdout, stderr io.
 	switch sub {
 	case "create":
 		fs.StringVar(&label, "label", "", "label for the restore point")
-		fs.StringVar(&target, "target", "", "backup target id (default: the first target)")
+		fs.StringVar(&target, "target", "", "backup target id or name (default: the first target)")
 	case "restore":
 		fs.StringVar(&confirm, "confirm", "", "the project name, required")
 		fs.BoolVar(&allowPartial, "allow-partial", false, "restore what a partial point holds")

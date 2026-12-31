@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -66,17 +67,17 @@ export function RemoteReadConnectionCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ChartLineGlassIcon className="size-5" />
-          Remote read (Prometheus)
+          {t('settingsCard.remoteRead')}
         </CardTitle>
         <CardDescription>
-          This control plane already answers Prometheus remote-read queries, so
-          any Grafana instance you run, cloud-hosted or on your own network, can
-          add it as a Prometheus data source.
+          {t('settingsCard.remoteReadDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Field>
-          <FieldLabel htmlFor="remote-read-url">Remote read URL</FieldLabel>
+          <FieldLabel htmlFor="remote-read-url">
+            {t('settingsCard.remoteReadUrl')}
+          </FieldLabel>
           <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 p-2">
             <code
               id="remote-read-url"
@@ -90,12 +91,11 @@ export function RemoteReadConnectionCard({
               ) : (
                 <CopyGlassIcon size="1.4em" />
               )}
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? t('settingsCard.copied') : t('settingsCard.copy')}
             </Button>
           </div>
           <FieldDescription>
-            In Grafana, add a Prometheus data source with this as the URL, query
-            type &quot;remote read&quot;.
+            {t('settingsCard.remoteReadHint')}
           </FieldDescription>
         </Field>
         <Field>
@@ -111,18 +111,19 @@ export function RemoteReadConnectionCard({
         </Field>
         <Alert>
           <AlertDescription>
-            This endpoint requires an API token scoped to at least{' '}
-            <code>read</code>. Create one on the{' '}
-            <Link
-              to="/settings/tokens"
-              className="underline underline-offset-4"
-            >
-              Tokens
-            </Link>{' '}
-            page and set it as Grafana&apos;s data source authorization header
-            (Bearer). No token means this build has no auth gate on its own
-            beyond that: don&apos;t expose it to an untrusted network without
-            one.
+            <Trans
+              t={t}
+              i18nKey="settingsCard.tokenNotice"
+              components={{
+                code: <code />,
+                tokens: (
+                  <Link
+                    to="/settings/tokens"
+                    className="underline underline-offset-4"
+                  />
+                ),
+              }}
+            />
           </AlertDescription>
         </Alert>
       </CardContent>
@@ -134,10 +135,14 @@ const observabilitySettingsSchema = z.object({
   externalDashboardUrl: z
     .string()
     .trim()
-    .refine(
-      (v) => v === '' || /^https?:\/\/.+/.test(v),
-      'Must be an absolute http:// or https:// URL',
-    ),
+    .superRefine((v, ctx) => {
+      if (v !== '' && !/^https?:\/\/.+/.test(v)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: i18n.t('observability:settingsCard.urlInvalid'),
+        })
+      }
+    }),
 })
 
 type ObservabilitySettingsFormValues = z.infer<
@@ -153,6 +158,7 @@ export function ObservabilitySettingsCard({
 }: {
   settings: ObservabilitySettings
 }) {
+  const { t } = useTranslation('observability')
   const updateSettings = useUpdateObservabilitySettings()
   const { register, handleSubmit, formState, reset } =
     useForm<ObservabilitySettingsFormValues>({
@@ -165,7 +171,7 @@ export function ObservabilitySettingsCard({
       { external_dashboard_url: values.externalDashboardUrl },
       {
         onSuccess: () => {
-          toast.add({ title: 'Observability settings saved.', type: 'success' })
+          toast.add({ title: t('settingsCard.saved'), type: 'success' })
         },
       },
     )
@@ -176,13 +182,10 @@ export function ObservabilitySettingsCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <LinkGlassIcon className="size-5" />
-          External dashboard
+          {t('settingsCard.dashboardTitle')}
         </CardTitle>
         <CardDescription>
-          Where your own Grafana (or other dashboard) lives. Once set, a
-          &quot;View in Grafana&quot; link appears next to the metrics charts on
-          app and node detail pages. This is a plain link, nothing is embedded
-          here.
+          {t('settingsCard.dashboardDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -199,7 +202,7 @@ export function ObservabilitySettingsCard({
         >
           <Field>
             <FieldLabel htmlFor="external-dashboard-url">
-              Dashboard URL
+              {t('settingsCard.dashboardUrl')}
             </FieldLabel>
             <Input
               id="external-dashboard-url"
@@ -209,8 +212,7 @@ export function ObservabilitySettingsCard({
             />
             <FieldError errors={[formState.errors.externalDashboardUrl]} />
             <FieldDescription>
-              Leave blank to hide the link. Points at an instance you run
-              yourself, Grafana Cloud or self-hosted on your own network.
+              {t('settingsCard.dashboardHint')}
             </FieldDescription>
           </Field>
 

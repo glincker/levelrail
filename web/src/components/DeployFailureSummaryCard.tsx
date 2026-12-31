@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useId, useState, type ReactNode } from 'react'
 import { FieldLabel } from '@/components/ui/typography'
 import {
@@ -60,6 +61,7 @@ export function DeployFailureSummaryCard({
   // The page owns where the log lives.
   onViewLogs: () => void
 }) {
+  useTranslation('buildAdvice', { useSuspense: false })
   const { t } = useDeployDetailT()
   const headingId = useId()
   const messageId = useId()
@@ -92,6 +94,7 @@ export function DeployFailureSummaryCard({
   const port = detectPortMismatch(summary.message, attempt.error)
   const next = recommendNextAction({
     portMismatch: port !== null,
+    licenseBlocked: /refused license/i.test(attempt.error ?? summary.message),
     stageKey: summary.stageKey,
     causeId: summary.cause?.id,
     hasLastGood: Boolean(lastGood),
@@ -129,8 +132,10 @@ export function DeployFailureSummaryCard({
       {
         onSuccess: () => {
           toast.add({
-            title: 'Rollback triggered.',
-            description: `Redeploying ${lastGood.image}.`,
+            title: t('failureExtra.rollbackTriggered'),
+            description: t('failureExtra.redeploying', {
+              image: lastGood.image,
+            }),
             type: 'success',
           })
         },
@@ -210,7 +215,7 @@ export function DeployFailureSummaryCard({
             <div>
               <FieldLabel as="dt" className="flex items-center gap-1">
                 <LightbulbGlassIcon className="size-5" aria-hidden="true" />
-                Likely cause and fix
+                {t('failureExtra.causeTitle')}
               </FieldLabel>
               <dd className="mt-1 text-foreground">
                 <p className="font-medium">{summary.cause.title}</p>
@@ -277,6 +282,7 @@ export function DeployFailureSummaryCard({
             onRetry: retryAfterFix,
           }}
           swap={{ onRetry: retryAfterFix }}
+          license={{ appName }}
           registry={{
             appName,
             image: attempt.image,
@@ -293,7 +299,7 @@ export function DeployFailureSummaryCard({
               onClick={onViewLogs}
             >
               <TerminalGlassIcon size="1.4em" aria-hidden="true" />
-              View full logs
+              {t('failureExtra.viewLogs')}
             </Button>
           )}
           {next === 'retry' || next === 'fix' ? null : retrySplit}
@@ -306,7 +312,7 @@ export function DeployFailureSummaryCard({
               onClick={rollBack}
             >
               <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />
-              Roll back to last good
+              {t('failureExtra.rollbackLastGood')}
             </Button>
           ) : null}
           <CopyReportButton

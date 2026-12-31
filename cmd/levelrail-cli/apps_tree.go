@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -187,17 +188,21 @@ func fetchAppTree(ctx context.Context, client *Client, name string) (appTree, er
 	if dbs, err := client.ListDatabases(ctx); err != nil {
 		note("databases", err)
 	} else {
-		for _, d := range dbs {
+		// An unreadable database contributes no links.
+		linked := parallelMap(dbs, func(d apiclient.DatabaseResource) []apiclient.DatabaseLink {
 			links, err := client.ListDatabaseLinks(ctx, d.Name)
 			if err != nil {
-				continue
+				return nil
 			}
+			var out []apiclient.DatabaseLink
 			for _, l := range links {
 				if l.App == name {
-					in.Databases = append(in.Databases, apiclient.DatabaseLink{App: d.Name, EnvVar: l.EnvVar, Field: l.Field})
+					out = append(out, apiclient.DatabaseLink{App: d.Name, EnvVar: l.EnvVar, Field: l.Field})
 				}
 			}
-		}
+			return out
+		})
+		in.Databases = append(in.Databases, slices.Concat(linked...)...)
 	}
 	return buildAppTree(in), nil
 }

@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 299 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 303 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -217,6 +217,10 @@ description: The 299 runtime settings in the Networking area, with defaults, ran
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `ingress.allow_local_domains` | `true` | Accept private names such as app.corp, app.lan or app.internal as the access domain and the dashboard primary domain. They never go to a public certificate authority: an own certificate that covers them is served, else the internal CA. Turn off to require a public domain, except for names an uploaded own certificate covers. Saved names stay as they are. | bool; any valid bool |
+| `ingress.app_keys.default_rpm` | `60` | Requests per minute for a new API key created without its own limit. | int; value must be between 1 and 100000; seed `APP_INGRESS_APP_KEYS_DEFAULT_RPM` |
+| `ingress.app_keys.flush_seconds` | `30` | How often request counts are written. Counts not yet written are lost if the server stops abruptly. | int; value must be between 5 and 600; seed `APP_INGRESS_APP_KEYS_FLUSH_SECONDS` |
+| `ingress.app_keys.max_per_domain` | `100` | Most working API keys one domain can hold, from 1 to 1000. | int; value must be between 1 and 1000; seed `APP_INGRESS_APP_KEYS_MAX_PER_DOMAIN` |
+| `ingress.app_keys.rotate_grace_hours` | `24` | How long a rotated key keeps working beside its replacement. 0 stops it at once. | int; value must be between 0 and 720; seed `APP_INGRESS_APP_KEYS_ROTATE_GRACE_HOURS` |
 | `ingress.auto_dns01_delegation_budget` | `2s` | Longest all name server lookups together may hold up one ingress update, from 500ms to 30s. | duration; value must be a duration between 500ms and 30s; seed `APP_DNS01_DELEGATION_BUDGET` |
 | `ingress.auto_dns01_delegation_retry` | `1m` | How long to wait after a failed name server lookup before asking again, from 10s to 1h. The last good answer stands meanwhile. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_DNS01_DELEGATION_RETRY` |
 | `ingress.auto_dns01_delegation_ttl` | `10m` | With several DNS providers connected, how long the name servers found for a domain are reused when choosing the provider, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DNS01_DELEGATION_TTL` |

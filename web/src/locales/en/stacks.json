@@ -268,7 +268,7 @@
     },
     "cli": {
       "title": "Apply from the CLI",
-      "hint": "Writes the files to a new folder, then applies them as a stack. Applying from the dashboard is not available yet."
+      "hint": "Writes the files to a new folder, then applies them as a stack."
     }
   },
   "unmanaged": {

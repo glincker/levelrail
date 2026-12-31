@@ -97,10 +97,11 @@ export function DrillAssertionForm({ database }: { database: string }) {
   const { t } = useTranslation('backups')
   const { data } = useQuery({
     queryKey: ['drill-assertion', database] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<Assertion>(path(database), {
         method: 'GET',
         fallbackMessage: 'load drill assertion failed',
+        signal,
       }),
     retry: false,
   })

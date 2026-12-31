@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { SparklesGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import type { DetectFrameworkResult } from '../queries/buildDetect'
@@ -15,11 +16,12 @@ export function DetectionStatus({
   pending: boolean
   result: DetectFrameworkResult | undefined
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   if (pending) {
     return (
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         <LevelrailLoader size="row" decorative />
-        Detecting...
+        {tp('more.detecting')}
       </span>
     )
   }
@@ -27,7 +29,7 @@ export function DetectionStatus({
     return (
       <Badge variant="muted" className="gap-1">
         <SparklesGlassIcon className="size-4.5" aria-hidden="true" />
-        Detected: {result.frameworkName}
+        {tp('more.detected', { name: result.frameworkName })}
       </Badge>
     )
   }

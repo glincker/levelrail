@@ -1,7 +1,7 @@
-// Minimal service worker for browser push notifications. Registered by
-// BrowserPushField.tsx, scoped to "/" only to receive push events and
-// show a Notification; it does not cache anything or intercept fetch,
-// so it never interferes with the dashboard's own normal loading.
+// Minimal service worker for browser push notifications and the offline
+// notice. Registered by BrowserPushField.tsx and, for the installed app, by
+// lib/pwaInstall.ts. It caches nothing: page loads go to the network, and only
+// a failed one is answered with a short offline page.
 
 self.addEventListener('install', () => {
   // Activate immediately: there is no previous version of this worker
@@ -11,6 +11,43 @@ self.addEventListener('install', () => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim())
+})
+
+// The app's translations are unreachable offline, so the notice carries its own.
+const offlineText = {
+  de: [
+    'Du bist offline',
+    'Der Server ist nicht erreichbar.',
+    'Erneut versuchen',
+  ],
+  en: ['You are offline', 'The server cannot be reached.', 'Try again'],
+  es: ['Sin conexión', 'No se puede acceder al servidor.', 'Reintentar'],
+  fr: ['Vous êtes hors ligne', 'Le serveur est injoignable.', 'Réessayer'],
+  ja: ['オフラインです', 'サーバーに接続できません。', '再試行'],
+  pt: [
+    'Você está offline',
+    'Não foi possível acessar o servidor.',
+    'Tentar novamente',
+  ],
+  ru: ['Нет подключения', 'Сервер недоступен.', 'Повторить'],
+  zh: ['您已离线', '无法连接到服务器。', '重试'],
+}
+
+function offlinePage() {
+  const wanted = String(self.navigator?.language ?? '').slice(0, 2)
+  const lang = Object.hasOwn(offlineText, wanted) ? wanted : 'en'
+  const [title, body, retry] = offlineText[lang]
+  return new Response(
+    `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>${title}</title><h1>${title}</h1><p>${body}</p><p><a href="">${retry}</a></p></html>`,
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+  )
+}
+
+// Only page loads: API replies and assets are never handled here.
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return
+  if (new URL(event.request.url).pathname.startsWith('/api/')) return
+  event.respondWith(fetch(event.request).catch(offlinePage))
 })
 
 const defaultTag = 'levelrail-notification'

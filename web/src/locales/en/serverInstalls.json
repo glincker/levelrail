@@ -14,5 +14,14 @@
   "tryAgain": "Try again",
   "dismiss": "Dismiss",
   "remove": "Remove",
-  "loadError": "Could not load SSH installs: {{message}}"
+  "loadError": "Could not load SSH installs: {{message}}",
+  "hostKey": {
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  }
 }

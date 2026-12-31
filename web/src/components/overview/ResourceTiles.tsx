@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Display } from '@/components/ui/typography'
 import { CpuGlassIcon, MemoryStickGlassIcon } from '@thesvg/ui-react'
@@ -43,13 +44,14 @@ export function ResourceTile({
   series: number[]
   info: string
 }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <Card size="sm">
       <CardContent className="px-4">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {icon}
           <span>{label}</span>
-          <InfoTip label={`About ${label}`}>{info}</InfoTip>
+          <InfoTip label={t('tiles.about', { label })}>{info}</InfoTip>
         </div>
         <Display as="p" size="page" className="mt-1 tabular-nums">
           {value}
@@ -61,16 +63,17 @@ export function ResourceTile({
             tone="neutral"
             width="fill"
             height={20}
-            ariaLabel={`${label} trend`}
+            ariaLabel={t('tiles.trend', { label })}
           />
         ) : null}
-        <Bar ratio={ratio} label={`${label} usage`} />
+        <Bar ratio={ratio} label={t('tiles.usage', { label })} />
       </CardContent>
     </Card>
   )
 }
 
 export function ResourceTiles({ reading }: { reading: ResourceReading }) {
+  const { t } = useTranslation('panelCopy')
   if (reading.isPending) {
     return (
       <>
@@ -92,24 +95,28 @@ export function ResourceTiles({ reading }: { reading: ResourceReading }) {
   return (
     <>
       <ResourceTile
-        label="CPU"
+        label={t('tiles.cpu')}
         icon={<CpuGlassIcon className="size-5" />}
-        value={cpuNow === null ? 'n/a' : formatCpuPercent(cpuNow)}
-        context={cores > 0 ? `of ${cores} CPU limit` : 'no CPU limit set'}
+        value={cpuNow === null ? t('tiles.na') : formatCpuPercent(cpuNow)}
+        context={
+          cores > 0 ? t('tiles.cpuLimit', { cores }) : t('tiles.noCpuLimit')
+        }
         ratio={cpuRatio}
         series={reading.cpuSeries}
-        info="Container CPU use over the last 15 minutes."
+        info={t('tiles.cpuInfo')}
       />
       <ResourceTile
-        label="Memory"
+        label={t('tiles.memory')}
         icon={<MemoryStickGlassIcon className="size-5" />}
-        value={memNow === null ? 'n/a' : formatBytes(memNow)}
+        value={memNow === null ? t('tiles.na') : formatBytes(memNow)}
         context={
-          memLimit > 0 ? `of ${formatBytes(memLimit)}` : 'no memory limit set'
+          memLimit > 0
+            ? t('tiles.memLimit', { limit: formatBytes(memLimit) })
+            : t('tiles.noMemLimit')
         }
         ratio={usageRatio(memNow, memLimit)}
         series={reading.memSeries}
-        info="Container memory in use, against the configured limit when one is set."
+        info={t('tiles.memInfo')}
       />
     </>
   )

@@ -105,6 +105,11 @@
     "require_egress_policy": {
       "title": "Exigir política de salida",
       "hint": "Las apps deben limitar el tráfico saliente con una lista permitida."
+    },
+    "refused_licenses": {
+      "title": "Licencias rechazadas",
+      "hint": "Identificadores SPDX separados por comas. Requiere un SBOM de la imagen; una imagen sin él se acepta.",
+      "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
   "save": "Guardar política",
@@ -257,5 +262,10 @@
     "days_one": "{{count}} día",
     "days_other": "{{count}} días",
     "days_many": "{{count}} días"
+  },
+  "licenseFix": {
+    "allow": "Permitir por tiempo limitado",
+    "hint": "Actualiza el paquete y vuelve a compilar, o",
+    "askAdmin": "Un administrador puede permitir esta regla por tiempo limitado."
   }
 }

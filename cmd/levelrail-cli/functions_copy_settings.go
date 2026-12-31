@@ -334,7 +334,7 @@ func runFunctionsCopySettings(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s needs --to with other functions, and --only with %s", label, strings.Join(fnCopyFields, ", ")))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	// The client would resend a PUT on 429 or 503.
+	// The client would resend a PUT on 429 or a 5xx gateway status.
 	apiclient.WithRetry(apiclient.RetryPolicy{})(client)
 	ctx := context.Background()
 	rep, err := fnCopyPlan(ctx, client, source, targets, fields)

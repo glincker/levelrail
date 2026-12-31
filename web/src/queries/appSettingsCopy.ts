@@ -67,6 +67,7 @@ export interface CopySettingsChoice {
 function postSettingsCopy(
   choice: CopySettingsChoice,
   expected?: CopyRow[],
+  signal?: AbortSignal,
 ): Promise<CopySettingsResponse> {
   return apiRequest<CopySettingsResponse>(
     `/api/v1/apps/${encodeURIComponent(choice.from)}/settings/copy`,
@@ -81,6 +82,7 @@ function postSettingsCopy(
         expected,
       },
       fallbackMessage: 'copy settings failed',
+      signal,
     },
   )
 }
@@ -88,7 +90,7 @@ function postSettingsCopy(
 export function useSettingsCopyPlan(choice: CopySettingsChoice) {
   return useQuery({
     queryKey: ['app-settings-copy-plan', choice] as const,
-    queryFn: () => postSettingsCopy(choice),
+    queryFn: ({ signal }) => postSettingsCopy(choice, undefined, signal),
     enabled: choice.from !== '' && choice.sections.length > 0,
     staleTime: 0,
     gcTime: 0,

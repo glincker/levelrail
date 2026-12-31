@@ -77,7 +77,7 @@ export function CleanUpDockerDialog() {
       trigger={
         <DialogTrigger render={<Button variant="outline" size="sm" />}>
           <BroomGlassIcon className="size-5" aria-hidden="true" />
-          Clean up now
+          {t('dialog.trigger')}
         </DialogTrigger>
       }
       focusBody
@@ -89,21 +89,17 @@ export function CleanUpDockerDialog() {
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Clean up Docker storage?
+            {t('dialog.title')}
           </DialogTitle>
           <DialogDescription render={<div className="space-y-2 text-left" />}>
-            <p>This removes:</p>
+            <p>{t('dialog.removes')}</p>
             <ul className="list-disc space-y-1 pl-5">
-              <li>Stopped containers no longer needed by any app</li>
-              <li>Dangling images (untagged, unused build leftovers)</li>
-              <li>Anonymous volumes not attached to any container</li>
-              <li>Unused BuildKit build cache</li>
+              <li>{t('dialog.stopped')}</li>
+              <li>{t('dialog.dangling')}</li>
+              <li>{t('dialog.anonymous')}</li>
+              <li>{t('dialog.buildkit')}</li>
             </ul>
-            <p>
-              It never removes a currently running container, a tagged image
-              (including previous versions kept for rollback), or a named
-              database volume. This cannot be undone.
-            </p>
+            <p>{t('dialog.never')}</p>
           </DialogDescription>
         </ModalHeader>
         {plan.isPending ? (
@@ -149,7 +145,7 @@ export function CleanUpDockerDialog() {
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('dialog.cancel')}
           </Button>
           <Button
             type="button"
@@ -165,7 +161,10 @@ export function CleanUpDockerDialog() {
                     result.build_cache_reclaimed_bytes
                   if (result.errors && result.errors.length > 0) {
                     toast.add({
-                      title: `Clean up finished with ${result.errors.length} issue(s). Reclaimed ${formatBytes(reclaimed)}.`,
+                      title: t('dialog.issues', {
+                        total: result.errors.length,
+                        size: formatBytes(reclaimed),
+                      }),
                       description: result.errors.join('; '),
                       type: 'error',
                     })
@@ -174,15 +173,17 @@ export function CleanUpDockerDialog() {
                   toast.add({
                     title:
                       reclaimed > 0
-                        ? `Clean up complete. Reclaimed ${formatBytes(reclaimed)}.`
-                        : 'Clean up complete. Nothing to reclaim.',
+                        ? t('dialog.done', { size: formatBytes(reclaimed) })
+                        : t('dialog.nothing'),
                     type: 'success',
                   })
                 },
               })
             }}
           >
-            {triggerPrune.isPending ? 'Cleaning up...' : 'Clean up now'}
+            {triggerPrune.isPending
+              ? t('dialog.cleaning')
+              : t('dialog.trigger')}
           </Button>
         </ModalFooter>
       </div>

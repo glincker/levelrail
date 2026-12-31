@@ -194,6 +194,41 @@
       "early": "Save although observation is not finished",
       "save": "Allow ticked hosts",
       "saved": "Egress allowlist saved"
+    },
+    "card": {
+      "title": "Outbound network",
+      "guide": "Egress allowlist guide",
+      "allowlistMode": "Allowlist mode",
+      "unrestricted": "Unrestricted egress",
+      "editRules": "Edit rules",
+      "restrict": "Restrict outbound traffic",
+      "clear": "Clear",
+      "clearTitle": "Remove the egress allowlist?",
+      "clearDescription": "{{app}} will go back to unrestricted outbound network access, reaching any host and port, the same as before this policy was configured. This changes real network behavior for the running container, not just a saved setting.",
+      "cancel": "Cancel",
+      "clearing": "Clearing...",
+      "clearAllowlist": "Clear allowlist",
+      "allowedHost": "Allowed host",
+      "removeRule": "Remove rule",
+      "addRule": "Add rule",
+      "editNote": "DNS lookups and loopback traffic always stay open, regardless of this list. After a deploy or restart, there is a brief window before the egress sidecar finishes attaching where outbound traffic is temporarily unrestricted.",
+      "saving": "Saving...",
+      "save": "Save allowlist",
+      "configuredNote": "DNS lookups and loopback traffic always stay open regardless of this list.",
+      "openNote": "This app can reach any host and port. Restrict it to an explicit allowlist to limit what it can reach outbound.",
+      "hostRequired": "Host is required",
+      "saved": "Egress allowlist saved.",
+      "savedDescription": "The reconciler will attach an egress sidecar to enforce it shortly.",
+      "saveFailed": "Could not save egress allowlist.",
+      "removed": "Egress restriction removed.",
+      "removedDescription": "{{app}} now has unrestricted outbound network access.",
+      "clearFailed": "Could not clear egress policy.",
+      "status": {
+        "enforced": "Enforced",
+        "notEnforced": "Not enforced",
+        "nothingRunning": "Nothing running to protect yet",
+        "notConfigured": "Not configured"
+      }
     }
   },
   "serviceMap": {

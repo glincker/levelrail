@@ -1,0 +1,78 @@
+{
+  "stage": {
+    "build": "构建",
+    "rollout": "发布",
+    "readiness": "就绪检查",
+    "healthCheck": "健康检查",
+    "cutover": "切换",
+    "cleanup": "清理"
+  },
+  "detail": {
+    "prebuilt": "使用预构建镜像，未执行构建步骤。",
+    "buildFailed": "构建失败，发布未能开始。",
+    "notTracked": "不记录历史尝试：同步状态仅反映应用当前状态。",
+    "neverHealthy": "新容器始终未通过健康检查。"
+  },
+  "hints": {
+    "npm-registry-auth": {
+      "title": "软件包仓库拒绝了凭据",
+      "hint": "请在仓库凭据设置的软件包仓库中添加或更新登录信息，然后重新部署。"
+    },
+    "npm-dependency-not-found": {
+      "title": "无法解析某个依赖",
+      "hint": "请确认 package.json 中的包名和版本，并确认私有仓库可访问。"
+    },
+    "pip-dependency-not-found": {
+      "title": "无法解析某个 Python 依赖",
+      "hint": "请确认包名和版本锁定，并确认配置的索引 URL 可访问。"
+    },
+    "node-heap-oom": {
+      "title": "构建内存不足",
+      "hint": "构建进程耗尽了可用内存。请增加构建节点内存或精简占用内存的步骤。"
+    },
+    "go-runtime-oom": {
+      "title": "构建内存不足",
+      "hint": "Go 构建进程耗尽了可用内存。请增加构建节点内存。"
+    },
+    "disk-space": {
+      "title": "构建节点磁盘空间不足",
+      "hint": "请释放构建节点磁盘空间，或缩小构建缓存和上下文。"
+    },
+    "registry-auth": {
+      "title": "容器仓库拒绝了凭据",
+      "hint": "请检查此应用绑定的仓库凭据，并确认令牌具有拉取权限（推送还需写入权限）。"
+    },
+    "image-not-found": {
+      "title": "找不到镜像或标签",
+      "hint": "请确认仓库中存在该镜像名和标签（可能是 FROM 行拼写错误或标签从未推送）。"
+    },
+    "dockerfile-path": {
+      "title": "找不到 Dockerfile 或构建上下文",
+      "hint": "请检查 app.yaml 中的 Dockerfile 路径和构建上下文目录（路径相对于仓库根目录）。"
+    },
+    "oom-killed": {
+      "title": "容器因内存不足被终止",
+      "hint": "请在 app.yaml 中提高内存限制（resources.memory），或降低进程启动时的内存占用。"
+    },
+    "missing-env-var": {
+      "title": "缺少必需的环境变量",
+      "hint": "请在 Environment 页面添加该变量（或在 app.yaml 中标记为必需），然后重新部署。"
+    },
+    "port-mismatch": {
+      "title": "端口不匹配",
+      "hint": "请确认应用监听 app.yaml 中声明的端口（监听 0.0.0.0 而非 127.0.0.1），且没有其他进程占用。"
+    },
+    "health-check-timeout": {
+      "title": "健康检查始终未通过",
+      "hint": "请确认就绪路径在启动后能很快返回 2xx；若应用启动较慢，请调高超时时间。"
+    },
+    "dependency-install": {
+      "title": "依赖安装失败",
+      "hint": "请检查 lockfile 和包版本，并确认构建节点能访问软件包仓库。"
+    },
+    "permission-denied": {
+      "title": "某个构建步骤遇到权限错误",
+      "hint": "请检查文件所有权和权限，以及 Dockerfile 中的 USER 指令。"
+    }
+  }
+}

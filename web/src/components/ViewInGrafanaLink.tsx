@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
 import { useObservabilitySettingsOptional } from '../queries/observabilitySettings'
@@ -12,6 +13,7 @@ import { useObservabilitySettingsOptional } from '../queries/observabilitySettin
 export function ViewInGrafanaLink() {
   const { data } = useObservabilitySettingsOptional()
   const url = data?.external_dashboard_url
+  const { t } = useTranslation('chromeControls')
   if (!url) return null
 
   return (
@@ -21,7 +23,7 @@ export function ViewInGrafanaLink() {
       rel="noreferrer"
       className={buttonVariants({ variant: 'outline', size: 'sm' })}
     >
-      View in Grafana
+      {t('grafana.view')}
       <ExternalLinkGlassIcon size="1.4em" />
     </a>
   )

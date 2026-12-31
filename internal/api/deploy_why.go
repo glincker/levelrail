@@ -72,16 +72,26 @@ func (rt *Router) whyLastProbe(ctx context.Context, id string) *deploywhy.Health
 }
 
 func (rt *Router) lastGoodAttempt(ctx context.Context, a store.DeployAttempt) (store.DeployAttempt, bool) {
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, a.ServiceName)
-	if err != nil {
+	var good store.DeployAttempt
+	found := false
+	err := rt.walkDeployAttempts(ctx, a.ServiceName, func(c store.DeployAttempt) bool {
+		if c.ID != a.ID && c.Status == store.DeployAttemptStatusSucceeded && c.StartedAt.Before(a.StartedAt) {
+			good, found = c, true
+		}
+		return found
+	})
+	if err != nil || !found {
 		return store.DeployAttempt{}, false
 	}
-	for _, c := range attempts {
-		if c.ID != a.ID && c.Status == store.DeployAttemptStatusSucceeded && c.StartedAt.Before(a.StartedAt) {
-			return c, true
+	// Paged rows carry no snapshot, which the config comparison needs.
+	if _, paged := rt.deployAttempts.(attemptPageStore); paged {
+		full, err := rt.deployAttempts.GetDeployAttempt(ctx, good.ID)
+		if err != nil {
+			return store.DeployAttempt{}, false
 		}
+		good = *full
 	}
-	return store.DeployAttempt{}, false
+	return good, true
 }
 
 // deployTemplates returns the stored clusters of a deploy, mining and storing them on first

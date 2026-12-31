@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon, InfoGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 
@@ -19,10 +20,11 @@ export function WizardStepFooter({
   reason,
   onContinue,
   onSkip,
-  continueLabel = 'Continue',
+  continueLabel,
   pending,
   reasonId = 'wizard-continue-reason',
 }: WizardStepFooterProps) {
+  const { t } = useTranslation('panelCopy')
   const showReason = !canContinue && Boolean(reason)
   return (
     <div className="flex w-full flex-col items-end gap-2">
@@ -34,7 +36,7 @@ export function WizardStepFooter({
             onClick={onSkip}
             disabled={pending}
           >
-            Skip this step
+            {t('wizard.skip')}
           </Button>
         ) : null}
         <Button
@@ -43,7 +45,7 @@ export function WizardStepFooter({
           disabled={!canContinue || pending}
           aria-describedby={showReason ? reasonId : undefined}
         >
-          {continueLabel}
+          {continueLabel ?? t('wizard.continue')}
           <ArrowRightGlassIcon size="1.4em" />
         </Button>
       </div>

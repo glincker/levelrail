@@ -75,8 +75,15 @@ func (db *DB) UpdateServiceProject(ctx context.Context, name, projectID string) 
 		return fmt.Errorf("store: update project for service %q: %w", name, err)
 	}
 	// Claims follow the app to its new team, so a later release is held for that team.
-	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = (SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
-		FROM desired_services r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?) WHERE service_name = ?`, name, name); err != nil {
+	var team string
+	if err := tx.QueryRowContext(ctx, `SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
+		FROM desired_services r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?`, name).Scan(&team); err != nil {
+		return fmt.Errorf("store: update project of %q: %w", name, err)
+	}
+	if err := revokeKeysOfMovingAppsTx(ctx, tx, team, `service_name = ?`, name); err != nil {
+		return fmt.Errorf("store: update project of %q: %w", name, err)
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = ? WHERE service_name = ?`, team, name); err != nil {
 		return fmt.Errorf("store: update project of %q: retag domains: %w", name, err)
 	}
 	if err := tx.Commit(); err != nil {

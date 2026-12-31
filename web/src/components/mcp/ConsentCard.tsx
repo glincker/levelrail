@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -122,7 +123,15 @@ export function ConsentCard({ requestId }: { requestId: string | undefined }) {
           : 'errors.load'
     return (
       <Shell>
-        <Banner variant="critical" title={t(key)} />
+        {key === 'errors.load' ? (
+          <LoadError
+            title={t(key)}
+            error={consent.error}
+            onRetry={() => void consent.refetch()}
+          />
+        ) : (
+          <Banner variant="critical" title={t(key)} />
+        )}
       </Shell>
     )
   }

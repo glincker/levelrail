@@ -72,3 +72,31 @@ func TestPreviewIdleReportReadsSleepOnce(t *testing.T) {
 		t.Fatalf("gets = %d, lists = %d, want 0 and 1", sleep.gets, sleep.lists)
 	}
 }
+
+func TestPreviewIdleReportReadsStatsOnce(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	seedApp(t, db, "web")
+	for i := 1; i <= 2; i++ {
+		app := fmt.Sprintf("web-pr-%d", i)
+		seedApp(t, db, app)
+		if err := db.SavePreviewEnvironment(ctx, store.PreviewEnvironment{
+			ID: app, AppName: "web", PRNumber: i, PreviewAppID: app,
+			Status: store.PreviewStatusActive, CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-01-01T00:00:00Z",
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sleep := &countingSleepStats{DB: db}
+	rt.appSleep = sleep
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/previews/idle", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body.String())
+	}
+	if sleep.batch != 1 || sleep.single != 0 {
+		t.Fatalf("batch = %d, single = %d, want 1 and 0", sleep.batch, sleep.single)
+	}
+}

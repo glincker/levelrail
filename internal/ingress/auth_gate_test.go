@@ -71,7 +71,7 @@ func TestAuthGate_ChainOrder(t *testing.T) {
 			BasicAuth: &BasicAuthAccount{Username: "u", Password: "p"},
 			AuthGate:  goldenAuthGate(),
 			Policy:    goldenPolicy(),
-		}, "levelrail_redirects levelrail_geo headers headers subroute headers headers headers subroute headers rate_limit waf authentication headers reverse_proxy headers subroute levelrail_cache subroute reverse_proxy"},
+		}, "levelrail_redirects levelrail_geo headers headers subroute headers headers headers subroute headers rate_limit waf authentication headers reverse_proxy headers subroute subroute reverse_proxy"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

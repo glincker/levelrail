@@ -379,8 +379,8 @@
   },
   "list": {
     "icon": "Server",
-    "title": "Nodes",
-    "tableLabel": "Nodes",
+    "title": "Servers",
+    "tableLabel": "Servers",
     "cardTitle": "Servers",
     "description": "Servers this control plane places apps and databases on.",
     "help": "Multi-node guide",
@@ -402,7 +402,11 @@
     "addServer": "Add server",
     "addAnother": "Add another server",
     "thisMachine": "This machine",
-    "agentBuiltIn": "Built in"
+    "agentBuiltIn": "Built in",
+    "sorted": {
+      "asc": "sorted ascending",
+      "desc": "sorted descending"
+    }
   },
   "status": {
     "pending": "Pending",

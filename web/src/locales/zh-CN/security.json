@@ -718,5 +718,53 @@
     "directive": "指令",
     "blocked": "被阻止的来源",
     "count": "次数"
+  },
+  "supplyCard": {
+    "gates": {
+      "off": {
+        "label": "仅报告",
+        "summary": "扫描并记录,从不拦截发布。",
+        "detail": "每次构建都会扫描,并按部署显示数量,但发布总会上线。"
+      },
+      "warn": {
+        "label": "警告",
+        "summary": "照常发布,标记严重发现。",
+        "detail": "存在严重漏洞的发布仍会上线。该部署会标记警告和原因。"
+      },
+      "block_on_critical": {
+        "label": "严重漏洞时阻止",
+        "summary": "保持上一个发布继续提供服务。",
+        "detail": "存在严重漏洞的发布不会上线。上一个发布继续提供服务,部署中记录原因。如果扫描器本身出错,则允许发布。"
+      }
+    },
+    "gateLabel": "扫描门禁",
+    "aboutGate": "关于 {{gate}}",
+    "title": "供应链",
+    "aboutScanning": "关于漏洞扫描",
+    "aboutScanningBody": "每个 Dockerfile 构建都可以记录软件物料清单。开启扫描后,扫描容器会在发布上线前检查已知漏洞。",
+    "description": "扫描每次部署的软件物料清单中的已知漏洞,并可选择拦截存在严重漏洞的发布。",
+    "loading": "正在加载供应链设置",
+    "unavailable": "此控制平面不支持供应链可见性。",
+    "onToast": "漏洞扫描已开启。",
+    "offToast": "扫描已关闭。",
+    "updateFailed": "无法更新扫描设置。",
+    "gateUpdated": "扫描门禁已更新。",
+    "gateFailed": "无法更新扫描门禁。",
+    "armed": "已为下一次发布启用放行。",
+    "armFailed": "无法启用放行。",
+    "serverOff": "此服务器已关闭扫描。请设置 <code>APP_SCAN_ENABLED=true</code> 并重启控制平面。",
+    "noAttest": "构建尚未记录软件物料清单,因此没有可扫描的内容。请设置 <code>APP_BUILD_ATTEST=true</code> 并重启控制平面。仅适用于 Dockerfile 构建。",
+    "scanEach": "扫描每次部署",
+    "aboutCost": "关于扫描器开销",
+    "costBody": "默认关闭。首次扫描会拉取 {{scanner}} 扫描器镜像({{image}},约 100 到 250 MB,未实测)及其漏洞数据库,之后复用。每次扫描运行一个内存上限 1 GB 的临时容器,部署会等待其完成后才上线。",
+    "uses": "使用 {{scanner}},首次扫描时下载。",
+    "turnOff": "关闭",
+    "turnOn": "开启",
+    "letThrough": "放行下一个被拦截的发布",
+    "aboutOverride": "关于放行",
+    "overrideBody": "仅适用于一次发布,一小时后失效。你的理由会记录在应用时间线中。",
+    "armedReason": "已启用: {{reason}}",
+    "reasonPlaceholder": "此发布可以上线的原因",
+    "arm": "启用放行"
   }
 }

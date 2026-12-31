@@ -20,7 +20,7 @@ func selfhosted4Templates() []Template {
       MEILI_ADDR: http://meilisearch:7700
       MEILI_MASTER_KEY: $SERVICE_HEX_32_MEILI
       NEXTAUTH_SECRET: $SERVICE_HEX_32_NEXTAUTH
-      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_URL: ${SERVICE_URL_KARAKEEP:-http://localhost:3000}
       DATA_DIR: /data
     volumes:
       - karakeep_data:/data
@@ -133,7 +133,7 @@ func selfhosted4Templates() []Template {
     ports: ["3000:3000"]
     environment:
       JWT_SECRET: $SERVICE_HEX_32_JWT
-      CORS_ALLOW_ORIGIN: http://localhost:3000
+      CORS_ALLOW_ORIGIN: ${SERVICE_URL_PINGVIN_SHARE:-http://localhost:3000}
     volumes:
       - pingvin_data:/opt/app/backend/data
     healthcheck:
@@ -159,7 +159,7 @@ func selfhosted4Templates() []Template {
     ports: ["8080:80"]
     environment:
       APP_KEY: $SERVICE_PASSWORD_32_APPKEY
-      APP_URL: http://localhost:8080
+      APP_URL: ${SERVICE_URL_SNIPE_IT:-http://localhost:8080}
       MYSQL_DATABASE: snipeit
       MYSQL_USER: snipeit
       MYSQL_PASSWORD: $SERVICE_PASSWORD_DB
@@ -271,9 +271,9 @@ func selfhosted4Templates() []Template {
     image: ghcr.io/gitroomhq/postiz-app:v2.23.0
     ports: ["5000:5000"]
     environment:
-      MAIN_URL: http://localhost:5000
-      FRONTEND_URL: http://localhost:5000
-      NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/api
+      MAIN_URL: ${SERVICE_URL_POSTIZ:-http://localhost:5000}
+      FRONTEND_URL: ${SERVICE_URL_POSTIZ:-http://localhost:5000}
+      NEXT_PUBLIC_BACKEND_URL: ${SERVICE_URL_POSTIZ:-http://localhost:5000}/api
       JWT_SECRET: $SERVICE_HEX_32_JWT
       DATABASE_URL: postgresql://postiz:$SERVICE_PASSWORD_DB@db:5432/postiz
       REDIS_URL: redis://redis:6379
@@ -530,7 +530,7 @@ func selfhosted4Templates() []Template {
     ports: ["3010:3010"]
     environment:
       NODE_ENV: production
-      AFFINE_SERVER_HOST: localhost
+      AFFINE_SERVER_HOST: ${SERVICE_FQDN_AFFINE:-localhost}
       AFFINE_SERVER_PORT: "3010"
       AFFINE_SERVER_HTTPS: "false"
       DATABASE_URL: postgresql://affine:$SERVICE_PASSWORD_DB@db:5432/affine

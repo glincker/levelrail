@@ -21,6 +21,7 @@ const secretPlaceholderKind = "SECRET"
 type composeExportDoc struct {
 	Version  string                    `yaml:"version"`
 	Services map[string]map[string]any `yaml:"services"`
+	Networks map[string]map[string]any `yaml:"networks,omitempty"`
 }
 
 // FromDesiredServices builds a compose.yaml that reconstructs appName's
@@ -45,12 +46,26 @@ func FromDesiredServices(appName string, services []store.DesiredService) (strin
 		out[key] = exportServiceBody(appName, key, d)
 	}
 
-	doc := composeExportDoc{Version: "3.8", Services: out}
+	doc := composeExportDoc{Version: "3.8", Services: out, Networks: exportNetworks(services)}
 	body, err := yaml.Marshal(doc)
 	if err != nil {
 		return "", fmt.Errorf("compose: export %q: marshal: %w", appName, err)
 	}
 	return string(body), nil
+}
+
+// exportNetworks declares the networks the exported services list.
+func exportNetworks(services []store.DesiredService) map[string]map[string]any {
+	out := map[string]map[string]any{}
+	for _, d := range services {
+		if d.Runtime == nil {
+			continue
+		}
+		for _, n := range d.Runtime.Networks {
+			out[n.Name] = n.ComposeNetworkDefinition()
+		}
+	}
+	return out
 }
 
 func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[string]any {

@@ -131,7 +131,7 @@ func registerGitDeployWait(fs *flag.FlagSet) gitDeployWaitFlags {
 // attempt is noted first so an earlier result is never reported as this one's.
 func deployGitSourceAndWait(w *deployWaiter, branch string) (deploysWaitResult, int, error) {
 	ctx := context.Background()
-	prior, err := w.client.ListDeployAttempts(ctx, w.name)
+	prior, _, err := w.client.ListDeployAttemptsPage(ctx, w.name, apiclient.DeployAttemptFilter{Limit: 1})
 	if err != nil {
 		return deploysWaitResult{}, exitCodeForError(err), fmt.Errorf("list deploys of app %q, no build was started (--wait=false skips waiting): %w", w.name, err)
 	}
@@ -196,7 +196,7 @@ func notePriorSiblingDeploys(ctx context.Context, w *deployWaiter) ([]siblingDep
 	var out []siblingDeploy
 	for _, name := range slices.Sorted(maps.Keys(gs.AdditionalServices)) {
 		s := siblingDeploy{name: name}
-		prior, err := w.client.ListDeployAttempts(ctx, name)
+		prior, _, err := w.client.ListDeployAttemptsPage(ctx, name, apiclient.DeployAttemptFilter{Limit: 1})
 		s.listErr = err
 		if len(prior) > 0 {
 			s.priorID = prior[0].ID

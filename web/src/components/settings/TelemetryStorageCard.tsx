@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { FillBar, InfoTip } from '@/components/kit'
 import { Button } from '@/components/ui/button'
@@ -127,6 +128,12 @@ function Usage({ data }: { data: TelemetryStorage }) {
           </li>
         ))}
       </ul>
+      <Link
+        to="/settings/observability"
+        className="inline-block rounded-sm text-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+      >
+        {t('telemetry.byApp')}
+      </Link>
       {isRoot ? <Controls enforce={data.enforce} /> : null}
       <div className="flex flex-wrap gap-2">
         {isRoot ? (

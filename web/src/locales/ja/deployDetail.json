@@ -105,7 +105,9 @@
     "polling": "ライブストリームを利用できません。3秒ごとに更新しています。",
     "closed": "デプロイが完了しました。ライブストリームを閉じました。",
     "connecting": "接続中",
-    "logComplete": "ビルドログは完了しました。アプリが正常になるのを待っています。"
+    "logComplete": "ビルドログは完了しました。アプリが正常になるのを待っています。",
+    "running": "実行中 {{elapsed}}",
+    "runningUsual": "実行中 {{elapsed}}、通常は約{{usual}}"
   },
   "build": {
     "source": "ソース",
@@ -682,5 +684,12 @@
       "database_unreachable": "データベースに接続できませんでした。",
       "unknown": "比較を利用できません。"
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "ロールバックを開始しました。",
+    "redeploying": "{{image}} を再デプロイしています。",
+    "causeTitle": "考えられる原因と対処",
+    "viewLogs": "ログ全体を表示",
+    "rollbackLastGood": "最後の正常版にロールバック"
   }
 }

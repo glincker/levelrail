@@ -1,6 +1,7 @@
 package compose
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 	"strconv"
@@ -76,7 +77,8 @@ func replicasFromDeploy(d *Deploy) (int, error) {
 }
 
 // replicasForService merges scale: into deploy.replicas. Compose refuses two
-// different counts, so this does too. Zero means unset.
+// different counts, so this does too. Zero means unset. Errors never quote the
+// expanded text, which can be a stored value.
 func replicasForService(svc Service, vars map[string]string) (int, error) {
 	replicas, err := replicasFromDeploy(svc.Deploy)
 	if err != nil {
@@ -91,13 +93,13 @@ func replicasForService(svc Service, vars map[string]string) (int, error) {
 	}
 	scale, err := strconv.Atoi(raw)
 	if err != nil || scale < 0 {
-		return 0, fmt.Errorf("scale: want a positive integer, got %q", raw)
+		return 0, errors.New("scale: want a positive integer")
 	}
 	if scale == 0 {
 		return replicas, nil
 	}
 	if replicas != 0 && replicas != scale {
-		return 0, fmt.Errorf("scale: %d and deploy.replicas: %d disagree, keep one", scale, replicas)
+		return 0, errors.New("scale and deploy.replicas disagree, keep one")
 	}
 	return scale, nil
 }

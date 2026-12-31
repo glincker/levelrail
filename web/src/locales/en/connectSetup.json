@@ -183,6 +183,10 @@
     "ratelimit": {
       "why": "The registry is rate limiting image pulls. Sign in with a Docker Hub token to raise the limit.",
       "action": "Connect Docker Hub and retry"
+    },
+    "license": {
+      "action": "Allow for a limited time",
+      "why": "The image contains a license your policy refuses."
     }
   },
   "maintenanceDialog": {

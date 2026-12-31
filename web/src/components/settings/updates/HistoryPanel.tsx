@@ -1,7 +1,7 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon, ClockGlassIcon } from '@thesvg/ui-react'
-import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { RelativeTime, type Tone } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { Button } from '@/components/ui/button'
@@ -108,7 +108,11 @@ export function HistoryPanel() {
   if (history.isPending) {
     return <Skeleton className="h-28 w-full" aria-hidden="true" />
   }
-  if (history.isError) return <ApiErrorAlert error={history.error} />
+  if (history.isError) {
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    )
+  }
 
   const entries: Entry[] = [
     ...history.data.entries.map((e) => ({

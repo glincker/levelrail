@@ -5,6 +5,13 @@ import { describe, expect, it } from 'vitest'
 import { referencedDocRasters } from './docsAssets.js'
 
 describe('referencedDocRasters', () => {
+  it('leaves the marketing rasters of the real docs out of the build', () => {
+    const marketing = [...referencedDocRasters()].filter((rel) =>
+      /^(og-home\.png|brand\/social\/|og\/)/.test(rel),
+    )
+    expect(marketing).toEqual([])
+  })
+
   it('keeps only rasters reachable from markdown images and source literals', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'docs-assets-'))
     const docs = path.join(root, 'docs')

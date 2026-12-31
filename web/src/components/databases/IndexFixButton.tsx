@@ -79,9 +79,10 @@ export function IndexFixHistory({ database }: { database: string }) {
   const { t } = useTranslation('indexFix')
   const query = useQuery({
     queryKey: fixesKey(database),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ fixes: Fix[] }>(fixesUrl(database), {
         fallbackMessage: t('failed'),
+        signal,
       }),
     retry: false,
     refetchInterval: (q) =>

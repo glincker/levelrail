@@ -598,5 +598,143 @@
       "removed": "已移除",
       "same": "无变化"
     }
+  },
+  "summaryTiles": {
+    "label": "流水线摘要",
+    "running": "运行中",
+    "failed": "失败（24 小时）",
+    "waiting": "等待审批",
+    "success": "成功率（24 小时）"
+  },
+  "editor": {
+    "problems": "校验问题",
+    "line": "第 {{line}} 行：",
+    "yaml": "流水线 YAML",
+    "loadFailed": "无法加载流水线",
+    "retry": "重试",
+    "saved": "流水线已保存。",
+    "editTitle": "编辑 {{name}}",
+    "newTitle": "新建流水线",
+    "back": "返回流水线",
+    "nameLabel": "名称（默认使用文件中的名称）",
+    "valid": "有效",
+    "jobs": "，{{jobs}} 个作业",
+    "checking": "检查中...",
+    "saving": "保存中...",
+    "save": "保存流水线"
+  },
+  "oidc": {
+    "body": "作业可以签发用于云服务商联合身份（AWS IAM、GCP workload identity、Vault）的 OIDC 令牌。请将此 JWKS URL 配置到服务商的信任策略中。",
+    "guide": "设置指南",
+    "copied": "已复制",
+    "copy": "复制"
+  },
+  "overviewFilters": {
+    "running": "运行中",
+    "failed": "失败",
+    "succeeded": "成功",
+    "cancelled": "已取消",
+    "waiting_approval": "待审批",
+    "held": "已暂挂",
+    "status": "状态",
+    "allStatuses": "所有状态",
+    "app": "应用",
+    "allApps": "所有应用",
+    "trigger": "触发器",
+    "allTriggers": "所有触发器",
+    "name": "流水线名称"
+  },
+  "runGraph": {
+    "runs": "{{total}} 次运行",
+    "label": "流水线作业及其依赖关系"
+  },
+  "runsTable": {
+    "run": "运行",
+    "status": "状态",
+    "trigger": "触发器",
+    "by": "（由 {{actor}}）",
+    "ref": "Ref",
+    "started": "开始时间",
+    "duration": "时长",
+    "forge": "代码托管状态",
+    "empty": "暂无运行记录。"
+  },
+  "syncBar": {
+    "connect": "连接 git 仓库，使流水线与流水线目录保持同步。",
+    "syncedFrom": "同步自 {{sha}}",
+    "notSynced": "尚未同步",
+    "truth": "以仓库为准",
+    "syncing": "同步中...",
+    "syncNow": "立即同步",
+    "result": "同步结果",
+    "noFiles": "仓库中未找到流水线文件。"
+  },
+  "triggerFilters": {
+    "changed": "应用过程中 YAML 已更改。请重新应用。",
+    "applyFailed": "无法应用过滤条件。",
+    "title": "触发过滤条件",
+    "split": "push 和 pull request 触发器的路径过滤条件不同。请在 YAML 中编辑；此处仅应用状态上报开关。",
+    "onlyFor": "仅在以下内容变更时运行",
+    "aboutPaths": "关于 paths",
+    "pathsHelp": "每行一个 glob，例如 src/** 或 **/*.go。仅当某个变更文件至少匹配其中一项时才启动运行。适用于 push 和 pull request 触发器。留空则任何变更都运行。",
+    "skipWhen": "仅这些内容变更时跳过",
+    "aboutIgnore": "关于 paths_ignore",
+    "ignoreHelp": "每行一个 glob，例如 docs/** 或 **/*.md。当所有变更文件都匹配时跳过该变更。用于排除本会被包含 glob 选中的文件。",
+    "report": "向 git 服务商上报状态",
+    "aboutReport": "关于状态上报",
+    "reportHelp": "将运行状态（pending、success、failure）作为指向该运行的提交状态发布。发布失败绝不会导致运行失败。服务器可通过 APP_GIT_STATUS_ENABLED=false 为所有应用关闭此功能。",
+    "applying": "应用中...",
+    "apply": "应用到 YAML"
+  },
+  "triggerLog": {
+    "title": "最近的触发",
+    "hint": "最近 git 事件的处理结果，包括未启动任何内容的事件。",
+    "view": "查看运行"
+  },
+  "panel": {
+    "enable": "启用 {{name}}",
+    "delete": "删除",
+    "deleteTitle": "删除“{{name}}”？",
+    "deleteHint": "这将删除该流水线及其运行历史。此操作无法撤销。",
+    "cancel": "取消",
+    "deleted": "流水线“{{name}}”已删除。",
+    "deleting": "删除中...",
+    "deletePipeline": "删除流水线",
+    "repo": "仓库 {{sha}}",
+    "divergedTitle": "上次同步后有编辑。除非以仓库为准，下次同步将保留此版本。",
+    "diverged": "同步后已编辑",
+    "jobs": "{{total}} 个作业",
+    "neverRun": "从未运行",
+    "edit": "编辑",
+    "newPipeline": "新建流水线",
+    "title": "流水线",
+    "hint": "以 YAML 定义测试、构建和部署，支持审批、矩阵作业和计划任务。",
+    "loadFailed": "无法加载流水线",
+    "retry": "重试",
+    "emptyTitle": "暂无流水线",
+    "emptyHint": "在 YAML 中定义触发器、作业和步骤，以运行测试、构建镜像并部署此应用。",
+    "history": "运行历史"
+  },
+  "status": {
+    "queued": "排队中",
+    "pending": "等待中",
+    "running": "运行中",
+    "waiting_approval": "待审批",
+    "succeeded": "成功",
+    "failed": "失败",
+    "cancelled": "已取消",
+    "skipped": "已跳过",
+    "held": "已暂缓"
+  },
+  "oidcRotate": {
+    "button": "轮换签名密钥",
+    "title": "要轮换流水线 OIDC 签名密钥吗?",
+    "subtitle": "生成新的签名密钥，并从现在起用于所有新令牌。旧密钥不会立即删除: 它会在 JWKS 中继续发布 24 小时，使已签名的令牌以及仍缓存旧 JWKS 文档的云提供商能继续验证。该时间段过后，旧密钥才会从发布集合中消失。",
+    "result": "新密钥 {{newKey}}。旧密钥 {{oldKey}} 将于 {{time}} 停用。",
+    "cancel": "取消",
+    "rotate": "轮换密钥",
+    "rotating": "正在轮换...",
+    "toastTitle": "已轮换流水线 OIDC 签名密钥。",
+    "toastDescription": "旧密钥将持续发布至 {{time}}。"
   }
 }

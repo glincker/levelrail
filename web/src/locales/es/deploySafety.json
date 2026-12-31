@@ -256,6 +256,9 @@
       "path": "Ruta {{n}}",
       "status": "Estado esperado de la ruta {{n}}",
       "remove": "Quitar la ruta {{n}}",
+      "contains": "Texto que debe contener la respuesta de la ruta {{n}}",
+      "containsPlaceholder": "La respuesta contiene (opcional)",
+      "containsHint": "Deja el texto vacío para comprobar solo el estado. Las apps en un nodo con agente informan la comprobación de texto como omitida.",
       "add": "Añadir una ruta",
       "pathsHint": "Hasta {{max}} rutas. Un estado es un código, una lista o un rango, como 200 o 200-399. No pongas tokens en una ruta.",
       "onFailure": "Cuando falla una prueba",
@@ -272,6 +275,7 @@
       "save": "Guardar",
       "saving": "Guardando",
       "saved": "Pruebas de humo guardadas"
-    }
+    },
+    "offer": "Añadir una prueba de humo"
   }
 }

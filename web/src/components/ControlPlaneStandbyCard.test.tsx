@@ -15,6 +15,20 @@ describe('ControlPlaneStandbyCard', () => {
     vi.unstubAllGlobals()
   })
 
+  it('links to backup targets when there are none', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: string) =>
+        Promise.resolve(Response.json(input.includes('standby') ? status : [])),
+      ),
+    )
+    renderWithQueryI18n(<ControlPlaneStandbyCard />)
+
+    expect(
+      await screen.findByRole('link', { name: 'Add a backup target' }),
+    ).toHaveAttribute('href', '/settings/backup-targets')
+  })
+
   it('shows a failed target load with retry, never "no targets"', async () => {
     const fetchMock = vi.fn((input: string) =>
       Promise.resolve(

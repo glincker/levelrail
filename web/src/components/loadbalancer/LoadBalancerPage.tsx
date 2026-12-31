@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Button } from '@/components/ui/button'
 import { useQueryClient } from '@tanstack/react-query'
 import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { HelpLink } from '@/components/HelpLink'
@@ -70,6 +71,7 @@ function Loading() {
 
 export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
   const { t } = useTranslation('statePlaceholders')
+  const { t: tc } = useTranslation('common')
   const resource = useAppLoadBalancer(appName)
   const configured = resource.data?.configured ?? false
   const status = useAppLoadBalancerStatus(appName, configured)
@@ -154,6 +156,18 @@ export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
         icon={<TriangleAlertGlassIcon className="size-5" aria-hidden="true" />}
         title={t('loadBalancerPage.loadError')}
         description={resource.error.message}
+        action={
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void resource.refetch()
+            }}
+          >
+            {tc('routeError.unreachable.retry')}
+          </Button>
+        }
       />
     )
   }
@@ -368,6 +382,18 @@ export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
               }
               title={t('loadBalancerPage.statusError')}
               description={status.error.message}
+              action={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    void status.refetch()
+                  }}
+                >
+                  {tc('routeError.unreachable.retry')}
+                </Button>
+              }
             />
           ) : (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">

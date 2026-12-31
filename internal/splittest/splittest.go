@@ -8,9 +8,10 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
-	"regexp"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Env vars that tune the defaults a test can override per cookie.
@@ -56,7 +57,7 @@ type Variant struct {
 	Weight int    `json:"weight"`
 }
 
-var cookieNameRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+var cookieNameRe = lazyre.New(`^[A-Za-z0-9_-]{1,64}$`)
 
 // Defaults are the process-wide fallbacks for a test's cookie settings.
 type Defaults struct {

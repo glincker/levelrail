@@ -58,7 +58,7 @@ func TestRun_AppsDeploysWait(t *testing.T) {
 			}
 			// The fix lookup and the freeze check are app level; every other follow-up reads dep_9.
 			for _, p := range paths[min(1, len(paths)):] {
-				if !strings.HasSuffix(p, "/diagnose") && !strings.HasSuffix(p, "/deploy-freeze") && p != "/api/v1/apps/web/deploys/dep_9" {
+				if !strings.HasSuffix(p, "/diagnose") && !strings.HasSuffix(p, "/deploy-freeze") && p != "/api/v1/apps/web" && !strings.HasPrefix(p, "/api/v1/apps/web/deploys/dep_9") {
 					t.Errorf("latest not pinned to the concrete id: %v", paths)
 				}
 			}
@@ -211,6 +211,23 @@ func TestRun_WaitHeldForApprovalIsNotSuccess(t *testing.T) {
 			}
 			if !strings.Contains(out.String(), "dap_1") {
 				t.Errorf("%s wait=%v: stdout = %q, want the approval", name, wait, out.String())
+			}
+		}
+	}
+}
+
+func TestPrintDeploysWaitHuman_URLAndSmoke(t *testing.T) {
+	var out bytes.Buffer
+	printDeploysWaitHuman(&out, deploysWaitResult{App: "web", DeployID: "dep_9", Status: "healthy"}, "1m")
+	if s := out.String(); strings.Contains(s, "url:") || strings.Contains(s, "smoke") {
+		t.Errorf("expected no url or smoke line:\n%s", s)
+	}
+	for state, want := range map[string]string{"passed": "smoke checks: passed", "failed": "smoke checks: failed", "pending": "still running"} {
+		out.Reset()
+		printDeploysWaitHuman(&out, deploysWaitResult{App: "web", DeployID: "dep_9", Status: "healthy", URL: "https://web.example.com", Smoke: &apiclient.DeploySmokeResource{State: state}}, "1m")
+		for _, w := range []string{want, "url: https://web.example.com"} {
+			if !strings.Contains(out.String(), w) {
+				t.Errorf("%s: missing %q:\n%s", state, w, out.String())
 			}
 		}
 	}

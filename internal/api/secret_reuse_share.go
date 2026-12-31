@@ -179,7 +179,9 @@ func (rt *Router) applySecretShare(w http.ResponseWriter, r *http.Request, call 
 		if err != nil {
 			return fail("seal failed", err)
 		}
+		sharedEnvWriteMu.Lock()
 		err = call.st.CreateSharedSecret(ctx, place.Kind, place.ID, place.Key, sealed)
+		sharedEnvWriteMu.Unlock()
 		release()
 		if errors.Is(err, store.ErrSharedKeyTaken) {
 			writeCodedError(w, http.StatusConflict, secretReuseCodePlanChanged, "the plan changed since it was shown; review it again")
@@ -245,7 +247,10 @@ func (rt *Router) undoSharedSecret(r *http.Request, call *secretReuseCall, plan 
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), secretReuseUndoTimeout)
 	defer cancel()
-	if err := call.st.DropSharedSecret(ctx, t.Kind, t.ID, key, sealed, holders); err != nil {
+	sharedEnvWriteMu.Lock()
+	err := call.st.DropSharedSecret(ctx, t.Kind, t.ID, key, sealed, holders)
+	sharedEnvWriteMu.Unlock()
+	if err != nil {
 		rt.logger.Error("api: secret reuse: unused shared secret not removed", slog.String("scope", t.Kind), slog.String("id", t.ID), slog.String("key", key), slog.String("error", err.Error()))
 		return false
 	}

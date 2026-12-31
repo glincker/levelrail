@@ -153,6 +153,7 @@ func TestComposeDeployTokenCannotMoveStoredValues(t *testing.T) {
 		"nested default":             composeLoginEnv + "      NOTE: \"${NOPE:-x${DB_PASSWORD}}\"\n",
 		"saved value in another key": composeLoginEnv + "      NOTE: \"${LOGIN}\"\n",
 		"container user":             composeLoginEnv + "    user: \"${DB_PASSWORD}\"\n",
+		"scale":                      composeLoginEnv + "    scale: \"${DB_PASSWORD:-1}\"\n",
 	} {
 		for _, query := range []string{"", "?base_revision=1"} {
 			if name == "saved value in another key" && query == "" {

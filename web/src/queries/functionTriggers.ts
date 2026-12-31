@@ -5,6 +5,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export interface FunctionWebhook {
   url: string
@@ -132,12 +133,12 @@ export function useDisableWebhook(name: string) {
 
 export function useRetryInvocation() {
   return useApiMutation({
-    fn: (id: string) =>
-      request<void>(
-        `/api/v1/function-invocations/${encodeURIComponent(id)}/retry`,
-        'retry invocation',
-        { method: 'POST' },
-      ),
+    fn: (id: string) => {
+      const path = `/api/v1/function-invocations/${encodeURIComponent(id)}/retry`
+      return withKeyedInit(path, { method: 'POST' }, (init) =>
+        request<void>(path, 'retry invocation', init),
+      )
+    },
     invalidate: [triggerKeys.all],
   })
 }

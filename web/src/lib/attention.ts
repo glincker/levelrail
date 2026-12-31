@@ -13,6 +13,8 @@ import type { UpdateStatus } from '../queries/updates'
 import { certExpiryLabel } from './certStatus'
 import { formatAge, formatBytes } from './format'
 import { nodeAgentAttentionItems } from './nodeAgentAttention'
+import { translateShared } from './activeLocale'
+import { statusText } from './statusText'
 
 // A named certificate opens its domain; wildcards have no page of their own.
 export function domainPath(name?: string): string {
@@ -180,6 +182,14 @@ export function coverDisk(
   })
 }
 
+function tr(
+  key: string,
+  defaultValue: string,
+  values?: Record<string, string>,
+): string {
+  return translateShared(`attentionList:${key}`, defaultValue, values)
+}
+
 export function buildAttentionItems({
   apps = [],
   nodes = [],
@@ -204,8 +214,18 @@ export function buildAttentionItems({
       id: 'disk',
       severity: disk.level === 'critical' ? 'critical' : 'warning',
       title:
-        disk.level === 'critical' ? 'Disk almost full' : 'Disk space is low',
-      detail: `${formatBytes(disk.freeBytes)} free (${disk.freePercent.toFixed(1)}%), ${formatBytes(disk.reclaimableBytes)} reclaimable`,
+        disk.level === 'critical'
+          ? tr('diskFull', 'Disk almost full')
+          : tr('diskLow', 'Disk space is low'),
+      detail: tr(
+        'diskDetail',
+        '{{free}} free ({{percent}}%), {{reclaimable}} reclaimable',
+        {
+          free: formatBytes(disk.freeBytes),
+          percent: disk.freePercent.toFixed(1),
+          reclaimable: formatBytes(disk.reclaimableBytes),
+        },
+      ),
       target: { kind: 'system' },
     })
   }
@@ -228,8 +248,13 @@ export function buildAttentionItems({
           cause && message
             ? briefLine(message)
             : label === 'Attention needed'
-              ? 'A health or deploy condition is failing. Open the app to see which one.'
-              : `Status: ${label}`,
+              ? tr(
+                  'conditionFailing',
+                  'A health or deploy condition is failing. Open the app to see which one.',
+                )
+              : tr('statusLine', 'Status: {{status}}', {
+                  status: statusText(label),
+                }),
         target: { kind: 'app', name: app.name },
         fix: fix
           ? {
@@ -245,8 +270,13 @@ export function buildAttentionItems({
     items.push({
       id: `deploy:${d.service_name}`,
       severity: 'critical',
-      title: `Deploy of ${d.service_name} failed`,
-      detail: `${d.error || 'No error recorded'} (${formatAge(d.finished_at ?? d.started_at)})`,
+      title: tr('deployFailed', 'Deploy of {{app}} failed', {
+        app: d.service_name,
+      }),
+      detail: tr('deployDetail', '{{error}} ({{age}})', {
+        error: d.error || tr('noError', 'No error recorded'),
+        age: formatAge(d.finished_at ?? d.started_at),
+      }),
       target: {
         kind: 'deploy',
         app: d.service_name,
@@ -261,10 +291,14 @@ export function buildAttentionItems({
       items.push({
         id: `node:${node.id}`,
         severity: 'critical',
-        title: `Node ${node.name} is offline`,
+        title: tr('nodeOffline', 'Node {{name}} is offline', {
+          name: node.name,
+        }),
         detail: node.last_seen_at
-          ? `Last seen ${formatAge(node.last_seen_at)}`
-          : 'Never reported in',
+          ? tr('lastSeen', 'Last seen {{age}}', {
+              age: formatAge(node.last_seen_at),
+            })
+          : tr('neverReported', 'Never reported in'),
         target: { kind: 'node', id: node.id },
       })
     }
@@ -279,9 +313,18 @@ export function buildAttentionItems({
     items.push({
       id: `cert:${cert.domain}`,
       severity: expired ? 'critical' : 'warning',
-      title: `Certificate for ${cert.domain} ${expired ? 'has expired' : 'expires soon'}`,
+      title: expired
+        ? tr('certExpired', 'Certificate for {{domain}} has expired', {
+            domain: cert.domain,
+          })
+        : tr('certExpiring', 'Certificate for {{domain}} expires soon', {
+            domain: cert.domain,
+          }),
       detail: cert.acme_failure?.reason
-        ? `${certExpiryLabel(cert.not_after)}. Last CA error: ${cert.acme_failure.reason}`
+        ? tr('lastCaError', '{{expiry}}. Last CA error: {{reason}}', {
+            expiry: certExpiryLabel(cert.not_after),
+            reason: cert.acme_failure.reason,
+          })
         : certExpiryLabel(cert.not_after),
       target: { kind: 'domain', name: cert.domain },
     })
@@ -295,7 +338,9 @@ export function buildAttentionItems({
         legacyIds: doctorSilenceKeys(check).slice(1),
         severity: check.status === 'fail' ? 'critical' : 'warning',
         title:
-          check.status === 'fail' ? `Failed check: ${check.name}` : check.name,
+          check.status === 'fail'
+            ? tr('failedCheck', 'Failed check: {{name}}', { name: check.name })
+            : check.name,
         detail: check.message,
         target: doctorTarget(check),
         class:
@@ -309,10 +354,15 @@ export function buildAttentionItems({
     items.push({
       id: 'update',
       severity: 'warning',
-      title: 'A new version is available',
+      title: tr('updateAvailable', 'A new version is available'),
       detail: updates.latest_version
-        ? `${updates.latest_version} (running ${updates.current_version})`
-        : `running ${updates.current_version}`,
+        ? tr('updateDetail', '{{latest}} (running {{current}})', {
+            latest: updates.latest_version,
+            current: updates.current_version,
+          })
+        : tr('running', 'running {{current}}', {
+            current: updates.current_version,
+          }),
       target: { kind: 'system' },
       class: 'recommendation',
     })

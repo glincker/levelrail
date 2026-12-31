@@ -259,6 +259,9 @@
       "path": "Caminho {{n}}",
       "status": "Status esperado do caminho {{n}}",
       "remove": "Remover o caminho {{n}}",
+      "contains": "Texto que a resposta do caminho {{n}} deve conter",
+      "containsPlaceholder": "A resposta contém (opcional)",
+      "containsHint": "Deixe o texto vazio para verificar só o status. Apps em um nó com agente informam a verificação de texto como ignorada.",
       "add": "Adicionar um caminho",
       "pathsHint": "Até {{max}} caminhos. Um status é um código, uma lista ou um intervalo, como 200 ou 200-399. Não coloque tokens em um caminho.",
       "onFailure": "Quando um teste falha",
@@ -275,6 +278,7 @@
       "save": "Salvar",
       "saving": "Salvando",
       "saved": "Testes de fumaça salvos"
-    }
+    },
+    "offer": "Adicionar uma verificação smoke"
   }
 }

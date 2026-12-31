@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Split of duties (ADR 091): the install never holds the signing key. It builds
@@ -22,9 +24,9 @@ const (
 )
 
 var (
-	idPattern    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+	idPattern    = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 	varPattern   = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,31}$`)
-	hostPattern  = regexp.MustCompile(`^(\*\.)?([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)(\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*$`)
+	hostPattern  = lazyre.New(`^(\*\.)?([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)(\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*$`)
 	reservedKeys = map[string]bool{"domain": true, "host": true, "redirect_uri": true, "state": true, "groupid": true, "sig": true, "key": true}
 )
 

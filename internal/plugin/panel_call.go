@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/plugin/pluginpb"
 )
 
@@ -23,7 +23,7 @@ var (
 // ScopeKeyAppID is the only scope key a panel call may carry in this release.
 const ScopeKeyAppID = "app_id"
 
-var scopeValuePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
+var scopeValuePattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
 
 // ActionResult is the plugin's answer to a button press.
 type ActionResult struct {

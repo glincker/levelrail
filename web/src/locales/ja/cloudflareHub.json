@@ -577,7 +577,12 @@
       "tunnel_run": "トンネルの実行スニペットを取得",
       "cert_issue": "オリジン証明書を発行しました",
       "cert_revoke": "オリジン証明書を失効しました",
-      "ssl_mode_set": "SSL モードを変更しました"
+      "ssl_mode_set": "SSL モードを変更しました",
+      "sync_run": "同期の実行",
+      "request_dns": "DNS の変更",
+      "request_tunnels": "トンネルの変更",
+      "request_protect": "保護の変更",
+      "request_cloudflare": "Cloudflare の変更"
     },
     "filters": {
       "any": "すべて: {{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "ダンプを暗号化",
       "connection": "接続テスト",
       "notTested": "作成後にテストされます"
-    }
+    },
+    "storageBtn": "ストレージに追加",
+    "storageTitle": "ストレージに追加",
+    "storageBody": "{{name}} をストレージの保存先として登録します。キーは自動で作成されます。",
+    "storageName": "保存先の名前",
+    "storagePlan": "保存先 {{name}} を追加する準備ができました。",
+    "storageApply": "保存先を追加",
+    "storageSaved": "保存先 {{name}} を追加しました。",
+    "storageTestFailed": "接続テストに失敗しました: {{message}}",
+    "storageLink": "ストレージ設定を開く",
+    "storageUnsupported": "このサーバーではストレージの保存先を利用できません。"
   },
   "access": {
     "summary": "アプリケーション: {{count}}",
@@ -1369,7 +1384,8 @@
     "save": "保存",
     "saving": "保存中...",
     "removeTitle": "{{name}} を削除しますか?",
-    "removeConsequence": "Levelrail はこのトークンを破棄し、このアカウントのドメインを管理しなくなります。"
+    "removeConsequence": "Levelrail はこのトークンを破棄し、このアカウントのドメインを管理しなくなります。",
+    "zonesUnlisted": "ゾーン未取得"
   },
   "next": {
     "title": "次に行うこと",

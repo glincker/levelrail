@@ -17,6 +17,8 @@
     "tunnelPage": "トンネルの状態とルート"
   },
   "proxied": "Cloudflare経由",
+  "proxiedTunnel": "トンネルは常に Cloudflare を経由します。",
+  "proxiedManual": "ここでは DNS レコードを書き込まないため、プロキシの対象がありません。",
   "proxiedTag": "プロキシ",
   "noGrant": "この操作にはCloudflare DNS書き込み権限(トンネルはトンネル書き込み権限も)が必要です。",
   "preview": "プレビュー",

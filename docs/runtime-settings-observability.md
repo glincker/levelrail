@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 624 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 625 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -128,6 +128,7 @@ description: The 624 runtime settings in the Observability area, with defaults, 
 | `apps.clean_stop_wait_factor` | `3` | How much longer the fix lets a slow app take to stop. It never exceeds runtime.stop_timeout_max_seconds. | int; value must be between 2 and 10; seed `APP_CLEAN_STOP_WAIT_FACTOR` |
 | `apps.clean_stop_window` | `8` | How many of an app's latest stops are counted when saying how often it was killed. | int; value must be between 1 and 100; seed `APP_CLEAN_STOP_WINDOW` |
 | `apps.containers_inspect_timeout` | `5s` | How long the app containers view waits for a node's live inspect (health, restarts, networks, mounts), from 1s to 2m. When it runs out the view still answers, with those fields marked unavailable. The next request uses a changed value. | duration; value must be a duration between 1s and 2m0s; seed `APP_CONTAINERS_INSPECT_TIMEOUT` |
+| `apps.quiet_days` | `30` | An app counts as quiet after this many days with no deploy and no web traffic, from 1 to 90. | int; days must be a whole number from 1 to 90 |
 | `apps.restart_history_keep` | `50` | How many container restarts are kept for each app, from 1 to 1000. Older ones are removed as new ones arrive. | int; value must be between 1 and 1000; seed `APP_RESTART_HISTORY_KEEP` |
 | `apps.summary_cache_max_entries` | `500` | The most apps whose live restart count and database size the apps list remembers, from 10 to 20000. The oldest entry is dropped first. The next list request uses a changed value. | int; value must be between 10 and 20000; seed `APP_APPS_SUMMARY_CACHE_MAX_ENTRIES` |
 | `apps.summary_cache_seconds` | `30` | How many seconds the apps list reuses the restart count and database size it read live from a node, from 0 to 3600. 0 turns the live signals off. The next list request uses a changed value. | int; value must be between 0 and 3600; seed `APP_APPS_SUMMARY_CACHE_SECONDS` |
@@ -500,11 +501,11 @@ description: The 624 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `footprint.gc_percent` | `50` | How far the heap may grow past live data before a collection, from 10 to 400 percent. Lower uses less memory and a little more CPU. Re-read every 30 seconds. Ignored while the GOGC environment variable is set. | int; value must be between 10 and 400; seed `APP_GC_PERCENT` |
+| `footprint.gc_percent` | `25` | How far the heap may grow past live data before a collection, from 10 to 400 percent. Lower uses less memory and a little more CPU. Re-read every 30 seconds. Ignored while the GOGC environment variable is set. | int; value must be between 10 and 400; seed `APP_GC_PERCENT` |
 | `footprint.memlimit_mb` | `0` | Fixed soft memory limit in MiB for the control plane process, from 0 to 1048576. 0 uses the percent setting instead. Set it on hosts where the container or host memory cannot be read. A value under 128 is treated as 0. Re-read every 30 seconds. Ignored while the GOMEMLIMIT environment variable is set. | int; value must be between 0 and 1048576; seed `APP_GOMEMLIMIT_MB` |
 | `footprint.memlimit_percent` | `80` | Percent of container or host memory the Go runtime tries to stay under, from 0 to 95; 0 lifts the limit. Re-read every 30 seconds. Ignored while the GOMEMLIMIT environment variable is set. | int; value must be between 0 and 95; seed `APP_GOMEMLIMIT_PERCENT` |
-| `footprint.trim_interval` | `2m0s` | How often idle heap is handed back to the operating system, from 30 seconds to 24 hours. Re-read every 30 seconds. | duration; value must be a duration between 30s and 24h0m0s; seed `APP_MEM_TRIM_INTERVAL` |
-| `footprint.trim_min_idle_mb` | `24` | Idle heap in MiB that must build up before a trim runs, from 0 to 4096. Re-read every 30 seconds. | int; value must be between 0 and 4096; seed `APP_MEM_TRIM_MIN_IDLE_MB` |
+| `footprint.trim_interval` | `1m0s` | How often idle heap is handed back to the operating system, from 30 seconds to 24 hours. Re-read every 30 seconds. | duration; value must be a duration between 30s and 24h0m0s; seed `APP_MEM_TRIM_INTERVAL` |
+| `footprint.trim_min_idle_mb` | `4` | Idle heap in MiB that must build up before a trim runs, from 0 to 4096. Re-read every 30 seconds. | int; value must be between 0 and 4096; seed `APP_MEM_TRIM_MIN_IDLE_MB` |
 
 ## gpu
 
@@ -917,8 +918,8 @@ description: The 624 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `store.cache_size_mb` | `0` | Page cache per control plane database connection in megabytes, 0 to 4096. 0 sizes it from host memory (APP_DB_CACHE_AUTO_PERCENT). Applies to the writer and read connections within a minute. | int; value must be between 0 and 4096; seed `APP_DB_CACHE_SIZE_MB` |
-| `store.mmap_size_mb` | `0` | How much of the control plane database file SQLite may memory map, 0 to 16384. 0 sizes it from host memory (APP_DB_MMAP_AUTO_PERCENT). Applies within a minute. | int; value must be between 0 and 16384; seed `APP_DB_MMAP_SIZE_MB` |
+| `store.cache_size_mb` | `0` | Page cache per control plane database connection in megabytes, 0 to 4096. 0 keeps the SQLite built-in, unless APP_DB_CACHE_AUTO_PERCENT sizes it from host memory. Applies to the writer and read connections within a minute. | int; value must be between 0 and 4096; seed `APP_DB_CACHE_SIZE_MB` |
+| `store.mmap_size_mb` | `0` | How much of the control plane database file SQLite may memory map, 0 to 16384. 0 keeps the SQLite built-in, unless APP_DB_MMAP_AUTO_PERCENT sizes it from host memory. Applies within a minute. | int; value must be between 0 and 16384; seed `APP_DB_MMAP_SIZE_MB` |
 | `store.optimize_interval` | `6h` | How often the control plane database refreshes its query planner statistics (PRAGMA optimize). 0 turns the periodic run off; one run still happens at shutdown. A saved change applies within a minute. | duration; value must be 0 or a duration up to 720h0m0s; seed `APP_DB_OPTIMIZE_INTERVAL` |
 | `store.read_connections` | `4` | How many read-only connections the control plane database keeps, from 1 to 32. A saved change resizes the pool within a minute. Turning the pool off (APP_DB_READ_CONNS=0) stays a boot-only environment choice and is not changed live. | int; value must be between 1 and 32; seed `APP_DB_READ_CONNS` |
 | `store.synchronous` | `default` | How hard SQLite syncs the WAL to disk: default, normal or full. Normal is faster but a power loss can drop the last commits. OFF is not offered. Applies within a minute. Weakening it asks for confirmation. | string; one of default, normal, full; seed `APP_DB_SYNCHRONOUS` |

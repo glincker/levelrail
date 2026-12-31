@@ -319,5 +319,15 @@
     "settings": "Paramètres GitHub",
     "search": "Rechercher un dossier",
     "empty": "Aucun dossier ici."
+  },
+  "failureView": {
+    "loading": "Chargement des détails de l’échec",
+    "none": "Aucun échec enregistré pour ce déploiement.",
+    "title": "Échec du déploiement",
+    "failedAt": "(échec à l’étape {{step}})",
+    "retryable": "Une nouvelle tentative pourrait réussir.",
+    "notRetryable": "Réessayer ne servira à rien tant que le problème n’est pas corrigé.",
+    "docs": "Lire la documentation",
+    "logExcerpt": "Extrait du journal"
   }
 }

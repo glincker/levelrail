@@ -7,11 +7,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/policy"
 )
 
@@ -119,8 +119,8 @@ type DomainRule struct {
 }
 
 var (
-	nameRe       = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
-	bindRe       = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_.*-]{0,127}$`)
+	nameRe       = lazyre.New(`^[a-z][a-z0-9-]{0,62}$`)
+	bindRe       = lazyre.New(`^[a-zA-Z][a-zA-Z0-9_.*-]{0,127}$`)
 	workloads    = map[string]bool{"web": true, "worker": true, "cron": true, "static": true}
 	buildMethods = map[string]bool{"dockerfile": true, "compose": true, "railpack": true, "static": true, "image": true}
 	envKinds     = map[string]bool{"dev": true, "test": true, "uat": true, "production": true, "preview": true, "custom": true}

@@ -50,6 +50,14 @@ Domains and TLS, managed databases, and git provider setup have their own pages:
 
 `GET /api/v1/apps` and `GET /api/v1/apps/{name}` return `app_kind` (`web`, `api`, `worker`, `cron`, `database` or `static`) and `kind_source` (`spec`, `probe` or `heuristic`) so a client can pick a card that fits. An app with scheduled jobs and no port or domain is `cron`, one with neither port nor domain is `worker`, a database image with no domain is `database`, a `build.type: static` app is `static`. Anything that serves is `web`, or `api` when its readiness path starts with `/api`, `/v1`, `/graphql` and similar, or when it is a port-only service with a bare health path. The kind is a hint: no probe content type is stored today, so `probe` is reserved and `heuristic` means a guess from names and paths. The list also carries a small `summary` (readiness, last deploy time, replicas, and for cron apps the job count, next run and last run status) built from data already loaded. It may also carry `restarts` (Docker restart count summed over replicas), `restarts_increasing` and, for SQL databases Levelrail runs, `db_size_bytes`. Those are read live from the node only for the apps on the requested page, cached for `apps.summary_cache_seconds` (default 30, 0 turns them off), bounded by `apps.summary_cache_max_entries` and `apps.summary_timeout`, and left out when the node does not answer in time.
 
+## Image size, log search and build context
+
+These are beta and have not been tested on a live server.
+
+- **Image history.** The deploy history shows the image size of each successful deploy and marks one that grew over the deploy before it by at least [`deploy.image_growth_warn_percent`](/runtime-settings-deploys#deploy) (default 50). From the CLI, run `levelrail-cli apps image-history NAME`.
+- **Deploy log search.** The deploy history can search the logs of recent deploys for a piece of text, without regard to case. From the CLI, run `levelrail-cli apps deploy-search NAME --match TEXT`. Masked values are never matched. The limits are the [`deploy.log_search_attempts`, `deploy.log_search_matches` and `deploy.log_search_timeout`](/runtime-settings-deploys#deploy) settings.
+- **Build context warning.** When the build context, measured after `.dockerignore`, is larger than [`build.context_warn_mb`](/runtime-settings-deploys#build) (default 200 MiB, 0 turns it off), the build log shows the size and suggests a `.dockerignore` entry.
+
 ## Guides
 
 <CardGroup cols={2}>

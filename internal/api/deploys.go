@@ -221,20 +221,19 @@ func (rt *Router) pinnedFromTag(ctx context.Context, name, ref string) bool {
 	if rt.deployAttempts == nil {
 		return false
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	pinned := false
+	err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
+		if a.Image != ref {
+			return true
+		}
+		pinned = a.DigestReason == store.DigestReasonResolved || a.DigestReason == store.DigestReasonPullFailedUsingCached
+		return pinned
+	})
 	if err != nil {
 		rt.logger.Warn("api: redeploy: list deploy attempts failed, digest kept", slog.String("name", name), slog.String("error", err.Error()))
 		return false
 	}
-	for _, a := range attempts {
-		if a.Image != ref {
-			return false
-		}
-		if a.DigestReason == store.DigestReasonResolved || a.DigestReason == store.DigestReasonPullFailedUsingCached {
-			return true
-		}
-	}
-	return false
+	return pinned
 }
 
 // validateImageReference rejects an image that Docker could never pull, so the
@@ -439,12 +438,12 @@ func (rt *Router) recordOperatorRollback(ctx context.Context, name string) {
 	if rt.deployGate == nil {
 		return
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
-	if err != nil || len(attempts) == 0 {
+	latest, ok, err := rt.latestAttempt(ctx, name)
+	if err != nil || !ok {
 		return
 	}
 	if err := rt.deployGate.RecordGateEvent(ctx, store.DeployGateEvent{
-		DeployAttemptID: attempts[0].ID, ServiceName: name, Phase: deploysafety.PhaseRollback, Status: deploysafety.StatusInfo,
+		DeployAttemptID: latest.ID, ServiceName: name, Phase: deploysafety.PhaseRollback, Status: deploysafety.StatusInfo,
 		Reason: deploysafety.ReasonOperatorRollback, Message: "operator rollback accepted, automatic rollback will not override it", At: time.Now(),
 	}); err != nil {
 		rt.logger.Warn("api: record operator rollback failed", slog.String("name", name), slog.String("error", err.Error()))
@@ -485,12 +484,16 @@ func (rt *Router) ranBefore(ctx context.Context, name, digest string) bool {
 	if digest == "" || rt.deployAttempts == nil {
 		return false
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	ran := false
+	err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
+		ran = deploy.SucceededDigest([]store.DeployAttempt{a}, digest)
+		return ran
+	})
 	if err != nil {
 		rt.logger.Warn("api: rollback: list deploy attempts failed, snapshot kept", slog.String("name", name), slog.String("error", err.Error()))
 		return false
 	}
-	return deploy.SucceededDigest(attempts, digest)
+	return ran
 }
 
 func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.DesiredService, image string, opts confirmedDeployOptions) (store.DesiredService, error) {

@@ -106,3 +106,12 @@ func TestHandleGetEnvironmentEnv_UnknownEnvironment_NotFound(t *testing.T) {
 		t.Errorf("status = %d, want %d", rec.Code, http.StatusNotFound)
 	}
 }
+
+func TestSharedEnvRevision_Environment(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedTestEnvironmentForEnv(t, db)
+	assertSharedEnvRevision(t, rt, cookie, "/api/v1/environments/env_1/env", func() (map[string]string, error) {
+		return db.ListEnvironmentEnvVars(context.Background(), "env_1")
+	})
+}

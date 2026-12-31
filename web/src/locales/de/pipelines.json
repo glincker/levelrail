@@ -602,5 +602,143 @@
       "removed": "Entfernt",
       "same": "Unverändert"
     }
+  },
+  "summaryTiles": {
+    "label": "Pipeline-Übersicht",
+    "running": "Laufend",
+    "failed": "Fehlgeschlagen (24 Std.)",
+    "waiting": "Wartet auf Freigabe",
+    "success": "Erfolgsquote (24 Std.)"
+  },
+  "editor": {
+    "problems": "Validierungsprobleme",
+    "line": "Zeile {{line}}:",
+    "yaml": "Pipeline-YAML",
+    "loadFailed": "Pipeline konnte nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "saved": "Pipeline gespeichert.",
+    "editTitle": "{{name}} bearbeiten",
+    "newTitle": "Neue Pipeline",
+    "back": "Zurück zu den Pipelines",
+    "nameLabel": "Name (Standard ist der Name in der Datei)",
+    "valid": "Gültig",
+    "jobs": ", {{jobs}} Jobs",
+    "checking": "Wird geprüft...",
+    "saving": "Wird gespeichert...",
+    "save": "Pipeline speichern"
+  },
+  "oidc": {
+    "body": "Jobs können OIDC-Token für die Föderation mit Cloud-Anbietern ausstellen (AWS IAM, GCP Workload Identity, Vault). Hinterlegen Sie diese JWKS-URL in der Vertrauensrichtlinie des Anbieters.",
+    "guide": "Einrichtungsanleitung",
+    "copied": "Kopiert",
+    "copy": "Kopieren"
+  },
+  "overviewFilters": {
+    "running": "Läuft",
+    "failed": "Fehlgeschlagen",
+    "succeeded": "Erfolgreich",
+    "cancelled": "Abgebrochen",
+    "waiting_approval": "Freigabe nötig",
+    "held": "Angehalten",
+    "status": "Status",
+    "allStatuses": "Alle Status",
+    "app": "App",
+    "allApps": "Alle Apps",
+    "trigger": "Auslöser",
+    "allTriggers": "Alle Auslöser",
+    "name": "Pipeline-Name"
+  },
+  "runGraph": {
+    "runs": "{{total}} Läufe",
+    "label": "Pipeline-Jobs und ihre Abhängigkeiten"
+  },
+  "runsTable": {
+    "run": "Lauf",
+    "status": "Status",
+    "trigger": "Auslöser",
+    "by": " von {{actor}}",
+    "ref": "Ref",
+    "started": "Gestartet",
+    "duration": "Dauer",
+    "forge": "Forge-Status",
+    "empty": "Noch keine Läufe."
+  },
+  "syncBar": {
+    "connect": "Verbinden Sie ein Git-Repository, um Pipelines mit Ihrem Pipeline-Verzeichnis synchron zu halten.",
+    "syncedFrom": "synchronisiert von {{sha}}",
+    "notSynced": "Noch nicht synchronisiert",
+    "truth": "Repository ist maßgeblich",
+    "syncing": "Wird synchronisiert...",
+    "syncNow": "Jetzt synchronisieren",
+    "result": "Synchronisationsergebnis",
+    "noFiles": "Keine Pipeline-Dateien im Repository gefunden."
+  },
+  "triggerFilters": {
+    "changed": "Das YAML hat sich während des Anwendens geändert. Erneut anwenden.",
+    "applyFailed": "Filter konnten nicht angewendet werden.",
+    "title": "Auslöserfilter",
+    "split": "Push- und Pull-Request-Auslöser haben unterschiedliche Pfadfilter. Bearbeiten Sie diese im YAML; hier wird nur der Schalter für die Statusmeldung angewendet.",
+    "onlyFor": "Nur bei Änderungen an",
+    "aboutPaths": "Über paths",
+    "pathsHelp": "Ein Glob pro Zeile, z. B. src/** oder **/*.go. Der Lauf startet nur, wenn eine geänderte Datei mindestens einem entspricht. Gilt für Push- und Pull-Request-Auslöser. Leer lassen, um bei jeder Änderung zu starten.",
+    "skipWhen": "Überspringen, wenn sich nur diese ändern",
+    "aboutIgnore": "Über paths_ignore",
+    "ignoreHelp": "Ein Glob pro Zeile, z. B. docs/** oder **/*.md. Eine Änderung wird übersprungen, wenn jede geänderte Datei entspricht. So schließen Sie Dateien aus, die ein eingeschlossener Glob sonst erfassen würde.",
+    "report": "Status an den Git-Anbieter melden",
+    "aboutReport": "Über die Statusmeldung",
+    "reportHelp": "Meldet den Laufstatus (pending, success, failure) als Commit-Status mit Link zum Lauf. Eine fehlgeschlagene Meldung lässt den Lauf nie scheitern. Der Server kann dies mit APP_GIT_STATUS_ENABLED=false für alle Apps abschalten.",
+    "applying": "Wird angewendet...",
+    "apply": "Auf YAML anwenden"
+  },
+  "triggerLog": {
+    "title": "Letzte Auslöser",
+    "hint": "Was aus den letzten Git-Ereignissen wurde, auch aus denen, die nichts gestartet haben.",
+    "view": "Lauf ansehen"
+  },
+  "panel": {
+    "enable": "{{name}} aktivieren",
+    "delete": "Löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteHint": "Dadurch werden die Pipeline und ihr Laufverlauf gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "deleted": "Pipeline „{{name}}“ gelöscht.",
+    "deleting": "Wird gelöscht...",
+    "deletePipeline": "Pipeline löschen",
+    "repo": "Repo {{sha}}",
+    "divergedTitle": "Nach der letzten Synchronisation bearbeitet. Die nächste behält diese Version, sofern nicht das Repository maßgeblich ist.",
+    "diverged": "seit Sync bearbeitet",
+    "jobs": "{{total}} Jobs",
+    "neverRun": "nie ausgeführt",
+    "edit": "Bearbeiten",
+    "newPipeline": "Neue Pipeline",
+    "title": "Pipelines",
+    "hint": "Testen, bauen und bereitstellen mit Freigaben, Matrix-Jobs und Zeitplänen, definiert als YAML.",
+    "loadFailed": "Pipelines konnten nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "emptyTitle": "Noch keine Pipelines",
+    "emptyHint": "Definieren Sie Auslöser, Jobs und Schritte in YAML, um Tests auszuführen, Images zu bauen und diese App bereitzustellen.",
+    "history": "Laufverlauf"
+  },
+  "status": {
+    "queued": "In Warteschlange",
+    "pending": "Ausstehend",
+    "running": "Läuft",
+    "waiting_approval": "Freigabe nötig",
+    "succeeded": "Erfolgreich",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "skipped": "Übersprungen",
+    "held": "Angehalten"
+  },
+  "oidcRotate": {
+    "button": "Signaturschlüssel rotieren",
+    "title": "OIDC-Signaturschlüssel der Pipelines rotieren?",
+    "subtitle": "Erzeugt einen neuen Signaturschlüssel und verwendet ihn ab sofort für jedes neue Token. Der bisherige Schlüssel wird nicht entfernt: Er bleibt 24 Stunden im JWKS veröffentlicht, damit bereits signierte Token und Cloud-Anbieter mit altem JWKS im Cache weiterhin prüfen können. Erst danach verschwindet er aus der veröffentlichten Liste.",
+    "result": "Neuer Schlüssel {{newKey}}. Bisheriger Schlüssel {{oldKey}} läuft um {{time}} aus.",
+    "cancel": "Abbrechen",
+    "rotate": "Schlüssel rotieren",
+    "rotating": "Wird rotiert...",
+    "toastTitle": "OIDC-Signaturschlüssel der Pipelines rotiert.",
+    "toastDescription": "Der bisherige Schlüssel bleibt bis {{time}} veröffentlicht."
   }
 }

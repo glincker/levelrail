@@ -17,6 +17,7 @@ import type {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const cloneRestoreKeys = {
   all: (sourceDatabaseName: string) =>
@@ -78,30 +79,34 @@ export async function triggerCloneRestore(
   sourceDatabaseName: string,
   req: TriggerCloneRestoreRequest,
 ): Promise<CloneRestoreRecord> {
-  const res = await fetch(
-    `/api/v1/databases/${encodeURIComponent(sourceDatabaseName)}/restore-as-new`,
+  const path = `/api/v1/databases/${encodeURIComponent(sourceDatabaseName)}/restore-as-new`
+  return withKeyedInit(
+    path,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
     },
+    async (init) => {
+      const res = await fetch(path, init)
+      if (res.status === 501) {
+        throw new ApiError(
+          501,
+          'Restores require a master key to be configured on this control plane.',
+        )
+      }
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `restore as new database failed: ${res.status}`,
+          ),
+        )
+      }
+      return (await res.json()) as CloneRestoreRecord
+    },
   )
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'Restores require a master key to be configured on this control plane.',
-    )
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `restore as new database failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as CloneRestoreRecord
 }
 
 // On success, the placeholder record is written straight into the

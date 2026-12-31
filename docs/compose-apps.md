@@ -92,7 +92,7 @@ The dashboard wizard asks for any required values the file needs before deployin
 | `mem_limit`, `cpus`, `deploy.resources.limits.memory`, `deploy.resources.limits.cpus` | Hard memory and CPU caps for the service (`512m`, `1g`, `0.5`). The shorthand wins when both are set. |
 | `shm_size` | Size of `/dev/shm` (`1gb`, `256m`), for Chromium based apps that crash with Docker's 64 MB default. Changing it recreates the container. |
 | `ulimits`, `init`, `extra_hosts`, `dns`, `sysctls`, `pids_limit`, `tmpfs`, `cap_drop`, `read_only`, `stop_grace_period` | Applied to the container, using the same allowlist as the `runtime:` block of an app spec. `stop_grace_period` sets the stop timeout; a value that does not parse as a duration is skipped with a warning. An invalid `cap_drop` or `read_only` fails the deploy, so a hardening setting is never dropped silently. Without `pids_limit`, the container gets the platform default (`APP_CONTAINER_PIDS_LIMIT`, 4096). Bounds come from the `runtime.*` runtime settings. A change recreates the container. See [Runtime options](/runtime-options) for each key and its allowed values. |
-| `networks` | Parsed and reported as a notice. Every service shares one app network. |
+| `networks` | A network with a subnet, an alias or a fixed address is created for the app and joined. Every service also stays on the shared app network. See [Networks](#networks). |
 
 A redeploy of a file that sets no memory or CPU cap for a service keeps the cap the service already has, so removing the key from the file does not lift it. Change or clear it on the service itself.
 
@@ -114,7 +114,7 @@ A key with no specific advice gets `remove it, or bake the setting into the imag
 
 `env_file` (a path, a list, or `{path, required}` entries) is read only for git deploys: `build.type: compose`, and a compose app connected to its repository (which skips a missing file with a note). Paths are relative to the compose file's directory and must stay inside the repository: absolute paths, `..` escapes and symlinks leaving the checkout are rejected, as is a file larger than `APP_COMPOSE_MAX_ENV_FILE_BYTES` (default 256 KiB; the variable can only lower it). A missing file is an error naming the service and path, unless the entry has `required: false`. Files apply in order, later files win, and `environment:` overrides them all. Lines are `KEY=VALUE` with optional `export`, `#` comments and single or double quotes. Values are used as written, with no `${VAR}` expansion, the same as `environment:` in a git deploy. Error messages carry line numbers, never values.
 
-`extends: {service: name}` pointing at a service in the same file is merged before the file is read. `command` and `entrypoint` are replaced, `environment` and `labels` merge by key, `ports`, `expose` and `env_file` are concatenated, `volumes` merge by mount path, other maps merge deeply, and `depends_on`, `links` and `volumes_from` are not inherited. A missing parent or a cycle is an error. `extends` with `file:` is still ignored with a warning.
+`extends: {service: name}`, or the short form `extends: name`, pointing at a service in the same file is merged before the file is read. `command` and `entrypoint` are replaced, `environment` and `labels` merge by key, `ports`, `expose` and `env_file` are concatenated, `volumes` merge by mount path, other maps merge deeply, and `depends_on`, `links` and `volumes_from` are not inherited. A missing parent or a cycle is an error. `extends` with `file:` is still ignored with a warning.
 
 ### Supported subset
 
@@ -123,12 +123,12 @@ These service keys are read. Everything else is ignored with a warning, or rejec
 | Group | Keys |
 | --- | --- |
 | Run | `image`, `command`, `entrypoint`, `user`, `working_dir`, `environment`, `env_file` (git deploys), `extends` (same file), `restart`, `pull_policy`, `profiles`, `labels` |
-| Network and storage | `ports`, `volumes`, `networks` (reported only) |
+| Network and storage | `ports`, `volumes`, `networks` (`aliases`, `ipv4_address`) |
 | Readiness and order | `healthcheck` (`test`, `interval`, `timeout`, `retries`, `start_period`), `depends_on` |
 | Resources | `mem_limit`, `cpus`, `shm_size`, `deploy` (`replicas`, `resources.limits`, `resources.reservations.devices`) |
 | Runtime | `ulimits`, `init`, `extra_hosts`, `dns`, `sysctls`, `pids_limit`, `tmpfs`, `cap_drop`, `read_only`, `stop_grace_period`; see [Runtime options](/runtime-options) |
 | Levelrail extensions | `x-levelrail-domains`, `x-levelrail-strategy`, `x-levelrail-strategy-reason`, `x-levelrail-healthcheck`, `x-levelrail-published-ports`, `x-levelrail-volume-overlap`, `x-levelrail-shared` (on a top-level volume) |
-| Top level | `services`, `version`, `networks`, `volumes` (names only) |
+| Top level | `services`, `version`, `networks` (`driver: bridge`, `ipam.config` with one `subnet` and `gateway`), `volumes` (names only) |
 
 `build`, `secrets`, `configs` and the host access keys listed under "What is rejected" are parsed only so they can be refused or redirected with a clear message. They are not supported. `SERVICE_FQDN_*`, `SERVICE_URL_*` and `SERVICE_PASSWORD_*` style variables from imported templates are rewritten into literal values or generated secrets before the file is parsed.
 
@@ -158,6 +158,42 @@ More ignored keys and their alternatives:
 
 Secrets and configs from `environment`, `file` or `external` are asked for at deploy (`--var NAME=value`, named `SECRET_<NAME>` or `CONFIG_<NAME>` for file and external) and mounted as secret files.
 
+### Networks
+
+Give a network a subnet when a service needs a fixed address, or when an app must keep an address range it already uses:
+
+```yaml
+services:
+  web:
+    image: nginx:1.29
+    networks:
+      lan:
+        ipv4_address: 172.28.5.10
+        aliases: [front]
+  api:
+    image: ghcr.io/acme/api:1
+    networks: [lan]
+networks:
+  lan:
+    ipam:
+      config:
+        - subnet: 172.28.5.0/24
+```
+
+- Services keep reaching each other by service name, whatever networks they list. Declared networks add addresses and aliases. They do not isolate services of the same app.
+- A network a service lists must be declared under the top level `networks`, or the deploy is refused. `default` needs no declaration.
+- A network that only has a name (no subnet, alias or fixed address) is not created, because the app network already covers it. `external: true` networks are never joined, and an alias or address on one is refused.
+- Each network belongs to one app, under a generated Docker name, so two apps can both declare `lan`. It is removed when the app is deleted and nothing uses it.
+- The subnet must be a private IPv4 range between `/20` and `/29`. `APP_RUNTIME_NETWORK_MIN_PREFIX` changes the `/20` limit. It is refused if it overlaps another Docker network, a network of the server, the range Levelrail assigns app networks from or the private network between servers (`APP_MESH_CIDR`).
+- A preview or a clone keeps the aliases but gets no subnet or fixed address, because the source app holds them. To give a clone fixed addresses, set a different subnet in its own file.
+- When you change a subnet, the old network is removed once no container needs it. If the new range overlaps the old one, or only the gateway changes, stop the app first: the change is refused while a container uses the old network, and the app keeps running.
+- A service with `ipv4_address` runs one replica, and a deploy stops the old container before it starts the new one. Pick an address away from the start of the range, where Docker gives out addresses to the other services.
+- Worker processes and scheduled jobs do not get the fixed address or the aliases.
+- Values must be literal: `${VAR}` is not filled in under `networks`. A git deploy (`build.type: compose`) does not carry these network settings and warns about them.
+- These settings work on the control plane server only. On another server the deploy is refused with a message that says so.
+
+To see what is in place, open the app's Network tab (Declared networks), run `levelrail-cli apps networks <app>`, or call `GET /api/v1/apps/{name}/networks`. Each service shows the subnet, aliases and address it asked for, what its running containers joined, and why a release is blocked if it is. Every member service of a compose app is listed under its own name.
+
 ### What is rejected
 
 These keys widen a container's access to the host, so a compose file that sets any of them is rejected with a clear error. The rule name in brackets matches the Docker socket guard ([Docker access](/docker-access)):
@@ -166,6 +202,7 @@ These keys widen a container's access to the host, so a compose file that sets a
 - `network_mode: host` [network_host], and `network_mode: service:...` or `container:...`
 - `pid`, `ipc`, `uts`, `userns_mode` or `cgroup` set to `host`
 - `cap_add` (so no `NET_ADMIN` yet, see [UDP published ports](/udp-ports#not-yet)), `devices`, `volumes_from`, and `security_opt` (except `no-new-privileges`)
+- a network `driver` other than `bridge`, network `driver_opts`, and `ipam` keys other than one IPv4 `subnet` and `gateway`
 - a bind mount of the Docker socket (`docker.sock`, `podman.sock` or `containerd.sock`) from any path, plus system paths such as `/`, `/etc` and `/var/lib/docker`
 - `secrets:` and `configs:` entries with no `content`, `environment`, `file` or `external` source
 

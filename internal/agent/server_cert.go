@@ -94,7 +94,11 @@ func (s *Server) Reenroll(ctx context.Context, req *agentpb.ReenrollRequest) (*a
 	}
 	if err := s.store.ReenrollNodeCert(ctx, nodeID, store.NodeCert{
 		Fingerprint: issued.Fingerprint, Serial: issued.Serial, NotAfter: issued.NotAfter, KeyOrigin: store.CertKeyOriginAgent,
+		TokenIssuedAt: tok.CreatedAt,
 	}, s.now()); err != nil {
+		if errors.Is(err, store.ErrNodeCertRevoked) {
+			return nil, status.Error(codes.PermissionDenied, "the certificate was revoked after this re-enrollment token was issued; mint a new token")
+		}
 		s.logger.Error("agent: reenroll: record cert failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
 		return nil, status.Error(codes.Internal, "internal error")
 	}

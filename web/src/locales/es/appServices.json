@@ -67,5 +67,34 @@
     "manage": "Gestionar servicios",
     "variables": "Variables inyectadas",
     "connectBucket": "Conectar un bucket"
+  },
+  "storageAttachment": {
+    "attached": "Almacenamiento vinculado.",
+    "attachedDescription": "{{app}} recibe las credenciales del bucket como variables de entorno.",
+    "attachFailed": "No se pudo vincular el almacenamiento.",
+    "detached": "Almacenamiento desvinculado.",
+    "detachedDescription": "{{app}} deja de recibir las variables de entorno del bucket.",
+    "detachFailed": "No se pudo desvincular el almacenamiento.",
+    "title": "Almacenamiento de objetos",
+    "injectedBucket": "Bucket \"{{bucket}}\". Las credenciales se inyectan como variables de entorno S3_* al arrancar el contenedor.",
+    "injected": "Las credenciales se inyectan como variables de entorno S3_* al arrancar el contenedor.",
+    "detachTitle": "¿Desvincular el almacenamiento?",
+    "detachBody": "{{app}} dejará de recibir las variables S3_* de {{name}} en el próximo arranque del contenedor. No se borra nada del bucket.",
+    "thisBucket": "este bucket",
+    "detach": "Desvincular",
+    "detaching": "Desvinculando...",
+    "empty": "No hay almacenamiento vinculado. Vincula un bucket conectado para inyectar sus credenciales como variables de entorno, sin configurar el SDK de AWS a mano.",
+    "noBuckets": "Aún no hay buckets conectados. Conecta uno primero en Ajustes → Destinos de copia.",
+    "bucket": "Bucket",
+    "overrideOne": "Esta app ya tiene una variable de entorno llamada <code>{{keys}}</code>. Al vincular el almacenamiento se sobrescribirá sin aviso al arrancar el contenedor.",
+    "overrideMany": "Esta app ya tiene variables de entorno llamadas <code>{{keys}}</code>. Al vincular el almacenamiento se sobrescribirán sin aviso al arrancar el contenedor.",
+    "choose": "Elige un bucket conectado",
+    "attaching": "Vinculando...",
+    "attach": "Vincular",
+    "reuses": "Reutiliza una conexión a bucket de Ajustes → Destinos de copia; la misma conexión también puede recibir las copias programadas de una base de datos."
+  },
+  "skeleton": {
+    "title": "Servicios",
+    "deploy": "Desplegar varios servicios"
   }
 }

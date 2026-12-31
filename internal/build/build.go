@@ -152,7 +152,7 @@ func (c *Client) runSolve(ctx context.Context, req Request, cache CacheConfig, o
 	eg.Go(func() error {
 		resp, err := c.bk.Solve(egCtx, nil, *solveOpt, statusCh)
 		if err != nil {
-			return fmt.Errorf("build: solve %q: %w", req.Tag, err)
+			return solveError(req.Tag, err)
 		}
 		solveResp = resp
 		return nil
@@ -173,6 +173,16 @@ func (c *Client) runSolve(ctx context.Context, req Request, cache CacheConfig, o
 	res := newResult(req.Tag, start, solveResp)
 	res.Attestations = att
 	return res, nil
+}
+
+// solveError adds the fix for a classic Docker image store, which has no
+// docker exporter in the daemon's builder.
+func solveError(tag string, err error) error {
+	msg := strings.ReplaceAll(err.Error(), `"`, "")
+	if strings.Contains(msg, "exporter docker could not be found") {
+		return fmt.Errorf("build: solve %q: enable the containerd image store in Docker, then deploy again: %w", tag, err)
+	}
+	return fmt.Errorf("build: solve %q: %w", tag, err)
 }
 
 // solveAndLoad runs solve and streams the docker-save tar it produces into

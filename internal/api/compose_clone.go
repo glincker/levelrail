@@ -202,6 +202,10 @@ func (rt *Router) handleCloneComposeStack(w http.ResponseWriter, r *http.Request
 		return
 	}
 	body, err := compose.RewriteDomains([]byte(src.rev.Compose), src.domain)
+	if err == nil {
+		// Stripped from the text, not only this deploy: the copy is deployed again from its saved file.
+		body, err = compose.StripFixedNetworks(body)
+	}
 	if err != nil {
 		writeError(w, http.StatusConflict, err.Error())
 		return

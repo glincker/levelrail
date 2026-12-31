@@ -106,7 +106,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_app",
-		Description: "Point an app at a new image tag. Async: wait=true returns the outcome and failure diagnosis. Protected environments need confirm and another human's approval.",
+		Description: "Point an app at a new image tag. Async: wait=true returns outcome and diagnosis. Protected environments need confirm and another human's approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployAppWaitInput) (*mcp.CallToolResult, deployAppOutput, error) {
 		result, err := client.DeployApp(ctx, in.Name, in.Image, in.Confirm)
 		if err != nil {
@@ -141,7 +141,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_app",
-		Description: "Point an app back at an older image tag. Same approval gate as deploy_app, async. Refuses never-deployed images. Prefer rollback_app_to_deploy given a deploy_id.",
+		Description: "Point an app at an older image tag. Gated like deploy_app, async. Refuses never-deployed images. Prefer rollback_app_to_deploy with a deploy_id.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployAppInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.DeployAppWith(ctx, in.Name, apiclient.DeployTriggerRequest{Image: in.Image, Confirm: in.Confirm, Rollback: true})
 		if err != nil {
@@ -152,7 +152,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_app_to_deploy",
-		Description: "Roll back to a past succeeded attempt (list_deploy_attempts), pinned by digest; fails if the image is gone. Same freeze and approval gate as deploy_app. Async.",
+		Description: "Roll back to a succeeded attempt (list_deploy_attempts), pinned by digest; fails if the image is gone. Freeze and approval gated like deploy_app. Async.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in rollbackToDeployInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.RollbackToDeploy(ctx, in.Name, in.DeployID, apiclient.RollbackToRequest{
 			Confirm:        in.Confirm,
@@ -315,14 +315,14 @@ func supplyChainDeploy(ctx context.Context, client *apiclient.Client, in deployR
 	if in.DeployID != "" {
 		return in.DeployID, nil
 	}
-	attempts, err := client.ListDeployAttempts(ctx, in.Name)
+	a, ok, err := client.FindDeployAttempt(ctx, in.Name, func(a apiclient.DeployAttemptResource) bool {
+		return a.SBOMPackages != nil && (needSBOM || a.VulnCounts != nil)
+	})
 	if err != nil {
 		return "", fmt.Errorf("list deploy attempts for app %q: %w", in.Name, err)
 	}
-	for _, a := range attempts {
-		if a.SBOMPackages != nil && (needSBOM || a.VulnCounts != nil) {
-			return a.ID, nil
-		}
+	if ok {
+		return a.ID, nil
 	}
 	return "", fmt.Errorf("no deploy of app %q has supply chain data yet", in.Name)
 }

@@ -27,7 +27,8 @@ async function limited<T>(run: () => Promise<T>): Promise<T> {
 export function useWallTopology(projectId: string, enabled: boolean) {
   return useQuery<ProjectTopologyGraph>({
     queryKey: projectTopologyKeys.detail(projectId),
-    queryFn: () => limited(() => fetchProjectTopology(projectId)),
+    queryFn: ({ signal }) =>
+      limited(() => fetchProjectTopology(projectId, signal)),
     enabled,
     staleTime: 30_000,
   })

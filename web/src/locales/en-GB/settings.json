@@ -271,6 +271,10 @@
     "cancel": "Cancel"
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "Sign in with a user account",
+      "body": "Two-factor, passkeys and password settings need a user account. A sign-in link session cannot change them."
+    },
     "photo": {
       "upload": "Upload photo",
       "remove": "Remove photo",
@@ -391,5 +395,12 @@
       "disconnectTitle": "Disconnect {{account}}?",
       "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
     }
+  },
+  "orgPage": {
+    "back": "Back to organisations"
+  },
+  "connectionCard": {
+    "authorized": "authorised",
+    "notAuthorized": "not authorised yet"
   }
 }

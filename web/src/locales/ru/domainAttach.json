@@ -17,6 +17,8 @@
     "tunnelPage": "Состояние и маршруты туннеля"
   },
   "proxied": "Через Cloudflare",
+  "proxiedTunnel": "Туннель всегда идет через Cloudflare.",
+  "proxiedManual": "DNS-запись здесь не создается, поэтому проксировать нечего.",
   "proxiedTag": "прокси",
   "noGrant": "Нужно право записи DNS в Cloudflare (для туннеля и право записи туннелей).",
   "preview": "Предпросмотр",

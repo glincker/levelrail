@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -224,7 +225,9 @@ function ActivityTable() {
 
   if (first.isPending) return <TableSkeleton columnCount={8} rowCount={4} />
   if (first.isError) {
-    return <p className="text-sm text-destructive">{first.error.message}</p>
+    return (
+      <LoadError error={first.error} onRetry={() => void first.refetch()} />
+    )
   }
   if (history.length === 0) {
     return (

@@ -46,16 +46,19 @@ func (rt *Router) sharedScopeServices(ctx context.Context, kind, id string) ([]s
 		if err != nil {
 			return nil, err
 		}
+		all, err := rt.apps.ListDesiredServices(ctx)
+		if err != nil {
+			return nil, err
+		}
+		byProject := map[string][]store.DesiredService{}
+		for _, s := range all {
+			byProject[s.ProjectID] = append(byProject[s.ProjectID], s)
+		}
 		var out []store.DesiredService
 		for _, p := range projects {
-			if p.OrgID != id {
-				continue
+			if p.OrgID == id {
+				out = append(out, byProject[p.ID]...)
 			}
-			svcs, err := rt.apps.ListDesiredServicesByProject(ctx, p.ID)
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, svcs...)
 		}
 		return out, nil
 	default:

@@ -1315,6 +1315,11 @@
   "principals",
   "temporary_logins"
  ],
+ "get_database_backup_days": [
+  "database",
+  "days",
+  "timezone"
+ ],
  "get_database_password_rotation": [
   "age_days",
   "apps_to_restart",
@@ -1350,6 +1355,16 @@
   "tls_state",
   "verdict"
  ],
+ "get_database_report": [
+  "database",
+  "engine",
+  "generated_at",
+  "growth",
+  "last_backup",
+  "last_drill",
+  "size",
+  "slow_queries"
+ ],
  "get_database_resource_recommendation": [
   "cpu",
   "estimated_monthly_saving_usd",
@@ -1360,6 +1375,21 @@
   "oom_excerpt",
   "saving_provider",
   "service_name"
+ ],
+ "get_database_restore_estimate": [
+  "database",
+  "known",
+  "median_seconds",
+  "samples"
+ ],
+ "get_delivery_failures": [
+  "apps_in_scope",
+  "reasons",
+  "since",
+  "total",
+  "truncated",
+  "until",
+  "window"
  ],
  "get_deploy": [
   "author",
@@ -2376,6 +2406,17 @@
  "list_app_import_sessions": [
   "sessions"
  ],
+ "list_app_queue_failures": [
+  "database",
+  "details_hidden",
+  "jobs",
+  "prefix",
+  "queue",
+  "state"
+ ],
+ "list_app_queues": [
+  "databases"
+ ],
  "list_app_refs": [
   "refs",
   "targets"
@@ -3100,6 +3141,11 @@
   "id",
   "name",
   "org_id"
+ ],
+ "list_quiet_apps": [
+  "apps",
+  "days",
+  "truncated"
  ],
  "list_registry_credential_repositories": [
   "repositories"
@@ -4250,6 +4296,13 @@
   "apps_skipped",
   "entries",
   "total",
+  "truncated"
+ ],
+ "search_deploy_logs": [
+  "app",
+  "matches",
+  "query",
+  "searched",
   "truncated"
  ],
  "server_config_snapshots": [

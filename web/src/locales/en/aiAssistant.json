@@ -40,5 +40,10 @@
     "legend": "Specific GPUs",
     "hint": "Leave all unchecked to choose by count.",
     "option": "GPU {{index}}, {{name}}, {{free}} free"
+  },
+  "composer": {
+    "placeholder": "Ask about logs, metrics, deploy history...",
+    "label": "Message",
+    "send": "Send"
   }
 }

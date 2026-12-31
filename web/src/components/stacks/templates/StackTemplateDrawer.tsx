@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -237,7 +238,7 @@ export function StackTemplateDrawer({
   onClose,
 }: Readonly<{ id: string | null; onClose: () => void }>) {
   const { t } = useTranslation('stacks')
-  const { data, isError } = useQuery({
+  const { data, isError, error, refetch } = useQuery({
     ...stackTemplateQueryOptions(id ?? ''),
     enabled: id !== null,
   })
@@ -256,9 +257,13 @@ export function StackTemplateDrawer({
           </SheetDescription>
         </SheetHeader>
         {isError ? (
-          <p className="px-4 text-sm text-destructive">
-            {t('templates.loadFailed')}
-          </p>
+          <div className="px-4">
+            <LoadError
+              title={t('templates.loadFailed')}
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          </div>
         ) : data ? (
           <DrawerBody key={data.id} template={data} />
         ) : (

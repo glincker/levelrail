@@ -71,7 +71,9 @@
               "certs_expiring",
               "backup_runs",
               "cloud_resources",
-              "saved_query"
+              "saved_query",
+              "quiet_apps",
+              "up_next"
             ]
           },
           "title": { "type": "string", "maxLength": 80 },

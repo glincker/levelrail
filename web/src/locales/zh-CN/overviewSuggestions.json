@@ -1,0 +1,32 @@
+{
+  "failedDeployCause": "上次部署失败：{{cause}}",
+  "failedDeploy": "上次部署失败",
+  "seeFix": "查看修复方法",
+  "viewDeploy": "查看部署",
+  "unhealthy": "应用状态异常：{{cause}}",
+  "errorRate": "{{percent}}% 的请求失败",
+  "openLogs": "打开日志",
+  "notApplied_other": "{{count}} 项更改未应用",
+  "restartToApply": "重启以应用",
+  "redeployToApply": "重新部署以应用",
+  "envNotApplied": "环境变量更改未应用",
+  "noHealthCheck": "没有健康检查",
+  "usualPath": "常用路径是 {{path}}",
+  "setUpHealthCheck": "设置健康检查",
+  "memoryNoLimit": "内存占用 {{percent}}% 且未设限制",
+  "setLimit": "设置限制",
+  "notPointing": "{{domain}} 尚未指向此处",
+  "checkDns": "检查 DNS",
+  "newerImage": "此镜像有更新版本",
+  "imageRange": "{{current}} 到 {{latest}}",
+  "reviewUpdate": "查看更新",
+  "deployOnPush": "每次推送时部署",
+  "noGitSource": "未连接 git 源",
+  "connectGit": "连接 git",
+  "setup": {
+    "domain": "连接域名",
+    "health": "添加健康检查",
+    "git": "连接 git 源",
+    "limits": "设置资源限制"
+  }
+}

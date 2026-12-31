@@ -69,6 +69,9 @@ func ExpandBuildService(svc spec.Service, sourceDir string, opts ...ExpandOption
 		warnings = append(warnings, svcWarnings...)
 		out[key] = expanded
 	}
+	if applied, _ := f.appliedNetworks(); len(applied) > 0 {
+		warnings = append(warnings, "networks: subnets, aliases and static addresses are not applied to a compose build; service names still resolve")
+	}
 	return out, warnings, nil
 }
 

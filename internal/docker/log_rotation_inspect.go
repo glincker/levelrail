@@ -3,14 +3,15 @@ package docker
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strconv"
 
 	"github.com/moby/moby/api/types/mount"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // anonymousVolumeName is the random name Docker gives a volume nobody named.
-var anonymousVolumeName = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var anonymousVolumeName = lazyre.New(`^[0-9a-f]{64}$`)
 
 // LogRotationInfo is the log driver setup a container was created with.
 type LogRotationInfo struct {

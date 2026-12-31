@@ -155,7 +155,9 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
   const [dropping, setDropping] = useState<string | null>(null)
   const list = clusters.data?.clusters ?? []
   const days = clusters.data?.max_stop_days ?? 0
-  if (list.length === 0 && (snaps.data ?? []).length === 0) return null
+  const loadError = clusters.error ?? snaps.error
+  if (!loadError && list.length === 0 && (snaps.data ?? []).length === 0)
+    return null
   return (
     <div className="space-y-1">
       <h4 className="text-xs font-medium">{t('services.rds.clusters')}</h4>
@@ -163,6 +165,16 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
         <p role="alert" className="text-sm text-destructive">
           {messageOf(act.error)}
         </p>
+      ) : null}
+      {loadError ? (
+        <StateLine
+          pending={false}
+          error={loadError}
+          onRetry={() => {
+            void clusters.refetch()
+            void snaps.refetch()
+          }}
+        />
       ) : null}
       <ul className="space-y-1">
         {list.map((k) => (
@@ -317,6 +329,9 @@ export function RdsCard({
       <StateLine
         pending={list.isPending}
         error={list.error}
+        onRetry={() => {
+          void list.refetch()
+        }}
         empty={list.data?.length === 0 ? t('services.rds.empty') : undefined}
       />
       <ul className="space-y-1">

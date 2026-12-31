@@ -51,6 +51,7 @@ const (
 	RuleRequireErrorBudget  = "require_error_budget"
 	RuleRequireReadOnlyRoot = "require_read_only_root"
 	RuleRequireEgressPolicy = "require_egress_policy"
+	RuleRefusedLicenses     = "refused_licenses"
 )
 
 // Stable machine readable violation codes.
@@ -128,6 +129,8 @@ type Subject struct {
 	// egress policy mode; nil means not checked, which passes.
 	ReadOnlyRootfs *bool
 	EgressMode     *string
+	// Licenses is the image's package list; nil means none was collected, which passes.
+	Licenses *LicenseState
 }
 
 // Violation is one rule a subject breaks, with a stable code and the next
@@ -160,7 +163,7 @@ func RuleIDs() []string {
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
 		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature, RuleProvenanceCommit,
 		RuleRequireBackup, RuleProvenRestore, RuleRequireRehearsal, RuleRequireErrorBudget,
-		RuleRequireReadOnlyRoot, RuleRequireEgressPolicy,
+		RuleRequireReadOnlyRoot, RuleRequireEgressPolicy, RuleRefusedLicenses,
 	}
 }
 
@@ -210,7 +213,7 @@ func Validate(s Set) error {
 				return fmt.Errorf("rule %s: values must be non-empty and under %d characters", id, maxRuleValueLength)
 			}
 		}
-		if (id == RuleAllowedRegistries || id == RuleRequiredLabels) && len(r.Values) == 0 {
+		if (id == RuleAllowedRegistries || id == RuleRequiredLabels || id == RuleRefusedLicenses) && len(r.Values) == 0 {
 			return fmt.Errorf("rule %s: at least one value is required", id)
 		}
 	}
@@ -255,7 +258,11 @@ func Evaluate(s Set, subj Subject) []Violation {
 			continue
 		}
 		for _, v := range evalRule(id, r, subj) {
-			v.Rule, v.Mode = id, r.Mode
+			v.Rule = id
+			// A rule may mark a finding as warn only; everything else follows the rule's mode.
+			if v.Mode == "" {
+				v.Mode = r.Mode
+			}
 			if v.Mode == ModeRequire {
 				v.Mode = ModeEnforce
 			}
@@ -337,6 +344,8 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 		return evalReadOnlyRoot(s)
 	case RuleRequireEgressPolicy:
 		return evalEgress(s)
+	case RuleRefusedLicenses:
+		return evalLicenses(r, s)
 	}
 	return nil
 }

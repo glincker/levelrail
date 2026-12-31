@@ -1,22 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import i18next from 'i18next'
-import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
-import backupsEn from '../locales/en/backups.json'
-import jobsEn from '../locales/en/jobs.json'
 import { BackupScheduleFormView } from './BackupScheduleForm'
 import { fromCron } from '../lib/cronSchedule'
 import type { BackupTarget } from '../types/backupTarget'
-
-void i18next.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['backups', 'jobs'],
-  defaultNS: 'backups',
-  resources: { en: { backups: backupsEn, jobs: jobsEn } },
-  interpolation: { escapeValue: false },
-})
+import '../test/allI18n'
 
 const TARGET = { id: 't1', name: 'Offsite', provider: 'local' } as BackupTarget
 

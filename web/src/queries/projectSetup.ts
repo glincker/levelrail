@@ -41,8 +41,8 @@ const quotaUrl = (scope: 'project' | 'environment', id: string) =>
   `${scope === 'project' ? projectUrl(id) : envUrl(id)}/quota`
 const sourceUrl = (app: string) => `/api/v1/apps/${enc(app)}/git-source`
 
-const get = <T>(url: string) =>
-  apiRequest<T>(url, { fallbackMessage: 'load project setup failed' })
+const get = <T>(url: string, signal?: AbortSignal) =>
+  apiRequest<T>(url, { fallbackMessage: 'load project setup failed', signal })
 
 const send = <T>(method: string, url: string, body?: unknown) =>
   apiRequest<T>(url, { method, body, fallbackMessage: 'change failed' })
@@ -76,18 +76,21 @@ interface SigningDoc {
 const unserved = (e: unknown) =>
   e instanceof ApiError && (e.status === 404 || e.status === 501)
 
-export async function loadSetupSnapshot(id: string): Promise<SetupSnapshot> {
+export async function loadSetupSnapshot(
+  id: string,
+  signal?: AbortSignal,
+): Promise<SetupSnapshot> {
   let partial = false
   const part = async <T>(url: string): Promise<T | null> => {
     try {
-      return await get<T>(url)
+      return await get<T>(url, signal)
     } catch (e) {
       if (!unserved(e)) throw e
       partial = true
       return null
     }
   }
-  const project = await get<ProjectDoc>(projectUrl(id))
+  const project = await get<ProjectDoc>(projectUrl(id), signal)
   const quota = await part<SetupQuota>(quotaUrl('project', id))
   const retention = await part<RetentionDoc>(
     `${projectUrl(id)}/artifact-retention`,
@@ -95,7 +98,7 @@ export async function loadSetupSnapshot(id: string): Promise<SetupSnapshot> {
   const scan = await part<ScanDoc>(`${projectUrl(id)}/supply-chain-policy`)
   const signing = await part<SigningDoc>(`${projectUrl(id)}/image-signing`)
   const envs =
-    (await get<EnvDoc[] | null>(`${projectUrl(id)}/environments`)) ?? []
+    (await get<EnvDoc[] | null>(`${projectUrl(id)}/environments`, signal)) ?? []
   const out: SetupSnapshot['envs'] = []
   for (const e of envs) {
     out.push({
@@ -133,24 +136,30 @@ export interface ProjectHooks {
   unread: string[]
 }
 
-export async function loadProjectHooks(id: string): Promise<ProjectHooks> {
+export async function loadProjectHooks(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ProjectHooks> {
   const apps =
-    (await get<{ name: string }[] | null>(`${projectUrl(id)}/apps`)) ?? []
+    (await get<{ name: string }[] | null>(`${projectUrl(id)}/apps`, signal)) ??
+    []
   const sources =
     (await get<{ service_name: string }[] | null>(
       '/api/v1/apps/git-sources',
+      signal,
     )) ?? []
   const connected = new Set(sources.map((s) => s.service_name))
   const out: ProjectHooks = { problems: [], unread: [] }
   for (const { name } of apps.filter((a) => connected.has(a.name))) {
     try {
-      const source = await get<HookSource>(sourceUrl(name))
+      const source = await get<HookSource>(sourceUrl(name), signal)
       let found = classifyHook(name, source)
       if (!found) {
         const late = classifyDeliveries(
           name,
           (await get<HookDelivery[] | null>(
             `/api/v1/apps/${enc(name)}/webhook-deliveries`,
+            signal,
           )) ?? [],
         )
         found = late && { ...late, polled: !!source.poll?.enabled }
@@ -172,7 +181,7 @@ export async function loadProjectHooks(id: string): Promise<ProjectHooks> {
 export function useSetupSnapshot(id: string) {
   return useQuery({
     queryKey: projectSetupKeys.snapshot(id),
-    queryFn: () => loadSetupSnapshot(id),
+    queryFn: ({ signal }) => loadSetupSnapshot(id, signal),
     enabled: id !== '',
     retry: false,
   })
@@ -181,7 +190,7 @@ export function useSetupSnapshot(id: string) {
 export function useProjectHooks(id: string) {
   return useQuery({
     queryKey: projectSetupKeys.hooks(id),
-    queryFn: () => loadProjectHooks(id),
+    queryFn: ({ signal }) => loadProjectHooks(id, signal),
     retry: false,
   })
 }

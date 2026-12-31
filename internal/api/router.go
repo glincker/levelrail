@@ -75,6 +75,7 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/appkeys"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/archive"
 	"github.com/glincker/levelrail/internal/bucketwebhook"
@@ -108,6 +109,7 @@ import (
 	"github.com/glincker/levelrail/internal/search"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
+	"github.com/glincker/levelrail/internal/termrec"
 	"github.com/glincker/levelrail/internal/wakeonlan"
 	"log/slog"
 	"net"
@@ -194,6 +196,8 @@ type Router struct {
 	// queueSeries caps how many queues of one database are recorded per day.
 	queueSeries queueSeriesCap
 
+	// folderDownloads counts the volume folder downloads running now.
+	folderDownloads atomic.Int64
 	// deployChecks limits the deploy checks that run at once, by hand or by the sampler.
 	deployChecks deployCheckGate
 
@@ -447,11 +451,15 @@ type Router struct {
 	domainWAF               DomainWAFStore         // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
 	domainClientCerts       DomainClientCertStore
 	domainAuthGate          DomainAuthGateStore // always set, core Store; the auth URL is not secret
-	gate                    GateStore           // nil when the store lacks it: built-in gate requests fail closed
-	gateSecret              string              // SetGate; empty refuses every gate check
-	gateSettings            GateSettings        // SetGate; zero fields fall back to defaults
-	gateEvents              gateEventCounter    // coalesced gate events awaiting flush
-	guestLimit              *apiRateLimiter     // guest link redemption, per client IP
+	appKeys                 DomainAPIKeyStore
+	appKeyMeter             *appkeys.Meter
+	databaseAsk             *databaseAskDeps
+	terminalRecording       *termrec.Recorder
+	gate                    GateStore        // nil when the store lacks it: built-in gate requests fail closed
+	gateSecret              string           // SetGate; empty refuses every gate check
+	gateSettings            GateSettings     // SetGate; zero fields fall back to defaults
+	gateEvents              gateEventCounter // coalesced gate events awaiting flush
+	guestLimit              *apiRateLimiter  // guest link redemption, per client IP
 	guestLimitOnce          sync.Once
 	domainRedirect          DomainRedirectStore         // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
 	domainSearchVisibility  DomainSearchVisibilityStore // always set, core Store
@@ -1321,6 +1329,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		domainWAF:                   s,
 		domainClientCerts:           s,
 		domainAuthGate:              s,
+		appKeys:                     s,
+		appKeyMeter:                 appkeys.NewMeter(),
 		domainRedirect:              s,
 		domainErrorPages:            s,
 		domainWellKnown:             s,

@@ -5,10 +5,11 @@ import (
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/mcpmeta"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const pluginsGroup = "plugins"
+const pluginsGroup = mcpmeta.PluginsGroup
 
 type pluginNameInput struct {
 	Name string `json:"name" jsonschema:"the plugin's name"`

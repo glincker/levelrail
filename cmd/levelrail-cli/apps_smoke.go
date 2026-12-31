@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -32,8 +33,12 @@ func runAppsSmoke(prog string, args []string, stdout, stderr io.Writer, lookupEn
 type smokeFlags struct {
 	checks                       repeatedFlag
 	onFailure, attempts, timeout string
-	deploy                       string
+	deploy, contains             string
+	fromHealth, wait             bool
 }
+
+// smokePollInterval is how often "result --wait" asks again.
+var smokePollInterval = 2 * time.Second
 
 func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	label := "apps smoke " + verb
@@ -42,11 +47,15 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	switch verb {
 	case "set":
 		fs.Var(&sf.checks, "check", "PATH or PATH=STATUS, repeatable; replaces the list")
+		fs.StringVar(&sf.contains, "contains", "", "text every checked body must hold; \"\" removes it")
 		fs.StringVar(&sf.onFailure, "on-failure", "", "notify or rollback")
 		fs.StringVar(&sf.attempts, "attempts", "", "failed rounds in a row before a check counts, or default")
 		fs.StringVar(&sf.timeout, "timeout", "", "how long one path may take, e.g. 5s, or default")
+		fs.BoolVar(&sf.fromHealth, "from-health", false, "check the path of the app's http readiness probe; replaces the list")
 	case "result":
 		fs.StringVar(&sf.deploy, "deploy", "latest", "deploy id")
+		fs.BoolVar(&sf.wait, "wait", false, "wait until the deploy has a result")
+		fs.StringVar(&sf.timeout, "timeout", "5m", "with --wait: how long to wait")
 	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsSmokeUsage(prog)) }
 
@@ -79,11 +88,30 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		}
 		return exitOK
 	case "result":
-		res, err := client.GetDeploySmoke(ctx, name, sf.deploy)
+		var window time.Duration
+		if sf.wait {
+			d, err := time.ParseDuration(sf.timeout)
+			if err != nil || d <= 0 {
+				return reportError(stdout, stderr, jsonOut, newValidationError("--timeout must be a valid positive duration, got %q", sf.timeout))
+			}
+			window = d
+		}
+		res, err := waitDeploySmoke(ctx, client, name, sf.deploy, window)
 		if err != nil {
 			return fail(err)
 		}
-		return writeResult(stdout, stderr, of, res, func() { printDeploySmoke(stdout, res) })
+		if code := writeResult(stdout, stderr, of, res, func() { printDeploySmoke(stdout, res) }); code != exitOK {
+			return code
+		}
+		switch {
+		case res.State == "passed":
+			return exitOK
+		case sf.wait && res.State == "pending":
+			return exitDeployTimeout
+		case sf.wait, res.State == "failed", res.State == "skipped":
+			return exitDeployNotHealthy
+		}
+		return exitOK
 	}
 
 	res, err := client.GetSmokeChecks(ctx, name)
@@ -93,12 +121,59 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if err = sf.apply(fs, &req); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
+		if sf.fromHealth {
+			if len(sf.checks) > 0 {
+				return reportError(stdout, stderr, jsonOut, newValidationError("use --from-health or --check, not both"))
+			}
+			health, herr := client.GetAppHealth(ctx, name)
+			if herr != nil {
+				return fail(herr)
+			}
+			check, cerr := smokeCheckFromHealth(health.Health)
+			if cerr != nil {
+				return reportError(stdout, stderr, jsonOut, cerr)
+			}
+			req.Checks = []apiclient.SmokeCheck{check}
+		}
+		if flagWasSet(fs, "contains") {
+			if len(req.Checks) == 0 {
+				return reportError(stdout, stderr, jsonOut, newValidationError("--contains needs a path, add one with --check"))
+			}
+			for i := range req.Checks {
+				req.Checks[i].Contains = sf.contains
+			}
+		}
 		res, err = client.SetSmokeChecks(ctx, name, req)
 	}
 	if err != nil {
 		return fail(err)
 	}
 	return writeResult(stdout, stderr, of, res, func() { printSmokeChecks(stdout, res) })
+}
+
+// waitDeploySmoke reads a deploy's smoke result, asking again while it is
+// pending and window is not over.
+func waitDeploySmoke(ctx context.Context, client *Client, app, deploy string, window time.Duration) (apiclient.DeploySmokeResource, error) {
+	deadline := time.Now().Add(window)
+	for {
+		res, err := client.GetDeploySmoke(ctx, app, deploy)
+		if err != nil || res.State != "pending" || !time.Now().Before(deadline) {
+			return res, err
+		}
+		// Stay on the same deploy even if a newer one starts.
+		deploy = res.DeployID
+		time.Sleep(min(smokePollInterval, time.Until(deadline)))
+	}
+}
+
+func smokeCheckFromHealth(h *apiclient.ServiceHealth) (apiclient.SmokeCheck, error) {
+	switch {
+	case h == nil || h.Readiness == nil:
+		return apiclient.SmokeCheck{}, newValidationError("the app has no readiness probe, name the path with --check")
+	case len(h.Readiness.Exec) > 0 || h.Readiness.TCP || h.Readiness.Path == "":
+		return apiclient.SmokeCheck{}, newValidationError("the app's readiness probe is not an http path, name one with --check")
+	}
+	return apiclient.SmokeCheck{Path: h.Readiness.Path, Status: h.Readiness.ExpectedStatus}, nil
 }
 
 // apply writes every flag the caller set onto req; "default" clears one.
@@ -158,7 +233,11 @@ func printSmokeChecks(w io.Writer, r apiclient.SmokeChecksResource) {
 	_, _ = fmt.Fprintf(w, "counts after:  %d failed rounds in a row, one every %s\n", r.Effective.Attempts, r.Effective.Interval)
 	_, _ = fmt.Fprintf(w, "timeout:       %s per path\n", r.Effective.Timeout)
 	for _, c := range r.Checks {
-		_, _ = fmt.Fprintf(w, "  %s  expects %s\n", c.Path, c.Status)
+		want := c.Status
+		if c.Contains != "" {
+			want += fmt.Sprintf(" and body containing %q", c.Contains)
+		}
+		_, _ = fmt.Fprintf(w, "  %s  expects %s\n", c.Path, want)
 	}
 }
 
@@ -205,16 +284,22 @@ path that keeps answering with another status fails the check: the alert
 channels are told, or with --on-failure rollback the previous release comes
 back. An app that cannot be reached at all is skipped, never rolled back.
 "run" never rolls back and exits %[5]d unless every path passed.
+"result" exits %[5]d for a failed or skipped result. With --wait it exits %[5]d
+unless the result is passed, and %[6]d when none arrived in time.
 
 Set flags:
   --check PATH[=STATUS]    repeatable, e.g. --check /health=200 --check /login
                            (STATUS defaults to 200-399; replaces the list)
+  --contains TEXT          text every checked body must hold, "" removes it
   --on-failure ACTION      notify or rollback
   --attempts N             failed rounds in a row before it counts, or default
   --timeout D              how long one path may take, e.g. 5s, or default
+  --from-health            check the http readiness path; replaces the list
 
 Result flags:
   --deploy ID              deploy id (default: latest)
+  --wait                   wait until the deploy has a result
+  --timeout D              with --wait: how long to wait (default 5m)
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)
@@ -224,5 +309,5 @@ Flags:
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
-`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployNotHealthy)
+`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployNotHealthy, exitDeployTimeout)
 }

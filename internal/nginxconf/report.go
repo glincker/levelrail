@@ -3,9 +3,10 @@ package nginxconf
 import (
 	"cmp"
 	"fmt"
-	"regexp"
 	"strings"
 	"unicode"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Report row statuses.
@@ -75,7 +76,7 @@ func clean(s string) string {
 	}, s)
 }
 
-var directiveName = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
+var directiveName = lazyre.New(`^[a-z][a-z0-9_]{0,63}$`)
 
 func safeName(s string) string {
 	if directiveName.MatchString(s) {

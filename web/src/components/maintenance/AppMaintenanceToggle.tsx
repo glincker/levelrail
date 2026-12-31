@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WrenchGlassIcon } from '@thesvg/ui-react'
+import { SetupLink } from '@/components/SetupLink'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -29,6 +30,15 @@ export function AppMaintenanceToggle({ appName }: { appName: string }) {
         <p className="font-medium">{t('appToggle.title')}</p>
         <p className="text-xs text-muted-foreground">
           {none ? t('appToggle.noDomains') : t('appToggle.description')}
+          {none ? (
+            <>
+              {' '}
+              <SetupLink
+                to={`/apps/${encodeURIComponent(appName)}/domains`}
+                labelKey="addDomain"
+              />
+            </>
+          ) : null}
         </p>
       </div>
       <div className="flex items-center gap-2">

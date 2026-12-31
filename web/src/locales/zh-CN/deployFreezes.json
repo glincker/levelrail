@@ -89,5 +89,26 @@
     "cron": "Cron",
     "duration": "时长",
     "reason": "原因"
+  },
+  "app": {
+    "cron": "Cron",
+    "duration": "持续时间",
+    "timezone": "时区",
+    "reason": "原因",
+    "remove": "移除冻结窗口 {{n}}",
+    "title": "部署冻结",
+    "saved": "部署冻结已保存。",
+    "saveFailed": "无法保存部署冻结。",
+    "frozen": "已冻结",
+    "frozenUntil": "冻结至 {{until}}",
+    "open": "开放",
+    "guide": "部署冻结指南",
+    "intro": "每个窗口在其时区中按 cron 表达式的每次匹配开始，并持续指定时长。自动部署（git 推送、流水线部署步骤）会被暂缓，并在窗口结束后执行。手动部署需要附带原因的覆盖操作，并记录在部署中。",
+    "empty": "此应用没有冻结窗口。",
+    "inherited": "继承自全局冻结",
+    "addWindow": "添加窗口",
+    "saving": "正在保存...",
+    "save": "保存",
+    "discard": "放弃更改"
   }
 }

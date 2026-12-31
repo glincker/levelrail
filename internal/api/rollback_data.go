@@ -10,7 +10,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/dbschema"
 	"github.com/glincker/levelrail/internal/store"
@@ -340,11 +339,15 @@ func (rt *Router) rollbackFacts(ctx context.Context, st SchemaHistoryStore, data
 	if err != nil {
 		return facts, checked, err
 	}
+	history := make([]dbschema.HistoryRow, 0, len(rows))
+	for _, row := range rows {
+		history = append(history, dbschema.HistoryRow{At: row.At, Changes: row.Changes, Deploys: row.Deploys})
+	}
 	var next time.Time
 	if len(rc.later) > 0 {
 		next = rc.later[0].StartedAt
 	}
-	changes, covered, err := dbschema.SinceRelease(schemaHistoryRows(rows), rc.app, rc.since, next)
+	changes, covered, err := dbschema.SinceRelease(history, rc.app, rc.since, next)
 	if err != nil {
 		return facts, checked, err
 	}
@@ -360,25 +363,6 @@ func (rt *Router) rollbackFacts(ctx context.Context, st SchemaHistoryStore, data
 		facts.Why = rollbackWhyTooOld
 	}
 	return facts, checked, nil
-}
-
-func schemaHistoryRows(rows []store.DatabaseSchemaChange) []dbschema.HistoryRow {
-	history := make([]dbschema.HistoryRow, 0, len(rows))
-	for _, row := range rows {
-		history = append(history, dbschema.HistoryRow{At: row.At, Changes: row.Changes, Deploys: row.Deploys})
-	}
-	return history
-}
-
-func init() {
-	alerting.JudgeSchemaChanges = func(rows []store.DatabaseSchemaChange, app string, since, next time.Time) (int, error) {
-		recorded, _, err := dbschema.SinceRelease(schemaHistoryRows(rows), app, since, next)
-		if err != nil {
-			return 0, err
-		}
-		_, breaks := dbschema.Judge(dbschema.Facts{Changes: recorded})
-		return len(breaks), nil
-	}
 }
 
 func rollbackReason(b dbschema.Break, later []store.DeployAttempt) rollbackDataReason {

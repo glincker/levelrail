@@ -22,6 +22,7 @@ import type {
 } from '../types/restoreHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { withKeyedInit } from '../lib/idempotencyKey'
 
 export const restoreHistoryKeys = {
   all: (databaseName: string) =>
@@ -87,27 +88,31 @@ export async function triggerRestore(
   databaseName: string,
   req: TriggerRestoreRequest,
 ): Promise<RestoreHistoryRecord> {
-  const res = await fetch(
-    `/api/v1/databases/${encodeURIComponent(databaseName)}/restore`,
+  const path = `/api/v1/databases/${encodeURIComponent(databaseName)}/restore`
+  return withKeyedInit(
+    path,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
     },
+    async (init) => {
+      const res = await fetch(path, init)
+      if (res.status === 501) {
+        throw new ApiError(
+          501,
+          'Restores require a master key to be configured on this control plane.',
+        )
+      }
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `trigger restore failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as RestoreHistoryRecord
+    },
   )
-  if (res.status === 501) {
-    throw new ApiError(
-      501,
-      'Restores require a master key to be configured on this control plane.',
-    )
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `trigger restore failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RestoreHistoryRecord
 }
 
 // On success, the placeholder record is written straight into the

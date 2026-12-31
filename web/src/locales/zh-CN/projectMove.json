@@ -83,6 +83,8 @@
     "current": "（当前）",
     "needProject": "请先将应用分配到项目：环境隶属于项目。",
     "noEnvironments": "此项目还没有环境。请先在项目页面创建。",
+    "goProjects": "前往项目",
+    "addEnvironment": "添加环境",
     "protected": "此环境受保护。保存即确认将 {{name}} 移入。",
     "cancel": "取消",
     "save": "保存",

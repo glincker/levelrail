@@ -25,5 +25,12 @@
     "add": "Ajouter une destination externe",
     "subtitle": "Les tests de restauration relisent les sauvegardes depuis un stockage hors de ce serveur.",
     "needed": "Destination externe requise"
+  },
+  "testAll": {
+    "button": "Tester toutes les restaurations",
+    "progress": "{{done}} sur {{total}} testées",
+    "testing": "{{name}} : test en cours",
+    "passed": "{{name}} : réussi",
+    "failed": "{{name}} : échec, {{error}}"
   }
 }

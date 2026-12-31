@@ -23,5 +23,12 @@
     "add": "Add off-server target",
     "subtitle": "Restore tests read backups back from storage outside this server.",
     "needed": "Needs off-server target"
+  },
+  "testAll": {
+    "button": "Test every restore",
+    "progress": "{{done}} of {{total}} tested",
+    "testing": "{{name}}: testing",
+    "passed": "{{name}}: passed",
+    "failed": "{{name}}: failed, {{error}}"
   }
 }

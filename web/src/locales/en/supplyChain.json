@@ -1,0 +1,37 @@
+{
+  "severity": {
+    "critical": "{{count}} critical",
+    "high": "{{count}} high",
+    "medium": "{{count}} medium",
+    "low": "{{count}} low",
+    "unknown": "{{count}} unknown"
+  },
+  "clean": "No known vulnerabilities",
+  "gate": {
+    "allow": "Allowed",
+    "warn": "Released with a warning",
+    "block": "Blocked, the previous release kept serving",
+    "override": "Released by an operator override"
+  },
+  "noLicense": "{{count}} without a license",
+  "noLicenseData": "No license data",
+  "scanFailed": "The last scan failed: {{error}}",
+  "unknownError": "unknown error",
+  "notScanned": "Not scanned yet.",
+  "fixedIn": "fixed in {{version}}",
+  "noFix": "no fix yet",
+  "noSbom": "No software bill of materials was recorded for this deploy. SBOMs are made for Dockerfile builds when the server sets <code>APP_BUILD_ATTEST=true</code>.",
+  "loadError": "The software bill of materials could not be loaded.",
+  "serverOff": "Scanning is switched off on this server.",
+  "appOff": "Turn on scanning in Deploy settings to scan this deploy.",
+  "deploySettings": "Deploy settings",
+  "scanFinished": "Scan finished.",
+  "scanFailedTitle": "Scan failed.",
+  "packages": "Packages",
+  "licenses": "Licenses",
+  "provenance": "provenance recorded",
+  "scanning": "Scanning",
+  "scanNow": "Scan now",
+  "about": "About scanning",
+  "aboutBody": "Runs the scanner in a short-lived container against this deploy's SBOM. The first scan pulls the scanner image and its vulnerability database, so it can take a few minutes."
+}

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/glincker/levelrail/internal/mcptools"
+	"github.com/glincker/levelrail/internal/mcpmeta"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -78,7 +78,7 @@ func selectTools(all []ToolSpec, rows []store.AIChatMessage, limit int) []ToolSp
 		return all
 	}
 	keep := map[string]bool{findToolsName: true}
-	for _, name := range mcptools.DynamicCoreTools() {
+	for _, name := range mcpmeta.DynamicCoreTools() {
 		keep[name] = true
 	}
 	add := func(query string) {

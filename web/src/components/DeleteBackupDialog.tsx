@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -26,6 +27,7 @@ export function ConfirmDeleteBackupDialog({
   backupId: string
   deleteBackup: UseMutationResult<void, ApiError, string>
 }) {
+  const { t } = useTranslation('backups')
   const [open, setOpen] = useState(false)
 
   function handleOpenChange(next: boolean) {
@@ -45,7 +47,7 @@ export function ConfirmDeleteBackupDialog({
         }}
       >
         <TrashGlassIcon className="size-5" aria-hidden="true" />
-        Delete
+        {t('deleteBackup.button')}
       </Button>
       <ModalShell
         open={open}
@@ -57,10 +59,10 @@ export function ConfirmDeleteBackupDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete this backup?
+            {t('deleteBackup.title')}
           </span>
         }
-        subtitle="This permanently deletes this one archived backup, both the stored file and its history entry. The rest of this backup history and any recurring schedule are untouched. This cannot be undone."
+        subtitle={t('deleteBackup.subtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -77,7 +79,7 @@ export function ConfirmDeleteBackupDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('deleteBackup.cancel')}
             </Button>
             <Button
               type="button"
@@ -88,13 +90,13 @@ export function ConfirmDeleteBackupDialog({
                   onSuccess: () => {
                     setOpen(false)
                     toast.add({
-                      title: 'Backup deleted.',
+                      title: t('deleteBackup.done'),
                       type: 'success',
                     })
                   },
                   onError: (error) => {
                     toast.add({
-                      title: 'Could not delete backup.',
+                      title: t('deleteBackup.failed'),
                       description: error.message,
                       type: 'error',
                     })
@@ -102,7 +104,9 @@ export function ConfirmDeleteBackupDialog({
                 })
               }}
             >
-              {deleteBackup.isPending ? 'Deleting...' : 'Delete'}
+              {deleteBackup.isPending
+                ? t('deleteBackup.deleting')
+                : t('deleteBackup.button')}
             </Button>
           </ModalFooter>
         </div>

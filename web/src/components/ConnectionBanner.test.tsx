@@ -9,6 +9,8 @@ import {
   resetConnectionForTests,
 } from '../lib/connectionStore'
 import { ConnectionBanner } from './ConnectionBanner'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function goOffline() {
   act(() => {

@@ -6,18 +6,18 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"regexp"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/gpu"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const mib = 1 << 20
 
-var hfRepoRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$`)
+var hfRepoRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$`)
 
 // DiskFactsFunc reports free and total bytes of the disk holding a node's
 // model cache. nodeID is "" for the control plane host. ok is false when

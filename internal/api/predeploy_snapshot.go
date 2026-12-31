@@ -883,5 +883,5 @@ func (rt *Router) registerPredeploySnapshotRoutes(mux *http.ServeMux) {
 	// Snapshots taken before recent deploys.
 	mux.HandleFunc("GET /api/v1/apps/{name}/predeploy-snapshots", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPredeploySnapshots))
 	// Restores the pre-deploy snapshot into new databases and redeploys the earlier release.
-	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleRollbackWithData)))
+	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotentCost(rt.handleRollbackWithData)))
 }

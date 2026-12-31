@@ -67,5 +67,34 @@
     "manage": "Gérer les services",
     "variables": "Variables injectées",
     "connectBucket": "Connecter un bucket"
+  },
+  "storageAttachment": {
+    "attached": "Stockage rattaché.",
+    "attachedDescription": "{{app}} reçoit les identifiants du bucket en variables d’environnement.",
+    "attachFailed": "Impossible de rattacher le stockage.",
+    "detached": "Stockage détaché.",
+    "detachedDescription": "{{app}} abandonne les variables d’environnement du bucket.",
+    "detachFailed": "Impossible de détacher le stockage.",
+    "title": "Stockage objet",
+    "injectedBucket": "Bucket « {{bucket}} ». Les identifiants sont injectés en variables d’environnement S3_* au démarrage du conteneur.",
+    "injected": "Les identifiants sont injectés en variables d’environnement S3_* au démarrage du conteneur.",
+    "detachTitle": "Détacher le stockage ?",
+    "detachBody": "{{app}} ne recevra plus les variables S3_* de {{name}} au prochain démarrage du conteneur. Rien n’est supprimé dans le bucket.",
+    "thisBucket": "ce bucket",
+    "detach": "Détacher",
+    "detaching": "Détachement...",
+    "empty": "Aucun stockage rattaché. Rattachez un bucket connecté pour injecter ses identifiants en variables d’environnement, sans configurer le SDK AWS à la main.",
+    "noBuckets": "Aucun bucket connecté. Connectez-en d’abord un dans Paramètres → Cibles de sauvegarde.",
+    "bucket": "Bucket",
+    "overrideOne": "Cette application a déjà une variable d’environnement nommée <code>{{keys}}</code>. Rattacher le stockage l’écrasera sans avertissement au démarrage du conteneur.",
+    "overrideMany": "Cette application a déjà des variables d’environnement nommées <code>{{keys}}</code>. Rattacher le stockage les écrasera sans avertissement au démarrage du conteneur.",
+    "choose": "Choisissez un bucket connecté",
+    "attaching": "Rattachement...",
+    "attach": "Rattacher",
+    "reuses": "Réutilise une connexion à un bucket de Paramètres → Cibles de sauvegarde ; la même connexion peut aussi recevoir les sauvegardes planifiées d’une base de données."
+  },
+  "skeleton": {
+    "title": "Services",
+    "deploy": "Déployer plusieurs services"
   }
 }

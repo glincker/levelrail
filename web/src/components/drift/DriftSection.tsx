@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -77,7 +78,13 @@ export function DriftSection() {
   const query = useQuery(driftQueryOptions)
 
   if (query.isError) {
-    return <p className="text-sm text-muted-foreground">{t('loadFailed')}</p>
+    return (
+      <LoadError
+        title={t('loadFailed')}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    )
   }
   const findings = query.data?.findings ?? []
   if (findings.length === 0) return null

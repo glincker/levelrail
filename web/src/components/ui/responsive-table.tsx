@@ -59,6 +59,7 @@ export interface ResponsiveColumn<T> {
   hideInCard?: boolean
   /** Card label when `header` is not a plain string. */
   cardLabel?: string
+  ariaSort?: 'ascending' | 'descending'
 }
 
 export interface ResponsiveRowProps {
@@ -401,6 +402,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
             {columns.map((c) => (
               <TableHead
                 key={c.id}
+                aria-sort={c.ariaSort}
                 className={cn(
                   'text-xs font-medium text-muted-foreground',
                   c.align === 'end' && 'text-right',

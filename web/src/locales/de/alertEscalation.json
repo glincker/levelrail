@@ -4,5 +4,27 @@
   "afterLabel": "Wenn ungelesen nach (Minuten)",
   "afterHint": "Sendet den Alert auch an diesen Kanal, wenn ihn niemand rechtzeitig im Posteingang liest.",
   "invalidAfter": "Geben Sie eine ganze Anzahl Minuten größer als null ein.",
-  "needBoth": "Wählen Sie Kanal und Verzögerung zusammen oder leeren Sie beide."
+  "needBoth": "Wählen Sie Kanal und Verzögerung zusammen oder leeren Sie beide.",
+  "noise": {
+    "countsInvalid": "Anzahlen müssen ganze Zahlen sein oder leer für den Standardwert.",
+    "windowInvalid": "Das Flapping-Fenster muss wie 30m oder 1h aussehen.",
+    "saved": "Rauschfilter für \"{{name}}\" gespeichert.",
+    "openLabel": "Rauschfilter für {{name}}",
+    "button": "Rauschen",
+    "title": "Rauschfilter für \"{{name}}\"",
+    "subtitle": "Halte eine Regel zurück, bis die Bedingung mehrere Prüfungen in Folge erfüllt ist, und schalte sie automatisch stumm, wenn sie ständig auslöst und sich erholt. Leere Werte nutzen die Standards der Control Plane.",
+    "severity": "Schweregrad",
+    "info": "Info",
+    "warning": "Warnung",
+    "critical": "kritisch",
+    "consecutive": "Fehlgeschlagene Prüfungen in Folge vor dem Auslösen",
+    "defaultPlaceholder": "Standard",
+    "flapping": "Flapping nach N Auslösungen",
+    "within": "Innerhalb von",
+    "windowPlaceholder": "Standard, z. B. 30m",
+    "labels": "Labels",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern"
+  }
 }

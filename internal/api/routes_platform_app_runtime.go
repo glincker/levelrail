@@ -32,7 +32,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/functions/{name}/triggers/webhook", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteFunctionWebhook))
 	mux.HandleFunc("POST /api/v1/functions/{name}/async", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleEnqueueFunctionInvocation))
 	mux.HandleFunc("GET /api/v1/function-invocations", rt.requireAbility(AbilityRead, rt.handleListQueuedFunctionCalls))
-	mux.HandleFunc("POST /api/v1/function-invocations/{id}/retry", rt.requireAbility(AbilityDeploy, rt.handleRetryFunctionInvocation))
+	mux.HandleFunc("POST /api/v1/function-invocations/{id}/retry", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleRetryFunctionInvocation)))
 	mux.HandleFunc("DELETE /api/v1/function-invocations/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteFunctionInvocation))
 	mux.HandleFunc("POST /api/v1/webhooks/functions/{name}", rt.handleFunctionWebhook)
 	mux.HandleFunc("GET /api/v1/functions/{name}/queue", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionQueue))
@@ -101,6 +101,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/containers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppContainers))
 	// Same tier as restarting the whole app.
 	mux.HandleFunc("POST /api/v1/apps/{name}/containers/{id}/restart", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRestartAppContainer))
+	// Declared compose networks, what running containers joined, and why one is blocked.
+	mux.HandleFunc("GET /api/v1/apps/{name}/networks", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppNetworks))
 	// Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser.
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-changes", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetAppContainerChanges))
 	// Same tier as the runtime options write it applies.
@@ -175,7 +177,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/notification-channels/test", rt.requireAbility(AbilityWrite, rt.handleTestNotificationChannel))
 	mux.HandleFunc("POST /api/v1/notification-channels/{id}/test", rt.requireAbility(AbilityWrite, rt.handleTestExistingNotificationChannel))
 	mux.HandleFunc("GET /api/v1/notification-channels/{id}/deliveries", rt.requireAbility(AbilityRead, rt.handleListNotificationDeliveries))
-	mux.HandleFunc("POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry", rt.requireAbility(AbilityWrite, rt.handleRetryNotificationDelivery))
+	mux.HandleFunc("POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry", rt.requireAbility(AbilityWrite, rt.idempotent(rt.handleRetryNotificationDelivery)))
 
 	// Prometheus remote read. Gated by requireAbility the
 	// same as every other read route, not left open: leaving a metrics

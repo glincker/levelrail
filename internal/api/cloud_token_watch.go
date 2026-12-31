@@ -8,6 +8,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/connhub"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -23,21 +24,19 @@ func (rt *Router) StartCloudTokenWatch(ctx context.Context) {
 	if rt.backupTargets == nil || rt.backupTargetTester == nil {
 		return
 	}
-	go func() {
-		for {
-			every := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyBackupCloudTokenCheckInterval)
-			if every > 0 {
-				rt.probeCloudTokens(ctx)
-			} else {
-				every = cloudTokenIdleWait
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(every):
-			}
+	every := func(ctx context.Context) time.Duration {
+		return rt.runtimeSettings.Duration(ctx, runtimesettings.KeyBackupCloudTokenCheckInterval)
+	}
+	footprint.AfterVar(ctx, 0, func(ctx context.Context) time.Duration {
+		if d := every(ctx); d > 0 {
+			return d
 		}
-	}()
+		return cloudTokenIdleWait
+	}, func(ctx context.Context) {
+		if every(ctx) > 0 {
+			rt.probeCloudTokens(ctx)
+		}
+	})
 }
 
 func (rt *Router) probeCloudTokens(ctx context.Context) {

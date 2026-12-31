@@ -236,7 +236,7 @@ func (rt *Router) handleListReleaseGroups(w http.ResponseWriter, r *http.Request
 		}
 		out = append(out, res)
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 // handlePutReleaseGroup creates or replaces a group; apps deploy in the order given.

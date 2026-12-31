@@ -606,5 +606,143 @@
       "removed": "Supprimée",
       "same": "Inchangée"
     }
+  },
+  "summaryTiles": {
+    "label": "Résumé des pipelines",
+    "running": "En cours",
+    "failed": "Échecs (24 h)",
+    "waiting": "En attente d'approbation",
+    "success": "Taux de réussite (24 h)"
+  },
+  "editor": {
+    "problems": "Problèmes de validation",
+    "line": "ligne {{line}} :",
+    "yaml": "YAML du pipeline",
+    "loadFailed": "Impossible de charger le pipeline",
+    "retry": "Réessayer",
+    "saved": "Pipeline enregistré.",
+    "editTitle": "Modifier {{name}}",
+    "newTitle": "Nouveau pipeline",
+    "back": "Retour aux pipelines",
+    "nameLabel": "Nom (par défaut, celui du fichier)",
+    "valid": "Valide",
+    "jobs": ", {{jobs}} jobs",
+    "checking": "Vérification...",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer le pipeline"
+  },
+  "oidc": {
+    "body": "Les jobs peuvent émettre des jetons OIDC pour la fédération avec les fournisseurs cloud (AWS IAM, GCP workload identity, Vault). Reliez cette URL JWKS à la politique de confiance du fournisseur.",
+    "guide": "Guide de configuration",
+    "copied": "Copié",
+    "copy": "Copier"
+  },
+  "overviewFilters": {
+    "running": "En cours",
+    "failed": "Échoué",
+    "succeeded": "Réussi",
+    "cancelled": "Annulé",
+    "waiting_approval": "Approbation requise",
+    "held": "En attente",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "app": "Application",
+    "allApps": "Toutes les applications",
+    "trigger": "Déclencheur",
+    "allTriggers": "Tous les déclencheurs",
+    "name": "Nom du pipeline"
+  },
+  "runGraph": {
+    "runs": "{{total}} exécutions",
+    "label": "Jobs du pipeline et leurs dépendances"
+  },
+  "runsTable": {
+    "run": "Exécution",
+    "status": "Statut",
+    "trigger": "Déclencheur",
+    "by": " par {{actor}}",
+    "ref": "Réf.",
+    "started": "Démarré",
+    "duration": "Durée",
+    "forge": "Statut de la forge",
+    "empty": "Aucune exécution pour le moment."
+  },
+  "syncBar": {
+    "connect": "Connectez un dépôt git pour synchroniser les pipelines avec votre répertoire de pipelines.",
+    "syncedFrom": "synchronisé depuis {{sha}}",
+    "notSynced": "Pas encore synchronisé",
+    "truth": "Le dépôt fait référence",
+    "syncing": "Synchronisation...",
+    "syncNow": "Synchroniser maintenant",
+    "result": "Résultat de la synchronisation",
+    "noFiles": "Aucun fichier de pipeline trouvé dans le dépôt."
+  },
+  "triggerFilters": {
+    "changed": "Le YAML a changé pendant l’application. Appliquez à nouveau.",
+    "applyFailed": "Impossible d’appliquer les filtres.",
+    "title": "Filtres de déclenchement",
+    "split": "Les déclencheurs push et pull request ont des filtres de chemins différents. Modifiez-les dans le YAML ; seul l’interrupteur d’envoi du statut est appliqué ici.",
+    "onlyFor": "Exécuter uniquement pour les changements dans",
+    "aboutPaths": "À propos de paths",
+    "pathsHelp": "Un glob par ligne, par exemple src/** ou **/*.go. L’exécution ne démarre que si un fichier modifié correspond à au moins un. S’applique aux déclencheurs push et pull request. Laissez vide pour exécuter à chaque changement.",
+    "skipWhen": "Ignorer si seuls ceux-ci changent",
+    "aboutIgnore": "À propos de paths_ignore",
+    "ignoreHelp": "Un glob par ligne, par exemple docs/** ou **/*.md. Un changement est ignoré si tous les fichiers modifiés correspondent. Sert à exclure des fichiers qu’un glob inclus prendrait sinon.",
+    "report": "Envoyer le statut au fournisseur git",
+    "aboutReport": "À propos de l’envoi du statut",
+    "reportHelp": "Publie l’état de l’exécution (pending, success, failure) comme statut de commit avec un lien vers l’exécution. Un échec de publication ne fait jamais échouer l’exécution. Le serveur peut le désactiver pour toutes les applications avec APP_GIT_STATUS_ENABLED=false.",
+    "applying": "Application...",
+    "apply": "Appliquer au YAML"
+  },
+  "triggerLog": {
+    "title": "Déclenchements récents",
+    "hint": "Ce qu’il est advenu des derniers événements git, y compris ceux qui n’ont rien démarré.",
+    "view": "Voir l’exécution"
+  },
+  "panel": {
+    "enable": "Activer {{name}}",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteHint": "Cela supprime le pipeline et son historique d’exécution. Cette action est irréversible.",
+    "cancel": "Annuler",
+    "deleted": "Pipeline « {{name}} » supprimé.",
+    "deleting": "Suppression...",
+    "deletePipeline": "Supprimer le pipeline",
+    "repo": "dépôt {{sha}}",
+    "divergedTitle": "Modifié après la dernière synchronisation. La prochaine conserve cette version, sauf si le dépôt fait référence.",
+    "diverged": "modifié depuis la synchro",
+    "jobs": "{{total}} jobs",
+    "neverRun": "jamais exécuté",
+    "edit": "Modifier",
+    "newPipeline": "Nouveau pipeline",
+    "title": "Pipelines",
+    "hint": "Testez, construisez et déployez avec approbations, jobs matriciels et planifications, définis en YAML.",
+    "loadFailed": "Impossible de charger les pipelines",
+    "retry": "Réessayer",
+    "emptyTitle": "Aucun pipeline pour le moment",
+    "emptyHint": "Définissez déclencheurs, jobs et étapes en YAML pour lancer des tests, construire des images et déployer cette application.",
+    "history": "Historique d’exécution"
+  },
+  "status": {
+    "queued": "En file d’attente",
+    "pending": "En attente",
+    "running": "En cours",
+    "waiting_approval": "Approbation requise",
+    "succeeded": "Réussi",
+    "failed": "Échoué",
+    "cancelled": "Annulé",
+    "skipped": "Ignoré",
+    "held": "Retenu"
+  },
+  "oidcRotate": {
+    "button": "Renouveler la clé de signature",
+    "title": "Renouveler la clé de signature OIDC des pipelines ?",
+    "subtitle": "Génère une nouvelle clé de signature, utilisée pour chaque nouveau jeton. La clé précédente n’est pas supprimée : elle reste publiée dans le JWKS pendant 24 heures afin que les jetons déjà signés et les fournisseurs cloud qui gardent l’ancien JWKS en cache continuent de les vérifier. Elle ne disparaît qu’une fois ce délai écoulé.",
+    "result": "Nouvelle clé {{newKey}}. L’ancienne clé {{oldKey}} sera retirée le {{time}}.",
+    "cancel": "Annuler",
+    "rotate": "Renouveler la clé",
+    "rotating": "Renouvellement...",
+    "toastTitle": "Clé de signature OIDC des pipelines renouvelée.",
+    "toastDescription": "L’ancienne clé reste publiée jusqu’au {{time}}."
   }
 }

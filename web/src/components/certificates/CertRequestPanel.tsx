@@ -23,6 +23,7 @@ import {
   type KeyAlgorithm,
 } from '../../queries/tlsLibraryRequests'
 import { CodeBlock } from '../ui/code-block'
+import { LoadError } from '../LoadError'
 import { CertMessages } from './CertMessages'
 import { DropZone, FileTile, PasteField, PasteToggle } from './CertDropZone'
 import { sortCertFiles, type CertValues } from './certFiles'
@@ -400,9 +401,12 @@ export function CertRequestPanel() {
         </Button>
       </div>
       {list.isError ? (
-        <p role="alert" className="text-xs text-tone-danger">
-          {list.error.message}
-        </p>
+        <LoadError
+          error={list.error}
+          onRetry={() => {
+            void list.refetch()
+          }}
+        />
       ) : pending.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t('request.empty')}</p>
       ) : (

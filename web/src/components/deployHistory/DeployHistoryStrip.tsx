@@ -23,6 +23,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { ImageSizeCard } from './ImageSizeCard'
+import { DeployLogSearch } from './DeployLogSearch'
 
 const KINDS: DeployKindFilter[] = ['all', 'failed', 'succeeded', 'rollbacks']
 
@@ -125,6 +127,7 @@ export function DeployHistoryStrip({
         <div className="min-w-0 flex-1 basis-60">
           <BuildTrendCard appName={appName} />
         </div>
+        <ImageSizeCard appName={appName} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -238,6 +241,7 @@ export function DeployHistoryStrip({
           ) : null}
         </div>
       </div>
+      <DeployLogSearch appName={appName} />
     </div>
   )
 }

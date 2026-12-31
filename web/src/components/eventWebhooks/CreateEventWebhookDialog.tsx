@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { CopyCommandButton } from '../CopyCommandButton'
 import { activeClient } from '../../lib/cliCommand'
@@ -36,12 +37,14 @@ export function CreateEventWebhookDialog() {
   const { t } = useTranslation('eventWebhooks')
   const create = useCreateEventWebhook()
   const [open, setOpen] = useState(false)
-  const { data: descriptors } = useQuery({
+  const fieldSet = useQuery({
     ...fieldDescriptorsQueryOptions(FIELD_RESOURCES.eventWebhook),
     retry: false,
   })
+  const descriptors = fieldSet.data
   const fields = descriptors?.fields ?? []
-  const { data: types } = useEventWebhookTypes(open)
+  const typeList = useEventWebhookTypes(open)
+  const types = typeList.data
   const [values, setValues] = useState<Record<string, string>>({})
   const name = values.name ?? ''
   const url = values.url ?? ''
@@ -160,6 +163,18 @@ export function CreateEventWebhookDialog() {
                 onChange={(value) => {
                   setValues((cur) => ({ ...cur, events: value }))
                 }}
+              />
+            ) : null}
+            {fieldSet.isError && !fieldSet.data ? (
+              <LoadError
+                error={fieldSet.error}
+                onRetry={() => void fieldSet.refetch()}
+              />
+            ) : null}
+            {typeList.isError && !typeList.data ? (
+              <LoadError
+                error={typeList.error}
+                onRetry={() => void typeList.refetch()}
               />
             ) : null}
             {create.isError ? (

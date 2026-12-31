@@ -216,5 +216,6 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/tuning", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainTuning))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/tuning", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearDomainTuning))
 	rt.registerDomainPolicyRoutes(mux)
+	rt.registerDomainAPIKeyRoutes(mux)
 	rt.registerFirewallEdgeRoutes(mux)
 }

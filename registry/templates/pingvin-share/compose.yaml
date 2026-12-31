@@ -4,7 +4,7 @@ services:
     ports: ["3000:3000"]
     environment:
       JWT_SECRET: $SERVICE_HEX_32_JWT
-      CORS_ALLOW_ORIGIN: http://localhost:3000
+      CORS_ALLOW_ORIGIN: ${SERVICE_URL_PINGVIN_SHARE:-http://localhost:3000}
     volumes:
       - pingvin_data:/opt/app/backend/data
     healthcheck:

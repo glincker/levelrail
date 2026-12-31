@@ -8,6 +8,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/store"
@@ -22,7 +23,7 @@ type sharedEnvScope struct {
 	notFoundMsg string
 	notFound    error
 	load        func(ctx context.Context, id string) error
-	list        func(ctx context.Context, id string) (map[string]string, error)
+	listAll     func(ctx context.Context, id string) ([]store.SharedEnvVar, error)
 	set         func(ctx context.Context, id string, vars map[string]string) error
 }
 
@@ -37,12 +38,13 @@ func (rt *Router) handleGetSharedEnv(w http.ResponseWriter, r *http.Request, sco
 		return
 	}
 
-	vars, err := scope.list(r.Context(), id)
+	rows, err := scope.listAll(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: get "+scope.label+" env failed", err, slog.String("id", id))
 		return
 	}
-	writeJSON(w, http.StatusOK, redactedEnvMap(vars))
+	setSharedEnvETag(w, scope.label, id, rows)
+	writeJSON(w, http.StatusOK, redactedEnvMap(plainSharedVars(rows)))
 }
 
 func (rt *Router) handleSetSharedEnv(w http.ResponseWriter, r *http.Request, scope sharedEnvScope) {
@@ -63,11 +65,19 @@ func (rt *Router) handleSetSharedEnv(w http.ResponseWriter, r *http.Request, sco
 	}
 	// Held before the current keys are read, so a key removed meanwhile still counts as changed.
 	defer rt.holdRunKeys(r, slices.Collect(maps.Keys(vars)))()
-	current, err := scope.list(r.Context(), id)
+	sharedEnvWriteMu.Lock()
+	unlock := sync.OnceFunc(sharedEnvWriteMu.Unlock)
+	defer unlock()
+	rows, err := scope.listAll(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: set "+scope.label+" env: load current failed", err, slog.String("id", id))
 		return
 	}
+	if sharedEnvStale(r, scope.label, id, rows) {
+		writeCodedError(w, http.StatusConflict, "env_changed", envChangedMessage)
+		return
+	}
+	current := plainSharedVars(rows)
 	if _, ok := rt.checkEnvWrite(r.Context(), w, vars, envrules.Existing{Plain: current}, envrules.Options{Multiline: true}); !ok {
 		return
 	}
@@ -103,6 +113,14 @@ func (rt *Router) handleSetSharedEnv(w http.ResponseWriter, r *http.Request, sco
 	if !rt.sharedKeysMarked(w, r, scope.label, id, changed) {
 		return
 	}
+	// The write is saved, so a failed read only costs the client a fresh GET before its next save.
+	if saved, err := scope.listAll(r.Context(), id); err != nil {
+		rt.logger.Error("api: set "+scope.label+" env: read revision failed", slog.String("error", err.Error()), slog.String("id", id))
+	} else {
+		setSharedEnvETag(w, scope.label, id, saved)
+	}
+	// A client that reads slowly must not hold up every other shared env write.
+	unlock()
 	writeJSON(w, http.StatusOK, redactedEnvMap(vars))
 }
 
@@ -126,8 +144,8 @@ func (rt *Router) organizationEnvScope() sharedEnvScope {
 			_, err := rt.organizations.GetOrganization(ctx, id)
 			return err
 		},
-		list: rt.organizations.ListOrganizationEnvVars,
-		set:  rt.organizations.SetOrganizationEnvVars,
+		listAll: rt.organizations.ListOrganizationEnvVarsDetailed,
+		set:     rt.organizations.SetOrganizationEnvVars,
 	}
 }
 

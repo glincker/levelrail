@@ -100,18 +100,25 @@ func (rt *Router) readableFeatureFlags(r *http.Request) ([]store.FeatureFlag, er
 	if err != nil {
 		return nil, err
 	}
+	flagsOf, err := rt.featureFlagsByApp(r.Context())
+	if err != nil {
+		return nil, err
+	}
 	var out []store.FeatureFlag
 	for _, a := range apps {
+		flags, err := flagsOf(a.Name)
+		if err != nil {
+			return nil, err
+		}
+		if len(flags) == 0 {
+			continue
+		}
 		denied, err := rt.firstDeniedRefFor(r.Context(), caller, AbilityRead, []resourceRef{appRef(a.Name)})
 		if err != nil {
 			return nil, err
 		}
 		if denied != nil {
 			continue
-		}
-		flags, err := rt.featureFlags.ListFeatureFlagsForService(r.Context(), a.Name)
-		if err != nil {
-			return nil, err
 		}
 		out = append(out, flags...)
 	}

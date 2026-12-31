@@ -137,7 +137,7 @@
     "replicas_other": "{{count}} replicas",
     "saves": "saves about {{value}}",
     "total": "{{replicas}} replicas would stop, saving about {{value}} over the remaining {{days}} days.",
-    "noChanges": "A real pause is not available yet. This preview changes nothing.",
+    "noChanges": "A paused app answers with a maintenance page. Its containers stop only when the \"Spend cap pause stops containers\" setting (spend.pause_stops_apps, off by default) is on. This preview changes nothing.",
     "close": "Close"
   },
   "alertRule": {

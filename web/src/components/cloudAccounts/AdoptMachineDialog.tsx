@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -149,7 +150,8 @@ export function AdoptMachineDialog({
   const [jobId, setJobId] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState(false)
   const [picked, setPicked] = useState<Record<string, string>>({})
-  const job = useAdoptionJob(jobId).data
+  const jobQuery = useAdoptionJob(jobId)
+  const job = jobQuery.data
 
   const settled = job ? SETTLED.has(job.state) : false
   const needsKey = job
@@ -203,6 +205,12 @@ export function AdoptMachineDialog({
           <Alert variant="destructive">
             <AlertDescription>{adopt.error.message}</AlertDescription>
           </Alert>
+        ) : null}
+        {jobQuery.isError && !job ? (
+          <LoadError
+            error={jobQuery.error}
+            onRetry={() => void jobQuery.refetch()}
+          />
         ) : null}
         {step === 1 ? (
           jobId === null ? (

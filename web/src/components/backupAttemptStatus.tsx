@@ -22,12 +22,6 @@ import { SpinIcon } from '@/components/ui/levelrail-loader'
 // both tables rather than duplicating all three per table.
 export type AttemptStatus = BackupStatus | RestoreStatus
 
-const STATUS_LABEL: Record<Exclude<AttemptStatus, 'canceled'>, string> = {
-  running: 'Running',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-}
-
 const STATUS_BADGE_VARIANT: Record<
   AttemptStatus,
   VariantProps<typeof badgeVariants>['variant']
@@ -47,6 +41,7 @@ const STATUS_ICON: Record<AttemptStatus, UiIcon> = {
 
 export function StatusBadge({ status }: { status: AttemptStatus }) {
   const { t } = useTranslation('backups')
+  const { t: tShared } = useTranslation('uiShared')
   const StatusIcon = STATUS_ICON[status]
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} className="rounded-full">
@@ -55,7 +50,9 @@ export function StatusBadge({ status }: { status: AttemptStatus }) {
         className={status === 'running' ? 'size-3.5 lr-spin' : 'size-3.5'}
         aria-hidden="true"
       />
-      {status === 'canceled' ? t('cancelRun.canceled') : STATUS_LABEL[status]}
+      {status === 'canceled'
+        ? t('cancelRun.canceled')
+        : tShared(`attempt.${status}`)}
     </Badge>
   )
 }

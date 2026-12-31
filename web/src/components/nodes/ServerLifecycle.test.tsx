@@ -16,6 +16,8 @@ import {
   NodeLifecycleChip,
   UnsettledServersCard,
 } from './ServerLifecycle'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function server(name: string, lifecycle: ServerLifecycle) {
   return {
@@ -121,9 +123,11 @@ describe('server lifecycle', () => {
   })
 
   it('says the list failed to load and retries', async () => {
-    const fetchMock = vi.fn<typeof fetch>(() =>
+    const fetchMock = vi.fn<typeof fetch>((url) =>
       Promise.resolve(
-        new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+        url === '/api/v1/node-provisions'
+          ? new Response(JSON.stringify({ error: 'boom' }), { status: 500 })
+          : new Response('[]', { status: 200 }),
       ),
     )
     vi.stubGlobal('fetch', fetchMock)
@@ -132,9 +136,8 @@ describe('server lifecycle', () => {
       await screen.findByText(/^Could not load cloud servers/),
     ).toBeInTheDocument()
     const calls = () =>
-      fetchMock.mock.calls.filter(
-        ([url]) => typeof url === 'string' && url.includes('node-provisions'),
-      ).length
+      fetchMock.mock.calls.filter(([url]) => url === '/api/v1/node-provisions')
+        .length
     const before = calls()
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await waitFor(() => {

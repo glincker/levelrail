@@ -111,7 +111,7 @@ func transientWaitError(err error) bool {
 func registerWaitDeployTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "wait_for_deploy",
-		Description: "Wait for a deploy to finish (healthy, failed, canceled, superseded or blocked, with failure). Blocks ~55s; in_progress means call again.",
+		Description: "Wait for a deploy to end (healthy, failed, canceled, superseded, blocked). Blocks ~55s; in_progress means call again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitForDeployInput) (*mcp.CallToolResult, waitForDeployOutput, error) {
 		out, err := waitDeploy(ctx, client, in.Name, in.DeployID, in.MaxWaitSeconds)
 		if err != nil {

@@ -168,6 +168,12 @@ export function AttachDialog({
   const applied = added || (plan?.dry_run === false && !plan.manual)
   const records = plan?.manual ? (plan.records ?? []) : []
   const noGrant = !granted && (canDns || !apps.isPending)
+  const proxyOff =
+    target === 'tunnel'
+      ? t('proxiedTunnel')
+      : plan?.manual
+        ? t('proxiedManual')
+        : ''
 
   return (
     <ModalShell
@@ -276,16 +282,25 @@ export function AttachDialog({
               </div>
             </>
           ) : null}
-          <div className="flex items-center gap-2 sm:col-span-2">
-            <Switch
-              id="da-proxied"
-              checked={proxied}
-              onCheckedChange={edit(setProxied)}
-              aria-labelledby="da-proxied-label"
-            />
-            <Label id="da-proxied-label" htmlFor="da-proxied">
-              {t('proxied')}
-            </Label>
+          <div className="grid gap-1 sm:col-span-2">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="da-proxied"
+                checked={!proxyOff && proxied}
+                disabled={proxyOff !== ''}
+                onCheckedChange={edit(setProxied)}
+                aria-labelledby="da-proxied-label"
+                aria-describedby={proxyOff ? 'da-proxied-off' : undefined}
+              />
+              <Label id="da-proxied-label" htmlFor="da-proxied">
+                {t('proxied')}
+              </Label>
+            </div>
+            {proxyOff ? (
+              <p id="da-proxied-off" className="text-xs text-muted-foreground">
+                {proxyOff}
+              </p>
+            ) : null}
           </div>
         </div>
         {apps.isError && !applied ? (

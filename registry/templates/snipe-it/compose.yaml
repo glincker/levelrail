@@ -4,7 +4,7 @@ services:
     ports: ["8080:80"]
     environment:
       APP_KEY: $SERVICE_PASSWORD_32_APPKEY
-      APP_URL: http://localhost:8080
+      APP_URL: ${SERVICE_URL_SNIPE_IT:-http://localhost:8080}
       MYSQL_DATABASE: snipeit
       MYSQL_USER: snipeit
       MYSQL_PASSWORD: $SERVICE_PASSWORD_DB

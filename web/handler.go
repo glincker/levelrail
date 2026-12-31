@@ -65,7 +65,7 @@ func handlerFromFS(embedded fs.FS, b *brand.Brand, head ...HeadOptions) http.Han
 	// at handler construction time, tells the two cases apart up front.
 	if dist, err := fs.Sub(embedded, "dist"); err == nil {
 		_, errRaw := fs.Stat(dist, "index.html")
-		_, errPacked := fs.Stat(dist, "index.html.gz")
+		_, errPacked := fs.Stat(dist, "index.html.br")
 		if errRaw == nil || errPacked == nil {
 			return spaHandler{dist: dist, static: &staticFiles{dist: dist}, brand: b, head: opts}
 		}

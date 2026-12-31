@@ -48,6 +48,46 @@ function loadWorker(windows: { url: string; focus: () => Promise<void> }[]) {
   return { fire, click, openWindow, showNotification }
 }
 
+describe('offline notice', () => {
+  function fetchHandler(language: string) {
+    let handler: ((event: unknown) => void) | undefined
+    const self = {
+      location: { origin },
+      navigator: { language },
+      addEventListener: (name: string, fn: (event: unknown) => void) => {
+        if (name === 'fetch') handler = fn
+      },
+    }
+    const fetch = () => Promise.reject(new TypeError('offline'))
+    runInNewContext(source, { self, URL, Response, fetch })
+    return (mode: string, pathname: string) => {
+      let reply: Promise<Response> | undefined
+      handler?.({
+        request: { mode, url: `${origin}${pathname}` },
+        respondWith: (r: Promise<Response>) => {
+          reply = r
+        },
+      })
+      return reply
+    }
+  }
+
+  it.each([
+    ['fr-FR', 'Vous êtes hors ligne'],
+    ['nl', 'You are offline'],
+  ])('answers a failed page load in %s', async (language, title) => {
+    const reply = await fetchHandler(language)('navigate', '/apps')
+    expect(reply?.status).toBe(503)
+    expect(await reply?.text()).toContain(title)
+  })
+
+  it('leaves API replies and assets alone', () => {
+    const run = fetchHandler('en')
+    expect(run('cors', '/assets/a.js')).toBeUndefined()
+    expect(run('navigate', '/api/v1/export')).toBeUndefined()
+  })
+})
+
 describe('push service worker', () => {
   it('offers acknowledge only for a same origin link and just opens it', async () => {
     const worker = loadWorker([])

@@ -159,5 +159,12 @@
       "stability": "Comprobación de estabilidad",
       "drain": "Drenaje de contenedores antiguos"
     }
+  },
+  "drawerActions": {
+    "rollback": "Revertir a este",
+    "cancel": "Cancelar",
+    "promote": "Promover",
+    "redeploy": "Redesplegar",
+    "compare": "Comparar"
   }
 }

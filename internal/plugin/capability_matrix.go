@@ -6,6 +6,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Capability ids in the one stable order the matrix is always answered in.
@@ -40,7 +42,7 @@ const (
 )
 
 var (
-	capTokenPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9:_.*-]{0,59}$`)
+	capTokenPattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9:_.*-]{0,59}$`)
 	longDigitRun    = regexp.MustCompile(`[0-9]{8,}`)
 )
 

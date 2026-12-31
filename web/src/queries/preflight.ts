@@ -7,11 +7,13 @@ import { apiRequest } from '../lib/apiRequest'
 async function postPreflight(
   url: string,
   body: PreflightRequest,
+  signal?: AbortSignal,
 ): Promise<PreflightReport> {
   return apiRequest<PreflightReport>(url, {
     method: 'POST',
     body,
     fallbackMessage: 'preflight failed',
+    signal,
   })
 }
 
@@ -33,8 +35,8 @@ export function useImageExposedPorts(image: string) {
     enabled: image !== '',
     retry: false,
     staleTime: 60_000,
-    queryFn: async () => {
-      const report = await postPreflight('/api/v1/preflight', { image })
+    queryFn: async ({ signal }) => {
+      const report = await postPreflight('/api/v1/preflight', { image }, signal)
       return report.checks.find((c) => c.image_ports)?.image_ports ?? []
     },
   })

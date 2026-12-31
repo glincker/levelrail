@@ -9,8 +9,8 @@ const (
 )
 
 const (
-	defaultCacheAutoPercent = 2
-	defaultMmapAutoPercent  = 6
+	defaultCacheAutoPercent = 0
+	defaultMmapAutoPercent  = 0
 	maxAutoPercent          = 25
 	// Smaller hosts keep SQLite's defaults.
 	minAutoTuneMemory = int64(1000) << 20

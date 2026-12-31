@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { copyText } from '@/lib/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -30,7 +31,7 @@ export default function DeployLogDialog({
   onOpenChange: (open: boolean) => void
 }>) {
   const { t } = useTranslation('pagesSites')
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, isError, error, refetch } = useQuery({
     ...pagesDeployLogQueryOptions(name, deployId),
     enabled: open,
   })
@@ -90,7 +91,11 @@ export default function DeployLogDialog({
         >
           {isPending ? <p>{t('logs.loading')}</p> : null}
           {isError ? (
-            <p className="text-destructive">{t('logs.error')}</p>
+            <LoadError
+              title={t('logs.error')}
+              error={error}
+              onRetry={() => void refetch()}
+            />
           ) : null}
           {!isPending && !isError && lines.length === 0 ? (
             <p className="text-muted-foreground">{t('logs.empty')}</p>

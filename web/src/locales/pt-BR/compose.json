@@ -122,7 +122,10 @@
     "plan_many": "Cria {{app}} com {{count}} serviços",
     "plan_other": "Cria {{app}} com {{count}} serviços",
     "secrets": "Segredos a definir após a importação: {{names}}",
-    "done": "{{app}} importado. Defina os segredos dele e depois inicie."
+    "done": "{{app}} importado. Defina os segredos dele e depois inicie.",
+    "progress": "Enviando: {{percent}}%",
+    "processing": "Processando...",
+    "cancel": "Cancelar"
   },
   "source": {
     "title": "Deploy a partir do git",
@@ -392,5 +395,33 @@
       "reachable_over_mesh": "alcança pela rede privada",
       "move_database": "mova também este banco para o servidor de destino"
     }
+  },
+  "fields": {
+    "nameRequired": "O nome é obrigatório",
+    "bodyRequired": "O conteúdo do compose.yaml é obrigatório",
+    "readFailed": "Não foi possível ler o arquivo. Cole o YAML diretamente.",
+    "replicas": "{{count}} réplicas",
+    "alwaysPulls": "sempre baixa a mais recente",
+    "view": "Ver",
+    "name": "Nome",
+    "namePlaceholder": "ex.: my-stack",
+    "nameHint": "Agrupa todos os serviços deste arquivo compose sob um nome de aplicativo.",
+    "uploadFile": "Enviar arquivo",
+    "deploying": "Implantando...",
+    "deploy": "Implantar"
+  },
+  "bindMount": {
+    "needsRoot": "Montar um diretório real do host (diferente de um volume nomeado gerenciado pelo Docker) requer a capacidade root. Peça acesso a um administrador se este serviço precisar.",
+    "title": "Adicionar um bind mount",
+    "warning": "Isso dá ao contêiner acesso direto a um diretório real da máquina host, e não a um volume gerenciado pelo Docker. Nunca aponte para um diretório do sistema: caminhos como /, /etc, /root, /boot, /sys, /proc, /var/lib/docker e /var/run (incluindo o socket do Docker) são sempre rejeitados, mesmo para um usuário root.",
+    "hostPath": "Caminho no host",
+    "containerPath": "Caminho no contêiner",
+    "readOnly": "Somente leitura",
+    "insert": "Inserir no compose.yaml",
+    "absolute": "Os dois caminhos devem ser absolutos (começar com “/”)."
+  },
+  "pullPolicy": {
+    "before": "Para forçar o download da imagem a cada implantação de um serviço (útil para uma tag mutável como :latest), adicione",
+    "after": "sob esse serviço no compose.yaml abaixo."
   }
 }

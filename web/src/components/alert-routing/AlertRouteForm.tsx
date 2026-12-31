@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -68,6 +69,8 @@ export function AlertRouteForm({
   const [cont, setCont] = useState(route?.continue ?? false)
   const [enabled, setEnabled] = useState(route?.enabled ?? true)
 
+  const failedList = [apps, projects, teams].find((q) => q.isError && !q.data)
+
   const channel =
     channelId || (channels.find((c) => c.enabled) ?? channels[0])?.id || ''
   const channelName = channels.find((c) => c.id === channel)?.name ?? ''
@@ -115,6 +118,16 @@ export function AlertRouteForm({
         submit()
       }}
     >
+      {failedList ? (
+        <LoadError
+          error={failedList.error}
+          onRetry={() => {
+            for (const q of [apps, projects, teams]) {
+              if (q.isError) void q.refetch()
+            }
+          }}
+        />
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex min-w-0 flex-col gap-1">
           <label htmlFor={nameId} className="text-xs font-medium">

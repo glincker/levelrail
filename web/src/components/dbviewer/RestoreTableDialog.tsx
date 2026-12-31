@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useId, useState } from 'react'
 import { useBlocker } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -50,9 +51,18 @@ const EXAMPLE_TABLE = 'public.orders'
 const leavingForAnotherPage = ({ next }: { next: { pathname: string } }) =>
   next.pathname !== '/login'
 
-function ErrorText({ error }: { error: ApiError | Error }) {
+function ErrorText({
+  error,
+  onRetry,
+}: {
+  error: ApiError | Error
+  onRetry?: () => void
+}) {
   const { t } = useTranslation('dbExplorerStrip')
   const forbidden = 'status' in error && error.status === 403
+  if (onRetry && !forbidden) {
+    return <LoadError error={error} onRetry={onRetry} />
+  }
   return (
     <p role="alert" className="text-sm text-destructive">
       {error.message}
@@ -84,7 +94,9 @@ function EarlierRuns({ databaseName }: { databaseName: string }) {
   return (
     <div className="grid gap-1 text-muted-foreground">
       <h3 className="text-sm font-medium">{t('tableRestore.earlier')}</h3>
-      {runs.isError ? <ErrorText error={runs.error} /> : null}
+      {runs.isError ? (
+        <ErrorText error={runs.error} onRetry={() => void runs.refetch()} />
+      ) : null}
       {runs.isPending ? (
         <p className="text-sm">{t('tableRestore.loading')}</p>
       ) : null}
@@ -332,7 +344,12 @@ export function RestoreTableDialog({
                       })}
                 </FieldDescription>
               ) : null}
-              {history.isError ? <ErrorText error={history.error} /> : null}
+              {history.isError ? (
+                <ErrorText
+                  error={history.error}
+                  onRetry={() => void history.refetch()}
+                />
+              ) : null}
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field>
@@ -368,6 +385,12 @@ export function RestoreTableDialog({
                         : t('tableRestore.tableHint')}
                 </FieldDescription>
               </Field>
+              {schema.isError ? (
+                <LoadError
+                  error={schema.error}
+                  onRetry={() => void schema.refetch()}
+                />
+              ) : null}
               <Field>
                 <FieldLabel htmlFor={`${id}-new`}>
                   {t('tableRestore.newName')}

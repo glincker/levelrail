@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SignpostGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -45,6 +46,7 @@ export function DomainRedirectControl({
     error,
     refetch,
   } = useDomainRedirect(appName, domain)
+  const { t } = useTranslation('domains')
   const [open, setOpen] = useState(false)
   const [targetURL, setTargetURL] = useState<string | null>(null)
   const [statusCode, setStatusCode] = useState<string | null>(null)
@@ -88,13 +90,15 @@ export function DomainRedirectControl({
           <EnforcedBadge domain={domain} control="redirect">
             <Badge variant="success" className="shrink-0">
               <SignpostGlassIcon className="size-4.5" />
-              Redirecting to {redirect?.target_url}
+              {t('redirectControl.redirectingTo', {
+                url: redirect?.target_url,
+              })}
             </Badge>
           </EnforcedBadge>
         ) : (
           <Badge variant="muted" className="shrink-0">
             <SignpostGlassIcon className="size-4.5" />
-            No redirect
+            {t('redirectControl.none')}
           </Badge>
         )
       }
@@ -102,8 +106,10 @@ export function DomainRedirectControl({
       note={
         <EnforcementNote domain={domain} control="redirect" active={active} />
       }
-      editLabel={active ? 'Manage' : 'Add redirect'}
-      closeLabel="Hide"
+      editLabel={
+        active ? t('redirectControl.manage') : t('redirectControl.add')
+      }
+      closeLabel={t('redirectControl.hide')}
       editing={open}
       onEditingChange={setOpen}
     >
@@ -115,7 +121,7 @@ export function DomainRedirectControl({
       >
         <Field>
           <FieldLabel htmlFor={`redirect-target-${domain}`}>
-            Target URL
+            {t('redirectControl.targetUrl')}
           </FieldLabel>
           <Input
             id={`redirect-target-${domain}`}
@@ -126,14 +132,13 @@ export function DomainRedirectControl({
             placeholder="https://example.com"
           />
           <FieldDescription>
-            Every request to {domain} is redirected here instead of reaching its
-            container.
+            {t('redirectControl.targetHint', { domain })}
           </FieldDescription>
         </Field>
 
         <Field>
           <FieldLabel htmlFor={`redirect-status-${domain}`}>
-            Redirect type
+            {t('redirectControl.type')}
           </FieldLabel>
           <Select
             value={effectiveStatusCode}
@@ -144,14 +149,18 @@ export function DomainRedirectControl({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="301">301 Permanent (recommended)</SelectItem>
-              <SelectItem value="302">302 Temporary</SelectItem>
+              <SelectItem value="301">
+                {t('redirectControl.permanent')}
+              </SelectItem>
+              <SelectItem value="302">
+                {t('redirectControl.temporary')}
+              </SelectItem>
             </SelectContent>
           </Select>
           <FieldDescription>
             {effectiveStatusCode === '301'
-              ? 'Browsers and search engines remember this redirect and stop checking the original domain.'
-              : 'Browsers re-check the original domain on future visits, for a redirect you expect to undo.'}
+              ? t('redirectControl.permanentHint')
+              : t('redirectControl.temporaryHint')}
           </FieldDescription>
         </Field>
 
@@ -180,7 +189,9 @@ export function DomainRedirectControl({
             size="sm"
             disabled={pending || effectiveTargetURL.length === 0}
           >
-            {setRedirect.isPending ? 'Saving...' : 'Save'}
+            {setRedirect.isPending
+              ? t('redirectControl.saving')
+              : t('redirectControl.save')}
           </Button>
           {active ? (
             <Button
@@ -197,7 +208,9 @@ export function DomainRedirectControl({
                 })
               }}
             >
-              {clearRedirect.isPending ? 'Removing...' : 'Remove redirect'}
+              {clearRedirect.isPending
+                ? t('redirectControl.removing')
+                : t('redirectControl.remove')}
             </Button>
           ) : null}
         </div>

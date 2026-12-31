@@ -1,4 +1,5 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import {
   Select,
   SelectContent,
@@ -19,10 +20,10 @@ import type { DatabaseResource } from '../types/databaseDetail'
 
 const BACKUP_RESOURCE_KIND_OPTIONS: {
   value: BackupResourceKind
-  label: string
+  labelKey: string
 }[] = [
-  { value: 'database', label: 'Database' },
-  { value: 'volume', label: 'App volume' },
+  { value: 'database', labelKey: 'database' },
+  { value: 'volume', labelKey: 'appVolume' },
 ]
 
 export interface BackupMissingFormShape {
@@ -55,11 +56,12 @@ export function BackupMissingFields({
   databases,
   volumes,
 }: BackupMissingFieldsProps) {
+  const { t } = useTranslation('backups')
   return (
     <>
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-backup-resource-kind`}>
-          Watches
+          {t('missingFields.watches')}
         </FieldLabel>
         <Controller
           control={control}
@@ -70,12 +72,12 @@ export function BackupMissingFields({
                 id={`${idPrefix}-backup-resource-kind`}
                 className="w-full"
               >
-                <SelectValue placeholder="Choose what to watch" />
+                <SelectValue placeholder={t('missingFields.chooseKind')} />
               </SelectTrigger>
               <SelectContent>
                 {BACKUP_RESOURCE_KIND_OPTIONS.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                    {t(`missingFields.${option.labelKey}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -88,11 +90,11 @@ export function BackupMissingFields({
       {backupResourceKind === 'database' ? (
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-backup-database`}>
-            Database
+            {t('missingFields.database')}
           </FieldLabel>
           {databases.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No databases yet. Create one from the Databases page first.
+              {t('missingFields.noDatabases')}
             </p>
           ) : (
             <Controller
@@ -104,7 +106,9 @@ export function BackupMissingFields({
                     id={`${idPrefix}-backup-database`}
                     className="w-full"
                   >
-                    <SelectValue placeholder="Choose a database" />
+                    <SelectValue
+                      placeholder={t('missingFields.chooseDatabase')}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {databases.map((db) => (
@@ -121,10 +125,12 @@ export function BackupMissingFields({
         </Field>
       ) : backupResourceKind === 'volume' ? (
         <Field>
-          <FieldLabel htmlFor={`${idPrefix}-backup-volume`}>Volume</FieldLabel>
+          <FieldLabel htmlFor={`${idPrefix}-backup-volume`}>
+            {t('missingFields.volume')}
+          </FieldLabel>
           {!volumes || volumes.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              This app has no named volumes declared in app.yaml.
+              {t('missingFields.noVolumes')}
             </p>
           ) : (
             <Controller
@@ -136,7 +142,9 @@ export function BackupMissingFields({
                     id={`${idPrefix}-backup-volume`}
                     className="w-full"
                   >
-                    <SelectValue placeholder="Choose a volume" />
+                    <SelectValue
+                      placeholder={t('missingFields.chooseVolume')}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {volumes.map((v) => (
@@ -155,7 +163,7 @@ export function BackupMissingFields({
 
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-backup-missing-for-duration`}>
-          Overdue grace period (optional)
+          {t('missingFields.grace')}
         </FieldLabel>
         <Controller
           control={control}
@@ -169,10 +177,7 @@ export function BackupMissingFields({
             />
           )}
         />
-        <FieldDescription>
-          How long the last successful backup can trail its own schedule before
-          this fires. Leave blank to use the control plane&apos;s default (6h).
-        </FieldDescription>
+        <FieldDescription>{t('missingFields.graceHint')}</FieldDescription>
         <FieldError errors={[errors.forDuration]} />
       </Field>
     </>

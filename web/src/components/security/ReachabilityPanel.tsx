@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
@@ -155,7 +156,11 @@ export function ReachabilityPanel() {
       </CardHeader>
       <CardContent className="space-y-6">
         {report.error ? (
-          <p className="text-sm text-destructive">{t('reach.loadError')}</p>
+          <LoadError
+            title={t('reach.loadError')}
+            error={report.error}
+            onRetry={() => void report.refetch()}
+          />
         ) : null}
         {rep && !rep.rules_readable ? (
           <p className="text-sm text-muted-foreground">

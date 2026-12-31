@@ -19,6 +19,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsUsage(prog))
 		return exitOK
+	case "quiet":
+		return runAppsQuiet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "drill":
 		return runAppsDrill(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
@@ -385,6 +387,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsPreviews(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "preview-policy":
 		return runAppsPreviewPolicy(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "terminal-recordings":
+		return runAppsTerminalRecordings(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "chart-notes":
 		return runAppsChartNotes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "env":
@@ -417,6 +421,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsSaveAsTemplate(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "rollback-targets":
 		return runAppsDeploySafetyVerb(prog, "targets", args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "deploy-search":
+		return runAppsDeploySearch(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "image-history":
+		return runAppsImageHistory(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "images":
 		return runAppsImages(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "storage":
@@ -485,6 +493,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsInstances(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "containers":
 		return runAppsContainers(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "networks":
+		return runAppsNetworks(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "self-heal":
 		return runAppsSelfHeal(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "probes":
@@ -524,6 +534,7 @@ func appsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps create [flags]         create an app (existing image, git build, --file, or --interactive)
   %[1]s apps list [flags]             list apps
+  %[1]s apps quiet [--days N]         apps with no deploy and no traffic lately
   %[1]s apps get <name> [flags]       show one app
   %[1]s apps drill <app> [flags]      restore the newest backup of every volume and database into a scratch copy and check it
   %[1]s apps validate-spec <app> --file PATH|- [flags]   check an app.yaml on the server without deploying
@@ -708,6 +719,7 @@ func appsUsage(prog string) string {
   %[1]s apps preview-policy <verb> <app> [flags]   reveal or rotate the generated preview password
   %[1]s apps secrets <verb> [flags]   manage an app's encrypted secret values
   %[1]s apps chart-notes <list|add|delete> <name>   your own notes on an app's charts
+  %[1]s apps terminal-recordings <list|show|list-all|delete>   replay recorded terminal sessions
   %[1]s apps env <verb> [flags]   import a .env file into, or export (secret-free) from, an app's plain env vars
   %[1]s apps analyze <repo-url> [flags]  explain what is detected in a repo, creates nothing
   %[1]s apps git-source <verb> [flags]   connect a repo for auto-deploy-on-push
@@ -745,6 +757,7 @@ func appsUsage(prog string) string {
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
+  %[1]s apps networks <name> [flags]      compose networks: subnet, aliases, address, why blocked
   %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
   %[1]s apps unsaved [app] [flags]             files that only live in a container and that the next deploy deletes; keep them with apps unsaved keep
   %[1]s apps auto-promote <app> [on|off|status]  promote to the next environment after a soak

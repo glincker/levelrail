@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/mcpmeta"
 )
 
 // Mode bounds which tool classes a server registers. The API token's own
@@ -43,15 +44,7 @@ const (
 	ProfileAgentCore = "agent-core"
 )
 
-// agentCoreTools is the agent-core allowlist. Names not yet registered are
-// ignored, so the profile tolerates tools that have not landed.
-var agentCoreTools = map[string]struct{}{
-	"list_apps": {}, "get_app_status": {}, "get_attention": {}, "deploy_app": {},
-	"list_deploys": {}, "cancel_deploy": {}, "diagnose_app_failure": {},
-	"query_logs": {}, "preflight_app": {}, "rollback_app": {},
-	"get_app_env": {}, "set_app_env": {}, "unset_app_env": {}, "set_app_domains": {},
-	"wait_for_deploy": {},
-}
+var agentCoreTools = mcpmeta.AgentCoreTools
 
 // AgentCoreTools returns the sorted agent-core allowlist.
 func AgentCoreTools() []string {

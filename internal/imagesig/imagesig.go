@@ -17,10 +17,11 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/distribution/reference"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Reasons a check did not verify.
@@ -42,7 +43,7 @@ const (
 // ErrNotFound is what a Registry returns for a missing manifest or blob.
 var ErrNotFound = errors.New("imagesig: not found")
 
-var digestPattern = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+var digestPattern = lazyre.New(`^sha256:[a-f0-9]{64}$`)
 
 // Registry reads manifests and blobs of one registry host.
 type Registry interface {

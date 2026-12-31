@@ -18,7 +18,7 @@ export function useAppTabPaletteItems(): PaletteItem[] {
     if (!app) return []
     return APP_NAV_SECTIONS.flatMap((s) => s.items).map((item) => ({
       key: `app-tab-${app}-${item.slug}`,
-      label: item.label,
+      label: t(`appTabs.items.${item.id}`, { defaultValue: item.label }),
       group: app,
       icon: item.icon,
       keywords: t(`appTabs.groups.${groupForSlug(item.slug)}`),

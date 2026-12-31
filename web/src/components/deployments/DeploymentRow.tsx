@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   CommitGraphGlassIcon,
@@ -64,11 +65,12 @@ export function StatusCell({
 }
 
 export function EnvPill({ d }: { d: Deployment }) {
+  const { t: tp } = useTranslation('panelCopy')
   if (!d.environment) return null
   const current = d.is_live && isProduction(d.environment)
   return (
     <span
-      title={current ? 'Current production release' : d.environment}
+      title={current ? tp('more.currentProduction') : d.environment}
       className={cn(
         'inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-xs font-medium capitalize',
         current
@@ -77,7 +79,7 @@ export function EnvPill({ d }: { d: Deployment }) {
       )}
     >
       {d.environment}
-      {current && <span className="sr-only"> (current release)</span>}
+      {current && <span className="sr-only"> {tp('more.currentRelease')}</span>}
     </span>
   )
 }

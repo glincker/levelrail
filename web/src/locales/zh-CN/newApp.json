@@ -876,5 +876,26 @@
       "created": "已创建",
       "failed": "失败"
     }
+  },
+  "cloneDialog": {
+    "copied": "会复制",
+    "notCopied": "不会复制",
+    "copyData": "复制卷数据（{{volumes}}）",
+    "copyDataHelp": "复制完成后克隆应用才会启动。运行中的应用可能在写入中途被复制；如需一致的副本请先停止。",
+    "copySecrets_one": "复制 {{count}} 个机密值",
+    "copySecrets_other": "复制 {{count}} 个机密值",
+    "copySecretsHelp": "为克隆应用重新加密，绝不显示。默认关闭：只复制名称，值保持为空。",
+    "deriveDomains": "基于 {{domains}} 生成新域名",
+    "deriveHelp": "将新应用名称加到第一级标签中。默认关闭：克隆应用不带任何域名。",
+    "nameRequired": "名称为必填项",
+    "cloned": "应用“{{name}}”已克隆为“{{newName}}”。",
+    "clone": "克隆",
+    "title": "克隆“{{name}}”",
+    "description": "将应用配置复制到新应用。克隆不会触发部署，审批和冻结窗口在首次部署克隆应用时生效。",
+    "newName": "新应用名称",
+    "newNamePlaceholder": "例如 web-staging",
+    "cancel": "取消",
+    "cloning": "正在克隆...",
+    "cloneApp": "克隆应用"
   }
 }

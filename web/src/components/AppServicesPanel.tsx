@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, LayersGlassIcon } from '@thesvg/ui-react'
 import { useAppGroup } from '../queries/appGroup'
 import { STATUS_DOT_COLOR } from '../lib/appStatus'
+import { statusText } from '../lib/statusText'
 import {
   Card,
   CardContent,
@@ -25,6 +26,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 // through the route's errorComponent (routes/apps/$name.tsx), not locally.
 export function AppServicesPanel({ appName }: { appName: string }) {
   const { t } = useTranslation('common')
+  useTranslation('statusText', { useSuspense: false })
   const { t: tSvc } = useTranslation('appServices')
   const { data: group } = useAppGroup(appName)
   const hasDependsOn = group.services.some(
@@ -169,7 +171,9 @@ export function AppServicesPanel({ appName }: { appName: string }) {
           <span className="text-muted-foreground">
             {tSvc('panel.groupStatus')}
           </span>
-          <Badge variant={group.status.variant}>{group.status.label}</Badge>
+          <Badge variant={group.status.variant}>
+            {statusText(group.status.label)}
+          </Badge>
         </div>
 
         <ResponsiveTable

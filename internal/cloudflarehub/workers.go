@@ -5,10 +5,11 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
-	"regexp"
 	"sort"
 	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // DeploymentListMax is how many deployments a list answers, newest first.
@@ -376,7 +377,7 @@ func (w *WorkersClient) PagesRollback(ctx context.Context, project, id string) e
 	return w.C.Do(ctx, http.MethodPost, w.acct("/pages/projects/"+url.PathEscape(project)+"/deployments/"+url.PathEscape(id)+"/rollback"), nil, nil, nil)
 }
 
-var deploymentIDRE = regexp.MustCompile(`^(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|[0-9A-Fa-f]{1,64})$`)
+var deploymentIDRE = lazyre.New(`^(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|[0-9A-Fa-f]{1,64})$`)
 
 // ValidDeploymentID reports whether id is a UUID or a short hex id, the two shapes Cloudflare issues.
 func ValidDeploymentID(id string) bool {

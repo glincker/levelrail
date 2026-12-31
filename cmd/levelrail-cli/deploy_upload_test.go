@@ -222,3 +222,14 @@ func TestPrintUploadFailure_StripsControlCodes(t *testing.T) {
 		t.Errorf("printUploadFailure() = %q, want the readable text kept", got)
 	}
 }
+
+func TestDeployUpload_UsesLinkedApp(t *testing.T) {
+	dir := writeDeployDir(t, appDirFiles)
+	if err := writeAppLink(dir, "linked-web"); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := runDeployCLI([]string{"deploy", dir, "--dry-run", "--json"}, nil)
+	if code != exitOK || !strings.Contains(out, `"linked-web"`) {
+		t.Fatalf("exit = %d, stdout = %s, stderr = %s", code, out, errOut)
+	}
+}

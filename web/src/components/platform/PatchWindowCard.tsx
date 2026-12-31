@@ -1,3 +1,5 @@
+import { ApiError } from '@/lib/apiError'
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -37,6 +39,22 @@ export function PatchWindowCard({ nodeId }: { nodeId: string }) {
       apiRequest<PatchWindow>(url, { ...options, method: 'PUT', body: next }),
     invalidate: [key],
   })
+  if (
+    current.isError &&
+    !current.data &&
+    !(
+      current.error instanceof ApiError &&
+      [403, 404, 501].includes(current.error.status)
+    )
+  ) {
+    return (
+      <LoadError
+        title={t('window.failed')}
+        error={current.error}
+        onRetry={() => void current.refetch()}
+      />
+    )
+  }
   if (!current.data) return null
   return (
     <Card>

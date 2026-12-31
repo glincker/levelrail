@@ -295,6 +295,29 @@
         "heartbeat": "Heartbeat",
         "checks": "Contrôles"
       }
+    },
+    "actions": {
+      "redeploying": "Redéploiement de {{app}}",
+      "rollingBack": "Retour en arrière de {{app}}",
+      "redeploy": "Redéployer",
+      "rollback": "Rollback",
+      "deploys": "Deploys",
+      "restartLabel": "Redémarrer {{name}}",
+      "restarting": "Redémarrage de {{name}}",
+      "restartingShort": "Redémarrage...",
+      "restart": "Redémarrer",
+      "viewLogsFor": "Voir les journaux de {{name}}",
+      "viewLogs": "Voir les journaux",
+      "deploysFor": "Deploys de {{name}}",
+      "openNodeLabel": "Ouvrir le nœud {{id}}",
+      "openNode": "Ouvrir le nœud",
+      "openDomains": "Ouvrir les domaines",
+      "openSystemStatus": "Ouvrir l’état du système"
+    },
+    "severity": {
+      "critical": "critique",
+      "warning": "avertissement",
+      "info": "info"
     }
   },
   "history": {
@@ -337,5 +360,22 @@
     "approvedBody": "Revenez à votre terminal pour continuer.",
     "deniedTitle": "Connexion refusée",
     "deniedBody": "La ligne de commande n'a pas été connectée."
+  },
+  "deviceTable": {
+    "justNow": "à l'instant",
+    "secondsAgo": "il y a {{n}} s",
+    "minutesAgo": "il y a {{n}} min",
+    "hoursAgo": "il y a {{n}} h",
+    "expiring": "expiration",
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "code": "Code",
+    "device": "Appareil",
+    "from": "Depuis",
+    "requested": "Demandé",
+    "expires": "Expire",
+    "unknownDevice": "Appareil inconnu",
+    "denied": "Connexion refusée pour \"{{name}}\".",
+    "deny": "Refuser"
   }
 }

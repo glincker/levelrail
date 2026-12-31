@@ -577,7 +577,12 @@
       "tunnel_run": "Получены фрагменты запуска туннеля",
       "cert_issue": "Выпущен origin-сертификат",
       "cert_revoke": "Отозван origin-сертификат",
-      "ssl_mode_set": "Изменён режим SSL"
+      "ssl_mode_set": "Изменён режим SSL",
+      "sync_run": "Синхронизация",
+      "request_dns": "Изменение DNS",
+      "request_tunnels": "Изменение туннеля",
+      "request_protect": "Изменение защиты",
+      "request_cloudflare": "Изменение в Cloudflare"
     },
     "filters": {
       "any": "Любой: {{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "Шифрование дампов",
       "connection": "Проверка соединения",
       "notTested": "Проверяется после создания"
-    }
+    },
+    "storageBtn": "Добавить в хранилище",
+    "storageTitle": "Добавить в хранилище",
+    "storageBody": "Сохранить {{name}} как место хранения. Ключи будут созданы автоматически.",
+    "storageName": "Название места хранения",
+    "storagePlan": "Всё готово, чтобы добавить {{name}}.",
+    "storageApply": "Добавить",
+    "storageSaved": "Место хранения {{name}} добавлено.",
+    "storageTestFailed": "Проверка подключения не удалась: {{message}}",
+    "storageLink": "Открыть настройки хранилища",
+    "storageUnsupported": "Места хранения недоступны на этом сервере."
   },
   "access": {
     "summary": "Приложения: {{count}}",
@@ -1372,7 +1387,8 @@
     "save": "Сохранить",
     "saving": "Сохранение...",
     "removeTitle": "Удалить {{name}}?",
-    "removeConsequence": "Levelrail забудет этот токен и перестанет управлять доменами этого аккаунта."
+    "removeConsequence": "Levelrail забудет этот токен и перестанет управлять доменами этого аккаунта.",
+    "zonesUnlisted": "Зоны не получены"
   },
   "next": {
     "title": "Что делать дальше",

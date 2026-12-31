@@ -25,7 +25,7 @@ export function GpuSetupCard({ nodeId }: { nodeId: string }) {
   const options = { fallbackMessage: t('gpu.failed') }
   const setup = useQuery({
     queryKey: key,
-    queryFn: () => apiRequest<GpuSetup>(url, options),
+    queryFn: ({ signal }) => apiRequest<GpuSetup>(url, { ...options, signal }),
     retry: false,
     refetchInterval: (q) =>
       q.state.data?.run.status === 'running' ? POLL_MS : false,

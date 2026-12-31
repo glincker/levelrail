@@ -26,6 +26,7 @@ export const gitBuildKeys = {
 export async function detectGitBuild(
   name: string,
   branch?: string,
+  signal?: AbortSignal,
 ): Promise<GitBuildDetection> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/detect`,
@@ -33,6 +34,7 @@ export async function detectGitBuild(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(branch ? { branch } : {}),
+      signal,
     },
   )
   if (!res.ok) {
@@ -54,7 +56,7 @@ export function gitBuildDetectOptions(
 ) {
   return queryOptions({
     queryKey: gitBuildKeys.detect(name, branch),
-    queryFn: () => detectGitBuild(name, branch),
+    queryFn: ({ signal }) => detectGitBuild(name, branch, signal),
     enabled,
     staleTime: 60_000,
     retry: false,

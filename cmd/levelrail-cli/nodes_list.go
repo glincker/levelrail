@@ -16,6 +16,9 @@ func runNodesList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	var opts apiclient.ListNodesOptions
 	fs.StringVar(&opts.Query, "q", "", "search node name and address")
 	fs.IntVar(&opts.Limit, "limit", 0, "max nodes to return (default: every node)")
+	var status, sortBy string
+	fs.StringVar(&status, "status", "", "only nodes with this status (case-insensitive)")
+	fs.StringVar(&sortBy, "sort", "", "sort by a field; prefix with - for descending (name, created or any JSON field)")
 	fs.IntVar(&opts.Offset, "offset", 0, "skip this many nodes before the page starts")
 	wo := registerWatch(fs, lookupEnv)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, nodesListUsage(prog)) }
@@ -28,16 +31,31 @@ func runNodesList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	return wo.run(stdout, jsonOut, func() int {
 
-		nodes, _, err := client.ListNodesFiltered(context.Background(), opts)
+		// Status and sort are applied here, so the server must not page before them.
+		fetch := opts
+		local := status != "" || sortBy != ""
+		if local {
+			fetch.Limit, fetch.Offset = 0, 0
+		}
+		nodes, _, err := client.ListNodesFiltered(context.Background(), fetch)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list nodes: %w", err))
 		}
 
 		nodes = withLocalNode(context.Background(), client, nodes, opts)
+		if local {
+			nodes = applyListOpts(nodes, &listOpts{status: status, sort: sortBy})
+			nodes = nodes[min(max(opts.Offset, 0), len(nodes)):]
+			if opts.Limit > 0 {
+				nodes = nodes[:min(opts.Limit, len(nodes))]
+			}
+		}
 
 		return writeResult(stdout, stderr, of, nodes, func() {
 			printNodesTable(stdout, prog, nodes)
-			printServersWithoutNode(context.Background(), stdout, prog, client, nodes, opts)
+			if status == "" {
+				printServersWithoutNode(context.Background(), stdout, prog, client, nodes, opts)
+			}
 		})
 	})
 }
@@ -65,6 +83,8 @@ Flags:
   --q string                search node name and address
   --limit int               max nodes to return (default: every node)
   --offset int              skip this many nodes before the page starts
+  --status string           only nodes with this status (case-insensitive)
+  --sort string             sort by a field such as name or created; prefix with - for descending
   --watch                  redraw on an interval until Ctrl+C
   --interval duration  redraw interval with --watch (env LEVELRAIL_WATCH_INTERVAL, default 5s)
   --json                    print nodes as a JSON array to stdout, nothing else

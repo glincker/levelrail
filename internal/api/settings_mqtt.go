@@ -155,11 +155,16 @@ func (rt *Router) mqttEntities(ctx context.Context) ([]mqttpub.Entity, error) {
 	if err != nil {
 		return nil, err
 	}
+	names := make([]string, len(dbs))
+	for i, db := range dbs {
+		names[i] = db.Name
+	}
+	latest, err := rt.recentBackupsByDatabase(ctx, names, 1)
+	if err != nil {
+		return nil, err
+	}
 	for _, db := range dbs {
-		history, err := rt.backupHistory.ListBackupHistory(ctx, db.Name, 1, nil)
-		if err != nil {
-			return nil, err
-		}
+		history := latest[db.Name]
 		state := "none"
 		if len(history) > 0 {
 			state = history[0].Status

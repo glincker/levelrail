@@ -302,7 +302,6 @@ func (rt *Router) handleUndoEnvironmentPromotion(w http.ResponseWriter, r *http.
 		return
 	}
 	if conflict != "" {
-		skipIdempotencyRecord(r)
 		writeError(w, http.StatusConflict, conflict)
 		return
 	}
@@ -378,7 +377,6 @@ func (rt *Router) applyUndo(r *http.Request, env store.Environment, promo store.
 		return
 	}
 	if !claimed {
-		skipIdempotencyRecord(r)
 		writeError(w, http.StatusConflict, "promotion already undone")
 		return
 	}

@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { CardSkeleton } from '@/components/ui/card-skeleton'
+import type { TFunction } from 'i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { DownloadGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -21,23 +23,16 @@ import type {
 
 const VulnFixButton = lazy(() => import('./security/VulnFixButton'))
 
-const SEVERITIES: { key: VulnSeverity; label: string; tone: Tone }[] = [
-  { key: 'critical', label: 'Critical', tone: 'danger' },
-  { key: 'high', label: 'High', tone: 'danger' },
-  { key: 'medium', label: 'Medium', tone: 'warning' },
-  { key: 'low', label: 'Low', tone: 'info' },
-  { key: 'unknown', label: 'Unknown', tone: 'neutral' },
+const SEVERITIES: { key: VulnSeverity; tone: Tone }[] = [
+  { key: 'critical', tone: 'danger' },
+  { key: 'high', tone: 'danger' },
+  { key: 'medium', tone: 'warning' },
+  { key: 'low', tone: 'info' },
+  { key: 'unknown', tone: 'neutral' },
 ]
 
 const TOP_PACKAGES_SHOWN = 5
 const TOP_LICENSES_SHOWN = 3
-
-const GATE_TEXT: Record<GateAction, string> = {
-  allow: 'Allowed',
-  warn: 'Released with a warning',
-  block: 'Blocked, the previous release kept serving',
-  override: 'Released by an operator override',
-}
 
 const GATE_TONE: Record<GateAction, Tone> = {
   allow: 'success',
@@ -47,11 +42,10 @@ const GATE_TONE: Record<GateAction, Tone> = {
 }
 
 export function VulnCountPills({ counts }: { counts: VulnCounts }) {
+  const { t } = useTranslation('supplyChain')
   const shown = SEVERITIES.filter((s) => counts[s.key] > 0)
   if (shown.length === 0) {
-    return (
-      <StatusPill tone="success" label="No known vulnerabilities" size="sm" />
-    )
+    return <StatusPill tone="success" label={t('clean')} size="sm" />
   }
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -60,31 +54,37 @@ export function VulnCountPills({ counts }: { counts: VulnCounts }) {
           key={s.key}
           tone={s.tone}
           size="sm"
-          label={`${counts[s.key]} ${s.label.toLowerCase()}`}
+          label={t(`severity.${s.key}`, { count: counts[s.key] })}
         />
       ))}
     </div>
   )
 }
 
-function licenseSummary(sbom: SbomSummary): string {
+function licenseSummary(
+  sbom: SbomSummary,
+  t: TFunction<'supplyChain'>,
+): string {
   const top = sbom.licenses.slice(0, TOP_LICENSES_SHOWN)
   const parts = top.map((l) => `${l.license} ${l.count}`)
-  if (sbom.unlicensed > 0) parts.push(`${sbom.unlicensed} without a license`)
-  return parts.length > 0 ? parts.join(', ') : 'No license data'
+  if (sbom.unlicensed > 0) {
+    parts.push(t('noLicense', { count: sbom.unlicensed }))
+  }
+  return parts.length > 0 ? parts.join(', ') : t('noLicenseData')
 }
 
 function ScanResult({ report }: { report: VulnReport }) {
+  const { t } = useTranslation('supplyChain')
   const { scan, gate } = report
   if (scan.status === 'failed') {
     return (
       <p className="text-sm text-tone-danger">
-        The last scan failed: {scan.error ?? 'unknown error'}
+        {t('scanFailed', { error: scan.error ?? t('unknownError') })}
       </p>
     )
   }
   if (!scan.counts) {
-    return <p className="text-sm text-muted-foreground">Not scanned yet.</p>
+    return <p className="text-sm text-muted-foreground">{t('notScanned')}</p>
   }
   return (
     <div className="flex flex-col gap-2">
@@ -95,9 +95,10 @@ function ScanResult({ report }: { report: VulnReport }) {
             <li key={`${v.id}-${v.package}`} className="break-words">
               <span className="font-mono">{v.id}</span> {v.package} {v.version}
               <span className="text-muted-foreground">
+                {' '}
                 {v.fixed_version
-                  ? ` fixed in ${v.fixed_version}`
-                  : ' no fix yet'}
+                  ? t('fixedIn', { version: v.fixed_version })
+                  : t('noFix')}
               </span>
             </li>
           ))}
@@ -108,7 +109,7 @@ function ScanResult({ report }: { report: VulnReport }) {
           <StatusPill
             tone={GATE_TONE[gate.action]}
             size="sm"
-            label={GATE_TEXT[gate.action]}
+            label={t(`gate.${gate.action}`)}
           />
           {gate.reason && (
             <span className="text-xs text-muted-foreground">{gate.reason}</span>
@@ -134,6 +135,7 @@ export function SupplyChainSection({
   deploymentId,
   sbomPackages,
 }: Readonly<SupplyChainSectionProps>) {
+  const { t } = useTranslation('supplyChain')
   const hasSbom = sbomPackages !== null && sbomPackages !== undefined
   const sbom = useSbom(appName, deploymentId, hasSbom)
   const vulns = useVulnerabilities(appName, deploymentId, hasSbom)
@@ -143,9 +145,11 @@ export function SupplyChainSection({
   if (!hasSbom) {
     return (
       <p className="text-sm text-muted-foreground">
-        No software bill of materials was recorded for this deploy. SBOMs are
-        made for Dockerfile builds when the server sets{' '}
-        <code className="font-mono text-xs">APP_BUILD_ATTEST=true</code>.
+        <Trans
+          t={t}
+          i18nKey="noSbom"
+          components={{ code: <code className="font-mono text-xs" /> }}
+        />
       </p>
     )
   }
@@ -153,26 +157,20 @@ export function SupplyChainSection({
     return <CardSkeleton titleWidth="w-40" rows={3} />
   }
   if (sbom.isError) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        The software bill of materials could not be loaded.
-      </p>
-    )
+    return <p className="text-sm text-muted-foreground">{t('loadError')}</p>
   }
 
   const data = sbom.data
   const canScan = settings.data?.scan_enabled === true
   const scanDisabledHint =
-    settings.data?.server_enabled === false
-      ? 'Scanning is switched off on this server.'
-      : 'Turn on scanning in Deploy settings to scan this deploy.'
+    settings.data?.server_enabled === false ? t('serverOff') : t('appOff')
 
   function scanNow() {
     scan.mutate(undefined, {
-      onSuccess: () => toast.add({ title: 'Scan finished.', type: 'success' }),
+      onSuccess: () => toast.add({ title: t('scanFinished'), type: 'success' }),
       onError: (error) =>
         toast.add({
-          title: 'Scan failed.',
+          title: t('scanFailedTitle'),
           description: error.message,
           type: 'error',
         }),
@@ -183,19 +181,19 @@ export function SupplyChainSection({
     <div className="flex flex-col gap-3">
       <dl className="flex flex-col gap-1 text-sm">
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-muted-foreground">Packages</dt>
+          <dt className="text-muted-foreground">{t('packages')}</dt>
           <dd>
             {data.package_count}
             <span className="ml-1 text-xs text-muted-foreground">
               {data.format === 'spdx' ? 'SPDX' : 'CycloneDX'}
-              {data.provenance ? ', provenance recorded' : ''}
+              {data.provenance ? `, ${t('provenance')}` : ''}
             </span>
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="shrink-0 text-muted-foreground">Licenses</dt>
+          <dt className="shrink-0 text-muted-foreground">{t('licenses')}</dt>
           <dd className="min-w-0 text-right break-words">
-            {licenseSummary(data)}
+            {licenseSummary(data, t)}
           </dd>
         </div>
       </dl>
@@ -226,13 +224,9 @@ export function SupplyChainSection({
             className="size-5 text-tone-success"
             aria-hidden="true"
           />
-          {scan.isPending ? 'Scanning' : 'Scan now'}
+          {scan.isPending ? t('scanning') : t('scanNow')}
         </Button>
-        <InfoTip label="About scanning">
-          Runs the scanner in a short-lived container against this deploy's
-          SBOM. The first scan pulls the scanner image and its vulnerability
-          database, so it can take a few minutes.
-        </InfoTip>
+        <InfoTip label={t('about')}>{t('aboutBody')}</InfoTip>
         {data.available && data.download_url && (
           <Button
             variant="ghost"
@@ -253,7 +247,7 @@ export function SupplyChainSection({
               search={{ panel: 'supplyChain' }}
               className="underline underline-offset-4"
             >
-              Deploy settings
+              {t('deploySettings')}
             </Link>
           </span>
         )}

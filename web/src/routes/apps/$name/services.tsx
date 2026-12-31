@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Suspense, lazy } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { LayersGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
@@ -95,13 +96,13 @@ function serviceKeys(app: string, services: { name: string }[]): string[] {
 // Mirrors AppServicesPanel's card+table and DeploySpecForm's card+form
 // below it, the two cards this route actually renders.
 function ServicesSectionSkeleton() {
+  const { t } = useTranslation('appServices')
   return (
     <div className="space-y-6" aria-hidden="true">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <LayersGlassIcon className="size-5" />
-            Services
+            <LayersGlassIcon className="size-5" /> {t('skeleton.title')}{' '}
           </CardTitle>
           <Skeleton className="h-4 w-64" />
         </CardHeader>
@@ -115,7 +116,7 @@ function ServicesSectionSkeleton() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <RocketGlassIcon className="size-5" />
-            Deploy multiple services
+            {t('skeleton.deploy')}{' '}
           </CardTitle>
           <Skeleton className="h-4 w-72" />
         </CardHeader>

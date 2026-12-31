@@ -95,10 +95,11 @@ func (rt *Router) backupState(ctx context.Context, set policy.Set, svc store.Des
 	return st
 }
 
-// subjectWithBackup is deployPolicySubject plus the backup state.
+// subjectWithBackup is deployPolicySubject plus the backup and package license state.
 func (rt *Router) subjectWithBackup(ctx context.Context, set policy.Set, svc store.DesiredService) policy.Subject {
 	subj := deployPolicySubject(svc)
 	subj.Backup = rt.backupState(ctx, set, svc)
+	subj.Licenses = rt.licenseState(ctx, set, svc)
 	return subj
 }
 

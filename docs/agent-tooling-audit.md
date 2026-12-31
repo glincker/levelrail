@@ -20,7 +20,7 @@ Measured by `go test -run TestToolListTokenBudget -v ./internal/mcptools` (or `s
 | `standard` (default) | read and mutating tools | see `TestToolListTokenBudget` |
 | `full` | every tool | see `TestToolListTokenBudget` |
 
-Modes are defined in `internal/mcptools/modes.go` and driven by the class table in `internal/mcptools/classes.go`. `read-only` registers read tools, `standard` adds mutating tools, and `full` adds destructive ones. The API token's own abilities still apply on top of the mode.
+Modes are defined in `internal/mcptools/modes.go` and driven by the class table in `internal/mcpmeta/table.go`. `read-only` registers read tools, `standard` adds mutating tools, and `full` adds destructive ones. The API token's own abilities still apply on top of the mode.
 
 ## The agent-core profile
 

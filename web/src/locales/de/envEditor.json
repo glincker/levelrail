@@ -398,5 +398,54 @@
     "removeDescription": "Die App erhält diese Variable nach einem Neustart oder erneuten Deployment nicht mehr. In Vault ändert sich nichts.",
     "removeConfirm": "Verweis entfernen",
     "removing": "Wird entfernt..."
+  },
+  "overrideForm": {
+    "envVar": "Umgebungsvariable",
+    "value": "Wert",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "keyRequired": "Schlüssel ist erforderlich",
+    "valueRequired": "Wert ist erforderlich"
+  },
+  "branchOverrides": {
+    "title": "Branch-Überschreibungen für Variablen",
+    "description": "Ersetzt den Wert einer Variable nur, wenn eine Vorschau aus einem Branch erstellt wird, der zu einem Muster unten passt (exakter Name oder Shell-Glob wie <code>release/*</code>). Das hat Vorrang vor den Variablen der App und vor allgemeinen Vorschau-Überschreibungen. Das laufende Deployment der App bleibt unberührt, andere Branches erben wie gewohnt.",
+    "hidden": "verborgen",
+    "removeAria": "{{key}} für {{branch}} entfernen",
+    "pattern": "Branch oder Muster",
+    "patternRequired": "Branch-Muster ist erforderlich",
+    "valuePlaceholder": "Wert für diesen Branch",
+    "secret": "Verschlüsselt speichern (Secret); wird nach dem Speichern nie wieder angezeigt",
+    "saved": "Branch-Überschreibung gespeichert."
+  },
+  "previewOverrides": {
+    "title": "Vorschau-Überschreibungen für Variablen",
+    "description": "Ersetzt den Wert einer Variable nur, wenn für einen Pull Request eine Vorschauumgebung erstellt wird, ohne das laufende Deployment der App zu berühren. Alle anderen Variablen werden wie gewohnt geerbt.",
+    "removeAria": "{{key}} entfernen",
+    "value": "Wert nur für Vorschauen",
+    "saved": "Vorschau-Überschreibung gespeichert."
+  },
+  "sharedChanged": {
+    "message": "Diese Variablen wurden seit dem Öffnen geändert. Lade sie neu und speichere dann erneut.",
+    "reload": "Neu laden"
+  },
+  "form": {
+    "variableName": "Variablenname",
+    "variableValue": "Variablenwert",
+    "valuePlaceholder": "Wert",
+    "removeVariable": "Variable entfernen",
+    "inherited": "Von einer gemeinsamen Ebene geerbt, nicht Teil der eigenen Variablen dieser App",
+    "addVariable": "Variable hinzufügen",
+    "sharedAria": "Gemeinsame Variable referenzieren",
+    "sharedPlaceholder": "Gemeinsame Variable referenzieren...",
+    "sharedSecret": ", geheim",
+    "save": "Variablen speichern"
+  },
+  "shared": {
+    "title": "Gemeinsame Umgebungsvariablen",
+    "empty": "Keine gemeinsamen Umgebungsvariablen gesetzt.",
+    "organization": "Wird von jedem Projekt dieser Organisation und damit von jeder App in diesen Projekten geerbt. Ein Projekt oder eine App mit demselben Schlüssel überschreibt den hier gesetzten Wert.",
+    "project": "Wird von jeder App dieses Projekts geerbt und überschreibt die gemeinsamen Variablen der Organisation. Eine Umgebung oder App mit demselben Schlüssel überschreibt den hier gesetzten Wert.",
+    "environment": "Wird von jeder App mit dieser Umgebung geerbt und überschreibt die gemeinsamen Variablen des Projekts. Eine App mit demselben Schlüssel überschreibt den hier gesetzten Wert."
   }
 }

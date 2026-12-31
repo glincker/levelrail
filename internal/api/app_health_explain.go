@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -93,18 +94,18 @@ func (rt *Router) handleGetAppHealthExplain(w http.ResponseWriter, r *http.Reque
 	}
 	out.Crashloop = looping
 
-	var attempts []store.DeployAttempt
+	var latest store.DeployAttempt
+	found := false
 	if rt.deployAttempts != nil {
-		attempts, err = rt.deployAttempts.ListDeployAttempts(ctx, name)
+		latest, found, err = rt.latestAttempt(ctx, name)
 		if err != nil {
 			rt.logger.Warn("api: health explain: list deploys failed", slog.String("app", name), slog.String("error", err.Error()))
-			attempts = nil
+			found = false
 		}
 	}
-	if len(attempts) > 0 {
-		a := attempts[0]
-		out.LastDeploy = &healthExplainDeploy{ID: a.ID, Image: a.Image, Status: a.Status, StartedAt: a.StartedAt, Error: secretmask.Mask(a.Error)}
-		out.FailingCheck = rt.explainFailingCheck(r, attempts)
+	if found {
+		out.LastDeploy = &healthExplainDeploy{ID: latest.ID, Image: latest.Image, Status: latest.Status, StartedAt: latest.StartedAt, Error: secretmask.Mask(latest.Error)}
+		out.FailingCheck = rt.explainFailingCheck(r, name)
 	}
 	out.LogError = rt.explainLogError(r, name)
 
@@ -117,24 +118,29 @@ func (rt *Router) handleGetAppHealthExplain(w http.ResponseWriter, r *http.Reque
 	default:
 		out.State = healthExplainHealthy
 	}
-	out.NextStep = explainNextStep(name, svc, out, attempts)
+	goodBefore := false
+	if deployFailed {
+		goodBefore = rt.succeededBefore(ctx, name, latest.ID)
+	}
+	out.NextStep = explainNextStep(name, svc, out, goodBefore)
 	writeJSON(w, http.StatusOK, out)
 }
 
 // explainFailingCheck reads the newest attempt that recorded probes and reports a trailing
 // run of failures, since the first failure of that run is when the check went bad.
-func (rt *Router) explainFailingCheck(r *http.Request, attempts []store.DeployAttempt) *healthExplainCheck {
+func (rt *Router) explainFailingCheck(r *http.Request, name string) *healthExplainCheck {
 	if rt.probeAttempts == nil {
 		return nil
 	}
-	for _, a := range attempts {
+	var check *healthExplainCheck
+	err := rt.walkDeployAttempts(r.Context(), name, func(a store.DeployAttempt) bool {
 		probes, err := rt.probeAttempts.ListProbeAttempts(r.Context(), a.ID)
 		if err != nil {
 			rt.logger.Warn("api: health explain: list probes failed", slog.String("deploy", a.ID), slog.String("error", err.Error()))
-			return nil
+			return true
 		}
 		if len(probes) == 0 {
-			continue
+			return false
 		}
 		last := probes[0]
 		for _, p := range probes {
@@ -143,7 +149,7 @@ func (rt *Router) explainFailingCheck(r *http.Request, attempts []store.DeployAt
 			}
 		}
 		if last.Success {
-			return nil
+			return true
 		}
 		since := last.ProbedAt
 		for _, p := range probes {
@@ -151,9 +157,26 @@ func (rt *Router) explainFailingCheck(r *http.Request, attempts []store.DeployAt
 				since = p.ProbedAt
 			}
 		}
-		return &healthExplainCheck{Target: last.Target, Error: secretmask.Mask(last.Error), StatusCode: last.StatusCode, Since: since, LastProbed: last.ProbedAt}
+		check = &healthExplainCheck{Target: last.Target, Error: secretmask.Mask(last.Error), StatusCode: last.StatusCode, Since: since, LastProbed: last.ProbedAt}
+		return true
+	})
+	if err != nil {
+		rt.logger.Warn("api: health explain: list deploys failed", slog.String("app", name), slog.String("error", err.Error()))
 	}
-	return nil
+	return check
+}
+
+// succeededBefore reports whether a deploy older than the latest one succeeded.
+func (rt *Router) succeededBefore(ctx context.Context, name, latestID string) bool {
+	found := false
+	err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
+		found = a.ID != latestID && a.Status == store.DeployAttemptStatusSucceeded
+		return found
+	})
+	if err != nil {
+		rt.logger.Warn("api: health explain: list deploys failed", slog.String("app", name), slog.String("error", err.Error()))
+	}
+	return found
 }
 
 // Browsers ask for icons unprompted, so a missing one is not an app error.
@@ -199,12 +222,10 @@ func (rt *Router) explainLogError(r *http.Request, name string) string {
 
 // explainNextStep prefers a rollback when a good deploy exists behind a failed one, then a
 // probe path fix, then the logs.
-func explainNextStep(name string, svc *store.DesiredService, out appHealthExplainResource, attempts []store.DeployAttempt) healthExplainNextStep {
+func explainNextStep(name string, svc *store.DesiredService, out appHealthExplainResource, goodBefore bool) healthExplainNextStep {
 	if out.LastDeploy != nil && out.LastDeploy.Status == store.DeployAttemptStatusFailed {
-		for _, a := range attempts[1:] {
-			if a.Status == store.DeployAttemptStatusSucceeded {
-				return healthExplainNextStep{Kind: nextStepRollback, Command: fmt.Sprintf(brand.DefaultClientCommand()+" apps rollback %s", name)}
-			}
+		if goodBefore {
+			return healthExplainNextStep{Kind: nextStepRollback, Command: fmt.Sprintf(brand.DefaultClientCommand()+" apps rollback %s", name)}
 		}
 	}
 	if c := out.FailingCheck; c != nil && c.StatusCode == http.StatusNotFound && svc.Health != nil && svc.Health.Readiness != nil {

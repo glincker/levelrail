@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 	"maps"
-	"regexp"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -40,7 +40,7 @@ func WithSystemEnv(src SystemEnvSource) Option {
 }
 
 // A manual build can carry a branch or tag name where a commit belongs.
-var gitCommitLike = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+var gitCommitLike = lazyre.New(`^[0-9a-f]{7,64}$`)
 
 // withSystemEnv returns env plus the system variables it does not already set.
 // Call it only on the env handed to Docker, never before a fingerprint: these values

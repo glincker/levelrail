@@ -719,5 +719,53 @@
     "directive": "Directiva",
     "blocked": "Origen bloqueado",
     "count": "Informes"
+  },
+  "supplyCard": {
+    "gates": {
+      "off": {
+        "label": "Solo informar",
+        "summary": "Analiza y registra, nunca retiene un release.",
+        "detail": "Cada build se analiza y los recuentos se muestran por despliegue, pero el release siempre se publica."
+      },
+      "warn": {
+        "label": "Advertir",
+        "summary": "Publicar igualmente y marcar hallazgos críticos.",
+        "detail": "Un release con vulnerabilidades críticas se publica igualmente. El despliegue se marca con una advertencia y el motivo."
+      },
+      "block_on_critical": {
+        "label": "Bloquear si es crítica",
+        "summary": "Mantener activo el release anterior.",
+        "detail": "Un release con una vulnerabilidad crítica no se publica. El anterior sigue activo y el despliegue registra el motivo. Si falla el propio escáner, el release se permite."
+      }
+    },
+    "gateLabel": "Control de análisis",
+    "aboutGate": "Acerca de {{gate}}",
+    "title": "Cadena de suministro",
+    "aboutScanning": "Acerca del análisis de vulnerabilidades",
+    "aboutScanningBody": "Cada build de Dockerfile puede registrar una lista de materiales de software. Con el análisis activado, un contenedor escáner la revisa antes de publicar.",
+    "description": "Analiza la lista de materiales de cada despliegue en busca de vulnerabilidades conocidas y, si quieres, retén los releases con críticas.",
+    "loading": "Cargando ajustes de la cadena de suministro",
+    "unavailable": "La visibilidad de la cadena de suministro no está disponible en este plano de control.",
+    "onToast": "Análisis de vulnerabilidades activado.",
+    "offToast": "Análisis desactivado.",
+    "updateFailed": "No se pudo actualizar el análisis.",
+    "gateUpdated": "Control de análisis actualizado.",
+    "gateFailed": "No se pudo actualizar el control de análisis.",
+    "armed": "Excepción activada para el próximo release.",
+    "armFailed": "No se pudo activar la excepción.",
+    "serverOff": "El análisis está desactivado en este servidor. Define <code>APP_SCAN_ENABLED=true</code> y reinicia el plano de control para permitirlo.",
+    "noAttest": "Los builds aún no registran una lista de materiales, así que no hay nada que analizar. Define <code>APP_BUILD_ATTEST=true</code> y reinicia el plano de control. Solo se aplica a builds de Dockerfile.",
+    "scanEach": "Analizar cada despliegue",
+    "aboutCost": "Acerca del coste del escáner",
+    "costBody": "Desactivado por defecto. El primer análisis descarga la imagen del escáner {{scanner}} ({{image}}, unos 100 a 250 MB, tamaño no medido) y su base de vulnerabilidades, y luego las reutiliza. Cada análisis usa un contenedor efímero limitado a 1 GB de memoria y el despliegue espera antes de publicarse.",
+    "uses": "Usa {{scanner}}, que se descarga en el primer análisis.",
+    "turnOff": "Desactivar",
+    "turnOn": "Activar",
+    "letThrough": "Dejar pasar el próximo release bloqueado",
+    "aboutOverride": "Acerca de la excepción",
+    "overrideBody": "Se aplica a un release y caduca en una hora. El motivo queda registrado en la cronología de la app.",
+    "armedReason": "Activada: {{reason}}",
+    "reasonPlaceholder": "Por qué puede publicarse este release",
+    "arm": "Activar excepción"
   }
 }

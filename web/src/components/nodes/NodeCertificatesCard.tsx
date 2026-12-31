@@ -13,13 +13,9 @@ import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  ResponsiveTable,
+  type ResponsiveColumn,
+} from '@/components/ui/responsive-table'
 import {
   useBulkRenewNodeCerts,
   useNodeCertFleet,
@@ -81,6 +77,48 @@ export function NodeCertificatesCard({
   ).length
   const planned = preview?.items.filter((i) => i.action === 'would_renew') ?? []
 
+  const columns: ResponsiveColumn<(typeof data.certificates)[number]>[] = [
+    {
+      id: 'name',
+      header: t('certs.name'),
+      primary: true,
+      cell: (c) => (c.kind === 'ca' ? t('certs.ca') : c.name),
+    },
+    {
+      id: 'state',
+      header: t('certs.state'),
+      cell: (c) => (
+        <Badge variant={STATE_VARIANT[c.state] ?? 'muted'}>{c.state}</Badge>
+      ),
+    },
+    {
+      id: 'daysLeft',
+      header: t('certs.daysLeft'),
+      cell: (c) => c.days_remaining ?? '-',
+    },
+    {
+      id: 'renewal',
+      header: t('certs.renewal'),
+      cell: (c) => (
+        <>
+          {t(`certs.renewalState.${c.renewal_state}`)}
+          {c.renewal_state === 'failing' && c.node_id ? (
+            // The node page carries the agent's last renewal error.
+            <Link
+              to="/nodes/$id"
+              params={{ id: c.node_id }}
+              className="block text-destructive underline underline-offset-2 max-sm:min-h-8"
+            >
+              {t('nodeCapacity:problems.certsWhy', {
+                count: c.consecutive_failures ?? 1,
+              })}
+            </Link>
+          ) : null}
+        </>
+      ),
+    },
+  ]
+
   return (
     <Card id="node-certificates">
       <CardHeader>
@@ -134,46 +172,14 @@ export function NodeCertificatesCard({
             </div>
           </Alert>
         )}
-        <Table aria-label={t('certs.title')}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('certs.name')}</TableHead>
-              <TableHead>{t('certs.state')}</TableHead>
-              <TableHead>{t('certs.daysLeft')}</TableHead>
-              <TableHead>{t('certs.renewal')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.certificates.map((c) => (
-              <TableRow key={`${c.kind}:${c.node_id ?? 'ca'}`}>
-                <TableCell>
-                  {c.kind === 'ca' ? t('certs.ca') : c.name}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={STATE_VARIANT[c.state] ?? 'muted'}>
-                    {c.state}
-                  </Badge>
-                </TableCell>
-                <TableCell>{c.days_remaining ?? '-'}</TableCell>
-                <TableCell>
-                  {t(`certs.renewalState.${c.renewal_state}`)}
-                  {c.renewal_state === 'failing' && c.node_id ? (
-                    // The node page carries the agent's last renewal error.
-                    <Link
-                      to="/nodes/$id"
-                      params={{ id: c.node_id }}
-                      className="block text-destructive underline underline-offset-2 max-sm:min-h-8"
-                    >
-                      {t('nodeCapacity:problems.certsWhy', {
-                        count: c.consecutive_failures ?? 1,
-                      })}
-                    </Link>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ResponsiveTable
+          rows={data.certificates}
+          columns={columns}
+          getRowId={(c) => `${c.kind}:${c.node_id ?? 'ca'}`}
+          ariaLabel={t('certs.title')}
+          horizontalScroll
+          flush
+        />
       </CardContent>
     </Card>
   )

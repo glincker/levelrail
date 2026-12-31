@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/policy"
 	"github.com/glincker/levelrail/internal/store"
@@ -170,6 +171,9 @@ func (rt *Router) policyBlocking(ctx context.Context, svc store.DesiredService, 
 	}
 	subj.Backup = rt.backupState(ctx, set, svc)
 	subj.Budget = rt.errorBudgetState(ctx, set, svc.Name, time.Now())
+	if !deploy.ImageUnresolved(ctx) {
+		subj.Licenses = rt.licenseState(ctx, set, svc)
+	}
 	vs, excepted := rt.splitPolicy(ctx, svc.Name, set, subj)
 	if waived := policy.Blocking(excepted); len(waived) > 0 {
 		record(exceptionEvent(svc.Name, waived))
@@ -470,6 +474,7 @@ func (rt *Router) handleCheckDeployPolicy(w http.ResponseWriter, r *http.Request
 		subj := deployPolicySubject(svc)
 		subj.Backup = rt.backupState(r.Context(), set, svc)
 		subj.Budget = rt.errorBudgetState(r.Context(), set, svc.Name, time.Now())
+		subj.Licenses = rt.licenseState(r.Context(), set, svc)
 		vs := rt.evaluatePolicy(r.Context(), svc.Name, set, subj)
 		if len(vs) == 0 {
 			continue

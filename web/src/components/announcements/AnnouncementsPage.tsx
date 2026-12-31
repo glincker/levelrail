@@ -1,8 +1,8 @@
+import { LoadError } from '@/components/LoadError'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BellGlassIcon } from '@thesvg/ui-react'
-import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -147,7 +147,7 @@ export function AnnouncementsPage() {
       {q.isPending ? (
         <Skeleton className="h-32 w-full" aria-hidden="true" />
       ) : q.isError ? (
-        <ApiErrorAlert error={q.error} />
+        <LoadError error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <div className="space-y-6">
           {status?.last_error ? (

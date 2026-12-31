@@ -4,6 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import settingsEn from '../locales/en/settings.json'
+import commonEn from '../locales/en/common.json'
 import storagePartsEn from '../locales/en/storageParts.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { StorageDestinationTable } from './StorageDestinationTable'
@@ -12,8 +14,14 @@ import type { StorageDestination } from '../types/storage'
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['storageParts'],
-  resources: { en: { storageParts: storagePartsEn } },
+  ns: ['storageParts', 'settings', 'common'],
+  resources: {
+    en: {
+      storageParts: storagePartsEn,
+      settings: settingsEn,
+      common: commonEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 

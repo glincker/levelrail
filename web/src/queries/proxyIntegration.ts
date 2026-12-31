@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 import { nextPollInterval } from '../lib/proxyIntegration'
 
 export type ProxyKind = 'traefik' | 'nginx' | 'caddy' | 'haproxy' | 'none'
@@ -133,8 +134,10 @@ export const proxyIntegrationKeys = {
 const BASE = '/api/v1/system/proxy-integration'
 
 // 404 and 501 mean this server version has no proxy integration: null, not an error.
-export async function fetchProxyIntegration(): Promise<ProxyIntegration | null> {
-  const res = await fetch(BASE)
+export async function fetchProxyIntegration(
+  signal?: AbortSignal,
+): Promise<ProxyIntegration | null> {
+  const res = await fetch(BASE, { signal: readSignal(signal) })
   if (res.status === 404 || res.status === 501) return null
   if (!res.ok) {
     throw new ApiError(
@@ -148,7 +151,7 @@ export async function fetchProxyIntegration(): Promise<ProxyIntegration | null> 
 export function proxyIntegrationQueryOptions() {
   return queryOptions({
     queryKey: proxyIntegrationKeys.all,
-    queryFn: () => fetchProxyIntegration(),
+    queryFn: ({ signal }) => fetchProxyIntegration(signal),
     staleTime: 5_000,
     retry: false,
   })

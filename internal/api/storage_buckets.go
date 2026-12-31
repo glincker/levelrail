@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/bucketwebhook"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spool"
 	"io"
 	"log/slog"
@@ -42,7 +43,7 @@ const (
 )
 
 var (
-	bucketNameRE      = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}$`)
+	bucketNameRE      = lazyre.New(`^[a-z0-9][a-z0-9-]{1,62}$`)
 	bucketEnvPrefixRE = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`)
 )
 

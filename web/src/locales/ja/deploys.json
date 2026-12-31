@@ -163,7 +163,8 @@
       "start": "停止中のアプリの起動",
       "stop": "アプリの停止",
       "pr_comment": "プルリクエストのコメント"
-    }
+    },
+    "fullRef": "イメージの完全な参照"
   },
   "imageAutoUpdate": {
     "title": "イメージの変更時に更新",
@@ -1335,5 +1336,188 @@
   "specResult": {
     "failed": "失敗",
     "started": "開始済み"
+  },
+  "cancelDialog": {
+    "title": "このデプロイをキャンセルしますか？",
+    "running": "実行中のビルドを停止します。現在トラフィックを処理しているリリースには影響しません。",
+    "queued": "このデプロイをキューから削除します。",
+    "keep": "実行を続ける",
+    "toast": "デプロイをキャンセルしました。",
+    "pending": "キャンセル中...",
+    "confirm": "デプロイをキャンセル"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "デプロイ時にレジストリから解決しました",
+      "AlreadyPinned": "デプロイした参照にはすでにこのダイジェストが含まれていました",
+      "LocalBuild": "このデプロイがビルドしたイメージのIDです",
+      "PullFailedUsingCached": "レジストリに接続できなかったため、ローカルにキャッシュされたイメージをデプロイしました",
+      "Unresolved": "レジストリにもローカルキャッシュにもこのタグがありませんでした。ノードがコンテナの起動時に解決します"
+    },
+    "noDigest": "ダイジェストなし",
+    "unresolved": "未解決",
+    "cached": "キャッシュ",
+    "serving": "配信中",
+    "mismatch": "イメージ不一致",
+    "runningInstead": "デプロイしたイメージではなく {{id}} が実行されています",
+    "unknown": "不明"
+  },
+  "quickLinks": {
+    "logs": "ログ",
+    "logsDesc": "コンテナのライブ出力と過去の出力",
+    "metrics": "メトリクス",
+    "metricsDesc": "CPU、メモリ、ネットワークの使用状況",
+    "alerts": "アラート",
+    "alertsDesc": "このアプリの通知ルール",
+    "history": "デプロイ履歴",
+    "historyDesc": "このアプリのすべての試行"
+  },
+  "buildStrain": {
+    "title": "このノードは継続的に高負荷です",
+    "detail": "ビルドとアプリがこの1台のノードで実行されるため、重いビルドはトラフィックを処理するほかの処理と競合します。2台目のノードを追加して負荷を分散し、そのノードの詳細ページからビルドを振り向けてください。",
+    "guide": "ビルドの振り分けガイドを読む"
+  },
+  "repoBar": {
+    "private": "非公開リポジトリ",
+    "select": "ブランチを選択",
+    "search": "ブランチを検索...",
+    "change": "変更"
+  },
+  "deploymentNote": {
+    "blockedBy": "（<ref/> の完了待ち）",
+    "canceled": "キャンセル済み",
+    "canceledBy": "{{name}} がキャンセル",
+    "replacedBy": "<ref/> に置き換えられました",
+    "supersededBy": "<ref/> に置き換えられました。同じブランチの新しいデプロイが、このデプロイのビルド前に置き換えました。",
+    "queued": "待機中",
+    "queuedAt": "待機中 #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "デプロイのセクション"
+  },
+  "stages": {
+    "title": "デプロイのステージ",
+    "status": {
+      "pending": "保留中",
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "skipped": "スキップ",
+      "unknown": "不明"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "スクリーンショット",
+      "siteImage": "サイトの画像",
+      "card": "カード"
+    },
+    "captureFailed": "プレビューのキャプチャを開始できませんでした。",
+    "alt": "デプロイ {{id}} のプレビュー",
+    "noPreview": "プレビューなし",
+    "capturing": "キャプチャ中...",
+    "recapture": "再キャプチャ"
+  },
+  "compareView": {
+    "from": "変更前",
+    "to": "変更後",
+    "notTracked": "未追跡: {{fields}}",
+    "rollbackTriggered": "ロールバックを開始しました。",
+    "redeploying": "{{image}} を再デプロイしています。",
+    "running": "現在稼働中",
+    "started": "開始 {{date}}",
+    "rollingBack": "ロールバック中...",
+    "rollbackTo": "このビルドにロールバック"
+  },
+  "specForm": {
+    "keyRequired": "サービスキーは必須です",
+    "imageRequired": "ビルドタイプ \"image\" にはイメージ参照が必須です",
+    "composeRequired": "ビルドタイプ \"compose\" には Compose ファイルのパスが必須です",
+    "repoRequired": "リポジトリ URL は必須です",
+    "refRequired": "ブランチ、タグ、またはコミットは必須です",
+    "servicesRequired": "サービスが 1 つ以上必要です",
+    "duplicateKey": "サービスキーが重複しています",
+    "title": "複数のサービスをデプロイ",
+    "intro": "app.yaml 形式の services: マップを独立したビルドに展開します。すべてこのアプリに属します。",
+    "repoUrl": "リポジトリ URL",
+    "ref": "ブランチ、タグ、またはコミット",
+    "imagePrefix": "イメージ名のプレフィックス（任意）",
+    "addService": "サービスを追加",
+    "deploying": "デプロイ中...",
+    "deploy": "サービスをデプロイ",
+    "key": "サービスキー",
+    "buildType": "ビルドタイプ",
+    "port": "ポート（任意）",
+    "removeService": "サービスを削除",
+    "imageRef": "イメージ参照",
+    "domains": "ドメイン（任意、カンマ区切り）",
+    "placeholderNote": "上のサービスキーはプレースホルダーです。この compose ファイルで宣言された各サービスは、ファイル内の名前、ポート、ドメインを使って、このアプリの独立した実サービスになります。",
+    "composePath": "Compose ファイルのパス",
+    "dockerfilePath": "Dockerfile のパス（任意）",
+    "buildPath": "ビルドパス（任意）",
+    "triggered": "app_id {{id}} のデプロイを開始しました"
+  },
+  "strategyEditor": {
+    "replicasRequired": "レプリカ数は必須です",
+    "replicasWhole": "レプリカ数は整数にする必要があります",
+    "replicasMin": "レプリカ数は 1 以上にする必要があります",
+    "recreate": "再作成",
+    "blueGreen": "ブルーグリーン",
+    "rolling": "ローリング",
+    "saved": "デプロイ戦略を保存しました。",
+    "title": "デプロイ戦略",
+    "intro": "新しいデプロイの展開方法と、稼働し続けるレプリカ数です。",
+    "strategy": "戦略",
+    "replicas": "レプリカ",
+    "saving": "保存中...",
+    "save": "デプロイ戦略を保存"
+  },
+  "promotePlan": {
+    "untouched": "変更されないもの: {{list}}。値は表示されません。",
+    "anyway": "それでもプロモート",
+    "freeze": "デプロイ凍結",
+    "freezeActive": "凍結ウィンドウが有効です。",
+    "override": "凍結を無視する",
+    "reasonLabel": "凍結を無視する理由",
+    "reasonPlaceholder": "理由（デプロイに記録されます）",
+    "applyEnv_other": "環境変数キーの変更 {{count}} 件も適用する"
+  },
+  "list": {
+    "loading": "デプロイを読み込み中",
+    "loadMoreFailed": "追加で読み込めませんでした。",
+    "loadingShort": "読み込み中",
+    "retry": "再試行",
+    "loadMore": "さらに読み込む"
+  },
+  "comparePage": {
+    "emptyTitle": "比較する対象が選択されていません",
+    "emptyHint": "デプロイ履歴から 2 件（または 1 件と「現在と比較」）を選択してください。",
+    "back": "デプロイ履歴に戻る",
+    "comparing": "デプロイを比較中"
+  },
+  "indexPage": {
+    "title": "デプロイ履歴"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "成功",
+      "failed": "失敗",
+      "running": "実行中",
+      "held": "保留中 (凍結)",
+      "awaiting_approval": "承認待ち",
+      "superseded": "置き換え済み",
+      "queued": "待機中",
+      "canceled": "キャンセル済み",
+      "refused": "拒否",
+      "pending": "ノードが復帰するまで待機"
+    },
+    "compareCurrent": "現在のリリースと比較",
+    "compareCurrentHint": "公開中のリリースとの差分を表示",
+    "noDigest": "ダイジェスト未記録のため、イメージタグで再デプロイします",
+    "cancelDeploy": "デプロイをキャンセル",
+    "cancelRunningHint": "ビルドを停止します。配信中のリリースは変わりません",
+    "cancelQueuedHint": "キューから削除します",
+    "select": "比較するため {{title}} を選択",
+    "moreActions": "{{title}} のその他の操作"
   }
 }

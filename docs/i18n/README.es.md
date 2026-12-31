@@ -11,6 +11,7 @@ HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks 
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="Última versión"></a>
   <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Fórmula de Homebrew"></a>
   <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Servidor MCP de Levelrail en Glama" height="20"></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-glincker-levelrail-347f735c"><img src="https://mcp-index.tensorblock.co/v1/servers/github-glincker-levelrail-347f735c/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 <p>
   <a href="https://trendshift.io/repositories/281889?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-281889" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/281889/daily?language=Go" alt="glincker/levelrail on Trendshift" width="250" height="55"></a>
@@ -48,7 +49,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail es tu propia plataforma de autoalojamiento para apps, bases de datos, herramientas de IA y dominios.</strong><br />
 Instálalo en tu servidor, haz <code>git push</code> o elige una app de un clic, y estará en línea con HTTPS. Un único binario de Go de código abierto (Apache 2.0), que se maneja desde el panel, la CLI, la API, Terraform o MCP.</p>
 
-<p align="center">Más de 740 apps de un clic, 15 motores de base de datos, 282 herramientas MCP, unos 288 MiB de RAM en reposo (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), $0 por usuario</p>
+<p align="center">Más de 740 apps de un clic, 15 motores de base de datos, 282 herramientas MCP, 348 MiB de RAM en reposo, $0 por usuario</p>
 
 <table>
   <tr>
@@ -113,11 +114,9 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
-* Time machine: see what changed on the server and put it back after showing the plan
-* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
+* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -349,7 +348,7 @@ Do not write any token or password to a file or into this chat.
 | **[Cualquier nube, muchos servidores](../../docs/node-provisioning.md)** | Crea nodos en 6 nubes o une cualquier host Linux. Los agentes se conectan hacia fuera con mTLS, incluso detrás de NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[Observabilidad](../../docs/observability.md)** | Métricas, búsqueda de registros, monitores de uptime, alertas, ingesta OTLP y una página de estado sin una pila aparte | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[Suspensión en inactividad](../../docs/sleep-when-idle.md)** | Las apps inactivas no usan memoria ni CPU y despiertan con la siguiente petición | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Plano de control ligero](../../docs/performance.md)** | Un binario de Go con SQLite, que consume en reposo unos 288 MiB (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), para que tu memoria sea para tus apps | CLI, API HTTP, Terraform, OpenTofu |
+| **[Plano de control ligero](../../docs/performance.md)** | Un binario de Go con SQLite, que consume en reposo 348 MiB, para que tu memoria sea para tus apps | CLI, API HTTP, Terraform, OpenTofu |
 | **[Fácil de adoptar](../../docs/migrate-to-levelrail.md)** | Importadores y guías para la plataforma que usas hoy, [comparadas lado a lado](../../docs/comparison.md) | Coolify, Heroku, Vercel y más |
 | **Una sola edición** | Apache 2.0, sin plan de pago ni precio por usuario | |
 
@@ -479,7 +478,7 @@ v2.x. Levelrail funciona con los clústeres de Kubernetes y las cuentas de nube 
 
 ### ¿Es una alternativa a Coolify, Dokku o Dokploy?
 
-Resuelven el mismo problema: desplegar apps en tus propios servidores. Levelrail es un único binario de Go cuyo plano de control consume en reposo unos 288 MiB (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), e incluye bases de datos (copias de seguridad y ramas), entornos de vista previa, un agente multinodo y un servidor MCP. Lado a lado: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
+Resuelven el mismo problema: desplegar apps en tus propios servidores. Levelrail es un único binario de Go cuyo plano de control consume en reposo 348 MiB (v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28), e incluye bases de datos (copias de seguridad y ramas), entornos de vista previa, un agente multinodo y un servidor MCP. Lado a lado: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
 
 ### ¿Puede sustituir a Heroku, Vercel, Netlify o Railway?
 

@@ -10,10 +10,11 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/plugin/egress"
+	"github.com/glincker/levelrail/internal/plugin/egressproxy"
 )
 
 // fakeSidecar serves a denial tally on a short unix socket and counts reads.
-func fakeSidecar(t *testing.T, c *egress.Counters) (string, *int) {
+func fakeSidecar(t *testing.T, c *egressproxy.Counters) (string, *int) {
 	t.Helper()
 	dir, err := os.MkdirTemp("", "lrsc")
 	if err != nil {
@@ -41,7 +42,7 @@ func fakeSidecar(t *testing.T, c *egress.Counters) (string, *int) {
 func TestEgressDenialsReadsSidecarAndCaches(t *testing.T) {
 	h := newHarness(t)
 	h.m.cfg.EgressMode = EgressProxy
-	c := egress.NewCounters()
+	c := egressproxy.NewCounters()
 	c.Record("example", egress.ReasonHostNotListed)
 	c.Record("example", egress.ReasonHostNotListed)
 	c.Record("other", egress.ReasonBlockedAddr)

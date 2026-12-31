@@ -163,7 +163,8 @@
       "start": "das Starten einer gestoppten App",
       "stop": "das Stoppen der App",
       "pr_comment": "einen Pull-Request-Kommentar"
-    }
+    },
+    "fullRef": "Vollständige Image-Referenz"
   },
   "imageAutoUpdate": {
     "title": "Aktualisieren, wenn sich das Image ändert",
@@ -1336,5 +1337,189 @@
   "specResult": {
     "failed": "Fehlgeschlagen",
     "started": "Gestartet"
+  },
+  "cancelDialog": {
+    "title": "Dieses Deploy abbrechen?",
+    "running": "Stoppt den laufenden Build. Das Release, das gerade Traffic bedient, bleibt unverändert.",
+    "queued": "Entfernt dieses Deploy aus der Warteschlange.",
+    "keep": "Weiterlaufen lassen",
+    "toast": "Deploy abgebrochen.",
+    "pending": "Wird abgebrochen...",
+    "confirm": "Deploy abbrechen"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "Beim Deploy aus der Registry aufgelöst",
+      "AlreadyPinned": "Die deployte Referenz enthielt diesen Digest bereits",
+      "LocalBuild": "Image-ID des Images, das dieses Deploy gebaut hat",
+      "PullFailedUsingCached": "Die Registry war nicht erreichbar, daher wurde das lokal zwischengespeicherte Image deployt",
+      "Unresolved": "Weder die Registry noch der lokale Cache kannten dieses Tag; die Node löst es beim Start des Containers auf"
+    },
+    "noDigest": "kein Digest",
+    "unresolved": "nicht aufgelöst",
+    "cached": "aus Cache",
+    "serving": "Aktiv",
+    "mismatch": "Image weicht ab",
+    "runningInstead": "{{id}} läuft anstelle des deployten Images",
+    "unknown": "unbekannt"
+  },
+  "quickLinks": {
+    "logs": "Logs",
+    "logsDesc": "Live- und frühere Container-Ausgabe",
+    "metrics": "Metriken",
+    "metricsDesc": "CPU-, Speicher- und Netzwerknutzung",
+    "alerts": "Alarme",
+    "alertsDesc": "Benachrichtigungsregeln für diese App",
+    "history": "Deploy-Verlauf",
+    "historyDesc": "Jeder Versuch für diese App"
+  },
+  "buildStrain": {
+    "title": "Diese Node ist dauerhaft ausgelastet",
+    "detail": "Builds und Apps laufen auf dieser einen Node, daher konkurriert ein großer Build mit allem, was gerade Traffic bedient. Fügen Sie eine zweite Node hinzu, um die Last zu verteilen, und leiten Sie dann Builds auf deren Detailseite dorthin.",
+    "guide": "Anleitung zum Build-Routing lesen"
+  },
+  "repoBar": {
+    "private": "Privates Repository",
+    "select": "Branch auswählen",
+    "search": "Branches suchen...",
+    "change": "Ändern"
+  },
+  "deploymentNote": {
+    "blockedBy": "(blockiert durch <ref/>)",
+    "canceled": "Abgebrochen",
+    "canceledBy": "Abgebrochen von {{name}}",
+    "replacedBy": "Ersetzt durch <ref/>",
+    "supersededBy": "Ersetzt durch <ref/>. Ein neueres Deploy desselben Branches hat dieses ersetzt, bevor es gebaut wurde.",
+    "queued": "In der Warteschlange",
+    "queuedAt": "In der Warteschlange #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "Deploy-Bereiche"
+  },
+  "stages": {
+    "title": "Deploy-Phasen",
+    "status": {
+      "pending": "Ausstehend",
+      "running": "Läuft",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen",
+      "unknown": "Unbekannt"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "Screenshot",
+      "siteImage": "Website-Bild",
+      "card": "Karte"
+    },
+    "captureFailed": "Die Vorschau-Aufnahme konnte nicht gestartet werden.",
+    "alt": "Vorschau von Deployment {{id}}",
+    "noPreview": "Keine Vorschau",
+    "capturing": "Wird aufgenommen...",
+    "recapture": "Neu aufnehmen"
+  },
+  "compareView": {
+    "from": "Von",
+    "to": "Nach",
+    "notTracked": "Nicht erfasst: {{fields}}",
+    "rollbackTriggered": "Rollback ausgelöst.",
+    "redeploying": "{{image}} wird erneut bereitgestellt.",
+    "running": "Läuft aktuell",
+    "started": "Gestartet {{date}}",
+    "rollingBack": "Rollback läuft...",
+    "rollbackTo": "Auf diesen Build zurücksetzen"
+  },
+  "specForm": {
+    "keyRequired": "Dienstschlüssel ist erforderlich",
+    "imageRequired": "Für den Build-Typ \"image\" ist eine Image-Referenz erforderlich",
+    "composeRequired": "Für den Build-Typ \"compose\" ist der Pfad zur Compose-Datei erforderlich",
+    "repoRequired": "Die Repository-URL ist erforderlich",
+    "refRequired": "Branch, Tag oder Commit ist erforderlich",
+    "servicesRequired": "Mindestens ein Dienst ist erforderlich",
+    "duplicateKey": "Doppelter Dienstschlüssel",
+    "title": "Mehrere Dienste bereitstellen",
+    "intro": "Eine services:-Zuordnung im Stil von app.yaml in unabhängige Builds auffächern, alle unter dieser App.",
+    "repoUrl": "Repository-URL",
+    "ref": "Branch, Tag oder Commit",
+    "imagePrefix": "Präfix für Image-Namen (optional)",
+    "addService": "Dienst hinzufügen",
+    "deploying": "Wird bereitgestellt...",
+    "deploy": "Dienste bereitstellen",
+    "key": "Dienstschlüssel",
+    "buildType": "Build-Typ",
+    "port": "Port (optional)",
+    "removeService": "Dienst entfernen",
+    "imageRef": "Image-Referenz",
+    "domains": "Domains (optional, durch Kommas getrennt)",
+    "placeholderNote": "Der obige Dienstschlüssel ist ein Platzhalter: Jeder in dieser Compose-Datei deklarierte Dienst wird zu einem eigenen echten Dienst unter dieser App, mit Name, Port und Domains aus der Datei selbst.",
+    "composePath": "Pfad zur Compose-Datei",
+    "dockerfilePath": "Dockerfile-Pfad (optional)",
+    "buildPath": "Build-Pfad (optional)",
+    "triggered": "Deployment für app_id {{id}} ausgelöst"
+  },
+  "strategyEditor": {
+    "replicasRequired": "Replikate sind erforderlich",
+    "replicasWhole": "Replikate müssen eine ganze Zahl sein",
+    "replicasMin": "Es muss mindestens 1 Replikat sein",
+    "recreate": "Neu erstellen",
+    "blueGreen": "Blue-Green",
+    "rolling": "Rollierend",
+    "saved": "Deployment-Strategie gespeichert.",
+    "title": "Deployment-Strategie",
+    "intro": "Wie neue Deployments ausgerollt werden und wie viele Replikate laufen.",
+    "strategy": "Strategie",
+    "replicas": "Replikate",
+    "saving": "Wird gespeichert...",
+    "save": "Deployment-Strategie speichern"
+  },
+  "promotePlan": {
+    "untouched": "Unverändert: {{list}}. Werte werden nie angezeigt.",
+    "anyway": "Trotzdem hochstufen",
+    "freeze": "Deployment-Sperre",
+    "freezeActive": "Ein Sperrfenster ist aktiv.",
+    "override": "Sperre übergehen",
+    "reasonLabel": "Grund für das Übergehen der Sperre",
+    "reasonPlaceholder": "Grund (wird beim Deployment gespeichert)",
+    "applyEnv_one": "Auch die {{count}} Änderung an Umgebungsvariablen anwenden",
+    "applyEnv_other": "Auch die {{count}} Änderungen an Umgebungsvariablen anwenden"
+  },
+  "list": {
+    "loading": "Deployments werden geladen",
+    "loadMoreFailed": "Weitere konnten nicht geladen werden.",
+    "loadingShort": "Wird geladen",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden"
+  },
+  "comparePage": {
+    "emptyTitle": "Nichts zum Vergleichen ausgewählt",
+    "emptyHint": "Wählen Sie zwei Deployments (oder eines und „mit aktuellem vergleichen“) aus dem Deployment-Verlauf.",
+    "back": "Zurück zum Deployment-Verlauf",
+    "comparing": "Deployments werden verglichen"
+  },
+  "indexPage": {
+    "title": "Deployment-Verlauf"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "running": "Läuft",
+      "held": "Angehalten (eingefroren)",
+      "awaiting_approval": "Wartet auf Freigabe",
+      "superseded": "Überholt",
+      "queued": "In Warteschlange",
+      "canceled": "Abgebrochen",
+      "refused": "Abgelehnt",
+      "pending": "Wartet, bis der Knoten zurück ist"
+    },
+    "compareCurrent": "Mit aktuellem vergleichen",
+    "compareCurrentHint": "Änderungen gegenüber dem Live-Release ansehen",
+    "noDigest": "Kein Digest erfasst: erneuter Deploy per Image-Tag",
+    "cancelDeploy": "Deploy abbrechen",
+    "cancelRunningHint": "Stoppt den Build; das laufende Release bleibt unverändert",
+    "cancelQueuedHint": "Entfernt ihn aus der Warteschlange",
+    "select": "{{title}} zum Vergleichen auswählen",
+    "moreActions": "Weitere Aktionen für {{title}}"
   }
 }

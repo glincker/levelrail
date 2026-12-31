@@ -24,7 +24,7 @@ export const SSH_HOST_KEY_STEP_UP: StepUpScope = {
 const hostKeyKey = (id: string) =>
   [...nodeKeys.detail(id), 'ssh-host-key'] as const
 
-async function parseError(res: Response): Promise<never> {
+export async function parseError(res: Response): Promise<never> {
   const body = (await res.json().catch(() => null)) as {
     error?: string
     code?: string

@@ -37,6 +37,7 @@ func userDirs(lookupEnv func(string) (string, bool)) (home, cwd string) {
 
 func agentsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s agents guide [--json]
   %[1]s agents skills list
   %[1]s agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
   %[1]s agents doctor [client] [--api-url URL] [--token TOKEN] [--profile NAME] [--json]
@@ -205,6 +206,8 @@ func runAgents(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		sub = args[0]
 	}
 	switch sub {
+	case "guide":
+		return runAgentsGuide(prog, args[1:], stdout, stderr)
 	case "skills":
 		return runAgentsSkills(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":

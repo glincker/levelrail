@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Display } from '@/components/ui/typography'
 import { createFileRoute } from '@tanstack/react-router'
 import { AlertRulesPanel } from '../../../components/AlertRulesPanel'
@@ -26,6 +27,7 @@ export const Route = createFileRoute('/apps/$name/alerts')({
 })
 
 function AlertsSection() {
+  const { t } = useTranslation('settings')
   const { name } = Route.useParams()
   const { data: app } = useApp(name)
 
@@ -37,12 +39,9 @@ function AlertsSection() {
       <DeployNotifyTargetsPanel appName={name} />
       <section className="space-y-3">
         <Display as="h2" size="section">
-          Alert history
+          {t('appAlerts.history')}{' '}
         </Display>
-        <p className="text-xs text-muted-foreground">
-          Every firing and resolution for this app, and whether its notification
-          was sent, silenced, grouped, inhibited or failed.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('appAlerts.hint')}</p>
         <AlertHistoryTable app={name} />
       </section>
     </div>

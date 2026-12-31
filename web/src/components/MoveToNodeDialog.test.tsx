@@ -8,6 +8,7 @@ import nodesEn from '../locales/en/nodes.json'
 import nodeMoveEn from '../locales/en/nodeMove.json'
 import connectSetupEn from '../locales/en/connectSetup.json'
 import liftMoveEn from '../locales/en/liftMove.json'
+import setupLinksEn from '../locales/en/setupLinks.json'
 import { MoveToNodeDialog } from './MoveToNodeDialog'
 import type { NodeResource } from '../types/nodeDetail'
 import type { MovePreview, NodeMove } from '../types/nodeMoves'
@@ -16,7 +17,7 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'nodeMove', 'connectSetup', 'liftMove'],
+  ns: ['nodes', 'nodeMove', 'connectSetup', 'liftMove', 'setupLinks'],
   defaultNS: 'nodes',
   resources: {
     en: {
@@ -24,6 +25,7 @@ void i18next.use(initReactI18next).init({
       nodeMove: nodeMoveEn,
       connectSetup: connectSetupEn,
       liftMove: liftMoveEn,
+      setupLinks: setupLinksEn,
     },
   },
   interpolation: { escapeValue: false },
@@ -187,6 +189,10 @@ describe('MoveToNodeDialog', () => {
     expect(
       await screen.findByText(/no other nodes to move this to/i),
     ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Add a server' })).toHaveAttribute(
+      'href',
+      '/nodes',
+    )
   })
 
   it('submits automatic placement by default', async () => {

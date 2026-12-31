@@ -37,7 +37,7 @@ type cloneJournal interface {
 }
 
 const (
-	cloneNotePrefix = "clone into new database "
+	cloneNotePrefix = store.PITRCloneNotePrefix
 	clonePreparing  = "preparing"
 	cloneFilling    = "filling"
 )

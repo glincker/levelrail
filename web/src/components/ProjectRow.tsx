@@ -36,6 +36,7 @@ export function ProjectRow({
   pinned?: boolean
   onTogglePin?: (id: string) => void
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation('common')
   const PinIcon = pinned ? PinGlassIcon : PinGlassOutlineIcon
   return (
@@ -78,7 +79,7 @@ export function ProjectRow({
         ) : null}
         <Link to="/projects/$id" params={{ id: project.id }}>
           <Button type="button" variant="outline" size="sm">
-            View
+            {tp('more.view')}
             <ChevronRightGlassIcon className="size-5" aria-hidden="true" />
           </Button>
         </Link>

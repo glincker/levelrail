@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Fixed paths inside the step container.
@@ -163,10 +165,10 @@ type SandboxSpec struct {
 }
 
 var (
-	imageDigestRe   = regexp.MustCompile(`^[a-z0-9][a-z0-9._/:-]*@sha256:[a-f0-9]{64}$`)
+	imageDigestRe   = lazyre.New(`^[a-z0-9][a-z0-9._/:-]*@sha256:[a-f0-9]{64}$`)
 	userRe          = regexp.MustCompile(`^[1-9][0-9]*:[1-9][0-9]*$`)
 	envNameRe       = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
-	containerNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,62}$`)
+	containerNameRe = lazyre.New(`^[a-z0-9][a-z0-9_.-]{0,62}$`)
 	secretNameRe    = regexp.MustCompile(`SECRET|TOKEN|PASSWORD|PASSPHRASE|PRIVATE|ACCESS_KEY|API_KEY|CREDENTIAL`)
 )
 

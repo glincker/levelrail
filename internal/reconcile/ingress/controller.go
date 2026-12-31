@@ -1514,6 +1514,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain auth gates: %w", err)
 	}
 	attachPreviewGuests(routes, wakeRoutes, c.previewGuestGates(ctx))
+	keyGates, err := c.appKeyGates(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list domain key gates: %w", err)
+	}
+	routes, wakeRoutes = attachAppKeys(routes, keyGates), attachWakeAppKeys(wakeRoutes, keyGates)
 	wakeRoutes = c.applyAsleepPolicies(ctx, wakeRoutes, asleepAccess{basicAuth: authByDomain, waf: wafByDomain, hidden: hiddenByDomain}, settings, tlsCertOverrides)
 
 	var staticRoutes []ingress.StaticRoute
@@ -1585,6 +1590,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 
 	staticRoutes = append(staticRoutes, c.staticCandidateRoutes(ctx, claimedHosts)...)
+	staticRoutes = dropKeyedStatic(staticRoutes, keyGates)
 
 	// Platform primary domain (store.IngressSettings.PrimaryDomain): one
 	// more reverse-proxy route to the control plane's own dashboard,

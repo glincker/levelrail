@@ -5,6 +5,11 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { StatusPage } from './StatusPage'
+import i18next from 'i18next'
+import { I18nextProvider } from 'react-i18next'
+import attentionEn from '@/locales/en/attention.json'
+import commonEn from '@/locales/en/common.json'
+import dashboardEn from '@/locales/en/dashboard.json'
 import type { AttentionItem } from '@/lib/attention'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -73,12 +78,25 @@ const items: AttentionItem[] = [
   },
 ]
 
-function renderPage() {
-  render(
+// Only for tests that read real text, the rest assert on keys.
+const englishI18n = i18next.createInstance()
+void englishI18n.init({
+  lng: 'en',
+  ns: ['attention', 'common', 'dashboard'],
+  defaultNS: 'common',
+  resources: {
+    en: { attention: attentionEn, common: commonEn, dashboard: dashboardEn },
+  },
+  interpolation: { escapeValue: false },
+})
+
+function renderPage(i18n?: typeof englishI18n) {
+  const page = (
     <QueryClientProvider client={createTestQueryClient()}>
       <StatusPage />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+  render(i18n ? <I18nextProvider i18n={i18n}>{page}</I18nextProvider> : page)
 }
 
 describe('StatusPage', () => {
@@ -166,7 +184,7 @@ describe('StatusPage', () => {
 
   it('renders items with severity and uniquely named actions', async () => {
     useAttentionItems.mockReturnValue({ items, isLoading: false })
-    renderPage()
+    renderPage(englishI18n)
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByText('critical')).toBeInTheDocument()
     expect(

@@ -197,5 +197,17 @@
     "save": "Salvar token",
     "saving": "Salvando...",
     "saved": "Token salvo."
+  },
+  "sourceRows": {
+    "connectPrompt": "Conecte o {{name}} para escolher um repositório.",
+    "connect": "Conectar",
+    "project": "Projeto",
+    "branch": "Branch",
+    "selectBranch": "Selecione uma branch",
+    "searchBranches": "Buscar branches...",
+    "noBranchListing": "Esta conexão do GitLab não permite listar branches, então este é um campo de texto preenchido com a branch padrão do projeto.",
+    "pasteUrl": "Cole a URL de um repositório",
+    "deployToken": "Token de implantação (opcional, para repositório privado)",
+    "pat": "Token de acesso pessoal"
   }
 }

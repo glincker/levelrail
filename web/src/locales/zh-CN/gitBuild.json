@@ -319,5 +319,15 @@
     "settings": "GitHub 设置",
     "search": "查找文件夹",
     "empty": "此处没有文件夹。"
+  },
+  "failureView": {
+    "loading": "正在加载失败详情",
+    "none": "此部署没有记录到失败。",
+    "title": "部署失败",
+    "failedAt": "（在 {{step}} 失败）",
+    "retryable": "重试可能会成功。",
+    "notRetryable": "在修复之前重试无效。",
+    "docs": "阅读文档",
+    "logExcerpt": "日志摘录"
   }
 }

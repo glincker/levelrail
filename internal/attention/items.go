@@ -606,7 +606,7 @@ func deviceLoginResolvedItems(resolved []apiclient.DeviceActivity, now time.Time
 		} else {
 			detail += " was denied"
 		}
-		detail += ", " + ago(now.Sub(d.ExpiresAt)) + " ago. Run levelrail-cli auth login --device again if you still need it"
+		detail += ", " + ago(now.Sub(d.ExpiresAt)) + " ago. Run " + ClientCommand + " auth login --device again if you still need it"
 		it := newItem(Info, KindDeviceLoginResolved, name, detail)
 		it.ID = KindDeviceLoginResolved + ":" + d.ID + ":" + d.State
 		it.Params = map[string]string{"state": d.State, "audit_path": d.AuditPath}

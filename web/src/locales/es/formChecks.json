@@ -138,5 +138,11 @@
         "apexNs": "Los registros NS de la raíz de la zona no se pueden editar."
       }
     }
-  }
+  },
+  "cronFields": "La expresión cron necesita 5 campos: minuto hora día-del-mes mes día-de-la-semana",
+  "time": "Introduce una hora válida",
+  "backupTarget": "Elige un destino de copias",
+  "retention": "La retención debe ser un número entero, 0 o más",
+  "keyRequired": "La clave es obligatoria",
+  "duplicateKey": "Clave duplicada"
 }

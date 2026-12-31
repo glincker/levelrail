@@ -56,6 +56,9 @@ export function useAttentionItems() {
     ...opts('deploys'),
   })
   const { t } = useTranslation('attention', { useSuspense: false })
+  useTranslation(['attentionList', 'certStatus', 'statusText'], {
+    useSuspense: false,
+  })
   const now = useNow(NOW_TICK_MS)
 
   const diskFloors = useDiskFloors()

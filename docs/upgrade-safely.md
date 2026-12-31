@@ -85,17 +85,6 @@ These versions can refuse every upgrade with `the restored copy differs from the
 3. Upgrade once. The backup is still taken and kept as the restore point.
 4. When the new version is healthy, turn the check back on.
 
-## Upgrading to 2.1.6
-
-Database migrations only add. Check these before you upgrade:
-
-- `volumes rm` needs `--yes` when it is not run in a terminal. Other commands that ask y/N also refuse an answer from a pipe, so add `--yes` in scripts.
-- `apps git-source deploy` now waits for the deploy, and failed CLI commands exit non-zero. See [Changes for scripts](#changes-for-scripts).
-- DNS and ping monitors refuse hostnames that resolve to internal addresses. The default accepted status range for HTTP monitors is `200-399`.
-- The `vm` commands are on by default. `APP_VM_ENABLED=off` turns them off. `APP_VM_EXPERIMENTAL` now only controls the build node.
-- Restore and delete approvals filed before the upgrade are refused with 409. File them again.
-- Agent tokens are now held for approval on six more routes: saving, editing and planning in the time machine, queue retry, policy exceptions and client certificates.
-
 ## Changes for scripts
 
 `levelrail-cli volumes rm` now asks before it destroys a volume. Scripts and CI jobs must add `--yes`, or the command refuses and removes nothing.

@@ -4,8 +4,9 @@ import (
 	"errors"
 	"net/url"
 	"path"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // StackSync is the opt-in git source of a stack. Apply, prune and deploy on
@@ -28,9 +29,9 @@ type StackSync struct {
 const MaxSyncIntervalSeconds = 86400
 
 var (
-	syncBranchRe = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,200}$`)
-	syncCredRe   = regexp.MustCompile(`^app:[a-z0-9][a-z0-9-]{0,62}$`)
-	syncSCPRe    = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}@[A-Za-z0-9.-]{1,253}:[A-Za-z0-9._/~-]{1,512}$`)
+	syncBranchRe = lazyre.New(`^[A-Za-z0-9._/-]{1,200}$`)
+	syncCredRe   = lazyre.New(`^app:[a-z0-9][a-z0-9-]{0,62}$`)
+	syncSCPRe    = lazyre.New(`^[A-Za-z0-9._-]{1,64}@[A-Za-z0-9.-]{1,253}:[A-Za-z0-9._/~-]{1,512}$`)
 )
 
 // Validate returns the stable code and reason for the first invalid field.

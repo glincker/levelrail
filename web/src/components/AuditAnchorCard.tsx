@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -147,11 +148,14 @@ function AnchorTools() {
 
 export function AuditAnchorCard() {
   const { t } = useTranslation('auditLog')
-  const { data, error } = useQuery(auditAnchorStatusQueryOptions())
+  const { data, error, refetch } = useQuery(auditAnchorStatusQueryOptions())
   const { data: key } = useQuery(auditAnchorKeyQueryOptions())
 
   if (error instanceof ApiError && [403, 404].includes(error.status)) {
     return null
+  }
+  if (error && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
   if (!data) return null
 

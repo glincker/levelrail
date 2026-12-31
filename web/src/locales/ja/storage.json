@@ -122,5 +122,40 @@
     "noLines": "この期間にアーカイブされた行はありません。",
     "saved": "保存した行数: {{count}}",
     "tooLarge": "この期間は {{size}} を超えています。短い期間を選んでください。"
+  },
+  "archiveRuns": {
+    "allApps": "すべてのアプリ",
+    "summary": "{{lines}} 行、{{objects}} オブジェクト、{{size}}",
+    "heading": "指定期間を今すぐダンプ",
+    "started": "ダンプを開始しました。",
+    "destination": "保存先",
+    "from": "開始",
+    "to": "終了",
+    "starting": "開始中...",
+    "dumpNow": "今すぐダンプ",
+    "recent": "最近のアーカイブ実行",
+    "none": "アーカイブの実行はまだありません。"
+  },
+  "archivePolicy": {
+    "saved": "ログアーカイブポリシーを保存しました。",
+    "destination": "保存先",
+    "chooseDestination": "保存先を選択",
+    "shipEvery": "送信間隔",
+    "keepDays": "保持期間（日）",
+    "forever": "0 はオブジェクトを無期限に保持します。",
+    "enabled": "有効",
+    "lastFailed": "前回の実行は失敗しました",
+    "lastSuccess": "前回成功したアーカイブ: {{time}}",
+    "update": "ポリシーを更新",
+    "start": "アーカイブを開始",
+    "stop": "アーカイブを停止",
+    "removed": "ログアーカイブポリシーを削除しました。",
+    "notConfigured": "このサーバーではログアーカイブが設定されていません",
+    "loadError": "ログアーカイブの設定を読み込めませんでした",
+    "setKey": "APP_MASTER_KEY を設定してコントロールプレーンを再起動すると、オブジェクトストレージを接続できます。",
+    "unknownError": "不明なエラー",
+    "noDestination": "ストレージの保存先がまだありません",
+    "connectBucket": "設定のストレージ保存先でバケットを接続してから、ここで {{scope}} のログをアーカイブしてください。",
+    "schedule": "{{scope}} のアーカイブスケジュール"
   }
 }

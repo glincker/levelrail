@@ -32,8 +32,8 @@ import {
 import { PreviewEnvExcludeRow } from './PreviewEnvExcludeRow'
 
 const previewEnvOverrideSchema = z.object({
-  key: z.string().trim().min(1, 'Key is required'),
-  value: z.string().min(1, 'Value is required'),
+  key: z.string().trim().min(1, 'overrideForm.keyRequired'),
+  value: z.string().min(1, 'overrideForm.valueRequired'),
 })
 
 type PreviewEnvOverrideFormValues = z.infer<typeof previewEnvOverrideSchema>
@@ -74,7 +74,7 @@ export function PreviewEnvOverridesEditor({
       {
         onSuccess: () => {
           reset({ key: '', value: '' })
-          toast.add({ title: 'Preview env override saved.', type: 'success' })
+          toast.add({ title: t('previewOverrides.saved'), type: 'success' })
         },
       },
     )
@@ -87,13 +87,9 @@ export function PreviewEnvOverridesEditor({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <GitBranchGlassIcon className="size-5" />
-          Preview env overrides
+          {t('previewOverrides.title')}
         </CardTitle>
-        <CardDescription>
-          Replaces one env var&apos;s value only when a preview environment is
-          created for a pull request, never touching this app&apos;s own running
-          deploy. Every other env var still inherits normally.
-        </CardDescription>
+        <CardDescription>{t('previewOverrides.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {entries.length > 0 ? (
@@ -116,7 +112,7 @@ export function PreviewEnvOverridesEditor({
                     clearOverride.reset()
                     setRemoving(key)
                   }}
-                  aria-label={`Remove ${key}`}
+                  aria-label={t('previewOverrides.removeAria', { key })}
                 >
                   <TrashGlassIcon className="size-5 text-muted-foreground" />
                 </Button>
@@ -131,7 +127,9 @@ export function PreviewEnvOverridesEditor({
         >
           <FieldGroup className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
             <Field>
-              <FieldLabel htmlFor="preview-env-key">Env var</FieldLabel>
+              <FieldLabel htmlFor="preview-env-key">
+                {t('overrideForm.envVar')}
+              </FieldLabel>
               <Input
                 id="preview-env-key"
                 className="font-mono"
@@ -145,13 +143,15 @@ export function PreviewEnvOverridesEditor({
               <FieldProblem problem={keyProblem} />
               <FieldError
                 errors={
-                  formState.errors.key ? [formState.errors.key] : undefined
+                  formState.errors.key?.message
+                    ? [{ message: t(formState.errors.key.message) }]
+                    : undefined
                 }
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="preview-env-value">
-                Preview-only value
+                {t('previewOverrides.value')}
               </FieldLabel>
               <Input
                 id="preview-env-value"
@@ -162,7 +162,9 @@ export function PreviewEnvOverridesEditor({
               />
               <FieldError
                 errors={
-                  formState.errors.value ? [formState.errors.value] : undefined
+                  formState.errors.value?.message
+                    ? [{ message: t(formState.errors.value.message) }]
+                    : undefined
                 }
               />
             </Field>
@@ -172,7 +174,9 @@ export function PreviewEnvOverridesEditor({
               className="justify-self-start sm:mt-7"
               disabled={setOverride.isPending || keyProblem !== null}
             >
-              {setOverride.isPending ? 'Saving...' : 'Save'}
+              {setOverride.isPending
+                ? t('overrideForm.saving')
+                : t('overrideForm.save')}
             </Button>
           </FieldGroup>
           <EnvOverrideWarnings warnings={setOverride.data?.warnings} />

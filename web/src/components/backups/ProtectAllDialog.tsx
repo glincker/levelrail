@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -320,9 +321,10 @@ export function ProtectAllDialog({
                 {t('protectAll.plan')}
               </h3>
               {plan.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {plan.error.message}
-                </p>
+                <LoadError
+                  error={plan.error}
+                  onRetry={() => void plan.refetch()}
+                />
               ) : plan.isPending ? (
                 <p className="text-sm text-muted-foreground">
                   {t('protectAll.planning')}

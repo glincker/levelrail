@@ -1,0 +1,7 @@
+{
+  "title": "Warum Deploys fehlschlagen",
+  "total": "{{count}} fehlgeschlagene Deploys in diesem Zeitraum.",
+  "truncated": "Nur die neuesten Fehlschläge werden gezählt.",
+  "other": "Sonstige",
+  "loadError": "Die Fehlerursachen konnten nicht geladen werden."
+}

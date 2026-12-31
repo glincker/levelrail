@@ -92,9 +92,14 @@ export function rotatePlanQueryOptions(
   return queryOptions({
     queryKey: tlsRotateKeys.plan(selection ?? {}, uploads),
     enabled: selection !== null,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await ensureOk(
-        await sendJSON(`${BASE}/plan`, 'POST', { ...selection, uploads }),
+        await fetch(`${BASE}/plan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...selection, uploads }),
+          signal,
+        }),
         'plan rotation',
       )
       return (await res.json()) as RotatePlan

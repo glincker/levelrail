@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import type { Control, UseFormRegister } from 'react-hook-form'
 import { z } from 'zod'
@@ -47,7 +48,10 @@ const buildTypeValues = [
 
 const serviceSchema = z
   .object({
-    key: z.string().trim().min(1, 'Service key is required'),
+    key: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('deploys:specForm.keyRequired') }),
     buildType: z.enum(buildTypeValues),
     buildPath: z.string().trim(),
     buildImage: z.string().trim(),
@@ -58,14 +62,14 @@ const serviceSchema = z
     if (data.buildType === 'image' && !data.buildImage) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Image reference is required for build type "image"',
+        message: i18n.t('deploys:specForm.imageRequired'),
         path: ['buildImage'],
       })
     }
     if (data.buildType === 'compose' && !data.buildPath) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Compose file path is required for build type "compose"',
+        message: i18n.t('deploys:specForm.composeRequired'),
         path: ['buildPath'],
       })
     }
@@ -73,10 +77,18 @@ const serviceSchema = z
 
 const deploySpecSchema = z
   .object({
-    repoUrl: z.string().trim().min(1, 'Repository URL is required'),
-    ref: z.string().trim().min(1, 'Branch, tag, or commit is required'),
+    repoUrl: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('deploys:specForm.repoRequired') }),
+    ref: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t('deploys:specForm.refRequired') }),
     imageRepoBase: z.string().trim(),
-    services: z.array(serviceSchema).min(1, 'At least one service is required'),
+    services: z
+      .array(serviceSchema)
+      .min(1, { error: () => i18n.t('deploys:specForm.servicesRequired') }),
   })
   .superRefine((data, ctx) => {
     const seen = new Set<string>()
@@ -85,7 +97,7 @@ const deploySpecSchema = z
       if (key && seen.has(key)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Duplicate service key',
+          message: i18n.t('deploys:specForm.duplicateKey'),
           path: ['services', index, 'key'],
         })
       }
@@ -110,6 +122,7 @@ const emptyService = {
 // resources are deliberately not collected here, only build config, port,
 // and domains, the common case.
 export function DeploySpecForm({ appName }: { appName: string }) {
+  const { t } = useTranslation('deploys')
   const deploySpec = useDeploySpec(appName)
   const { register, control, handleSubmit, formState, reset } =
     useForm<DeploySpecFormValues>({
@@ -164,12 +177,9 @@ export function DeploySpecForm({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <RocketGlassIcon className="size-5" />
-          Deploy multiple services
+          {t('specForm.title')}
         </CardTitle>
-        <CardDescription>
-          Fan an app.yaml-style services: map out into independent builds, all
-          under this app.
-        </CardDescription>
+        <CardDescription>{t('specForm.intro')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -181,7 +191,7 @@ export function DeploySpecForm({ appName }: { appName: string }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Field className="flex-[2]">
               <FieldLabel htmlFor="deploy-spec-repo-url">
-                Repository URL
+                {t('specForm.repoUrl')}
               </FieldLabel>
               <Input
                 id="deploy-spec-repo-url"
@@ -202,7 +212,7 @@ export function DeploySpecForm({ appName }: { appName: string }) {
             </Field>
             <Field className="flex-1">
               <FieldLabel htmlFor="deploy-spec-ref">
-                Branch, tag, or commit
+                {t('specForm.ref')}
               </FieldLabel>
               <Input
                 id="deploy-spec-ref"
@@ -221,7 +231,7 @@ export function DeploySpecForm({ appName }: { appName: string }) {
             </Field>
             <Field className="flex-1">
               <FieldLabel htmlFor="deploy-spec-image-repo-base">
-                Image name prefix (optional)
+                {t('specForm.imagePrefix')}
               </FieldLabel>
               <Input
                 id="deploy-spec-image-repo-base"
@@ -263,10 +273,12 @@ export function DeploySpecForm({ appName }: { appName: string }) {
               disabled={deploySpec.isPending}
             >
               <PlusGlassIcon className="size-5" data-icon="inline-start" />
-              Add service
+              {t('specForm.addService')}
             </Button>
             <Button type="submit" disabled={deploySpec.isPending}>
-              {deploySpec.isPending ? 'Deploying...' : 'Deploy services'}
+              {deploySpec.isPending
+                ? t('specForm.deploying')
+                : t('specForm.deploy')}
             </Button>
           </div>
         </form>
@@ -305,6 +317,7 @@ function ServiceRow({
   onRemove?: () => void
   disabled: boolean
 }) {
+  const { t } = useTranslation('deploys')
   const buildType = useWatch({ control, name: `services.${index}.buildType` })
 
   return (
@@ -312,7 +325,7 @@ function ServiceRow({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <Field className="flex-1">
           <FieldLabel htmlFor={`deploy-spec-key-${index}`}>
-            Service key
+            {t('specForm.key')}
           </FieldLabel>
           <Input
             id={`deploy-spec-key-${index}`}
@@ -327,7 +340,7 @@ function ServiceRow({
         </Field>
         <Field className="flex-1">
           <FieldLabel htmlFor={`deploy-spec-build-type-${index}`}>
-            Build type
+            {t('specForm.buildType')}
           </FieldLabel>
           <Controller
             control={control}
@@ -351,7 +364,7 @@ function ServiceRow({
         {buildType === 'compose' ? null : (
           <Field className="flex-1">
             <FieldLabel htmlFor={`deploy-spec-port-${index}`}>
-              Port (optional)
+              {t('specForm.port')}
             </FieldLabel>
             <Input
               id={`deploy-spec-port-${index}`}
@@ -370,7 +383,7 @@ function ServiceRow({
             className="mt-6 shrink-0 text-muted-foreground"
             onClick={onRemove}
             disabled={disabled}
-            aria-label="Remove service"
+            aria-label={t('specForm.removeService')}
           >
             <TrashGlassIcon className="size-5" />
           </Button>
@@ -380,7 +393,7 @@ function ServiceRow({
         {buildType === 'image' ? (
           <Field className="flex-1">
             <FieldLabel htmlFor={`deploy-spec-build-image-${index}`}>
-              Image reference
+              {t('specForm.imageRef')}
             </FieldLabel>
             <Input
               id={`deploy-spec-build-image-${index}`}
@@ -398,7 +411,7 @@ function ServiceRow({
         ) : (
           <Field className="flex-1">
             <FieldLabel htmlFor={`deploy-spec-build-path-${index}`}>
-              {buildPathLabel(buildType)}
+              {t(buildPathLabelKey(buildType))}
             </FieldLabel>
             <Input
               id={`deploy-spec-build-path-${index}`}
@@ -421,7 +434,7 @@ function ServiceRow({
         {buildType === 'compose' ? null : (
           <Field className="flex-1">
             <FieldLabel htmlFor={`deploy-spec-domains-${index}`}>
-              Domains (optional, comma-separated)
+              {t('specForm.domains')}
             </FieldLabel>
             <Input
               id={`deploy-spec-domains-${index}`}
@@ -436,19 +449,17 @@ function ServiceRow({
       </div>
       {buildType === 'compose' ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          The service key above is a placeholder: every service this compose
-          file declares becomes its own real service under this app, using its
-          own name, port, and domains from the file itself.
+          {t('specForm.placeholderNote')}
         </p>
       ) : null}
     </div>
   )
 }
 
-function buildPathLabel(buildType: (typeof buildTypeValues)[number]): string {
-  if (buildType === 'compose') return 'Compose file path'
-  if (buildType === 'dockerfile') return 'Dockerfile path (optional)'
-  return 'Build path (optional)'
+function buildPathLabelKey(buildType: (typeof buildTypeValues)[number]) {
+  if (buildType === 'compose') return 'specForm.composePath'
+  if (buildType === 'dockerfile') return 'specForm.dockerfilePath'
+  return 'specForm.buildPath'
 }
 
 function DeploySpecResultSummary({ result }: { result: DeploySpecResult }) {
@@ -456,7 +467,7 @@ function DeploySpecResultSummary({ result }: { result: DeploySpecResult }) {
   return (
     <div className="mt-3 space-y-2 rounded-md border border-border p-3">
       <p className="text-sm font-medium text-foreground">
-        Deploy triggered for app_id {result.app_id}
+        {t('specForm.triggered', { id: result.app_id })}
       </p>
       <ul className="space-y-1">
         {result.services.map((s) => (

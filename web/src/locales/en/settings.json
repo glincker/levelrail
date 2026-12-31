@@ -1464,7 +1464,24 @@
       "title": "Disable the built-in registry?",
       "body": "Apps can no longer push to or pull from it. Re-enabling creates a new password, so existing docker logins stop working.",
       "action": "Disable registry"
-    }
+    },
+    "running": "Running",
+    "error": "Error",
+    "stopped": "Stopped",
+    "hostRequired": "A hostname is required to enable the built-in registry.",
+    "saved": "Registry settings saved.",
+    "disabledToast": "Registry disabled.",
+    "intro": "Runs the registry container and routes it through the configured host.",
+    "enabledLabel": "Container registry enabled",
+    "host": "Host",
+    "hostHint": "For a single node, any hostname that resolves to this machine works. For multi-node, use a WireGuard mesh-resolvable name so every node can reach it.",
+    "credentials": "Username: <code>{{username}}</code>. Password was shown once when the registry was first enabled. Disable and re-enable to generate a new one.",
+    "copyNow": "Copy this password now.",
+    "notShownAgain": "It will not be shown again.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "disable": "Disable",
+    "disabling": "Disabling..."
   },
   "backupCopies": {
     "title": "Second destination",
@@ -1814,6 +1831,10 @@
     }
   },
   "accountPage": {
+    "userAccountRequired": {
+      "title": "Sign in with a user account",
+      "body": "Two-factor, passkeys and password settings need a user account. A sign-in link session cannot change them."
+    },
     "title": "Account",
     "profile": {
       "emailVerified": "Verified",
@@ -2959,6 +2980,24 @@
     "empty": {
       "title": "No storage destinations",
       "description": "Connect AWS S3, Cloudflare R2, Backblaze B2, MinIO, Wasabi, any S3-compatible bucket, or an enrolled node to store backups, archives and dumps."
+    },
+    "testFailed": "\"{{name}}\" could not be tested.",
+    "testing": "Testing...",
+    "testButton": "Test",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "This removes the connection. Objects already in the bucket are not deleted. Log archive policies using it must be removed first.",
+    "cancel": "Cancel",
+    "disconnected": "\"{{name}}\" disconnected.",
+    "deleting": "Deleting...",
+    "columnName": "Name",
+    "columnProvider": "Provider",
+    "columnBucket": "Bucket",
+    "columnRegion": "Region / endpoint",
+    "columnPolicies": "Archive policies",
+    "probe": {
+      "ok": "ok",
+      "failed": "failed"
     }
   },
   "controlPlaneDrKeygen": {
@@ -4138,5 +4177,86 @@
     "failed": "Saved, but {{name}} failed its test",
     "retry": "Test again",
     "close": "Close"
+  },
+  "createStorage": {
+    "connected": "Storage destination \"{{name}}\" connected.",
+    "addButton": "Add destination",
+    "title": "Add storage destination",
+    "subtitle": "An S3-compatible bucket for log archives and backups. Credentials are encrypted and never shown again.",
+    "name": "Name",
+    "namePlaceholder": "e.g. log-archive",
+    "bucket": "Bucket",
+    "endpointBecomes": "The endpoint becomes https://<account-id>.r2.cloudflarestorage.com.",
+    "endpoint": "Endpoint",
+    "privateEndpoints": "Endpoints on private networks are blocked unless the control plane sets APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.",
+    "region": "Region",
+    "notConfiguredTitle": "Storage is not configured on this server",
+    "notConfiguredBody": "Set APP_MASTER_KEY and restart the control plane so credentials can be encrypted.",
+    "optional": "(optional)",
+    "virtualHosted": "Use virtual-hosted addressing instead of path style",
+    "testFirst": "Test the connection before saving (writes and deletes a probe object)",
+    "connecting": "Connecting...",
+    "connect": "Connect",
+    "cancel": "Cancel"
+  },
+  "githubCard": {
+    "connected": "Connected",
+    "disconnectTitle": "Disconnect GitHub App?",
+    "disconnectBody": "This stops this control plane from using the App to list repositories or branches. It does not delete or uninstall the App on GitHub itself; remove it from github.com/settings/apps if you want it gone entirely.",
+    "disconnected": "GitHub App disconnected.",
+    "disconnectFailed": "Could not disconnect the GitHub App.",
+    "accounts": "Connected accounts",
+    "accountsFailed": "Could not load connected accounts.",
+    "noAccounts": "No accounts connected yet.",
+    "disconnectAccountTitle": "Disconnect {{account}}?",
+    "disconnectAccountBody": "This stops this control plane from browsing or deploying from repositories under {{account}}. Refused while a git source still points at one of its repos.",
+    "accountDisconnected": "Disconnected {{account}}.",
+    "accountDisconnectFailed": "Could not disconnect {{account}}.",
+    "suspendedBadge": "suspended on GitHub",
+    "notFoundBadge": "installation not found",
+    "asAccount": "as {{account}}",
+    "notInstalledBadge": "not installed yet",
+    "suspendedHelp": "GitHub reports this installation as suspended. Builds and repo browsing will fail until an admin un-suspends it from the App's page on GitHub.",
+    "notFoundHelp": "GitHub no longer has this installation on record, most likely because it was uninstalled there. Disconnect and reinstall the App to restore private-repository access."
+  },
+  "appAlerts": {
+    "history": "Alert history",
+    "hint": "Every firing and resolution for this app, and whether its notification was sent, silenced, grouped, inhibited or failed."
+  },
+  "vaultCard": {
+    "addressRequired": "A Vault address is required to enable Vault.",
+    "roleRequired": "A role ID is required for AppRole auth.",
+    "secretIdRequired": "A secret ID is required the first time Vault is enabled with AppRole auth.",
+    "tokenRequired": "A Vault token is required the first time Vault is enabled.",
+    "enableDescription": "Resolve vault-backed app.yaml env vars at container-create time.",
+    "enabledLabel": "Vault enabled",
+    "address": "Vault address",
+    "authMethod": "Auth method",
+    "token": "Token",
+    "roleId": "Role ID",
+    "roleIdHelp": "Not itself sensitive; shown here as plain text.",
+    "secretId": "Secret ID",
+    "vaultToken": "Vault token",
+    "paste": "Paste a credential",
+    "configured": "A credential is already configured. Leave blank to keep it.",
+    "none": "No credential set yet.",
+    "namespace": "Namespace (optional)",
+    "namespacePlaceholder": "Vault Enterprise namespace, if any",
+    "mountPath": "KV v2 mount path",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting..."
+  },
+  "orgPage": {
+    "name": "Name",
+    "created": "Created",
+    "back": "Back to organizations"
+  },
+  "connectionCard": {
+    "configured": "Configured",
+    "authorized": "authorized",
+    "notAuthorized": "not authorized yet",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting...",
+    "cancel": "Cancel"
   }
 }

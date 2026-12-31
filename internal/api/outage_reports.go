@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/outage"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -83,13 +84,16 @@ func (rt *Router) outageRunningApps(ctx context.Context) ([]string, error) {
 	return out, nil
 }
 
-// RunOutageWatch writes a heartbeat on the configured interval until ctx ends.
+// RunOutageWatch writes a heartbeat on the configured interval until ctx ends. It returns at once.
 func (rt *Router) RunOutageWatch(ctx context.Context) {
 	if rt.outages == nil || rt.runtimeSettings == nil {
 		return
 	}
-	for {
-		s := rt.runtimeSettings
+	s := rt.runtimeSettings
+	wait := func(ctx context.Context) time.Duration {
+		return max(s.Duration(ctx, runtimesettings.KeyOutageInterval), time.Second)
+	}
+	footprint.AfterVar(ctx, 0, wait, func(ctx context.Context) {
 		cfg := outage.Config{
 			Targets: strings.FieldsFunc(s.String(ctx, runtimesettings.KeyOutageProbeTargets), func(r rune) bool { return r == ',' || r == ' ' }),
 			MinGap:  s.Duration(ctx, runtimesettings.KeyOutageMinGap),
@@ -101,12 +105,7 @@ func (rt *Router) RunOutageWatch(ctx context.Context) {
 		if err != nil && ctx.Err() == nil {
 			rt.logger.Warn("api: outage watch failed", slog.String("error", err.Error()))
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(max(s.Duration(ctx, runtimesettings.KeyOutageInterval), time.Second)):
-		}
-	}
+	})
 }
 
 func (rt *Router) handleListOutages(w http.ResponseWriter, r *http.Request) {

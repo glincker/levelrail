@@ -283,6 +283,29 @@
         "heartbeat": "Heartbeat",
         "checks": "Prüfungen"
       }
+    },
+    "actions": {
+      "redeploying": "{{app}} wird erneut deployt",
+      "rollingBack": "{{app}} wird zurückgerollt",
+      "redeploy": "Erneut deployen",
+      "rollback": "Zurückrollen",
+      "deploys": "Deploys",
+      "restartLabel": "{{name}} neu starten",
+      "restarting": "{{name}} wird neu gestartet",
+      "restartingShort": "Neustart läuft...",
+      "restart": "Neu starten",
+      "viewLogsFor": "Logs von {{name}} anzeigen",
+      "viewLogs": "Logs anzeigen",
+      "deploysFor": "Deploys von {{name}}",
+      "openNodeLabel": "Knoten {{id}} öffnen",
+      "openNode": "Knoten öffnen",
+      "openDomains": "Domains öffnen",
+      "openSystemStatus": "Systemstatus öffnen"
+    },
+    "severity": {
+      "critical": "kritisch",
+      "warning": "Warnung",
+      "info": "Info"
     }
   },
   "history": {
@@ -325,5 +348,22 @@
     "approvedBody": "Kehre zu deinem Terminal zurück.",
     "deniedTitle": "Anmeldung abgelehnt",
     "deniedBody": "Die Befehlszeile wurde nicht angemeldet."
+  },
+  "deviceTable": {
+    "justNow": "gerade eben",
+    "secondsAgo": "vor {{n}} s",
+    "minutesAgo": "vor {{n}} min",
+    "hoursAgo": "vor {{n}} h",
+    "expiring": "läuft ab",
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "code": "Code",
+    "device": "Gerät",
+    "from": "Von",
+    "requested": "Angefragt",
+    "expires": "Läuft ab",
+    "unknownDevice": "Unbekanntes Gerät",
+    "denied": "Anmeldung für \"{{name}}\" abgelehnt.",
+    "deny": "Ablehnen"
   }
 }

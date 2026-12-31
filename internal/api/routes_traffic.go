@@ -32,6 +32,8 @@ func (rt *Router) registerTrafficRoutes(mux *http.ServeMux) {
 	// One domain's activity timeline: audit rows plus certificate failures,
 	// cursor paginated by ?before. Visible to callers who can see its app.
 	// TLS 1.0 to 1.3 handshakes against the served domain.
+	// Protocol versions, chain and days left for every domain the caller owns.
+	mux.HandleFunc("GET /api/v1/domains/tls-report", rt.requireAbility(AbilityRead, rt.handleDomainTLSReport))
 	mux.HandleFunc("GET /api/v1/domains/{domain}/tls-check", rt.requireAbility(AbilityRead, rt.handleDomainTLSCheck))
 	mux.HandleFunc("GET /api/v1/domains/{domain}/activity", rt.requireAbility(AbilityRead, rt.handleDomainActivity))
 	// Go live checklist: app, port, firewall, DNS, certificate and HTTPS in one

@@ -85,6 +85,8 @@
     "current": "(aktuell)",
     "needProject": "Weisen Sie die App zuerst einem Projekt zu: Umgebungen gehören zu einem Projekt.",
     "noEnvironments": "Dieses Projekt hat noch keine Umgebungen. Legen Sie zuerst eine auf der Projektseite an.",
+    "goProjects": "Zu den Projekten",
+    "addEnvironment": "Umgebung hinzufügen",
     "protected": "Diese Umgebung ist geschützt. Mit dem Speichern bestätigen Sie, {{name}} dorthin zu verschieben.",
     "cancel": "Abbrechen",
     "save": "Speichern",

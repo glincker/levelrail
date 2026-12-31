@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -27,6 +28,9 @@ func runDomainsDNS(prog string, args []string, stdout, stderr io.Writer, lookupE
 		_, _ = fmt.Fprint(stdout, domainsDNSUsage(prog))
 		return exitOK
 	case "list":
+		if slices.Contains(args[1:], "--pending") {
+			return runDomainsDNSPending(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 		return runDomainsDNSList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "add":
 		return runDomainsDNSAdd(prog, args[1:], stdout, stderr, lookupEnv)
@@ -48,6 +52,7 @@ func runDomainsDNS(prog string, args []string, stdout, stderr io.Writer, lookupE
 func domainsDNSUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s domains dns list <app> <domain> [flags]                             list every record in the domain's zone
+  %[1]s domains dns list --pending                                          records every not-ready domain still needs
   %[1]s domains dns add <app> <domain> --type T --name N --value V [flags]    append a new record
   %[1]s domains dns remove <app> <domain> --type T --name N --value V [flags] delete one exact record
   %[1]s domains dns zones [--provider P]                                    every connected zone with nameservers and delegation

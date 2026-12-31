@@ -61,7 +61,7 @@ func TestNetworkGCLocalNeverCollectsUnlabeled(t *testing.T) {
 		{Name: "lr-app-ghost", Created: old},
 		{Name: "lr-app-theirs", Labels: map[string]string{appspec.InstanceLabelKey: "inst-b"}, Created: old},
 		{Name: "lr-app-mine", Labels: map[string]string{appspec.InstanceLabelKey: "inst-a"}, Created: old},
-	}, []store.App{{ID: "live"}}, time.Now(), time.Minute)
+	}, []store.App{{ID: "live"}}, nil, time.Now(), time.Minute)
 	want := map[string]string{"lr-app-ghost": NetworkKeepUnlabeled, "lr-app-theirs": NetworkKeepForeign, "lr-app-mine": NetworkRemovable}
 	for _, v := range views {
 		if v.Reason != want[v.Name] {

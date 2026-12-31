@@ -100,7 +100,7 @@ func composeFileServices(appID string, rev store.ComposeRevision) (map[string]st
 		return nil, err
 	}
 	// Capabilities do not change sizes, and the stored file may predate today's grants.
-	f.DropUngrantedCaps = true
+	f.DropUngrantedCaps, f.TolerateUndeclaredNetworks = true, true
 	services, _, err := compose.ToDesiredServices(appID, f)
 	if err != nil {
 		return nil, err

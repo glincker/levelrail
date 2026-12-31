@@ -42,6 +42,7 @@ import { useSystemEmail } from '../../queries/mailSystemEmail'
 import { teamListQueryOptions } from '../../queries/teams'
 import { userListQueryOptions } from '../../queries/users'
 import { StepUpDialog } from '../env/StepUpDialog'
+import { LoadError } from '../LoadError'
 import { MailMailboxSheet } from './MailMailboxSheet'
 import { MailSecretReveal } from './MailSecretReveal'
 import { avatarInitials, avatarTone } from './mailAvatar'
@@ -290,6 +291,13 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
         </div>
+      ) : boxesQ.isError && boxes.length === 0 ? (
+        <LoadError
+          error={boxesQ.error}
+          onRetry={() => {
+            void boxesQ.refetch()
+          }}
+        />
       ) : boxes.length === 0 ? (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border px-3 py-3 text-sm">
           <InboxGlassIcon size="1.4em" className="text-muted-foreground" />

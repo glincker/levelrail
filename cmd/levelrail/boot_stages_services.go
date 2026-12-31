@@ -42,6 +42,7 @@ import (
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/termrec"
 	"github.com/glincker/levelrail/internal/tunnelpeer"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -288,6 +289,12 @@ func (s *bootState) wireRouter() {
 	// Per-project image signing policies live in the store; without this the routes answer 501.
 	apiRouter.SetImageSigning(db)
 	apiRouter.SetBuildAttestations(db)
+	// A nil manager must stay a nil interface, so required recording fails closed.
+	var recordingKeys termrec.Keys
+	if secretsManager != nil {
+		recordingKeys = secretsManager
+	}
+	s.later(startTerminalRecording(ctx, apiRouter, db, recordingKeys, logger))
 	setupEdgeFirewall(ctx, logger, b, apiRouter, secretsManager)
 	setupIaCPlanHashKey(secretsManager)
 	setupCloudEngine(ctx, db, secretsManager, apiRouter.RuntimeSettings, agentDataDir)
@@ -326,6 +333,7 @@ func (s *bootState) wireRouter() {
 	apiRouter.StartTimeMachine(ctx)
 	startLinking(ctx, logger, db, secretsManager, lazySettings, apiRouter.SetServerLinks)
 	apiRouter.StartTLSServedCheck(ctx)
+	startWhenUsed(ctx, logger, "app key usage", anyRows(db.ListDomainKeyGates), func() { apiRouter.StartAppKeyUsage(ctx) })
 	startWhenUsed(ctx, logger, "network device checks", anyRows(db.ListNetworkDevices), func() { apiRouter.StartNetworkDeviceChecks(ctx) })
 	startWhenUsed(ctx, logger, "snmp sampling", anyRows(db.ListNetworkDevices), func() { apiRouter.StartSNMPSampling(ctx) })
 	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })

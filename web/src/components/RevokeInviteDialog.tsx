@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -27,6 +28,7 @@ export function RevokeInviteDialog({
   /** When set, the dialog has no trigger and a row menu drives it. */
   controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
 }) {
+  const { t } = useTranslation('uiShared')
   const [innerOpen, setInnerOpen] = useState(false)
   const open = controlled?.open ?? innerOpen
   const setOpen = controlled?.onOpenChange ?? setInnerOpen
@@ -47,7 +49,7 @@ export function RevokeInviteDialog({
       trigger={
         controlled ? null : (
           <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-            Revoke
+            {t('invite.revoke')}
           </DialogTrigger>
         )
       }
@@ -57,11 +59,9 @@ export function RevokeInviteDialog({
         <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertGlassIcon className="size-6 text-destructive" />
-            Revoke invite for {invite.email}?
+            {t('invite.title', { email: invite.email })}
           </DialogTitle>
-          <DialogDescription>
-            The invite link stops working immediately. This cannot be undone.
-          </DialogDescription>
+          <DialogDescription>{t('invite.body')}</DialogDescription>
         </ModalHeader>
         {revokeInvite.isError ? (
           <Alert variant="destructive">
@@ -80,7 +80,7 @@ export function RevokeInviteDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             type="button"
@@ -91,14 +91,14 @@ export function RevokeInviteDialog({
                 onSuccess: () => {
                   setOpen(false)
                   toast.add({
-                    title: `Invite for ${invite.email} revoked.`,
+                    title: t('invite.revoked', { email: invite.email }),
                     type: 'success',
                   })
                 },
               })
             }}
           >
-            {revokeInvite.isPending ? 'Revoking...' : 'Revoke invite'}
+            {revokeInvite.isPending ? t('invite.revoking') : t('invite.button')}
           </Button>
         </ModalFooter>
       </div>

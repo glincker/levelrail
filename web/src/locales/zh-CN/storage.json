@@ -122,5 +122,40 @@
     "noLines": "该时间段内没有归档的日志行。",
     "saved": "已保存行数：{{count}}",
     "tooLarge": "该时间段超过 {{size}}。请选择更短的时间段。"
+  },
+  "archiveRuns": {
+    "allApps": "所有应用",
+    "summary": "{{lines}} 行，{{objects}} 个对象，{{size}}",
+    "heading": "立即转储时间范围",
+    "started": "转储已开始。",
+    "destination": "目标",
+    "from": "从",
+    "to": "到",
+    "starting": "正在开始...",
+    "dumpNow": "立即转储",
+    "recent": "最近的归档运行",
+    "none": "还没有归档运行记录。"
+  },
+  "archivePolicy": {
+    "saved": "日志归档策略已保存。",
+    "destination": "目标",
+    "chooseDestination": "选择目标",
+    "shipEvery": "发送间隔",
+    "keepDays": "保留天数",
+    "forever": "0 表示永久保留对象。",
+    "enabled": "已启用",
+    "lastFailed": "上次运行失败",
+    "lastSuccess": "上次成功归档：{{time}}",
+    "update": "更新策略",
+    "start": "开始归档",
+    "stop": "停止归档",
+    "removed": "日志归档策略已移除。",
+    "notConfigured": "此服务器未配置日志归档",
+    "loadError": "无法加载日志归档设置",
+    "setKey": "设置 APP_MASTER_KEY 并重启控制平面，以连接对象存储。",
+    "unknownError": "未知错误",
+    "noDestination": "还没有存储目标",
+    "connectBucket": "请在“设置”的“存储目标”中连接存储桶，然后在此归档 {{scope}} 的日志。",
+    "schedule": "{{scope}} 的归档计划"
   }
 }

@@ -47,9 +47,10 @@ func runChannelsDeliveries(prog string, args []string, stdout, stderr io.Writer,
 
 	return writeResult(stdout, stderr, of, deliveries, func() {
 		printNotificationDeliveriesTable(stdout, deliveries)
+		done := deliveredByRetry(deliveries)
 		for _, d := range deliveries {
 			// A held alert was never sent, so the server refuses to resend it.
-			if !d.Success && d.Trigger != "alert-held" {
+			if !d.Success && d.Trigger != "alert-held" && !done[deliveryEvent(d)] {
 				printNext(stderr, nextCommand(prog, "channels", "deliveries", "retry", id, d.ID))
 				break
 			}
@@ -127,6 +128,25 @@ func runChannelsDeliveriesRetry(prog string, args []string, stdout, stderr io.Wr
 	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "delivery %s sent again\n", pos[1]) })
 }
 
+// deliveryEvent is the id of the original send a delivery row belongs to.
+func deliveryEvent(d notificationDeliveryResource) string {
+	if d.RetryOf != "" {
+		return d.RetryOf
+	}
+	return d.ID
+}
+
+// deliveredByRetry lists the events a retry has already delivered.
+func deliveredByRetry(deliveries []notificationDeliveryResource) map[string]bool {
+	done := map[string]bool{}
+	for _, d := range deliveries {
+		if d.Success && d.RetryOf != "" {
+			done[d.RetryOf] = true
+		}
+	}
+	return done
+}
+
 type retryFailedResult struct {
 	ChannelID string `json:"channel_id"`
 	Sent      int    `json:"sent"`
@@ -139,23 +159,15 @@ func retryFailedDeliveries(ctx context.Context, client *Client, channel string, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list notification deliveries for channel %q: %w", channel, err))
 	}
 	res := retryFailedResult{ChannelID: channel}
-	// An event is done once any retry of it succeeded, and is sent at most once per run.
-	done := map[string]bool{}
-	for _, d := range deliveries {
-		if d.Success && d.RetryOf != "" {
-			done[d.RetryOf] = true
-		}
-	}
+	// An event is sent at most once per run.
+	done := deliveredByRetry(deliveries)
 	// Oldest first: each retry records a new row, which pushes the oldest out of the server's search.
 	for i := len(deliveries) - 1; i >= 0; i-- {
 		d := deliveries[i]
 		if d.Success || d.Trigger == "alert-held" {
 			continue
 		}
-		event := d.RetryOf
-		if event == "" {
-			event = d.ID
-		}
+		event := deliveryEvent(d)
 		if done[event] {
 			continue
 		}

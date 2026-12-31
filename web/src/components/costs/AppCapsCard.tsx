@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -267,9 +268,11 @@ export function AppCapsCard() {
     body = <Skeleton className="h-16 w-full" />
   } else if (query.isError) {
     body = (
-      <p className="text-sm text-destructive" role="alert">
-        {t('appCaps.loadError', { message: query.error.message })}
-      </p>
+      <LoadError
+        title={t('appCaps.loadError', { message: query.error.message })}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
     )
   } else if (query.data.length === 0) {
     body = <p className="text-sm text-muted-foreground">{t('appCaps.empty')}</p>

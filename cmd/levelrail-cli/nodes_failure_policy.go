@@ -107,7 +107,7 @@ func runNodesFailureResolve(prog string, args []string, stdout, stderr io.Writer
 	var target string
 	fs.BoolVar(&wait, "wait", false, "keep waiting for the node to return")
 	fs.BoolVar(&restore, "restore", false, "place it on another node so its data can be restored from backup there")
-	fs.StringVar(&target, "target", "", "node id for --restore (default: the scheduler picks)")
+	fs.StringVar(&target, "target", "", "node id or name for --restore (default: the scheduler picks)")
 	fs.Usage = func() {
 		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "failure-resolve <id> <app|database> <name> --wait|--restore [--target ID]", "Decides what happens to a resource whose data lives on a failed node."))
 	}

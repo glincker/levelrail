@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PinGlassIcon, PinGlassOutlineIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CopyButton } from '@/components/ui/copy-button'
+import { SortHeader } from '@/components/ui/sort-header'
+import { sortApps, type AppSort, type AppSortKey } from '../../lib/appSort'
+import { ariaSortFor, nextSort } from '../../lib/tableSort'
+import { useAppsMetrics } from '../../queries/appsMetrics'
 import { appPagePath } from '../../lib/appPins'
 import { usePinnedPages } from '../../hooks/usePinnedPages'
 import { useDomainUrl } from '../overview/useAppUrl'
@@ -102,6 +106,21 @@ export function AppsTable({
 }) {
   const { t } = useTranslation('common')
   const { data: usage } = useUsageReport('mtd')
+  const [sort, setSort] = useState<AppSort | null>(null)
+  const { data: metrics } = useAppsMetrics()
+  const rows = useMemo(
+    () =>
+      sortApps(
+        apps,
+        sort,
+        new Map(
+          (metrics ?? []).flatMap((m) =>
+            m.last_deploy_at ? [[m.name, m.last_deploy_at] as const] : [],
+          ),
+        ),
+      ),
+    [apps, sort, metrics],
+  )
   // No column until prices exist, so an unconfigured instance shows no zeroes.
   const costColumns = useMemo<ResponsiveColumn<AppListEntry>[]>(() => {
     if (!usage?.configured) return []
@@ -127,12 +146,27 @@ export function AppsTable({
       },
     ]
   }, [t, usage])
-  const columns = useMemo<ResponsiveColumn<AppListEntry>[]>(
-    () => [
+  const columns = useMemo<ResponsiveColumn<AppListEntry>[]>(() => {
+    const sortHeader = (key: AppSortKey, label: string) => (
+      <SortHeader
+        label={label}
+        dir={sort?.key === key ? sort.dir : null}
+        onSort={() => {
+          setSort((current) => nextSort(current, key))
+        }}
+      />
+    )
+    return [
       {
         id: 'name',
         primary: true,
-        header: t('appsList.colName'),
+        header: (
+          <span className="flex items-center gap-3">
+            {sortHeader('name', t('appsList.colName'))}
+            {sortHeader('status', t('appsList.colStatus'))}
+          </span>
+        ),
+        ariaSort: ariaSortFor(sort, 'name', 'status'),
         cell: (app) => (
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="flex min-w-0 items-center gap-2">
@@ -234,19 +268,20 @@ export function AppsTable({
       },
       {
         id: 'deployed',
-        header: t('appsList.colDeployed'),
+        header: sortHeader('deployed', t('appsList.colDeployed')),
+        cardLabel: t('appsList.colDeployed'),
+        ariaSort: ariaSortFor(sort, 'deployed'),
         priority: 3,
         width: 'w-28',
         cell: (app) => <MetricCell app={app} kind="deployed" />,
       },
       ...costColumns,
-    ],
-    [t, staticNames, certsByApp, costColumns],
-  )
+    ]
+  }, [t, staticNames, certsByApp, costColumns, sort])
   return (
     <ResponsiveTable
       tableId="apps"
-      rows={apps}
+      rows={rows}
       columns={columns}
       getRowId={(app) => app.name}
       ariaLabel={t('appsList.tableLabel')}

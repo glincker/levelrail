@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Fragment, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -43,9 +44,11 @@ function TagApps({ tag }: { tag: Tag }) {
   }
   if (apps.isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {t('apps.error')}
-      </p>
+      <LoadError
+        title={t('apps.error')}
+        error={apps.error}
+        onRetry={() => void apps.refetch()}
+      />
     )
   }
   if (apps.data.length === 0) {
@@ -259,9 +262,11 @@ export function TagsManager() {
       <div className="flex flex-col gap-4">
         {canWrite && <CreateForm />}
         {tags.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            {t('error')}
-          </p>
+          <LoadError
+            title={t('error')}
+            error={tags.error}
+            onRetry={() => void tags.refetch()}
+          />
         )}
         {tags.isSuccess && tags.data.length === 0 && (
           <EmptyState

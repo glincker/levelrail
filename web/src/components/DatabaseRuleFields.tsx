@@ -21,6 +21,7 @@ import {
 } from '@/lib/databaseRuleKinds'
 import { AlertKindGuidance } from './AlertKindGuidance'
 import { isAlertKindCopyKind } from './alertKindCopy'
+import { SetupLink } from '@/components/SetupLink'
 
 /** Fields for the database_* rule kinds: which database, and a threshold where the kind has one. */
 export function DatabaseRuleFields({
@@ -48,7 +49,8 @@ export function DatabaseRuleFields({
         </FieldLabel>
         {databases.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {t('databaseRule.noDatabases')}
+            {t('databaseRule.noDatabases')}{' '}
+            <SetupLink to="/databases/new" labelKey="createDatabase" />
           </p>
         ) : (
           <Controller

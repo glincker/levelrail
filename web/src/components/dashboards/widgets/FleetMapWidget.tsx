@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -55,7 +56,17 @@ export function FleetMapWidget() {
   if (nodes.error instanceof ApiError && nodes.error.status === 403)
     return <Muted>{t('fleet.map.noAccess')}</Muted>
   if (apps.error || databases.error || nodes.error)
-    return <Muted>{t('fleet.loadFailed')}</Muted>
+    return (
+      <LoadError
+        title={t('fleet.loadFailed')}
+        error={apps.error ?? databases.error ?? nodes.error}
+        onRetry={() => {
+          void apps.refetch()
+          void databases.refetch()
+          void nodes.refetch()
+        }}
+      />
+    )
 
   const entries = fleetEntries(apps.data ?? [], databases.data ?? [])
   const built = buildServers(nodes.data ?? [], entries, usage.data?.nodes).map(

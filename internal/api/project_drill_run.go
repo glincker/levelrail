@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -274,20 +275,17 @@ func (rt *Router) RecoverProjectDrills(ctx context.Context) {
 }
 
 // RunProjectDrillScheduler starts due project drills until ctx ends.
-func (rt *Router) RunProjectDrillScheduler(ctx context.Context) error {
+func (rt *Router) RunProjectDrillScheduler(ctx context.Context) {
 	ds, ok := rt.databases.(projectDrillStore)
 	if !ok || rt.projects == nil || rt.runtimeSettings == nil {
-		return nil
+		return
 	}
-	for {
-		tick := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyProjectDrillTickSec)) * time.Second
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(tick):
-			rt.runDueProjectDrills(ctx, ds, time.Now())
-		}
+	every := func(ctx context.Context) time.Duration {
+		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyProjectDrillTickSec)) * time.Second
 	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
+		rt.runDueProjectDrills(ctx, ds, time.Now())
+	})
 }
 
 func (rt *Router) runDueProjectDrills(ctx context.Context, ds projectDrillStore, now time.Time) {

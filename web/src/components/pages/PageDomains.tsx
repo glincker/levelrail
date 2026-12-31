@@ -91,7 +91,7 @@ function ManualDnsAction({
   const { can } = useAbilities()
   const det = useQuery({
     queryKey: ['dns-setup', 'detect', domain],
-    queryFn: () => detectDnsProvider(domain),
+    queryFn: ({ signal }) => detectDnsProvider(domain, signal),
     staleTime: 60_000,
     retry: false,
   }).data
@@ -150,7 +150,7 @@ function SetupCard({
   const [polling, setPolling] = useState(false)
   const status = useQuery({
     queryKey: ['static-sites', 'domain-status', name, setup.domain],
-    queryFn: () => fetchSiteDomainStatus(name, setup.domain),
+    queryFn: ({ signal }) => fetchSiteDomainStatus(name, setup.domain, signal),
     enabled: polling,
     retry: false,
     refetchInterval: (q) =>

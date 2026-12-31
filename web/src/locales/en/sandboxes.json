@@ -69,5 +69,13 @@
   "filter": {
     "label": "Filter by name",
     "noMatch": "No sandboxes match."
+  },
+  "bulk": {
+    "action": "Delete finished ({{count}})",
+    "title": "Delete failed and expired sandboxes ({{count}})?",
+    "consequence": "Their apps, environments and URLs are removed now.",
+    "confirm": "Delete sandboxes",
+    "pending": "Deleting...",
+    "result": "{{deleted}} deleted, {{failed}} failed"
   }
 }

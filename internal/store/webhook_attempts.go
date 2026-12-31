@@ -33,7 +33,7 @@ func (db *DB) RecordWebhookAttempt(ctx context.Context, a whlog.Attempt) error {
 	defer func() { _ = tx.Rollback() }()
 	if _, err := tx.ExecContext(ctx, `INSERT INTO webhook_delivery_attempts (`+webhookAttemptColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, a.Kind, a.TargetID, a.DeliveryID, a.Event, a.Attempt, a.StatusCode, a.DurationMS,
-		secretmask.Mask(truncateAttemptError(a.Error)), a.PayloadSHA256, a.PayloadBytes, statusTime(time.Now())); err != nil {
+		secretmask.Mask(truncateAttemptError(a.Error)), a.PayloadSHA256, a.PayloadBytes, time.Now().UTC().Format(appEventTimeFormat)); err != nil {
 		return fmt.Errorf("store: insert webhook attempt: %w", err)
 	}
 	if a.Retain > 0 {

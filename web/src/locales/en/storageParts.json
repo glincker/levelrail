@@ -15,6 +15,7 @@
   "pruneFailed": "Prune failed.",
   "cli": "CLI: system db-space",
   "telemetry": {
+    "byApp": "See log volume by app",
     "title": "Telemetry disk budget",
     "description": "One limit for metrics, logs, traces, errors and request data.",
     "loading": "Measuring",

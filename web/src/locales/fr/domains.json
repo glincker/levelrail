@@ -540,7 +540,19 @@
       "check_nameservers": "Vérifiez qu'un autre fournisseur DNS ne fait pas autorité : les serveurs de noms chez votre registrar doivent être ceux qui détiennent cet enregistrement."
     },
     "certPending": "En attente du certificat",
-    "recheck": "Revérifier le DNS"
+    "recheck": "Revérifier le DNS",
+    "pill": {
+      "connected": "Connecté",
+      "propagating": "Propagation en cours",
+      "notResolving": "Pas encore résolu",
+      "elsewhere": "Pointe ailleurs",
+      "unconfigured": "Vérification impossible"
+    },
+    "addOne": "Ajoutez cet enregistrement chez votre bureau d'enregistrement :",
+    "addMany": "Ajoutez l'un de ces enregistrements chez votre bureau d'enregistrement :",
+    "resolvesElsewhere": "il se résout actuellement ailleurs, vérifiez l'enregistrement ajouté.",
+    "inferredConnected": "Il s'agit d'une estimation fondée sur la façon dont vous avez accédé à ce tableau de bord, pas d'une adresse confirmée. Définissez <code>APP_PUBLIC_HOST</code> sur le plan de contrôle pour vérifier avec une adresse confirmée.",
+    "inferredOther": "Il ne s'agit que d'une estimation fondée sur la façon dont vous avez accédé à ce tableau de bord, pas d'une adresse confirmée. Définissez <code>APP_PUBLIC_HOST</code> sur le plan de contrôle pour vérifier avec une adresse confirmée."
   },
   "goLive": {
     "loading": "Vérification de la progression...",
@@ -1877,5 +1889,65 @@
     "confirmTitle": "Exiger un certificat client sur {{domain}} ?",
     "confirmBody": "Ceci active le SNI strict pour tous les domaines de ce serveur. Une requête dont le nom de serveur TLS diffère de l'en-tête Host, ou qui n'en envoie aucun (certains proxys externes et contrôles de santé), est refusée avec 421.",
     "pending": "Enregistré, mais pas encore appliqué par la bordure."
+  },
+  "checkAll": {
+    "button": "Vérifier tous les domaines",
+    "description": "Lance le diagnostic sur chaque domaine.",
+    "running": "{{done}} sur {{total}} vérifiés",
+    "summary": "{{ready}} prêts, {{failing}} en échec",
+    "certificates": "Ouvrir le rapport TLS dans Certificats",
+    "copyPending": "Copier les enregistrements DNS en attente ({{count}})",
+    "copied": "Copié"
+  },
+  "errorPageControl": {
+    "customPages_one": "{{count}} page d’erreur personnalisée",
+    "customPages_other": "{{count}} pages d’erreur personnalisées",
+    "none": "Aucune page d’erreur personnalisée",
+    "manage": "Gérer",
+    "add": "Ajouter une page d’erreur",
+    "hide": "Masquer",
+    "remove": "Supprimer",
+    "statusCode": "Code d’état",
+    "chooseCode": "Choisissez un code d’état",
+    "html": "HTML personnalisé",
+    "htmlHint": "Servi avec le même code d’état, à la place de ce que renverrait le backend (ou Caddy lui-même si le conteneur est injoignable).",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer"
+  },
+  "redirectControl": {
+    "redirectingTo": "Redirection vers {{url}}",
+    "none": "Aucune redirection",
+    "manage": "Gérer",
+    "add": "Ajouter une redirection",
+    "hide": "Masquer",
+    "targetUrl": "URL cible",
+    "targetHint": "Chaque requête vers {{domain}} est redirigée ici au lieu d’atteindre son conteneur.",
+    "type": "Type de redirection",
+    "permanent": "301 Permanente (recommandée)",
+    "temporary": "302 Temporaire",
+    "permanentHint": "Les navigateurs et moteurs de recherche mémorisent cette redirection et ne consultent plus le domaine d’origine.",
+    "temporaryHint": "Les navigateurs revérifient le domaine d’origine aux visites suivantes, pour une redirection que vous comptez annuler.",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer",
+    "removing": "Suppression...",
+    "remove": "Supprimer la redirection"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "Un nom d'utilisateur est requis.",
+    "passwordRequired": "Un mot de passe est requis la première fois que ce domaine est protégé.",
+    "on": "Authentification basique active",
+    "off": "Non protégé",
+    "manage": "Gérer",
+    "protect": "Protéger par authentification basique",
+    "hide": "Masquer",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "choosePassword": "Choisissez un mot de passe",
+    "keepHelp": "Un mot de passe est déjà défini. Laissez vide pour le conserver.",
+    "newHelp": "Toute personne visitant ce domaine devra saisir ces identifiants.",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer",
+    "removing": "Suppression...",
+    "remove": "Retirer la protection"
   }
 }

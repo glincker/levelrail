@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useId, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -99,9 +100,7 @@ export function CanvasTemplateDialog({
           </NativeSelect>
         </Field>
         {list.error ? (
-          <p role="alert" className="text-xs text-destructive">
-            {list.error.message}
-          </p>
+          <LoadError error={list.error} onRetry={() => void list.refetch()} />
         ) : null}
         {error ? (
           <p

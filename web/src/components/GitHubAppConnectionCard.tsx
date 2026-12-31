@@ -68,7 +68,7 @@ export function GitHubAppConnectionCard() {
               {status.connected ? (
                 <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
                   <CircleCheckGlassIcon className="size-5 text-green-600 dark:text-green-400" />
-                  Connected
+                  {t('githubCard.connected')}
                   <InstallationBadge status={status} />
                 </div>
               ) : (
@@ -152,22 +152,15 @@ export function GitHubAppConnectionCard() {
             <DisconnectConnectionDialog
               open={confirmOpen}
               onOpenChange={setConfirmOpen}
-              title="Disconnect GitHub App?"
-              description={
-                <>
-                  This stops this control plane from using the App to list
-                  repositories or branches. It does not delete or uninstall the
-                  App on GitHub itself; remove it from github.com/settings/apps
-                  if you want it gone entirely.
-                </>
-              }
+              title={t('githubCard.disconnectTitle')}
+              description={<>{t('githubCard.disconnectBody')}</>}
               pending={disconnect.isPending}
               onConfirm={() => {
                 disconnect.mutate(
                   undefined,
                   mutationToastCallbacks(
-                    'GitHub App disconnected.',
-                    'Could not disconnect the GitHub App.',
+                    t('githubCard.disconnected'),
+                    t('githubCard.disconnectFailed'),
                     () => setConfirmOpen(false),
                   ),
                 )
@@ -203,7 +196,7 @@ function GitHubAppInstallationsSection() {
     <div className="space-y-4 border-t border-border pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-medium text-foreground">
-          Connected accounts
+          {t('githubCard.accounts')}
         </p>
         {data?.add_org_url && data.app_public !== false ? (
           <Button
@@ -263,13 +256,13 @@ function GitHubAppInstallationsSection() {
         <p className="text-sm text-destructive">
           {error instanceof Error
             ? error.message
-            : 'Could not load connected accounts.'}
+            : t('githubCard.accountsFailed')}
         </p>
       ) : null}
       {!isLoading && !isError && data ? (
         data.installations.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No accounts connected yet.
+            {t('githubCard.noAccounts')}
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -324,12 +317,14 @@ export function GitHubAppInstallationRow({
       <DisconnectConnectionDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title={`Disconnect ${installation.account_login}?`}
+        title={t('githubCard.disconnectAccountTitle', {
+          account: installation.account_login,
+        })}
         description={
           <>
-            This stops this control plane from browsing or deploying from
-            repositories under {installation.account_login}. Refused while a git
-            source still points at one of its repos.
+            {t('githubCard.disconnectAccountBody', {
+              account: installation.account_login,
+            })}
           </>
         }
         pending={remove.isPending}
@@ -337,8 +332,12 @@ export function GitHubAppInstallationRow({
           remove.mutate(
             installation.id,
             mutationToastCallbacks(
-              `Disconnected ${installation.account_login}.`,
-              `Could not disconnect ${installation.account_login}.`,
+              t('githubCard.accountDisconnected', {
+                account: installation.account_login,
+              }),
+              t('githubCard.accountDisconnectFailed', {
+                account: installation.account_login,
+              }),
               () => setConfirmOpen(false),
             ),
           )
@@ -356,16 +355,21 @@ export function GitHubAppInstallationRow({
 // on purpose: they mean an operator has to go fix something on GitHub,
 // not just finish a setup step still in progress.
 function InstallationBadge({ status }: Readonly<{ status: GitHubAppStatus }>) {
+  const { t } = useTranslation('settings')
   if (status.installation_status === 'suspended') {
-    return <Badge variant="destructive">suspended on GitHub</Badge>
+    return <Badge variant="destructive">{t('githubCard.suspendedBadge')}</Badge>
   }
   if (status.installation_status === 'not_found') {
-    return <Badge variant="destructive">installation not found</Badge>
+    return <Badge variant="destructive">{t('githubCard.notFoundBadge')}</Badge>
   }
   if (status.installed && status.account_login) {
-    return <Badge variant="success">as {status.account_login}</Badge>
+    return (
+      <Badge variant="success">
+        {t('githubCard.asAccount', { account: status.account_login })}
+      </Badge>
+    )
   }
-  return <Badge variant="warning">not installed yet</Badge>
+  return <Badge variant="warning">{t('githubCard.notInstalledBadge')}</Badge>
 }
 
 // InstallationStatusMessage is InstallationBadge's explanatory sibling:
@@ -378,18 +382,14 @@ function InstallationStatusMessage({
   if (status.installation_status === 'suspended') {
     return (
       <p className="text-sm text-muted-foreground">
-        GitHub reports this installation as suspended. Builds and repo browsing
-        will fail until an admin un-suspends it from the App&apos;s page on
-        GitHub.
+        {t('githubCard.suspendedHelp')}
       </p>
     )
   }
   if (status.installation_status === 'not_found') {
     return (
       <p className="text-sm text-muted-foreground">
-        GitHub no longer has this installation on record, most likely because it
-        was uninstalled there. Disconnect and reinstall the App to restore
-        private-repository access.
+        {t('githubCard.notFoundHelp')}
       </p>
     )
   }

@@ -30,6 +30,9 @@ var agentHostRoutes = []string{
 	"POST /api/v1/apps/{name}/volumes/{volume}/owner",
 	"POST /api/v1/databases/{name}/index-fixes",
 	"POST /api/v1/databases/{name}/index-fixes/{id}/undo",
+	// A re-enroll token undoes a certificate revocation.
+	"POST /api/v1/nodes/{id}/reenroll-token",
+	"POST /api/v1/nodes/join-tokens",
 	"POST /api/v1/nodes/{id}/disk/grow",
 	"POST /api/v1/nodes/{id}/gpu-setup",
 	"POST /api/v1/nodes/{id}/baseline/accept",
@@ -99,6 +102,12 @@ var agentHostRoutes = []string{
 	"POST /api/v1/time-machine/{id}/plan",
 	"POST /api/v1/apps/{name}/queues/{database}/{queue}/retry",
 	"PUT /api/v1/apps/{name}/domains/{domain}/client-certificate",
+	"PUT /api/v1/apps/{name}/domains/{domain}/key-gate",
+	"DELETE /api/v1/apps/{name}/domains/{domain}/key-gate",
+	"POST /api/v1/apps/{name}/domains/{domain}/api-keys",
+	"POST /api/v1/apps/{name}/domains/{domain}/api-keys/{id}/rotate",
+	// Turns on questions that read a database's contents.
+	"PUT /api/v1/databases/{name}/ask",
 	"POST /api/v1/hetzner/servers/{id}/actions/{action}",
 	"POST /api/v1/digitalocean/droplets/{id}/actions/{action}",
 	"PUT /api/v1/hetzner/firewalls/{id}/rules",

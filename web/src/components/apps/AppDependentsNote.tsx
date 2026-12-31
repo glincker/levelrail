@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { topologyDependents } from '../../lib/topologyDependents'
@@ -16,9 +17,11 @@ export function AppDependentsNote({
 
   if (graph.isError) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t('deleteApp.dependentsUnknown')}
-      </p>
+      <LoadError
+        title={t('deleteApp.dependentsUnknown')}
+        error={graph.error}
+        onRetry={() => void graph.refetch()}
+      />
     )
   }
   const nodes = new Map((graph.data?.nodes ?? []).map((n) => [n.id, n]))

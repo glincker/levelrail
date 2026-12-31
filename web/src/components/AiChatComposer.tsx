@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SendGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -11,6 +12,7 @@ export function AiChatComposer({
   onSend: (content: string) => void
   disabled: boolean
 }>) {
+  const { t } = useTranslation('aiAssistant')
   const [value, setValue] = useState('')
 
   useEffect(() => {
@@ -52,14 +54,14 @@ export function AiChatComposer({
           setValue(e.target.value)
         }}
         onKeyDown={handleKeyDown}
-        placeholder="Ask about logs, metrics, deploy history..."
+        placeholder={t('composer.placeholder')}
         disabled={disabled}
         className="min-h-10 flex-1 resize-none"
-        aria-label="Message"
+        aria-label={t('composer.label')}
       />
       <Button type="submit" size="icon" disabled={disabled || !value.trim()}>
         <SendGlassIcon size="1.4em" />
-        <span className="sr-only">Send</span>
+        <span className="sr-only">{t('composer.send')}</span>
       </Button>
     </form>
   )

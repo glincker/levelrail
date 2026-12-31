@@ -719,5 +719,53 @@
     "directive": "Direktive",
     "blocked": "Blockierte Quelle",
     "count": "Meldungen"
+  },
+  "supplyCard": {
+    "gates": {
+      "off": {
+        "label": "Nur berichten",
+        "summary": "Scannen und erfassen, nie ein Release anhalten.",
+        "detail": "Jeder Build wird gescannt und die Anzahl je Deploy angezeigt, aber ein Release geht immer live."
+      },
+      "warn": {
+        "label": "Warnen",
+        "summary": "Trotzdem veröffentlichen, kritische Funde markieren.",
+        "detail": "Ein Release mit kritischen Schwachstellen geht trotzdem live. Der Deploy wird mit Warnung und Grund markiert."
+      },
+      "block_on_critical": {
+        "label": "Bei kritisch blockieren",
+        "summary": "Das vorherige Release weiter ausliefern.",
+        "detail": "Ein Release mit kritischer Schwachstelle geht nicht live. Das vorherige Release läuft weiter und der Deploy hält den Grund fest. Schlägt der Scanner selbst fehl, wird das Release zugelassen."
+      }
+    },
+    "gateLabel": "Scan-Gate",
+    "aboutGate": "Über {{gate}}",
+    "title": "Lieferkette",
+    "aboutScanning": "Über Schwachstellen-Scans",
+    "aboutScanningBody": "Jeder Dockerfile-Build kann eine Software-Stückliste erfassen. Ist der Scan aktiv, prüft ein Scanner-Container sie vor dem Livegang auf bekannte Schwachstellen.",
+    "description": "Prüfe die Software-Stückliste jedes Deploys auf bekannte Schwachstellen und halte bei Bedarf Releases mit kritischen an.",
+    "loading": "Lieferketten-Einstellungen werden geladen",
+    "unavailable": "Lieferketten-Transparenz ist auf dieser Control Plane nicht verfügbar.",
+    "onToast": "Schwachstellen-Scan aktiviert.",
+    "offToast": "Scan deaktiviert.",
+    "updateFailed": "Scan-Einstellung konnte nicht geändert werden.",
+    "gateUpdated": "Scan-Gate aktualisiert.",
+    "gateFailed": "Scan-Gate konnte nicht aktualisiert werden.",
+    "armed": "Ausnahme für das nächste Release scharfgeschaltet.",
+    "armFailed": "Ausnahme konnte nicht aktiviert werden.",
+    "serverOff": "Das Scannen ist auf diesem Server ausgeschaltet. Setze <code>APP_SCAN_ENABLED=true</code> und starte die Control Plane neu.",
+    "noAttest": "Builds erfassen noch keine Software-Stückliste, daher gibt es nichts zu scannen. Setze <code>APP_BUILD_ATTEST=true</code> und starte die Control Plane neu. Gilt nur für Dockerfile-Builds.",
+    "scanEach": "Jeden Deploy scannen",
+    "aboutCost": "Über die Kosten des Scanners",
+    "costBody": "Standardmäßig aus. Der erste Scan lädt das Scanner-Image {{scanner}} ({{image}}, etwa 100 bis 250 MB, nicht gemessen) und seine Schwachstellendatenbank und nutzt beides weiter. Jeder Scan läuft in einem kurzlebigen Container mit höchstens 1 GB Speicher, und ein Deploy wartet darauf.",
+    "uses": "Verwendet {{scanner}}, beim ersten Scan heruntergeladen.",
+    "turnOff": "Ausschalten",
+    "turnOn": "Einschalten",
+    "letThrough": "Nächstes blockiertes Release durchlassen",
+    "aboutOverride": "Über die Ausnahme",
+    "overrideBody": "Gilt für ein Release und läuft nach einer Stunde ab. Dein Grund wird in der App-Zeitleiste festgehalten.",
+    "armedReason": "Scharfgeschaltet: {{reason}}",
+    "reasonPlaceholder": "Warum dieses Release live gehen darf",
+    "arm": "Ausnahme aktivieren"
   }
 }

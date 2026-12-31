@@ -163,7 +163,8 @@
       "start": "le démarrage d'une app arrêtée",
       "stop": "l'arrêt de l'app",
       "pr_comment": "un commentaire de pull request"
-    }
+    },
+    "fullRef": "Référence complète de l'image"
   },
   "imageAutoUpdate": {
     "title": "Mettre à jour quand l'image change",
@@ -1343,5 +1344,190 @@
   "specResult": {
     "failed": "Échec",
     "started": "Démarré"
+  },
+  "cancelDialog": {
+    "title": "Annuler ce déploiement ?",
+    "running": "Arrête le build en cours. La version qui sert actuellement le trafic reste inchangée.",
+    "queued": "Retire ce déploiement de la file d'attente.",
+    "keep": "Le laisser en cours",
+    "toast": "Déploiement annulé.",
+    "pending": "Annulation...",
+    "confirm": "Annuler le déploiement"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "Résolu depuis le registre au moment du déploiement",
+      "AlreadyPinned": "La référence déployée contenait déjà ce digest",
+      "LocalBuild": "ID de l'image construite par ce déploiement",
+      "PullFailedUsingCached": "Le registre était injoignable, l'image en cache local a donc été déployée",
+      "Unresolved": "Ni le registre ni le cache local ne connaissaient ce tag ; le nœud le résout au démarrage du conteneur"
+    },
+    "noDigest": "aucun digest",
+    "unresolved": "non résolu",
+    "cached": "en cache",
+    "serving": "En service",
+    "mismatch": "Image différente",
+    "runningInstead": "{{id}} s'exécute à la place de l'image déployée",
+    "unknown": "inconnu"
+  },
+  "quickLinks": {
+    "logs": "Logs",
+    "logsDesc": "Sortie du conteneur en direct et passée",
+    "metrics": "Métriques",
+    "metricsDesc": "Utilisation du CPU, de la mémoire et du réseau",
+    "alerts": "Alertes",
+    "alertsDesc": "Règles de notification de cette app",
+    "history": "Historique des déploiements",
+    "historyDesc": "Toutes les tentatives pour cette app"
+  },
+  "buildStrain": {
+    "title": "Ce nœud est sous une charge prolongée",
+    "detail": "Les builds et les apps tournent sur ce seul nœud : un build lourd concurrence donc tout ce qui sert du trafic. Ajoutez un second nœud pour répartir la charge, puis dirigez-y les builds depuis la page de détail de ce nœud.",
+    "guide": "Lire le guide de routage des builds"
+  },
+  "repoBar": {
+    "private": "Dépôt privé",
+    "select": "Sélectionnez une branche",
+    "search": "Rechercher des branches...",
+    "change": "Modifier"
+  },
+  "deploymentNote": {
+    "blockedBy": "(bloqué par <ref/>)",
+    "canceled": "Annulé",
+    "canceledBy": "Annulé par {{name}}",
+    "replacedBy": "Remplacé par <ref/>",
+    "supersededBy": "Supplanté par <ref/>. Un déploiement plus récent de la même branche a remplacé celui-ci avant sa construction.",
+    "queued": "En file d'attente",
+    "queuedAt": "En file d'attente #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "Sections du déploiement"
+  },
+  "stages": {
+    "title": "Étapes du déploiement",
+    "status": {
+      "pending": "En attente",
+      "running": "En cours",
+      "done": "Terminé",
+      "failed": "Échoué",
+      "skipped": "Ignoré",
+      "unknown": "Inconnu"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "Capture d'écran",
+      "siteImage": "Image du site",
+      "card": "Carte"
+    },
+    "captureFailed": "Impossible de lancer la capture de l'aperçu.",
+    "alt": "Aperçu du déploiement {{id}}",
+    "noPreview": "Aucun aperçu",
+    "capturing": "Capture en cours...",
+    "recapture": "Recapturer"
+  },
+  "compareView": {
+    "from": "De",
+    "to": "À",
+    "notTracked": "Non suivi : {{fields}}",
+    "rollbackTriggered": "Retour arrière lancé.",
+    "redeploying": "Redéploiement de {{image}}.",
+    "running": "En cours d’exécution",
+    "started": "Démarré {{date}}",
+    "rollingBack": "Retour arrière...",
+    "rollbackTo": "Revenir à ce build"
+  },
+  "specForm": {
+    "keyRequired": "La clé de service est obligatoire",
+    "imageRequired": "La référence d’image est obligatoire pour le type de build \"image\"",
+    "composeRequired": "Le chemin du fichier Compose est obligatoire pour le type de build \"compose\"",
+    "repoRequired": "L’URL du dépôt est obligatoire",
+    "refRequired": "Une branche, un tag ou un commit est obligatoire",
+    "servicesRequired": "Au moins un service est obligatoire",
+    "duplicateKey": "Clé de service en double",
+    "title": "Déployer plusieurs services",
+    "intro": "Répartissez une table services: de type app.yaml en builds indépendants, tous sous cette application.",
+    "repoUrl": "URL du dépôt",
+    "ref": "Branche, tag ou commit",
+    "imagePrefix": "Préfixe du nom d’image (facultatif)",
+    "addService": "Ajouter un service",
+    "deploying": "Déploiement...",
+    "deploy": "Déployer les services",
+    "key": "Clé de service",
+    "buildType": "Type de build",
+    "port": "Port (facultatif)",
+    "removeService": "Supprimer le service",
+    "imageRef": "Référence d’image",
+    "domains": "Domaines (facultatif, séparés par des virgules)",
+    "placeholderNote": "La clé de service ci-dessus est un espace réservé : chaque service déclaré dans ce fichier compose devient un service réel de cette application, avec son nom, son port et ses domaines issus du fichier.",
+    "composePath": "Chemin du fichier Compose",
+    "dockerfilePath": "Chemin du Dockerfile (facultatif)",
+    "buildPath": "Chemin de build (facultatif)",
+    "triggered": "Déploiement lancé pour app_id {{id}}"
+  },
+  "strategyEditor": {
+    "replicasRequired": "Le nombre de répliques est obligatoire",
+    "replicasWhole": "Le nombre de répliques doit être un entier",
+    "replicasMin": "Il faut au moins 1 réplique",
+    "recreate": "Recréer",
+    "blueGreen": "Blue-green",
+    "rolling": "Progressif",
+    "saved": "Stratégie de déploiement enregistrée.",
+    "title": "Stratégie de déploiement",
+    "intro": "Comment les nouveaux déploiements sont appliqués et combien de répliques restent actives.",
+    "strategy": "Stratégie",
+    "replicas": "Répliques",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer la stratégie de déploiement"
+  },
+  "promotePlan": {
+    "untouched": "Non modifié : {{list}}. Les valeurs ne sont jamais affichées.",
+    "anyway": "Promouvoir quand même",
+    "freeze": "Gel des déploiements",
+    "freezeActive": "Une fenêtre de gel est active.",
+    "override": "Passer outre le gel",
+    "reasonLabel": "Motif du contournement du gel",
+    "reasonPlaceholder": "Motif (enregistré sur le déploiement)",
+    "applyEnv_one": "Appliquer aussi {{count}} modification de variable d’environnement",
+    "applyEnv_many": "Appliquer aussi les {{count}} modifications de variables d’environnement",
+    "applyEnv_other": "Appliquer aussi les {{count}} modifications de variables d’environnement"
+  },
+  "list": {
+    "loading": "Chargement des déploiements",
+    "loadMoreFailed": "Impossible de charger la suite.",
+    "loadingShort": "Chargement",
+    "retry": "Réessayer",
+    "loadMore": "Charger plus"
+  },
+  "comparePage": {
+    "emptyTitle": "Rien à comparer n’est sélectionné",
+    "emptyHint": "Choisissez deux déploiements (ou un seul et « comparer à l’actuel ») dans l’historique des déploiements.",
+    "back": "Retour à l’historique des déploiements",
+    "comparing": "Comparaison des déploiements"
+  },
+  "indexPage": {
+    "title": "Historique des déploiements"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "Réussi",
+      "failed": "Échoué",
+      "running": "En cours",
+      "held": "Retenu (gelé)",
+      "awaiting_approval": "En attente d’approbation",
+      "superseded": "Remplacé",
+      "queued": "En file d’attente",
+      "canceled": "Annulé",
+      "refused": "Refusé",
+      "pending": "En attente du retour du nœud"
+    },
+    "compareCurrent": "Comparer à l’actuelle",
+    "compareCurrentHint": "Voir ce qui a changé par rapport à la release en ligne",
+    "noDigest": "Aucun digest enregistré : redéploiement par tag d’image",
+    "cancelDeploy": "Annuler le deploy",
+    "cancelRunningHint": "Arrête le build ; la release en service reste intacte",
+    "cancelQueuedHint": "Le retire de la file d’attente",
+    "select": "Sélectionner {{title}} pour comparer",
+    "moreActions": "Plus d’actions pour {{title}}"
   }
 }

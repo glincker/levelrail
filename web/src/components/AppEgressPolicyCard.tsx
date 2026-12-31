@@ -94,17 +94,19 @@ const STATUS_ICON = {
   Unknown: CircleQuestionMarkGlassIcon,
 }
 
-function liveStatusLabel(reason: string): string {
+function liveStatusKey(
+  reason: string,
+): `egress.card.status.${'enforced' | 'notEnforced' | 'nothingRunning' | 'notConfigured'}` {
   switch (reason) {
     case 'PoliciesApplied':
-      return 'Enforced'
+      return 'egress.card.status.enforced'
     case 'PolicyApplyFailed':
-      return 'Not enforced'
+      return 'egress.card.status.notEnforced'
     case 'NoRunningTargets':
-      return 'Nothing running to protect yet'
+      return 'egress.card.status.nothingRunning'
     case 'NotConfigured':
     default:
-      return 'Not configured'
+      return 'egress.card.status.notConfigured'
   }
 }
 
@@ -154,7 +156,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LockOpenGlassIcon className="size-5" />
-            Outbound network
+            {t('egress.card.title')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -195,7 +197,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
   }
 
   function rowError(row: RuleRow): string | undefined {
-    if (row.host.trim().length === 0) return 'Host is required'
+    if (row.host.trim().length === 0) return t('egress.card.hostRequired')
     if (!parseEgressPorts(row.ports)) return t('egress.rules.portsError')
     return undefined
   }
@@ -223,15 +225,14 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
         onSuccess: () => {
           setEditing(false)
           toast.add({
-            title: 'Egress allowlist saved.',
-            description:
-              'The reconciler will attach an egress sidecar to enforce it shortly.',
+            title: t('egress.card.saved'),
+            description: t('egress.card.savedDescription'),
             type: 'success',
           })
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not save egress allowlist.',
+            title: t('egress.card.saveFailed'),
             description: error.message,
             type: 'error',
           })
@@ -246,14 +247,14 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
         setConfirmClearOpen(false)
         setEditing(false)
         toast.add({
-          title: 'Egress restriction removed.',
-          description: `${appName} now has unrestricted outbound network access.`,
+          title: t('egress.card.removed'),
+          description: t('egress.card.removedDescription', { app: appName }),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not clear egress policy.',
+          title: t('egress.card.clearFailed'),
           description: error.message,
           type: 'error',
         })
@@ -270,10 +271,10 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
           ) : (
             <LockOpenGlassIcon className="size-5" />
           )}
-          Outbound network
+          {t('egress.card.title')}
           <HelpLink
             path="/deploying-apps-configure#outbound-network-egress-allowlist"
-            label="Egress allowlist guide"
+            label={t('egress.card.guide')}
           />
         </CardTitle>
       </CardHeader>
@@ -281,7 +282,9 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Badge variant={configured ? 'default' : 'muted'}>
-              {configured ? 'Allowlist mode' : 'Unrestricted egress'}
+              {configured
+                ? t('egress.card.allowlistMode')
+                : t('egress.card.unrestricted')}
             </Badge>
             {configured && egressCondition ? (
               <StatusBadge
@@ -298,7 +301,9 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                 variant="outline"
                 onClick={startEditing}
               >
-                {configured ? 'Edit rules' : 'Restrict outbound traffic'}
+                {configured
+                  ? t('egress.card.editRules')
+                  : t('egress.card.restrict')}
               </Button>
               {configured ? (
                 <ModalShell
@@ -311,7 +316,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                         <Button type="button" size="sm" variant="outline" />
                       }
                     >
-                      Clear
+                      {t('egress.card.clear')}
                     </DialogTrigger>
                   }
                   focusBody
@@ -323,14 +328,10 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                           className="size-6 text-tone-warning"
                           aria-hidden="true"
                         />
-                        Remove the egress allowlist?
+                        {t('egress.card.clearTitle')}
                       </DialogTitle>
                       <DialogDescription>
-                        {appName} will go back to unrestricted outbound network
-                        access, reaching any host and port, the same as before
-                        this policy was configured. This changes real network
-                        behavior for the running container, not just a saved
-                        setting.
+                        {t('egress.card.clearDescription', { app: appName })}
                       </DialogDescription>
                     </ModalHeader>
                     <ModalFooter>
@@ -339,7 +340,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                         variant="outline"
                         onClick={() => setConfirmClearOpen(false)}
                       >
-                        Cancel
+                        {t('egress.card.cancel')}
                       </Button>
                       <Button
                         type="button"
@@ -348,8 +349,8 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                         onClick={handleClear}
                       >
                         {clearPolicy.isPending
-                          ? 'Clearing...'
-                          : 'Clear allowlist'}
+                          ? t('egress.card.clearing')
+                          : t('egress.card.clearAllowlist')}
                       </Button>
                     </ModalFooter>
                   </div>
@@ -428,7 +429,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                       }
                       className="font-mono"
                       placeholder="api.example.com"
-                      aria-label="Allowed host"
+                      aria-label={t('egress.card.allowedHost')}
                     />
                   </div>
                   <div className="flex flex-1 items-start gap-2">
@@ -450,7 +451,9 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                       disabled={rows.length === 1}
                     >
                       <XGlassIcon size="1.4em" />
-                      <span className="sr-only">Remove rule</span>
+                      <span className="sr-only">
+                        {t('egress.card.removeRule')}
+                      </span>
                     </Button>
                   </div>
                   <FieldError
@@ -465,13 +468,10 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
             </FieldGroup>
             <Button type="button" variant="outline" size="sm" onClick={addRow}>
               <PlusGlassIcon size="1.4em" />
-              Add rule
+              {t('egress.card.addRule')}
             </Button>
             <p className="text-sm text-muted-foreground">
-              DNS lookups and loopback traffic always stay open, regardless of
-              this list. After a deploy or restart, there is a brief window
-              before the egress sidecar finishes attaching where outbound
-              traffic is temporarily unrestricted.
+              {t('egress.card.editNote')}
             </p>
             <div className="flex items-center gap-2">
               <Button
@@ -480,7 +480,9 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                 disabled={pending || hasErrors}
                 onClick={handleSave}
               >
-                {setPolicy.isPending ? 'Saving...' : 'Save allowlist'}
+                {setPolicy.isPending
+                  ? t('egress.card.saving')
+                  : t('egress.card.save')}
               </Button>
               <Button
                 type="button"
@@ -489,15 +491,15 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                 disabled={pending}
                 onClick={cancelEditing}
               >
-                Cancel
+                {t('egress.card.cancel')}
               </Button>
             </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             {configured
-              ? 'DNS lookups and loopback traffic always stay open regardless of this list.'
-              : 'This app can reach any host and port. Restrict it to an explicit allowlist to limit what it can reach outbound.'}
+              ? t('egress.card.configuredNote')
+              : t('egress.card.openNote')}
           </p>
         )}
       </CardContent>
@@ -513,11 +515,12 @@ function StatusBadge({
   status: ConditionStatus
   reason: string
 }) {
+  const { t } = useTranslation('network')
   const Icon = STATUS_ICON[status]
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} className="rounded-full">
       <Icon className="size-3.5" />
-      {liveStatusLabel(reason)}
+      {t(liveStatusKey(reason))}
     </Badge>
   )
 }

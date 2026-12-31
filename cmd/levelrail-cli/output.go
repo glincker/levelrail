@@ -589,7 +589,8 @@ func printDiagnosisHuman(out io.Writer, d diagnosisResource) {
 		}
 	}
 	printDiagnosisCauses(out, d)
-	if d.Failure != nil {
+	// An "unknown" failure beside a typed cause only contradicts it.
+	if d.Failure != nil && (d.Failure.Code != "unknown" || len(d.Causes) == 0) {
 		_, _ = fmt.Fprintln(out)
 		printDeployFailure(out, d.Failure)
 	}
@@ -1027,7 +1028,7 @@ func firstDoctorFixCommand(prog string, checks []doctorCheckResource) string {
 		if c.Code == "disk_space" {
 			return prog + " cleanup list"
 		}
-		if _, ok := fixit.Explain(c.Code, prog); ok {
+		if _, ok := fixit.Explain(c.Code); ok {
 			return prog + " doctor explain " + c.Code
 		}
 	}
@@ -1073,7 +1074,7 @@ func printSystemDoctorNext(out io.Writer, prog string, checks []doctorCheckResou
 		}
 		next := prog + " cleanup list"
 		if c.Code != "disk_space" {
-			if _, ok := fixit.Explain(c.Code, prog); !ok {
+			if _, ok := fixit.Explain(c.Code); !ok {
 				continue
 			}
 			next = prog + " doctor explain " + c.Code

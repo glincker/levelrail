@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { GitCompareGlassIcon } from '@thesvg/ui-react'
 import {
@@ -54,6 +55,7 @@ export const Route = createFileRoute('/apps/$name/deploys/compare')({
 function DeployComparePage() {
   const { name } = Route.useParams()
   const { from, to } = Route.useSearch()
+  const { t } = useTranslation('deploys')
 
   if (!from) {
     return (
@@ -61,15 +63,15 @@ function DeployComparePage() {
         <CardContent className="pt-6">
           <EmptyState
             icon={<GitCompareGlassIcon className="size-6" />}
-            title="Nothing selected to compare"
-            description="Pick two deploys (or one deploy and “compare to current”) from the deploy history list."
+            title={t('comparePage.emptyTitle')}
+            description={t('comparePage.emptyHint')}
             action={
               <Button
                 size="sm"
                 nativeButton={false}
                 render={<Link to="/apps/$name/deploys" params={{ name }} />}
               >
-                Back to deploy history
+                {t('comparePage.back')}
               </Button>
             }
           />
@@ -100,10 +102,11 @@ function DeployCompareLoaded({
 }
 
 function DeployComparePagePending() {
+  const { t } = useTranslation('deploys')
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Comparing deploys</CardTitle>
+        <CardTitle>{t('comparePage.comparing')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3" aria-hidden="true">
         <Skeleton className="h-24 w-full" />

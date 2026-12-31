@@ -11,6 +11,8 @@ import (
 	"strings"
 
 	"github.com/distribution/reference"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // DefaultSSHPort is used when the target names no port.
@@ -21,9 +23,9 @@ const maxImageRefLen = 255
 var (
 	// No shell metacharacter, space or quote can pass: the ref ends up in the remote command line.
 	imageRefRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._/:-]*$`)
-	imageIDRe  = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+	imageIDRe  = lazyre.New(`^sha256:[a-f0-9]{64}$`)
 	sshUserRe  = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._-]{0,31}$`)
-	hostnameRe = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
+	hostnameRe = lazyre.New(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
 )
 
 // Target is a validated SSH login on the source host.

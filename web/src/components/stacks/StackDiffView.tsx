@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -87,7 +88,7 @@ export function StackDiffView({
   onAgainst: (next: StackDiffAgainst) => void
 }>) {
   const { t } = useTranslation('stacks')
-  const { data, isPending, isError } = useQuery(
+  const { data, isPending, isError, error, refetch } = useQuery(
     stackDiffQueryOptions(name, revision, against),
   )
   const options: StackDiffAgainst[] = ['live', ...otherRevisions]
@@ -117,7 +118,11 @@ export function StackDiffView({
       {isPending ? (
         <SkeletonLine />
       ) : isError ? (
-        <p className="text-sm text-destructive">{t('diff.loadFailed')}</p>
+        <LoadError
+          title={t('diff.loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : data.changes.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('diff.empty')}</p>
       ) : (

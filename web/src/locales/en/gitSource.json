@@ -406,7 +406,11 @@
       "duplicate": "The provider sent this delivery twice.",
       "buildOnly": "This repository only runs pipelines, it never deploys.",
       "ciGate": "Required CI checks did not pass."
-    }
+    },
+    "stripLabel": "Recent results, oldest to newest",
+    "stripSummary": "Failed: {{failed}} of {{total}}, oldest to newest",
+    "stripOk": "Succeeded, {{time}}",
+    "stripFailed": "Failed, {{time}}"
   },
   "testGate": {
     "action": "Run tests before deploys",
@@ -418,5 +422,37 @@
     "pullRequest": "Open a pull request with the file",
     "gate": "Hold deploys until the test passes",
     "opened": "Pull request #{{number}} opened"
+  },
+  "deployFilters": {
+    "title": "Deploy filters and status reporting",
+    "aboutLabel": "About deploy filters",
+    "about": "Skip deploys for pushes that only touch files you do not ship, and choose whether the git provider sees this app's deploys.",
+    "description": "Path filters apply to pushes. When a push carries no file list, the changed files are read from the git provider; if that fails the push deploys anyway.",
+    "pathsLabel": "Only deploy for changes to",
+    "pathsAboutLabel": "About deploy paths",
+    "pathsAbout": "One glob per line, such as src/** or Dockerfile. A push deploys only when a changed file matches at least one. Leave empty to deploy every push.",
+    "ignoreLabel": "Skip when only these change",
+    "ignoreAboutLabel": "About ignored paths",
+    "ignoreAbout": "One glob per line, such as docs/** or **/*.md. A push is skipped when every changed file matches. The skip reason shows in webhook deliveries.",
+    "reportSwitch": "Report deploys and pipeline runs to the git provider",
+    "reportLabel": "Report to the git provider",
+    "reportAboutLabel": "About status reporting",
+    "reportAbout": "Posts pipeline run states as commit statuses and, on GitHub, deploys to the Deployments API (production, or preview for pull requests). Azure DevOps also shows them on open pull requests. A failed post never fails a deploy or a run. The server can switch this off for every app with APP_GIT_STATUS_ENABLED=false.",
+    "saved": "Deploy settings saved.",
+    "saveError": "Could not save deploy settings.",
+    "saving": "Saving...",
+    "save": "Save"
+  },
+  "rotate": {
+    "button": "Rotate secret",
+    "newTitle": "New webhook secret",
+    "copyNow": "Copy this now and update the secret on the repository's webhook settings. It will not be shown again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done",
+    "confirmTitle": "Rotate webhook secret?",
+    "cancel": "Cancel",
+    "rotating": "Rotating...",
+    "rotated": "Webhook secret rotated."
   }
 }

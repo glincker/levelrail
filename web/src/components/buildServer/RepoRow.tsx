@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
-import { STATUS_LABEL, STATUS_VARIANT } from '../../lib/pipelineStatus'
+import { STATUS_VARIANT } from '../../lib/pipelineStatus'
 import {
   useConvertCIRepo,
   useLastPipelineRun,
@@ -47,7 +47,7 @@ function LastRun({ app }: { app: string }) {
       >
         <Badge variant={STATUS_VARIANT[run.status]}>
           <PipelineStatusIcon status={run.status} />
-          {STATUS_LABEL[run.status]}
+          {t(`pipelines:status.${run.status}`)}
         </Badge>
         <span className="text-muted-foreground">
           {run.pipeline_name} #{run.number}

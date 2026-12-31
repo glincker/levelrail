@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -73,7 +74,7 @@ export function DomainMapCard({
   const [all, setAll] = useState(false)
   // Frozen at open so rows do not vanish while the dialog applies them.
   const [picked, setPicked] = useState<MappedDomain[] | null>(null)
-  if (map.isError) return null
+  if (map.isError) return <LoadError error={map.error} onRetry={map.refetch} />
   if (map.isPending) return <Skeleton className="h-32 rounded-xl" />
   if (map.zones.length === 0) return null
   const rows = [...map.rows].sort(

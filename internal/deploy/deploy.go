@@ -442,6 +442,9 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 	s3Cache, progress, cacheDone := p.prepareBuildCache(ctx, req.ServiceName, progress)
 	dfPath := dockerfilePathOrDefault(buildRoot, dockerfilePath)
 	buildArgs := dockerfileBuildArgs(req.Service.Env, req.Service.Build.Args, dfPath, StaticBuildEnvPrefixes())
+	if dockerfileArgNames(dfPath)[buildArgGitCommit] {
+		buildArgs = withCommitBuildArg(ctx, buildArgs, req.CommitSHA)
+	}
 	buildArgs = addNextDockerfileArgs(ctx, &req, buildRoot, dfPath, buildArgs, progress)
 	if err := req.checkDockerfile(ctx, dfPath, buildArgs); err != nil {
 		cacheDone()
@@ -683,8 +686,8 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 		}
 	}
-	// Judged as declared, before the tag becomes a digest, like an image deploy over the API.
-	if err := p.admitDeployPolicy(ctx, req, desired); err != nil {
+	// Judged as declared, before the tag becomes a digest. What needs the content waits for the second check.
+	if err := p.admitDeployPolicy(context.WithValue(ctx, unresolvedImageKey{}, true), req, desired); err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	pullCredentialID, err := p.pullCredentialID(ctx, desired, p.requestProjectID(ctx, req, desired.Name))
@@ -706,6 +709,10 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 		}); err != nil {
 			return "", err
 		}
+	}
+	// Judged again now that the digest is known and its package list is stored.
+	if err := p.admitDeployPolicy(ctx, req, desired); err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	if err := p.scanImageConfig(ctx, req, desired.Image); err != nil {
 		return "", err

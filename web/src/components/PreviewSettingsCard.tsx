@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { CameraGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
@@ -34,6 +35,7 @@ function storageText(bytes: number): string {
 // /api/v1/apps/{name}/preview): off, metadata (one small request, no browser)
 // or screenshot (a short-lived browser container per deploy).
 export function PreviewSettingsCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('previews')
   const status = usePreviewStatus(appName)
 
   return (
@@ -41,27 +43,22 @@ export function PreviewSettingsCard({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CameraGlassIcon className="size-5 text-muted-foreground" />
-          Deploy previews
-          <InfoTip label="About deploy previews">
-            A thumbnail of each deploy, shown in deploy history. The page is
-            always read over the app's own network without cookies, so pages
-            that need a login are skipped.
+          {t('settings.title')}
+          <InfoTip label={t('settings.aboutLabel')}>
+            {t('settings.about')}
           </InfoTip>
         </CardTitle>
-        <CardDescription>
-          A thumbnail of each deploy, shown in deploy history. Metadata mode
-          costs about nothing; screenshots need a browser.
-        </CardDescription>
+        <CardDescription>{t('settings.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {status.isPending ? (
-          <div className="space-y-2" aria-label="Loading preview settings">
+          <div className="space-y-2" aria-label={t('settings.loading')}>
             <SkeletonLine width="60%" />
             <SkeletonLine width="40%" />
           </div>
         ) : status.isError ? (
           <p className="text-sm text-muted-foreground">
-            Deploy previews are not available on this control plane.
+            {t('settings.unavailable')}
           </p>
         ) : (
           <PreviewSettingsForm
@@ -82,6 +79,7 @@ function PreviewSettingsForm({
   appName: string
   status: PreviewStatus
 }) {
+  const { t } = useTranslation('previews')
   const setPreview = useSetPreview(appName)
   const capture = useCapturePreview(appName)
   const prune = usePrunePreview(appName)
@@ -106,13 +104,16 @@ function PreviewSettingsForm({
       {
         onSuccess: () =>
           toast.add({
-            title:
+            title: t(
               next === 'off'
-                ? 'Deploy previews turned off.'
-                : `Deploy previews set to ${next}.`,
+                ? 'settings.turnedOff'
+                : next === 'metadata'
+                  ? 'settings.setMetadata'
+                  : 'settings.setScreenshot',
+            ),
             type: 'success',
           }),
-        onError: onError('Could not update deploy previews.'),
+        onError: onError(t('settings.updateError')),
       },
     )
   }
@@ -122,8 +123,8 @@ function PreviewSettingsForm({
       { path, wait_ms: waitValue },
       {
         onSuccess: () =>
-          toast.add({ title: 'Preview settings saved.', type: 'success' }),
-        onError: onError('Could not save preview settings.'),
+          toast.add({ title: t('settings.saved'), type: 'success' }),
+        onError: onError(t('settings.saveError')),
       },
     )
   }
@@ -132,11 +133,14 @@ function PreviewSettingsForm({
     prune.mutate(undefined, {
       onSuccess: (res) =>
         toast.add({
-          title: 'Previews pruned.',
-          description: `Removed ${res.removed}, freed ${storageText(res.freed_bytes)}.`,
+          title: t('settings.pruned'),
+          description: t('settings.prunedDetail', {
+            removed: res.removed,
+            freed: storageText(res.freed_bytes),
+          }),
           type: 'success',
         }),
-      onError: onError('Could not prune previews.'),
+      onError: onError(t('settings.pruneError')),
     })
   }
 
@@ -144,13 +148,12 @@ function PreviewSettingsForm({
     <div className="space-y-4">
       {guard}
       {!status.server_enabled ? (
-        <Banner
-          variant="info"
-          title="Previews are switched off on this server."
-        >
-          Set{' '}
-          <code className="font-mono text-xs">APP_PREVIEW_ENABLED=true</code>{' '}
-          and restart the control plane to allow them.
+        <Banner variant="info" title={t('settings.offTitle')}>
+          <Trans
+            t={t}
+            i18nKey="settings.offBody"
+            components={{ code: <code className="font-mono text-xs" /> }}
+          />
         </Banner>
       ) : null}
 
@@ -164,10 +167,9 @@ function PreviewSettingsForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="preview-path" className="flex items-center gap-1.5">
-            Page to capture
-            <InfoTip label="About the capture path">
-              An absolute path on this app, such as / or /pricing. The app is
-              reached by its service name, never by a URL you supply.
+            {t('settings.pathLabel')}
+            <InfoTip label={t('settings.pathAboutLabel')}>
+              {t('settings.pathAbout')}
             </InfoTip>
           </Label>
           <Input
@@ -181,10 +183,9 @@ function PreviewSettingsForm({
         {status.mode === 'screenshot' ? (
           <div className="space-y-1.5">
             <Label htmlFor="preview-wait" className="flex items-center gap-1.5">
-              Extra wait (ms)
-              <InfoTip label="About the extra wait">
-                Milliseconds to let the page settle after it loads, for apps
-                that render late. Up to 10000.
+              {t('settings.waitLabel')}
+              <InfoTip label={t('settings.waitAboutLabel')}>
+                {t('settings.waitAbout')}
               </InfoTip>
             </Label>
             <Input
@@ -203,42 +204,52 @@ function PreviewSettingsForm({
           onClick={save}
           disabled={!dirty || !waitValid || setPreview.isPending}
         >
-          Save
+          {t('settings.save')}
         </Button>
       </div>
 
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-muted-foreground">Storage used by this app</dt>
+          <dt className="text-muted-foreground">{t('settings.storageApp')}</dt>
           <dd className="font-medium text-foreground">
-            {storageText(status.storage.app_bytes)} in{' '}
-            {status.storage.app_count} previews
+            {t('settings.storageAppValue', {
+              size: storageText(status.storage.app_bytes),
+              previews: status.storage.app_count,
+            })}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">All apps</dt>
+          <dt className="text-muted-foreground">{t('settings.storageAll')}</dt>
           <dd className="font-medium text-foreground">
-            {storageText(status.storage.total_bytes)} of {status.max_total_mb}{' '}
-            MB
+            {t('settings.storageAllValue', {
+              size: storageText(status.storage.total_bytes),
+              max: status.max_total_mb,
+            })}
           </dd>
         </div>
         <div>
           <dt className="flex items-center gap-1.5 text-muted-foreground">
-            Retention
-            <InfoTip label="About retention">
-              The newest {status.keep_per_app} previews of each app are kept,
-              plus the one for the live release. Anything older than{' '}
-              {status.ttl_days} days is deleted, and the oldest previews go
-              first if all apps together pass {status.max_total_mb} MB.
+            {t('settings.retention')}
+            <InfoTip label={t('settings.retentionAboutLabel')}>
+              {t('settings.retentionAbout', {
+                keep: status.keep_per_app,
+                days: status.ttl_days,
+                max: status.max_total_mb,
+              })}
             </InfoTip>
           </dt>
           <dd className="font-medium text-foreground">
-            Last {status.keep_per_app} plus live, {status.ttl_days} days
+            {t('settings.retentionValue', {
+              keep: status.keep_per_app,
+              days: status.ttl_days,
+            })}
           </dd>
         </div>
         {status.mode === 'screenshot' || status.browser_image ? (
           <div>
-            <dt className="text-muted-foreground">Browser image</dt>
+            <dt className="text-muted-foreground">
+              {t('settings.browserImage')}
+            </dt>
             <dd className="truncate font-mono text-xs text-foreground">
               <ClipReveal text={status.image} />
               {status.image}
@@ -253,7 +264,7 @@ function PreviewSettingsForm({
           size="sm"
           onClick={() =>
             capture.mutate(undefined, {
-              onError: onError('Could not start a preview capture.'),
+              onError: onError(t('settings.captureError')),
             })
           }
           disabled={
@@ -261,7 +272,7 @@ function PreviewSettingsForm({
           }
         >
           <CameraGlassIcon className="size-5" data-icon="inline-start" />
-          {capturing ? 'Capturing...' : 'Recapture now'}
+          {t(capturing ? 'settings.capturing' : 'settings.recapture')}
         </Button>
         <Button
           variant="outline"
@@ -270,7 +281,7 @@ function PreviewSettingsForm({
           disabled={prune.isPending}
         >
           <TrashGlassIcon className="size-5" data-icon="inline-start" />
-          {prune.isPending ? 'Pruning...' : 'Prune now'}
+          {t(prune.isPending ? 'settings.pruning' : 'settings.pruneNow')}
         </Button>
       </div>
     </div>

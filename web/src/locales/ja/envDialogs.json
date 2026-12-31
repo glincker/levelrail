@@ -113,5 +113,39 @@
       "auto_promote_production_source": "自動昇格は本番以外のアプリでのみ使用できます。",
       "auto_promote_credential": "この認証情報では自動で昇格を続けられません。ユーザーアカウントか、両方のアプリをデプロイできるトークンを使用してください。"
     }
+  },
+  "paste": {
+    "trigger": ".env を貼り付け",
+    "description": ".env 形式のテキストを貼り付けるか、.env ファイルを読み込みます。コメント、export 接頭辞、引用符、複数行の値に対応しています。プレビューを確認して「インポート」で行を追加し、その後「変数を保存」をクリックして適用します。",
+    "drop": ".env ファイルをここにドラッグ＆ドロップするか",
+    "browse": "ファイルを選択",
+    "upload": ".env ファイルをアップロード",
+    "content": ".env の内容を貼り付け",
+    "noPairs": "{{name}} に key=value の組がありません。",
+    "readError": "{{name}} を読み込めませんでした。",
+    "preview": "インポートのプレビュー",
+    "key": "キー",
+    "value": "値",
+    "result": "結果",
+    "status": {
+      "new": "新規",
+      "changed": "変更",
+      "unchanged": "変更なし",
+      "kept": "既存を維持"
+    },
+    "countNew_other": "新規{{count}}件",
+    "countChanged_other": "変更{{count}}件",
+    "countUnchanged_other": "変更なし{{count}}件",
+    "conflict": "競合の扱い",
+    "overwrite": "変更された値を上書き",
+    "keep": "既存の値を維持",
+    "cancel": "キャンセル",
+    "import": "インポート"
+  },
+  "activity": {
+    "title": "最近のアクティビティ",
+    "description": "このアプリの設定変更を新しい順に表示します。すべてのリソースの履歴は<auditLink>設定 &gt; 監査ログ</auditLink>で確認できます。",
+    "updated": "設定を更新",
+    "empty": "記録された設定変更はまだありません。"
   }
 }

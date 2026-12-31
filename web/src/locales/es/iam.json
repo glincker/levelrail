@@ -328,9 +328,25 @@
     "title": "¿Eliminar {{name}}?",
     "description": "Todos a quienes está asociada pierden sus reglas. No se puede deshacer.",
     "confirm": "Eliminar política",
-    "deleted": "Política {{name}} eliminada"
+    "deleted": "Política {{name}} eliminada",
+    "deleting": "Eliminando..."
   },
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "createUser": {
+    "title": "Crear usuario",
+    "subtitle": "Una cuenta con contraseña local y los permisos que elijas abajo.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "p. ej. teammate@example.com",
+    "displayName": "Nombre para mostrar",
+    "displayNamePlaceholder": "Por defecto, el correo",
+    "password": "Contraseña",
+    "emailRequired": "El correo es obligatorio",
+    "passwordShort": "La contraseña debe tener al menos 8 caracteres",
+    "abilitiesRequired": "Selecciona al menos un permiso",
+    "submit": "Crear usuario",
+    "creating": "Creando...",
+    "created": "{{email}} creado."
   }
 }

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -12,7 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { usePipelineRun } from '../queries/pipelines'
-import { STATUS_LABEL, formatDuration } from '../lib/pipelineStatus'
+import { formatDuration } from '../lib/pipelineStatus'
 import { compareJobs, type JobChange } from '../lib/pipelineRunCompare'
 import type { PipelineJob, PipelineRun } from '../types/pipelines'
 
@@ -40,12 +41,12 @@ function olderOf(runs: PipelineRun[], run?: PipelineRun): PipelineRun[] {
   )
 }
 
-function jobCell(job?: PipelineJob): string {
+function jobCell(t: TFunction, job?: PipelineJob): string {
   if (!job) return '-'
   const time = formatDuration(job.started_at, job.finished_at)
   return time
-    ? `${STATUS_LABEL[job.status]}, ${time}`
-    : STATUS_LABEL[job.status]
+    ? `${t(`status.${job.status}`)}, ${time}`
+    : t(`status.${job.status}`)
 }
 
 function deltaText(base?: number, next?: number): string {
@@ -96,8 +97,8 @@ function CompareTable({
             {rows.map((r) => (
               <TableRow key={r.key}>
                 <TableCell className="font-mono text-xs">{r.key}</TableCell>
-                <TableCell className="text-xs">{jobCell(r.base)}</TableCell>
-                <TableCell className="text-xs">{jobCell(r.next)}</TableCell>
+                <TableCell className="text-xs">{jobCell(t, r.base)}</TableCell>
+                <TableCell className="text-xs">{jobCell(t, r.next)}</TableCell>
                 <TableCell className="text-xs tabular-nums">
                   {deltaText(r.baseSeconds, r.nextSeconds)}
                 </TableCell>
@@ -134,7 +135,7 @@ export function PipelineRunCompare({
   if (!next || !base) return null
   const option = (r: PipelineRun) => (
     <option key={r.id} value={r.id}>
-      {r.pipeline_name} #{r.number} ({STATUS_LABEL[r.status]})
+      {r.pipeline_name} #{r.number} ({t(`status.${r.status}`)})
     </option>
   )
   return (

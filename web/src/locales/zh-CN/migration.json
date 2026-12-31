@@ -956,5 +956,18 @@
     "applying": "应用中",
     "apply": "应用",
     "useToken": "改用 API 令牌"
+  },
+  "importReport": {
+    "mapped": "就绪",
+    "needs-attention": "需要处理",
+    "unsupported": "不支持",
+    "already-imported": "已导入",
+    "skipped": "已跳过",
+    "created": "已创建",
+    "failed": "失败",
+    "open": "打开 {{target}}",
+    "importItem": "导入 {{name}}",
+    "as": "导入为 {{target}}",
+    "next": "下一步："
   }
 }

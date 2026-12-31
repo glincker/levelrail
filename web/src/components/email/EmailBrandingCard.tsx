@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useContext, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -48,7 +49,8 @@ const EMPTY: EmailBranding = {
 /** EmailBrandingCard edits the logo, accent color and footer shared by every rich email, with a scriptless live preview. */
 export function EmailBrandingCard() {
   const { t } = useTranslation('settingsEmail')
-  const { data: saved } = useEmailBranding()
+  const branding = useEmailBranding()
+  const saved = branding.data
   const [edits, setEdits] = useState<EmailBranding | null>(null)
   const [html, setHtml] = useState('')
   const save = useUpdateEmailBranding()
@@ -98,6 +100,16 @@ export function EmailBrandingCard() {
         brandColor: brand?.PrimaryColor,
         dashboardUrl,
       }),
+    )
+  }
+
+  if (branding.isError && !saved) {
+    return (
+      <LoadError
+        title={t('emailBranding.title')}
+        error={branding.error}
+        onRetry={() => void branding.refetch()}
+      />
     )
   }
 

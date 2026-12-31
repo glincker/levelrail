@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/resourceadvisor"
 	"github.com/glincker/levelrail/internal/store"
@@ -426,6 +427,18 @@ func TestResourceAdvisor_HostMemoryThreshold(t *testing.T) {
 				t.Fatalf("host pressure findings = %d, want %d", warns, tt.wantWarn)
 			}
 		})
+	}
+}
+
+func TestAdvisorNode_RemoteMemoryFromHostReport(t *testing.T) {
+	reports := agent.NewHostReportStore()
+	reports.SetNodeHostReport("node_reporting", agent.HostReport{MemoryTotalBytes: 8 << 30})
+	rt := &Router{localNodeID: "node_local", nodeHostReports: reports}
+	for id, want := range map[string]float64{"node_reporting": 8 << 30, "node_silent": 0} {
+		got := rt.advisorNode(context.Background(), resourceadvisor.Node{ID: id}, time.Now().Add(-time.Hour), time.Now())
+		if got.MemoryTotal != want {
+			t.Errorf("%s memory total = %v, want %v", id, got.MemoryTotal, want)
+		}
 	}
 }
 

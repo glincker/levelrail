@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { Suspense, lazy, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -144,6 +145,12 @@ export function VolumeActions({
         error={error ?? stop.error?.message ?? start.error?.message}
         onConfirm={runWipe}
       >
+        {detail.isError && !detail.data ? (
+          <LoadError
+            error={detail.error}
+            onRetry={() => void detail.refetch()}
+          />
+        ) : null}
         {running && !offerStart ? (
           <Alert variant="warning">
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">

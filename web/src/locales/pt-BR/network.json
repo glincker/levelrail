@@ -194,6 +194,41 @@
       "early": "Salvar mesmo sem terminar a observação",
       "save": "Permitir hosts marcados",
       "saved": "Lista de permissão salva"
+    },
+    "card": {
+      "title": "Rede de saída",
+      "guide": "Guia da lista de saída permitida",
+      "allowlistMode": "Modo de lista permitida",
+      "unrestricted": "Saída irrestrita",
+      "editRules": "Editar regras",
+      "restrict": "Restringir tráfego de saída",
+      "clear": "Limpar",
+      "clearTitle": "Remover a lista de saída permitida?",
+      "clearDescription": "{{app}} voltará a ter acesso de saída irrestrito a qualquer host e porta, como antes desta política. Isso altera o comportamento real de rede do contêiner em execução, não apenas uma configuração salva.",
+      "cancel": "Cancelar",
+      "clearing": "Limpando...",
+      "clearAllowlist": "Limpar lista permitida",
+      "allowedHost": "Host permitido",
+      "removeRule": "Remover regra",
+      "addRule": "Adicionar regra",
+      "editNote": "Consultas DNS e tráfego de loopback sempre ficam liberados, independentemente desta lista. Após um deploy ou reinício, há um breve intervalo sem restrição até o sidecar de saída ser anexado.",
+      "saving": "Salvando...",
+      "save": "Salvar lista permitida",
+      "configuredNote": "Consultas DNS e tráfego de loopback sempre ficam liberados, independentemente desta lista.",
+      "openNote": "Este app pode acessar qualquer host e porta. Restrinja-o a uma lista permitida explícita para limitar os destinos.",
+      "hostRequired": "O host é obrigatório",
+      "saved": "Lista de saída permitida salva.",
+      "savedDescription": "O reconciliador anexará em breve um sidecar de saída para aplicá-la.",
+      "saveFailed": "Não foi possível salvar a lista de saída permitida.",
+      "removed": "Restrição de saída removida.",
+      "removedDescription": "{{app}} agora tem acesso de saída irrestrito.",
+      "clearFailed": "Não foi possível limpar a política de saída.",
+      "status": {
+        "enforced": "Aplicada",
+        "notEnforced": "Não aplicada",
+        "nothingRunning": "Ainda não há nada em execução para proteger",
+        "notConfigured": "Não configurada"
+      }
     }
   },
   "serviceMap": {

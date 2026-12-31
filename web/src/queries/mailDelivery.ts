@@ -117,10 +117,12 @@ export function useMailDelivery(followed: number[]) {
   const ids = followed.join(',')
   return useQuery({
     queryKey: ['mail', 'delivery', ids],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       mailSend<MailDelivery>(
         'GET',
         `/api/v1/mail/delivery${ids ? `?ids=${ids}` : ''}`,
+        undefined,
+        signal,
       ),
     placeholderData: keepPreviousData,
     refetchInterval: (query) => {

@@ -577,7 +577,12 @@
       "tunnel_run": "获取了隧道运行片段",
       "cert_issue": "签发了源站证书",
       "cert_revoke": "吊销了源站证书",
-      "ssl_mode_set": "更改了 SSL 模式"
+      "ssl_mode_set": "更改了 SSL 模式",
+      "sync_run": "同步运行",
+      "request_dns": "DNS 变更",
+      "request_tunnels": "隧道变更",
+      "request_protect": "防护变更",
+      "request_cloudflare": "Cloudflare 变更"
     },
     "filters": {
       "any": "任意{{label}}",
@@ -912,7 +917,17 @@
       "encrypt": "加密转储",
       "connection": "连接测试",
       "notTested": "创建后测试"
-    }
+    },
+    "storageBtn": "添加到存储",
+    "storageTitle": "添加到存储",
+    "storageBody": "将 {{name}} 保存为存储目标。密钥会自动创建。",
+    "storageName": "目标名称",
+    "storagePlan": "可以添加目标 {{name}} 了。",
+    "storageApply": "添加目标",
+    "storageSaved": "已添加目标 {{name}}。",
+    "storageTestFailed": "连接测试失败：{{message}}",
+    "storageLink": "打开存储设置",
+    "storageUnsupported": "此服务器不支持存储目标。"
   },
   "access": {
     "summary": "应用:{{count}}",
@@ -1369,7 +1384,8 @@
     "save": "保存",
     "saving": "保存中...",
     "removeTitle": "移除 {{name}}?",
-    "removeConsequence": "Levelrail 将删除此令牌，并停止管理该账户的域名。"
+    "removeConsequence": "Levelrail 将删除此令牌，并停止管理该账户的域名。",
+    "zonesUnlisted": "尚未列出区域"
   },
   "next": {
     "title": "接下来要做什么",

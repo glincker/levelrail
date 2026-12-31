@@ -125,5 +125,40 @@
     "noLines": "Keine archivierten Zeilen in diesem Zeitraum.",
     "saved": "Gespeicherte Zeilen: {{count}}",
     "tooLarge": "Dieser Zeitraum ist größer als {{size}}. Wählen Sie einen kürzeren."
+  },
+  "archiveRuns": {
+    "allApps": "alle Apps",
+    "summary": "{{lines}} Zeilen, {{objects}} Objekte, {{size}}",
+    "heading": "Zeitraum jetzt exportieren",
+    "started": "Export gestartet.",
+    "destination": "Ziel",
+    "from": "Von",
+    "to": "Bis",
+    "starting": "Wird gestartet...",
+    "dumpNow": "Jetzt exportieren",
+    "recent": "Letzte Archivierungsläufe",
+    "none": "Noch keine Archivierungsläufe."
+  },
+  "archivePolicy": {
+    "saved": "Log-Archivrichtlinie gespeichert.",
+    "destination": "Ziel",
+    "chooseDestination": "Ziel wählen",
+    "shipEvery": "Übertragen alle",
+    "keepDays": "Aufbewahren (Tage)",
+    "forever": "0 behält Objekte unbegrenzt.",
+    "enabled": "Aktiviert",
+    "lastFailed": "Letzter Lauf fehlgeschlagen",
+    "lastSuccess": "Letzte erfolgreiche Archivierung: {{time}}",
+    "update": "Richtlinie aktualisieren",
+    "start": "Archivierung starten",
+    "stop": "Archivierung beenden",
+    "removed": "Log-Archivrichtlinie entfernt.",
+    "notConfigured": "Das Log-Archiv ist auf diesem Server nicht konfiguriert",
+    "loadError": "Einstellungen des Log-Archivs konnten nicht geladen werden",
+    "setKey": "Setzen Sie APP_MASTER_KEY und starten Sie die Control Plane neu, um Objektspeicher anzubinden.",
+    "unknownError": "Unbekannter Fehler",
+    "noDestination": "Noch kein Speicherziel",
+    "connectBucket": "Verbinden Sie unter Einstellungen, Speicherziele einen Bucket und archivieren Sie dann hier die Logs für {{scope}}.",
+    "schedule": "Archivierungsplan für {{scope}}"
   }
 }

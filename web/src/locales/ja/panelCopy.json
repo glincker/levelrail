@@ -1,0 +1,228 @@
+{
+  "top": {
+    "title": "リソース消費の上位",
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "network": "ネットワーク",
+    "disk": "ディスク",
+    "inOut": "受信 {{rx}} / 送信 {{tx}}",
+    "readWritten": "読み取り {{read}} / 書き込み {{written}}"
+  },
+  "stage": {
+    "title": "クイックナビゲーション",
+    "description": "いつでも L を長押しすると表示されます。移動先を選ぶか、矢印キーで移動します。Escape で閉じます。",
+    "goTo": "移動",
+    "goToLabel": "{{label}} へ移動",
+    "close": "閉じる"
+  },
+  "gitRepo": {
+    "selected": "選択中:"
+  },
+  "integration": {
+    "attach": "連携を追加",
+    "attachTitle": "連携を追加する",
+    "fillHint": "この連携に必要な項目を入力してください。値は暗号化して保存され、二度と表示されません。",
+    "pickHint": "ツールを選び、そのキーを貼り付けます。次回のデプロイで環境変数としてアプリに渡されます。",
+    "back": "戻る",
+    "optional": " (任意)",
+    "defaultsTo": "空欄の場合は {{value}} が使われます。",
+    "docs": "{{name}} の設定ドキュメント",
+    "attaching": "追加中...",
+    "submit": "追加",
+    "search": "連携を検索",
+    "searchPlaceholder": "連携を検索...",
+    "allAttached": "利用可能な連携はすべて追加済みです。",
+    "noMatch": "「{{search}}」に一致する連携はありません。",
+    "required": "{{name}} は必須です",
+    "attachedTitle": "連携を追加しました。",
+    "attachedDescription": "{{name}} の環境変数は {{app}} の次回デプロイで注入されます。",
+    "failed": "連携を追加できませんでした。"
+  },
+  "secret": {
+    "notConfigured": "このサーバーではシークレットが設定されていません",
+    "notConfiguredBody": "コントロールプレーンが APP_MASTER_KEY なしで起動されたため、シークレットを暗号化して保存できません。APP_MASTER_KEY を設定して再起動してください。",
+    "set": "設定: {{age}}",
+    "needsRotation": "ローテーションが必要",
+    "key": "キー",
+    "value": "値",
+    "valuePlaceholder": "シークレット値",
+    "hide": "値を隠す",
+    "show": "値を表示"
+  },
+  "chat": {
+    "history": "履歴",
+    "noSessions": "過去のセッションはまだありません。",
+    "current": "現在のセッション",
+    "resume": "セッションを再開",
+    "delete": "このセッションを削除",
+    "newChat": "新しいチャット",
+    "emptyTitle": "プラットフォームについて質問する",
+    "emptyDescription": "ログ、メトリクス、デプロイ履歴、クラッシュループの診断は自動で読み取ります。状態を変更する操作 (デプロイ、ロールバック、再起動) は必ず承認を待ちます。"
+  },
+  "env": {
+    "notFound": "プロジェクト「{{name}}」に環境が見つかりません。",
+    "backTo": "{{name}} に戻る",
+    "compare": "比較",
+    "others": "他の環境",
+    "backToProjects": "プロジェクト一覧に戻る"
+  },
+  "api": {
+    "noDescription": "このルートの説明はまだ生成されていません。",
+    "requestBody": "リクエストボディ (JSON)",
+    "exampleResponse": "レスポンス例",
+    "sending": "送信中…",
+    "tryIt": "試す",
+    "mutating": "これはシミュレーションではなく、このインスタンスに実際の {{method}} リクエストを送ります。",
+    "networkError": "ネットワークエラー"
+  },
+  "meshKey": {
+    "rotate": "キーをローテーション",
+    "title": "「{{name}}」の WireGuard キーをローテーションしますか？",
+    "subtitle": "新しい鍵ペアを生成し、直ちにこのノードのメッシュ ID にします。他のノードは次の調整処理で新しい公開鍵を取得するため、全体に反映されるまで短い再接続が起きることがあります。下の状態で確認を待ってください。",
+    "cancel": "キャンセル",
+    "rotating": "ローテーション中...",
+    "done": "「{{name}}」のキーをローテーションしました。",
+    "waiting": "各ノードが新しいキーを確認するのを待っています。"
+  },
+  "tiles": {
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "about": "{{label}} について",
+    "trend": "{{label}} の推移",
+    "usage": "{{label}} 使用率",
+    "na": "なし",
+    "cpuLimit": "上限 {{cores}} CPU 中",
+    "noCpuLimit": "CPU 上限なし",
+    "memLimit": "{{limit}} 中",
+    "noMemLimit": "メモリ上限なし",
+    "cpuInfo": "直近 15 分間のコンテナの CPU 使用量です。",
+    "memInfo": "コンテナの使用メモリです。上限がある場合はそれと比較します。"
+  },
+  "image": {
+    "copyLabel": "固定されたイメージ参照をコピー",
+    "noDigest": "コピーできる検証済みダイジェストがありません",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "tagOnly": "タグのみです。このデプロイではレジストリのダイジェストは検証されていません。",
+    "mismatch": "実行中のコンテナはこのイメージと一致しません。"
+  },
+  "preflight": {
+    "checking": "確認中...",
+    "title": "事前チェック",
+    "run": "事前チェックを実行",
+    "beforeCreate": "作成前に確認"
+  },
+  "move": {
+    "plan": "プラン",
+    "downtime": "ダウンタイム",
+    "duration": "ダウンタイムはすべてのボリュームのコピーが終わるまで続くため、サイズが大きいほど長くなります。元のボリュームは削除されません。",
+    "noRollback": "自動のヘルスチェックやロールバックはありません。ステップが失敗するとアプリは停止したままになり、失敗したステップがここに表示されます。安全に再試行できます。"
+  },
+  "githubApp": {
+    "installedTitle": "GitHub App をインストールしました。",
+    "installedDescription": "リポジトリを選択できるようになりました。"
+  },
+  "wizard": {
+    "continue": "続行",
+    "skip": "このステップをスキップ"
+  },
+  "confirm": {
+    "keep": "このままにする"
+  },
+  "role": {
+    "label": "ロール",
+    "custom": "カスタム",
+    "customDescription": "定義済みロールに一致しない、個別に選んだ権限セットです。"
+  },
+  "protected": {
+    "notice": "「{{name}}」は保護された環境です。続行することを確認してください。",
+    "ack": "理解したうえで続行します。"
+  },
+  "probe": {
+    "title": "Readiness プローブの試行",
+    "attempt": "試行 #{{number}}",
+    "ok": "成功",
+    "okWithCode": "成功 ({{code}})",
+    "failed": "失敗",
+    "badgeOk": "OK",
+    "badgeFail": "失敗"
+  },
+  "more": {
+    "abilities": "権限",
+    "filterByAgent": "エージェントで絞り込む",
+    "createRule": "ルールを作成",
+    "git": {
+      "created": "アプリ「{{name}}」を作成し、ビルドを開始しました。",
+      "watching": "ビルドログを表示しています。",
+      "source": "ソース",
+      "name": "名前",
+      "namePlaceholder": "例: marketing-site",
+      "build": "ビルド",
+      "creating": "作成しています...",
+      "connecting": "接続しています...",
+      "building": "ビルドしています...",
+      "retry": "ビルドを再試行",
+      "submit": "ビルドしてデプロイ"
+    },
+    "create": {
+      "docker-image": {
+        "label": "Docker イメージ",
+        "description": "イメージはビルド済みで、Docker が取得できる場所にプッシュしてあります。"
+      },
+      "dockerfile-git": {
+        "label": "Git からデプロイ",
+        "description": "リポジトリを指定すると、ビルドとデプロイを行います。"
+      },
+      "docker-compose": {
+        "label": "Docker Compose",
+        "description": "compose.yaml を貼り付けるかアップロードして、定義されたすべてのサービスを一度にデプロイします。"
+      },
+      "browse-templates": {
+        "label": "テンプレートを参照",
+        "description": "n8n、Gitea、MinIO など、すぐにデプロイできる厳選サービスから選びます。"
+      }
+    },
+    "noResources": "「{{search}}」に一致するリソースはありません。",
+    "frequency": "頻度",
+    "cronHelp": "標準の 5 フィールド cron: 分 時 日 月 曜日。",
+    "chart": {
+      "memory_usage_bytes": "使用量",
+      "memory_limit_bytes": "上限",
+      "network_rx_bytes": "受信",
+      "network_tx_bytes": "送信",
+      "disk_read_bytes": "読み取り",
+      "disk_write_bytes": "書き込み"
+    },
+    "detecting": "検出しています...",
+    "detected": "検出: {{name}}",
+    "role": "ロール",
+    "run": {
+      "status": "状態",
+      "run": "実行",
+      "trigger": "トリガー",
+      "ref": "Ref",
+      "started": "開始",
+      "duration": "所要時間"
+    },
+    "view": "表示",
+    "restores": "復元",
+    "trial": "試用",
+    "p95": "p95 レイテンシ",
+    "errorRate": "5xx エラー率",
+    "never": "なし",
+    "currentProduction": "現在の本番リリース",
+    "currentRelease": "(現在のリリース)",
+    "formFieldsFailed": "フォームの項目を読み込めませんでした。ページを再読み込みして、もう一度お試しください。",
+    "thisControlPlane": "このコントロールプレーン (ローカル)",
+    "noPublicUrl": "公開 URL はまだありません。",
+    "addDomain": "ドメインを追加",
+    "urlCopied": "URL をコピーしました",
+    "copyUrl": "URL をコピー",
+    "watchLive": "ライブで見る",
+    "allApps": "すべてのアプリ",
+    "requestRate": "リクエスト数 (直近 1 時間)",
+    "noApps": "アプリはまだありません",
+    "repository": "リポジトリ",
+    "breadcrumb": "パンくずリスト"
+  }
+}

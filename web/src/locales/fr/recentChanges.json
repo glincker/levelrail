@@ -1,0 +1,9 @@
+{
+  "title": "Changements récents",
+  "window_one": "Changements de la dernière {{count}} minute",
+  "window_other": "Changements des {{count}} dernières minutes",
+  "about": "À propos des changements récents",
+  "aboutBody": "Déploiements (avec digest et auteur), retours arrière, changements de configuration, de domaine, de mise à l’échelle et de répartiteur de charge, et noms de variables ou de secrets. Les valeurs ne sont jamais affichées.",
+  "empty": "Rien n’a changé sur cette app pendant cette période.",
+  "more": "et {{count}} de plus"
+}

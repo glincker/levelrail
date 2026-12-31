@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 	"text/tabwriter"
 )
 
@@ -12,6 +13,9 @@ import (
 // /api/v1/notification-channels.
 func runChannelsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels list", "print channels as a JSON array to stdout and nothing else", stderr)
+	var query string
+	fs.StringVar(&query, "q", "", "search channel id, name and kind")
+	lo := registerListOpts(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, channelsListUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -26,7 +30,38 @@ func runChannelsList(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list notification channels: %w", err))
 	}
 
-	return writeResult(stdout, stderr, of, channels, func() { printNotificationChannelsTable(stdout, channels) })
+	filtered := query != "" || lo.status != ""
+	if filtered {
+		channels = filterRows(channels, func(c notificationChannelResource) bool {
+			return matchesText(query, c.ID, c.Name, string(c.Kind)) && matchesChannelStatus(c, lo.status)
+		})
+	}
+	sorted := *lo
+	sorted.status = ""
+	channels = applyListOpts(channels, &sorted)
+
+	return writeResult(stdout, stderr, of, channels, func() {
+		if filtered && len(channels) == 0 {
+			_, _ = fmt.Fprintln(stdout, "no notification channels match")
+			return
+		}
+		printNotificationChannelsTable(stdout, channels)
+	})
+}
+
+// matchesChannelStatus reads enabled, disabled or failing; "" matches every channel.
+func matchesChannelStatus(c notificationChannelResource, status string) bool {
+	switch strings.ToLower(status) {
+	case "":
+		return true
+	case "enabled":
+		return c.Enabled
+	case "disabled":
+		return !c.Enabled
+	case "failing":
+		return c.FailingStreak > 0
+	}
+	return false
 }
 
 func printNotificationChannelsTable(out io.Writer, channels []notificationChannelResource) {
@@ -58,6 +93,10 @@ func channelsListUsage(prog string) string {
 Lists every connected notification channel.
 
 Flags:
+  --q string                search channel id, name and kind
+  --status string           only "enabled", "disabled" or "failing"
+  --sort string             sort by a JSON field such as name or created; prefix with - for descending
+  --limit int               show at most this many rows; 0 means all
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

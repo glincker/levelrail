@@ -61,6 +61,14 @@ func TestRestricted(t *testing.T) {
 			Domains: []store.ServiceDomain{web},
 			Gates:   []store.DomainAuthGate{{Domain: "web.example.com", Enabled: false}},
 		}, "web", false},
+		{"enabled key gate", Facts{
+			Domains:  []store.ServiceDomain{web},
+			KeyGates: []store.DomainKeyGate{{Domain: "web.example.com", Enabled: true}},
+		}, "web", true},
+		{"disabled key gate", Facts{
+			Domains:  []store.ServiceDomain{web},
+			KeyGates: []store.DomainKeyGate{{Domain: "web.example.com"}},
+		}, "web", false},
 		{"basic auth", Facts{
 			Domains: []store.ServiceDomain{web},
 			Basic:   []store.DomainBasicAuth{{Domain: "web.example.com", Username: "u"}},

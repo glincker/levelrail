@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -104,7 +105,9 @@ export default function RemoteNodesCard() {
             <span data-testid="disk-budget-message">{finding.message}</span>
           </p>
         ) : null}
-        {list.length === 0 ? (
+        {nodes.isError && !nodes.data ? (
+          <LoadError error={nodes.error} onRetry={() => void nodes.refetch()} />
+        ) : list.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('remote.empty')}</p>
         ) : (
           <ul className="divide-y divide-border">

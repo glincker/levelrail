@@ -129,6 +129,10 @@ export function databaseRead(
         keep: 10,
         drills: [],
       } satisfies DatabaseDrillTrend
+    case 'backup-days':
+      return { days: [] }
+    case 'restore-estimate':
+      return { database: name, known: false, samples: 0 }
     case 'drill-assertion':
       return { query: '', op: 'true', expected: '' }
     default:

@@ -120,6 +120,7 @@ function ChartCard({
   group: ChartGroupConfig
   range: ResolvedTimeRange
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const primaryQuery = useDatabaseMetricSeries(
     databaseName,
     group.primary.metric,
@@ -145,9 +146,11 @@ function ChartCard({
     <MetricChartCard
       title={t(`metrics.panels.${group.id}`)}
       unit={group.unit}
-      primaryLabel={group.primary.label}
+      primaryLabel={tp(`more.chart.${group.primary.metric}`)}
       primaryColor={group.primary.color}
-      secondaryLabel={group.secondary?.label}
+      secondaryLabel={
+        group.secondary ? tp(`more.chart.${group.secondary.metric}`) : undefined
+      }
       secondaryColor={group.secondary?.color}
       rows={rows}
       range={range}

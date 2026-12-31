@@ -1,0 +1,228 @@
+{
+  "top": {
+    "title": "Maiores consumidores de recursos",
+    "cpu": "CPU",
+    "memory": "Memória",
+    "network": "Rede",
+    "disk": "Disco",
+    "inOut": "{{rx}} entrada / {{tx}} saída",
+    "readWritten": "{{read}} lido / {{written}} gravado"
+  },
+  "stage": {
+    "title": "Navegação rápida",
+    "description": "Segure L a qualquer momento para abrir. Escolha um destino ou navegue entre eles com as setas. Pressione Escape para fechar.",
+    "goTo": "Ir para",
+    "goToLabel": "Ir para {{label}}",
+    "close": "Fechar"
+  },
+  "gitRepo": {
+    "selected": "Selecionado:"
+  },
+  "integration": {
+    "attach": "Anexar integração",
+    "attachTitle": "Anexar uma integração",
+    "fillHint": "Preencha os campos que esta integração exige. Os valores são armazenados criptografados e nunca mais são exibidos.",
+    "pickHint": "Escolha uma ferramenta e cole as chaves. Elas chegam ao app como variáveis de ambiente no próximo deploy.",
+    "back": "Voltar",
+    "optional": " (opcional)",
+    "defaultsTo": "Se ficar em branco, usa {{value}}.",
+    "docs": "Guia de configuração do {{name}}",
+    "attaching": "Anexando...",
+    "submit": "Anexar",
+    "search": "Buscar integrações",
+    "searchPlaceholder": "Buscar integrações...",
+    "allAttached": "Todas as integrações disponíveis já estão anexadas.",
+    "noMatch": "Nenhuma integração corresponde a \"{{search}}\".",
+    "required": "{{name}} é obrigatório",
+    "attachedTitle": "Integração anexada.",
+    "attachedDescription": "As variáveis de {{name}} serão injetadas no próximo deploy de {{app}}.",
+    "failed": "Não foi possível anexar a integração."
+  },
+  "secret": {
+    "notConfigured": "Os segredos não estão configurados neste servidor",
+    "notConfiguredBody": "O plano de controle foi iniciado sem APP_MASTER_KEY, por isso não pode criptografar nem armazenar segredos. Defina APP_MASTER_KEY e reinicie o plano de controle.",
+    "set": "Definido {{age}}",
+    "needsRotation": "Precisa de rotação",
+    "key": "Chave",
+    "value": "Valor",
+    "valuePlaceholder": "valor secreto",
+    "hide": "Ocultar valor",
+    "show": "Mostrar valor"
+  },
+  "chat": {
+    "history": "Histórico",
+    "noSessions": "Ainda não há sessões anteriores.",
+    "current": "Sessão atual",
+    "resume": "Retomar sessão",
+    "delete": "Excluir esta sessão",
+    "newChat": "Nova conversa",
+    "emptyTitle": "Pergunte sobre sua plataforma",
+    "emptyDescription": "Logs, métricas, histórico de deploys e diagnóstico de reinícios em loop são lidos automaticamente. Tudo que altera o estado (deploy, rollback, reinício) sempre espera sua aprovação."
+  },
+  "env": {
+    "notFound": "Ambiente não encontrado no projeto “{{name}}”.",
+    "backTo": "Voltar para {{name}}",
+    "compare": "Comparar",
+    "others": "Outros ambientes",
+    "backToProjects": "Voltar para projetos"
+  },
+  "api": {
+    "noDescription": "Ainda não há descrição para esta rota.",
+    "requestBody": "Corpo da requisição (JSON)",
+    "exampleResponse": "Exemplo de resposta",
+    "sending": "Enviando…",
+    "tryIt": "Testar",
+    "mutating": "Isto envia uma requisição {{method}} real para esta instância, não uma simulação.",
+    "networkError": "erro de rede"
+  },
+  "meshKey": {
+    "rotate": "Rotacionar chave",
+    "title": "Rotacionar a chave WireGuard de “{{name}}”?",
+    "subtitle": "Gera um novo par de chaves e o torna imediatamente a identidade mesh deste nó. Os demais nós recebem a nova chave pública no próximo ciclo de reconciliação, não na hora, então pode haver uma breve reconexão. Acompanhe o status abaixo para ver quando for confirmada.",
+    "cancel": "Cancelar",
+    "rotating": "Rotacionando...",
+    "done": "Chave rotacionada para \"{{name}}\".",
+    "waiting": "Aguardando a frota confirmar a nova chave."
+  },
+  "tiles": {
+    "cpu": "CPU",
+    "memory": "Memória",
+    "about": "Sobre {{label}}",
+    "trend": "Tendência de {{label}}",
+    "usage": "Uso de {{label}}",
+    "na": "n/d",
+    "cpuLimit": "de um limite de {{cores}} CPU",
+    "noCpuLimit": "sem limite de CPU",
+    "memLimit": "de {{limit}}",
+    "noMemLimit": "sem limite de memória",
+    "cpuInfo": "Uso de CPU do contêiner nos últimos 15 minutos.",
+    "memInfo": "Memória em uso pelo contêiner, em relação ao limite quando houver."
+  },
+  "image": {
+    "copyLabel": "Copiar referência fixada da imagem",
+    "noDigest": "Nenhum digest verificado para copiar",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "tagOnly": "Somente tag. O digest do registro não foi verificado neste deploy.",
+    "mismatch": "O contêiner em execução não corresponde a esta imagem."
+  },
+  "preflight": {
+    "checking": "Verificando...",
+    "title": "Verificação prévia",
+    "run": "Executar verificação prévia",
+    "beforeCreate": "Verificar antes de criar"
+  },
+  "move": {
+    "plan": "Plano",
+    "downtime": "Indisponibilidade",
+    "duration": "A indisponibilidade dura até todos os volumes serem copiados e cresce com o tamanho deles. Os volumes de origem nunca são excluídos.",
+    "noRollback": "Não há verificação de saúde nem rollback automático: se uma etapa falhar, o app fica parado, a etapa aparece aqui e você pode tentar de novo com segurança."
+  },
+  "githubApp": {
+    "installedTitle": "GitHub App instalado.",
+    "installedDescription": "Os repositórios já podem ser escolhidos."
+  },
+  "wizard": {
+    "continue": "Continuar",
+    "skip": "Pular esta etapa"
+  },
+  "confirm": {
+    "keep": "Manter como está"
+  },
+  "role": {
+    "label": "Função",
+    "custom": "Personalizado",
+    "customDescription": "Um conjunto de permissões escolhido manualmente que não corresponde a nenhuma função pronta."
+  },
+  "protected": {
+    "notice": "“{{name}}” é um ambiente protegido. Confirme que deseja continuar.",
+    "ack": "Entendo e quero continuar."
+  },
+  "probe": {
+    "title": "Tentativas da sonda de prontidão",
+    "attempt": "Tentativa nº {{number}}",
+    "ok": "ok",
+    "okWithCode": "ok ({{code}})",
+    "failed": "falhou",
+    "badgeOk": "OK",
+    "badgeFail": "FALHA"
+  },
+  "more": {
+    "abilities": "Permissões",
+    "filterByAgent": "Filtrar por agente",
+    "createRule": "Criar regra",
+    "git": {
+      "created": "App \"{{name}}\" criado, build iniciado.",
+      "watching": "Acompanhando o log do build.",
+      "source": "Origem",
+      "name": "Nome",
+      "namePlaceholder": "ex.: marketing-site",
+      "build": "Build",
+      "creating": "Criando...",
+      "connecting": "Conectando...",
+      "building": "Compilando...",
+      "retry": "Tentar o build novamente",
+      "submit": "Compilar e implantar"
+    },
+    "create": {
+      "docker-image": {
+        "label": "Imagem Docker",
+        "description": "Você já criou uma imagem e a enviou para onde o Docker pode baixá-la."
+      },
+      "dockerfile-git": {
+        "label": "Implantar do git",
+        "description": "Indique seu repositório e nós compilamos e implantamos para você."
+      },
+      "docker-compose": {
+        "label": "Docker Compose",
+        "description": "Cole ou envie um compose.yaml e implante de uma vez todos os serviços definidos."
+      },
+      "browse-templates": {
+        "label": "Explorar modelos",
+        "description": "Escolha em um catálogo selecionado de serviços prontos, como n8n, Gitea e MinIO."
+      }
+    },
+    "noResources": "Nenhum recurso corresponde a “{{search}}”.",
+    "frequency": "Frequência",
+    "cronHelp": "Cron padrão de 5 campos: minuto hora dia-do-mês mês dia-da-semana.",
+    "chart": {
+      "memory_usage_bytes": "Uso",
+      "memory_limit_bytes": "Limite",
+      "network_rx_bytes": "Recebido",
+      "network_tx_bytes": "Enviado",
+      "disk_read_bytes": "Leitura",
+      "disk_write_bytes": "Gravação"
+    },
+    "detecting": "Detectando...",
+    "detected": "Detectado: {{name}}",
+    "role": "Função",
+    "run": {
+      "status": "Status",
+      "run": "Execução",
+      "trigger": "Gatilho",
+      "ref": "Ref",
+      "started": "Início",
+      "duration": "Duração"
+    },
+    "view": "Ver",
+    "restores": "Restaurações",
+    "trial": "Teste",
+    "p95": "latência p95",
+    "errorRate": "taxa de erros 5xx",
+    "never": "Nunca",
+    "currentProduction": "Versão atual em produção",
+    "currentRelease": "(versão atual)",
+    "formFieldsFailed": "Não foi possível carregar os campos do formulário. Recarregue a página e tente novamente.",
+    "thisControlPlane": "Este plano de controle (local)",
+    "noPublicUrl": "Ainda não há URL pública.",
+    "addDomain": "Adicionar um domínio",
+    "urlCopied": "URL copiada",
+    "copyUrl": "Copiar URL",
+    "watchLive": "Acompanhar ao vivo",
+    "allApps": "Todos os apps",
+    "requestRate": "Taxa de requisições, última hora",
+    "noApps": "Ainda não há apps",
+    "repository": "Repositório",
+    "breadcrumb": "Trilha de navegação"
+  }
+}

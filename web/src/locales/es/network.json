@@ -194,6 +194,41 @@
       "early": "Guardar aunque la observación no haya terminado",
       "save": "Permitir los hosts marcados",
       "saved": "Lista permitida guardada"
+    },
+    "card": {
+      "title": "Red saliente",
+      "guide": "Guía de la lista de salida permitida",
+      "allowlistMode": "Modo de lista permitida",
+      "unrestricted": "Salida sin restricciones",
+      "editRules": "Editar reglas",
+      "restrict": "Restringir tráfico saliente",
+      "clear": "Borrar",
+      "clearTitle": "¿Quitar la lista de salida permitida?",
+      "clearDescription": "{{app}} volverá a tener acceso saliente sin restricciones a cualquier host y puerto, como antes de configurar esta política. Esto cambia el comportamiento real de red del contenedor en ejecución, no solo un ajuste guardado.",
+      "cancel": "Cancelar",
+      "clearing": "Borrando...",
+      "clearAllowlist": "Borrar lista permitida",
+      "allowedHost": "Host permitido",
+      "removeRule": "Quitar regla",
+      "addRule": "Añadir regla",
+      "editNote": "Las consultas DNS y el tráfico loopback siempre quedan abiertos, sin importar esta lista. Tras un despliegue o reinicio, hay un breve intervalo sin restricciones hasta que se conecta el sidecar de salida.",
+      "saving": "Guardando...",
+      "save": "Guardar lista permitida",
+      "configuredNote": "Las consultas DNS y el tráfico loopback siempre quedan abiertos, sin importar esta lista.",
+      "openNote": "Esta app puede alcanzar cualquier host y puerto. Restríngela con una lista permitida explícita para limitar sus destinos.",
+      "hostRequired": "El host es obligatorio",
+      "saved": "Lista de salida permitida guardada.",
+      "savedDescription": "El reconciliador conectará en breve un sidecar de salida para aplicarla.",
+      "saveFailed": "No se pudo guardar la lista de salida permitida.",
+      "removed": "Restricción de salida eliminada.",
+      "removedDescription": "{{app}} ahora tiene acceso saliente sin restricciones.",
+      "clearFailed": "No se pudo borrar la política de salida.",
+      "status": {
+        "enforced": "Aplicada",
+        "notEnforced": "No aplicada",
+        "nothingRunning": "Aún no hay nada en ejecución que proteger",
+        "notConfigured": "Sin configurar"
+      }
     }
   },
   "serviceMap": {

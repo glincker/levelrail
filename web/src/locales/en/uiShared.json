@@ -190,5 +190,103 @@
   },
   "metricChart": {
     "downloadCsv": "Download {{title}} data as CSV"
+  },
+  "created": {
+    "app": "App \"{{name}}\" created.",
+    "database": "Database \"{{name}}\" created.",
+    "autoPlaced": "Auto-placed on node \"{{node}}\" (simple spread scheduling)."
+  },
+  "cron": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "custom": "Custom cron expression",
+    "weekday": "Day of week",
+    "time": "Time",
+    "expression": "Cron expression"
+  },
+  "attempt": {
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
+  },
+  "preflight": {
+    "pass": "Passed",
+    "warn": "Warning",
+    "fail": "Failed",
+    "empty": "Nothing to check yet. Fill in more of the form and run it again.",
+    "results": "Preflight results"
+  },
+  "volumeBackup": {
+    "scheduleSaved": "Backup schedule saved.",
+    "scheduleSaveFailed": "Could not save backup schedule.",
+    "scheduleRemoved": "Backup schedule removed.",
+    "scheduleRemoveFailed": "Could not remove backup schedule.",
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this volume.",
+    "verifyStarted": "Verification started.",
+    "verifyStartedBody": "The badge updates automatically once it finishes.",
+    "verifyFailed": "Could not start verification."
+  },
+  "container": {
+    "actionsFor": "Actions for {{name}}",
+    "stopped": "Stopped \"{{name}}\".",
+    "stop": "Stop",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
+    "removeBody": "Stops and deletes this container. It is not managed by Levelrail, so nothing recreates it. This cannot be undone.",
+    "removed": "Removed container \"{{name}}\".",
+    "removing": "Removing...",
+    "removeButton": "Remove container"
+  },
+  "cancel": "Cancel",
+  "appPower": {
+    "waking": "Waking \"{{name}}\".",
+    "starting": "Starting \"{{name}}\".",
+    "stopping": "Stopping \"{{name}}\".",
+    "wakingBusy": "Waking...",
+    "wakeNow": "Wake now",
+    "startingBusy": "Starting...",
+    "start": "Start",
+    "stoppingBusy": "Stopping...",
+    "stop": "Stop"
+  },
+  "invite": {
+    "revoke": "Revoke",
+    "title": "Revoke invite for {{email}}?",
+    "body": "The invite link stops working immediately. This cannot be undone.",
+    "revoked": "Invite for {{email}} revoked.",
+    "revoking": "Revoking...",
+    "button": "Revoke invite"
+  },
+  "mesh": {
+    "requested": "Mesh resync requested for \"{{name}}\".",
+    "fleet": "The whole fleet reconciles right away, not just this node.",
+    "noNudger": "No reconcile nudger is configured on this control plane; the fleet converges on its next scheduled pass instead.",
+    "failed": "Could not request a mesh rejoin for \"{{name}}\".",
+    "requesting": "Requesting...",
+    "rejoin": "Rejoin"
+  },
+  "environment": {
+    "protected": "Protected",
+    "protect": "Protect {{name}}",
+    "unprotect": "Unprotect {{name}}",
+    "nowProtected": "Environment \"{{name}}\" is now protected.",
+    "nowUnprotected": "Environment \"{{name}}\" is now unprotected.",
+    "updateFailed": "Could not update environment."
+  },
+  "envDiff": {
+    "unsaved": "Unsaved changes",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "saved": "Variables saved."
+  },
+  "org": {
+    "delete": "Delete",
+    "title": "Delete “{{name}}”?",
+    "body": "This removes the organization label only. Any projects filed under it keep running exactly as they are, they just become organization-less again. This cannot be undone from here.",
+    "deleted": "Organization \"{{name}}\" deleted.",
+    "deleting": "Deleting...",
+    "button": "Delete organization"
   }
 }

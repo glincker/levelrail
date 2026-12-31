@@ -1,0 +1,8 @@
+{
+  "addBackupTarget": "添加备份目标",
+  "addStorage": "添加存储",
+  "addServer": "添加服务器",
+  "createDatabase": "创建数据库",
+  "addDomain": "添加域名",
+  "addEnvironment": "添加环境"
+}

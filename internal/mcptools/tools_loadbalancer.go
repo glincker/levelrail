@@ -92,7 +92,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_load_balancer_upstream_state",
-		Description: "Set a load balancer upstream to active, draining (in-flight requests finish) or disabled. Upstream id from get_app_load_balancer_status.",
+		Description: "Set a load balancer upstream active, draining (in-flight finish) or disabled. Id from get_app_load_balancer_status.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setLoadBalancerUpstreamStateInput) (*mcp.CallToolResult, apiclient.LoadBalancerUpstreamStatus, error) {
 		res, err := client.SetLoadBalancerUpstreamState(ctx, in.Name, in.UpstreamID, in.State)
 		if err != nil {
@@ -103,7 +103,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_app_load_balancer",
-		Description: "Create or replace an app's load balancer config; applied on the next reconcile pass. Invalid configs are rejected with a problem list.",
+		Description: "Set an app's load balancer config, applied on the next reconcile. Invalid ones are rejected with a problem list.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setLoadBalancerInput) (*mcp.CallToolResult, apiclient.LoadBalancerResource, error) {
 		res, err := client.SetLoadBalancer(ctx, in.Name, in.Config)
 		if err != nil {

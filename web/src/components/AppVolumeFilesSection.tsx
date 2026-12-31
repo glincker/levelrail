@@ -18,6 +18,7 @@ import { VolumePathBar } from './volumeFiles/VolumePathBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   useDeleteVolumeFile,
+  useDownloadVolumeFolder,
   useUploadVolumeFile,
   useVolumeFiles,
   volumeFileDownloadURL,
@@ -27,6 +28,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Progress } from '@/components/ui/progress'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formatSize } from '../lib/format'
+import { ApiError } from '../lib/apiError'
 import { formatDateTime } from '@/lib/formatDate'
 
 const VolumeFileEditor = lazy(() =>
@@ -88,7 +90,10 @@ function FilesBrowser({
   const { data, isLoading, error } = useVolumeFiles(appName, volumeName, dir)
   const upload = useUploadVolumeFile(appName, volumeName)
   const remove = useDeleteVolumeFile(appName, volumeName)
-  const failure = error ?? upload.error ?? remove.error
+  const folder = useDownloadVolumeFolder(appName, volumeName)
+  const failure = error ?? upload.error ?? remove.error ?? folder.error
+  const tooLarge =
+    folder.error instanceof ApiError && folder.error.status === 413
 
   // One at a time, so the progress bar names a single file and a failure stops the rest.
   const send = ([next, ...rest]: Upload[]) => {
@@ -188,8 +193,13 @@ function FilesBrowser({
           variant="outline"
           size="sm"
           className="ml-auto"
-          onClick={() => setCreating(true)}
+          disabled={folder.isPending}
+          onClick={() => folder.mutate(dir)}
         >
+          <DownloadGlassIcon size="1.4em" aria-hidden />
+          {t('volumeFiles.downloadFolder')}
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setCreating(true)}>
           <PlusGlassIcon size="1.4em" aria-hidden />
           {t('volumeFiles.newFile')}
         </Button>
@@ -243,9 +253,19 @@ function FilesBrowser({
           />
         </div>
       ) : null}
+      {folder.isPending ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t('volumeFiles.preparingFolder')}
+        </p>
+      ) : null}
       {failure ? (
         <p role="alert" className="text-sm text-destructive">
           {failure.message}
+        </p>
+      ) : null}
+      {tooLarge ? (
+        <p className="text-xs text-muted-foreground">
+          {t('volumeFiles.folderTooLarge')}
         </p>
       ) : null}
       {replacing ? (
@@ -352,6 +372,19 @@ function FilesBrowser({
               >
                 {e.type === 'file' ? formatSize(e.size) : e.type}
               </span>
+              {e.type === 'dir' ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t('volumeFiles.downloadFolderNamed', {
+                    name: e.name,
+                  })}
+                  disabled={folder.isPending}
+                  onClick={() => folder.mutate(e.path)}
+                >
+                  <DownloadGlassIcon size="1.4em" aria-hidden />
+                </Button>
+              ) : null}
               {e.type === 'file' ? (
                 <>
                   <a

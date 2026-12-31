@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import {
   CoffeeGlassIcon,
@@ -96,6 +97,7 @@ export function GitRepoSourcePicker({
   /** Fires on every pick; the caller keeps whichever call came last. */
   onSelect: (value: GitRepoSourceValue) => void
 }) {
+  const { t } = useTranslation('panelCopy')
   const [selected, setSelected] = useState<GitRepoSourceValue | null>(null)
   const { data: providers } = useGitProviders()
   const github = findProvider(providers, 'github')
@@ -250,7 +252,8 @@ export function GitRepoSourcePicker({
       </Tabs>
       {selected ? (
         <p className="text-xs text-muted-foreground">
-          Selected: <span className="font-mono">{selected.repoUrl}</span> @{' '}
+          {t('gitRepo.selected')}{' '}
+          <span className="font-mono">{selected.repoUrl}</span> @{' '}
           <span className="font-mono">{selected.branch}</span>
         </p>
       ) : null}

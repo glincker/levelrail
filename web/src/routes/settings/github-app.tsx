@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -45,6 +46,7 @@ function GitHubAppSettingsSkeleton() {
 }
 
 function GitHubAppSettingsPage() {
+  const { t } = useTranslation('panelCopy')
   // Primed by the loader; read here too so this route re-renders if a
   // mutation elsewhere invalidates the same query key, same convention
   // BackupTargetsPage already follows.
@@ -66,8 +68,8 @@ function GitHubAppSettingsPage() {
     const params = new URLSearchParams(window.location.search)
     if (params.get('github_app') === 'installed') {
       toast.add({
-        title: 'GitHub App installed.',
-        description: 'Repositories are now available to pick from.',
+        title: t('githubApp.installedTitle'),
+        description: t('githubApp.installedDescription'),
         type: 'success',
       })
       void navigate({ to: '/settings/github-app', replace: true })

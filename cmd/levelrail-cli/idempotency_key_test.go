@@ -1,6 +1,9 @@
 package main
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -11,40 +14,86 @@ func envOf(m map[string]string) func(string) (string, bool) {
 }
 
 func TestIdempotencyKey_Derivation(t *testing.T) {
-	t0 := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	gh := envOf(map[string]string{"GITHUB_RUN_ID": "99", "GITHUB_RUN_ATTEMPT": "1"})
-	a := idempotencyKey(gh, t0, "deploy", "web", "img:1")
-	if a != idempotencyKey(gh, t0.Add(time.Hour), "deploy", "web", "img:1") {
-		t.Error("CI run key must not depend on time")
-	}
-	if a == idempotencyKey(envOf(map[string]string{"GITHUB_RUN_ID": "99", "GITHUB_RUN_ATTEMPT": "2"}), t0, "deploy", "web", "img:1") {
+	a := idempotencyKey(gh, "deploy", "web", "img:1")
+	if a == idempotencyKey(envOf(map[string]string{"GITHUB_RUN_ID": "99", "GITHUB_RUN_ATTEMPT": "2"}), "deploy", "web", "img:1") {
 		t.Error("a new run attempt must get a new key")
 	}
-	if a == idempotencyKey(gh, t0, "deploy", "web", "img:2") || a == idempotencyKey(gh, t0, "promote", "web", "img:1") {
+	if a == idempotencyKey(gh, "deploy", "web", "img:2") || a == idempotencyKey(gh, "promote", "web", "img:1") {
 		t.Error("image and operation must change the key")
-	}
-	gl := idempotencyKey(envOf(map[string]string{"CI_PIPELINE_ID": "7"}), t0, "deploy", "web", "img:1")
-	if gl == a {
-		t.Error("pipeline id and github run id must not collide")
-	}
-	none := envOf(nil)
-	if idempotencyKey(none, t0, "deploy", "web", "i") != idempotencyKey(none, t0.Add(30*time.Second), "deploy", "web", "i") {
-		t.Error("same minute must dedupe")
-	}
-	if idempotencyKey(none, t0, "deploy", "web", "i") == idempotencyKey(none, t0.Add(time.Minute), "deploy", "web", "i") {
-		t.Error("next minute must differ")
 	}
 	if !strings.HasPrefix(a, "lr-") || len(a) > 255 {
 		t.Errorf("key shape = %q", a)
 	}
+	if got := idempotencyKey(envOf(map[string]string{"GITHUB_RUN_ID": " "}), "deploy", "web", "i"); got != "" {
+		t.Errorf("key outside CI = %q, want none", got)
+	}
 }
 
-func TestIdempotencyKey_EachCIRunIDOutlivesTheMinute(t *testing.T) {
-	t0 := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+func TestIdempotencyKey_EachCIRunIDGivesAStableKey(t *testing.T) {
+	seen := map[string]string{}
 	for _, name := range []string{"GITHUB_RUN_ID", "CI_PIPELINE_ID", "CIRCLE_WORKFLOW_ID", "BUILDKITE_BUILD_ID", "BUILD_TAG"} {
 		env := envOf(map[string]string{name: "run-1"})
-		if idempotencyKey(env, t0, "deploy", "web", "i") != idempotencyKey(env, t0.Add(time.Minute), "deploy", "web", "i") {
-			t.Errorf("%s: key changed a minute later", name)
+		key := idempotencyKey(env, "deploy", "web", "i")
+		if key == "" || key != idempotencyKey(env, "deploy", "web", "i") {
+			t.Errorf("%s: key %q is empty or not stable", name, key)
+		}
+		if other := seen[key]; other != "" {
+			t.Errorf("%s and %s share a key", name, other)
+		}
+		seen[key] = name
+	}
+}
+
+// Two backups or restarts in one CI run are both meant, so a key would drop the second.
+func TestRun_BackupAndRestartRepeatsSendNoKeyInCI(t *testing.T) {
+	t.Setenv("CI_PIPELINE_ID", "7")
+	for _, args := range [][]string{
+		{"backups", "trigger", "main", "--target", "bkt_1"},
+		{"databases", "restart", "main"},
+	} {
+		var keys []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodPost {
+				keys = append(keys, r.Header.Get("Idempotency-Key"))
+			}
+			_, _ = io.WriteString(w, `{}`)
+		}))
+		for range 2 {
+			_, out, errOut := runIaC(append(args, "--token", "t", "--api-url", srv.URL), map[string]string{"CI_PIPELINE_ID": "7"})
+			t.Logf("%v: %q %q", args, out, errOut)
+		}
+		srv.Close()
+		if len(keys) != 2 || keys[0] != "" || keys[1] != "" {
+			t.Errorf("%v: keys = %q, want two requests without a key", args, keys)
+		}
+	}
+}
+
+// A repeat typed by hand must reach the server as a new request, a re-run CI job must not.
+func TestRun_DeployRepeatSendsAKeyOnlyInCI(t *testing.T) {
+	var keys []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			keys = append(keys, r.Header.Get("Idempotency-Key"))
+		}
+		_, _ = io.WriteString(w, `{"name":"web","image":"web:2"}`)
+	}))
+	defer srv.Close()
+	args := []string{"apps", "deploy", "web", "--image", "web:2", "--token", "t", "--api-url", srv.URL}
+	for _, ci := range []bool{false, true} {
+		keys = nil
+		env := map[string]string{}
+		if ci {
+			env["CI_PIPELINE_ID"] = "7"
+		}
+		for range 2 {
+			if code, out, errOut := runIaC(args, env); code != exitOK {
+				t.Fatalf("exit = %d (%q %q)", code, out, errOut)
+			}
+		}
+		if len(keys) != 2 || keys[0] != keys[1] || (keys[0] != "") != ci {
+			t.Errorf("ci %v: keys = %q", ci, keys)
 		}
 	}
 }

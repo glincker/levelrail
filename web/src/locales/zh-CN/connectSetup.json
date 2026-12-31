@@ -183,6 +183,10 @@
     "ratelimit": {
       "why": "镜像仓库正在限制拉取速率。使用 Docker Hub 令牌登录可提高限额。",
       "action": "连接 Docker Hub 并重试"
+    },
+    "license": {
+      "action": "限时放行",
+      "why": "镜像包含策略拒绝的许可证。"
     }
   },
   "maintenanceDialog": {

@@ -1,4 +1,5 @@
 import type { LogLine } from '../hooks/useLogStream'
+import { translateShared } from './activeLocale'
 
 export interface BuildLogHintMatch {
   id: string
@@ -27,100 +28,250 @@ const RULES: BuildLogHintRule[] = [
     id: 'npm-registry-auth',
     pattern:
       /npm (?:ERR!|error)\s*(code E401|401 Unauthorized|code E403|403 Forbidden)|ERR_PNPM_FETCH_40[13]|40[13] Error, Credentials not correct/i,
-    title: 'Package registry rejected credentials',
-    hint: 'Add or update the login under Package registries in the registry credentials settings, then redeploy.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.npm-registry-auth.title',
+        'Package registry rejected credentials',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.npm-registry-auth.hint',
+        'Add or update the login under Package registries in the registry credentials settings, then redeploy.',
+      )
+    },
   },
   {
     id: 'npm-dependency-not-found',
     pattern: /npm ERR!\s*(code E404|404 Not Found)/i,
-    title: 'A dependency could not be resolved',
-    hint: 'Confirm the package name/version in package.json and that any private registry is reachable.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.npm-dependency-not-found.title',
+        'A dependency could not be resolved',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.npm-dependency-not-found.hint',
+        'Confirm the package name/version in package.json and that any private registry is reachable.',
+      )
+    },
   },
   {
     id: 'pip-dependency-not-found',
     pattern: /Could not find a version that satisfies the requirement/i,
-    title: 'A Python dependency could not be resolved',
-    hint: 'Confirm the package name/version pin and that the configured index URL is reachable.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.pip-dependency-not-found.title',
+        'A Python dependency could not be resolved',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.pip-dependency-not-found.hint',
+        'Confirm the package name/version pin and that the configured index URL is reachable.',
+      )
+    },
   },
   {
     id: 'node-heap-oom',
     pattern: /JavaScript heap out of memory/i,
-    title: 'Build ran out of memory',
-    hint: 'The build process exhausted available memory. Increase the build node memory or trim a memory-heavy step.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.node-heap-oom.title',
+        'Build ran out of memory',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.node-heap-oom.hint',
+        'The build process exhausted available memory. Increase the build node memory or trim a memory-heavy step.',
+      )
+    },
   },
   {
     id: 'go-runtime-oom',
     pattern: /fatal error: runtime: out of memory/i,
-    title: 'Build ran out of memory',
-    hint: 'The Go build process exhausted available memory. Increase the build node memory.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.go-runtime-oom.title',
+        'Build ran out of memory',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.go-runtime-oom.hint',
+        'The Go build process exhausted available memory. Increase the build node memory.',
+      )
+    },
   },
   {
     id: 'disk-space',
     pattern: /no space left on device/i,
-    title: 'Build node ran out of disk space',
-    hint: 'Free disk space on the build node, or reduce build cache/context size.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.disk-space.title',
+        'Build node ran out of disk space',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.disk-space.hint',
+        'Free disk space on the build node, or reduce build cache/context size.',
+      )
+    },
   },
   {
     id: 'registry-auth',
     pattern:
       /pull access denied|requested access to the resource is denied|unauthorized: (authentication required|incorrect username)|no basic auth credentials|failed to authorize/i,
-    title: 'Container registry rejected credentials',
-    hint: 'Check the registry credential attached to this app and that its token has pull (and, for pushes, write) access.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.registry-auth.title',
+        'Container registry rejected credentials',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.registry-auth.hint',
+        'Check the registry credential attached to this app and that its token has pull (and, for pushes, write) access.',
+      )
+    },
   },
   {
     id: 'image-not-found',
     pattern:
       /manifest unknown|manifest for \S+ not found|repository does not exist|no such image|failed to resolve source metadata.{0,120}not found/i,
-    title: 'Image or tag not found',
-    hint: 'Confirm the image name and tag exist in the registry (a typo in a FROM line or a tag that was never pushed).',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.image-not-found.title',
+        'Image or tag not found',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.image-not-found.hint',
+        'Confirm the image name and tag exist in the registry (a typo in a FROM line or a tag that was never pushed).',
+      )
+    },
   },
   {
     id: 'dockerfile-path',
     pattern:
       /failed to read dockerfile|open Dockerfile: no such file|dockerfile\S* (was )?(not found|does not exist)|unable to prepare context.{0,80}(no such file|not found)/i,
-    title: 'Dockerfile or build context not found',
-    hint: 'Check the Dockerfile path and build context directory in app.yaml (paths are relative to the repo root).',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.dockerfile-path.title',
+        'Dockerfile or build context not found',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.dockerfile-path.hint',
+        'Check the Dockerfile path and build context directory in app.yaml (paths are relative to the repo root).',
+      )
+    },
   },
   {
     id: 'oom-killed',
     pattern:
       /OOMKilled|exit(ed with)? code:? ?137|signal: killed|out of memory: kill/i,
-    title: 'Container was killed for running out of memory',
-    hint: 'Raise the memory limit in app.yaml (resources.memory) or reduce the process memory use at startup.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.oom-killed.title',
+        'Container was killed for running out of memory',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.oom-killed.hint',
+        'Raise the memory limit in app.yaml (resources.memory) or reduce the process memory use at startup.',
+      )
+    },
   },
   {
     id: 'missing-env-var',
     pattern:
       /(environment variable|env var)s?\b.{0,60}\b(required|missing|not set|undefined|not defined)|\b(missing|undefined|unset)\b.{0,30}\b(environment variable|env var)|KeyError: ['"][A-Z][A-Z0-9_]{2,}['"]/i,
-    title: 'A required environment variable is missing',
-    hint: 'Add the variable on the Environment page (or mark it required in app.yaml), then redeploy.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.missing-env-var.title',
+        'A required environment variable is missing',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.missing-env-var.hint',
+        'Add the variable on the Environment page (or mark it required in app.yaml), then redeploy.',
+      )
+    },
   },
   {
     id: 'port-mismatch',
     pattern:
       /EADDRINUSE|address already in use|(connection refused|not (listening|open)).{0,60}port|port \d+.{0,40}(not (listening|open|reachable)|refused)|did not (open|listen on) port/i,
-    title: 'Port mismatch',
-    hint: 'Make sure the app listens on the port declared in app.yaml (and on 0.0.0.0, not 127.0.0.1), and that nothing else binds it.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.port-mismatch.title',
+        'Port mismatch',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.port-mismatch.hint',
+        'Make sure the app listens on the port declared in app.yaml (and on 0.0.0.0, not 127.0.0.1), and that nothing else binds it.',
+      )
+    },
   },
   {
     id: 'health-check-timeout',
     pattern:
       /ReadinessFailed|readiness (probe|check)?\s?(failed|timed out|timeout)|health ?check.{0,40}(failed|timed out|timeout)|did not become (ready|healthy)/i,
-    title: 'Health check never passed',
-    hint: 'Check that the readiness path returns 2xx quickly after start, and raise the timeout if the app boots slowly.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.health-check-timeout.title',
+        'Health check never passed',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.health-check-timeout.hint',
+        'Check that the readiness path returns 2xx quickly after start, and raise the timeout if the app boots slowly.',
+      )
+    },
   },
   {
     id: 'dependency-install',
     pattern:
       /npm ERR!\s*(code )?(ERESOLVE|ETIMEDOUT|ENOTFOUND)|ERESOLVE|error Command failed with exit code|no matching distribution found|failed building wheel|cannot find module providing package|go: .{0,80}unrecognized import|failed to run custom build command|error: failed to (download|fetch)/i,
-    title: 'Dependency install failed',
-    hint: 'Check the lockfile and package versions, and that the build node can reach the package registry.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.dependency-install.title',
+        'Dependency install failed',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.dependency-install.hint',
+        'Check the lockfile and package versions, and that the build node can reach the package registry.',
+      )
+    },
   },
   {
     id: 'permission-denied',
     pattern: /permission denied/i,
-    title: 'A build step hit a permission error',
-    hint: 'Check file ownership/permissions and any USER instruction in the Dockerfile.',
+    get title() {
+      return translateShared(
+        'buildAdvice:hints.permission-denied.title',
+        'A build step hit a permission error',
+      )
+    },
+    get hint() {
+      return translateShared(
+        'buildAdvice:hints.permission-denied.hint',
+        'Check file ownership/permissions and any USER instruction in the Dockerfile.',
+      )
+    },
   },
 ]
 

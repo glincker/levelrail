@@ -4,14 +4,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/netip"
-	"regexp"
 	"sort"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // MainFile is the one configuration file a rendered module carries.
 const MainFile = "main.tf.json"
 
-var nameRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
+var nameRe = lazyre.New(`^[a-z][a-z0-9-]{0,62}$`)
 
 // NetworkSpec is a VCN with one public subnet.
 type NetworkSpec struct {

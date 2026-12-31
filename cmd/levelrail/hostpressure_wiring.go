@@ -125,6 +125,9 @@ func (s *bootState) startHostPressure() {
 	build.SetMaxWaitResolver(func(ctx context.Context) time.Duration {
 		return time.Duration(s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBuildMaxWaitSeconds)) * time.Second
 	})
+	build.SetContextWarnResolver(func(ctx context.Context) int {
+		return s.apiRouter.RuntimeSettings().Limit(ctx, runtimesettings.KeyBuildContextWarnMB)
+	})
 	build.SetLocalPressure(func() string { return string(g.Status().State) })
 	go g.Run(s.ctx)
 }

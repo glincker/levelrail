@@ -67,5 +67,34 @@
     "manage": "Dienste verwalten",
     "variables": "Eingefügte Variablen",
     "connectBucket": "Bucket verbinden"
+  },
+  "storageAttachment": {
+    "attached": "Speicher angehängt.",
+    "attachedDescription": "{{app}} erhält seine Bucket-Zugangsdaten als Umgebungsvariablen.",
+    "attachFailed": "Speicher konnte nicht angehängt werden.",
+    "detached": "Speicher getrennt.",
+    "detachedDescription": "{{app}} verliert die Bucket-Umgebungsvariablen.",
+    "detachFailed": "Speicher konnte nicht getrennt werden.",
+    "title": "Objektspeicher",
+    "injectedBucket": "Bucket \"{{bucket}}\". Zugangsdaten werden beim Containerstart als S3_*-Umgebungsvariablen injiziert.",
+    "injected": "Zugangsdaten werden beim Containerstart als S3_*-Umgebungsvariablen injiziert.",
+    "detachTitle": "Speicher trennen?",
+    "detachBody": "{{app}} erhält ab dem nächsten Containerstart keine S3_*-Umgebungsvariablen mehr von {{name}}. Im Bucket selbst wird nichts gelöscht.",
+    "thisBucket": "diesem Bucket",
+    "detach": "Trennen",
+    "detaching": "Wird getrennt...",
+    "empty": "Kein Speicher angehängt. Hängen Sie einen verbundenen Bucket an, um seine Zugangsdaten als Umgebungsvariablen zu injizieren, ohne manuelle AWS-SDK-Konfiguration.",
+    "noBuckets": "Noch keine Buckets verbunden. Verbinden Sie zuerst einen unter Einstellungen → Backup-Ziele.",
+    "bucket": "Bucket",
+    "overrideOne": "Diese App hat bereits eine Umgebungsvariable namens <code>{{keys}}</code>. Das Anhängen von Speicher überschreibt sie beim Containerstart ohne Hinweis.",
+    "overrideMany": "Diese App hat bereits Umgebungsvariablen namens <code>{{keys}}</code>. Das Anhängen von Speicher überschreibt sie beim Containerstart ohne Hinweis.",
+    "choose": "Verbundenen Bucket wählen",
+    "attaching": "Wird angehängt...",
+    "attach": "Anhängen",
+    "reuses": "Verwendet eine Bucket-Verbindung aus Einstellungen → Backup-Ziele; dieselbe Verbindung kann auch geplante Datenbank-Backups aufnehmen."
+  },
+  "skeleton": {
+    "title": "Dienste",
+    "deploy": "Mehrere Dienste bereitstellen"
   }
 }

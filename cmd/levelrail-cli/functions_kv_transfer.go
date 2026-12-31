@@ -439,7 +439,7 @@ func runFunctionsKVImport(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	// The client would resend a PUT on 429 or 503.
+	// The client would resend a PUT on 429 or a 5xx gateway status.
 	apiclient.WithRetry(apiclient.RetryPolicy{})(client)
 	ctx := context.Background()
 	list, err := client.ListFunctionKV(ctx, name, "", kvxListPage)

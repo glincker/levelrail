@@ -1,0 +1,24 @@
+{
+  "report": {
+    "download": "Bericht herunterladen"
+  },
+  "schema": {
+    "markdown": "Als Markdown exportieren",
+    "mermaid": "Als Mermaid exportieren"
+  },
+  "estimate": {
+    "unknown": "Wiederherstellungsdauer: unbekannt, für diese Datenbank gibt es noch keine Wiederherstellung",
+    "seconds": "Frühere Wiederherstellungen dauerten etwa {{value}} s (Median aus {{samples}})",
+    "minutes": "Frühere Wiederherstellungen dauerten etwa {{value}} min (Median aus {{samples}})"
+  },
+  "days": {
+    "title": "Backups der letzten 30 Tage",
+    "state": {
+      "succeeded": "Erfolgreich",
+      "mixed": "Teilweise fehlgeschlagen",
+      "failed": "Nur fehlgeschlagen",
+      "running": "Läuft",
+      "none": "Kein Lauf"
+    }
+  }
+}

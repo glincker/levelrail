@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect } from 'react'
 import { ListChecksGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,7 @@ function PreflightBody({
   error: Error | null
   report: RunnerState['data']
 }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <div className="space-y-3">
       <Button
@@ -40,7 +42,7 @@ function PreflightBody({
         onClick={run}
       >
         <ListChecksGlassIcon size="1.4em" aria-hidden="true" />
-        {pending ? 'Checking...' : label}
+        {pending ? t('preflight.checking') : label}
       </Button>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -62,19 +64,20 @@ function PreflightBody({
 
 // "Run preflight" for an existing app: read-only checks of its stored config.
 export function AppPreflightCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('panelCopy')
   const preflight = usePreflightApp(appName)
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ListChecksGlassIcon className="size-5" aria-hidden="true" />
-          Preflight
+          {t('preflight.title')}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <PreflightBody
           run={() => preflight.mutate({})}
-          label="Run preflight"
+          label={t('preflight.run')}
           pending={preflight.isPending}
           error={preflight.error}
           report={preflight.data}
@@ -96,6 +99,7 @@ export function NewAppPreflight({
   login?: RegistryLogin | null
   onAddLogin?: (host: string) => void
 }) {
+  const { t } = useTranslation('panelCopy')
   const preflight = usePreflightNewApp()
   const loginName = login?.name
   useEffect(() => {
@@ -106,7 +110,7 @@ export function NewAppPreflight({
   return (
     <PreflightBody
       run={() => preflight.mutate(request)}
-      label="Check before creating"
+      label={t('preflight.beforeCreate')}
       pending={preflight.isPending}
       error={preflight.error}
       report={preflight.data}

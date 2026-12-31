@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -86,7 +87,8 @@ export function AudienceDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('mail')
-  const { data: options } = useMailAudienceOptions()
+  const audience = useMailAudienceOptions()
+  const options = audience.data
   const save = useSaveMailGroup(group?.id)
   const [name, setName] = useState(group?.name ?? '')
   const [description, setDescription] = useState(group?.description ?? '')
@@ -289,6 +291,12 @@ export function AudienceDialog({
             </FieldDescription>
           </Field>
         </FieldGroup>
+        {audience.isError && !options ? (
+          <LoadError
+            error={audience.error}
+            onRetry={() => void audience.refetch()}
+          />
+        ) : null}
         <div
           aria-live="polite"
           className="space-y-1 rounded-lg border border-border bg-muted/40 p-3 text-sm"
@@ -315,9 +323,7 @@ export function AudienceDialog({
               ) : null}
             </>
           ) : live.isError ? (
-            <p role="alert" className="text-destructive">
-              {live.error.message}
-            </p>
+            <LoadError error={live.error} onRetry={() => void live.refetch()} />
           ) : null}
         </div>
         {error ? (

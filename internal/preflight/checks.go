@@ -62,13 +62,7 @@ func checkDomains(ctx context.Context, req Request, env Env) []Check {
 		}
 	}
 	var out []Check
-	domains := req.Domains
-	if limit := env.Limits.MaxDomains; limit > 0 && len(domains) > limit {
-		out = append(out, warn("domains_skipped", "Domains", fmt.Sprintf("%d of %d domains were not checked", len(domains)-limit, len(domains)),
-			"Check fewer domains at a time."))
-		domains = domains[:limit]
-	}
-	for _, d := range domains {
+	for _, d := range req.Domains {
 		out = append(out, checkDomain(ctx, d, serverIP, env))
 	}
 	return out
@@ -198,7 +192,8 @@ func checkImageAndDisk(ctx context.Context, req Request, env Env) []Check {
 		blocked = env.NodeBlocked(ctx, req.NodeID)
 	}
 	if blocked != "" {
-		out = append(out, fail("capacity", "Node capacity", "this node is out of room ("+blocked+"): new builds and deploys are refused",
+		out = append(out, fail("capacity", "Node capacity", env.hostDetail("this node is out of room ("+blocked+"): new builds and deploys are refused",
+			"this node is out of room: new builds and deploys are refused"),
 			"Free space or memory on the node, or place the app on another node."))
 	}
 	if req.Image == "" {
@@ -237,6 +232,13 @@ func checkImageAndDisk(ctx context.Context, req Request, env Env) []Check {
 	return out
 }
 
+func (e Env) hostDetail(detailed, plain string) string {
+	if e.HideHostNumbers {
+		return plain
+	}
+	return detailed
+}
+
 func sizeNote(size int64) string {
 	if size <= 0 {
 		return ""
@@ -253,15 +255,16 @@ func diskCheck(ctx context.Context, req Request, env Env, imageSize int64) Check
 	if imageSize > 0 {
 		need := int64(float64(imageSize) * env.Limits.DiskFactor)
 		if free < need {
-			return fail(id, name, fmt.Sprintf("%s free but the image needs about %s once pulled and extracted", diskspace.HumanBytes(free), diskspace.HumanBytes(need)),
+			return fail(id, name, env.hostDetail(fmt.Sprintf("%s free but the image needs about %s once pulled and extracted", diskspace.HumanBytes(free), diskspace.HumanBytes(need)),
+				fmt.Sprintf("the image needs about %s once pulled and extracted, more than the node has free", diskspace.HumanBytes(need))),
 				"Free space on the node with the janitor or cleanup center, which keeps rollback images, or add disk.")
 		}
 	}
 	if free < env.Limits.MinFreeDisk {
-		return warn(id, name, fmt.Sprintf("only %s free on the node", diskspace.HumanBytes(free)),
+		return warn(id, name, env.hostDetail(fmt.Sprintf("only %s free on the node", diskspace.HumanBytes(free)), "free space on the node is low"),
 			"Prune unused images and build cache, or add disk, before it runs out mid deploy.")
 	}
-	return pass(id, name, diskspace.HumanBytes(free)+" free")
+	return pass(id, name, env.hostDetail(diskspace.HumanBytes(free)+" free", "enough free space on the node"))
 }
 
 func checkMemory(ctx context.Context, req Request, env Env) []Check {
@@ -282,11 +285,13 @@ func checkMemory(ctx context.Context, req Request, env Env) []Check {
 		return []Check{pass(id, name, diskspace.HumanBytes(req.MemoryBytes)+" limit (node memory unknown)")}
 	}
 	if total > 0 && req.MemoryBytes > total {
-		return []Check{fail(id, name, fmt.Sprintf("the %s limit is more than the node's total %s", diskspace.HumanBytes(req.MemoryBytes), diskspace.HumanBytes(total)),
+		return []Check{fail(id, name, env.hostDetail(fmt.Sprintf("the %s limit is more than the node's total %s", diskspace.HumanBytes(req.MemoryBytes), diskspace.HumanBytes(total)),
+			fmt.Sprintf("the %s limit is more than the node's total memory", diskspace.HumanBytes(req.MemoryBytes))),
 			"Lower the memory limit or place the app on a larger node.")}
 	}
 	if avail > 0 && req.MemoryBytes > avail {
-		return []Check{warn(id, name, fmt.Sprintf("the %s limit is more than the %s currently free on the node", diskspace.HumanBytes(req.MemoryBytes), diskspace.HumanBytes(avail)),
+		return []Check{warn(id, name, env.hostDetail(fmt.Sprintf("the %s limit is more than the %s currently free on the node", diskspace.HumanBytes(req.MemoryBytes), diskspace.HumanBytes(avail)),
+			fmt.Sprintf("the %s limit is more than the memory currently free on the node", diskspace.HumanBytes(req.MemoryBytes))),
 			"Other apps are using the memory. Expect OOM kills unless you free memory or use a larger node.")}
 	}
 	return []Check{pass(id, name, diskspace.HumanBytes(req.MemoryBytes)+" limit fits on the node")}

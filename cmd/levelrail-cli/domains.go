@@ -51,6 +51,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsReach(prog, args[1:], stdout, stderr, lookupEnv)
 	case "redirect":
 		return runDomainsRedirect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "api-keys":
+		return runDomainsAPIKeys(prog, args[1:], stdout, stderr, lookupEnv)
 	case "client-cert":
 		return runDomainsClientCert(prog, args[1:], stdout, stderr, lookupEnv)
 	case "tls-cert":
@@ -63,6 +65,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "check-all":
 		return runDomainsCheckAll(prog, args[1:], stdout, stderr, lookupEnv)
+	case "tls-report":
+		return runDomainsTLSReport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "tls-check":
 		return runDomainsTLSCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":
@@ -190,6 +194,7 @@ func domainsUsage(prog string) string {
   %[1]s domains reach show|set <domain> [mode]  how visitors reach a domain: direct, tunnel or dns01
   %[1]s domains reach check|forwarding          outside port check, router forwarding values
   %[1]s domains redirect <verb> [flags]         point one of an app's domains at a target URL
+  %[1]s domains api-keys <verb> [flags]         require API keys on a domain
   %[1]s domains client-cert <verb> [flags]      require a client certificate on a domain
   %[1]s domains tls-cert <verb> [flags]         upload or clear a domain's own (BYO) TLS certificate
   %[1]s domains check <app> <domain> [flags]    run a real DNS lookup and report whether the domain reaches this control plane
@@ -198,6 +203,7 @@ func domainsUsage(prog string) string {
   %[1]s domains www-apply <app> <domain> [--mode both|apex_only|www_only] [--canonical apex|www] [--replace] [--yes]   write apex and www DNS records
   %[1]s domains check-all [--app <name>] [flags]  check every domain: DNS, certificate, site, next step
   %[1]s domains doctor <app> <domain> [flags]   run every domain check and print a prioritised fix list
+  %[1]s domains tls-report [flags]              TLS versions, chain and days left for every domain, with fixes
   %[1]s domains tls-check <domain> [flags]      handshake TLS 1.0 to 1.3 and show the chain
   %[1]s domains www-plan <app> <domain> [--mode both|apex_only|www_only] [--canonical apex|www]   preview apex and www DNS records
   %[1]s domains diagnose <domain> [flags]       why isn't my domain working: every check with the exact fix, optionally applied with --fix

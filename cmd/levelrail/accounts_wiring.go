@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -22,11 +21,6 @@ func serverAccountsOption(ctx context.Context, db *store.DB, logger *slog.Logger
 	svc := &hostactions.Accounts{Store: db, Window: func(ctx context.Context) time.Duration {
 		return settings.Duration(ctx, runtimesettings.KeyAccountsUndoWindow)
 	}}
-	go func() {
-		err := footprint.Every(ctx, "login removal revert", ticker.Safe(time.Second*30, ticker.DefaultInterval), logger, svc.Tick)
-		if err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("login removal revert stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "login removal revert", ticker.Safe(time.Second*30, ticker.DefaultInterval), logger, svc.Tick)
 	return api.WithServerAccounts(svc)
 }

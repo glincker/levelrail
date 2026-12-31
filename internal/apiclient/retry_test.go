@@ -118,3 +118,17 @@ func TestRetry_DisabledByDefault(t *testing.T) {
 		t.Errorf("err = %v calls = %d, want a single call", err, calls.Load())
 	}
 }
+
+func TestRetry_GatewayErrorsRetryOnlySafeRequests(t *testing.T) {
+	for _, status := range []int{http.StatusBadGateway, http.StatusGatewayTimeout} {
+		srv, calls := retryServer(t, status, "", 1)
+		var slept []time.Duration
+		if err := retryClient(srv.URL, &slept, testPolicy).do(context.Background(), http.MethodGet, "/x", nil, nil); err != nil || calls.Load() != 2 {
+			t.Errorf("GET %d: err = %v calls = %d, want success on the second", status, err, calls.Load())
+		}
+		srv, calls = retryServer(t, status, "", 1)
+		if err := retryClient(srv.URL, &slept, testPolicy).do(context.Background(), http.MethodPost, "/x", nil, nil); err == nil || calls.Load() != 1 {
+			t.Errorf("POST %d: err = %v calls = %d, want one failed call", status, err, calls.Load())
+		}
+	}
+}

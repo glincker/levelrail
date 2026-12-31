@@ -89,5 +89,26 @@
     "cron": "Cron",
     "duration": "Duração",
     "reason": "Motivo"
+  },
+  "app": {
+    "cron": "Cron",
+    "duration": "Duração",
+    "timezone": "Fuso horário",
+    "reason": "Motivo",
+    "remove": "Remover janela de congelamento {{n}}",
+    "title": "Congelamento de implantações",
+    "saved": "Congelamento de implantações salvo.",
+    "saveFailed": "Não foi possível salvar o congelamento de implantações.",
+    "frozen": "Congelado",
+    "frozenUntil": "Congelado até {{until}}",
+    "open": "Aberto",
+    "guide": "Guia de congelamento de implantações",
+    "intro": "Cada janela começa a cada ocorrência da sua expressão cron, no seu fuso horário, e dura o tempo definido. Implantações automáticas (pushes git, etapas de implantação de pipelines) ficam retidas e são executadas quando a janela termina. Implantações manuais exigem uma exceção com um motivo, registrado na implantação.",
+    "empty": "Nenhuma janela de congelamento para este aplicativo.",
+    "inherited": "Herdado do congelamento global",
+    "addWindow": "Adicionar janela",
+    "saving": "Salvando...",
+    "save": "Salvar",
+    "discard": "Descartar alterações"
   }
 }

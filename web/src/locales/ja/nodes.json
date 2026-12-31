@@ -374,8 +374,8 @@
     "empty": "{{metric}}: 履歴はまだありません"
   },
   "list": {
-    "title": "ノード",
-    "tableLabel": "ノード",
+    "title": "サーバー",
+    "tableLabel": "サーバー",
     "cardTitle": "サーバー",
     "description": "このコントロールプレーンが、アプリとデータベースを配置するサーバーです。",
     "help": "マルチノードのガイド",
@@ -396,7 +396,11 @@
     "addServer": "サーバーを追加",
     "addAnother": "別のサーバーを追加",
     "thisMachine": "このマシン",
-    "agentBuiltIn": "内蔵"
+    "agentBuiltIn": "内蔵",
+    "sorted": {
+      "asc": "昇順で並び替え中",
+      "desc": "降順で並び替え中"
+    }
   },
   "status": {
     "pending": "保留中",

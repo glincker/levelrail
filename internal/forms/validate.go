@@ -7,7 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"regexp"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // DefaultHoneypot is the hidden field name used when a form sets none.
@@ -16,8 +17,8 @@ const DefaultHoneypot = "bot-field"
 const maxRedirectLen = 2048
 
 var (
-	nameRE     = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
-	honeypotRE = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
+	nameRE     = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,62}$`)
+	honeypotRE = lazyre.New(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
 )
 
 // ValidateName accepts lowercase letters, digits, dash and underscore, up to 63 characters.

@@ -1,0 +1,11 @@
+{
+  "button": "Jetzt ausführen",
+  "label": "{{name}} jetzt ausführen",
+  "open": "Seite öffnen",
+  "openLabel": "Seite von {{name}} öffnen",
+  "done": "Erledigt",
+  "restartTitle": "{{name}} jetzt neu starten?",
+  "restartBody": "Die App wird neu gestartet und ist eventuell kurz nicht erreichbar.",
+  "stopTitle": "{{name}} jetzt stoppen?",
+  "stopBody": "Die App bleibt gestoppt, bis sie wieder gestartet wird."
+}

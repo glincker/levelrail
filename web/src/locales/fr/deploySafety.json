@@ -259,6 +259,9 @@
       "path": "Chemin {{n}}",
       "status": "Statut attendu du chemin {{n}}",
       "remove": "Retirer le chemin {{n}}",
+      "contains": "Texte que la réponse du chemin {{n}} doit contenir",
+      "containsPlaceholder": "La réponse contient (facultatif)",
+      "containsHint": "Laissez le texte vide pour ne vérifier que le statut. Les applications sur un nœud agent signalent la vérification de texte comme ignorée.",
       "add": "Ajouter un chemin",
       "pathsHint": "Jusqu'à {{max}} chemins. Un statut est un code, une liste ou une plage, comme 200 ou 200-399. Ne mettez pas de jeton dans un chemin.",
       "onFailure": "En cas d'échec",
@@ -275,6 +278,7 @@
       "save": "Enregistrer",
       "saving": "Enregistrement",
       "saved": "Tests de fumée enregistrés"
-    }
+    },
+    "offer": "Ajouter un test de fumée"
   }
 }

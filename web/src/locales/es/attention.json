@@ -283,6 +283,29 @@
         "heartbeat": "Latido",
         "checks": "Comprobaciones"
       }
+    },
+    "actions": {
+      "redeploying": "Volviendo a desplegar {{app}}",
+      "rollingBack": "Revirtiendo {{app}}",
+      "redeploy": "Volver a desplegar",
+      "rollback": "Revertir",
+      "deploys": "Despliegues",
+      "restartLabel": "Reiniciar {{name}}",
+      "restarting": "Reiniciando {{name}}",
+      "restartingShort": "Reiniciando...",
+      "restart": "Reiniciar",
+      "viewLogsFor": "Ver registros de {{name}}",
+      "viewLogs": "Ver registros",
+      "deploysFor": "Despliegues de {{name}}",
+      "openNodeLabel": "Abrir nodo {{id}}",
+      "openNode": "Abrir nodo",
+      "openDomains": "Abrir dominios",
+      "openSystemStatus": "Abrir estado del sistema"
+    },
+    "severity": {
+      "critical": "crítico",
+      "warning": "advertencia",
+      "info": "información"
     }
   },
   "history": {
@@ -325,5 +348,22 @@
     "approvedBody": "Vuelve a tu terminal para continuar.",
     "deniedTitle": "Acceso rechazado",
     "deniedBody": "La línea de comandos no ha iniciado sesión."
+  },
+  "deviceTable": {
+    "justNow": "ahora mismo",
+    "secondsAgo": "hace {{n}} s",
+    "minutesAgo": "hace {{n}} min",
+    "hoursAgo": "hace {{n}} h",
+    "expiring": "expirando",
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "code": "Código",
+    "device": "Dispositivo",
+    "from": "Desde",
+    "requested": "Solicitado",
+    "expires": "Caduca",
+    "unknownDevice": "Dispositivo desconocido",
+    "denied": "Inicio de sesión de \"{{name}}\" rechazado.",
+    "deny": "Denegar"
   }
 }

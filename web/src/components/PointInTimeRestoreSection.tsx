@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { InfoGlassIcon } from '@thesvg/ui-react'
@@ -89,11 +89,18 @@ function PointInTimeRestoreCard({
   const { t: tv } = useTranslation('restoreVerification')
   const enablePITR = useEnablePITR(databaseName)
   const disablePITR = useDisablePITR(databaseName)
+  const card = useRef<HTMLDivElement>(null)
+
+  // The card loads lazily, after the router has already tried the hash.
+  useEffect(() => {
+    if (window.location.hash === '#point-in-time')
+      card.current?.scrollIntoView?.({ block: 'start' })
+  }, [])
 
   return (
-    <Card id="point-in-time" className="scroll-mt-20">
+    <Card ref={card} id="point-in-time" className="scroll-mt-20">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
-        <CardTitle>Point-in-time restore</CardTitle>
+        <CardTitle>{t('pitrSection.title')}</CardTitle>
         {status.data?.enabled ? (
           <ConfirmAction
             trigger={(open) => (
@@ -104,7 +111,9 @@ function PointInTimeRestoreCard({
                 disabled={disablePITR.isPending}
                 onClick={open}
               >
-                {disablePITR.isPending ? 'Disabling...' : 'Disable'}
+                {disablePITR.isPending
+                  ? t('pitrSection.disabling')
+                  : t('pitrSection.disable')}
               </Button>
             )}
             title={t('pitrDisable.title', { name: databaseName })}
@@ -115,9 +124,8 @@ function PointInTimeRestoreCard({
               disablePITR.mutate(undefined, {
                 onSuccess: () => {
                   toast.add({
-                    title: 'Point-in-time restore disabled.',
-                    description:
-                      'Existing base backups and archived WAL are kept; only new archiving stops.',
+                    title: t('pitrSection.disabled'),
+                    description: t('pitrSection.kept'),
                     type: 'success',
                   })
                   close()
@@ -153,7 +161,7 @@ function PointInTimeRestoreCard({
               {NEW_DATABASE_ENGINES.has(engine) ? (
                 <PITRBinlogCopy />
               ) : (
-                'Enable continuous WAL archiving so this database can be restored to any exact moment, not just to when a backup happened to run.'
+                t('pitrSection.intro')
               )}
             </p>
             <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
@@ -161,8 +169,7 @@ function PointInTimeRestoreCard({
                 className="mt-0.5 size-5 shrink-0 text-tone-info"
                 aria-hidden="true"
               />
-              Only recoverable going forward from the moment you enable this.
-              Nothing from before enabling it can be restored by timestamp.
+              {t('pitrSection.forwardOnly')}
             </p>
             {enablePITR.isError ? (
               <p className="text-sm text-destructive">
@@ -177,16 +184,17 @@ function PointInTimeRestoreCard({
                   enablePITR.mutate(undefined, {
                     onSuccess: () => {
                       toast.add({
-                        title: 'Point-in-time restore enabled.',
-                        description:
-                          'Take a base backup below once the database restarts with archiving on.',
+                        title: t('pitrSection.enabled'),
+                        description: t('pitrSection.takeBase'),
                         type: 'success',
                       })
                     },
                   })
                 }}
               >
-                {enablePITR.isPending ? 'Enabling...' : 'Enable'}
+                {enablePITR.isPending
+                  ? t('pitrSection.enabling')
+                  : t('pitrSection.enable')}
               </Button>
             </div>
           </div>
@@ -231,15 +239,15 @@ function EnabledPITRContent({
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div>
           <dt className="text-xs text-muted-foreground uppercase">
-            Enabled since
+            {t('pitrSection.since')}
           </dt>
           <dd className="mt-1 text-sm text-foreground">
-            {formatDate(pitrWindow?.enabled_at, 'unknown')}
+            {formatDate(pitrWindow?.enabled_at, t('pitrSection.unknown'))}
           </dd>
         </div>
         <div>
           <dt className="text-xs text-muted-foreground uppercase">
-            Recoverable window
+            {t('pitrSection.window')}
           </dt>
           <dd className="mt-1 text-sm text-foreground">
             {pitrWindow?.window_error ? (
@@ -253,7 +261,7 @@ function EnabledPITRContent({
               </>
             ) : (
               <span className="text-muted-foreground italic">
-                no base backup yet
+                {t('pitrSection.noBase')}
               </span>
             )}
           </dd>
@@ -270,7 +278,7 @@ function EnabledPITRContent({
 
       <div className="flex flex-col gap-2">
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-          Base backups
+          {t('pitrSection.baseBackups')}
         </h3>
         <TriggerBackupRowView
           pickerId="base-backup-target-picker"
@@ -286,7 +294,7 @@ function EnabledPITRContent({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-            Restore to a point in time
+            {t('pitrSection.restoreHeading')}
           </h3>
           {restoreUnavailable ? (
             <Button type="button" variant="outline" size="sm" disabled>

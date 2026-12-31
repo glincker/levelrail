@@ -241,7 +241,14 @@ func drainTerminal(ctx context.Context, conn *websocket.Conn, prog string, stdou
 		}
 
 		var event terminalExitEvent
-		if err := json.Unmarshal(data, &event); err != nil || event.Type != "exit" {
+		if err := json.Unmarshal(data, &event); err != nil {
+			continue
+		}
+		if event.Type == "recording" {
+			_, _ = fmt.Fprintf(stderr, "%s: this session is recorded. Output, including typed input the shell echoes, is stored encrypted and app admins can replay it. Hiding secrets is best effort.\r\n", prog)
+			continue
+		}
+		if event.Type != "exit" {
 			continue
 		}
 		if event.Message != "" {

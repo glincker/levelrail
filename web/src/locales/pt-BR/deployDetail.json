@@ -105,7 +105,9 @@
     "polling": "Stream ao vivo indisponível. Atualizando a cada 3s.",
     "closed": "Deploy concluído. Stream ao vivo encerrado.",
     "connecting": "Conectando",
-    "logComplete": "Log de build concluído. Aguardando o app ficar saudável."
+    "logComplete": "Log de build concluído. Aguardando o app ficar saudável.",
+    "running": "em execução há {{elapsed}}",
+    "runningUsual": "em execução há {{elapsed}}, normalmente cerca de {{usual}}"
   },
   "build": {
     "source": "Origem",
@@ -690,5 +692,12 @@
       "database_unreachable": "Não foi possível acessar o banco.",
       "unknown": "A comparação não está disponível."
     }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "Reversão iniciada.",
+    "redeploying": "Refazendo o deploy de {{image}}.",
+    "causeTitle": "Causa provável e correção",
+    "viewLogs": "Ver logs completos",
+    "rollbackLastGood": "Reverter para a última boa"
   }
 }

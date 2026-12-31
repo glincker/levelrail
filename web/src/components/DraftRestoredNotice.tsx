@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -13,21 +14,20 @@ export function DraftRestoredNotice({
   onDiscard: () => void
   onDismiss: () => void
 }) {
+  const { t } = useTranslation('common')
   return (
     <Alert>
-      <AlertDescription>
-        Restored your unsaved draft from earlier.
-      </AlertDescription>
+      <AlertDescription>{t('draftNotice.restored')}</AlertDescription>
       <AlertAction className="flex items-center gap-1">
         <Button type="button" variant="outline" size="sm" onClick={onDiscard}>
-          Discard draft
+          {t('draftNotice.discard')}
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={t('draftNotice.dismiss')}
         >
           <XGlassIcon size="1.4em" />
         </Button>

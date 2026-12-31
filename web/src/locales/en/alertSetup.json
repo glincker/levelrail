@@ -73,7 +73,11 @@
     "emptyTitle": "No alert rules yet",
     "emptyDescription": "Get notified the moment a metric crosses a threshold or a container starts crashlooping, via webhook, Slack, or Discord.",
     "noChannel": "No channel",
-    "addChannel": "Add channel"
+    "addChannel": "Add channel",
+    "duplicate": "Duplicate",
+    "duplicateAria": "Duplicate the rule {{name}}",
+    "duplicateName": "{{name}} (copy)",
+    "duplicateWebhookLost": "This rule sends to a webhook saved on the rule itself. The secret URL is not copied: pick a channel below."
   },
   "slo": {
     "title": "Track a {{target}}% availability SLO",

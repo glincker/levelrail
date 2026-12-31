@@ -4,5 +4,27 @@
   "afterLabel": "Se não lido após (minutos)",
   "afterHint": "Também envia o alerta para este canal quando ninguém o lê na Caixa de entrada a tempo.",
   "invalidAfter": "Informe um número inteiro de minutos maior que zero.",
-  "needBoth": "Escolha um canal e um atraso juntos, ou limpe os dois."
+  "needBoth": "Escolha um canal e um atraso juntos, ou limpe os dois.",
+  "noise": {
+    "countsInvalid": "As contagens devem ser números inteiros ou ficar vazias para o padrão.",
+    "windowInvalid": "A janela de oscilação deve ter o formato 30m ou 1h.",
+    "saved": "Ajustes de ruído de \"{{name}}\" salvos.",
+    "openLabel": "Ajustes de ruído de {{name}}",
+    "button": "Ruído",
+    "title": "Ajustes de ruído de \"{{name}}\"",
+    "subtitle": "Segura uma regra até a condição se manter por várias verificações seguidas e a silencia automaticamente quando ela dispara e se resolve repetidamente. Campos vazios usam os padrões do plano de controle.",
+    "severity": "Severidade",
+    "info": "informação",
+    "warning": "aviso",
+    "critical": "crítico",
+    "consecutive": "Falhas consecutivas antes de disparar",
+    "defaultPlaceholder": "padrão",
+    "flapping": "Oscilando após N disparos",
+    "within": "Dentro de",
+    "windowPlaceholder": "padrão, ex.: 30m",
+    "labels": "Rótulos",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "save": "Salvar"
+  }
 }

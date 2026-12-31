@@ -27,9 +27,11 @@ async function request(
   what: string,
   method = 'GET',
   body?: unknown,
+  signal?: AbortSignal,
 ) {
   const res = await fetch(url, {
     method,
+    signal,
     ...(body === undefined
       ? {}
       : {
@@ -51,8 +53,9 @@ async function requestJson<T>(
   what: string,
   method?: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
-  return (await (await request(url, what, method, body)).json()) as T
+  return (await (await request(url, what, method, body, signal)).json()) as T
 }
 
 function appPath(appName: string) {
@@ -63,8 +66,14 @@ function appPath(appName: string) {
 export function useTrackingConnections(enabled: boolean) {
   return useQuery({
     queryKey: trackingServerKeys.connections,
-    queryFn: () =>
-      requestJson<TrackingConnections>(CONNECTIONS, 'load tracking servers'),
+    queryFn: ({ signal }) =>
+      requestJson<TrackingConnections>(
+        CONNECTIONS,
+        'load tracking servers',
+        undefined,
+        undefined,
+        signal,
+      ),
     enabled,
   })
 }
@@ -72,10 +81,13 @@ export function useTrackingConnections(enabled: boolean) {
 export function useTrackingProjects(connectionId: string, enabled: boolean) {
   return useQuery({
     queryKey: trackingServerKeys.projects(connectionId),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await requestJson<{ projects: TrackingProject[] | null }>(
         `${CONNECTIONS}/${encodeURIComponent(connectionId)}/projects`,
         'load projects',
+        undefined,
+        undefined,
+        signal,
       )
       return res.projects ?? []
     },
@@ -86,18 +98,27 @@ export function useTrackingProjects(connectionId: string, enabled: boolean) {
 export function useAppTracking(appName: string) {
   return useQuery({
     queryKey: trackingServerKeys.app(appName),
-    queryFn: () =>
-      requestJson<AppTracking>(appPath(appName), 'load error tracking'),
+    queryFn: ({ signal }) =>
+      requestJson<AppTracking>(
+        appPath(appName),
+        'load error tracking',
+        undefined,
+        undefined,
+        signal,
+      ),
   })
 }
 
 export function useDeployTracking(appName: string, deployId: string) {
   return useQuery({
     queryKey: trackingServerKeys.deploy(appName, deployId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<AppTracking>(
         `${appPath(appName)}?deploy=${encodeURIComponent(deployId)}`,
         'load error tracking',
+        undefined,
+        undefined,
+        signal,
       ),
   })
 }

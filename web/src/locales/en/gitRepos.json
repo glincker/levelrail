@@ -197,5 +197,17 @@
       "ssh_key": "Reads it with the app's SSH key.",
       "none": "Reads it without a login."
     }
+  },
+  "sourceRows": {
+    "connectPrompt": "Connect {{name}} to pick a repository.",
+    "connect": "Connect",
+    "project": "Project",
+    "branch": "Branch",
+    "selectBranch": "Select a branch",
+    "searchBranches": "Search branches...",
+    "noBranchListing": "This GitLab connection doesn't support branch listing, so this is a text field prefilled with the project's default branch.",
+    "pasteUrl": "Paste a repository URL",
+    "deployToken": "Deploy token (optional, for a private repo)",
+    "pat": "Personal access token"
   }
 }

@@ -34,7 +34,7 @@ export function DeployFailureView({
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading failure details"
+        aria-label={t('failureView.loading')}
         className="mt-2 space-y-2"
       >
         <Skeleton className="h-4 w-2/3" />
@@ -46,14 +46,14 @@ export function DeployFailureView({
   if (!failure) {
     return showEmpty ? (
       <p className="mt-2 text-xs text-muted-foreground">
-        No failure recorded for this deploy.
+        {t('failureView.none')}
       </p>
     ) : null
   }
 
   return (
     <section
-      aria-label="Deploy failure"
+      aria-label={t('failureView.title')}
       className="mt-2 space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm"
     >
       <p className="text-destructive">
@@ -61,7 +61,7 @@ export function DeployFailureView({
         {failure.failing_step ? (
           <span className="text-muted-foreground">
             {' '}
-            (failed at {failure.failing_step})
+            {t('failureView.failedAt', { step: failure.failing_step })}
           </span>
         ) : null}
       </p>
@@ -76,8 +76,8 @@ export function DeployFailureView({
         <span className="flex items-center gap-1">
           <RefreshCwGlassIcon aria-hidden="true" className="size-5" />
           {failure.retryable
-            ? 'Retrying may succeed.'
-            : 'Retrying will not help until this is fixed.'}
+            ? t('failureView.retryable')
+            : t('failureView.notRetryable')}
         </span>
         <DeployFailureActions
           failure={failure}
@@ -91,7 +91,7 @@ export function DeployFailureView({
             rel="noreferrer"
             className="underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            Read the docs
+            {t('failureView.docs')}
           </a>
         ) : null}
       </p>
@@ -115,13 +115,13 @@ export function DeployFailureView({
               aria-hidden="true"
               className={`size-4.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
             />
-            Log excerpt
+            {t('failureView.logExcerpt')}
           </button>
           <pre
             id={excerptId}
             hidden={!open}
             tabIndex={0}
-            aria-label="Log excerpt"
+            aria-label={t('failureView.logExcerpt')}
             className="mt-1 max-h-64 overflow-auto rounded bg-muted p-2 font-mono text-xs whitespace-pre-wrap break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             {failure.log_excerpt}

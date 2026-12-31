@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -122,9 +123,11 @@ export function ProjectServicesPanel({
       </CardHeader>
       <CardContent className="space-y-2">
         {services.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t('loadFailed')}</AlertDescription>
-          </Alert>
+          <LoadError
+            title={t('loadFailed')}
+            error={services.error}
+            onRetry={() => void services.refetch()}
+          />
         ) : null}
         {result ? (
           <Alert

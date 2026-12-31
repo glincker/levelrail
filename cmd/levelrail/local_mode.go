@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"slices"
 	"syscall"
 
 	"github.com/glincker/levelrail/internal/ingress"
@@ -34,9 +35,18 @@ func applyLocalMode(ctx context.Context, logger *slog.Logger, db *store.DB) erro
 		return fmt.Errorf("local mode: read ingress settings: %w", err)
 	}
 	if !settings.TLSTerminatedUpstream {
-		settings.TLSTerminatedUpstream = true
-		if err := db.UpdateIngressSettings(ctx, settings); err != nil {
-			return fmt.Errorf("local mode: serve apps over plain http: %w", err)
+		gates, err := db.ListDomainKeyGates(ctx)
+		if err != nil {
+			return fmt.Errorf("local mode: list key gates: %w", err)
+		}
+		// Startup goes on, so the dashboard stays available to turn the gate off.
+		if slices.ContainsFunc(gates, func(g store.DomainKeyGate) bool { return g.Enabled }) {
+			logger.Warn("local mode: plain http not enabled while a domain requires API keys", slog.String("code", "key_gate_enabled"))
+		} else {
+			settings.TLSTerminatedUpstream = true
+			if err := db.UpdateIngressSettings(ctx, settings); err != nil {
+				return fmt.Errorf("local mode: serve apps over plain http: %w", err)
+			}
 		}
 	}
 	if localmode.Relayed(os.Getenv) {

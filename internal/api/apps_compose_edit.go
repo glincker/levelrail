@@ -180,6 +180,7 @@ func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, a
 		}
 		reuse.check(file, key, "user", svc.User, base.User, prev.User, false)
 		reuse.check(file, key, "working_dir", svc.WorkingDir, base.WorkingDir, prev.WorkingDir, false)
+		reuse.check(file, key, "scale", string(svc.Scale), string(base.Scale), strconv.Itoa(prev.Replicas), false)
 	}
 	if len(reuse.missing) > 0 {
 		names := make([]string, len(reuse.missing))

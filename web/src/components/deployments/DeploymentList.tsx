@@ -31,10 +31,11 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 export const VIRTUALIZE_AFTER = 50
 
 export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
+  const { t } = useTranslation('deploys')
   return (
     <Card
       role="status"
-      aria-label="Loading deployments"
+      aria-label={t('list.loading')}
       className="gap-0 divide-y divide-border py-0"
     >
       {Array.from({ length: rows }, (_, i) => (
@@ -298,6 +299,7 @@ export function LoadMore({
   failed: boolean
   onLoad: () => void
 }) {
+  const { t } = useTranslation('deploys')
   const ref = useRef<HTMLDivElement>(null)
   const latest = useRef(onLoad)
   useEffect(() => {
@@ -321,10 +323,14 @@ export function LoadMore({
   return (
     <div ref={ref} className="flex flex-col items-center gap-1 pt-3">
       {failed && (
-        <p className="text-xs text-tone-danger">Could not load more.</p>
+        <p className="text-xs text-tone-danger">{t('list.loadMoreFailed')}</p>
       )}
       <Button variant="outline" size="sm" disabled={fetching} onClick={onLoad}>
-        {fetching ? 'Loading' : failed ? 'Retry' : 'Load More'}
+        {fetching
+          ? t('list.loadingShort')
+          : failed
+            ? t('list.retry')
+            : t('list.loadMore')}
       </Button>
     </div>
   )

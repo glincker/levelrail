@@ -144,8 +144,8 @@ func (rt *Router) currentDeployID(ctx context.Context, app string, now time.Time
 	}
 	s.mu.Unlock()
 	id := ""
-	if attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, app); err == nil && len(attempts) > 0 {
-		id = attempts[0].ID
+	if latest, ok, err := rt.latestAttempt(ctx, app); err == nil && ok {
+		id = latest.ID
 	}
 	s.mu.Lock()
 	if s.deploys == nil {

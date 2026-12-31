@@ -116,7 +116,7 @@ func runPrivateNetworksMembers(prog, verb string, args []string, stdout, stderr 
 
 	ctx := context.Background()
 	m := &pnmRun{client: apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), stderr: stderr, add: verb == "add"}
-	// The client would resend a PUT on 429 or 503, over a list that may have changed by then.
+	// The client would resend a PUT on 429 or a 5xx gateway status, over a list that may have changed by then.
 	apiclient.WithRetry(apiclient.RetryPolicy{})(m.client)
 	res := pnmResult{DryRun: dryRun, Action: verb, Project: sanitizeServerText(project)}
 	if err := m.plan(ctx, prog, rest[0], rest[1:], project, &res); err != nil {

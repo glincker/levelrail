@@ -11,10 +11,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Entry names `vm export` writes.
@@ -52,7 +53,7 @@ func unsafef(format string, a ...any) error {
 	return fmt.Errorf("%w: "+format, append([]any{ErrUnsafe}, a...)...)
 }
 
-var volumeNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$`)
+var volumeNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$`)
 
 // Limits bound what an archive may unpack to.
 type Limits struct {

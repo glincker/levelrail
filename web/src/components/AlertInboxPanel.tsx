@@ -22,6 +22,7 @@ import { certNoticeFromItem } from './certNotice'
 import { InboxAlertActions } from './inbox/InboxAlertActions'
 import { buildInboxEntries } from '../lib/inboxEntries'
 import { RunbookLine } from './RunbookLine'
+import { NoChannelsLink } from './NoChannelsLink'
 import { SilenceRuleMenu } from './SilenceRuleMenu'
 import { RoleGate } from '@/components/ui/RoleGate'
 import {
@@ -163,8 +164,11 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
             item.read ? 'text-muted-foreground' : 'font-medium',
           )}
         >
-          {item.rule_name} {t(`event.${item.event}`, item.event)}
+          {item.rule_name}
           {target ? ` (${target})` : ''}
+          <Badge variant="muted" className="ml-2 align-middle">
+            {t(`event.${item.event}`, item.event)}
+          </Badge>
         </p>
         <p className="text-xs text-muted-foreground">
           <RelativeTime at={item.at} />
@@ -353,7 +357,8 @@ function PrefsFields({ initial }: { initial: InboxPrefs }) {
         ) : null}
         {needsChannel ? (
           <p role="status" className="text-xs text-destructive">
-            {t('prefs.digestNeedsChannel')}
+            {t('prefs.digestNeedsChannel')}{' '}
+            {channels.data?.length === 0 ? <NoChannelsLink /> : null}
           </p>
         ) : null}
       </div>

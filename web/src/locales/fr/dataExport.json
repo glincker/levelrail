@@ -1,4 +1,8 @@
 {
+  "inventory": {
+    "csv": "Inventaire (CSV)",
+    "md": "Inventaire (Markdown)"
+  },
   "title": "Export de données",
   "description": "Envoyez les logs, événements d'audit et métriques vers les outils que vous utilisez déjà. Tout est sur option, borné en mémoire, et ne ralentit jamais un déploiement.",
   "add": "Ajouter une destination",

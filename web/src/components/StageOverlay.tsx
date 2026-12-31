@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { useNavigate } from '@tanstack/react-router'
@@ -45,6 +46,8 @@ export function StageOverlay({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 } = {}) {
+  const { t } = useTranslation('panelCopy')
+  const { t: tPalette } = useTranslation('palette', { useSuspense: false })
   const [internalOpen, setInternalOpen] = React.useState(false)
   const open = openProp ?? internalOpen
   const setOpen = React.useCallback(
@@ -70,12 +73,14 @@ export function StageOverlay({
           .map(([key, target]) => ({
             key,
             to: target.to,
-            label: target.label,
+            label: tPalette(`goTargets.${key}`, {
+              defaultValue: target.label,
+            }),
             feature: target.feature,
           })),
         experimental,
       ),
-    [experimental, routeAvailable],
+    [experimental, routeAvailable, tPalette],
   )
 
   // Reset roving focus to the first tile every time the overlay opens.
@@ -123,28 +128,27 @@ export function StageOverlay({
             glance, not a destination of its own. */}
         <DialogPrimitive.Popup
           data-slot="stage-overlay-popup"
-          aria-label="Quick navigation"
+          aria-label={t('stage.title')}
           className={cn(
             'glinui-glass-surface fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex w-[calc(100vw-2rem)] max-w-3xl -translate-x-1/2 flex-col gap-2 p-3 outline-none',
             animate &&
               'duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-4 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-4',
           )}
         >
-          <DialogTitle className="sr-only">Quick navigation</DialogTitle>
+          <DialogTitle className="sr-only">{t('stage.title')}</DialogTitle>
           <DialogDescription className="sr-only">
-            Hold L any time to summon this. Pick a destination, or move between
-            them with the arrow keys. Press Escape to close.
+            {t('stage.description')}
           </DialogDescription>
 
           <div className="flex items-center gap-2">
             <span className="flex shrink-0 items-center gap-1.5 pl-1 text-xs font-medium text-muted-foreground">
               <Kbd>L</Kbd>
-              <span>Go to</span>
+              <span>{t('stage.goTo')}</span>
             </span>
 
             <div
               role="group"
-              aria-label="Go to"
+              aria-label={t('stage.goTo')}
               className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5"
             >
               {tiles.map((tile, index) => (
@@ -155,7 +159,7 @@ export function StageOverlay({
                   }}
                   type="button"
                   tabIndex={index === activeTile ? 0 : -1}
-                  aria-label={`Go to ${tile.label}`}
+                  aria-label={t('stage.goToLabel', { label: tile.label })}
                   onClick={() => select(tile.to)}
                   onFocus={() => setActiveTile(index)}
                   onKeyDown={(e) => onTileKeyDown(e, index)}
@@ -186,7 +190,7 @@ export function StageOverlay({
               }
             >
               <XGlassIcon size="1.4em" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t('stage.close')}</span>
             </DialogPrimitive.Close>
           </div>
 

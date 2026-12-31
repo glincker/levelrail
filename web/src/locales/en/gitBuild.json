@@ -319,5 +319,15 @@
     "settings": "GitHub settings",
     "search": "Find a folder",
     "empty": "No folders here."
+  },
+  "failureView": {
+    "loading": "Loading failure details",
+    "none": "No failure recorded for this deploy.",
+    "title": "Deploy failure",
+    "failedAt": "(failed at {{step}})",
+    "retryable": "Retrying may succeed.",
+    "notRetryable": "Retrying will not help until this is fixed.",
+    "docs": "Read the docs",
+    "logExcerpt": "Log excerpt"
   }
 }

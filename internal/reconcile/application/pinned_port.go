@@ -76,10 +76,12 @@ type handoffPlan struct {
 	pinned    []store.PublishedPort
 	streams   map[int]bool
 	exclusive bool
+	// address means a fixed IPv4 address only one running container can hold.
+	address bool
 }
 
 func (h handoffPlan) stopFirst() bool {
-	return len(h.pinned) > 0 || len(h.streams) > 0 || h.exclusive
+	return len(h.pinned) > 0 || len(h.streams) > 0 || h.exclusive || h.address
 }
 
 func (c *Controller) planHandoff(ctx context.Context, desired *store.DesiredService) handoffPlan {
@@ -87,7 +89,8 @@ func (c *Controller) planHandoff(ctx context.Context, desired *store.DesiredServ
 	// A stream listener binds its host port in ingress, so a previous
 	// release still publishing it must stop first.
 	streams, _ := c.streamHostPorts(ctx, desired.Name)
-	return handoffPlan{pinned: pinned, streams: streams, exclusive: c.holdsExclusiveData(ctx, desired)}
+	return handoffPlan{pinned: pinned, streams: streams, exclusive: c.holdsExclusiveData(ctx, desired),
+		address: desired.Runtime.HasStaticAddress()}
 }
 
 // rolloutBudgetError means an explicit rollout budget forbids taking the
@@ -95,7 +98,7 @@ func (c *Controller) planHandoff(ctx context.Context, desired *store.DesiredServ
 type rolloutBudgetError struct{ floor int }
 
 func (e *rolloutBudgetError) Error() string {
-	return fmt.Sprintf("the release holds a host port or single-writer data, so a deploy must stop it first, but the app's rollout budget keeps at least %d replica(s) available; relax max_unavailable or min_available to allow the short outage", e.floor)
+	return fmt.Sprintf("the release holds a host port, a fixed network address or single-writer data, so a deploy must stop it first, but the app's rollout budget keeps at least %d replica(s) available; relax max_unavailable or min_available to allow the short outage", e.floor)
 }
 
 const reasonRolloutBudget = "RolloutBudgetForbidsStopFirst"
@@ -224,7 +227,7 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 		if cs.Name == target || !cs.Running || !ownsContainer(c.serviceName, cs.Name) || !c.ownsInstance(cs) {
 			continue
 		}
-		if !plan.exclusive && !holdsAnyHostPort(cs, plan.pinned) && !holdsStreamHostPort(cs, plan.streams) {
+		if !plan.exclusive && !plan.address && !holdsAnyHostPort(cs, plan.pinned) && !holdsStreamHostPort(cs, plan.streams) {
 			continue
 		}
 		toStop = append(toStop, cs)
@@ -234,6 +237,10 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 	}
 	if floor := c.stopFirstFloor(ctx); floor > 0 {
 		return nil, &rolloutBudgetError{floor: floor}
+	}
+	// A refused network must not take the serving release down first.
+	if err := c.ensureUserNetworks(ctx, desired); err != nil {
+		return nil, err
 	}
 	if plan.exclusive {
 		// Fail on a broken volume or missing host path before the serving release is stopped, not after.
@@ -342,6 +349,7 @@ const (
 	StopFirstRecreate = "recreate"
 	StopFirstPort     = "port"
 	StopFirstVolume   = "volume"
+	StopFirstAddress  = "address"
 )
 
 // StopFirstCause says why deploying desired pauses it, "" when releases overlap.
@@ -351,6 +359,8 @@ func StopFirstCause(desired *store.DesiredService, stopFirstDefault bool) string
 		return StopFirstRecreate
 	case len(pinnedHostPorts(desired)) > 0:
 		return StopFirstPort
+	case desired.Runtime.HasStaticAddress():
+		return StopFirstAddress
 	case exclusiveData(desired, func() bool { return stopFirstDefault }):
 		return StopFirstVolume
 	}
@@ -589,6 +599,10 @@ func createFailureReason(err error) string {
 	var exhausted *docker.PoolExhaustedError
 	if errors.As(err, &exhausted) {
 		return reasonNetworkPoolExhausted
+	}
+	var network *userNetworkError
+	if errors.As(err, &network) {
+		return reasonUserNetworkFailed
 	}
 	return "CreateFailed"
 }

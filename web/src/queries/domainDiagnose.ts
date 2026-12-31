@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type DiagnoseState = 'pass' | 'warn' | 'fail' | 'skipped' | 'unavailable'
 
@@ -98,6 +99,16 @@ export function parseDiagnoseChunk(buffer: string): {
     }
   }
   return { messages, rest }
+}
+
+export function fetchDiagnosis(
+  domain: string,
+  signal: AbortSignal,
+): Promise<DiagnoseReport> {
+  return apiRequest<DiagnoseReport>(
+    `/api/v1/domains/${encodeURIComponent(domain)}/diagnose`,
+    { method: 'POST', signal, fallbackMessage: 'diagnose domain failed' },
+  )
 }
 
 export async function streamDiagnosis(

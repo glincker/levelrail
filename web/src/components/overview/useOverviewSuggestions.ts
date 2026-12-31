@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { summarizeAppStatus } from '../../lib/appStatus'
 import type { ReconcileCondition } from '../../types/deploy'
 import { ApiError } from '../../lib/apiError'
@@ -31,6 +32,7 @@ export function useOverviewSuggestions(
   latest?: DeployAttempt,
   conditions: ReconcileCondition[] = [],
 ): OverviewSuggestionData {
+  useTranslation('overviewSuggestions', { useSuspense: false })
   const { dismissed, dismiss } = useDismissed(app.name)
   const failed = latest?.status === 'failed'
   const unhealthy = summarizeAppStatus(conditions).label === 'Attention needed'

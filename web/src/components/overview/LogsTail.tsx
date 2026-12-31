@@ -14,6 +14,7 @@ export function LogsTail({ appName }: { appName: string }) {
   const { t } = useTranslation('appOverview')
   const { lines, connectionState } = useLogStream(
     buildLiveLogStreamUrl(appName),
+    { pauseWhenHidden: true },
   )
   const tail = lines.slice(-TAIL_LINES)
 

@@ -11,7 +11,7 @@ import (
 func registerDiagnosticTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "diagnose_app_failure",
-		Description: "Why an app's latest deploy failed or it crashloops: typed causes (WRONG_PORT, OOM_KILLED) with evidence and fixes. proposal: the one safe change and its undo. deploy_id: past attempt.",
+		Description: "Why an app's deploy failed or it crashloops: typed causes (WRONG_PORT, OOM_KILLED), evidence, fixes. proposal: one safe change and its undo. deploy_id: past attempt.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diagnoseAppInput) (*mcp.CallToolResult, diagnoseAppOutput, error) {
 		result, err := client.DiagnoseApp(ctx, in.Name, in.DeployID)
 		if err != nil {

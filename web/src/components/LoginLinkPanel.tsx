@@ -45,7 +45,7 @@ export function LoginLinkPanel({
   const [mfaToken, setMfaToken] = useState<string | null>(null)
   const preview = useQuery({
     queryKey: ['auth', 'login-link-preview', token],
-    queryFn: () => previewLoginLink(token),
+    queryFn: ({ signal }) => previewLoginLink(token, signal),
     retry: false,
     staleTime: Infinity,
     gcTime: 0,

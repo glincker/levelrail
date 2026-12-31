@@ -1,0 +1,32 @@
+{
+  "title": "Informe TLS",
+  "description": "Versiones del protocolo, cadena y días restantes de cada dominio.",
+  "run": "Comprobar todos los dominios",
+  "checking": "Comprobando...",
+  "attention_one": "{{count}} requiere atención",
+  "attention_other": "{{count}} requieren atención",
+  "allGood": "Todo correcto",
+  "empty": "No hay dominios que comprobar.",
+  "skipped_one": "No se comprobó {{count}} dominio más.",
+  "skipped_other": "No se comprobaron {{count}} dominios más.",
+  "chain_one": "{{count}} certificado en la cadena",
+  "chain_other": "{{count}} certificados en la cadena",
+  "daysLeft_one": "Queda {{count}} día",
+  "daysLeft_other": "Quedan {{count}} días",
+  "status": {
+    "ok": "Correcto",
+    "warn": "Aviso",
+    "fail": "Corregir ya",
+    "unknown": "Sin respuesta"
+  },
+  "fix": {
+    "unreachable": "Apunta el DNS a tu servidor, abre el puerto 443 y luego diagnostica el dominio.",
+    "expired": "Renueva el certificado ahora o sube uno nuevo.",
+    "expires_soon": "Comprueba que la renovación funciona o sube un certificado nuevo.",
+    "legacy_protocol": "Desactiva TLS 1.0 y 1.1 en lo que responda por este dominio, como una CDN o un proxy.",
+    "below_policy": "El ingress exige TLS 1.3, pero este dominio acepta 1.2. Define el mismo mínimo en la CDN o el proxy delantero.",
+    "no_tls13": "Activa TLS 1.3 en lo que responda por este dominio.",
+    "self_signed": "Sustituye el certificado autofirmado por uno de una autoridad pública.",
+    "incomplete_chain": "Sube la cadena completa, incluidos los certificados intermedios."
+  }
+}

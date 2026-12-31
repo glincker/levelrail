@@ -190,10 +190,10 @@ export function usePolicyPreview(
 ) {
   return useQuery({
     queryKey: [...domainPolicyKeys.all(app, domain), 'preview', input],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<PreviewResult>(
         `${base(app, domain)}/policies/preview`,
-        jsonInit('POST', input),
+        { ...jsonInit('POST', input), signal },
         'preview failed',
       ),
     enabled: input !== null,

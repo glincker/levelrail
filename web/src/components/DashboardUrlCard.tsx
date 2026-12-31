@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import { LockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   needsDashboardUrlConfirm,
@@ -27,13 +28,14 @@ import { toast } from '@/components/ui/toast'
 // The public URL operators use to reach the dashboard. Once it is https,
 // the server refuses sign-in over plain HTTP.
 export function DashboardUrlCard() {
+  const { t } = useTranslation('dashboardUrl')
   const { data } = useDashboardUrl()
   const update = useUpdateDashboardUrl()
   const [draft, setDraft] = React.useState<string | null>(null)
   const value = draft ?? data.dashboard_url
   const saved = () => {
     setDraft(null)
-    toast.add({ title: 'Dashboard URL saved.', type: 'success' })
+    toast.add({ title: t('saved'), type: 'success' })
   }
 
   return (
@@ -41,12 +43,9 @@ export function DashboardUrlCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <LockGlassIcon className="size-5" />
-          Dashboard URL
+          {t('title')}
         </CardTitle>
-        <CardDescription>
-          Where operators reach this dashboard. Set it to an https address (for
-          example the primary domain above) to stop sign-in over plain HTTP.
-        </CardDescription>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -59,7 +58,7 @@ export function DashboardUrlCard() {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="dashboard-url-input">
-                Public dashboard URL
+                {t('label')}
               </FieldLabel>
               <Input
                 id="dashboard-url-input"
@@ -68,12 +67,7 @@ export function DashboardUrlCard() {
                 value={value}
                 onChange={(e) => setDraft(e.target.value)}
               />
-              <FieldDescription>
-                Save an https URL from a browser tab already open on that URL,
-                so it is proven to work. Recovery if it breaks: set
-                APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart
-                it.
-              </FieldDescription>
+              <FieldDescription>{t('help')}</FieldDescription>
             </Field>
           </FieldGroup>
           {update.isError && !needsDashboardUrlConfirm(update.error) ? (
@@ -90,7 +84,7 @@ export function DashboardUrlCard() {
             size="sm"
             disabled={update.isPending || draft === null}
           >
-            {update.isPending ? 'Saving...' : 'Save'}
+            {update.isPending ? t('saving') : t('save')}
           </Button>
         </form>
         <PasskeyResetConfirm update={update} onSaved={saved} />

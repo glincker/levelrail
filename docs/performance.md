@@ -6,7 +6,7 @@ description: Measured idle footprint of the control plane at 0, 100, and 500 app
 
 ## Current idle footprint
 
-The control plane uses about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on; measured 2026-12-29). 105 MiB of that is private memory, and the rest is mostly file-backed pages of the binary, which the kernel can reclaim. A v2.1.4 pre-release build read 348 MiB about 15.7 hours after start on a 2 vCPU x86 VPS on 2026-12-28 ([Benchmarks](/benchmarks#control-plane-idle-footprint-by-release)). Every published value is in [facts.json](https://docs.levelrail.com/public/facts.json).
+The control plane idles at 348 MiB RSS (v2.1.4 pre-release build, 2 vCPU x86 VPS with 8 GB RAM, Ubuntu 26.04, 2026-12-28; one run, mesh on, no app containers). 206 MiB of that is file-backed pages of the binary, which the kernel can reclaim. Every published value is in [facts.json](https://docs.levelrail.com/public/facts.json).
 
 ## Earlier run: v1.5.3 on a 1 vCPU Ampere A1 VM
 
@@ -70,7 +70,7 @@ Reproduce it: `APP_FOOTPRINT_IDLE_SECONDS=20 go test ./cmd/levelrail -run '^Test
 
 ## Idle memory: where it goes
 
-Live heap at idle is only about 20 MB. Most of the resident memory was transient boot garbage the Go runtime kept: the template catalog compose parse (about 51 MB allocated), password hashing set up at boot (64 MB, inside the auth library), and the first Docker Hub tag refresh (about 27 MB, one minute after start). Changes: the template catalog flags are computed on first catalog read, the first tag refresh waits `APP_DBUPGRADE_REFRESH_FIRST_DELAY` (default 10m), GC runs at `APP_GC_PERCENT` (default 50, ignored when `GOGC` is set), and a `memory trim` loop returns idle heap to the OS every `APP_MEM_TRIM_INTERVAL` (default 2m, `0` disables) when more than `APP_MEM_TRIM_MIN_IDLE_MB` (default 24) is unreleased. One extra trim runs `APP_MEM_TRIM_BOOT_DELAY` (default 12s, `0` disables) after start so the boot heap is released early.
+Live heap at idle is only about 20 MB. Most of the resident memory was transient boot garbage the Go runtime kept: the template catalog compose parse (about 51 MB allocated), password hashing set up at boot (64 MB, inside the auth library), and the first Docker Hub tag refresh (about 27 MB, one minute after start). Changes: the template catalog flags are computed on first catalog read, the first tag refresh waits `APP_DBUPGRADE_REFRESH_FIRST_DELAY` (default 10m), GC runs at `APP_GC_PERCENT` (default 25, ignored when `GOGC` is set), and a `memory trim` loop returns idle heap to the OS every `APP_MEM_TRIM_INTERVAL` (default 1m, `0` disables) when more than `APP_MEM_TRIM_MIN_IDLE_MB` (default 4) is unreleased. One extra trim runs `APP_MEM_TRIM_BOOT_DELAY` (default 12s, `0` disables) after start so the boot heap is released early.
 
 One run each on an Apple M4 Max (macOS 27.2, Docker not reachable, dev mode with fixtures, 135 seconds after start, nothing else running). Footprint is macOS `footprint` (physical), the figure to trust on macOS; `ps` RSS is not, because macOS keeps freed pages resident until memory pressure.
 
@@ -283,7 +283,7 @@ Signed in, the shell (`web/src/routes/__root.tsx` and the components it mounts) 
 
 The control plane keeps a pool of read-only SQLite connections beside the single writer. Size it with the runtime setting `store.read_connections` (1 to 32, default 4; `APP_DB_READ_CONNS` only seeds it). A saved change resizes the pool on the next WAL maintenance tick, with no restart. Setting `APP_DB_READ_CONNS=0` at boot sends reads to the writer and stays boot-only.
 
-SQLite connection tuning is also a runtime setting, applied to the writer and read connections on the same tick: `store.cache_size_mb` (0 to 4096, `APP_DB_CACHE_SIZE_MB`), `store.mmap_size_mb` (0 to 16384, `APP_DB_MMAP_SIZE_MB`), `store.temp_store` (`default`, `file`, `memory`, `APP_DB_TEMP_STORE`) and `store.synchronous` (`default`, `normal`, `full`, `APP_DB_SYNCHRONOUS`). The default of `temp_store` and `synchronous` keeps the SQLite built-in. A cache or mmap size of 0 is sized from container or host memory: the cache budget is `APP_DB_CACHE_AUTO_PERCENT` (default 2) of memory shared by all connections (2 to 64 MB each), and mmap is `APP_DB_MMAP_AUTO_PERCENT` (default 6) of memory, at most 256 MB. Set either percent to 0 to keep the SQLite built-in. Hosts under 1 GB, or whose memory cannot be read, keep the built-in. Env only seeds the runtime setting defaults.
+SQLite connection tuning is also a runtime setting, applied to the writer and read connections on the same tick: `store.cache_size_mb` (0 to 4096, `APP_DB_CACHE_SIZE_MB`), `store.mmap_size_mb` (0 to 16384, `APP_DB_MMAP_SIZE_MB`), `store.temp_store` (`default`, `file`, `memory`, `APP_DB_TEMP_STORE`) and `store.synchronous` (`default`, `normal`, `full`, `APP_DB_SYNCHRONOUS`). The default of `temp_store` and `synchronous` keeps the SQLite built-in. A cache or mmap size of 0 keeps the SQLite built-in (about 2 MB of cache per connection, no mmap). To size them from container or host memory, set `APP_DB_CACHE_AUTO_PERCENT` (the cache budget shared by all connections, 2 to 64 MB each) or `APP_DB_MMAP_AUTO_PERCENT` (at most 256 MB); both default to 0. Hosts under 1 GB, or whose memory cannot be read, keep the built-in. Env only seeds the runtime setting defaults.
 
 ## Statement timing
 

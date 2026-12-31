@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PlayGlassIcon, ScrollGlassIcon } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { DatabaseDownloadLink } from '../DatabaseDownloadLink'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -124,6 +125,7 @@ export function StatusHeader({
 }) {
   const { t } = useTranslation('databases')
   const { t: td } = useTranslation('dbDaily')
+  const { t: ti } = useTranslation('databaseInsights')
   const health = databaseHealth(database, conditions)
   const hasBackups = engineHasBackups(database.engine)
   const history = useBackupHistory(database.name)
@@ -202,6 +204,13 @@ export function StatusHeader({
               {td('header.logs')}
             </Link>
           ) : null}
+          {database.provision_state ? null : (
+            <DatabaseDownloadLink
+              databaseName={database.name}
+              path="/report?format=markdown"
+              label={ti('report.download')}
+            />
+          )}
           {health.action === 'connect' ? (
             <ConnectDrawer database={database} />
           ) : null}

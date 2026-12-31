@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -31,6 +32,7 @@ export function DnsProviderFields({
   hasSecret,
   fieldExtra,
 }: DnsProviderFieldsProps) {
+  const { t: tp } = useTranslation('panelCopy')
   const { data } = useQuery({
     ...fieldDescriptorsQueryOptions(FIELD_RESOURCES.dnsProvider),
     retry: false,
@@ -39,9 +41,7 @@ export function DnsProviderFields({
   if (fields.length === 0) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>
-          The form fields could not be loaded. Reload the page and try again.
-        </AlertDescription>
+        <AlertDescription>{tp('more.formFieldsFailed')}</AlertDescription>
       </Alert>
     )
   }

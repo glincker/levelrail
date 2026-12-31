@@ -11,7 +11,7 @@ import type { VariantProps } from 'class-variance-authority'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import {
   type AcmeFailure,
@@ -120,38 +120,38 @@ export function DnsRecordRow({
 const STATUS_META: Record<
   DnsPillState,
   {
-    label: string
+    labelKey: string
     variant: VariantProps<typeof badgeVariants>['variant']
     icon: UiIcon
   }
 > = {
   connected: {
-    label: 'Connected',
+    labelKey: 'dnsCheck.pill.connected',
     variant: 'success',
     icon: CircleCheckGlassIcon,
   },
   propagating: {
-    label: 'Propagating',
+    labelKey: 'dnsCheck.pill.propagating',
     variant: 'warning',
     icon: CircleAlertGlassIcon,
   },
   not_resolving: {
-    label: 'Not resolving yet',
+    labelKey: 'dnsCheck.pill.notResolving',
     variant: 'warning',
     icon: CircleAlertGlassIcon,
   },
   resolves_elsewhere: {
-    label: 'Points elsewhere',
+    labelKey: 'dnsCheck.pill.elsewhere',
     variant: 'destructive',
     icon: CircleAlertGlassIcon,
   },
   unconfigured: {
-    label: 'Unable to check',
+    labelKey: 'dnsCheck.pill.unconfigured',
     variant: 'muted',
     icon: CircleAlertGlassIcon,
   },
   cert_pending: {
-    label: '',
+    labelKey: 'dnsCheck.certPending',
     variant: 'warning',
     icon: CircleAlertGlassIcon,
   },
@@ -467,7 +467,7 @@ export function DomainCheckPanel({
         {meta ? (
           <Badge variant={meta.variant} className="shrink-0">
             {StatusIcon ? <StatusIcon className="size-3.5" /> : null}
-            {pill === 'cert_pending' ? t('dnsCheck.certPending') : meta.label}
+            {t(meta.labelKey)}
           </Badge>
         ) : null}
       </div>
@@ -489,10 +489,9 @@ export function DomainCheckPanel({
       {data && !data.stale_ipv6 && data.status !== 'connected' && active ? (
         <div className="mt-2 space-y-1.5">
           <p className="text-xs text-muted-foreground">
-            Add {options.length > 1 ? 'one of these records' : 'this record'} at
-            your registrar:
+            {t(options.length > 1 ? 'dnsCheck.addMany' : 'dnsCheck.addOne')}
             {data.status === 'resolves_elsewhere'
-              ? ' it currently resolves somewhere else, double check the record you added.'
+              ? ` ${t('dnsCheck.resolvesElsewhere')}`
               : ''}
           </p>
           {options.length > 1 ? (
@@ -515,16 +514,31 @@ export function DomainCheckPanel({
                   value={o.type}
                   className="space-y-1 pt-2"
                 >
-                  <DnsRecordRow label="Name" value={domain} />
-                  <DnsRecordRow label="Value" value={o.value} />
+                  <DnsRecordRow
+                    label={t('serverAddress.recordName')}
+                    value={domain}
+                  />
+                  <DnsRecordRow
+                    label={t('serverAddress.recordValue')}
+                    value={o.value}
+                  />
                 </TabsContent>
               ))}
             </Tabs>
           ) : (
             <div className="space-y-1">
-              <DnsRecordRow label="Type" value={active.type} />
-              <DnsRecordRow label="Name" value={domain} />
-              <DnsRecordRow label="Value" value={active.value} />
+              <DnsRecordRow
+                label={t('serverAddress.recordType')}
+                value={active.type}
+              />
+              <DnsRecordRow
+                label={t('serverAddress.recordName')}
+                value={domain}
+              />
+              <DnsRecordRow
+                label={t('serverAddress.recordValue')}
+                value={active.value}
+              />
             </div>
           )}
         </div>
@@ -536,10 +550,15 @@ export function DomainCheckPanel({
           address, not just when they're still troubleshooting. */}
       {data?.host_inferred ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          {data.status === 'connected' ? 'This is a ' : 'This is only a '}
-          best guess based on how you reached this dashboard, not a confirmed
-          address. Set <code className="font-mono">APP_PUBLIC_HOST</code> on the
-          control plane to check against a confirmed one instead.
+          <Trans
+            t={t}
+            i18nKey={
+              data.status === 'connected'
+                ? 'dnsCheck.inferredConnected'
+                : 'dnsCheck.inferredOther'
+            }
+            components={{ code: <code className="font-mono" /> }}
+          />
         </p>
       ) : null}
 

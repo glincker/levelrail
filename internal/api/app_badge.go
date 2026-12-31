@@ -88,17 +88,12 @@ func (rt *Router) handlePublicAppBadge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+	latest, err := rt.newestDeployAttempt(r.Context(), name)
 	if err != nil {
 		rt.logger.Error("api: public badge: list deploy attempts failed", slog.String("error", err.Error()), slog.String("name", name))
 		http.Error(w, "unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	var latest *store.DeployAttempt
-	if len(attempts) > 0 {
-		latest = &attempts[0]
-	}
-
 	label := "deploy"
 	if rt.brand != nil && rt.brand.ShortName != "" {
 		label = rt.brand.ShortName + " deploy"

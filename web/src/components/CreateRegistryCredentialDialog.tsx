@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { ProbeCredentialButton } from './registry/ProbeCredentialButton'
 import { GitTokenLogin } from './registry/GitTokenLogin'
 import { useTranslation } from 'react-i18next'
-import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { useUntypedNamespaceT, type UntypedT } from '../i18n/untypedNamespaceT'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { z } from 'zod'
@@ -123,20 +123,21 @@ const DEFAULT_PRESET: RegistryHostPreset = 'ghcr'
 // registry_credentials.go): name/registry_host/username/password are
 // all always required. Client-side fast feedback only, same reasoning
 // createBackupTargetSchema's own comment gives elsewhere.
-const createRegistryCredentialSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  registry_host: z.string().trim().min(1, 'Registry host is required'),
-  username: z.string().trim().min(1, 'Username is required'),
-  password: z.string().min(1, 'Password is required'),
-  // A plain <input type="date"> value ("" or "YYYY-MM-DD"), converted to
-  // a full RFC3339 timestamp on submit. Optional: this platform cannot
-  // read an expiry out of an opaque credential string, so it's only ever
-  // what the operator already knows and chooses to record.
-  expires_at: z.string(),
-})
+const createRegistryCredentialSchema = (tx: UntypedT) =>
+  z.object({
+    name: z.string().trim().min(1, tx('dialog.nameRequired')),
+    registry_host: z.string().trim().min(1, tx('dialog.hostRequired')),
+    username: z.string().trim().min(1, tx('dialog.usernameRequired')),
+    password: z.string().min(1, tx('dialog.passwordRequired')),
+    // A plain <input type="date"> value ("" or "YYYY-MM-DD"), converted to
+    // a full RFC3339 timestamp on submit. Optional: this platform cannot
+    // read an expiry out of an opaque credential string, so it's only ever
+    // what the operator already knows and chooses to record.
+    expires_at: z.string(),
+  })
 
 type CreateRegistryCredentialFormValues = z.infer<
-  typeof createRegistryCredentialSchema
+  ReturnType<typeof createRegistryCredentialSchema>
 >
 
 const defaultValues: CreateRegistryCredentialFormValues = {
@@ -207,7 +208,7 @@ export function CreateRegistryCredentialDialog({
     getValues,
     control,
   } = useForm<CreateRegistryCredentialFormValues>({
-    resolver: zodResolver(createRegistryCredentialSchema),
+    resolver: zodResolver(createRegistryCredentialSchema(tx)),
     defaultValues: initialHost ? valuesForHost(initialHost) : defaultValues,
   })
   const [probeHost, probeUser, probePassword] = useWatch({
@@ -380,7 +381,7 @@ export function CreateRegistryCredentialDialog({
       size="sm"
       trigger={
         initialHost ? undefined : (
-          <DialogTrigger render={<Button />}>Add credential</DialogTrigger>
+          <DialogTrigger render={<Button />}>{tx('dialog.add')}</DialogTrigger>
         )
       }
       focusBody
@@ -391,17 +392,13 @@ export function CreateRegistryCredentialDialog({
             <ModalHeader>
               <DialogTitle className="flex items-center gap-2">
                 <PackageGlassIcon className="size-5 text-muted-foreground" />
-                Add credential
+                {tx('dialog.add')}
               </DialogTitle>
             </ModalHeader>
             <Alert variant="destructive">
-              <AlertTitle>
-                Registry credentials are not configured on this server
-              </AlertTitle>
+              <AlertTitle>{tx('dialog.notConfiguredTitle')}</AlertTitle>
               <AlertDescription>
-                The control plane was started without APP_MASTER_KEY set, so it
-                cannot encrypt or store registry passwords. Set APP_MASTER_KEY
-                and restart the control plane to enable this.
+                {tx('dialog.notConfiguredBody')}
               </AlertDescription>
             </Alert>
             <ModalFooter>
@@ -411,7 +408,7 @@ export function CreateRegistryCredentialDialog({
                   handleOpenChange(false)
                 }}
               >
-                Close
+                {tx('dialog.close')}
               </Button>
             </ModalFooter>
           </>
@@ -420,11 +417,10 @@ export function CreateRegistryCredentialDialog({
             <ModalHeader>
               <DialogTitle className="flex items-center gap-2">
                 <PackageGlassIcon className="size-5 text-muted-foreground" />
-                Add credential
+                {tx('dialog.add')}
               </DialogTitle>
               <DialogDescription>
-                Referenced by name from app.yaml's build.registryCredential
-                field, for pulling a private image with build.type: image.
+                {tx('dialog.description')}
                 {note ? (
                   <span className="mt-1 block text-foreground">{note}</span>
                 ) : null}
@@ -482,7 +478,7 @@ export function CreateRegistryCredentialDialog({
                         </FieldLabel>
                         <Input
                           id="registry-credential-name"
-                          placeholder="e.g. ghcr-bot"
+                          placeholder={tx('dialog.namePlaceholder')}
                           {...register('name')}
                         />
                         <FieldError errors={[formState.errors.name]} />
@@ -512,7 +508,11 @@ export function CreateRegistryCredentialDialog({
                         <Input
                           id="registry-credential-host"
                           className="font-mono"
-                          placeholder={selectedPreset.placeholder}
+                          placeholder={
+                            hostPreset === 'gar'
+                              ? tx('dialog.garPlaceholder')
+                              : selectedPreset.placeholder
+                          }
                           {...register('registry_host')}
                         />
                         {selectedPreset.hint ? (
@@ -541,7 +541,9 @@ export function CreateRegistryCredentialDialog({
                             setRevealPassword((v) => !v)
                           }}
                           aria-label={
-                            revealPassword ? 'Hide value' : 'Show value'
+                            revealPassword
+                              ? tx('dialog.hideValue')
+                              : tx('dialog.showValue')
                           }
                           aria-pressed={revealPassword}
                           className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
@@ -582,7 +584,11 @@ export function CreateRegistryCredentialDialog({
                           id="registry-credential-host"
                           className="font-mono"
                           readOnly
-                          placeholder={selectedPreset.placeholder}
+                          placeholder={
+                            hostPreset === 'gar'
+                              ? tx('dialog.garPlaceholder')
+                              : selectedPreset.placeholder
+                          }
                           {...register('registry_host')}
                         />
                         <FieldError errors={[formState.errors.registry_host]} />
@@ -598,9 +604,7 @@ export function CreateRegistryCredentialDialog({
                         {...register('expires_at')}
                       />
                       <p className="text-xs text-muted-foreground">
-                        Only if you already know the expiry, e.g. a GitHub PAT
-                        or a cloud registry's short-lived token. {displayName}{' '}
-                        can't detect this on its own.
+                        {tx('dialog.expiresHelp', { name: displayName })}
                       </p>
                       <FieldError errors={[formState.errors.expires_at]} />
                     </Field>
@@ -610,7 +614,9 @@ export function CreateRegistryCredentialDialog({
               {/* Not ModalFooter: its portal would take the submit button out of the form. */}
               <div className="sticky bottom-0 -mx-4 mt-4 -mb-4 flex justify-end border-t border-foreground/10 bg-(--menu-solid) px-4 py-3">
                 <Button type="submit" disabled={createCredential.isPending}>
-                  {createCredential.isPending ? 'Adding...' : 'Add credential'}
+                  {createCredential.isPending
+                    ? tx('dialog.adding')
+                    : tx('dialog.add')}
                 </Button>
               </div>
             </form>

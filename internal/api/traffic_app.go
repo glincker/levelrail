@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -398,13 +399,23 @@ func (rt *Router) errorSpikes(ctx context.Context, app string, from, to time.Tim
 	}
 	var markers []telemetry.DeployMarker
 	if rt.deployAttempts != nil {
-		attempts, aerr := rt.deployAttempts.ListDeployAttempts(ctx, app)
-		if aerr != nil {
-			rt.logger.Warn("api: traffic: deploy markers unavailable", slog.String("error", aerr.Error()), slog.String("name", app))
-		}
-		for _, a := range attempts {
-			markers = append(markers, telemetry.DeployMarker{ID: a.ID, At: a.StartedAt, Status: a.Status, Image: a.Image, Commit: a.CommitSHA})
-		}
+		// A deploy older than this cannot be blamed for any point on the chart.
+		markers = rt.deployMarkersSince(ctx, app, from.Add(-cfg.Attribution-step-time.Second))
 	}
 	return telemetry.DetectErrorSpikes(points, step, markers, cfg)
+}
+
+func (rt *Router) deployMarkersSince(ctx context.Context, app string, since time.Time) []telemetry.DeployMarker {
+	var markers []telemetry.DeployMarker
+	err := rt.walkDeployAttempts(ctx, app, func(a store.DeployAttempt) bool {
+		if a.StartedAt.Before(since) {
+			return true
+		}
+		markers = append(markers, telemetry.DeployMarker{ID: a.ID, At: a.StartedAt, Status: a.Status, Image: a.Image, Commit: a.CommitSHA})
+		return false
+	})
+	if err != nil {
+		rt.logger.Warn("api: traffic: deploy markers unavailable", slog.String("error", err.Error()), slog.String("name", app))
+	}
+	return markers
 }

@@ -164,5 +164,20 @@
     "body": "{{container}} wird gestoppt und wieder gestartet. Die anderen Instanzen laufen weiter.",
     "pending": "Wird neu gestartet",
     "done": "{{container}} neu gestartet"
+  },
+  "declaredNetworks": {
+    "title": "Deklarierte Netzwerke",
+    "description": "Aus der Compose-Datei. Sie ergänzen Subnetze, Adressen und Aliasnamen und isolieren Dienste nicht.",
+    "subnet": "Subnetz",
+    "gateway": "Gateway",
+    "address": "Feste Adresse",
+    "aliases": "Aliasnamen",
+    "blocked": "Release blockiert: {{reason}}",
+    "status": {
+      "applied": "Angewendet",
+      "pending": "Ausstehend",
+      "blocked": "Blockiert",
+      "unknown": "Unbekannt"
+    }
   }
 }

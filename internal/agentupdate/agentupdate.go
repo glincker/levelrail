@@ -11,12 +11,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/kit/semver"
@@ -34,7 +34,7 @@ const (
 
 const restartTimeout = 30 * time.Second
 
-var serviceNameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$`)
+var serviceNameRE = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$`)
 
 // ErrNoServiceManager means no supported service manager owns this agent.
 var ErrNoServiceManager = errors.New("no service manager found to restart the agent")

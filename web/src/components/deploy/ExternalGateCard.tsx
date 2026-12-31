@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -141,10 +142,11 @@ export function ExternalGateCard({ appName }: { appName: string }) {
               </code>
             </p>
           ) : null}
-          {act.isError || gate.isError ? (
-            <p className="text-destructive">
-              {(act.error ?? gate.error)?.message}
-            </p>
+          {gate.isError ? (
+            <LoadError error={gate.error} onRetry={() => void gate.refetch()} />
+          ) : null}
+          {act.isError ? (
+            <p className="text-destructive">{act.error.message}</p>
           ) : null}
         </div>
       </form>

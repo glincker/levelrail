@@ -380,8 +380,8 @@
     "empty": "{{metric}} : pas encore d’historique"
   },
   "list": {
-    "title": "Nœuds",
-    "tableLabel": "Nœuds",
+    "title": "Serveurs",
+    "tableLabel": "Serveurs",
     "cardTitle": "Serveurs",
     "description": "Serveurs sur lesquels ce control plane place les apps et les bases de données.",
     "help": "Guide multi-nodes",
@@ -406,7 +406,11 @@
     "addServer": "Ajouter un serveur",
     "addAnother": "Ajouter un autre serveur",
     "thisMachine": "Cette machine",
-    "agentBuiltIn": "Intégré"
+    "agentBuiltIn": "Intégré",
+    "sorted": {
+      "asc": "tri croissant",
+      "desc": "tri décroissant"
+    }
   },
   "status": {
     "pending": "En attente",

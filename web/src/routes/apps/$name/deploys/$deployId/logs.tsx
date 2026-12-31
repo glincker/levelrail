@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useLogStream } from '../../../../../hooks/useLogStream'
@@ -126,6 +127,7 @@ export const Route = createFileRoute('/apps/$name/deploys/$deployId/logs')({
 })
 
 function DeployLogsPage() {
+  useTranslation('buildAdvice', { useSuspense: false })
   const { t } = useDeployDetailT()
   const { name, deployId } = Route.useParams()
   const { attempts, conditions } = useDeployProgress(name)
@@ -315,17 +317,24 @@ function DeployLogsPage() {
     el?.focus({ preventScroll: true })
   }
 
-  // The header already states a plain success or progress; the card adds only what it cannot.
+  // The header already states a plain success or progress; the card adds only what it cannot,
+  // such as the smoke result of a live deploy.
   const needsStatusCard =
     state.phase === 'rollout_failed' ||
     state.stuck ||
-    Boolean(state.disagreement && state.phase === 'live') ||
+    (state.phase === 'live' &&
+      (!state.isStatic || Boolean(state.disagreement))) ||
     ['queued', 'held', 'approval', 'canceled', 'superseded'].includes(
       rail.outcome,
     )
   const statusCard = needsStatusCard ? (
     <Suspense fallback={<Skeleton className="h-24 w-full rounded-lg" />}>
-      <DeployStatusCard appName={name} state={state} onOpenBuild={showRawLog} />
+      <DeployStatusCard
+        appName={name}
+        deployId={deployId}
+        state={state}
+        onOpenBuild={showRawLog}
+      />
     </Suspense>
   ) : null
 
@@ -452,6 +461,8 @@ function DeployLogsPage() {
                 retryAt={retryAt}
                 onRetry={retry}
                 finished={finished}
+                attempt={attempt}
+                attempts={attempts}
               />
             }
           />

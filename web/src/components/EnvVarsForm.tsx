@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import i18n from 'i18next'
 import { envKeyProblem } from '../lib/formChecks'
 import { useTranslation } from 'react-i18next'
@@ -45,7 +45,10 @@ const envSchema = z
   .object({
     vars: z.array(
       z.object({
-        key: z.string().trim().min(1, 'Key is required'),
+        key: z
+          .string()
+          .trim()
+          .min(1, { error: () => i18n.t('formChecks:keyRequired') }),
         value: z.string(),
       }),
     ),
@@ -65,7 +68,7 @@ const envSchema = z
       if (key && seen.has(key)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Duplicate key',
+          message: i18n.t('formChecks:duplicateKey'),
           path: ['vars', index, 'key'],
         })
       }
@@ -106,6 +109,7 @@ export interface EnvVarsFormProps {
   errorMessage?: string
   // Call onSaved once the save succeeds so the form re-baselines and the unsaved guard re-arms.
   onSave: (vars: Record<string, string>, onSaved: () => void) => void
+  onDirtyChange?: (dirty: boolean) => void
   // Renders next to a row's key input, keyed off that row's live (not
   // just initial) key value: EnvEditor uses this to show which shared
   // tier, if any, an effective value would fall back to.
@@ -160,6 +164,7 @@ export function EnvVarsForm({
   isPending,
   errorMessage,
   onSave,
+  onDirtyChange,
   renderKeyBadge,
   inheritedRows,
   availableSharedVars,
@@ -194,6 +199,9 @@ export function EnvVarsForm({
     reset,
   } = form
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
+  useEffect(() => {
+    onDirtyChange?.(formState.isDirty)
+  }, [formState.isDirty, onDirtyChange])
   const watchedVars = useWatch({ control, name: 'vars' })
   const { fields, append, remove, replace, update, insert } = useFieldArray({
     control,
@@ -347,7 +355,7 @@ export function EnvVarsForm({
                       {...register(`vars.${index}.key`)}
                       className="font-mono"
                       placeholder="KEY"
-                      aria-label="Variable name"
+                      aria-label={tEnv('form.variableName')}
                       onPaste={(e) => {
                         const entries = pastedEnv(
                           e.clipboardData.getData('text'),
@@ -382,8 +390,8 @@ export function EnvVarsForm({
                       <Input
                         {...register(`vars.${index}.value`)}
                         className="flex-1 font-mono"
-                        placeholder="value"
-                        aria-label="Variable value"
+                        placeholder={tEnv('form.valuePlaceholder')}
+                        aria-label={tEnv('form.variableValue')}
                       />
                       <Button
                         type="button"
@@ -402,7 +410,9 @@ export function EnvVarsForm({
                         }}
                       >
                         <XGlassIcon size="1.4em" />
-                        <span className="sr-only">Remove variable</span>
+                        <span className="sr-only">
+                          {tEnv('form.removeVariable')}
+                        </span>
                       </Button>
                     </div>
                     <EnvValueWarning
@@ -422,8 +432,7 @@ export function EnvVarsForm({
           {inheritedRows && inheritedRows.length > 0 ? (
             <div className="space-y-2 rounded-md border border-dashed border-border p-3">
               <p className="text-xs font-medium text-muted-foreground">
-                Inherited from a shared tier, not part of this app&rsquo;s own
-                variables
+                {tEnv('form.inherited')}
               </p>
               <div className="space-y-1.5">
                 {inheritedRows.map((row) => (
@@ -482,7 +491,7 @@ export function EnvVarsForm({
               }}
             >
               <PlusGlassIcon size="1.4em" />
-              Add variable
+              {tEnv('form.addVariable')}
             </Button>
             {availableSharedVars && availableSharedVars.length > 0 ? (
               <Select value="" onValueChange={handlePickSharedVar}>
@@ -490,17 +499,17 @@ export function EnvVarsForm({
                   id="shared-env-var-picker"
                   size="sm"
                   className="w-auto"
-                  aria-label="Reference a shared variable"
+                  aria-label={tEnv('form.sharedAria')}
                 >
-                  <SelectValue placeholder="Reference shared variable..." />
+                  <SelectValue placeholder={tEnv('form.sharedPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {availableSharedVars.map((v) => (
                     <SelectItem key={v.key} value={v.key}>
                       <span className="font-mono">{v.key}</span>
                       <span className="ml-2 text-xs text-muted-foreground">
-                        {v.tier}
-                        {v.secret ? ', secret' : ''}
+                        {tEnv(`scope.tiers.${v.tier}`)}
+                        {v.secret ? tEnv('form.sharedSecret') : ''}
                       </span>
                     </SelectItem>
                   ))}
@@ -524,7 +533,7 @@ export function EnvVarsForm({
               />
             ) : null}
             <Button type="submit" size="sm" disabled={isPending}>
-              {isPending ? 'Saving...' : 'Save variables'}
+              {isPending ? tEnv('overrideForm.saving') : tEnv('form.save')}
             </Button>
           </div>
           {sampleDiff ? <DemoSampleEnvSaved diff={sampleDiff} /> : null}

@@ -171,6 +171,7 @@
     "cleared": "Limites de quota supprimées",
     "readOnly": "Seuls les admins et propriétaires de l'équipe peuvent modifier ces limites.",
     "live": "En cours d’utilisation : {{live}} sur {{reserved}} réservés ({{sampled}} applications sur {{total}} remontent des données)",
+    "liveOnly": "En cours d’utilisation : {{live}} ({{sampled}} applications sur {{total}} remontent des données)",
     "liveOfReserved": "{{percent}} % du réservé",
     "liveLabel": "{{resource}} en cours d’utilisation",
     "environmentHint": "Limites pour tout ce qui est classé dans cet environnement, en plus des limites du projet et de l'équipe. Le plafond le plus bas s'applique."
@@ -222,5 +223,14 @@
     "clear": "Effacer les valeurs",
     "saved": "Valeurs par défaut de l'environnement enregistrées",
     "cleared": "Valeurs par défaut de l'environnement effacées"
+  },
+  "editAbilities": {
+    "saved": "Droits de {{email}} mis à jour.",
+    "open": "Modifier les droits",
+    "title": "Modifier les droits de {{email}}",
+    "description": "Ce que ce compte peut faire sur ce plan de contrôle.",
+    "cancel": "Annuler",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer"
   }
 }

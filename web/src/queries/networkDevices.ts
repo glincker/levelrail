@@ -47,7 +47,8 @@ const options = { fallbackMessage: 'network devices' }
 export const networkDeviceListQueryOptions = () =>
   queryOptions({
     queryKey: KEY,
-    queryFn: () => apiRequest<NetworkDeviceList>(BASE, options),
+    queryFn: ({ signal }) =>
+      apiRequest<NetworkDeviceList>(BASE, { ...options, signal }),
     // Follow the server's check interval so the page never polls faster than results change.
     refetchInterval: (query) => {
       const seconds = query.state.data?.check_interval_seconds

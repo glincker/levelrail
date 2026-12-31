@@ -1,6 +1,7 @@
 package runtimesettings
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
@@ -16,7 +17,7 @@ const (
 
 func init() {
 	registerLimit(Definition{
-		Key: KeyFootprintGCPercent, Category: CategoryObservability, Default: "50", Env: footprint.EnvGCPercent, Apply: ApplyLive,
+		Key: KeyFootprintGCPercent, Category: CategoryObservability, Default: strconv.Itoa(footprint.DefaultGCPercent), Env: footprint.EnvGCPercent, Apply: ApplyLive,
 		Title:       "Garbage collection target",
 		Description: "How far the heap may grow past live data before a collection, from 10 to 400 percent. Lower uses less memory and a little more CPU. Re-read every 30 seconds. Ignored while the GOGC environment variable is set.",
 	}, 10, 400)
@@ -31,7 +32,7 @@ func init() {
 		Description: "How often idle heap is handed back to the operating system, from 30 seconds to 24 hours. Re-read every 30 seconds.",
 	}, 30*time.Second, 24*time.Hour)
 	registerLimit(Definition{
-		Key: KeyFootprintTrimMinIdleMB, Category: CategoryObservability, Default: "24", Env: footprint.EnvTrimMinIdleMB, Apply: ApplyLive,
+		Key: KeyFootprintTrimMinIdleMB, Category: CategoryObservability, Default: strconv.Itoa(footprint.DefaultTrimIdleMB), Env: footprint.EnvTrimMinIdleMB, Apply: ApplyLive,
 		Title:       "Memory trim threshold",
 		Description: "Idle heap in MiB that must build up before a trim runs, from 0 to 4096. Re-read every 30 seconds.",
 	}, 0, 4096)

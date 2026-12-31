@@ -89,14 +89,14 @@ func resolveSupplyChainDeploy(ctx context.Context, client *apiclient.Client, arg
 	if len(args) == 2 {
 		return args[1], nil
 	}
-	attempts, err := client.ListDeployAttempts(ctx, args[0])
+	a, ok, err := client.FindDeployAttempt(ctx, args[0], func(a apiclient.DeployAttemptResource) bool {
+		return a.SBOMPackages != nil && (needSBOM || a.VulnCounts != nil)
+	})
 	if err != nil {
 		return "", fmt.Errorf("list deploys of %q: %w", args[0], err)
 	}
-	for _, a := range attempts {
-		if a.SBOMPackages != nil && (needSBOM || a.VulnCounts != nil) {
-			return a.ID, nil
-		}
+	if ok {
+		return a.ID, nil
 	}
 	return "", newValidationError("no deploy of %q has an SBOM yet (needs APP_BUILD_ATTEST=true on the server)", args[0])
 }

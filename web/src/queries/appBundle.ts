@@ -1,4 +1,5 @@
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { uploadWithProgress } from '../lib/uploadWithProgress'
 
 export interface BundleService {
   key: string
@@ -20,15 +21,19 @@ export async function importBundle(
   file: Blob,
   name: string,
   dryRun: boolean,
+  onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<BundleImportResult> {
   const q = new URLSearchParams()
   if (name) q.set('name', name)
   if (dryRun) q.set('dry_run', 'true')
   const path = `/api/v1/apps/import-bundle?${q.toString()}`
-  const res = await fetch(path, {
+  const res = await uploadWithProgress(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-tar' },
     body: file,
+    onProgress,
+    signal,
   })
   if (!res.ok) {
     throw new ApiError(

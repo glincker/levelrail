@@ -174,6 +174,10 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: load held build failed", err, slog.String("deploy_id", deployID))
 		return
 	}
+	if err := rt.keepEnvSetSinceHold(r.Context(), deployID, *svc, held); err != nil {
+		rt.internalError(w, "api: load held build base failed", err, slog.String("deploy_id", deployID))
+		return
+	}
 	held.NodeID = svc.NodeID
 	appID := svc.AppID
 	if appID == "" {
@@ -235,6 +239,28 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: store.AppEventPublishHeld, Title: "Published a held build", Detail: deployID})
 	res := toAppResource(*held)
 	writeJSON(w, http.StatusOK, deployTriggerResult{appResource: &res})
+}
+
+// keepEnvSetSinceHold layers the build's own env edits onto the app's current env,
+// so publishing does not undo variables written while the build was held.
+func (rt *Router) keepEnvSetSinceHold(ctx context.Context, deployID string, cur store.DesiredService, held *store.DesiredService) error {
+	s, ok := rt.publishLocks.(interface {
+		GetHeldBuildBase(ctx context.Context, deployID string) (*store.DesiredService, error)
+	})
+	if !ok {
+		return nil
+	}
+	base, err := s.GetHeldBuildBase(ctx, deployID)
+	if err != nil || base == nil {
+		return err
+	}
+	merged := store.RebaseEnvColumns(*base, *held, cur)
+	// A new image gets new containers that read every saved value.
+	if merged.Image != cur.Image {
+		merged.EnvDirty = false
+	}
+	*held = merged
+	return nil
 }
 
 // handleRollbackAndLock handles POST /api/v1/apps/{name}/deploys/{deployId}/rollback-lock:

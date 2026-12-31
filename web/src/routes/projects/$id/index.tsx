@@ -3,6 +3,7 @@ import { projectPanelTab } from '../../../components/projectTabs/projectTabs'
 import { parseMapParam } from '../../../hooks/useMapMode'
 import { lazy, Suspense, useEffect } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { useTranslation } from 'react-i18next'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import {
   DatabaseGlassIcon,
@@ -163,6 +164,7 @@ function rowClass(
 function ProjectDetailPage() {
   const { id } = Route.useParams()
   const t = useUntypedNamespaceT('createFrom')
+  const { t: tCommon } = useTranslation('common')
   const view = useViewMode('project')
   const immersive = useCanvasImmersive(id)
   const canvasShell = useShellMode().mode === 'canvas'
@@ -260,7 +262,7 @@ function ProjectDetailPage() {
                 )}
               >
                 <Share2GlassIcon size="1.4em" aria-hidden="true" />
-                Topology
+                {tCommon('projectPage.topology')}
               </Link>
             )}
             <ViewModeSwitch surface="project" />
@@ -315,7 +317,7 @@ function ProjectDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <PackageGlassIcon className="size-5" />
-                  Apps
+                  {tCommon('projectPage.apps')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -339,7 +341,7 @@ function ProjectDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <DatabaseGlassIcon className="size-5" />
-                  Databases
+                  {tCommon('projectPage.databases')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -394,6 +396,7 @@ function ProjectDetailPage() {
 // RowSkeleton rows for both the apps and databases cards, mirroring
 // routes/organizations/$id.tsx's own pendingComponent shape.
 function ProjectDetailPending() {
+  const { t } = useTranslation('common')
   return (
     <div className="space-y-6">
       <div className="h-6 w-48 animate-pulse motion-reduce:animate-none rounded bg-muted" />
@@ -401,7 +404,7 @@ function ProjectDetailPending() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <PackageGlassIcon className="size-5" />
-            Apps
+            {t('projectPage.apps')}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -416,7 +419,7 @@ function ProjectDetailPending() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DatabaseGlassIcon className="size-5" />
-            Databases
+            {t('projectPage.databases')}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">

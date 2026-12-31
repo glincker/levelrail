@@ -40,6 +40,7 @@ import type {
 } from '../types/storage'
 import { formatDateTime } from '@/lib/formatDate'
 import { formatSize } from '@/lib/format'
+import { SetupLink } from '@/components/SetupLink'
 
 const MODE_LABEL_KEYS = {
   max: 'buildCache.modeMax',
@@ -459,7 +460,10 @@ export function BuildCacheCard({ appName }: { appName: string }) {
     body = (
       <Alert>
         <AlertTitle>{t('buildCache.noDestinationTitle')}</AlertTitle>
-        <AlertDescription>{t('buildCache.noDestinationBody')}</AlertDescription>
+        <AlertDescription>
+          {t('buildCache.noDestinationBody')}{' '}
+          <SetupLink to="/settings/storage" labelKey="addStorage" />
+        </AlertDescription>
       </Alert>
     )
   } else {

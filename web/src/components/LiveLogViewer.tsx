@@ -39,7 +39,7 @@ export function LiveLogViewer({
   const asleep = useAppAsleep(appName)
   const url = buildLiveLogStreamUrl(appName)
   const { lines, connectionState, isPaused, pause, resume, runStatus, retry } =
-    useLogStream(url)
+    useLogStream(url, { pauseWhenHidden: true })
   const stopped = runStatus !== null && !runStatus.running
   const problem =
     !stopped && lines.length === 0

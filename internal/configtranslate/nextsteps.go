@@ -5,12 +5,14 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 var (
 	// Mirrors the database name rule the API enforces.
-	dbNameRe      = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
-	serviceNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
+	dbNameRe      = lazyre.New(`^[a-z][a-z0-9-]{0,62}$`)
+	serviceNameRe = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,62}$`)
 	shellSafeRe   = regexp.MustCompile(`^[A-Za-z0-9_@%+=:,./-]+$`)
 )
 

@@ -80,27 +80,25 @@ type NetworkView struct {
 // ClassifyNetworks decides, per network, whether it is orphaned and safe
 // to remove. Networks of another instance are never removable, attached
 // containers always block removal, and unlabeled networks are never
-// removable: a sibling instance on the same daemon may own them.
-func ClassifyNetworks(prefix, instanceID string, details []docker.NetworkDetail, apps []store.App, now time.Time, grace time.Duration) []NetworkView {
-	if prefix == "" {
-		prefix = defaultNetworkPrefix
-	}
-	wanted := make(map[string]bool, len(apps))
+// removable: a sibling instance on the same daemon may own them. A compose network
+// of an existing app is orphaned too when kept (see KeptUserNetworks) does not name it.
+func ClassifyNetworks(prefix, instanceID string, details []docker.NetworkDetail, apps []store.App, kept map[string]bool, now time.Time, grace time.Duration) []NetworkView {
+	exists := make(map[string]bool, len(apps))
 	for _, a := range apps {
-		wanted[NetworkName(prefix, a.ID)] = true
+		exists[a.ID] = true
 	}
-	infix := prefix + "-app-"
 	out := make([]NetworkView, 0, len(details))
 	for _, d := range details {
-		if !strings.HasPrefix(d.Name, infix) {
+		appID, composeNet, ours := networkOwnerApp(prefix, d.Name, d.Labels)
+		if !ours {
 			continue
 		}
-		v := NetworkView{ID: d.ID, Name: d.Name, OwnerKind: networkOwnerKindApp, OwnerName: strings.TrimPrefix(d.Name, infix),
+		v := NetworkView{ID: d.ID, Name: d.Name, OwnerKind: networkOwnerKindApp, OwnerName: appID,
 			Subnets: d.Subnets, Attached: d.Attached, Created: d.Created}
 		owner, labeled := d.Labels[appspec.InstanceLabelKey]
 		v.Labeled = labeled
 		v.Foreign = instanceID != "" && labeled && owner != instanceID
-		v.Orphaned = !wanted[d.Name]
+		v.Orphaned = !exists[appID] || (composeNet && !kept[d.Name])
 		switch {
 		case v.Foreign:
 			v.Reason = NetworkKeepForeign
@@ -111,7 +109,7 @@ func ClassifyNetworks(prefix, instanceID string, details []docker.NetworkDetail,
 			v.Reason = NetworkKeepInUse
 		case !d.Created.IsZero() && now.Sub(d.Created) < grace:
 			v.Reason = NetworkKeepGrace
-		case instanceID != "" && !labeled:
+		case (instanceID != "" && !labeled) || (composeNet && (!labeled || appID == "")):
 			v.Reason = NetworkKeepUnlabeled
 		default:
 			v.Reason = NetworkRemovable

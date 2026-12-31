@@ -28,4 +28,29 @@ describe('CloudflareAccounts', () => {
       fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE'),
     ).toBe(false)
   })
+
+  it('does not report zero zones for an account that was never listed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url.includes('/cloudflare/zones')
+                ? { zones: [{ id: 'z1', name: 'a.test' }] }
+                : {
+                    accounts: [
+                      { id: 'primary', name: 'Home', primary: true, zones: [] },
+                    ],
+                  },
+            ),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<CloudflareAccounts />)
+    expect(await screen.findByText('Zones: 1')).toBeInTheDocument()
+    expect(screen.queryByText('Zones: 0')).toBeNull()
+  })
 })

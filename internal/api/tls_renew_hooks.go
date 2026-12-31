@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/eventhook"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -128,21 +129,19 @@ func (rt *Router) StartCertRenewalWatch(ctx context.Context) {
 		return
 	}
 	tlsRenewLifetimes.Store(rt, ctx)
-	go func() {
-		for {
-			every := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchIntervalSeconds)) * time.Second
-			if every > 0 {
-				rt.scanCertRenewals(ctx, w)
-			} else {
-				every = tlsRenewIdleWait
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(every):
-			}
+	every := func(ctx context.Context) time.Duration {
+		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchIntervalSeconds)) * time.Second
+	}
+	footprint.AfterVar(ctx, 0, func(ctx context.Context) time.Duration {
+		if d := every(ctx); d > 0 {
+			return d
 		}
-	}()
+		return tlsRenewIdleWait
+	}, func(ctx context.Context) {
+		if every(ctx) > 0 {
+			rt.scanCertRenewals(ctx, w)
+		}
+	})
 }
 
 func (rt *Router) scanCertRenewals(ctx context.Context, w *alerting.CertRenewalWatcher) {

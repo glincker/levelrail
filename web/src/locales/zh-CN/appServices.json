@@ -67,5 +67,34 @@
     "manage": "管理服务",
     "variables": "注入的变量",
     "connectBucket": "连接存储桶"
+  },
+  "storageAttachment": {
+    "attached": "存储已挂接。",
+    "attachedDescription": "{{app}} 将以环境变量形式获取存储桶凭据。",
+    "attachFailed": "无法挂接存储。",
+    "detached": "存储已解除挂接。",
+    "detachedDescription": "{{app}} 将移除存储桶环境变量。",
+    "detachFailed": "无法解除挂接存储。",
+    "title": "对象存储",
+    "injectedBucket": "存储桶“{{bucket}}”。凭据会在容器启动时以 S3_* 环境变量注入。",
+    "injected": "凭据会在容器启动时以 S3_* 环境变量注入。",
+    "detachTitle": "解除挂接存储？",
+    "detachBody": "{{app}} 将在下次容器启动时不再从 {{name}} 获取 S3_* 环境变量。存储桶中的内容不会删除。",
+    "thisBucket": "此存储桶",
+    "detach": "解除挂接",
+    "detaching": "正在解除...",
+    "empty": "未挂接存储。挂接已连接的存储桶即可将其凭据作为环境变量注入，无需手动配置 AWS SDK。",
+    "noBuckets": "尚未连接任何存储桶。请先在“设置 → 备份目标”中连接。",
+    "bucket": "存储桶",
+    "overrideOne": "此应用已有名为 <code>{{keys}}</code> 的环境变量。挂接存储会在容器启动时静默覆盖它。",
+    "overrideMany": "此应用已有名为 <code>{{keys}}</code> 的环境变量。挂接存储会在容器启动时静默覆盖它们。",
+    "choose": "选择已连接的存储桶",
+    "attaching": "正在挂接...",
+    "attach": "挂接",
+    "reuses": "复用“设置 → 备份目标”中的存储桶连接；同一连接也可用于数据库的定时备份。"
+  },
+  "skeleton": {
+    "title": "服务",
+    "deploy": "部署多个服务"
   }
 }

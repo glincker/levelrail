@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/edsig"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // ReleaseDomain separates node release signatures from every other signed document.
@@ -36,7 +37,7 @@ var (
 )
 
 var (
-	releaseKeyIDRe = regexp.MustCompile(`^[0-9a-f]{8,64}$`)
+	releaseKeyIDRe = lazyre.New(`^[0-9a-f]{8,64}$`)
 	releaseNonceRe = regexp.MustCompile(`^[0-9a-f]{32}$`)
 )
 

@@ -202,6 +202,11 @@ func (c *Controller) withholdNames(ctx context.Context, all, due []docker.Contai
 			c.namesRequeue.Store(true)
 			continue
 		}
+		// Compose aliases go first: the app network alias is what marks the release as held.
+		if err := c.setUserNetworkNames(ctx, cs, desired, false); err != nil {
+			errs = append(errs, err)
+			continue
+		}
 		if err := c.reconnectAs(ctx, aliaser, network, cs, []string{heldReleaseAlias}); err != nil {
 			errs = append(errs, err)
 		}
@@ -283,6 +288,9 @@ func (c *Controller) restoreNames(ctx context.Context, cs docker.ContainerState,
 		return false, nil
 	}
 	if err := c.ensureAppNetwork(ctx, desired); err != nil {
+		return false, err
+	}
+	if err := c.setUserNetworkNames(ctx, cs, desired, true); err != nil {
 		return false, err
 	}
 	return true, c.reconnectAs(ctx, aliaser, network, cs, append([]string{serviceAlias(desired)}, desired.InternalDNSNames...))

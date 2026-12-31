@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -20,6 +21,7 @@ export function RotateMeshKeyDialog({
   nodeId: string
   nodeName: string
 }) {
+  const { t } = useTranslation('panelCopy')
   const [open, setOpen] = useState(false)
   const rotate = useRotateNodeMeshKey()
 
@@ -41,7 +43,7 @@ export function RotateMeshKeyDialog({
         }}
       >
         <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-        Rotate key
+        {t('meshKey.rotate')}
       </Button>
       <ModalShell
         open={open}
@@ -53,18 +55,10 @@ export function RotateMeshKeyDialog({
               className="size-6 text-amber-600"
               aria-hidden="true"
             />
-            Rotate WireGuard key for &ldquo;{nodeName}&rdquo;?
+            {t('meshKey.title', { name: nodeName })}
           </span>
         }
-        subtitle={
-          <>
-            Generates a fresh keypair and makes it this node&apos;s live mesh
-            identity immediately. Every other node picks up the new public key
-            on its next reconcile pass, not instantly, so this node may see a
-            brief mesh reconnect blip until the whole fleet catches up. Watch
-            the rotation status below to see when it&apos;s confirmed.
-          </>
-        }
+        subtitle={t('meshKey.subtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -81,7 +75,7 @@ export function RotateMeshKeyDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('meshKey.cancel')}
             </Button>
             <Button
               type="button"
@@ -92,16 +86,15 @@ export function RotateMeshKeyDialog({
                   onSuccess: () => {
                     setOpen(false)
                     toast.add({
-                      title: `Key rotated for "${nodeName}".`,
-                      description:
-                        'Waiting for the fleet to confirm the new key.',
+                      title: t('meshKey.done', { name: nodeName }),
+                      description: t('meshKey.waiting'),
                       type: 'success',
                     })
                   },
                 })
               }}
             >
-              {rotate.isPending ? 'Rotating...' : 'Rotate key'}
+              {rotate.isPending ? t('meshKey.rotating') : t('meshKey.rotate')}
             </Button>
           </ModalFooter>
         </div>

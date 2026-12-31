@@ -8,12 +8,12 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
-	"regexp"
 	"strings"
 	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cutoververify"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 const (
@@ -34,7 +34,7 @@ const (
 
 var (
 	// The alphabetic last label rules out IP literals in any notation.
-	tunnelHostnamePattern = regexp.MustCompile(`^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$`)
+	tunnelHostnamePattern = lazyre.New(`^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$`)
 	tunnelPrivateSuffixes = []string{".local", ".localhost", ".internal", ".lan", ".home.arpa"}
 	errTunnelCheckPrivate = errors.New("address is not public")
 )

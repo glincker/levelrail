@@ -13,7 +13,6 @@ import type {
 } from '../types/environmentClone'
 import { environmentKeys } from './environments'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 
 export const environmentCloneKeys = {
@@ -62,28 +61,21 @@ export async function cloneEnvironment(
   id: string,
   input: CloneEnvironmentInput,
 ): Promise<EnvironmentCloneResultResource> {
-  const res = await fetch(
+  return apiRequest<EnvironmentCloneResultResource>(
     `/api/v1/environments/${encodeURIComponent(id)}/clone`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         new_environment_name: input.newEnvironmentName,
         copy_secret_values: input.copySecretValues,
         apps: input.apps,
         arm_scheduled_tasks: input.armScheduledTasks || undefined,
         copy_domains: input.domainRewrite ? true : undefined,
         domain_rewrite: input.domainRewrite,
-      }),
+      },
+      fallbackMessage: 'clone environment failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `clone environment failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EnvironmentCloneResultResource
 }
 
 export function useCloneEnvironment(projectId: string) {

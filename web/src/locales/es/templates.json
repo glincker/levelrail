@@ -587,5 +587,36 @@
   "nodeFull": {
     "freeDisk": "Liberar espacio en disco",
     "scope": "La limpieza solo abarca este servidor."
+  },
+  "customDelete": {
+    "ariaLabel": "Eliminar plantilla \"{{name}}\"",
+    "title": "¿Eliminar «{{name}}»?",
+    "body": "Quita esta plantilla del catálogo. La aplicación desde la que se guardó y las aplicaciones ya desplegadas a partir de ella no se ven afectadas. Esto no se puede deshacer.",
+    "toast": "Plantilla \"{{name}}\" eliminada.",
+    "cancel": "Cancelar",
+    "pending": "Eliminando...",
+    "confirm": "Eliminar"
+  },
+  "saveAs": {
+    "nameRequired": "El nombre es obligatorio",
+    "savedBody": "“{{name}}” se guardó. Ahora aparece en “Tus plantillas” en el mercado de plantillas, lista para desplegarse de nuevo.",
+    "noSecrets": "No se capturaron valores secretos",
+    "secretHint": "Los valores de entorno secretos, de base de datos o respaldados por vault nunca se copian en una plantilla, solo el nombre de la clave. Al desplegar esta plantilla se pedirá un valor real antes de arrancar, igual que en una entrada del catálogo integrado que requiere configuración.",
+    "savedToast": "\"{{name}}\" guardado como plantilla.",
+    "trigger": "Guardar como plantilla",
+    "savedTitle": "Plantilla guardada",
+    "savedDesc": "La configuración actual de “{{name}}” ahora es una plantilla reutilizable.",
+    "done": "Listo",
+    "title": "Guardar “{{name}}” como plantilla",
+    "desc": "Captura la imagen, puertos, entorno, volúmenes, comando, comprobación de estado y límites de esta aplicación como plantilla de un clic que tú o un compañero podéis volver a desplegar. Los valores secretos, de base de datos o de vault nunca se capturan, solo los nombres de clave.",
+    "nameLabel": "Nombre de la plantilla",
+    "descLabel": "Descripción (opcional)",
+    "descPlaceholder": "Qué es este stack, para que un compañero lo reconozca después",
+    "cancel": "Cancelar",
+    "saving": "Guardando...",
+    "save": "Guardar plantilla",
+    "needValue_one": "{{count}} variable de entorno necesitará un valor",
+    "needValue_many": "{{count}} variables de entorno necesitarán un valor",
+    "needValue_other": "{{count}} variables de entorno necesitarán un valor"
   }
 }

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -31,7 +32,16 @@ export function IacStackPanel() {
   const stack = list.find((s) => s.name === name)
 
   if (stacks.isPending) return <SkeletonLine />
-  if (stacks.isError || list.length === 0) {
+  if (stacks.isError && !stacks.data) {
+    return (
+      <LoadError
+        title={t('iacStudio.stack.loadFailed')}
+        error={stacks.error}
+        onRetry={() => void stacks.refetch()}
+      />
+    )
+  }
+  if (list.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
         {t('iacStudio.stack.none')}
@@ -90,9 +100,11 @@ export function IacStackPanel() {
       {history.isPending ? (
         <SkeletonLine />
       ) : history.isError ? (
-        <p className="text-sm text-tone-danger">
-          {t('iacStudio.stack.loadFailed')}
-        </p>
+        <LoadError
+          title={t('iacStudio.stack.loadFailed')}
+          error={history.error}
+          onRetry={() => void history.refetch()}
+        />
       ) : (
         <IacRevisionTimeline
           revisions={revisions}

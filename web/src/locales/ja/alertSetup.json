@@ -73,7 +73,11 @@
     "emptyTitle": "アラートルールはまだありません",
     "emptyDescription": "メトリクスがしきい値を超えた瞬間や、コンテナがクラッシュループを始めた瞬間に、Webhook、Slack、Discordで通知を受け取れます。",
     "noChannel": "チャンネルなし",
-    "addChannel": "チャンネルを追加"
+    "addChannel": "チャンネルを追加",
+    "duplicate": "複製",
+    "duplicateAria": "ルール {{name}} を複製",
+    "duplicateName": "{{name}} (コピー)",
+    "duplicateWebhookLost": "このルールはルール自体に保存された webhook に送信します。秘密の URL はコピーされません。下でチャンネルを選んでください。"
   },
   "slo": {
     "title": "{{target}}%の可用性SLOを追跡",

@@ -1,5 +1,8 @@
 {
-  "card": { "title": "镜像文件", "hint": "docker save 归档,无需仓库" },
+  "card": {
+    "title": "镜像文件",
+    "hint": "docker save 归档,无需仓库"
+  },
   "hint": "上传 \"docker save\" 生成的 .tar 或 .tar.gz 文件,它会加载到本服务器。",
   "choose": "选择或拖入文件",
   "upload": "上传镜像",
@@ -8,5 +11,8 @@
   "loaded": "已加载 {{ref}}",
   "name": "应用名称",
   "port": "容器端口",
-  "create": "创建应用"
+  "create": "创建应用",
+  "progress": "正在上传：{{percent}}%",
+  "processing": "正在处理...",
+  "cancel": "取消"
 }

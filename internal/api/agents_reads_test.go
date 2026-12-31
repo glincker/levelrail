@@ -100,6 +100,8 @@ func TestAgentProductionReadsDenied(t *testing.T) {
 	for pattern, name := range map[string]string{
 		"GET /api/v1/projects/{id}/export":             "",
 		"GET /api/v1/incidents":                        "",
+		"GET /api/v1/inventory/export":                 "",
+		"GET /api/v1/domains/tls-report":               "",
 		"GET /api/v1/storage/buckets/{id}/objects":     "",
 		"GET /api/v1/static-sites/{name}/submissions":  "devapp",
 		"GET /api/v1/apps/{name}/env/revisions":        "ghost",

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert } from '@/components/ui/alert'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -18,6 +19,7 @@ export function ProtectedEnvironmentNotice({
   acknowledged: boolean
   onAcknowledgedChange: (next: boolean) => void
 }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <Alert variant="warning" className="space-y-2">
       <div className="flex items-start gap-2">
@@ -26,8 +28,7 @@ export function ProtectedEnvironmentNotice({
           aria-hidden="true"
         />
         <p className="text-sm">
-          &ldquo;{environmentName}&rdquo; is a protected environment. Confirm
-          you mean to proceed.
+          {t('protected.notice', { name: environmentName })}
         </p>
       </div>
       <label htmlFor={id} className="flex items-center gap-2 pl-6 text-sm">
@@ -38,7 +39,7 @@ export function ProtectedEnvironmentNotice({
             onAcknowledgedChange(checked === true)
           }}
         />
-        I understand and want to proceed.
+        {t('protected.ack')}
       </label>
     </Alert>
   )

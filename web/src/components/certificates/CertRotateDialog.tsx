@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -296,9 +297,7 @@ export function CertRotateDialog({
             {t('planning')}
           </p>
         ) : plan.isError ? (
-          <p role="alert" className="text-sm text-tone-danger">
-            {plan.error.message}
-          </p>
+          <LoadError error={plan.error} onRetry={() => void plan.refetch()} />
         ) : (
           <div className="max-h-[55dvh] space-y-3 overflow-y-auto pr-1">
             <div className="flex flex-wrap gap-2">

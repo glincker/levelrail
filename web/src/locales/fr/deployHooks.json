@@ -1,0 +1,21 @@
+{
+  "title": "Hooks de déploiement",
+  "description": "Commandes shell exécutées dans le conteneur au moment du déploiement. Un hook de pré-déploiement en échec bloque la bascule ; un hook de post-déploiement en échec est signalé mais n’annule pas un déploiement déjà sain.",
+  "pre": {
+    "label": "Commande avant déploiement",
+    "help": "S’exécute avant que le nouveau conteneur reçoive du trafic. Un code de sortie non nul bloque le déploiement.",
+    "lastRun": "Dernière exécution avant déploiement"
+  },
+  "post": {
+    "label": "Commande après déploiement",
+    "help": "S’exécute une fois le nouveau conteneur entièrement actif. Un code de sortie non nul est signalé mais n’annule jamais le déploiement.",
+    "lastRun": "Dernière exécution après déploiement"
+  },
+  "neverRun": "{{label}} : jamais exécutée.",
+  "success": "réussie",
+  "failed": "échec (code {{code}})",
+  "ranAt": "le {{time}}",
+  "save": "Enregistrer les hooks",
+  "saving": "Enregistrement...",
+  "saved": "Hooks de déploiement enregistrés."
+}

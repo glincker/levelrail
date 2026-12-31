@@ -5,6 +5,7 @@ import { ExecPanel } from '../../ExecPanel'
 import { RunCommandCard } from '../../RunCommandCard'
 import { ExecAccessCard } from '../../ExecAccessCard'
 import { useExecAccess } from '../../../queries/execAccess'
+import { TerminalRecordings } from '../TerminalRecordings'
 import { DemoGate } from '../../demo/DemoUnavailable'
 
 // Shared by the classic exec route and the canvas sheet. The per-app opt-out
@@ -41,6 +42,7 @@ export function ExecTab({
           execEnabled={enabled}
         />
         <RunCommandCard name={name} />
+        <TerminalRecordings name={name} />
       </div>
     </DemoGate>
   )

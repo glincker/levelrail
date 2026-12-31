@@ -134,12 +134,11 @@ func responseErrorMessage(rec *httptest.ResponseRecorder, fallback string) strin
 // bulkRollback sends an app back to the release before its current one through
 // the single-app rollback handler, so freeze, approval and restore rules match.
 func (rt *Router) bulkRollback(ctx context.Context, r *http.Request, svc store.DesiredService) (string, string) {
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
+	target, err := rt.bulkRollbackTarget(ctx, svc)
 	if err != nil {
 		rt.logger.Error("api: bulk apps: list deploys failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return bulkStatusError, "rollback failed"
 	}
-	target := previousSucceededAttempt(attempts, svc.Image)
 	if target == nil {
 		return bulkStatusSkipped, "no previous release to roll back to"
 	}
@@ -160,6 +159,18 @@ func (rt *Router) bulkRollback(ctx context.Context, r *http.Request, svc store.D
 		return bulkStatusSkipped, responseErrorMessage(rec, "rollback refused")
 	}
 	return bulkStatusError, "rollback failed"
+}
+
+func (rt *Router) bulkRollbackTarget(ctx context.Context, svc store.DesiredService) (*store.DeployAttempt, error) {
+	var target *store.DeployAttempt
+	err := rt.walkDeployAttempts(ctx, svc.Name, func(a store.DeployAttempt) bool {
+		target = previousSucceededAttempt([]store.DeployAttempt{a}, svc.Image)
+		return target != nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return target, nil
 }
 
 // previousSucceededAttempt returns the newest succeeded attempt whose image

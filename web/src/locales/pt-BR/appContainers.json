@@ -172,5 +172,20 @@
     "body": "{{container}} é parado e iniciado novamente. As outras instâncias continuam em execução.",
     "pending": "Reiniciando",
     "done": "{{container}} reiniciado"
+  },
+  "declaredNetworks": {
+    "title": "Redes declaradas",
+    "description": "Do arquivo Compose. Adicionam sub-redes, endereços e aliases, e não isolam os serviços.",
+    "subnet": "Sub-rede",
+    "gateway": "Gateway",
+    "address": "Endereço fixo",
+    "aliases": "Aliases",
+    "blocked": "Versão bloqueada: {{reason}}",
+    "status": {
+      "applied": "Aplicada",
+      "pending": "Pendente",
+      "blocked": "Bloqueada",
+      "unknown": "Desconhecido"
+    }
   }
 }

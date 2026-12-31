@@ -18,7 +18,7 @@ export function useZoneModel(graphNodes: ProjectTopologyNode[]) {
   // Unscoped on purpose: the header's environment filter must not hide placement.
   const apps = useQuery({
     queryKey: appKeys.list('', ''),
-    queryFn: () => fetchApps('', ''),
+    queryFn: ({ signal }) => fetchApps('', '', signal),
   })
   const databases = useQuery({
     queryKey: databaseKeys.list('', ''),

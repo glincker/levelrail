@@ -34,7 +34,11 @@
       "chatgpt",
       "claude",
       "cursor",
-      "mcp"
+      "mcp",
+      "assistant",
+      "vscode",
+      "add-mcp",
+      "perplexity"
     ]
   },
   "navbar": {
@@ -140,6 +144,7 @@
             "pages": [
               "go-live",
               "domains-and-ingress",
+              "app-api-keys",
               "domain-certificates",
               "domain-edge-controls",
               "domain-routing",
@@ -470,7 +475,8 @@
               "database-access",
               "private-networks",
               "database-explorer",
-              "database-viewer"
+              "database-viewer",
+              "database-ask"
             ],
             "icon": "/assets/icons/database.svg"
           },
@@ -558,6 +564,7 @@
               "rollback",
               "predeploy-snapshot",
               "migration-safety-check",
+              "rehearsed-releases",
               "resilience",
               "resilience-summary",
               "host-pressure",
@@ -654,6 +661,7 @@
               "mcp-recipes",
               "ai-assistant-chat",
               "ai-models",
+              "terminal-recording",
               "load-balancing",
               "leave-anytime",
               "cloud-connections",
@@ -921,6 +929,8 @@
               "self-host/metabase-postgres",
               "self-host/plausible",
               "self-host/pulse-analytics",
+              "self-host/rybbit",
+              "self-host/swetrix",
               "self-host/tianji",
               "self-host/umami"
             ]
@@ -948,6 +958,7 @@
               "self-host/homebridge",
               "self-host/hortusfox",
               "self-host/huginn",
+              "self-host/inventree",
               "self-host/joomla",
               "self-host/keila",
               "self-host/kiwix",
@@ -992,6 +1003,7 @@
             "group": "Automation",
             "pages": [
               "self-host/activepieces",
+              "self-host/airflow",
               "self-host/autobrr",
               "self-host/automatisch",
               "self-host/cronicle",
@@ -1213,6 +1225,7 @@
               "self-host/mailhog",
               "self-host/mailpit",
               "self-host/marimo",
+              "self-host/martin",
               "self-host/mkdocs-material",
               "self-host/mazanoke",
               "self-host/mcp-inspector",
@@ -1280,6 +1293,7 @@
               "self-host/ihatemoney",
               "self-host/invoice-ninja",
               "self-host/invoiceshelf",
+              "self-host/lago",
               "self-host/paymenter",
               "self-host/spliit",
               "self-host/subtrackr",
@@ -1373,9 +1387,11 @@
               "self-host/calibre-web-automated",
               "self-host/castopod",
               "self-host/cobalt",
+              "self-host/dispatcharr",
               "self-host/emby",
               "self-host/feishin",
               "self-host/flood",
+              "self-host/frigate",
               "self-host/gonic",
               "self-host/grimmory",
               "self-host/immich",
@@ -1522,6 +1538,7 @@
               "self-host/babybuddy",
               "self-host/baikal",
               "self-host/bentopdf",
+              "self-host/blinko",
               "self-host/bookstack",
               "self-host/calcom",
               "self-host/chhoto-url",
@@ -1827,11 +1844,28 @@
       "og:image:height": "630",
       "twitter:card": "summary_large_image",
       "twitter:image": "https://docs.levelrail.com/public/og/default.png",
-      "twitter:site": "@thegdsks",
-      "keywords": "self-hosted PaaS, Coolify alternative, Docker deployment platform, self-hosted deploys, Levelrail"
+      "twitter:site": "@levelrail_app",
+      "keywords": "self-hosted PaaS, open source PaaS, Coolify alternative, Vercel alternative, Heroku alternative, Dokploy alternative, Docker deployment platform, git push deploy, self-hosted MCP server, Levelrail",
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "og:locale": "en_US",
+      "og:image:alt": "Levelrail: self-hosted deployment platform",
+      "twitter:image:alt": "Levelrail: self-hosted deployment platform",
+      "twitter:creator": "@thegdsks",
+      "author": "GLINR Studios",
+      "theme-color": "#107292"
     },
     "canonical": "https://docs.levelrail.com",
-    "indexing": "navigable"
+    "indexing": "navigable",
+    "organization": {
+      "id": "https://levelrail.com/#organization",
+      "name": "Levelrail",
+      "url": "https://levelrail.com/",
+      "sameAs": [
+        "https://x.com/levelrail_app",
+        "https://www.linkedin.com/company/levelrail"
+      ],
+      "logo": "https://levelrail.com/icon-512.png"
+    }
   },
   "search": {
     "prompt": "Search docs, CLI, API, guides"
@@ -1999,5 +2033,10 @@
       "destination": "/coolify-alternative",
       "permanent": true
     }
-  ]
+  ],
+  "integrations": {
+    "ga4": {
+      "measurementId": "G-FNCFRT4VEV"
+    }
+  }
 }

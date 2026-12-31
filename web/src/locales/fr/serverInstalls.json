@@ -15,5 +15,14 @@
   "tryAgain": "Réessayer",
   "dismiss": "Ignorer",
   "remove": "Supprimer",
-  "loadError": "Impossible de charger les installations SSH : {{message}}"
+  "loadError": "Impossible de charger les installations SSH : {{message}}",
+  "hostKey": {
+    "title": "La clé d'hôte du serveur a changé",
+    "body": "Le serveur a présenté une clé différente de celle enregistrée. Vérifiez la nouvelle empreinte sur le serveur avant de l'accepter.",
+    "pinned": "Enregistrée",
+    "offered": "Présentée",
+    "confirm": "J'ai vérifié la nouvelle empreinte",
+    "accept": "Accepter la nouvelle clé",
+    "stepUp": "Confirmez votre identité pour accepter la nouvelle clé d'hôte."
+  }
 }

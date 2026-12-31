@@ -40,5 +40,10 @@
     "legend": "GPU concretas",
     "hint": "Deja todo sin marcar para elegir por cantidad.",
     "option": "GPU {{index}}, {{name}}, {{free}} libres"
+  },
+  "composer": {
+    "placeholder": "Pregunta sobre logs, métricas e historial de despliegues...",
+    "label": "Mensaje",
+    "send": "Enviar"
   }
 }

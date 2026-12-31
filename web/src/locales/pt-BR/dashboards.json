@@ -42,7 +42,9 @@
       "certs_expiring": "Certificados a vencer",
       "backup_runs": "Últimas execuções de backup",
       "cloud_resources": "Recursos de nuvem",
-      "saved_query": "Gráfico de consulta salva"
+      "saved_query": "Gráfico de consulta salva",
+      "quiet_apps": "Apps inativos",
+      "up_next": "A seguir"
     },
     "noTraffic": "Nenhuma requisição na última janela.",
     "p95": "latência p95",
@@ -206,6 +208,16 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "quiet": {
+      "empty_one": "Nenhum app inativo no último {{count}} dia.",
+      "empty_other": "Nenhum app inativo nos últimos {{count}} dias.",
+      "unknown": "Tráfego desconhecido",
+      "never": "Nunca implantado",
+      "more": "Mais {{count}}"
+    },
+    "upNext": {
+      "empty": "Nada está agendado."
+    },
     "map": {
       "online": "Servidores online: {{online}} de {{total}}",
       "workloads": "Aplicativos e bancos de dados: {{total}}",

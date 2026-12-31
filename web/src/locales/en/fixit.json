@@ -319,5 +319,17 @@
     "keySaved": "{{name}} saved as a secret. Keep it: changing it later invalidates sessions and encrypted data.",
     "keyExists": "{{name}} is already set, so it was not replaced.",
     "addVolume": "Add a volume at {{path}}"
+  },
+  "causeUi": {
+    "high": "High confidence",
+    "possible": "Possible cause",
+    "applied": "Fix applied.",
+    "hide": "Hide preview",
+    "preview": "Preview fix",
+    "valueFor": "Value for {{field}}",
+    "value": "Value",
+    "redeploy": "Redeploy after applying",
+    "applying": "Applying...",
+    "apply": "Apply fix"
   }
 }

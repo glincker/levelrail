@@ -1,8 +1,8 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { RelativeTime } from '@/components/kit'
 import type { Deployment } from '../../types/deployment'
 import { deployInterruption } from '../../lib/deployInterruption'
-import { queueLabel, shortId } from '../../lib/deploymentPresentation'
+import { shortId } from '../../lib/deploymentPresentation'
 
 function DeployRefLink({
   id,
@@ -44,11 +44,20 @@ export function DeploymentNote({
   if (d.status === 'queued') {
     return (
       <span className="text-xs text-muted-foreground">
-        {queueLabel(d)}
+        {d.queue_position !== null
+          ? t('deploymentNote.queuedAt', { place: d.queue_position })
+          : t('deploymentNote.queued')}
+        {d.wait_reason ? `, ${d.wait_reason}` : ''}
         {d.blocked_by && (
           <>
             {' '}
-            (blocked by <DeployRefLink id={d.blocked_by} onOpen={onOpen} />)
+            <Trans
+              t={t}
+              i18nKey="deploymentNote.blockedBy"
+              components={{
+                ref: <DeployRefLink id={d.blocked_by} onOpen={onOpen} />,
+              }}
+            />
           </>
         )}
       </span>
@@ -57,7 +66,9 @@ export function DeploymentNote({
   if (d.status === 'canceled') {
     return (
       <span className="text-sm text-muted-foreground">
-        {d.canceled_by ? `Canceled by ${d.canceled_by}` : 'Canceled'}
+        {d.canceled_by
+          ? t('deploymentNote.canceledBy', { name: d.canceled_by })
+          : t('deploymentNote.canceled')}
         {d.finished_at && (
           <>
             {', '}
@@ -66,8 +77,14 @@ export function DeploymentNote({
         )}
         {d.superseded_by && (
           <>
-            {'. Replaced by '}
-            <DeployRefLink id={d.superseded_by} onOpen={onOpen} />
+            {'. '}
+            <Trans
+              t={t}
+              i18nKey="deploymentNote.replacedBy"
+              components={{
+                ref: <DeployRefLink id={d.superseded_by} onOpen={onOpen} />,
+              }}
+            />
           </>
         )}
         .
@@ -77,8 +94,13 @@ export function DeploymentNote({
   if (d.superseded_by) {
     return (
       <span className="text-sm text-muted-foreground">
-        Superseded by <DeployRefLink id={d.superseded_by} onOpen={onOpen} />. A
-        newer deploy for the same branch replaced this one before it built.
+        <Trans
+          t={t}
+          i18nKey="deploymentNote.supersededBy"
+          components={{
+            ref: <DeployRefLink id={d.superseded_by} onOpen={onOpen} />,
+          }}
+        />
       </span>
     )
   }

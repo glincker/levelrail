@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { copyText } from '@/lib/clipboard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -204,7 +205,7 @@ export function LogSearchPanel({
     collapse,
   }
 
-  const { data, isLoading, error } = useLogSearch(appName, {
+  const { data, isLoading, error, refetch } = useLogSearch(appName, {
     ...queryState,
     limit: LOG_SEARCH_LIMIT,
   })
@@ -308,11 +309,10 @@ export function LogSearchPanel({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Log search
+            {t('databaseLogs.title')}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Searches stored container log entries in the selected range. Not a
-            live tail; see the Live tab for that.
+            {t('databaseLogs.description')}
           </p>
         </div>
         <TimeRangeControls
@@ -409,7 +409,7 @@ export function LogSearchPanel({
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             <DownloadGlassIcon className="size-5" aria-hidden="true" />
-            Download logs
+            {t('databaseLogs.download')}
           </a>
           <Button
             type="button"
@@ -541,7 +541,7 @@ export function LogSearchPanel({
         {isLoading ? (
           <LogSearchSkeleton />
         ) : error ? (
-          <p className="px-1 py-2 text-sm text-destructive">{error.message}</p>
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : loaded.length === 0 ? (
           <LogSearchEmptyState resourceKind="app" search={search} />
         ) : (
@@ -561,7 +561,9 @@ export function LogSearchPanel({
                   data?.total ?? loaded.length,
                   levels.size > 0,
                 )}
-                {debouncedQuery ? ` matching "${debouncedQuery}"` : ''}
+                {debouncedQuery
+                  ? ` ${t('logs.matching', { query: debouncedQuery })}`
+                  : ''}
               </p>
             </div>
             <LogSearchRows

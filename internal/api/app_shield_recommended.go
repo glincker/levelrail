@@ -79,14 +79,17 @@ func (rt *Router) handleApplyRecommendedShield(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: recommended shield: encode failed", err)
 		return
 	}
+	domains := make([]string, 0, len(svc.Domains))
 	for _, d := range svc.Domains {
-		domain := strings.ToLower(strings.TrimSpace(d))
-		_, found, err := rt.domainPolicy.store.GetDomainTrafficPolicy(r.Context(), domain, trafficpolicy.KindShield)
-		if err != nil {
-			rt.internalError(w, "api: recommended shield: read failed", err, slog.String("domain", domain))
-			return
-		}
-		if found {
+		domains = append(domains, strings.ToLower(strings.TrimSpace(d)))
+	}
+	shields, err := rt.shieldPoliciesFor(r.Context(), domains)
+	if err != nil {
+		rt.internalError(w, "api: recommended shield: read failed", err, slog.String("name", name))
+		return
+	}
+	for _, domain := range domains {
+		if _, found := shields[domain]; found {
 			out.Skipped = append(out.Skipped, shieldRecommendedSkip{Domain: domain, Reason: shieldSkipConfigured})
 			continue
 		}
@@ -95,6 +98,7 @@ func (rt *Router) handleApplyRecommendedShield(w http.ResponseWriter, r *http.Re
 				rt.internalError(w, "api: recommended shield: save failed", err, slog.String("domain", domain))
 				return
 			}
+			shields[domain] = store.DomainTrafficPolicy{Domain: domain}
 		}
 		out.Applied = append(out.Applied, domain)
 	}

@@ -74,3 +74,10 @@ func TestChannelsDeliveriesRetryFailed_SkipsRecoveredAndSendsEachEventOnce(t *te
 		t.Errorf("hits = %v", hits)
 	}
 }
+
+func TestDeliveredByRetrySupersedesTheOriginalFailure(t *testing.T) {
+	rows := []notificationDeliveryResource{{ID: "d2", Success: true, RetryOf: "d1"}, {ID: "d1"}}
+	if !deliveredByRetry(rows)[deliveryEvent(rows[1])] {
+		t.Fatal("delivered retry did not supersede the failed send")
+	}
+}

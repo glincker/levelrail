@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
@@ -29,6 +29,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+
+const RecordingNotice = lazy(() =>
+  import('@/components/apps/RecordingNotice').then((m) => ({
+    default: m.RecordingNotice,
+  })),
+)
 
 type TerminalState = 'idle' | 'connecting' | 'open' | 'closed'
 
@@ -132,6 +138,7 @@ export function AppTerminal({
   const { t } = useTranslation('uiShared')
   const [tall, setTall] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [recorded, setRecorded] = useState(false)
 
   const copyOutput = async () => {
     const term = terminalRef.current
@@ -157,6 +164,7 @@ export function AppTerminal({
 
   const start = useCallback(() => {
     setNotice(null)
+    setRecorded(false)
     setSessionId((current) => current + 1)
   }, [])
 
@@ -215,7 +223,8 @@ export function AppTerminal({
     socket.onmessage = (event: MessageEvent<ArrayBuffer | string>) => {
       if (typeof event.data === 'string') {
         const parsed = parseTerminalEvent(event.data)
-        if (parsed) setNotice({ exit: describeTerminalExit(parsed) })
+        if (parsed?.type === 'recording') setRecorded(true)
+        else if (parsed) setNotice({ exit: describeTerminalExit(parsed) })
         return
       }
       term.write(new Uint8Array(event.data))
@@ -396,6 +405,12 @@ export function AppTerminal({
             </span>
           ) : null}
         </div>
+
+        {recorded ? (
+          <Suspense fallback={null}>
+            <RecordingNotice />
+          </Suspense>
+        ) : null}
 
         <div
           aria-label={t('appTerminal.region', { name })}

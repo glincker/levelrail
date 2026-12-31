@@ -67,7 +67,7 @@ func planRestoreAsNew(out *restoreAsNewOutput, backups []apiclient.BackupHistory
 func registerRestoreAsNewTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "restore_database_as_new",
-		Description: "Restore a backup into a new database; the source is untouched. dry_run shows the plan and earlier restores with status. Needs confirm equal to name.",
+		Description: "Restore a backup into a new database, source untouched. dry_run shows the plan and earlier restores. Needs confirm = name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in restoreDatabaseAsNewInput) (*mcp.CallToolResult, restoreAsNewOutput, error) {
 		out := restoreAsNewOutput{DryRun: in.DryRun, Source: in.Name, BackupID: in.BackupID, NewName: in.NewName}
 		if strings.TrimSpace(in.NewName) == "" {
@@ -103,7 +103,7 @@ func registerRestoreAsNewTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "restore_volume_as_new",
-		Description: "Restore a volume backup into a new volume; the source is untouched. dry_run shows the plan and earlier restores with status. Needs confirm equal to name.",
+		Description: "Restore a volume backup into a new volume, source untouched. dry_run shows the plan and earlier restores. Needs confirm = name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in restoreVolumeAsNewInput) (*mcp.CallToolResult, restoreAsNewOutput, error) {
 		out := restoreAsNewOutput{DryRun: in.DryRun, Source: in.Name + "/" + in.Volume, BackupID: in.BackupID, NewName: in.NewName}
 		if in.DryRun {

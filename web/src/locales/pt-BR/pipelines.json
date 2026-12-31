@@ -605,5 +605,143 @@
       "removed": "Removido",
       "same": "Sem mudança"
     }
+  },
+  "summaryTiles": {
+    "label": "Resumo dos pipelines",
+    "running": "Em execução",
+    "failed": "Falhas (24h)",
+    "waiting": "Aguardando aprovação",
+    "success": "Taxa de sucesso (24h)"
+  },
+  "editor": {
+    "problems": "Problemas de validação",
+    "line": "linha {{line}}:",
+    "yaml": "YAML do pipeline",
+    "loadFailed": "Não foi possível carregar o pipeline",
+    "retry": "Tentar novamente",
+    "saved": "Pipeline salvo.",
+    "editTitle": "Editar {{name}}",
+    "newTitle": "Novo pipeline",
+    "back": "Voltar aos pipelines",
+    "nameLabel": "Nome (por padrão, o nome no arquivo)",
+    "valid": "Válido",
+    "jobs": ", {{jobs}} jobs",
+    "checking": "Verificando...",
+    "saving": "Salvando...",
+    "save": "Salvar pipeline"
+  },
+  "oidc": {
+    "body": "Os jobs podem emitir tokens OIDC para federação com provedores de nuvem (AWS IAM, GCP workload identity, Vault). Conecte esta URL JWKS à política de confiança do provedor.",
+    "guide": "Guia de configuração",
+    "copied": "Copiado",
+    "copy": "Copiar"
+  },
+  "overviewFilters": {
+    "running": "Em execução",
+    "failed": "Com falha",
+    "succeeded": "Com sucesso",
+    "cancelled": "Cancelado",
+    "waiting_approval": "Requer aprovação",
+    "held": "Retido",
+    "status": "Status",
+    "allStatuses": "Todos os status",
+    "app": "Aplicativo",
+    "allApps": "Todos os aplicativos",
+    "trigger": "Gatilho",
+    "allTriggers": "Todos os gatilhos",
+    "name": "Nome do pipeline"
+  },
+  "runGraph": {
+    "runs": "{{total}} execuções",
+    "label": "Jobs do pipeline e suas dependências"
+  },
+  "runsTable": {
+    "run": "Execução",
+    "status": "Status",
+    "trigger": "Gatilho",
+    "by": " por {{actor}}",
+    "ref": "Ref",
+    "started": "Iniciado",
+    "duration": "Duração",
+    "forge": "Status no forge",
+    "empty": "Nenhuma execução ainda."
+  },
+  "syncBar": {
+    "connect": "Conecte um repositório git para manter os pipelines sincronizados com seu diretório de pipelines.",
+    "syncedFrom": "sincronizado de {{sha}}",
+    "notSynced": "Ainda não sincronizado",
+    "truth": "O repositório é a fonte da verdade",
+    "syncing": "Sincronizando...",
+    "syncNow": "Sincronizar agora",
+    "result": "Resultado da sincronização",
+    "noFiles": "Nenhum arquivo de pipeline encontrado no repositório."
+  },
+  "triggerFilters": {
+    "changed": "O YAML mudou durante a aplicação. Aplique novamente.",
+    "applyFailed": "Não foi possível aplicar os filtros.",
+    "title": "Filtros de gatilho",
+    "split": "Os gatilhos de push e pull request têm filtros de caminho diferentes. Edite-os no YAML; aqui só a opção de envio de status é aplicada.",
+    "onlyFor": "Executar apenas para alterações em",
+    "aboutPaths": "Sobre paths",
+    "pathsHelp": "Um glob por linha, como src/** ou **/*.go. A execução só começa quando um arquivo alterado corresponde a pelo menos um. Vale para os gatilhos de push e pull request. Deixe vazio para executar em qualquer alteração.",
+    "skipWhen": "Ignorar quando apenas estes mudarem",
+    "aboutIgnore": "Sobre paths_ignore",
+    "ignoreHelp": "Um glob por linha, como docs/** ou **/*.md. Uma alteração é ignorada quando todos os arquivos alterados correspondem. Use para excluir arquivos que um glob incluído pegaria.",
+    "report": "Enviar status ao provedor git",
+    "aboutReport": "Sobre o envio de status",
+    "reportHelp": "Publica o estado da execução (pending, success, failure) como status de commit com link para a execução. Uma falha no envio nunca faz a execução falhar. O servidor pode desativar isso para todos os aplicativos com APP_GIT_STATUS_ENABLED=false.",
+    "applying": "Aplicando...",
+    "apply": "Aplicar ao YAML"
+  },
+  "triggerLog": {
+    "title": "Gatilhos recentes",
+    "hint": "O que aconteceu com os eventos git recentes, inclusive os que não iniciaram nada.",
+    "view": "Ver execução"
+  },
+  "panel": {
+    "enable": "Ativar {{name}}",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir “{{name}}”?",
+    "deleteHint": "Isso exclui o pipeline e o histórico de execuções. Não é possível desfazer.",
+    "cancel": "Cancelar",
+    "deleted": "Pipeline \"{{name}}\" excluído.",
+    "deleting": "Excluindo...",
+    "deletePipeline": "Excluir pipeline",
+    "repo": "repo {{sha}}",
+    "divergedTitle": "Editado após a última sincronização. A próxima mantém esta versão, a menos que o repositório seja a fonte da verdade.",
+    "diverged": "editado desde a sincronização",
+    "jobs": "{{total}} jobs",
+    "neverRun": "nunca executado",
+    "edit": "Editar",
+    "newPipeline": "Novo pipeline",
+    "title": "Pipelines",
+    "hint": "Teste, compile e implante com aprovações, jobs em matriz e agendamentos, definidos em YAML.",
+    "loadFailed": "Não foi possível carregar os pipelines",
+    "retry": "Tentar novamente",
+    "emptyTitle": "Nenhum pipeline ainda",
+    "emptyHint": "Defina gatilhos, jobs e etapas em YAML para executar testes, compilar imagens e implantar este aplicativo.",
+    "history": "Histórico de execuções"
+  },
+  "status": {
+    "queued": "Na fila",
+    "pending": "Pendente",
+    "running": "Em execução",
+    "waiting_approval": "Aguardando aprovação",
+    "succeeded": "Concluído",
+    "failed": "Falhou",
+    "cancelled": "Cancelado",
+    "skipped": "Ignorado",
+    "held": "Retido"
+  },
+  "oidcRotate": {
+    "button": "Rotacionar chave de assinatura",
+    "title": "Rotacionar a chave de assinatura OIDC dos pipelines?",
+    "subtitle": "Gera uma nova chave de assinatura e a usa em todos os novos tokens. A chave anterior não é removida: ela continua publicada no JWKS por 24 horas para que tokens já assinados e provedores de nuvem com o JWKS antigo em cache continuem verificando. Só depois desse prazo ela sai do conjunto publicado.",
+    "result": "Nova chave {{newKey}}. A chave anterior {{oldKey}} será aposentada em {{time}}.",
+    "cancel": "Cancelar",
+    "rotate": "Rotacionar chave",
+    "rotating": "Rotacionando...",
+    "toastTitle": "Chave de assinatura OIDC dos pipelines rotacionada.",
+    "toastDescription": "A chave anterior continua publicada até {{time}}."
   }
 }

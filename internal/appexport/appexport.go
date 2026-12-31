@@ -10,7 +10,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -373,7 +375,30 @@ func renderCompose(app string, svcs []Service, vars map[string][]envVar) string 
 			fmt.Fprintf(&b, "  %s: {}\n", n)
 		}
 	}
+	writeNetworks(&b, svcs)
 	return b.String()
+}
+
+// writeNetworks declares the networks the services join.
+func writeNetworks(b *strings.Builder, svcs []Service) {
+	defs := map[string]string{}
+	for _, s := range svcs {
+		if s.Runtime == nil {
+			continue
+		}
+		for _, n := range s.Runtime.Networks {
+			// Strings and maps only, so this cannot fail; JSON is valid YAML flow style.
+			def, _ := json.Marshal(n.ComposeNetworkDefinition())
+			defs[n.Name] = string(def)
+		}
+	}
+	if len(defs) == 0 {
+		return
+	}
+	b.WriteString("\nnetworks:\n")
+	for _, name := range slices.Sorted(maps.Keys(defs)) {
+		fmt.Fprintf(b, "  %s: %s\n", name, defs[name])
+	}
 }
 
 // projectName is the Compose project name, which prefixes every named volume.

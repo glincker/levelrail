@@ -129,5 +129,40 @@
     "noLines": "Aucune ligne archivée sur cette période.",
     "saved": "Lignes enregistrées : {{count}}",
     "tooLarge": "Cette période dépasse {{size}}. Choisissez-en une plus courte."
+  },
+  "archiveRuns": {
+    "allApps": "toutes les applications",
+    "summary": "{{lines}} lignes, {{objects}} objets, {{size}}",
+    "heading": "Exporter une plage horaire maintenant",
+    "started": "Export démarré.",
+    "destination": "Destination",
+    "from": "De",
+    "to": "À",
+    "starting": "Démarrage...",
+    "dumpNow": "Exporter maintenant",
+    "recent": "Archivages récents",
+    "none": "Aucun archivage pour l’instant."
+  },
+  "archivePolicy": {
+    "saved": "Politique d’archivage des journaux enregistrée.",
+    "destination": "Destination",
+    "chooseDestination": "Choisissez une destination",
+    "shipEvery": "Envoyer toutes les",
+    "keepDays": "Conserver (jours)",
+    "forever": "0 conserve les objets indéfiniment.",
+    "enabled": "Activé",
+    "lastFailed": "Le dernier archivage a échoué",
+    "lastSuccess": "Dernier archivage réussi : {{time}}",
+    "update": "Mettre à jour la politique",
+    "start": "Démarrer l’archivage",
+    "stop": "Arrêter l’archivage",
+    "removed": "Politique d’archivage des journaux supprimée.",
+    "notConfigured": "L’archivage des journaux n’est pas configuré sur ce serveur",
+    "loadError": "Impossible de charger les paramètres d’archivage des journaux",
+    "setKey": "Définissez APP_MASTER_KEY et redémarrez le plan de contrôle pour connecter le stockage objet.",
+    "unknownError": "Erreur inconnue",
+    "noDestination": "Aucune destination de stockage",
+    "connectBucket": "Connectez un bucket dans Paramètres, Destinations de stockage, puis archivez ici les journaux de {{scope}}.",
+    "schedule": "Planification d’archivage pour {{scope}}"
   }
 }

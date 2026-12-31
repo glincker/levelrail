@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -33,15 +34,20 @@ export function TemplateDeployPrefill({ slug }: { slug: string }) {
   if (query.isError) {
     const notFound =
       query.error instanceof ApiError && query.error.status === 404
+    if (!notFound) {
+      return (
+        <LoadError
+          title={t('prefill.errorTitle')}
+          error={query.error}
+          onRetry={() => void query.refetch()}
+        />
+      )
+    }
     return (
       <EmptyState
         icon={<PackageGlassIcon className="size-6" />}
-        title={notFound ? t('prefill.notFoundTitle') : t('prefill.errorTitle')}
-        description={
-          notFound
-            ? t('prefill.notFoundDescription', { slug })
-            : query.error.message
-        }
+        title={t('prefill.notFoundTitle')}
+        description={t('prefill.notFoundDescription', { slug })}
         action={
           <Button
             nativeButton={false}

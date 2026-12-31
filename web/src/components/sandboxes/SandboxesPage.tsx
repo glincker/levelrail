@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/responsive-table'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
+import { toast } from '@/components/ui/toast'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
 import {
   useDeleteSandbox,
@@ -208,6 +209,53 @@ function DeleteDialog({
   )
 }
 
+function DeleteFinishedDialog({
+  ids,
+  onClose,
+}: {
+  ids: string[]
+  onClose: () => void
+}) {
+  const t = useUntypedNamespaceT('sandboxes')
+  const del = useDeleteSandbox()
+  const [running, setRunning] = useState(false)
+
+  async function deleteAll() {
+    setRunning(true)
+    let failed = 0
+    for (const id of ids) {
+      try {
+        await del.mutateAsync(id)
+      } catch {
+        failed += 1
+      }
+    }
+    toast.add({
+      title: t('bulk.result', { deleted: ids.length - failed, failed }),
+      type: failed > 0 ? 'error' : 'success',
+    })
+    onClose()
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => {
+        if (!o && !running) onClose()
+      }}
+      tone="destructive"
+      title={t('bulk.title', { count: ids.length })}
+      consequences={[t('bulk.consequence')]}
+      confirmLabel={t('bulk.confirm')}
+      pendingLabel={t('bulk.pending')}
+      pending={running}
+      onConfirm={() => {
+        void deleteAll()
+      }}
+    />
+  )
+}
+
 export function SandboxesPage() {
   const t = useUntypedNamespaceT('sandboxes')
   const { data, isPending, isError, error } = useSandboxes()
@@ -216,6 +264,7 @@ export function SandboxesPage() {
   const [extending, setExtending] = useState<Sandbox | null>(null)
   const [deleting, setDeleting] = useState<Sandbox | null>(null)
   const [query, setQuery] = useState('')
+  const [clearing, setClearing] = useState<string[] | null>(null)
   const needle = query.trim().toLowerCase()
   // The list only refetches while building, so end rows when the countdown does.
   const rows = (data ?? [])
@@ -225,6 +274,9 @@ export function SandboxesPage() {
         ? { ...s, status: 'expired' }
         : s,
     )
+  const finished = rows.filter(
+    (s) => s.status === 'failed' || s.status === 'expired',
+  )
 
   const columns: ResponsiveColumn<Sandbox>[] = [
     {
@@ -326,6 +378,18 @@ export function SandboxesPage() {
               setQuery(e.target.value)
             }}
           />
+          {canWrite && finished.length > 0 ? (
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={clearing !== null}
+              onClick={() => {
+                setClearing(finished.map((s) => s.id))
+              }}
+            >
+              {t('bulk.action', { count: finished.length })}
+            </Button>
+          ) : null}
           {rows.length === 0 ? (
             <p role="status" className="text-sm text-muted-foreground">
               {t('filter.noMatch')}
@@ -380,6 +444,14 @@ export function SandboxesPage() {
           sandbox={extending}
           onClose={() => {
             setExtending(null)
+          }}
+        />
+      ) : null}
+      {clearing ? (
+        <DeleteFinishedDialog
+          ids={clearing}
+          onClose={() => {
+            setClearing(null)
           }}
         />
       ) : null}

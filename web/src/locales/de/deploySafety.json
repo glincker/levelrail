@@ -256,6 +256,9 @@
       "path": "Pfad {{n}}",
       "status": "Erwarteter Status von Pfad {{n}}",
       "remove": "Pfad {{n}} entfernen",
+      "contains": "Text, den die Antwort von Pfad {{n}} enthalten muss",
+      "containsPlaceholder": "Antwort enthält (optional)",
+      "containsHint": "Ohne Text wird nur der Status geprüft. Apps auf einem Agent-Knoten melden bei einer Textprüfung „übersprungen“.",
       "add": "Pfad hinzufügen",
       "pathsHint": "Bis zu {{max}} Pfade. Ein Status ist ein Code, eine Liste oder ein Bereich, etwa 200 oder 200-399. Keine Tokens in Pfade schreiben.",
       "onFailure": "Wenn eine Prüfung fehlschlägt",
@@ -272,6 +275,7 @@
       "save": "Speichern",
       "saving": "Wird gespeichert",
       "saved": "Smoke-Checks gespeichert"
-    }
+    },
+    "offer": "Smoke-Check hinzufügen"
   }
 }

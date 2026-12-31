@@ -194,6 +194,41 @@
       "early": "观察未结束也保存",
       "save": "允许所选主机",
       "saved": "允许列表已保存"
+    },
+    "card": {
+      "title": "出站网络",
+      "guide": "出站白名单指南",
+      "allowlistMode": "白名单模式",
+      "unrestricted": "出站不受限",
+      "editRules": "编辑规则",
+      "restrict": "限制出站流量",
+      "clear": "清除",
+      "clearTitle": "要移除出站白名单吗?",
+      "clearDescription": "{{app}} 将恢复为不受限的出站网络访问,可访问任意主机和端口,与配置此策略之前相同。这会改变运行中容器的实际网络行为,而不只是一项已保存的设置。",
+      "cancel": "取消",
+      "clearing": "正在清除...",
+      "clearAllowlist": "清除白名单",
+      "allowedHost": "允许的主机",
+      "removeRule": "删除规则",
+      "addRule": "添加规则",
+      "editNote": "无论此列表如何,DNS 查询和回环流量始终放行。部署或重启后,在出站 sidecar 挂载完成前,出站流量会短暂不受限。",
+      "saving": "正在保存...",
+      "save": "保存白名单",
+      "configuredNote": "无论此列表如何,DNS 查询和回环流量始终放行。",
+      "openNote": "此应用可访问任意主机和端口。可将其限制为明确的白名单,以控制其出站访问范围。",
+      "hostRequired": "必须填写主机",
+      "saved": "出站白名单已保存。",
+      "savedDescription": "协调器很快会挂载出站 sidecar 来执行该白名单。",
+      "saveFailed": "无法保存出站白名单。",
+      "removed": "出站限制已移除。",
+      "removedDescription": "{{app}} 现在拥有不受限的出站网络访问。",
+      "clearFailed": "无法清除出站策略。",
+      "status": {
+        "enforced": "已执行",
+        "notEnforced": "未执行",
+        "nothingRunning": "暂无正在运行的可保护对象",
+        "notConfigured": "未配置"
+      }
     }
   },
   "serviceMap": {

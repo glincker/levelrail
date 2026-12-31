@@ -1,0 +1,33 @@
+{
+  "failedDeployCause": "Letztes Deployment fehlgeschlagen: {{cause}}",
+  "failedDeploy": "Letztes Deployment fehlgeschlagen",
+  "seeFix": "Lösung ansehen",
+  "viewDeploy": "Deployment ansehen",
+  "unhealthy": "App ist fehlerhaft: {{cause}}",
+  "errorRate": "{{percent}} % der Anfragen schlagen fehl",
+  "openLogs": "Logs öffnen",
+  "notApplied_one": "{{count}} Änderung nicht angewendet",
+  "notApplied_other": "{{count}} Änderungen nicht angewendet",
+  "restartToApply": "Zum Anwenden neu starten",
+  "redeployToApply": "Zum Anwenden neu bereitstellen",
+  "envNotApplied": "Umgebungsänderungen nicht angewendet",
+  "noHealthCheck": "Kein Health-Check",
+  "usualPath": "{{path}} ist der übliche Pfad",
+  "setUpHealthCheck": "Health-Check einrichten",
+  "memoryNoLimit": "Speicher bei {{percent}} % ohne Limit",
+  "setLimit": "Limit festlegen",
+  "notPointing": "{{domain}} zeigt noch nicht hierher",
+  "checkDns": "DNS prüfen",
+  "newerImage": "Eine neuere Version dieses Images ist verfügbar",
+  "imageRange": "{{current}} auf {{latest}}",
+  "reviewUpdate": "Update prüfen",
+  "deployOnPush": "Bei jedem Push bereitstellen",
+  "noGitSource": "Keine Git-Quelle verbunden",
+  "connectGit": "Git verbinden",
+  "setup": {
+    "domain": "Domain verbinden",
+    "health": "Health-Check hinzufügen",
+    "git": "Git-Quelle verbinden",
+    "limits": "Ressourcenlimits festlegen"
+  }
+}

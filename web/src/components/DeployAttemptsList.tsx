@@ -131,14 +131,14 @@ export function DeployAttemptsList({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Deploy history</CardTitle>
+          <CardTitle>{t('deployHistory.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <EmptyState
             compact
             icon={<RocketGlassIcon className="size-6" />}
-            title="No deploys yet"
-            description="Deploy an existing image tag, or build one from a git source."
+            title={t('deployHistory.emptyTitle')}
+            description={t('deployHistory.emptyHint')}
             action={
               onDeploy ? (
                 <Button size="sm" onClick={onDeploy}>
@@ -206,7 +206,7 @@ export function DeployAttemptsList({
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle>Deploy history</CardTitle>
+        <CardTitle>{t('deployHistory.title')}</CardTitle>
         {onDeploy ? (
           <Button size="sm" onClick={onDeploy} className="ml-auto">
             <RocketGlassIcon className="size-5" data-icon="inline-start" />

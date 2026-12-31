@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { createFileRoute } from '@tanstack/react-router'
 import { deployAttemptsQueryOptions } from '../../../../queries/deployAttempts'
 import { DeploysTab } from '../../../../components/apps/tabs/DeploysTab'
@@ -35,10 +36,11 @@ function DeploysSection() {
 // DeployAttemptsList's own Card chrome so the skeleton doesn't jump when
 // real rows swap in.
 function DeploysSectionPending() {
+  const { t } = useTranslation('deploys')
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Deploy history</CardTitle>
+        <CardTitle>{t('indexPage.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4" aria-hidden="true">
         {Array.from({ length: 4 }, (_, i) => (

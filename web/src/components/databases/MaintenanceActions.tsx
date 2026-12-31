@@ -40,10 +40,11 @@ export function MaintenanceActions({
   const [confirming, setConfirming] = useState(false)
   const runs = useQuery({
     queryKey: ['database-maintenance', database] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ runs?: Run[] }>(base(database), {
         method: 'GET',
         fallbackMessage: 'list maintenance failed',
+        signal,
       }),
     refetchInterval: (q) =>
       q.state.data?.runs?.some((r) => r.state === 'running') ? POLL_MS : false,

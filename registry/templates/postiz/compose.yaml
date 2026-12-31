@@ -3,9 +3,9 @@ services:
     image: ghcr.io/gitroomhq/postiz-app:v2.23.0
     ports: ["5000:5000"]
     environment:
-      MAIN_URL: http://localhost:5000
-      FRONTEND_URL: http://localhost:5000
-      NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/api
+      MAIN_URL: ${SERVICE_URL_POSTIZ:-http://localhost:5000}
+      FRONTEND_URL: ${SERVICE_URL_POSTIZ:-http://localhost:5000}
+      NEXT_PUBLIC_BACKEND_URL: ${SERVICE_URL_POSTIZ:-http://localhost:5000}/api
       JWT_SECRET: $SERVICE_HEX_32_JWT
       DATABASE_URL: postgresql://postiz:$SERVICE_PASSWORD_DB@db:5432/postiz
       REDIS_URL: redis://redis:6379

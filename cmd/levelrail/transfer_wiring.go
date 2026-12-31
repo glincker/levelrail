@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -25,11 +24,6 @@ func transferOption(ctx context.Context, db *store.DB, metrics *telemetry.DB, lo
 	svc := &transfer.Service{Store: db, Metrics: metrics, LocalID: telemetry.LocalNodeID, Logger: logger}
 	settings := runtimesettings.New(db, os.LookupEnv)
 	svc.HistoryDays = func(ctx context.Context) int { return settings.Int(ctx, runtimesettings.KeyTransferHistoryDays) }
-	go func() {
-		err := footprint.Every(ctx, "transfer accounting", ticker.Safe(time.Minute*5, ticker.DefaultInterval), logger, svc.Tick)
-		if err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("transfer accounting stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "transfer accounting", ticker.Safe(time.Minute*5, ticker.DefaultInterval), logger, svc.Tick)
 	return api.WithTransfer(svc)
 }

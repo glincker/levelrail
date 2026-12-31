@@ -39,7 +39,7 @@ func MayStopFirst(desired *store.DesiredService) bool {
 	if desired.Replicas > 1 {
 		return false
 	}
-	if len(pinnedHostPorts(desired)) > 0 {
+	if len(pinnedHostPorts(desired)) > 0 || desired.Runtime.HasStaticAddress() {
 		return true
 	}
 	if desired.Runtime != nil && desired.Runtime.VolumeOverlap != nil && *desired.Runtime.VolumeOverlap {

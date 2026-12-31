@@ -16,7 +16,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/go-git/go-git/v5"
 	"gopkg.in/yaml.v3"
@@ -993,14 +992,12 @@ func stackIdemKey(flagVal string, lookup func(string) (string, bool), op string,
 	if flagVal != "" {
 		return flagVal
 	}
-	for _, run := range ciRunVars {
-		if v, _ := lookup(run.env); strings.TrimSpace(v) != "" {
-			return idempotencyKey(lookup, time.Now(), op, parts...)
-		}
+	if key := idempotencyKey(lookup, op, parts...); key != "" {
+		return key
 	}
 	var b [16]byte
 	if _, err := rand.Read(b[:]); err != nil {
-		return idempotencyKey(lookup, time.Now(), op, parts...)
+		return ""
 	}
 	return hex.EncodeToString(b[:])
 }

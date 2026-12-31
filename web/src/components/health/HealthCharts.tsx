@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -77,12 +78,19 @@ export function HealthCharts({
         {t('healthPage.charts.title')}
         <InfoTip>{t('healthPage.charts.tip')}</InfoTip>
       </h2>
-      {error ? (
+      {error instanceof ApiError && error.status === 501 ? (
         <p role="alert" className="text-sm text-muted-foreground">
-          {error instanceof ApiError && error.status === 501
-            ? error.message
-            : t('healthPage.charts.failed')}
+          {error.message}
         </p>
+      ) : error ? (
+        <LoadError
+          title={t('healthPage.charts.failed')}
+          error={error}
+          onRetry={() => {
+            void cpu.refetch()
+            void memory.refetch()
+          }}
+        />
       ) : null}
       <div className="grid items-start gap-3 lg:grid-cols-2">
         {error ? null : cpu.isPending || memory.isPending ? (

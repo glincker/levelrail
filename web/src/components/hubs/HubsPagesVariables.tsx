@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import {
   useMutation,
@@ -159,12 +160,23 @@ export function VariablesHub() {
             ) : null}
           </span>
         </div>
+        {projects.isError && !projects.data ? (
+          <LoadError
+            error={projects.error}
+            onRetry={() => void projects.refetch()}
+          />
+        ) : null}
         {gapsOnly ? null : (
           <section aria-labelledby="vars-org" className="space-y-2">
             <h2 id="vars-org" className="text-sm font-medium">
               {t('org.title')}
             </h2>
-            {orgList.length === 0 ? (
+            {orgs.isError && !orgs.data ? (
+              <LoadError
+                error={orgs.error}
+                onRetry={() => void orgs.refetch()}
+              />
+            ) : orgList.length === 0 ? (
               <EmptyState
                 compact
                 icon={<BracesGlassIcon className="size-6" />}

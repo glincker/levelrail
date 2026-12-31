@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbmask"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // DockerFunc runs one docker command with extra environment and an optional stdin, returning stdout.
@@ -86,7 +87,7 @@ var pullEngines = map[string]pullEngine{
 }
 
 var (
-	pullNameRE    = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$`)
+	pullNameRE    = lazyre.New(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$`)
 	pullVersionRE = regexp.MustCompile(`^[0-9][0-9a-zA-Z.-]{0,31}$`)
 	zstdMagic     = []byte{0x28, 0xb5, 0x2f, 0xfd}
 	ageMagic      = []byte("age-encryption.org")

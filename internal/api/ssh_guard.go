@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sshguard"
 	"github.com/glincker/levelrail/internal/store"
@@ -505,16 +506,13 @@ func (rt *Router) tickSSHGuard(ctx context.Context, id string) {
 
 // RunSSHGuard checks every guarded node on the configured interval until ctx ends.
 func (rt *Router) RunSSHGuard(ctx context.Context) {
-	for {
-		wait := rt.runtimeSettings.Duration(ctx, runtimesettings.KeySSHGuardInterval)
-		if wait <= 0 {
-			wait = time.Minute
+	every := func(ctx context.Context) time.Duration {
+		if wait := rt.runtimeSettings.Duration(ctx, runtimesettings.KeySSHGuardInterval); wait > 0 {
+			return wait
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(wait):
-		}
+		return time.Minute
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
 		// Resolve once for the whole tick, before any node lock.
 		_, _ = rt.sshGuardPeers(ctx)
 		var wg sync.WaitGroup
@@ -526,5 +524,5 @@ func (rt *Router) RunSSHGuard(ctx context.Context) {
 			}()
 		}
 		wg.Wait()
-	}
+	})
 }

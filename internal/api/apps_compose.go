@@ -262,6 +262,8 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: deploy compose: list previous services failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
+	// Server decided from the store: a running stack, or a pull request copy of one, is not refused.
+	file.TolerateUndeclaredNetworks = len(previousServices) > 0 || opts.preview != nil
 	// A preview's mail catcher is not in the file, so a redeploy must not prune it.
 	if opts.preview != nil {
 		previousServices = withoutPreviewMail(previousServices)

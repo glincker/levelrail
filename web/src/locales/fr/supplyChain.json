@@ -1,0 +1,37 @@
+{
+  "severity": {
+    "critical": "{{count}} critiques",
+    "high": "{{count}} élevées",
+    "medium": "{{count}} moyennes",
+    "low": "{{count}} faibles",
+    "unknown": "{{count}} inconnues"
+  },
+  "clean": "Aucune vulnérabilité connue",
+  "gate": {
+    "allow": "Autorisé",
+    "warn": "Publié avec un avertissement",
+    "block": "Bloqué, la version précédente reste en service",
+    "override": "Publié par dérogation d’un opérateur"
+  },
+  "noLicense": "{{count}} sans licence",
+  "noLicenseData": "Aucune donnée de licence",
+  "scanFailed": "La dernière analyse a échoué : {{error}}",
+  "unknownError": "erreur inconnue",
+  "notScanned": "Pas encore analysé.",
+  "fixedIn": "corrigé dans {{version}}",
+  "noFix": "pas encore de correctif",
+  "noSbom": "Aucune nomenclature logicielle n’a été enregistrée pour ce déploiement. Les SBOM sont produits pour les builds Dockerfile quand le serveur définit <code>APP_BUILD_ATTEST=true</code>.",
+  "loadError": "Impossible de charger la nomenclature logicielle.",
+  "serverOff": "L’analyse est désactivée sur ce serveur.",
+  "appOff": "Activez l’analyse dans les paramètres de déploiement pour analyser ce déploiement.",
+  "deploySettings": "Paramètres de déploiement",
+  "scanFinished": "Analyse terminée.",
+  "scanFailedTitle": "L’analyse a échoué.",
+  "packages": "Paquets",
+  "licenses": "Licences",
+  "provenance": "provenance enregistrée",
+  "scanning": "Analyse en cours",
+  "scanNow": "Analyser maintenant",
+  "about": "À propos de l’analyse",
+  "aboutBody": "Exécute le scanner dans un conteneur éphémère sur le SBOM de ce déploiement. La première analyse télécharge l’image du scanner et sa base de vulnérabilités, ce qui peut prendre quelques minutes."
+}

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -84,7 +85,9 @@ export default function FleetStatusDialog({
     >
       <div className="grid gap-3 text-sm">
         {plan.isPending ? <ListSkeleton rows={3} /> : null}
-        {failure ? (
+        {plan.isError ? (
+          <LoadError error={plan.error} onRetry={() => void plan.refetch()} />
+        ) : failure ? (
           <Alert variant="destructive">
             <AlertDescription>
               {t('plan.failed', { message: failure })}

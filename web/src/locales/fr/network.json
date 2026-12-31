@@ -194,6 +194,41 @@
       "early": "Enregistrer avant la fin de l'observation",
       "save": "Autoriser les hôtes cochés",
       "saved": "Liste d'autorisation enregistrée"
+    },
+    "card": {
+      "title": "Réseau sortant",
+      "guide": "Guide de la liste d’autorisation sortante",
+      "allowlistMode": "Mode liste d’autorisation",
+      "unrestricted": "Sortie non restreinte",
+      "editRules": "Modifier les règles",
+      "restrict": "Restreindre le trafic sortant",
+      "clear": "Effacer",
+      "clearTitle": "Supprimer la liste d’autorisation sortante ?",
+      "clearDescription": "{{app}} retrouvera un accès réseau sortant sans restriction, vers n’importe quel hôte et port, comme avant cette politique. Cela modifie le comportement réseau réel du conteneur en cours d’exécution, pas seulement un réglage enregistré.",
+      "cancel": "Annuler",
+      "clearing": "Suppression...",
+      "clearAllowlist": "Effacer la liste",
+      "allowedHost": "Hôte autorisé",
+      "removeRule": "Supprimer la règle",
+      "addRule": "Ajouter une règle",
+      "editNote": "Les requêtes DNS et le trafic loopback restent toujours ouverts, quelle que soit cette liste. Après un deploy ou un redémarrage, le trafic sortant est brièvement libre, le temps que le sidecar de sortie soit rattaché.",
+      "saving": "Enregistrement...",
+      "save": "Enregistrer la liste",
+      "configuredNote": "Les requêtes DNS et le trafic loopback restent toujours ouverts, quelle que soit cette liste.",
+      "openNote": "Cette application peut joindre n’importe quel hôte et port. Restreignez-la à une liste d’autorisation explicite pour limiter ses destinations.",
+      "hostRequired": "L’hôte est obligatoire",
+      "saved": "Liste d’autorisation sortante enregistrée.",
+      "savedDescription": "Le réconciliateur rattachera bientôt un sidecar de sortie pour l’appliquer.",
+      "saveFailed": "Impossible d’enregistrer la liste d’autorisation sortante.",
+      "removed": "Restriction de sortie supprimée.",
+      "removedDescription": "{{app}} dispose désormais d’un accès réseau sortant sans restriction.",
+      "clearFailed": "Impossible d’effacer la politique de sortie.",
+      "status": {
+        "enforced": "Appliquée",
+        "notEnforced": "Non appliquée",
+        "nothingRunning": "Rien à protéger en cours d’exécution",
+        "notConfigured": "Non configurée"
+      }
     }
   },
   "serviceMap": {

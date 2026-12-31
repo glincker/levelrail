@@ -48,6 +48,7 @@ export function RestoreHistoryTableView({
   error: Error | null
   renderRetry?: (backup: BackupHistoryRecord) => ReactNode
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const { t } = useTranslation('backups')
   const { t: tv } = useTranslation('restoreVerification')
   const columns = useMemo<ResponsiveColumn<RestoreHistoryRecord>[]>(
@@ -126,7 +127,7 @@ export function RestoreHistoryTableView({
     <div className="flex flex-col gap-2">
       {failure}
       <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-        Restores
+        {tp('more.restores')}
       </h3>
       <ResponsiveTable
         rows={history}

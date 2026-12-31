@@ -163,7 +163,8 @@
       "start": "启动已停止的应用",
       "stop": "停止应用",
       "pr_comment": "一条拉取请求评论"
-    }
+    },
+    "fullRef": "完整镜像引用"
   },
   "imageAutoUpdate": {
     "title": "镜像变化时更新",
@@ -1335,5 +1336,188 @@
   "specResult": {
     "failed": "失败",
     "started": "已开始"
+  },
+  "cancelDialog": {
+    "title": "取消此部署？",
+    "running": "停止正在进行的构建。当前承载流量的版本不受影响。",
+    "queued": "将此部署从队列中移除。",
+    "keep": "继续运行",
+    "toast": "部署已取消。",
+    "pending": "正在取消...",
+    "confirm": "取消部署"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "部署时从镜像仓库解析",
+      "AlreadyPinned": "部署的引用本身已带有该摘要",
+      "LocalBuild": "此部署所构建镜像的镜像 ID",
+      "PullFailedUsingCached": "无法访问镜像仓库，因此部署了本地缓存的镜像",
+      "Unresolved": "镜像仓库和本地缓存都没有该标签，节点会在启动容器时解析它"
+    },
+    "noDigest": "无摘要",
+    "unresolved": "未解析",
+    "cached": "缓存",
+    "serving": "服务中",
+    "mismatch": "镜像不一致",
+    "runningInstead": "正在运行 {{id}}，而非已部署的镜像",
+    "unknown": "未知"
+  },
+  "quickLinks": {
+    "logs": "日志",
+    "logsDesc": "实时与历史的容器输出",
+    "metrics": "指标",
+    "metricsDesc": "CPU、内存和网络使用情况",
+    "alerts": "告警",
+    "alertsDesc": "此应用的通知规则",
+    "history": "部署历史",
+    "historyDesc": "此应用的每次尝试"
+  },
+  "buildStrain": {
+    "title": "该节点持续处于高负载",
+    "detail": "构建和应用都运行在这一个节点上，因此繁重的构建会与承载流量的服务争抢资源。添加第二个节点以分担负载，然后在该节点的详情页将构建分配给它。",
+    "guide": "阅读构建路由指南"
+  },
+  "repoBar": {
+    "private": "私有仓库",
+    "select": "选择分支",
+    "search": "搜索分支...",
+    "change": "更改"
+  },
+  "deploymentNote": {
+    "blockedBy": "（被 <ref/> 阻塞）",
+    "canceled": "已取消",
+    "canceledBy": "由 {{name}} 取消",
+    "replacedBy": "已被 <ref/> 替换",
+    "supersededBy": "已被 <ref/> 取代。同一分支的较新部署在本次构建前替换了它。",
+    "queued": "排队中",
+    "queuedAt": "排队中 #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "部署分区"
+  },
+  "stages": {
+    "title": "部署阶段",
+    "status": {
+      "pending": "等待中",
+      "running": "运行中",
+      "done": "已完成",
+      "failed": "失败",
+      "skipped": "已跳过",
+      "unknown": "未知"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "截图",
+      "siteImage": "站点图片",
+      "card": "卡片"
+    },
+    "captureFailed": "无法开始预览截图。",
+    "alt": "部署 {{id}} 的预览",
+    "noPreview": "无预览",
+    "capturing": "截图中...",
+    "recapture": "重新截图"
+  },
+  "compareView": {
+    "from": "原版本",
+    "to": "目标版本",
+    "notTracked": "未跟踪：{{fields}}",
+    "rollbackTriggered": "已触发回滚。",
+    "redeploying": "正在重新部署 {{image}}。",
+    "running": "当前运行中",
+    "started": "开始于 {{date}}",
+    "rollingBack": "正在回滚...",
+    "rollbackTo": "回滚到此构建"
+  },
+  "specForm": {
+    "keyRequired": "服务键为必填项",
+    "imageRequired": "构建类型 \"image\" 需要填写镜像引用",
+    "composeRequired": "构建类型 \"compose\" 需要填写 Compose 文件路径",
+    "repoRequired": "仓库 URL 为必填项",
+    "refRequired": "分支、标签或提交为必填项",
+    "servicesRequired": "至少需要一个服务",
+    "duplicateKey": "服务键重复",
+    "title": "部署多个服务",
+    "intro": "将 app.yaml 风格的 services: 映射展开为独立构建，全部归属于此应用。",
+    "repoUrl": "仓库 URL",
+    "ref": "分支、标签或提交",
+    "imagePrefix": "镜像名称前缀（可选）",
+    "addService": "添加服务",
+    "deploying": "正在部署...",
+    "deploy": "部署服务",
+    "key": "服务键",
+    "buildType": "构建类型",
+    "port": "端口（可选）",
+    "removeService": "移除服务",
+    "imageRef": "镜像引用",
+    "domains": "域名（可选，逗号分隔）",
+    "placeholderNote": "上面的服务键只是占位符：此 compose 文件声明的每个服务都会成为此应用下的一个真实服务，使用文件中自身的名称、端口和域名。",
+    "composePath": "Compose 文件路径",
+    "dockerfilePath": "Dockerfile 路径（可选）",
+    "buildPath": "构建路径（可选）",
+    "triggered": "已为 app_id {{id}} 触发部署"
+  },
+  "strategyEditor": {
+    "replicasRequired": "副本数为必填项",
+    "replicasWhole": "副本数必须是整数",
+    "replicasMin": "副本数至少为 1",
+    "recreate": "重新创建",
+    "blueGreen": "蓝绿",
+    "rolling": "滚动",
+    "saved": "部署策略已保存。",
+    "title": "部署策略",
+    "intro": "新部署如何发布，以及保持运行的副本数量。",
+    "strategy": "策略",
+    "replicas": "副本",
+    "saving": "正在保存...",
+    "save": "保存部署策略"
+  },
+  "promotePlan": {
+    "untouched": "保持不变：{{list}}。值永远不会显示。",
+    "anyway": "仍然提升",
+    "freeze": "部署冻结",
+    "freezeActive": "冻结窗口正在生效。",
+    "override": "忽略冻结",
+    "reasonLabel": "忽略冻结的原因",
+    "reasonPlaceholder": "原因（记录在部署中）",
+    "applyEnv_other": "同时应用 {{count}} 项环境变量键变更"
+  },
+  "list": {
+    "loading": "正在加载部署",
+    "loadMoreFailed": "无法加载更多。",
+    "loadingShort": "加载中",
+    "retry": "重试",
+    "loadMore": "加载更多"
+  },
+  "comparePage": {
+    "emptyTitle": "未选择要比较的内容",
+    "emptyHint": "请在部署历史列表中选择两个部署（或一个部署加“与当前比较”）。",
+    "back": "返回部署历史",
+    "comparing": "正在比较部署"
+  },
+  "indexPage": {
+    "title": "部署历史"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "成功",
+      "failed": "失败",
+      "running": "运行中",
+      "held": "已暂缓(冻结)",
+      "awaiting_approval": "等待审批",
+      "superseded": "已被取代",
+      "queued": "排队中",
+      "canceled": "已取消",
+      "refused": "已拒绝",
+      "pending": "排队等待节点恢复"
+    },
+    "compareCurrent": "与当前版本比较",
+    "compareCurrentHint": "查看与线上发布的差异",
+    "noDigest": "未记录摘要:按镜像标签重新部署",
+    "cancelDeploy": "取消部署",
+    "cancelRunningHint": "停止构建,正在服务的发布不受影响",
+    "cancelQueuedHint": "将其从队列中移除",
+    "select": "选择 {{title}} 进行比较",
+    "moreActions": "{{title}} 的更多操作"
   }
 }

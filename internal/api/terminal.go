@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -145,6 +146,17 @@ func (rt *Router) handleAppTerminal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	sess, recording, ok := rt.recordTerminal(ctx, r, svc, state.ID, sess)
+	if !ok {
+		_ = sess.Close()
+		sendTerminalEvent(ctx, conn, terminalEvent{Type: "exit", Message: "session recording is required but could not start"})
+		_ = conn.Close(websocket.StatusInternalError, "recording could not start")
+		return
+	}
+	if recording {
+		sendTerminalEvent(ctx, conn, terminalEvent{Type: "recording"})
+	}
+
 	stopWatch := rt.watchAuthorization(r, AbilityRoot, appResourceFromPath, func() {
 		rt.logger.Warn("api: terminal: caller lost access, ending session", slog.String("name", name))
 		cancel()
@@ -159,8 +171,9 @@ func (rt *Router) handleAppTerminal(w http.ResponseWriter, r *http.Request) {
 // node, so it happens on every exit path, including the browser tab
 // simply disappearing.
 func (rt *Router) runTerminalSession(ctx context.Context, cancel context.CancelFunc, conn *websocket.Conn, sess docker.ExecSession, name string) {
+	closeSession := sync.OnceValue(sess.Close)
 	defer func() {
-		_ = sess.Close()
+		_ = closeSession()
 		_ = conn.CloseNow()
 	}()
 
@@ -179,6 +192,8 @@ func (rt *Router) runTerminalSession(ctx context.Context, cancel context.CancelF
 
 	select {
 	case err := <-outcome:
+		// Closed first: the websocket close handshake can wait on the client, and a recording ends here.
+		_ = closeSession()
 		rt.closeTerminal(ctx, conn, err)
 	case <-ctx.Done():
 	}

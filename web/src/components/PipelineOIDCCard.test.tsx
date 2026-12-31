@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { PipelineOIDCCard } from './PipelineOIDCCard'
 import type { PipelineOIDCInfo } from '../queries/pipelineOidc'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 let mockData: PipelineOIDCInfo | undefined
 

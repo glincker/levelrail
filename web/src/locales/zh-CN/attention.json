@@ -267,6 +267,29 @@
         "heartbeat": "心跳",
         "checks": "检查"
       }
+    },
+    "actions": {
+      "redeploying": "正在重新部署 {{app}}",
+      "rollingBack": "正在回滚 {{app}}",
+      "redeploy": "重新部署",
+      "rollback": "回滚",
+      "deploys": "部署",
+      "restartLabel": "重启 {{name}}",
+      "restarting": "正在重启 {{name}}",
+      "restartingShort": "正在重启...",
+      "restart": "重启",
+      "viewLogsFor": "查看 {{name}} 的日志",
+      "viewLogs": "查看日志",
+      "deploysFor": "{{name}} 的部署",
+      "openNodeLabel": "打开节点 {{id}}",
+      "openNode": "打开节点",
+      "openDomains": "打开域名",
+      "openSystemStatus": "打开系统状态"
+    },
+    "severity": {
+      "critical": "严重",
+      "warning": "警告",
+      "info": "信息"
     }
   },
   "history": {
@@ -309,5 +332,22 @@
     "approvedBody": "返回终端继续操作。",
     "deniedTitle": "已拒绝登录",
     "deniedBody": "命令行未登录。"
+  },
+  "deviceTable": {
+    "justNow": "刚刚",
+    "secondsAgo": "{{n}} 秒前",
+    "minutesAgo": "{{n}} 分钟前",
+    "hoursAgo": "{{n}} 小时前",
+    "expiring": "即将过期",
+    "seconds": "{{n}} 秒",
+    "minutes": "{{n}} 分钟",
+    "code": "代码",
+    "device": "设备",
+    "from": "来源",
+    "requested": "请求时间",
+    "expires": "过期时间",
+    "unknownDevice": "未知设备",
+    "denied": "已拒绝“{{name}}”的登录。",
+    "deny": "拒绝"
   }
 }

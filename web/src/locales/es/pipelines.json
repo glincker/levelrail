@@ -606,5 +606,143 @@
       "removed": "Eliminado",
       "same": "Sin cambios"
     }
+  },
+  "summaryTiles": {
+    "label": "Resumen de pipelines",
+    "running": "En ejecución",
+    "failed": "Fallidos (24 h)",
+    "waiting": "Esperando aprobación",
+    "success": "Tasa de éxito (24 h)"
+  },
+  "editor": {
+    "problems": "Problemas de validación",
+    "line": "línea {{line}}:",
+    "yaml": "YAML del pipeline",
+    "loadFailed": "No se pudo cargar el pipeline",
+    "retry": "Reintentar",
+    "saved": "Pipeline guardado.",
+    "editTitle": "Editar {{name}}",
+    "newTitle": "Nuevo pipeline",
+    "back": "Volver a los pipelines",
+    "nameLabel": "Nombre (por defecto, el del archivo)",
+    "valid": "Válido",
+    "jobs": ", {{jobs}} trabajos",
+    "checking": "Comprobando...",
+    "saving": "Guardando...",
+    "save": "Guardar pipeline"
+  },
+  "oidc": {
+    "body": "Los trabajos pueden emitir tokens OIDC para la federación con proveedores de nube (AWS IAM, GCP workload identity, Vault). Conecta esta URL JWKS a la política de confianza del proveedor.",
+    "guide": "Guía de configuración",
+    "copied": "Copiado",
+    "copy": "Copiar"
+  },
+  "overviewFilters": {
+    "running": "En ejecución",
+    "failed": "Fallido",
+    "succeeded": "Correcto",
+    "cancelled": "Cancelado",
+    "waiting_approval": "Requiere aprobación",
+    "held": "Retenido",
+    "status": "Estado",
+    "allStatuses": "Todos los estados",
+    "app": "Aplicación",
+    "allApps": "Todas las aplicaciones",
+    "trigger": "Disparador",
+    "allTriggers": "Todos los disparadores",
+    "name": "Nombre del pipeline"
+  },
+  "runGraph": {
+    "runs": "{{total}} ejecuciones",
+    "label": "Trabajos del pipeline y sus dependencias"
+  },
+  "runsTable": {
+    "run": "Ejecución",
+    "status": "Estado",
+    "trigger": "Disparador",
+    "by": " por {{actor}}",
+    "ref": "Ref",
+    "started": "Iniciado",
+    "duration": "Duración",
+    "forge": "Estado en el forge",
+    "empty": "Todavía no hay ejecuciones."
+  },
+  "syncBar": {
+    "connect": "Conecta un repositorio git para mantener los pipelines sincronizados con tu directorio de pipelines.",
+    "syncedFrom": "sincronizado desde {{sha}}",
+    "notSynced": "Aún sin sincronizar",
+    "truth": "El repositorio es la fuente de verdad",
+    "syncing": "Sincronizando...",
+    "syncNow": "Sincronizar ahora",
+    "result": "Resultado de la sincronización",
+    "noFiles": "No se encontraron archivos de pipeline en el repositorio."
+  },
+  "triggerFilters": {
+    "changed": "El YAML cambió durante la aplicación. Vuelve a aplicar.",
+    "applyFailed": "No se pudieron aplicar los filtros.",
+    "title": "Filtros de disparadores",
+    "split": "Los disparadores de push y pull request tienen filtros de rutas distintos. Edítalos en el YAML; aquí solo se aplica el interruptor de notificación de estado.",
+    "onlyFor": "Ejecutar solo ante cambios en",
+    "aboutPaths": "Acerca de paths",
+    "pathsHelp": "Un glob por línea, como src/** o **/*.go. La ejecución solo empieza cuando un archivo modificado coincide con al menos uno. Se aplica a los disparadores de push y pull request. Déjalo vacío para ejecutar con cualquier cambio.",
+    "skipWhen": "Omitir cuando solo cambien estos",
+    "aboutIgnore": "Acerca de paths_ignore",
+    "ignoreHelp": "Un glob por línea, como docs/** o **/*.md. Un cambio se omite cuando todos los archivos modificados coinciden. Úsalo para excluir archivos que un glob incluido capturaría.",
+    "report": "Notificar el estado al proveedor git",
+    "aboutReport": "Acerca de la notificación de estado",
+    "reportHelp": "Publica el estado de la ejecución (pending, success, failure) como estado de commit con enlace a la ejecución. Un fallo al publicar nunca hace fallar la ejecución. El servidor puede desactivarlo para todas las aplicaciones con APP_GIT_STATUS_ENABLED=false.",
+    "applying": "Aplicando...",
+    "apply": "Aplicar al YAML"
+  },
+  "triggerLog": {
+    "title": "Disparadores recientes",
+    "hint": "Qué pasó con los eventos git recientes, incluidos los que no iniciaron nada.",
+    "view": "Ver ejecución"
+  },
+  "panel": {
+    "enable": "Activar {{name}}",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar “{{name}}”?",
+    "deleteHint": "Esto elimina el pipeline y su historial de ejecuciones. No se puede deshacer.",
+    "cancel": "Cancelar",
+    "deleted": "Pipeline \"{{name}}\" eliminado.",
+    "deleting": "Eliminando...",
+    "deletePipeline": "Eliminar pipeline",
+    "repo": "repo {{sha}}",
+    "divergedTitle": "Editado después de la última sincronización. La siguiente conserva esta versión salvo que el repositorio sea la fuente de verdad.",
+    "diverged": "editado desde la sincronización",
+    "jobs": "{{total}} trabajos",
+    "neverRun": "nunca ejecutado",
+    "edit": "Editar",
+    "newPipeline": "Nuevo pipeline",
+    "title": "Pipelines",
+    "hint": "Prueba, compila y despliega con aprobaciones, trabajos en matriz y programaciones, definidos en YAML.",
+    "loadFailed": "No se pudieron cargar los pipelines",
+    "retry": "Reintentar",
+    "emptyTitle": "Todavía no hay pipelines",
+    "emptyHint": "Define disparadores, trabajos y pasos en YAML para ejecutar pruebas, compilar imágenes y desplegar esta aplicación.",
+    "history": "Historial de ejecuciones"
+  },
+  "status": {
+    "queued": "En cola",
+    "pending": "Pendiente",
+    "running": "En ejecución",
+    "waiting_approval": "Requiere aprobación",
+    "succeeded": "Correcto",
+    "failed": "Fallido",
+    "cancelled": "Cancelado",
+    "skipped": "Omitido",
+    "held": "Retenido"
+  },
+  "oidcRotate": {
+    "button": "Rotar clave de firma",
+    "title": "¿Rotar la clave de firma OIDC de los pipelines?",
+    "subtitle": "Genera una clave de firma nueva y la usa para todos los tokens a partir de ahora. La clave anterior no se elimina: sigue publicada en el JWKS durante 24 horas para que los tokens ya firmados y los proveedores de nube con el JWKS antiguo en caché sigan verificando. Solo pasado ese plazo desaparece del conjunto publicado.",
+    "result": "Clave nueva {{newKey}}. La clave anterior {{oldKey}} se retira el {{time}}.",
+    "cancel": "Cancelar",
+    "rotate": "Rotar clave",
+    "rotating": "Rotando...",
+    "toastTitle": "Clave de firma OIDC de los pipelines rotada.",
+    "toastDescription": "La clave anterior sigue publicada hasta el {{time}}."
   }
 }

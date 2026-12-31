@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
@@ -25,6 +26,11 @@ export function GitHubQuickConnect() {
   const queryClient = useQueryClient()
 
   const data = status.data
+  if (status.isError && !data) {
+    return (
+      <LoadError error={status.error} onRetry={() => void status.refetch()} />
+    )
+  }
   if (!data || (!data.available && data.connections.length === 0)) return null
 
   const result = poll.data?.status

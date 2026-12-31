@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -33,11 +32,6 @@ func hostConfigOption(ctx context.Context, db *store.DB, manager *secrets.Manage
 			}
 		},
 	}
-	go func() {
-		err := footprint.Every(ctx, "server config snapshots", ticker.Safe(15*time.Minute, ticker.DefaultInterval), logger, svc.Tick)
-		if err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("server config snapshot scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "server config snapshots", ticker.Safe(15*time.Minute, ticker.DefaultInterval), logger, svc.Tick)
 	return api.WithHostConfigBackups(svc)
 }

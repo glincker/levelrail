@@ -52,7 +52,7 @@ export function ReleaseLine({
             : ''}
         </span>
       ) : null}
-      <InfoTip label="Full image reference">
+      <InfoTip label={t('releaseLine.fullRef')}>
         <p className="break-all font-mono">{unpinnedImage(app.image)}</p>
         {digest ? (
           <p className="mt-1 break-all font-mono text-muted-foreground">

@@ -21,6 +21,14 @@ const (
 	envMaxUploadMB = "APP_VOLUME_FILE_MAX_UPLOAD_MB"
 	envListLimit   = "APP_VOLUME_FILE_LIST_LIMIT"
 
+	envFolderMaxMB      = "APP_VOLUME_FOLDER_MAX_MB"
+	envFolderMaxEntries = "APP_VOLUME_FOLDER_MAX_ENTRIES"
+	envFolderDownloads  = "APP_VOLUME_FOLDER_DOWNLOADS"
+
+	defaultFolderMaxMB      = 1024
+	defaultFolderMaxEntries = 10000
+	defaultFolderDownloads  = 4
+
 	defaultMaxUploadMB = 64
 	defaultListLimit   = 1000
 )
@@ -45,6 +53,21 @@ var (
 // MaxUploadBytes is the per-file upload cap from APP_VOLUME_FILE_MAX_UPLOAD_MB.
 func MaxUploadBytes() int64 {
 	return int64(envPositive(envMaxUploadMB, defaultMaxUploadMB)) << 20
+}
+
+// FolderMaxBytes caps the file bytes of one folder download, from APP_VOLUME_FOLDER_MAX_MB.
+func FolderMaxBytes() int64 {
+	return int64(envPositive(envFolderMaxMB, defaultFolderMaxMB)) << 20
+}
+
+// FolderMaxEntries caps the files and folders of one folder download, from APP_VOLUME_FOLDER_MAX_ENTRIES.
+func FolderMaxEntries() int {
+	return envPositive(envFolderMaxEntries, defaultFolderMaxEntries)
+}
+
+// FolderDownloads caps the folder downloads that run at once, from APP_VOLUME_FOLDER_DOWNLOADS.
+func FolderDownloads() int {
+	return envPositive(envFolderDownloads, defaultFolderDownloads)
 }
 
 // ListLimit is the per-directory entry cap from APP_VOLUME_FILE_LIST_LIMIT.

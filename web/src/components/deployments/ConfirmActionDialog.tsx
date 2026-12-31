@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -23,6 +24,7 @@ export function ConfirmActionDialog({
   onConfirm,
   onDismiss,
 }: ConfirmActionDialogProps) {
+  const { t } = useTranslation('panelCopy')
   const [schemaBlocked, setSchemaBlocked] = useState(false)
   const copy = action ? confirmCopy(action) : null
   return (
@@ -53,7 +55,7 @@ export function ConfirmActionDialog({
             )}
             <ModalFooter>
               <Button variant="outline" onClick={onDismiss} disabled={busy}>
-                Keep as is
+                {t('confirm.keep')}
               </Button>
               <Button
                 variant={copy.danger ? 'destructive' : 'default'}

@@ -411,7 +411,11 @@
       "duplicate": "O provedor enviou esta entrega duas vezes.",
       "buildOnly": "Este repositório só executa pipelines, nunca implanta.",
       "ciGate": "As verificações de CI obrigatórias não passaram."
-    }
+    },
+    "stripLabel": "Resultados recentes, do mais antigo ao mais novo",
+    "stripSummary": "Falhas: {{failed}} de {{total}}, da mais antiga à mais nova",
+    "stripOk": "Com sucesso, {{time}}",
+    "stripFailed": "Com falha, {{time}}"
   },
   "testGate": {
     "action": "Rodar testes antes dos deploys",
@@ -423,5 +427,37 @@
     "pullRequest": "Abrir um pull request com o arquivo",
     "gate": "Segurar deploys até o teste passar",
     "opened": "Pull request #{{number}} aberto"
+  },
+  "deployFilters": {
+    "title": "Filtros de implantação e relatório de status",
+    "aboutLabel": "Sobre os filtros de implantação",
+    "about": "Ignore implantações de pushes que só alteram arquivos que você não publica e escolha se o provedor git vê as implantações deste app.",
+    "description": "Os filtros de caminho se aplicam a pushes. Quando um push não traz a lista de arquivos, eles são lidos no provedor git; se falhar, o push é implantado mesmo assim.",
+    "pathsLabel": "Implantar apenas com mudanças em",
+    "pathsAboutLabel": "Sobre os caminhos de implantação",
+    "pathsAbout": "Um glob por linha, como src/** ou Dockerfile. Um push só é implantado quando um arquivo alterado corresponde a pelo menos um. Deixe vazio para implantar todos os pushes.",
+    "ignoreLabel": "Ignorar quando só estes mudarem",
+    "ignoreAboutLabel": "Sobre os caminhos ignorados",
+    "ignoreAbout": "Um glob por linha, como docs/** ou **/*.md. Um push é ignorado quando todos os arquivos alterados correspondem. O motivo aparece nas entregas do webhook.",
+    "reportSwitch": "Informar implantações e execuções de pipeline ao provedor git",
+    "reportLabel": "Informar ao provedor git",
+    "reportAboutLabel": "Sobre o relatório de status",
+    "reportAbout": "Publica os estados das execuções de pipeline como status de commit e, no GitHub, as implantações na Deployments API (production, ou preview para pull requests). O Azure DevOps também os mostra em pull requests abertos. Uma falha no envio nunca faz falhar uma implantação ou execução. O servidor pode desativar isso para todos os apps com APP_GIT_STATUS_ENABLED=false.",
+    "saved": "Configurações de implantação salvas.",
+    "saveError": "Não foi possível salvar as configurações de implantação.",
+    "saving": "Salvando...",
+    "save": "Salvar"
+  },
+  "rotate": {
+    "button": "Rotacionar segredo",
+    "newTitle": "Novo segredo do webhook",
+    "copyNow": "Copie agora e atualize o segredo nas configurações de webhook do repositório. Ele não será exibido novamente.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "done": "Concluído",
+    "confirmTitle": "Rotacionar o segredo do webhook?",
+    "cancel": "Cancelar",
+    "rotating": "Rotacionando...",
+    "rotated": "Segredo do webhook rotacionado."
   }
 }

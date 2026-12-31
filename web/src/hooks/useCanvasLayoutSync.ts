@@ -33,7 +33,7 @@ export function useCanvasLayoutSync(
 ): CanvasLayoutSync {
   const q = useQuery({
     queryKey: ['canvasLayout', projectId],
-    queryFn: () => fetchCanvasLayout(projectId),
+    queryFn: ({ signal }) => fetchCanvasLayout(projectId, signal),
     enabled,
     staleTime: 60_000,
     retry: false,

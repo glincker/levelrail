@@ -3,6 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FleetUtilizationSummary } from './FleetUtilizationSummary'
 import { createTestQueryClient } from '@/test/testQueryClient'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function stubStatus(status: number) {
   const fetchMock = vi.fn(() =>
@@ -35,9 +37,7 @@ describe('FleetUtilizationSummary', () => {
 
     await screen.findByText('Fleet utilization')
     const before = fetchMock.mock.calls.length
-    fireEvent.click(
-      screen.getByRole('button', { name: 'routeError.unreachable.retry' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await waitFor(() =>
       expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
     )

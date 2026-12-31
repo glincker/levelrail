@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
@@ -27,6 +28,15 @@ export function CommitterNotifyToggle({ appName }: { appName: string }) {
       }),
     invalidate: [key],
   })
+  if (query.isError && !query.data) {
+    return (
+      <LoadError
+        title={t('failed')}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
   if (!query.data) return null
   return (
     <div className="space-y-1 text-sm">

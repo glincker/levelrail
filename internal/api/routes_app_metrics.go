@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/metrics"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -226,20 +227,17 @@ func groupScraped(samples []store.AppMetricSample) []scrapedSeries {
 }
 
 // RunAppMetricsScraper scrapes every configured app on the interval from runtime settings.
-func (rt *Router) RunAppMetricsScraper(ctx context.Context) error {
+func (rt *Router) RunAppMetricsScraper(ctx context.Context) {
 	db := rt.appMetricsDB()
 	if db == nil || rt.runtimeSettings == nil {
-		return nil
+		return
 	}
-	for {
-		wait := max(rt.runtimeSettings.Duration(ctx, runtimesettings.KeyAppMetricsScrapeInterval), 15*time.Second)
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(wait):
-		}
+	every := func(ctx context.Context) time.Duration {
+		return max(rt.runtimeSettings.Duration(ctx, runtimesettings.KeyAppMetricsScrapeInterval), 15*time.Second)
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
 		rt.scrapeAppsOnce(ctx, db)
-	}
+	})
 }
 
 func (rt *Router) appMetricsLimits(ctx context.Context) metrics.Limits {

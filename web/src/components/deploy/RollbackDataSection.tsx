@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -353,7 +354,13 @@ export function SchemaChangedMark({
   status,
 }: Readonly<{ appName: string; deployId: string; status?: string }>) {
   const { t } = useTranslation('deployDetail')
-  const { data } = useRollbackData(appName, deployId, status === 'succeeded')
+  const query = useRollbackData(appName, deployId, status === 'succeeded')
+  const data = query.data
+  if (query.isError && !data) {
+    return (
+      <LoadError error={query.error} onRetry={() => void query.refetch()} />
+    )
+  }
   const changed = (data?.databases ?? []).filter(
     (d) => d.verdict === 'breaking' || d.verdict === 'additive',
   )

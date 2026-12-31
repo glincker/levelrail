@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Suspense, useEffect, useRef } from 'react'
 import { MessageCircleGlassIcon, RotateCwGlassIcon } from '@thesvg/ui-react'
 import { useAiChatSession } from '../hooks/useAiChatSession'
@@ -18,6 +19,7 @@ export function AiChatPanel({
 }: {
   onAssistantReply?: () => void
 }) {
+  const { t } = useTranslation('panelCopy')
   const {
     sessionId,
     messages,
@@ -65,7 +67,7 @@ export function AiChatPanel({
           onClick={startNewSession}
         >
           <RotateCwGlassIcon size="1.4em" />
-          New chat
+          {t('chat.newChat')}
         </Button>
       </div>
 
@@ -80,8 +82,8 @@ export function AiChatPanel({
       ) : messages.length === 0 ? (
         <EmptyState
           icon={<MessageCircleGlassIcon className="size-6" />}
-          title="Ask about your platform"
-          description="Logs, metrics, deploy history, and crashloop diagnosis are read automatically. Anything that changes state (deploy, rollback, restart) always waits for your approval first."
+          title={t('chat.emptyTitle')}
+          description={t('chat.emptyDescription')}
           className="flex-1"
         />
       ) : (

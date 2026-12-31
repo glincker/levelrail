@@ -129,5 +129,40 @@
     "noLines": "Nenhuma linha arquivada neste intervalo.",
     "saved": "Linhas salvas: {{count}}",
     "tooLarge": "Este intervalo é maior que {{size}}. Escolha um menor."
+  },
+  "archiveRuns": {
+    "allApps": "todos os apps",
+    "summary": "{{lines}} linhas, {{objects}} objetos, {{size}}",
+    "heading": "Despejar um intervalo agora",
+    "started": "Despejo iniciado.",
+    "destination": "Destino",
+    "from": "De",
+    "to": "Até",
+    "starting": "Iniciando...",
+    "dumpNow": "Despejar agora",
+    "recent": "Execuções de arquivamento recentes",
+    "none": "Ainda não há execuções de arquivamento."
+  },
+  "archivePolicy": {
+    "saved": "Política de arquivamento de logs salva.",
+    "destination": "Destino",
+    "chooseDestination": "Escolha um destino",
+    "shipEvery": "Enviar a cada",
+    "keepDays": "Manter por (dias)",
+    "forever": "0 mantém os objetos para sempre.",
+    "enabled": "Ativado",
+    "lastFailed": "A última execução falhou",
+    "lastSuccess": "Último arquivamento bem-sucedido: {{time}}",
+    "update": "Atualizar política",
+    "start": "Iniciar arquivamento",
+    "stop": "Parar arquivamento",
+    "removed": "Política de arquivamento de logs removida.",
+    "notConfigured": "O arquivamento de logs não está configurado neste servidor",
+    "loadError": "Não foi possível carregar as configurações de arquivamento de logs",
+    "setKey": "Defina APP_MASTER_KEY e reinicie o plano de controle para conectar o armazenamento de objetos.",
+    "unknownError": "Erro desconhecido",
+    "noDestination": "Ainda não há destino de armazenamento",
+    "connectBucket": "Conecte um bucket em Configurações, Destinos de armazenamento e depois arquive aqui os logs de {{scope}}.",
+    "schedule": "Agendamento de arquivamento de {{scope}}"
   }
 }

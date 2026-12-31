@@ -17,6 +17,8 @@
     "tunnelPage": "Tunnel status and routes"
   },
   "proxied": "Proxied through Cloudflare",
+  "proxiedTunnel": "A tunnel is always routed through Cloudflare.",
+  "proxiedManual": "No DNS record is written here, so there is nothing to proxy.",
   "proxiedTag": "proxied",
   "noGrant": "You need the Cloudflare DNS write grant (and tunnels write for tunnels) to do this.",
   "preview": "Preview",

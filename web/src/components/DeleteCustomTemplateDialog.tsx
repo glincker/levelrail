@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DialogControl } from './dialogControl'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -30,6 +31,7 @@ export function DeleteCustomTemplateDialog({
   name: string
   control?: DialogControl
 }) {
+  const { t } = useTranslation('templates')
   const [internalOpen, setInternalOpen] = useState(false)
   const open = control?.open ?? internalOpen
   const setOpen = (next: boolean) => {
@@ -58,7 +60,7 @@ export function DeleteCustomTemplateDialog({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Delete template "${name}"`}
+                aria-label={t('customDelete.ariaLabel', { name })}
               />
             }
           >
@@ -75,13 +77,9 @@ export function DeleteCustomTemplateDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete &ldquo;{name}&rdquo;?
+            {t('customDelete.title', { name })}
           </DialogTitle>
-          <DialogDescription>
-            Removes this template from the catalog. The app it was saved from,
-            and any apps already deployed from it, are unaffected. This cannot
-            be undone.
-          </DialogDescription>
+          <DialogDescription>{t('customDelete.body')}</DialogDescription>
         </ModalHeader>
         {deleteTemplate.isError ? (
           <Alert variant="destructive">
@@ -100,7 +98,7 @@ export function DeleteCustomTemplateDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('customDelete.cancel')}
           </Button>
           <Button
             type="button"
@@ -111,14 +109,16 @@ export function DeleteCustomTemplateDialog({
                 onSuccess: () => {
                   setOpen(false)
                   toast.add({
-                    title: `Template "${name}" deleted.`,
+                    title: t('customDelete.toast', { name }),
                     type: 'success',
                   })
                 },
               })
             }}
           >
-            {deleteTemplate.isPending ? 'Deleting...' : 'Delete'}
+            {deleteTemplate.isPending
+              ? t('customDelete.pending')
+              : t('customDelete.confirm')}
           </Button>
         </ModalFooter>
       </div>

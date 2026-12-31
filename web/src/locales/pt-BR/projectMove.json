@@ -87,6 +87,8 @@
     "current": "(atual)",
     "needProject": "Atribua o app a um projeto primeiro: ambientes pertencem a um projeto.",
     "noEnvironments": "Este projeto ainda não tem ambientes. Crie um na página do projeto.",
+    "goProjects": "Ir para projetos",
+    "addEnvironment": "Adicionar um ambiente",
     "protected": "Este ambiente é protegido. Salvar confirma a mudança de {{name}} para ele.",
     "cancel": "Cancelar",
     "save": "Salvar",

@@ -42,13 +42,14 @@ func monitorsUsage(prog string) string {
   %[1]s monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--sdk-check-ins] [--status-link]
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   %[1]s monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
+  %[1]s monitors create --from <id|name> --name N [any create flag]   copy a monitor; header values and step bodies are not copied
   %[1]s monitors test <target> | [any create flag]   run the check once without storing it; redirects are not followed
   %[1]s monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors import <export.json> [--dry-run] [--yes]
   %[1]s monitors rotate-token <id>
   %[1]s monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--clear-json-fields] [--clear-response-headers] [--status-link=true|false]
-  %[1]s monitors pause <id|name>
-  %[1]s monitors resume <id|name>
+  %[1]s monitors pause <id|name>|--all
+  %[1]s monitors resume <id|name>|--all
   %[1]s monitors list
   %[1]s monitors results <id|name> [--window 24h] [--limit N]
   %[1]s monitors delete <id|name>
@@ -65,7 +66,8 @@ edit (alias update) changes only the flags you give and keeps the history and th
 origin needs the headers again. --node or --location replaces where the check runs from,
 --node "" goes back to the control plane. The kind cannot change.
 
-pause stops probing a monitor without deleting its history; resume starts it again.
+pause stops probing a monitor without deleting its history; resume starts it again. resume --all
+resumes every paused monitor, including ones paused before a pause --all.
 
 --status-link opens a status page incident on the monitor's component while it is confirmed
 down and resolves it after recovery. It is off by default; --link-confirm and --link-recovery
@@ -223,7 +225,7 @@ func (f *monitorFlags) definition(kind *string, set map[string]bool) (apiclient.
 
 func monitorsCreateCommand() apiCmd {
 	var f monitorFlags
-	var kind, next string
+	var kind, next, from string
 	var flags *flag.FlagSet
 	return apiCmd{label: "monitors create", usage: monitorsUsage, optional: 1,
 		after: func(w io.Writer) {
@@ -235,10 +237,14 @@ func monitorsCreateCommand() apiCmd {
 			flags = fs
 			f.bind(fs)
 			fs.StringVar(&kind, "kind", "http", "http, api, tcp, heartbeat, tls, dns, ping or websocket")
+			fs.StringVar(&from, "from", "", "id or name of a monitor to copy; --name is required and other flags override")
 		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 			set := map[string]bool{}
 			flags.Visit(func(fl *flag.Flag) { set[fl.Name] = true })
+			if from != "" && len(pos) > 0 {
+				return nil, nil, newValidationError("pass a target or --from, not both")
+			}
 			if err := f.fromTarget(flags, pos, &kind, set); err != nil {
 				return nil, nil, err
 			}
@@ -253,7 +259,13 @@ func monitorsCreateCommand() apiCmd {
 			if f.name == "" {
 				return nil, nil, newValidationError("--name is required")
 			}
-			m, err := f.definition(&kind, set)
+			var m apiclient.Monitor
+			var err error
+			if from != "" {
+				m, next, err = f.copyDefinition(ctx, c, from, &kind, set)
+			} else {
+				m, err = f.definition(&kind, set)
+			}
 			if err != nil {
 				return nil, nil, err
 			}
@@ -636,8 +648,24 @@ func (f *monitorFlags) patchLink(ctx context.Context, c *Client, id string, set 
 }
 
 func monitorsEnabledCommand(verb string, enabled bool) apiCmd {
-	return apiCmd{label: "monitors " + verb, usage: monitorsUsage, args: 1,
+	var all bool
+	return apiCmd{label: "monitors " + verb, usage: monitorsUsage, optional: 1,
+		setup: func(fs *flag.FlagSet) {
+			fs.BoolVar(&all, "all", false, verb+" every monitor")
+		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			if all == (len(pos) == 1) {
+				return nil, nil, newValidationError("pass one monitor id or name, or --all")
+			}
+			if all {
+				data, done, err := setAllMonitors(ctx, c, verb, enabled)
+				return data, func(w io.Writer) {
+					_, _ = fmt.Fprintf(w, "%d monitors %sd\n", len(done), verb)
+					for _, name := range done {
+						_, _ = fmt.Fprintf(w, "  %s\n", name)
+					}
+				}, err
+			}
 			id, err := resolveMonitor(ctx, c, pos[0])
 			if err != nil {
 				return nil, nil, err

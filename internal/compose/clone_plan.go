@@ -71,6 +71,13 @@ func PlanClone(body []byte, from, to string, profiles []string, domain func(stri
 			plan.Domains = append(plan.Domains, CloneName{Service: key, From: d, To: domain(d)})
 		}
 	}
+	stripped, err := StripFixedNetworks(body)
+	if err != nil {
+		return plan, err
+	}
+	if !bytes.Equal(stripped, body) {
+		plan.Warnings = append(plan.Warnings, "fixed subnets and addresses are not copied, the source stack holds them")
+	}
 	sort.Slice(plan.Domains, func(i, j int) bool { return plan.Domains[i].Service < plan.Domains[j].Service })
 	slices.Sort(plan.Warnings)
 	return plan, nil
@@ -103,16 +110,20 @@ func RewriteDomains(body []byte, domain func(string) string) ([]byte, error) {
 		} else {
 			root.Content[i+1].Content = kept
 		}
-		var out bytes.Buffer
-		enc := yaml.NewEncoder(&out)
-		enc.SetIndent(2)
-		if err := enc.Encode(&doc); err != nil {
-			return nil, fmt.Errorf("compose: encode: %w", err)
-		}
-		if err := enc.Close(); err != nil {
-			return nil, fmt.Errorf("compose: encode: %w", err)
-		}
-		return out.Bytes(), nil
+		return encodeDocument(&doc)
 	}
 	return body, nil
+}
+
+func encodeDocument(doc *yaml.Node) ([]byte, error) {
+	var out bytes.Buffer
+	enc := yaml.NewEncoder(&out)
+	enc.SetIndent(2)
+	if err := enc.Encode(doc); err != nil {
+		return nil, fmt.Errorf("compose: encode: %w", err)
+	}
+	if err := enc.Close(); err != nil {
+		return nil, fmt.Errorf("compose: encode: %w", err)
+	}
+	return out.Bytes(), nil
 }

@@ -255,19 +255,34 @@ func isPlainS3(t apiclient.BackupTargetResource) bool {
 
 // addDatabaseByHand lists targets set apart from the dump schedule, which this command leaves alone.
 func addDatabaseByHand(ctx context.Context, client *Client, fromID string, dbs []apiclient.DatabaseResource, plan *movePlan) error {
-	for _, d := range dbs {
+	type handRead struct {
+		baseTarget, oplogTarget string
+		err                     error
+	}
+	reads := parallelMap(dbs, func(d apiclient.DatabaseResource) (r handRead) {
 		st, err := client.GetPITRStatus(ctx, d.Name)
 		if err != nil {
-			return fmt.Errorf("check base backup target of %q: %w", d.Name, err)
+			r.err = fmt.Errorf("check base backup target of %q: %w", d.Name, err)
+			return r
 		}
-		if st.BaseBackupTargetID == fromID {
-			plan.ByHand = append(plan.ByHand, "base backups of database "+d.Name)
-		}
+		r.baseTarget = st.BaseBackupTargetID
 		oplog, err := client.GetOplogCapture(ctx, d.Name)
 		if err != nil {
-			return fmt.Errorf("check oplog capture of %q: %w", d.Name, err)
+			r.err = fmt.Errorf("check oplog capture of %q: %w", d.Name, err)
+			return r
 		}
-		if oplog.TargetID == fromID {
+		r.oplogTarget = oplog.TargetID
+		return r
+	})
+	for i, d := range dbs {
+		// Any failed read aborts, so the partial plan is never used.
+		if reads[i].err != nil {
+			return reads[i].err
+		}
+		if reads[i].baseTarget == fromID {
+			plan.ByHand = append(plan.ByHand, "base backups of database "+d.Name)
+		}
+		if reads[i].oplogTarget == fromID {
 			plan.ByHand = append(plan.ByHand, "oplog capture of database "+d.Name)
 		}
 	}
@@ -294,8 +309,17 @@ func addComposeItems(ctx context.Context, client *Client, fromID string, plan *m
 		names = append(names, s.AppID)
 	}
 	slices.Sort(names)
-	for _, app := range slices.Compact(names) {
-		services, err := client.ListComposeDBServices(ctx, app)
+	type serviceRead struct {
+		services []apiclient.ComposeDBServiceResource
+		err      error
+	}
+	unique := slices.Compact(names)
+	reads := parallelMap(unique, func(app string) (r serviceRead) {
+		r.services, r.err = client.ListComposeDBServices(ctx, app)
+		return r
+	})
+	for i, app := range unique {
+		services, err := reads[i].services, reads[i].err
 		if moveStatusIs(err, http.StatusNotFound) {
 			continue
 		}

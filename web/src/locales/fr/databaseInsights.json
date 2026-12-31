@@ -1,0 +1,24 @@
+{
+  "report": {
+    "download": "Télécharger le rapport"
+  },
+  "schema": {
+    "markdown": "Exporter en Markdown",
+    "mermaid": "Exporter en Mermaid"
+  },
+  "estimate": {
+    "unknown": "Durée de restauration : inconnue, aucune restauration passée de cette base",
+    "seconds": "Les restaurations passées ont duré environ {{value}} s (médiane sur {{samples}})",
+    "minutes": "Les restaurations passées ont duré environ {{value}} min (médiane sur {{samples}})"
+  },
+  "days": {
+    "title": "Sauvegardes des 30 derniers jours",
+    "state": {
+      "succeeded": "Réussie",
+      "mixed": "Échecs partiels",
+      "failed": "Échecs seulement",
+      "running": "En cours",
+      "none": "Aucune exécution"
+    }
+  }
+}

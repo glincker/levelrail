@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
@@ -41,6 +42,15 @@ export function WeeklyRebuild({ appName }: { appName: string }) {
     invalidate: [key],
   })
   const data = schedule.data
+  if (schedule.isError && !schedule.data) {
+    return (
+      <LoadError
+        title={t('label')}
+        error={schedule.error}
+        onRetry={() => void schedule.refetch()}
+      />
+    )
+  }
   if (!data) return null
   return (
     <div className="space-y-1 text-sm">

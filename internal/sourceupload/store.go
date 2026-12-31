@@ -10,10 +10,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // ErrNotFound is returned when an upload is unknown or already expired.
@@ -23,8 +24,8 @@ var ErrNotFound = errors.New("sourceupload: upload not found")
 var ErrInvalidName = errors.New("sourceupload: invalid app name or hash")
 
 var (
-	hashPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	namePattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
+	hashPattern = lazyre.New(`^[0-9a-f]{64}$`)
+	namePattern = lazyre.New(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$`)
 )
 
 // ValidHash reports whether s is a lowercase hex sha256.

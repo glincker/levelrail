@@ -1247,6 +1247,10 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 	if slices.ContainsFunc(existing, pausedNow) {
 		return reconcile.Result{}, errPausedMidPass
 	}
+	// A refused network must not take the serving release down first.
+	if err := c.ensureUserNetworks(ctx, desired); err != nil {
+		return notReady("EnsureNetworkFailed", err), fmt.Errorf("application/%s: %w", c.serviceName, err)
+	}
 	stopped := func() {}
 	if anyRunning(existing) {
 		stopped = c.holdRequests(ctx)
@@ -1552,6 +1556,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			}
 			return failed(reason, fmt.Errorf("restart %q: %w", target, err))
 		}
+		if err := c.ensureUserNetworks(ctx, desired); err != nil {
+			return failed("EnsureNetworkFailed", fmt.Errorf("restart %q: %w", target, err))
+		}
 		if err := c.startContainer(ctx, state.ID); err != nil {
 			// EnsureNetwork just succeeded, so a Start failure here means
 			// this specific container is broken (a container whose first
@@ -1619,6 +1626,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			if err := c.connectReferencedDatabases(ctx, desired, NetworkName(c.networkPrefix, desired.AppID)); err != nil {
 				return replicaOutcome{reason: "DatabaseNetworkConnectFailed"}, err
 			}
+		}
+		if err := c.attachUserNetworks(ctx, desired, *state); err != nil {
+			return replicaOutcome{reason: "EnsureNetworkFailed"}, fmt.Errorf("%q: %w", target, err)
 		}
 		if err := c.connectExternalNetworks(ctx, desired, target); err != nil {
 			return replicaOutcome{reason: "DatabaseNetworkConnectFailed"}, err
@@ -2025,6 +2035,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if err := c.refuseRemoteNoNewPrivilegesOff(desired); err != nil {
 		return err
 	}
+	if err := c.ensureUserNetworks(ctx, desired); err != nil {
+		return fmt.Errorf("create %q: %w", name, err)
+	}
 	streamHosts, err := c.streamHostPorts(ctx, desired.Name)
 	if err != nil {
 		return fmt.Errorf("app streams: %w", err)
@@ -2050,6 +2063,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	}
 	if err := c.applyHostGrants(ctx, desired, &spec); err != nil {
 		return err
+	}
+	if spec.NetworkMode != "" && desired.Runtime != nil && len(desired.Runtime.Networks) > 0 {
+		return fmt.Errorf("create %q: networks cannot be combined with network mode %q", name, spec.NetworkMode)
 	}
 	streamPorts, err := c.streamPortBindings(ctx, desired.Name)
 	if err != nil {
@@ -2156,6 +2172,12 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 			slog.Warn("application: superseded container not removed", slog.String("container", name), slog.String("error", rerr.Error()))
 		}
 		return fmt.Errorf("start %q after create: %w", name, errSuperseded)
+	}
+	// Before the start, so the process never runs without its networks.
+	if err := c.attachUserNetworks(ctx, desired, docker.ContainerState{ID: id, Name: name}); err != nil {
+		stopWatch()
+		_ = c.removeContainer(ctx, id)
+		return fmt.Errorf("create %q: %w", name, err)
 	}
 	c.holdApplied(name, snap)
 	startSpan := tr.Begin(ctx, deploytrace.StepContainerStart, "starting "+name)

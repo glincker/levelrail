@@ -105,6 +105,7 @@ export function InviteMemberDialog({
   defaultOpen?: boolean
   onCreated?: (invite: CreateInviteResponse) => void
 }) {
+  const { t: tp } = useTranslation('panelCopy')
   const [open, setOpen] = useState(defaultOpen)
   const [created, setCreated] = useState<CreateInviteResponse | null>(null)
   const [batch, setBatch] = useState<InviteBatch | null>(null)
@@ -288,7 +289,9 @@ export function InviteMemberDialog({
                     )
                     return (
                       <Field>
-                        <FieldLabel htmlFor="invite-role">Role</FieldLabel>
+                        <FieldLabel htmlFor="invite-role">
+                          {tp('more.role')}
+                        </FieldLabel>
                         <Select
                           value={field.value}
                           onValueChange={field.onChange}

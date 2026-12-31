@@ -4,12 +4,12 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // TargetState is what the managed target already holds, read before the move.
@@ -62,7 +62,7 @@ func MissingRoles(policyRoles, targetRoles []string) []string {
 	return missing
 }
 
-var safeRoleRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_$.\-]{0,62}$`)
+var safeRoleRe = lazyre.New(`^[A-Za-z_][A-Za-z0-9_$.\-]{0,62}$`)
 
 // CreateRolesCommand creates each role NOLOGIN NOINHERIT when absent, so it is
 // safe to repeat. Names outside a conservative character set are refused

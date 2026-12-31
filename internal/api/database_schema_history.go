@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbschema"
 	"github.com/glincker/levelrail/internal/dbviewer"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -100,22 +101,19 @@ func schemaHistoryDialect(engine string) (dbviewer.Dialect, bool) {
 }
 
 // RunSchemaHistory reads managed PostgreSQL, MySQL and MariaDB schemas after deploys and on an interval, until ctx ends.
-func (rt *Router) RunSchemaHistory(ctx context.Context) error {
+func (rt *Router) RunSchemaHistory(ctx context.Context) {
 	st, ok := rt.databases.(SchemaHistoryStore)
 	if !ok || rt.execRuntime == nil {
-		return nil
+		return
 	}
-	for {
-		wait := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyDatabasesSchemaHistoryCheckSeconds)) * time.Second
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(wait):
-		}
+	every := func(ctx context.Context) time.Duration {
+		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyDatabasesSchemaHistoryCheckSeconds)) * time.Second
+	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
 		if err := rt.schemaHistoryPass(ctx, st, time.Now()); err != nil && ctx.Err() == nil {
 			rt.logger.Warn("api: schema history pass failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 func (rt *Router) schemaHistoryPass(ctx context.Context, st SchemaHistoryStore, now time.Time) error {

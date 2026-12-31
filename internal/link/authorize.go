@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/identity"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -64,7 +64,7 @@ type Decision struct {
 	NeedsApproval bool
 }
 
-var requestIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{16,64}$`)
+var requestIDPattern = lazyre.New(`^[A-Za-z0-9_-]{16,64}$`)
 
 // Authorize makes the final check on a peer request. Any store or audit failure refuses it.
 func (s *Service) Authorize(ctx context.Context, r Request) (Decision, error) {

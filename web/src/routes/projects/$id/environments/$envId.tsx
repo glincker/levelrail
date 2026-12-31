@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Suspense, lazy } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -70,6 +71,7 @@ export const Route = createFileRoute('/projects/$id/environments/$envId')({
 })
 
 function EnvironmentDetailPage() {
+  const { t } = useTranslation('panelCopy')
   const { id, envId } = Route.useParams()
   const navigate = useNavigate()
   const { data: project } = useProject(id)
@@ -82,13 +84,13 @@ function EnvironmentDetailPage() {
     return (
       <Alert variant="destructive">
         <AlertDescription>
-          <p>Environment not found in project &ldquo;{project.name}&rdquo;.</p>
+          <p>{t('env.notFound', { name: project.name })}</p>
           <Link
             to="/projects/$id"
             params={{ id }}
             className="mt-2 inline-block underline"
           >
-            Back to {project.name}
+            {t('env.backTo', { name: project.name })}
           </Link>
         </AlertDescription>
       </Alert>
@@ -123,7 +125,7 @@ function EnvironmentDetailPage() {
                 className="size-5"
                 data-icon="inline-start"
               />
-              Compare
+              {t('env.compare')}
             </Button>
           ) : null}
           <ProtectedEnvironmentToggle
@@ -163,7 +165,7 @@ function EnvironmentDetailPage() {
       {siblingEnvironments.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-medium text-muted-foreground">
-            Other environments
+            {t('env.others')}
           </span>
           {siblingEnvironments.map((sibling) => (
             <Link
@@ -212,12 +214,13 @@ function EnvironmentDetailPending() {
 }
 
 function EnvironmentDetailError({ error }: { error: unknown }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <Alert variant="destructive">
       <AlertDescription>
         <p>{routeErrorMessage(error)}</p>
         <Link to="/projects" className="mt-2 inline-block underline">
-          Back to projects
+          {t('env.backToProjects')}
         </Link>
       </AlertDescription>
     </Alert>

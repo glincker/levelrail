@@ -34,7 +34,9 @@ describe('useNameFree', () => {
       await vi.advanceTimersByTimeAsync(NAME_CHECK_DEBOUNCE_MS + 10)
     })
     await waitFor(() => expect(result.current).toBe(false))
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/apps/web')
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/apps/web', {
+      signal: expect.any(AbortSignal) as AbortSignal,
+    })
   })
 
   it('reports free on a 404', async () => {
@@ -46,6 +48,8 @@ describe('useNameFree', () => {
       await vi.advanceTimersByTimeAsync(NAME_CHECK_DEBOUNCE_MS + 10)
     })
     await waitFor(() => expect(result.current).toBe(true))
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/databases/db1')
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/databases/db1', {
+      signal: expect.any(AbortSignal) as AbortSignal,
+    })
   })
 })

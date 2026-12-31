@@ -105,6 +105,11 @@
     "require_egress_policy": {
       "title": "要求出站策略",
       "hint": "应用必须用允许列表限制出站流量。"
+    },
+    "refused_licenses": {
+      "title": "拒绝的许可证",
+      "hint": "以逗号分隔的 SPDX 标识符。需要镜像的 SBOM；没有 SBOM 的镜像会通过。",
+      "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
   "save": "保存策略",
@@ -251,5 +256,10 @@
     "submit": "放行",
     "days_one": "{{count}} 天",
     "days_other": "{{count}} 天"
+  },
+  "licenseFix": {
+    "allow": "限时放行",
+    "hint": "升级软件包并重新构建，或",
+    "askAdmin": "管理员可以限时放行此规则。"
   }
 }

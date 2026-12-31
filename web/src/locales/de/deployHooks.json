@@ -1,0 +1,21 @@
+{
+  "title": "Deployment-Hooks",
+  "description": "Shell-Befehle, die beim Deployment im Container laufen. Ein fehlgeschlagener Pre-Deploy-Hook verhindert die Umschaltung; ein fehlgeschlagener Post-Deploy-Hook wird gemeldet, setzt aber ein bereits gesundes Deployment nicht zurück.",
+  "pre": {
+    "label": "Befehl vor dem Deployment",
+    "help": "Läuft, bevor der neue Container Traffic erhält. Ein Exit-Code ungleich null blockiert das Deployment.",
+    "lastRun": "Letzter Lauf vor dem Deployment"
+  },
+  "post": {
+    "label": "Befehl nach dem Deployment",
+    "help": "Läuft, sobald der neue Container vollständig aktiv ist. Ein Exit-Code ungleich null wird gemeldet, macht das Deployment aber nie rückgängig.",
+    "lastRun": "Letzter Lauf nach dem Deployment"
+  },
+  "neverRun": "{{label}}: noch nie ausgeführt.",
+  "success": "erfolgreich",
+  "failed": "fehlgeschlagen (Exit {{code}})",
+  "ranAt": "um {{time}}",
+  "save": "Deployment-Hooks speichern",
+  "saving": "Wird gespeichert...",
+  "saved": "Deployment-Hooks gespeichert."
+}

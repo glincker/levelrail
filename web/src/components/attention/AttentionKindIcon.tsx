@@ -5,6 +5,9 @@ import {
   UnplugGlassIcon,
   RotateCcwGlassIcon,
   ShieldAlertGlassIcon,
+  ServerGlassIcon,
+  ArchiveGlassIcon,
+  DatabaseGlassIcon,
 } from '@thesvg/ui-react'
 import type { KindWithIcon } from '@/lib/attentionKindIcon'
 
@@ -17,6 +20,9 @@ const ICONS = {
   token_grace_sweep_failing: ShieldAlertGlassIcon,
   build_queue_paused: LayersGlassIcon,
   log_drain_missed: UnplugGlassIcon,
+  standby_unhealthy: ServerGlassIcon,
+  log_archive_failing: ArchiveGlassIcon,
+  backup_external_failing: DatabaseGlassIcon,
 } as const
 
 export function AttentionKindIcon({

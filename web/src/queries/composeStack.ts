@@ -100,17 +100,26 @@ export function useComposeRevision(appId: string, revision?: number) {
   })
 }
 
-export function useComposePreview(body: string, profiles: string[]) {
+export function useComposePreview(
+  body: string,
+  profiles: string[],
+  app?: string,
+) {
   const joined = profiles.join(',')
+  const params = new URLSearchParams()
+  if (joined) params.set('profiles', joined)
+  if (app) params.set('app', app)
+  const query = params.toString()
   return useQuery({
-    queryKey: composeKeys.preview(body, joined),
-    queryFn: () =>
+    queryKey: [...composeKeys.preview(body, joined), app ?? ''],
+    queryFn: ({ signal }) =>
       request<ComposePreview>(
-        `/api/v1/compose/preview${joined ? `?profiles=${encodeURIComponent(joined)}` : ''}`,
+        `/api/v1/compose/preview${query ? `?${query}` : ''}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'text/yaml' },
           body,
+          signal,
         },
         'preview compose failed',
       ),

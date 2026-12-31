@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -149,9 +150,13 @@ export function EnvironmentHoursCard({
       </CardHeader>
       <CardContent className="grid gap-3">
         {failure ? (
-          <p role="alert" className="text-sm text-destructive">
-            {failure.message}
-          </p>
+          <LoadError
+            error={failure}
+            onRetry={() => {
+              void schedules.refetch()
+              void databases.refetch()
+            }}
+          />
         ) : schedules.data && databases.data ? (
           <>
             <p className="text-sm break-words text-muted-foreground">

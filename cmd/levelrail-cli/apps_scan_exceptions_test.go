@@ -185,6 +185,7 @@ func TestSupplyChain_ProtectedContextGuardsMutations(t *testing.T) {
 	guarded := [][]string{
 		{"apps", "scan", "exceptions", "add", "web", "--cve", "x"},
 		{"apps", "scan", "exceptions", "remove", "web", "ex_1"},
+		{"apps", "scan", "exceptions", "import", "web", "vex.json"},
 		{"supply-chain", "gate", "set", "closed"},
 	}
 	for _, a := range guarded {

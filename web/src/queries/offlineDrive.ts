@@ -20,7 +20,8 @@ const options = { fallbackMessage: 'backup drive' }
 export function useOfflineDrive() {
   return useQuery({
     queryKey: KEY,
-    queryFn: () => apiRequest<OfflineDriveStatus>(BASE, options),
+    queryFn: ({ signal }) =>
+      apiRequest<OfflineDriveStatus>(BASE, { ...options, signal }),
     // Only an admin may read it; do not retry a refusal.
     retry: false,
   })

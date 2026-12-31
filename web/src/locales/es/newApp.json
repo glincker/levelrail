@@ -886,5 +886,26 @@
       "created": "Creada",
       "failed": "Error"
     }
+  },
+  "cloneDialog": {
+    "copied": "Se copia",
+    "notCopied": "No se copia",
+    "copyData": "Copiar datos de volúmenes ({{volumes}})",
+    "copyDataHelp": "El clon arranca cuando termina la copia. Una app en ejecución puede copiarse a mitad de una escritura; detenla antes para una copia coherente.",
+    "copySecrets_one": "Copiar {{count}} valor secreto",
+    "copySecrets_other": "Copiar {{count}} valores secretos",
+    "copySecretsHelp": "Se vuelven a cifrar para el clon y nunca se muestran. Desactivado por defecto: se copian los nombres y los valores quedan vacíos.",
+    "deriveDomains": "Derivar nuevos dominios de {{domains}}",
+    "deriveHelp": "Añade el nombre de la nueva app a la primera etiqueta. Desactivado por defecto: el clon empieza sin dominios.",
+    "nameRequired": "El nombre es obligatorio",
+    "cloned": "App \"{{name}}\" clonada como \"{{newName}}\".",
+    "clone": "Clonar",
+    "title": "Clonar \"{{name}}\"",
+    "description": "Copia la configuración de la app en una nueva. Clonar nunca inicia un despliegue, así que las aprobaciones y ventanas de congelación se aplican al desplegar el clon por primera vez.",
+    "newName": "Nombre de la nueva app",
+    "newNamePlaceholder": "p. ej. web-staging",
+    "cancel": "Cancelar",
+    "cloning": "Clonando...",
+    "cloneApp": "Clonar app"
   }
 }

@@ -3,6 +3,8 @@ package diagnose
 import (
 	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 var (
@@ -10,7 +12,7 @@ var (
 	envHintFlagRe   = regexp.MustCompile(`(?:^|\s)-e\s+([A-Z][A-Z0-9_]{2,})=(.*)$`)
 	envHintAcceptRe = regexp.MustCompile(`(?i)please accept\b.*\b(?:eula|licen[cs]e|terms)\b`)
 	envHintURLRe    = regexp.MustCompile(`https?://[^\s'"<>]+`)
-	envHintValueRe  = regexp.MustCompile(`^[A-Za-z0-9._:/-]{1,64}$`)
+	envHintValueRe  = lazyre.New(`^[A-Za-z0-9._:/-]{1,64}$`)
 )
 
 const envHintWindow = 3

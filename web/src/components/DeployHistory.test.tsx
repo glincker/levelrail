@@ -118,19 +118,21 @@ describe('deploy history strip', () => {
   ) {
     return (
       <AllI18n>
-        <DeployHistoryStrip
-          appName="web"
-          summary={summary}
-          kind="all"
-          onKind={vi.fn()}
-          filtersOpen={false}
-          onToggleFilters={vi.fn()}
-          compareSearch={compareSearch}
-          selectedCount={selectedCount}
-          onPreselect={vi.fn()}
-          onRollbackLastGood={vi.fn()}
-          rollbackBlocked={false}
-        />
+        <QueryClientProvider client={createTestQueryClient()}>
+          <DeployHistoryStrip
+            appName="web"
+            summary={summary}
+            kind="all"
+            onKind={vi.fn()}
+            filtersOpen={false}
+            onToggleFilters={vi.fn()}
+            compareSearch={compareSearch}
+            selectedCount={selectedCount}
+            onPreselect={vi.fn()}
+            onRollbackLastGood={vi.fn()}
+            rollbackBlocked={false}
+          />
+        </QueryClientProvider>
       </AllI18n>
     )
   }

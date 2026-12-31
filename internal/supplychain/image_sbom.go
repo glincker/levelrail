@@ -7,15 +7,15 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
-var imageRefPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,511}$`)
+var imageRefPattern = lazyre.New(`^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,511}$`)
 
 // ErrImageSBOMTooLarge means the generated document hit the size cap.
 var ErrImageSBOMTooLarge = errors.New("supplychain: image sbom exceeds the size limit")

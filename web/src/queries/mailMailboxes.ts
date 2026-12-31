@@ -78,6 +78,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
@@ -85,6 +86,7 @@ async function send<T>(
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
+    signal,
   })
   if (!res.ok) {
     const err = (await res.json().catch(() => null)) as {

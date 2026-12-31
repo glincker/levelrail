@@ -353,6 +353,14 @@ A database backup much smaller than the earlier ones is marked with a percentage
 
 The restore drill history has an **Export CSV** button.
 
+### Coverage days and restore estimate
+
+Both are beta and have not been tested on a live server.
+
+A database's Overview page shows the last 30 days of backups, one mark per day, so a day without a successful backup is easy to spot. From the CLI, `levelrail-cli databases backup-days <database>` lists succeeded, failed and running backups per day. It takes `--days` (up to 366) and `--timezone`.
+
+The restore dialog and `levelrail-cli databases restore-estimate <database>` show how long a restore is likely to take. The figure is the median of past successful restores of that database, so it reads `unknown` until one has succeeded.
+
 ### Empty volume backups
 
 A volume backup that held no files is marked **Empty, no files**, and there is nothing to restore from it. Restore an older backup instead.
@@ -479,6 +487,8 @@ Starting a drill needs the rights of every item: booting an app also needs `root
 | `DELETE` | `/api/v1/databases/{name}/backups/{historyId}` | `write:sensitive` |
 | `PUT` | `/api/v1/databases/{name}/backup-schedule` | `write:sensitive` |
 | `DELETE` | `/api/v1/databases/{name}/backup-schedule` | `write:sensitive` |
+| `GET` | `/api/v1/databases/{name}/backup-days` | `read` |
+| `GET` | `/api/v1/databases/{name}/restore-estimate` | `read` |
 | `GET` | `/api/v1/backups/health` | `read` |
 | `GET` | `/api/v1/backups/coverage` | `read` |
 | `POST` | `/api/v1/backups/protect-all` | `write:sensitive` |

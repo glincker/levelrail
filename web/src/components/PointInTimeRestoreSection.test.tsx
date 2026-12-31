@@ -47,6 +47,19 @@ describe('PointInTimeRestoreSection', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
+  it('scrolls to the card when the link targets it', () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    window.location.hash = '#point-in-time'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    )
+    renderWithClient(<PointInTimeRestoreSection database={makeDatabase()} />)
+    expect(scroll).toHaveBeenCalled()
+    window.location.hash = ''
+  })
+
   it('shows an Enable button and the going-forward-only caveat when PITR is not enabled', async () => {
     vi.stubGlobal(
       'fetch',

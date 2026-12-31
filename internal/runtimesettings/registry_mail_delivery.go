@@ -2,10 +2,11 @@ package runtimesettings
 
 import (
 	"fmt"
-	"regexp"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var blockListName = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
+var blockListName = lazyre.New(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 
 // Keys for the mail delivery view, its checks and its watch.
 const (

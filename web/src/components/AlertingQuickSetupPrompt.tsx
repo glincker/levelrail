@@ -27,6 +27,7 @@ import { CreateNotificationChannelDialog } from './CreateNotificationChannelDial
 import { CHANNEL_KIND_LABEL } from './notificationChannelKind'
 import type { AlertRuleKind, CreateAlertRuleRequest } from '../types/alerts'
 import { labelOf } from '@/lib/labelOf'
+import { NoChannelsLink } from '@/components/NoChannelsLink'
 
 const DISMISSED_STORAGE_KEY = 'dashboard-alerting-quick-setup-dismissed'
 
@@ -184,14 +185,18 @@ export function AlertingQuickSetupPrompt({
       <AlertTitle>{t('alertUi:quickSetup.title')}</AlertTitle>
       <AlertDescription>
         {t('alertUi:quickSetup.intro')}{' '}
-        {channels.length === 0
-          ? t('alertUi:quickSetup.connectFirst')
-          : t('alertUi:quickSetup.enableThrough', {
-              target:
-                channels.length > 1
-                  ? t('alertUi:quickSetup.channelBelow')
-                  : channels[0]?.name,
-            })}
+        {channels.length === 0 ? (
+          <>
+            {t('alertUi:quickSetup.connectFirst')} <NoChannelsLink />
+          </>
+        ) : (
+          t('alertUi:quickSetup.enableThrough', {
+            target:
+              channels.length > 1
+                ? t('alertUi:quickSetup.channelBelow')
+                : channels[0]?.name,
+          })
+        )}
       </AlertDescription>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {channels.length === 0 ? (

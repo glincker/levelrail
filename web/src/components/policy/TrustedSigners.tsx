@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +21,8 @@ type AddMode = 'key' | 'keyless'
 
 export function TrustedSigners({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation('deployPolicies')
-  const { data } = useQuery(trustedSignersQueryOptions())
+  const trusted = useQuery(trustedSignersQueryOptions())
+  const data = trusted.data
   const add = useAddTrustedSigner()
   const remove = useRemoveTrustedSigner()
   const test = useTestTrustedSigners()
@@ -167,6 +169,12 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
           {t('trusted.add')}
         </Button>
       </div>
+      {trusted.isError && !data ? (
+        <LoadError
+          error={trusted.error}
+          onRetry={() => void trusted.refetch()}
+        />
+      ) : null}
       {add.error ? (
         <Banner variant="critical" title={add.error.message} />
       ) : null}

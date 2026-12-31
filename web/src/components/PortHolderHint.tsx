@@ -31,11 +31,12 @@ function Holder({ port, savedPort, nodeId, appName }: Readonly<HintProps>) {
     queryKey: ['preflight', 'host-port', nodeId ?? '', appName ?? '', n],
     enabled: ask,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<PreflightReport>('/api/v1/preflight', {
         method: 'POST',
         body: { name: appName, node_id: nodeId, host_port: n },
         fallbackMessage: 'preflight failed',
+        signal,
       }),
   })
   const check = query.data?.checks.find((c) => c.id === 'host_port')

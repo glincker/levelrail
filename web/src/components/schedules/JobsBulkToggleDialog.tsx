@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useBlocker } from '@tanstack/react-router'
@@ -341,10 +342,16 @@ export function JobsBulkToggleDialog({
               {t('bulk.reading')}
             </p>
           ) : null}
-          {read.isError || problem ? (
+          {read.isError && !problem ? (
+            <LoadError
+              title={t('bulk.readFailed', { message: read.error.message })}
+              error={read.error}
+              onRetry={() => void read.refetch()}
+            />
+          ) : problem ? (
             <p role="alert" className="break-all text-destructive">
               {t('bulk.readFailed', {
-                message: problem ?? read.error?.message,
+                message: problem,
               })}
             </p>
           ) : null}

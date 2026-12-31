@@ -8,7 +8,7 @@ import {
   ShieldCheckGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,7 @@ import { PreviewRemovalRetry } from './PreviewRemovalRetry'
 import { PreviewRowTools } from './PreviewRowTools'
 import { PreviewStateBadge } from './PreviewStateBadge'
 import { PrCommentCommandsSetting } from './PrCommentCommandsSetting'
+import { PreviewBulkClose } from './PreviewBulkClose'
 import { PreviewPrEnvEditor } from './PreviewPrEnvEditor'
 import { useGitSource } from '../queries/gitSources'
 import {
@@ -110,6 +111,7 @@ function EphemeralDatabaseRow({
 }: {
   database: PreviewEphemeralDatabase
 }) {
+  const { t } = useTranslation('previews')
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1.5">
       <div className="flex min-w-0 items-center gap-2">
@@ -127,7 +129,7 @@ function EphemeralDatabaseRow({
       <div className="flex items-center gap-2">
         {database.status === 'teardown_failed' ? (
           <Badge variant="destructive" className="rounded-full text-xs">
-            Teardown failed
+            {t('card.teardownFailed')}
           </Badge>
         ) : (
           <Badge
@@ -152,6 +154,7 @@ function DatabaseIsolationRow({
 }: {
   isolation: PreviewDatabaseIsolation
 }) {
+  const { t } = useTranslation('previews')
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1.5">
       <div className="flex min-w-0 items-center gap-2">
@@ -165,12 +168,10 @@ function DatabaseIsolationRow({
           className="truncate font-mono text-xs text-foreground"
         />
         <span className="text-xs text-muted-foreground">
-          role {isolation.role_name}
+          {t('card.role', { name: isolation.role_name })}
         </span>
-        <InfoTip label="About database isolation">
-          A dedicated Postgres role or Redis ACL user scoped to this preview, on
-          the same database as production. Its generated password is stored
-          encrypted and is never shown or logged in plaintext.
+        <InfoTip label={t('card.isolationTipLabel')}>
+          {t('card.isolationTip')}
         </InfoTip>
       </div>
       <Badge
@@ -180,8 +181,8 @@ function DatabaseIsolationRow({
         className="rounded-full text-xs"
       >
         {isolation.status === 'teardown_failed'
-          ? 'Teardown failed'
-          : 'Isolated'}
+          ? t('card.teardownFailed')
+          : t('card.isolated')}
       </Badge>
     </li>
   )
@@ -207,15 +208,13 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
     setPreviewEnabled.mutate(next, {
       onSuccess: () => {
         toast.add({
-          title: next
-            ? 'Preview environments enabled.'
-            : 'Preview environments disabled.',
+          title: next ? t('card.enabledToast') : t('card.disabledToast'),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not update preview environments.',
+          title: t('card.updateError'),
           description: error.message,
           type: 'error',
         })
@@ -228,14 +227,14 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
       onSuccess: () => {
         toast.add({
           title: next
-            ? 'PR comments and status checks enabled.'
-            : 'PR comments and status checks disabled.',
+            ? t('card.commentsEnabledToast')
+            : t('card.commentsDisabledToast'),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not update PR comments and status checks.',
+          title: t('card.commentsError'),
           description: error.message,
           type: 'error',
         })
@@ -311,7 +310,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <GitPullRequestGlassIcon className="size-5 text-muted-foreground" />
-            Preview environments
+            {t('card.title')}
           </CardTitle>
           {hasStale ? (
             <ConfirmAction
@@ -342,11 +341,11 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-foreground">Enabled</p>
+            <p className="text-sm font-medium text-foreground">
+              {t('card.enabled')}
+            </p>
             <p className="text-sm text-muted-foreground">
-              {connected
-                ? "Deploy an independent preview for every pull request opened against this app's repo, torn down automatically when the pull request closes."
-                : 'Connect a git source above first: a preview has nothing to build from otherwise.'}
+              {connected ? t('card.enabledHint') : t('card.connectFirst')}
             </p>
           </div>
           <Switch
@@ -355,7 +354,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
             disabled={
               !connected || setPreviewEnabled.isPending || gitSource.isLoading
             }
-            aria-label="Preview environments enabled"
+            aria-label={t('card.enabledAria')}
           />
         </div>
 
@@ -363,21 +362,17 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-foreground">
-                PR comments and status checks
+                {t('card.comments')}
               </p>
               <p className="text-sm text-muted-foreground">
-                Keep one comment on the pull request up to date (building, ready
-                with the URL, failed, removed) and set a commit status, using
-                the connected GitHub App, GitLab OAuth application, Bitbucket
-                OAuth consumer, Gitea OAuth2 application or Azure DevOps token.
-                Also explains why a fork pull request was not deployed.
+                {t('card.commentsHint')}
               </p>
             </div>
             <Switch
               checked={postPRComments}
               onCheckedChange={togglePostPRComments}
               disabled={setPostPRComments.isPending || gitSource.isLoading}
-              aria-label="Preview environment PR comments and status checks enabled"
+              aria-label={t('card.commentsAria')}
             />
           </div>
         ) : null}
@@ -385,10 +380,14 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
         <PrCommentCommandsSetting appName={app.name} />
 
         {enabled ? (
+          <PreviewBulkClose appName={app.name} previews={previews.data ?? []} />
+        ) : null}
+
+        {enabled ? (
           previews.isLoading ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <LevelrailLoader size="row" decorative />
-              Loading previews...
+              {t('card.loading')}
             </p>
           ) : previews.data && previews.data.length > 0 ? (
             <ul className="divide-y divide-border">
@@ -409,7 +408,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                             className="size-4.5"
                             aria-hidden="true"
                           />
-                          Fork
+                          {t('card.fork')}
                         </Badge>
                       ) : null}
                       {preview.domain ? (
@@ -424,7 +423,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                             className="size-4.5"
                             aria-hidden="true"
                           />
-                          Stale
+                          {t('card.stale')}
                         </Badge>
                       ) : null}
                     </div>
@@ -454,8 +453,13 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                     ) : null}
                     {preview.expires_at ? (
                       <p className="text-xs text-muted-foreground">
-                        Expires <RelativeTime at={preview.expires_at} live /> if
-                        nothing changes
+                        <Trans
+                          t={t}
+                          i18nKey="card.expires"
+                          components={{
+                            when: <RelativeTime at={preview.expires_at} live />,
+                          }}
+                        />
                       </p>
                     ) : null}
                     {preview.status_reason &&
@@ -572,10 +576,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              No active previews. Open a pull request against the connected repo
-              to deploy one.
-            </p>
+            <p className="text-sm text-muted-foreground">{t('card.empty')}</p>
           )
         ) : null}
       </CardContent>

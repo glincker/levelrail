@@ -160,5 +160,12 @@
       "stability": "Contrôle de stabilité",
       "drain": "Vidage des anciens conteneurs"
     }
+  },
+  "drawerActions": {
+    "rollback": "Revenir à cette version",
+    "cancel": "Annuler",
+    "promote": "Promouvoir",
+    "redeploy": "Redéployer",
+    "compare": "Comparer"
   }
 }

@@ -31,9 +31,9 @@ func maintenanceRange(start, end string, duration time.Duration) (from, until ti
 	return from, from.Add(duration), nil
 }
 
-// createMaintenance sends a key, so a retry after a lost answer finds the first window.
+// createMaintenance sends a key in CI, so a re-run job finds the first window.
 func createMaintenance(ctx context.Context, c *Client, lookupEnv func(string) (string, bool), req apiclient.ScheduledMaintenanceRequest) (apiclient.ScheduledMaintenanceResource, error) {
-	key := idempotencyKey(lookupEnv, time.Now(), "maintenance create", req.Title, req.Message, req.Scope, req.Target,
+	key := idempotencyKey(lookupEnv, "maintenance create", req.Title, req.Message, req.Scope, req.Target,
 		req.StartsAt.UTC().Format(time.RFC3339), req.EndsAt.UTC().Format(time.RFC3339),
 		fmt.Sprint(req.Freeze, req.SilenceAlerts, req.AnnounceLeadMins))
 	return c.CreateScheduledMaintenance(apiclient.WithIdempotencyKey(ctx, key), req)
@@ -61,7 +61,7 @@ func maintenanceStartCommand(lookupEnv func(string) (string, bool)) apiCmd {
 			if length <= 0 {
 				return nil, nil, newValidationError("--for must be a positive duration such as 1h")
 			}
-			// A whole minute start keeps a repeat of the same command on the same idempotency key.
+			// A whole minute start keeps a CI re-run in the same minute on the same idempotency key.
 			from := time.Now().UTC().Truncate(time.Minute)
 			w, err := createMaintenance(ctx, c, lookupEnv, apiclient.ScheduledMaintenanceRequest{
 				Title: title, Message: message, Scope: scope, Target: target, StartsAt: from, EndsAt: from.Add(length),

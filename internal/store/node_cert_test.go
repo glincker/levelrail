@@ -137,7 +137,7 @@ func TestReenrollNodeCert_ClearsRevocationAndPrevious(t *testing.T) {
 	if err := db.RevokeNodeCert(ctx, "n1", now); err != nil {
 		t.Fatalf("RevokeNodeCert() error = %v", err)
 	}
-	if err := db.ReenrollNodeCert(ctx, "n1", NodeCert{Fingerprint: "fp9", Serial: "s9", NotAfter: now.Add(90 * 24 * time.Hour), KeyOrigin: CertKeyOriginAgent}, now); err != nil {
+	if err := db.ReenrollNodeCert(ctx, "n1", NodeCert{Fingerprint: "fp9", Serial: "s9", NotAfter: now.Add(90 * 24 * time.Hour), KeyOrigin: CertKeyOriginAgent, TokenIssuedAt: now.Add(time.Minute)}, now); err != nil {
 		t.Fatalf("ReenrollNodeCert() error = %v", err)
 	}
 	n, _ := db.GetNode(ctx, "n1")
@@ -149,6 +149,29 @@ func TestReenrollNodeCert_ClearsRevocationAndPrevious(t *testing.T) {
 	}
 	if err := db.ReenrollNodeCert(ctx, "missing", NodeCert{Fingerprint: "x"}, now); !errors.Is(err, ErrNodeNotFound) {
 		t.Errorf("missing node err = %v, want ErrNodeNotFound", err)
+	}
+}
+
+func TestRevokeNodeCert_ExpiresReenrollTokens(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	now := time.Date(2026, 9, 25, 12, 0, 0, 0, time.UTC)
+	saveCertNode(t, db, now.Add(time.Hour))
+	issued := now.Add(-time.Minute)
+	if err := db.SaveNodeJoinToken(ctx, NodeJoinToken{ID: "t1", TokenHash: "h1", CreatedAt: issued, ExpiresAt: now.Add(time.Hour), Purpose: NodeJoinTokenPurposeReenroll, NodeID: "n1"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.RevokeNodeCert(ctx, "n1", now); err != nil {
+		t.Fatal(err)
+	}
+	tok, err := db.GetNodeJoinTokenByHash(ctx, "h1")
+	if err != nil || tok.ExpiresAt.After(now) {
+		t.Fatalf("token after revoke = %+v, %v; want expired", tok, err)
+	}
+	// A redemption that raced the revoke still loses.
+	err = db.ReenrollNodeCert(ctx, "n1", NodeCert{Fingerprint: "fp2", NotAfter: now, TokenIssuedAt: issued}, now)
+	if !errors.Is(err, ErrNodeCertRevoked) {
+		t.Fatalf("ReenrollNodeCert() error = %v, want ErrNodeCertRevoked", err)
 	}
 }
 

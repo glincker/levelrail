@@ -70,15 +70,15 @@ export function DrawerActions({
 }: DrawerActionsProps) {
   const { t } = useTranslation('deployEvents')
   const rows: { label: string; reason: string }[] = [
-    { label: 'Roll back to this', reason: rollbackReason(d) },
-    { label: 'Cancel', reason: cancelReason(d) },
-    { label: 'Promote', reason: promoteReason(d, hasProject) },
+    { label: t('drawerActions.rollback'), reason: rollbackReason(d) },
+    { label: t('drawerActions.cancel'), reason: cancelReason(d) },
+    { label: t('drawerActions.promote'), reason: promoteReason(d, hasProject) },
   ].filter((r) => r.reason !== '')
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         <ActionButton
-          label="Redeploy"
+          label={t('drawerActions.redeploy')}
           keyHint="r"
           icon={<RefreshCwGlassIcon size="1.4em" aria-hidden="true" />}
           reason={redeployReason(d)}
@@ -87,7 +87,7 @@ export function DrawerActions({
           }}
         />
         <ActionButton
-          label="Roll back to this"
+          label={t('drawerActions.rollback')}
           keyHint="b"
           icon={<UndoGlassIcon size="1.4em" aria-hidden="true" />}
           reason={rollbackReason(d)}
@@ -108,7 +108,7 @@ export function DrawerActions({
           }
         >
           <GitCompareGlassIcon size="1.4em" aria-hidden="true" />
-          Compare
+          {t('drawerActions.compare')}
         </Button>
         <ComparePreviousLink appName={d.app} deployId={d.id} />
         <Button
@@ -121,13 +121,13 @@ export function DrawerActions({
           {t('open')}
         </Button>
         <ActionButton
-          label="Promote"
+          label={t('drawerActions.promote')}
           icon={<RocketGlassIcon size="1.4em" aria-hidden="true" />}
           reason={promoteReason(d, hasProject)}
           onClick={onPromote}
         />
         <ActionButton
-          label="Cancel"
+          label={t('drawerActions.cancel')}
           keyHint="c"
           icon={<CircleStopGlassIcon size="1.4em" aria-hidden="true" />}
           reason={cancelReason(d)}

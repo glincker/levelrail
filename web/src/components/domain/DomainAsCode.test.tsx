@@ -59,6 +59,7 @@ describe('DomainAsCode', () => {
     ).toBeEnabled()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/export?app=web&domain=app.example.com',
+      { signal: expect.any(AbortSignal) as AbortSignal },
     )
   })
 

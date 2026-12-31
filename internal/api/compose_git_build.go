@@ -267,11 +267,13 @@ func (rt *Router) pinBuiltImages(ctx context.Context, services []store.DesiredSe
 		}
 		res, ok := built[svc.Image]
 		if !ok && rt.deployAttempts != nil {
-			attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
+			err := rt.walkDeployAttempts(ctx, svc.Name, func(a store.DeployAttempt) bool {
+				res, ok = builtResolution([]store.DeployAttempt{a}, svc.Image)
+				return ok
+			})
 			if err != nil {
 				return nil, fmt.Errorf("list deploy attempts of %q: %w", svc.Name, err)
 			}
-			res, ok = builtResolution(attempts, svc.Image)
 		}
 		if !ok {
 			continue

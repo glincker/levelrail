@@ -10,7 +10,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { apiRequest } from '../lib/apiRequest'
+import { getPlainEnv, offerEnvReload, putPlainEnv } from './sharedEnvRevision'
 import { organizationKeys } from './organizations'
 
 export function organizationEnvQueryKey(id: string) {
@@ -21,9 +21,10 @@ export async function fetchOrganizationEnv(
   id: string,
   signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  return apiRequest<Record<string, string>>(
+  return getPlainEnv(
     `/api/v1/organizations/${encodeURIComponent(id)}/env`,
-    { fallbackMessage: 'fetch organization env failed', signal },
+    'fetch organization env failed',
+    signal,
   )
 }
 
@@ -42,13 +43,10 @@ export async function setOrganizationEnv(
   id: string,
   vars: Record<string, string>,
 ): Promise<Record<string, string>> {
-  return apiRequest<Record<string, string>>(
+  return putPlainEnv(
     `/api/v1/organizations/${encodeURIComponent(id)}/env`,
-    {
-      method: 'PUT',
-      body: vars,
-      fallbackMessage: 'set organization env failed',
-    },
+    vars,
+    'set organization env failed',
   )
 }
 
@@ -59,6 +57,9 @@ export function useSetOrganizationEnv(id: string) {
     mutationFn: (vars: Record<string, string>) => setOrganizationEnv(id, vars),
     onSuccess: (updated) => {
       queryClient.setQueryData(organizationEnvQueryKey(id), updated)
+    },
+    onError: (error) => {
+      offerEnvReload(error, queryClient, organizationEnvQueryKey(id))
     },
   })
 }

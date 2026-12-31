@@ -132,7 +132,7 @@ func (c *Controller) applyAsleepPolicies(ctx context.Context, wake []ingress.Wak
 				Limits:                limits,
 			}
 			_, basic := access.basicAuth[host]
-			open := !basic && domainWAFConfig(access.waf[host]) == nil && r.AuthGate == nil && !guarded[r.App] && abuseErr == nil && !unreadable[host]
+			open := !basic && domainWAFConfig(access.waf[host]) == nil && r.AuthGate == nil && r.AppKey == nil && !guarded[r.App] && abuseErr == nil && !unreadable[host]
 			if open && p.Cache != nil && p.Cache.Enabled {
 				own.CachePolicy = rp
 			} else {

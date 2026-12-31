@@ -406,7 +406,11 @@
       "duplicate": "Der Anbieter hat diese Zustellung zweimal gesendet.",
       "buildOnly": "Dieses Repository führt nur Pipelines aus und deployt nie.",
       "ciGate": "Erforderliche CI-Prüfungen waren nicht erfolgreich."
-    }
+    },
+    "stripLabel": "Letzte Ergebnisse, älteste zuerst",
+    "stripSummary": "Fehlgeschlagen: {{failed}} von {{total}}, älteste zuerst",
+    "stripOk": "Erfolgreich, {{time}}",
+    "stripFailed": "Fehlgeschlagen, {{time}}"
   },
   "testGate": {
     "action": "Tests vor Deployments ausführen",
@@ -418,5 +422,37 @@
     "pullRequest": "Pull Request mit der Datei öffnen",
     "gate": "Deployments bis zum Testerfolg anhalten",
     "opened": "Pull Request #{{number}} geöffnet"
+  },
+  "deployFilters": {
+    "title": "Deployment-Filter und Statusmeldungen",
+    "aboutLabel": "Über Deployment-Filter",
+    "about": "Überspringen Sie Deployments für Pushes, die nur nicht ausgelieferte Dateien ändern, und legen Sie fest, ob der Git-Anbieter die Deployments dieser App sieht.",
+    "description": "Pfadfilter gelten für Pushes. Enthält ein Push keine Dateiliste, werden die geänderten Dateien beim Git-Anbieter gelesen; schlägt das fehl, wird trotzdem deployt.",
+    "pathsLabel": "Nur deployen bei Änderungen an",
+    "pathsAboutLabel": "Über Deployment-Pfade",
+    "pathsAbout": "Ein Glob pro Zeile, z. B. src/** oder Dockerfile. Ein Push wird nur deployt, wenn eine geänderte Datei mindestens einem entspricht. Leer lassen, um jeden Push zu deployen.",
+    "ignoreLabel": "Überspringen, wenn nur diese sich ändern",
+    "ignoreAboutLabel": "Über ignorierte Pfade",
+    "ignoreAbout": "Ein Glob pro Zeile, z. B. docs/** oder **/*.md. Ein Push wird übersprungen, wenn jede geänderte Datei passt. Der Grund steht in den Webhook-Zustellungen.",
+    "reportSwitch": "Deployments und Pipeline-Läufe an den Git-Anbieter melden",
+    "reportLabel": "An den Git-Anbieter melden",
+    "reportAboutLabel": "Über Statusmeldungen",
+    "reportAbout": "Meldet Pipeline-Zustände als Commit-Status und auf GitHub Deployments an die Deployments API (production, bei Pull Requests preview). Azure DevOps zeigt sie auch an offenen Pull Requests. Eine fehlgeschlagene Meldung lässt nie ein Deployment oder einen Lauf scheitern. Der Server kann dies mit APP_GIT_STATUS_ENABLED=false für alle Apps abschalten.",
+    "saved": "Deployment-Einstellungen gespeichert.",
+    "saveError": "Deployment-Einstellungen konnten nicht gespeichert werden.",
+    "saving": "Wird gespeichert...",
+    "save": "Speichern"
+  },
+  "rotate": {
+    "button": "Secret rotieren",
+    "newTitle": "Neues Webhook-Secret",
+    "copyNow": "Kopieren Sie es jetzt und aktualisieren Sie das Secret in den Webhook-Einstellungen des Repositorys. Es wird nicht erneut angezeigt.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig",
+    "confirmTitle": "Webhook-Secret rotieren?",
+    "cancel": "Abbrechen",
+    "rotating": "Wird rotiert...",
+    "rotated": "Webhook-Secret rotiert."
   }
 }

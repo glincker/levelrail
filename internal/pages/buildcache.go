@@ -6,11 +6,12 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
-var siteNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+var siteNameRe = lazyre.New(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 // CacheKey derives a cache key from lockfile contents, so a changed lockfile starts a fresh cache.
 func CacheKey(lockfiles ...[]byte) string {

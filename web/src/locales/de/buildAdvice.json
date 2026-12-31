@@ -1,0 +1,78 @@
+{
+  "stage": {
+    "build": "Build",
+    "rollout": "Rollout",
+    "readiness": "Bereitschaft",
+    "healthCheck": "Health-Check",
+    "cutover": "Umschaltung",
+    "cleanup": "Aufräumen"
+  },
+  "detail": {
+    "prebuilt": "Vorgefertigtes Image, kein Build-Schritt ausgeführt.",
+    "buildFailed": "Der Build schlug fehl, bevor der Rollout starten konnte.",
+    "notTracked": "Für frühere Versuche nicht erfasst: Der Abgleichstatus zeigt nur den aktuellen Zustand der App.",
+    "neverHealthy": "Der neue Container hat den Health-Check nie bestanden."
+  },
+  "hints": {
+    "npm-registry-auth": {
+      "title": "Paket-Registry hat die Zugangsdaten abgelehnt",
+      "hint": "Fügen Sie die Anmeldung unter Paket-Registries in den Registry-Zugangsdaten hinzu oder aktualisieren Sie sie und stellen Sie erneut bereit."
+    },
+    "npm-dependency-not-found": {
+      "title": "Eine Abhängigkeit konnte nicht aufgelöst werden",
+      "hint": "Prüfen Sie Paketname und Version in package.json und ob eine private Registry erreichbar ist."
+    },
+    "pip-dependency-not-found": {
+      "title": "Eine Python-Abhängigkeit konnte nicht aufgelöst werden",
+      "hint": "Prüfen Sie Paketname und Versionsangabe und ob die konfigurierte Index-URL erreichbar ist."
+    },
+    "node-heap-oom": {
+      "title": "Dem Build ging der Speicher aus",
+      "hint": "Der Build-Prozess hat den verfügbaren Speicher aufgebraucht. Erhöhen Sie den Speicher des Build-Knotens oder verschlanken Sie einen speicherintensiven Schritt."
+    },
+    "go-runtime-oom": {
+      "title": "Dem Build ging der Speicher aus",
+      "hint": "Der Go-Build hat den verfügbaren Speicher aufgebraucht. Erhöhen Sie den Speicher des Build-Knotens."
+    },
+    "disk-space": {
+      "title": "Auf dem Build-Knoten ist der Speicherplatz voll",
+      "hint": "Schaffen Sie Platz auf dem Build-Knoten oder verkleinern Sie Build-Cache oder Kontext."
+    },
+    "registry-auth": {
+      "title": "Container-Registry hat die Zugangsdaten abgelehnt",
+      "hint": "Prüfen Sie die Registry-Zugangsdaten dieser App und ob das Token Pull-Rechte (für Pushes auch Schreibrechte) hat."
+    },
+    "image-not-found": {
+      "title": "Image oder Tag nicht gefunden",
+      "hint": "Prüfen Sie, ob Image-Name und Tag in der Registry existieren (Tippfehler in einer FROM-Zeile oder nie gepushtes Tag)."
+    },
+    "dockerfile-path": {
+      "title": "Dockerfile oder Build-Kontext nicht gefunden",
+      "hint": "Prüfen Sie Dockerfile-Pfad und Build-Kontext in app.yaml (Pfade sind relativ zum Repo-Stamm)."
+    },
+    "oom-killed": {
+      "title": "Container wurde wegen Speichermangels beendet",
+      "hint": "Erhöhen Sie das Speicherlimit in app.yaml (resources.memory) oder senken Sie den Speicherbedarf beim Start."
+    },
+    "missing-env-var": {
+      "title": "Eine erforderliche Umgebungsvariable fehlt",
+      "hint": "Fügen Sie die Variable auf der Seite Environment hinzu (oder markieren Sie sie in app.yaml als erforderlich) und stellen Sie erneut bereit."
+    },
+    "port-mismatch": {
+      "title": "Port stimmt nicht überein",
+      "hint": "Stellen Sie sicher, dass die App auf dem in app.yaml angegebenen Port lauscht (auf 0.0.0.0, nicht 127.0.0.1) und ihn sonst nichts belegt."
+    },
+    "health-check-timeout": {
+      "title": "Health-Check nie bestanden",
+      "hint": "Prüfen Sie, ob der Readiness-Pfad nach dem Start schnell 2xx liefert, und erhöhen Sie das Timeout, wenn die App langsam startet."
+    },
+    "dependency-install": {
+      "title": "Installation der Abhängigkeiten fehlgeschlagen",
+      "hint": "Prüfen Sie Lockfile und Paketversionen und ob der Build-Knoten die Paket-Registry erreicht."
+    },
+    "permission-denied": {
+      "title": "Ein Build-Schritt hatte einen Berechtigungsfehler",
+      "hint": "Prüfen Sie Dateibesitz und Berechtigungen sowie USER-Anweisungen im Dockerfile."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import type { DeployAttempt } from '../types/deployAttempt'
 
 export type HealthWindowKind = 'failed_deploy' | 'crashloop'
@@ -51,6 +52,15 @@ export function positionOf(t: number, from: number, to: number): number {
   return Math.min(1, Math.max(0, (t - from) / (to - from)))
 }
 
+// The namespace union is too deep for the typed t(), so call it untyped.
+function label(key: string, options: Record<string, unknown>): string {
+  const t = i18n.t as unknown as (
+    k: string,
+    o: Record<string, unknown>,
+  ) => string
+  return t.call(i18n, `statePlaceholders:healthTimeline.${key}`, options)
+}
+
 export function formatTimelineTime(t: number): string {
   return new Date(t).toLocaleString(undefined, {
     month: 'short',
@@ -61,14 +71,14 @@ export function formatTimelineTime(t: number): string {
 }
 
 function deployLabel(a: DeployAttempt, t: number): string {
-  let what = 'Deploy succeeded'
+  let status = 'succeeded'
   if (a.status === 'failed') {
-    what = 'Failed deploy'
+    status = 'failed'
   } else if (a.status === 'running') {
-    what = 'Deploy running'
+    status = 'running'
   }
   const sha = a.commit_sha ? ` (${a.commit_sha.slice(0, 7)})` : ''
-  return `${what}${sha} at ${formatTimelineTime(t)}`
+  return label(`marker.${status}`, { sha, time: formatTimelineTime(t) })
 }
 
 export function buildDeployMarkers(
@@ -116,13 +126,15 @@ export function bucketRestarts(
     .sort((a, b) => a[0] - b[0])
     .map(([idx, count]) => {
       const t = from + idx * width + width / 2
-      const noun = count === 1 ? 'restart' : 'restarts'
       return {
         key: `restart-${idx}`,
         t,
         pos: positionOf(t, from, to),
         count,
-        label: `${count} container ${noun} around ${formatTimelineTime(t)}`,
+        label: label('restartAround', {
+          count,
+          time: formatTimelineTime(t),
+        }),
       }
     })
 }
@@ -154,7 +166,10 @@ export function failedDeployWindows(
       kind: 'failed_deploy',
       startPos: positionOf(start, from, to),
       endPos: positionOf(end, from, to),
-      label: `Failed deploy ${a.id.slice(0, 8)} at ${formatTimelineTime(start)}`,
+      label: label('failedWindow', {
+        id: a.id.slice(0, 8),
+        time: formatTimelineTime(start),
+      }),
     })
   }
   return out
@@ -181,7 +196,10 @@ export function crashloopWindows(
         kind: 'crashloop',
         startPos: positionOf(first, from, to),
         endPos: positionOf(last, from, to),
-        label: `Crashloop: ${cluster.length} restarts from ${formatTimelineTime(first)}`,
+        label: label('crashloop', {
+          restarts: cluster.length,
+          time: formatTimelineTime(first),
+        }),
       })
     }
     cluster = []

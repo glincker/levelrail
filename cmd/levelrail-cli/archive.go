@@ -15,6 +15,7 @@ func archiveUsage(prog string) string {
   %[1]s archive ls [flags]                       list archive bundles and the live row counts
   %[1]s archive create [--kind K] [--older-than DAYS]   archive cold rows now (no kind runs the whole policy)
   %[1]s archive restore <id> [flags]             put a bundle's rows back into the live tables
+  %[1]s archive browse <id> --table T [flags]    read rows from a bundle without restoring it
   %[1]s archive verify <id> [flags]              check hash and restore into a scratch database (exit 1 if not ok)
   %[1]s archive download <id> [--out FILE]       save a bundle (zstd compressed NDJSON)
   %[1]s archive delete <id> [flags]              delete one bundle
@@ -56,6 +57,8 @@ func runArchive(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runArchiveLs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runArchiveCreate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "browse":
+		return runArchiveBrowse(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":
 		return runArchiveByID(prog, "restore", args[1:], stdout, stderr, lookupEnv)
 	case "verify":

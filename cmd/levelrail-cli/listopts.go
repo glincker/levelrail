@@ -75,11 +75,39 @@ type listOpts struct {
 }
 
 func registerListOpts(fs *flag.FlagSet) *listOpts {
-	o := &listOpts{}
+	o := registerSortLimitOpts(fs)
 	fs.StringVar(&o.status, "status", "", "only rows whose status matches (case-insensitive)")
+	return o
+}
+
+// registerSortLimitOpts is registerListOpts for lists without a status.
+func registerSortLimitOpts(fs *flag.FlagSet) *listOpts {
+	o := &listOpts{}
 	fs.StringVar(&o.sort, "sort", "", "sort by a field; prefix with - for descending (name, updated, created or any JSON field)")
 	fs.IntVar(&o.limit, "limit", 0, "show at most this many rows after filtering and sorting; 0 means all")
 	return o
+}
+
+// filterRows keeps the items keep accepts; the result is never nil, so JSON prints [].
+func filterRows[T any](items []T, keep func(T) bool) []T {
+	out := make([]T, 0, len(items))
+	for _, it := range items {
+		if keep(it) {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
+// matchesText reports whether any field contains q, ignoring case. An empty q matches.
+func matchesText(q string, fields ...string) bool {
+	q = strings.ToLower(q)
+	for _, f := range fields {
+		if strings.Contains(strings.ToLower(f), q) {
+			return true
+		}
+	}
+	return q == ""
 }
 
 // query is the canonical query string for servers that filter, sort and cap themselves.

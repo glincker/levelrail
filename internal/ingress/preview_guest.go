@@ -4,21 +4,35 @@ import "github.com/glincker/levelrail/internal/accesslog"
 
 const previewGuestVar = "levelrail_preview_guest"
 
-// accessHandlers is a host's sign-in chain: basic auth, then the auth gate.
-func accessHandlers(basic *BasicAuthAccount, gate, guest *AuthGate) ([]any, error) {
+// accessHandlers is a host's sign-in chain: basic auth, the auth gate, then
+// the app key. A guest link stands in for the first two only.
+func accessHandlers(basic *BasicAuthAccount, gate, guest, appKey *AuthGate) ([]any, error) {
 	var access []any
 	if basic != nil {
 		access = append(access, NewBasicAuthHandler(basic.Username, basic.Password))
 	}
 	if gate != nil {
-		h, err := gate.handlers()
+		g := *gate
+		if appKey != nil {
+			// The sign-in service may be a third party, and the key is only for this server.
+			g.withhold = appKey.DropHeaders
+		}
+		h, err := g.handlers()
 		if err != nil {
 			return nil, err
 		}
 		access = append(access, h...)
 	}
+	var keys []any
+	if appKey != nil {
+		h, err := appKey.handlers()
+		if err != nil {
+			return nil, err
+		}
+		keys = h
+	}
 	if guest == nil || len(access) == 0 {
-		return access, nil
+		return append(access, keys...), nil
 	}
 	check, err := guest.handlers()
 	if err != nil {
@@ -26,7 +40,7 @@ func accessHandlers(basic *BasicAuthAccount, gate, guest *AuthGate) ([]any, erro
 	}
 	// Only a passed check sets the variable, so anything else still meets the normal sign-in.
 	passed := map[string]string{"handler": "vars", previewGuestVar: "1"}
-	return []any{SubrouteHandler{Handler: "subroute", Routes: []Route{
+	signIn := SubrouteHandler{Handler: "subroute", Routes: []Route{
 		{
 			Match: []Matcher{
 				{Path: []string{accesslog.GuestLinkPathPrefix + "*"}},
@@ -38,5 +52,6 @@ func accessHandlers(basic *BasicAuthAccount, gate, guest *AuthGate) ([]any, erro
 			Match:  []Matcher{{Not: []Matcher{{Vars: map[string][]string{previewGuestVar: {"1"}}}}}},
 			Handle: access,
 		},
-	}}}, nil
+	}}
+	return append([]any{signIn}, keys...), nil
 }

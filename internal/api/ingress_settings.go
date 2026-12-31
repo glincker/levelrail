@@ -346,6 +346,15 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 	if upd.TLSTerminatedUpstream != nil {
 		settings.TLSTerminatedUpstream = *upd.TLSTerminatedUpstream
 	}
+	if settings.TLSTerminatedUpstream && !prev.TLSTerminatedUpstream {
+		if keyed, err := rt.anyKeyGateEnabled(r.Context()); err != nil {
+			rt.internalError(w, "api: update ingress settings: list key gates", err)
+			return
+		} else if keyed {
+			writeCodedError(w, http.StatusConflict, proxyCodeKeyGate, keyGateUpstreamTLSMessage)
+			return
+		}
+	}
 	settings.AppsBaseDomain, settings.DNSCNAMETarget = prev.AppsBaseDomain, prev.DNSCNAMETarget
 	settings.DNSTTLSeconds, settings.DNSProxied = prev.DNSTTLSeconds, prev.DNSProxied
 	if upd.AppsBaseDomain != nil {

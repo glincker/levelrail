@@ -4,7 +4,7 @@ services:
     ports: ["3000"]
     environment:
       PORT: "3000"
-      APP_URL: ${APP_URL}
+      APP_URL: ${SERVICE_URL_REACTIVE_RESUME:-${APP_URL}}
       AUTH_SECRET: ${AUTH_SECRET}
       DATABASE_URL: postgresql://resume:${DB_PASSWORD}@db:5432/resume
     volumes:

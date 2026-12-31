@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -108,9 +109,7 @@ export function RollbackDialog({
             {t('rollback.planLoading')}
           </p>
         ) : plan.isError ? (
-          <p role="alert" className="text-xs text-destructive">
-            {plan.error.message}
-          </p>
+          <LoadError error={plan.error} onRetry={() => void plan.refetch()} />
         ) : plan.data.changes.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {t('rollback.planEmpty')}

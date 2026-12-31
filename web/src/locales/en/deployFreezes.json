@@ -89,5 +89,26 @@
     "cron": "Cron",
     "duration": "Duration",
     "reason": "Reason"
+  },
+  "app": {
+    "cron": "Cron",
+    "duration": "Duration",
+    "timezone": "Timezone",
+    "reason": "Reason",
+    "remove": "Remove freeze window {{n}}",
+    "title": "Deploy freeze",
+    "saved": "Deploy freeze saved.",
+    "saveFailed": "Could not save the deploy freeze.",
+    "frozen": "Frozen",
+    "frozenUntil": "Frozen until {{until}}",
+    "open": "Open",
+    "guide": "Deploy freeze guide",
+    "intro": "Each window starts at every match of its cron expression, in its timezone, and lasts its duration. Automatic deploys (git pushes, pipeline deploy steps) are held and run when the window ends. Manual deploys need an override with a reason, recorded on the deploy.",
+    "empty": "No freeze windows for this app.",
+    "inherited": "Inherited from the global freeze",
+    "addWindow": "Add window",
+    "saving": "Saving...",
+    "save": "Save",
+    "discard": "Discard changes"
   }
 }

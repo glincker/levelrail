@@ -3,6 +3,7 @@ package alerting
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"math"
 	"sort"
 	"strings"
@@ -205,6 +206,8 @@ func (e *Engine) EvaluateDomainRegistrationExpiry(ctx context.Context, r Rule, n
 		seen[name] = true
 		exp, ok := e.traffic.registration.Expiration(ctx, name)
 		if !ok {
+			e.logger.Warn("alerting: domain registration expiry: cannot look up domain", slog.String("rule_id", r.ID), slog.String("domain", name),
+				slog.String("reason", "registry lookup failed or published no expiration date"))
 			continue
 		}
 		left := exp.Sub(now).Hours() / 24

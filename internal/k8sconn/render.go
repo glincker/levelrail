@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"encoding/base64"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // Label keys let remove delete only objects Levelrail created.
@@ -19,10 +20,10 @@ const (
 	ManagedByValue = "levelrail"
 )
 
-var dnsLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
+var dnsLabel = lazyre.New(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
 
 // appName must start with a letter because the Service name is a DNS-1035 label.
-var appName = regexp.MustCompile(`^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`)
+var appName = lazyre.New(`^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`)
 
 // Resources carries values the caller reads from runtime settings, so the
 // renderer holds no thresholds of its own.

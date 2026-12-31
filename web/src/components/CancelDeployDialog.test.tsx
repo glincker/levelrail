@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast } from '@/components/ui/toast'
 import { CancelDeployDialog } from './CancelDeployDialog'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },

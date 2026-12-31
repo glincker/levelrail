@@ -42,6 +42,7 @@ describe('MoveBackDialog', () => {
     expect(await screen.findByText('docker-compose.yml')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/migration/adopt/in-place/export?app=shop',
+      { signal: expect.any(AbortSignal) as AbortSignal },
     )
   })
 })

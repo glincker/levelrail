@@ -41,12 +41,12 @@ describe('placement calls to action', () => {
     expect(screen.getByText(/costs money/i)).toBeInTheDocument()
   })
 
-  it('marks providers the API does not know as coming soon', () => {
+  it('leaves out providers the API does not know', () => {
     const choices = cloudChoices([
       { provider: 'aws', connected: true },
     ] as NodeProviderResource[])
     expect(choices.find((c) => c.id === 'aws')?.connected).toBe(true)
-    expect(choices.find((c) => c.id === 'azure')?.wired).toBe(false)
+    expect(choices.map((c) => c.id)).toEqual(['aws'])
   })
 
   it('offers to add a node when only this server exists', async () => {

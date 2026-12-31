@@ -168,7 +168,7 @@ This only works while the archive is still within the retention period; after th
 
 ## How do I retry safely in CI? {#safe-retries-in-ci}
 
-`apps deploy`, `apps rollback` and `apps promote` send an `Idempotency-Key` header, so a re-run of the same CI job is applied once and the first result is replayed. The key is derived from the app, the image (or target environment) and the run id: `GITHUB_RUN_ID` plus `GITHUB_RUN_ATTEMPT`, else `CI_PIPELINE_ID`, else the current minute. Pass `--idempotency-key` to set your own.
+`apps deploy`, `apps rollback` and `apps promote` send an `Idempotency-Key` header in CI, so a re-run of the same CI job is applied once and the first result is replayed. The key is derived from the app, the image (or target environment) and the run id: `GITHUB_RUN_ID` plus `GITHUB_RUN_ATTEMPT`, else `CI_PIPELINE_ID`, `CIRCLE_WORKFLOW_ID`, `BUILDKITE_BUILD_ID` or `BUILD_TAG`. Outside CI no key is sent, so repeating a command always runs it again. Pass `--idempotency-key` to set your own.
 
 The CLI retries HTTP 429 and 503 only for idempotent requests or requests carrying an `Idempotency-Key`, waiting for `Retry-After` (seconds or HTTP date) plus a little jitter. Two environment variables bound it:
 

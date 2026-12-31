@@ -94,13 +94,17 @@ describe('DeploymentDrawer diagnosis', () => {
   it('offers the fix for a diagnosed out of memory failure', () => {
     state.causes = [cause('OOM_KILLED', 'resources.memory_bytes')]
     show('killed')
-    expect(screen.getByRole('button', { name: /Preview fix/ })).toBeDefined()
+    expect(
+      screen.getByRole('button', { name: /causeUi\.preview/ }),
+    ).toBeDefined()
   })
 
   it('shows one button for a wrong port', () => {
     state.causes = [cause('WRONG_PORT', 'port')]
     show('the app listens on port 8080 but the configured port is 3000')
     expect(screen.getByRole('button', { name: 'fix port 8080' })).toBeDefined()
-    expect(screen.queryByRole('button', { name: /Preview fix/ })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: /causeUi\.preview/ }),
+    ).toBeNull()
   })
 })

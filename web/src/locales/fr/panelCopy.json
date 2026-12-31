@@ -1,0 +1,228 @@
+{
+  "top": {
+    "title": "Plus gros consommateurs de ressources",
+    "cpu": "CPU",
+    "memory": "Mémoire",
+    "network": "Réseau",
+    "disk": "Disque",
+    "inOut": "{{rx}} entrant / {{tx}} sortant",
+    "readWritten": "{{read}} lu / {{written}} écrit"
+  },
+  "stage": {
+    "title": "Navigation rapide",
+    "description": "Maintenez L à tout moment pour l’afficher. Choisissez une destination ou passez de l’une à l’autre avec les flèches. Appuyez sur Échap pour fermer.",
+    "goTo": "Aller à",
+    "goToLabel": "Aller à {{label}}",
+    "close": "Fermer"
+  },
+  "gitRepo": {
+    "selected": "Sélection :"
+  },
+  "integration": {
+    "attach": "Associer une intégration",
+    "attachTitle": "Associer une intégration",
+    "fillHint": "Remplissez les champs requis par cette intégration. Les valeurs sont chiffrées et ne sont plus jamais affichées.",
+    "pickHint": "Choisissez un outil puis collez ses clés. L’application les reçoit en variables d’environnement au prochain déploiement.",
+    "back": "Retour",
+    "optional": " (facultatif)",
+    "defaultsTo": "Vaut {{value}} si le champ reste vide.",
+    "docs": "Documentation de configuration de {{name}}",
+    "attaching": "Association...",
+    "submit": "Associer",
+    "search": "Rechercher des intégrations",
+    "searchPlaceholder": "Rechercher des intégrations...",
+    "allAttached": "Toutes les intégrations disponibles sont déjà associées.",
+    "noMatch": "Aucune intégration ne correspond à « {{search}} ».",
+    "required": "{{name}} est obligatoire",
+    "attachedTitle": "Intégration associée.",
+    "attachedDescription": "Les variables de {{name}} seront injectées au prochain déploiement de {{app}}.",
+    "failed": "Impossible d’associer l’intégration."
+  },
+  "secret": {
+    "notConfigured": "Les secrets ne sont pas configurés sur ce serveur",
+    "notConfiguredBody": "Le plan de contrôle a démarré sans APP_MASTER_KEY, il ne peut donc ni chiffrer ni stocker de secrets. Définissez APP_MASTER_KEY puis redémarrez-le.",
+    "set": "Défini {{age}}",
+    "needsRotation": "Rotation requise",
+    "key": "Clé",
+    "value": "Valeur",
+    "valuePlaceholder": "valeur secrète",
+    "hide": "Masquer la valeur",
+    "show": "Afficher la valeur"
+  },
+  "chat": {
+    "history": "Historique",
+    "noSessions": "Aucune session précédente.",
+    "current": "Session en cours",
+    "resume": "Reprendre la session",
+    "delete": "Supprimer cette session",
+    "newChat": "Nouvelle discussion",
+    "emptyTitle": "Posez une question sur votre plateforme",
+    "emptyDescription": "Les journaux, métriques, l’historique des déploiements et le diagnostic des redémarrages en boucle sont lus automatiquement. Toute action qui modifie l’état (déploiement, rollback, redémarrage) attend toujours votre approbation."
+  },
+  "env": {
+    "notFound": "Environnement introuvable dans le projet « {{name}} ».",
+    "backTo": "Retour à {{name}}",
+    "compare": "Comparer",
+    "others": "Autres environnements",
+    "backToProjects": "Retour aux projets"
+  },
+  "api": {
+    "noDescription": "Aucune description générée pour cette route pour le moment.",
+    "requestBody": "Corps de la requête (JSON)",
+    "exampleResponse": "Exemple de réponse",
+    "sending": "Envoi…",
+    "tryIt": "Essayer",
+    "mutating": "Ceci envoie une vraie requête {{method}} à cette instance, pas une simulation.",
+    "networkError": "erreur réseau"
+  },
+  "meshKey": {
+    "rotate": "Renouveler la clé",
+    "title": "Renouveler la clé WireGuard de « {{name}} » ?",
+    "subtitle": "Génère une nouvelle paire de clés et en fait immédiatement l’identité mesh de ce nœud. Les autres nœuds récupèrent la clé publique à leur prochaine réconciliation, pas instantanément : une brève reconnexion est possible. Suivez l’état ci-dessous pour voir la confirmation.",
+    "cancel": "Annuler",
+    "rotating": "Renouvellement...",
+    "done": "Clé renouvelée pour « {{name}} ».",
+    "waiting": "En attente de la confirmation de la nouvelle clé par le parc."
+  },
+  "tiles": {
+    "cpu": "CPU",
+    "memory": "Mémoire",
+    "about": "À propos de {{label}}",
+    "trend": "Tendance {{label}}",
+    "usage": "Utilisation {{label}}",
+    "na": "n/d",
+    "cpuLimit": "sur une limite de {{cores}} CPU",
+    "noCpuLimit": "aucune limite CPU",
+    "memLimit": "sur {{limit}}",
+    "noMemLimit": "aucune limite mémoire",
+    "cpuInfo": "Utilisation CPU du conteneur sur les 15 dernières minutes.",
+    "memInfo": "Mémoire utilisée par le conteneur, par rapport à la limite si elle existe."
+  },
+  "image": {
+    "copyLabel": "Copier la référence d’image épinglée",
+    "noDigest": "Aucun digest vérifié à copier",
+    "copied": "Copié",
+    "copy": "Copier",
+    "tagOnly": "Tag seul. Le digest du registre n’a pas été vérifié pour ce déploiement.",
+    "mismatch": "Le conteneur en cours d’exécution ne correspond pas à cette image."
+  },
+  "preflight": {
+    "checking": "Vérification...",
+    "title": "Vérification préalable",
+    "run": "Lancer la vérification préalable",
+    "beforeCreate": "Vérifier avant de créer"
+  },
+  "move": {
+    "plan": "Plan",
+    "downtime": "Interruption",
+    "duration": "L’interruption dure jusqu’à la copie de tous les volumes, elle augmente donc avec leur taille. Les volumes source ne sont jamais supprimés.",
+    "noRollback": "Il n’y a ni contrôle de santé ni rollback automatique : si une étape échoue, l’application reste arrêtée, l’étape en échec s’affiche ici et vous pouvez réessayer sans risque."
+  },
+  "githubApp": {
+    "installedTitle": "GitHub App installée.",
+    "installedDescription": "Les dépôts sont maintenant disponibles."
+  },
+  "wizard": {
+    "continue": "Continuer",
+    "skip": "Ignorer cette étape"
+  },
+  "confirm": {
+    "keep": "Ne rien changer"
+  },
+  "role": {
+    "label": "Rôle",
+    "custom": "Personnalisé",
+    "customDescription": "Un ensemble de droits choisi à la main qui ne correspond à aucun rôle prédéfini."
+  },
+  "protected": {
+    "notice": "« {{name}} » est un environnement protégé. Confirmez que vous voulez continuer.",
+    "ack": "Je comprends et je veux continuer."
+  },
+  "probe": {
+    "title": "Tentatives de la sonde de disponibilité",
+    "attempt": "Tentative n° {{number}}",
+    "ok": "ok",
+    "okWithCode": "ok ({{code}})",
+    "failed": "échec",
+    "badgeOk": "OK",
+    "badgeFail": "ÉCHEC"
+  },
+  "more": {
+    "abilities": "Autorisations",
+    "filterByAgent": "Filtrer par agent",
+    "createRule": "Créer une règle",
+    "git": {
+      "created": "Application « {{name}} » créée, build lancé.",
+      "watching": "Suivi du journal de build en cours.",
+      "source": "Source",
+      "name": "Nom",
+      "namePlaceholder": "par ex. marketing-site",
+      "build": "Build",
+      "creating": "Création...",
+      "connecting": "Connexion...",
+      "building": "Build en cours...",
+      "retry": "Relancer le build",
+      "submit": "Construire et déployer"
+    },
+    "create": {
+      "docker-image": {
+        "label": "Image Docker",
+        "description": "Vous avez déjà construit une image et l'avez poussée là où Docker peut la récupérer."
+      },
+      "dockerfile-git": {
+        "label": "Déployer depuis git",
+        "description": "Indiquez votre dépôt, nous le construisons et le déployons pour vous."
+      },
+      "docker-compose": {
+        "label": "Docker Compose",
+        "description": "Collez ou importez un compose.yaml et déployez d'un coup tous les services définis."
+      },
+      "browse-templates": {
+        "label": "Parcourir les modèles",
+        "description": "Choisissez dans un catalogue de services prêts à déployer comme n8n, Gitea et MinIO."
+      }
+    },
+    "noResources": "Aucune ressource ne correspond à « {{search}} ».",
+    "frequency": "Fréquence",
+    "cronHelp": "Cron standard à 5 champs : minute heure jour-du-mois mois jour-de-la-semaine.",
+    "chart": {
+      "memory_usage_bytes": "Utilisation",
+      "memory_limit_bytes": "Limite",
+      "network_rx_bytes": "Reçu",
+      "network_tx_bytes": "Envoyé",
+      "disk_read_bytes": "Lecture",
+      "disk_write_bytes": "Écriture"
+    },
+    "detecting": "Détection...",
+    "detected": "Détecté : {{name}}",
+    "role": "Rôle",
+    "run": {
+      "status": "État",
+      "run": "Exécution",
+      "trigger": "Déclencheur",
+      "ref": "Réf.",
+      "started": "Démarré",
+      "duration": "Durée"
+    },
+    "view": "Voir",
+    "restores": "Restaurations",
+    "trial": "Essai",
+    "p95": "latence p95",
+    "errorRate": "taux d'erreurs 5xx",
+    "never": "Jamais",
+    "currentProduction": "Version actuelle en production",
+    "currentRelease": "(version actuelle)",
+    "formFieldsFailed": "Impossible de charger les champs du formulaire. Rechargez la page et réessayez.",
+    "thisControlPlane": "Ce plan de contrôle (local)",
+    "noPublicUrl": "Pas encore d'URL publique.",
+    "addDomain": "Ajouter un domaine",
+    "urlCopied": "URL copiée",
+    "copyUrl": "Copier l'URL",
+    "watchLive": "Suivre en direct",
+    "allApps": "Toutes les applications",
+    "requestRate": "Débit de requêtes, dernière heure",
+    "noApps": "Pas encore d'applications",
+    "repository": "Dépôt",
+    "breadcrumb": "Fil d'Ariane"
+  }
+}

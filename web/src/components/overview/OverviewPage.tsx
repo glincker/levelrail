@@ -83,6 +83,7 @@ export function OverviewPage({
   conditions: ReconcileCondition[]
   attempts: DeployAttempt[]
 }) {
+  useTranslation('overviewSuggestions', { useSuspense: false })
   const { t } = useTranslation('appOverview')
   const [deployTab, setDeployTab] = useState<DeployTab | null>(null)
   const [range, setRange] = useState<VisitorsWindow>('24h')

@@ -30,8 +30,9 @@ function parsePositions(body: unknown): CanvasPositions {
 
 export async function fetchCanvasLayout(
   projectId: string,
+  signal?: AbortSignal,
 ): Promise<CanvasPositions> {
-  const res = await fetch(endpoint(projectId), { cache: 'no-store' })
+  const res = await fetch(endpoint(projectId), { cache: 'no-store', signal })
   if (!res.ok) return fail(res, 'load canvas layout')
   return parsePositions(await res.json())
 }

@@ -1,0 +1,142 @@
+---
+title: "Self-host Apache Airflow with Docker"
+sidebarTitle: "Apache Airflow"
+description: "Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres."
+"og:url": "https://docs.levelrail.com/self-host/airflow"
+---
+
+Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.
+
+This page describes the Levelrail template for Apache Airflow (Automation). It deploys the services below as one Docker Compose app on your own server. Project site: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html.
+
+Recommended memory: about 4096 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `airflow` | `apache/airflow:3.4.1` | 8080 | `dags -&#62; /opt/airflow/dags`<br />`logs -&#62; /opt/airflow/logs`<br />`plugins -&#62; /opt/airflow/plugins` |
+| `dag-processor` | `apache/airflow:3.4.1` | none | `dags -&#62; /opt/airflow/dags`<br />`logs -&#62; /opt/airflow/logs`<br />`plugins -&#62; /opt/airflow/plugins` |
+| `init` | `apache/airflow:3.4.1` | none | `dags -&#62; /opt/airflow/dags`<br />`logs -&#62; /opt/airflow/logs`<br />`plugins -&#62; /opt/airflow/plugins` |
+| `postgres` | `postgres:17.12-alpine` | none | `postgres-data -&#62; /var/lib/postgresql/data` |
+| `scheduler` | `apache/airflow:3.4.1` | none | `dags -&#62; /opt/airflow/dags`<br />`logs -&#62; /opt/airflow/logs`<br />`plugins -&#62; /opt/airflow/plugins` |
+| `triggerer` | `apache/airflow:3.4.1` | none | `dags -&#62; /opt/airflow/dags`<br />`logs -&#62; /opt/airflow/logs`<br />`plugins -&#62; /opt/airflow/plugins` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `airflow` | `AIRFLOW__API_AUTH__JWT_ISSUER` | Preset in the template |
+| `airflow` | `AIRFLOW__API_AUTH__JWT_SECRET` | Generated at deploy |
+| `airflow` | `AIRFLOW__API__BASE_URL` | Preset in the template |
+| `airflow` | `AIRFLOW__API__SECRET_KEY` | Generated at deploy |
+| `airflow` | `AIRFLOW__CORE__AUTH_MANAGER` | Preset in the template |
+| `airflow` | `AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION` | Preset in the template |
+| `airflow` | `AIRFLOW__CORE__EXECUTION_API_SERVER_URL` | Preset in the template |
+| `airflow` | `AIRFLOW__CORE__EXECUTOR` | Preset in the template |
+| `airflow` | `AIRFLOW__CORE__FERNET_KEY` | Generated at deploy |
+| `airflow` | `AIRFLOW__CORE__LOAD_EXAMPLES` | Preset in the template |
+| `airflow` | `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` | Generated at deploy |
+| `airflow` | `_AIRFLOW_WWW_USER_PASSWORD` | Generated at deploy |
+| `airflow` | `_AIRFLOW_WWW_USER_USERNAME` | Preset in the template |
+| `dag-processor` | `AIRFLOW__API_AUTH__JWT_ISSUER` | Preset in the template |
+| `dag-processor` | `AIRFLOW__API_AUTH__JWT_SECRET` | Generated at deploy |
+| `dag-processor` | `AIRFLOW__API__BASE_URL` | Preset in the template |
+| `dag-processor` | `AIRFLOW__API__SECRET_KEY` | Generated at deploy |
+| `dag-processor` | `AIRFLOW__CORE__AUTH_MANAGER` | Preset in the template |
+| `dag-processor` | `AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION` | Preset in the template |
+| `dag-processor` | `AIRFLOW__CORE__EXECUTION_API_SERVER_URL` | Preset in the template |
+| `dag-processor` | `AIRFLOW__CORE__EXECUTOR` | Preset in the template |
+| `dag-processor` | `AIRFLOW__CORE__FERNET_KEY` | Generated at deploy |
+| `dag-processor` | `AIRFLOW__CORE__LOAD_EXAMPLES` | Preset in the template |
+| `dag-processor` | `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` | Generated at deploy |
+| `dag-processor` | `_AIRFLOW_WWW_USER_PASSWORD` | Generated at deploy |
+| `dag-processor` | `_AIRFLOW_WWW_USER_USERNAME` | Preset in the template |
+| `init` | `AIRFLOW__API_AUTH__JWT_ISSUER` | Preset in the template |
+| `init` | `AIRFLOW__API_AUTH__JWT_SECRET` | Generated at deploy |
+| `init` | `AIRFLOW__API__BASE_URL` | Preset in the template |
+| `init` | `AIRFLOW__API__SECRET_KEY` | Generated at deploy |
+| `init` | `AIRFLOW__CORE__AUTH_MANAGER` | Preset in the template |
+| `init` | `AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION` | Preset in the template |
+| `init` | `AIRFLOW__CORE__EXECUTION_API_SERVER_URL` | Preset in the template |
+| `init` | `AIRFLOW__CORE__EXECUTOR` | Preset in the template |
+| `init` | `AIRFLOW__CORE__FERNET_KEY` | Generated at deploy |
+| `init` | `AIRFLOW__CORE__LOAD_EXAMPLES` | Preset in the template |
+| `init` | `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` | Generated at deploy |
+| `init` | `_AIRFLOW_DB_MIGRATE` | Preset in the template |
+| `init` | `_AIRFLOW_WWW_USER_CREATE` | Preset in the template |
+| `init` | `_AIRFLOW_WWW_USER_PASSWORD` | Generated at deploy |
+| `init` | `_AIRFLOW_WWW_USER_USERNAME` | Preset in the template |
+| `postgres` | `POSTGRES_DB` | Preset in the template |
+| `postgres` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `postgres` | `POSTGRES_USER` | Preset in the template |
+| `scheduler` | `AIRFLOW__API_AUTH__JWT_ISSUER` | Preset in the template |
+| `scheduler` | `AIRFLOW__API_AUTH__JWT_SECRET` | Generated at deploy |
+| `scheduler` | `AIRFLOW__API__BASE_URL` | Preset in the template |
+| `scheduler` | `AIRFLOW__API__SECRET_KEY` | Generated at deploy |
+| `scheduler` | `AIRFLOW__CORE__AUTH_MANAGER` | Preset in the template |
+| `scheduler` | `AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION` | Preset in the template |
+| `scheduler` | `AIRFLOW__CORE__EXECUTION_API_SERVER_URL` | Preset in the template |
+| `scheduler` | `AIRFLOW__CORE__EXECUTOR` | Preset in the template |
+| `scheduler` | `AIRFLOW__CORE__FERNET_KEY` | Generated at deploy |
+| `scheduler` | `AIRFLOW__CORE__LOAD_EXAMPLES` | Preset in the template |
+| `scheduler` | `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` | Generated at deploy |
+| `scheduler` | `_AIRFLOW_WWW_USER_PASSWORD` | Generated at deploy |
+| `scheduler` | `_AIRFLOW_WWW_USER_USERNAME` | Preset in the template |
+| `triggerer` | `AIRFLOW__API_AUTH__JWT_ISSUER` | Preset in the template |
+| `triggerer` | `AIRFLOW__API_AUTH__JWT_SECRET` | Generated at deploy |
+| `triggerer` | `AIRFLOW__API__BASE_URL` | Preset in the template |
+| `triggerer` | `AIRFLOW__API__SECRET_KEY` | Generated at deploy |
+| `triggerer` | `AIRFLOW__CORE__AUTH_MANAGER` | Preset in the template |
+| `triggerer` | `AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION` | Preset in the template |
+| `triggerer` | `AIRFLOW__CORE__EXECUTION_API_SERVER_URL` | Preset in the template |
+| `triggerer` | `AIRFLOW__CORE__EXECUTOR` | Preset in the template |
+| `triggerer` | `AIRFLOW__CORE__FERNET_KEY` | Generated at deploy |
+| `triggerer` | `AIRFLOW__CORE__LOAD_EXAMPLES` | Preset in the template |
+| `triggerer` | `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` | Generated at deploy |
+| `triggerer` | `_AIRFLOW_WWW_USER_PASSWORD` | Generated at deploy |
+| `triggerer` | `_AIRFLOW_WWW_USER_USERNAME` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`airflow`, `dag-processor`, `init`, `postgres`, `scheduler`, `triggerer`): AIRFLOW__API_AUTH__JWT_SECRET, AIRFLOW__API__SECRET_KEY, AIRFLOW__CORE__FERNET_KEY, AIRFLOW__DATABASE__SQL_ALCHEMY_CONN, _AIRFLOW_WWW_USER_PASSWORD, POSTGRES_PASSWORD.
+- No health check, so a deploy is judged by the process starting (`init`).
+- Stores data in named volumes (`airflow`, `dag-processor`, `init`, `postgres`, `scheduler`, `triggerer`): dags, logs, plugins, postgres-data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Apache Airflow with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Apache Airflow. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy airflow --name my-airflow
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Automation templates
+
+- [Activepieces](/self-host/activepieces)
+- [autobrr](/self-host/autobrr)
+- [Automatisch](/self-host/automatisch)
+- [Cronicle](/self-host/cronicle)
+- [Dagu](/self-host/dagu)
+
+All templates are listed in the [self-host gallery](/self-host).

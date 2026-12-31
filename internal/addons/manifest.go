@@ -17,6 +17,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/kit/semver"
 )
 
@@ -60,9 +61,9 @@ var (
 	localePattern = regexp.MustCompile(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$`)
 	// Namespace is the file stem of a language file, so it must be a plain word.
 	namespacePattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,39}$`)
-	sha256Pattern    = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	tokenName        = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
-	tokenColor       = regexp.MustCompile(`^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab)\([0-9a-zA-Z .,%/+-]{1,60}\))$`)
+	sha256Pattern    = lazyre.New(`^[0-9a-f]{64}$`)
+	tokenName        = lazyre.New(`^[a-z][a-z0-9-]{0,63}$`)
+	tokenColor       = lazyre.New(`^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab)\([0-9a-zA-Z .,%/+-]{1,60}\))$`)
 	tokenLength      = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?(px|rem|em|%|vh|vw)?$`)
 )
 

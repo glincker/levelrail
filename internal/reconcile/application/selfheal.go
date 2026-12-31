@@ -100,10 +100,16 @@ func (c *Controller) addHealEvent(ctx context.Context, title, detail string) {
 	}
 }
 
-// holdRepair stops a repair when the app turned selfHeal off. A non-nil error carries the
-// DriftRepairDisabled outcome the caller returns as is.
+// holdRepair runs before a repair removes a container. It stops the repair when the app turned
+// selfHeal off, or when the replacement could not get its networks: the caller returns both as is.
 func (c *Controller) holdRepair(ctx context.Context, target string, desired *store.DesiredService, reason, would string) (replicaOutcome, error) {
 	if !c.selfHealOff(desired) {
+		if reason == healContainerStopped { // a restart keeps the container and its networks
+			return replicaOutcome{}, nil
+		}
+		if err := c.ensureUserNetworks(ctx, desired); err != nil {
+			return replicaOutcome{reason: "EnsureNetworkFailed"}, fmt.Errorf("keep %q as it is: %w", target, err)
+		}
 		return replicaOutcome{}, nil
 	}
 	c.noteRepairDisabled(ctx, target, reason, would)

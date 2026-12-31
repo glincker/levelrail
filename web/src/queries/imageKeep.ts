@@ -181,10 +181,10 @@ export function useRemovalPlan(id: string) {
     queryKey: [...imageKeepKeys.kept(), 'removal', id],
     retry: false,
     gcTime: 0,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       call<KeptRemoval>(
         `/api/v1/images/keep/${encodeURIComponent(id)}?dry_run=true`,
-        { method: 'DELETE' },
+        { method: 'DELETE', signal },
       ),
   })
 }

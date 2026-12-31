@@ -46,10 +46,12 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
   // Only fetched once the rollback confirm is open, to find the release to return to.
   const target = useQuery({
     queryKey: ['phone-rollback-target', app.name],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const page = await fetchDeploymentPage(
         { ...EMPTY_FILTERS, app: app.name },
         '',
+        '',
+        signal,
       )
       return page.items.find(canRollbackTo) ?? null
     },

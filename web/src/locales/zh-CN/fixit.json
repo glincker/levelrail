@@ -318,5 +318,17 @@
     "keySaved": "{{name}} 已保存为密钥。请妥善保留：以后更改会使会话和加密数据失效。",
     "keyExists": "{{name}} 已设置，因此未被替换。",
     "addVolume": "在 {{path}} 添加存储卷"
+  },
+  "causeUi": {
+    "high": "高置信度",
+    "possible": "可能原因",
+    "applied": "修复已应用。",
+    "hide": "隐藏预览",
+    "preview": "预览修复",
+    "valueFor": "{{field}} 的值",
+    "value": "值",
+    "redeploy": "应用后重新部署",
+    "applying": "正在应用...",
+    "apply": "应用修复"
   }
 }

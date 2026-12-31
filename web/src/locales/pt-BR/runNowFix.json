@@ -1,0 +1,11 @@
+{
+  "button": "Executar agora",
+  "label": "Executar {{name}} agora",
+  "open": "Abrir página",
+  "openLabel": "Abrir a página de {{name}}",
+  "done": "Concluído",
+  "restartTitle": "Reiniciar {{name}} agora?",
+  "restartBody": "O app é reiniciado e pode ficar indisponível por um instante.",
+  "stopTitle": "Parar {{name}} agora?",
+  "stopBody": "O app fica parado até ser iniciado novamente."
+}

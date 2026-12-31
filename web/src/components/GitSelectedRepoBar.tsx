@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { LockGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
@@ -25,6 +26,7 @@ export function GitSelectedRepoBar({
   onBranchChange: (branch: string) => void
   onChange: () => void
 }>) {
+  const { t } = useTranslation('deploys')
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-state-selected-border bg-state-selected p-3">
@@ -37,7 +39,7 @@ export function GitSelectedRepoBar({
           {option.private ? (
             <LockGlassIcon
               className="size-5 shrink-0 text-muted-foreground"
-              aria-label="Private repository"
+              aria-label={t('repoBar.private')}
             />
           ) : null}
         </div>
@@ -48,8 +50,8 @@ export function GitSelectedRepoBar({
             value={branch}
             isLoading={branchesLoading}
             disabled={disabled}
-            placeholder="Select a branch"
-            searchPlaceholder="Search branches..."
+            placeholder={t('repoBar.select')}
+            searchPlaceholder={t('repoBar.search')}
             triggerClassName="font-mono"
             onValueChange={onBranchChange}
           />
@@ -61,7 +63,7 @@ export function GitSelectedRepoBar({
           disabled={disabled}
           onClick={onChange}
         >
-          Change
+          {t('repoBar.change')}
         </Button>
       </div>
       {branchError ? (

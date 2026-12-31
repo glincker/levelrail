@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { saveBlobAs } from '../lib/visitorsExport'
 
 export type VolumeFileEntry = {
   name: string
@@ -68,6 +69,21 @@ export function volumeFileDownloadURL(
   path: string,
 ) {
   return `${base(app, volume)}/content?path=${encodeURIComponent(path)}`
+}
+
+// Fetched rather than linked, so a refusal (the size caps) can be shown.
+export function useDownloadVolumeFolder(app: string, volume: string) {
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async (path: string) => {
+      const res = await fetch(
+        `${volumeFileDownloadURL(app, volume, path)}&archive=tar.gz`,
+      )
+      if (!res.ok) return fail(res, 'download folder')
+      const name = path.split('/').filter(Boolean).at(-1) ?? volume
+      saveBlobAs(await res.blob(), `${name}.tar.gz`)
+    },
+  })
 }
 
 // XHR because fetch cannot report upload progress.

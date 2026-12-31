@@ -3,16 +3,16 @@ package iac
 import (
 	"context"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
-var cronNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
+var cronNameRe = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,62}$`)
 
 // liveJobs returns the jobs read for an app, nil when none were read.
 func (st *State) liveJobs(app string) map[string]wireJob {

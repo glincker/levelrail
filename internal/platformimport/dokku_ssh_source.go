@@ -5,13 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // dokkuNameRe is the shape Dokku itself enforces for app and service names;
 // anything else never reaches a command line.
-var dokkuNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
+var dokkuNameRe = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,62}$`)
 
 // dokkuLinkEngines are the datastore plugins whose links are read.
 var dokkuLinkEngines = []string{"postgres", "mysql", "mariadb", "mongo", "redis"}

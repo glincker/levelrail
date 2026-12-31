@@ -167,6 +167,8 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	sharedEnvWriteMu.Lock()
+	defer sharedEnvWriteMu.Unlock()
 	unchanged, err := rt.sharedSecretUnchanged(r.Context(), scope, id, key, req.Value)
 	if err != nil {
 		rt.internalError(w, "api: set "+scope.label+" secret env var: load current failed", err, slog.String("id", id), slog.String("key", key))
@@ -220,6 +222,8 @@ func (rt *Router) handleDeleteSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	sharedEnvWriteMu.Lock()
+	defer sharedEnvWriteMu.Unlock()
 	secretKeys, err := scope.listKeys(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: delete "+scope.label+" secret env var: list keys failed", err, slog.String("id", id))

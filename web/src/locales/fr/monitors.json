@@ -317,5 +317,24 @@
     "addPassword": "Ajouter le mot de passe à la vérification",
     "accept401": "Compter 401 comme disponible",
     "accept401Note": "Compter 401 comme disponible prouve seulement que le serveur répond, pas que l'app fonctionne."
+  },
+  "duplicate": {
+    "action": "Dupliquer {{name}}",
+    "name": "{{name}} (copie)",
+    "title": "Copie de {{name}}",
+    "secretsLost": "Les valeurs des en-têtes et les corps de requête ne sont plus jamais affichés, cette copie démarre donc sans eux. Ajoutez-les de nouveau (API et WebSocket ici, HTTP avec la CLI : monitors edit --header).",
+    "newPingUrl": "La copie reçoit sa propre URL de ping, affichée une seule fois à l’enregistrement. L’URL d’origine reste active."
+  },
+  "bulk": {
+    "pauseAll": "Tout mettre en pause",
+    "resumeAll": "Tout reprendre",
+    "pauseDescription": "Moniteurs à mettre en pause : {{count}}. Les vérifications et alertes s’arrêtent jusqu’à la reprise.",
+    "resumeRemembered": "Moniteurs à reprendre : {{count}}. Seulement ceux mis en pause par Tout mettre en pause ; les autres restent en pause.",
+    "resumeEvery": "Moniteurs à reprendre : {{count}}. Aucune trace d’une mise en pause globale, tous les moniteurs en pause reprennent.",
+    "pending": "En cours...",
+    "paused": "Moniteurs mis en pause : {{count}}",
+    "resumed": "Moniteurs repris : {{count}}",
+    "failed": "Moniteurs en échec : {{count}}",
+    "failure": "{{name}} : {{message}}"
   }
 }

@@ -1,0 +1,33 @@
+{
+  "failedDeployCause": "A última implantação falhou: {{cause}}",
+  "failedDeploy": "A última implantação falhou",
+  "seeFix": "Ver a correção",
+  "viewDeploy": "Ver implantação",
+  "unhealthy": "O aplicativo não está saudável: {{cause}}",
+  "errorRate": "{{percent}}% das requisições estão falhando",
+  "openLogs": "Abrir logs",
+  "notApplied_one": "{{count}} alteração não aplicada",
+  "notApplied_other": "{{count}} alterações não aplicadas",
+  "restartToApply": "Reiniciar para aplicar",
+  "redeployToApply": "Reimplantar para aplicar",
+  "envNotApplied": "Alterações de ambiente não aplicadas",
+  "noHealthCheck": "Sem verificação de saúde",
+  "usualPath": "{{path}} é o caminho usual",
+  "setUpHealthCheck": "Configurar verificação",
+  "memoryNoLimit": "Memória em {{percent}}% sem limite",
+  "setLimit": "Definir um limite",
+  "notPointing": "{{domain}} ainda não aponta para cá",
+  "checkDns": "Verificar DNS",
+  "newerImage": "Há uma versão mais nova desta imagem",
+  "imageRange": "de {{current}} para {{latest}}",
+  "reviewUpdate": "Revisar atualização",
+  "deployOnPush": "Implantar a cada push",
+  "noGitSource": "Nenhuma fonte git conectada",
+  "connectGit": "Conectar git",
+  "setup": {
+    "domain": "Conectar um domínio",
+    "health": "Adicionar uma verificação de saúde",
+    "git": "Conectar uma fonte git",
+    "limits": "Definir limites de recursos"
+  }
+}

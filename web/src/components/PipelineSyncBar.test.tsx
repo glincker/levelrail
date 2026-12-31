@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PipelineSyncStatus } from '../types/pipelines'
 import { PipelineSyncBar } from './PipelineSyncBar'
 import { createTestQueryClient } from '@/test/testQueryClient'
+// Sets react-i18next's instance, so it must stay after the component imports.
+import '@/test/allI18n'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {

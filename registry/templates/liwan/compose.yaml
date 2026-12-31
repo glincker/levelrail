@@ -3,7 +3,7 @@ services:
         image: ghcr.io/explodingcamera/liwan:1.9.0
         ports: ["9042"]
         environment:
-            LIWAN_BASE_URL: http://localhost:9042
+            LIWAN_BASE_URL: ${SERVICE_URL_LIWAN:-http://localhost:9042}
             LIWAN_TRUSTED_PROXIES: 172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
         volumes:
             - liwan_data:/data

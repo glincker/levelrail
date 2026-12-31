@@ -398,5 +398,54 @@
     "removeDescription": "La app dejará de recibir esta variable tras reiniciar o volver a desplegar. Nada cambia en Vault.",
     "removeConfirm": "Quitar referencia",
     "removing": "Quitando..."
+  },
+  "overrideForm": {
+    "envVar": "Variable de entorno",
+    "value": "Valor",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "keyRequired": "La clave es obligatoria",
+    "valueRequired": "El valor es obligatorio"
+  },
+  "branchOverrides": {
+    "title": "Sustituciones de variables por rama",
+    "description": "Reemplaza el valor de una variable solo cuando se crea una vista previa desde una rama que coincide con un patrón de abajo (nombre exacto o glob de shell como <code>release/*</code>), con prioridad sobre las variables de la app y sobre cualquier sustitución general de vista previa. No toca el despliegue en ejecución y las ramas que no coinciden heredan con normalidad.",
+    "hidden": "oculto",
+    "removeAria": "Eliminar {{key}} para {{branch}}",
+    "pattern": "Rama o patrón",
+    "patternRequired": "El patrón de rama es obligatorio",
+    "valuePlaceholder": "valor para la rama",
+    "secret": "Guardar cifrado (secreto); no se vuelve a mostrar una vez guardado",
+    "saved": "Sustitución de rama guardada."
+  },
+  "previewOverrides": {
+    "title": "Sustituciones de variables de vista previa",
+    "description": "Reemplaza el valor de una variable solo cuando se crea un entorno de vista previa para un pull request, sin tocar el despliegue en ejecución de la app. Las demás variables se heredan con normalidad.",
+    "removeAria": "Eliminar {{key}}",
+    "value": "Valor solo para vistas previas",
+    "saved": "Sustitución de vista previa guardada."
+  },
+  "sharedChanged": {
+    "message": "Estas variables cambiaron desde que las abriste. Recarga y vuelve a guardar.",
+    "reload": "Recargar"
+  },
+  "form": {
+    "variableName": "Nombre de la variable",
+    "variableValue": "Valor de la variable",
+    "valuePlaceholder": "valor",
+    "removeVariable": "Quitar variable",
+    "inherited": "Heredadas de un nivel compartido, no forman parte de las variables propias de esta app",
+    "addVariable": "Añadir variable",
+    "sharedAria": "Referenciar una variable compartida",
+    "sharedPlaceholder": "Referenciar variable compartida...",
+    "sharedSecret": ", secreto",
+    "save": "Guardar variables"
+  },
+  "shared": {
+    "title": "Variables de entorno compartidas",
+    "empty": "No hay variables de entorno compartidas.",
+    "organization": "Las heredan todos los proyectos de esta organización y, por tanto, todas sus apps. Un proyecto o app que declare la misma clave sustituye el valor definido aquí.",
+    "project": "Las heredan todas las apps de este proyecto y sustituyen las variables compartidas de la organización. Un entorno o app que declare la misma clave sustituye el valor definido aquí.",
+    "environment": "Las heredan todas las apps etiquetadas con este entorno y sustituyen las variables compartidas del proyecto. Una app que declare la misma clave sustituye el valor definido aquí."
   }
 }

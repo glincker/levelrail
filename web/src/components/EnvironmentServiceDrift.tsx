@@ -95,7 +95,7 @@ export function EnvironmentServiceDrift({
   const t = useUntypedNamespaceT('environments')
   const apps = useQuery({
     queryKey: ['apps', 'list', 'project-compare', projectId] as const,
-    queryFn: () => fetchApps('', projectId),
+    queryFn: ({ signal }) => fetchApps('', projectId, signal),
   })
   if (apps.isPending) return <Skeleton className="h-24 w-full" />
   if (apps.isError) {

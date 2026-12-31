@@ -1,37 +1,17 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
-import i18next from 'i18next'
-import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { InviteMemberDialog } from './InviteMemberDialog'
-import settingsEn from '../locales/en/settings.json'
-import connectSetupEn from '../locales/en/connectSetup.json'
-import accessEn from '../locales/en/access.json'
 import { roleKeys, type RoleResource } from '../queries/roles'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
 
 // The created view links to email settings; no router is mounted here.
 vi.mock('@tanstack/react-router', async (original) => ({
   ...(await original<typeof import('@tanstack/react-router')>()),
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }))
-
-const testI18n = i18next.createInstance()
-void testI18n.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['settings', 'connectSetup', 'access'],
-  defaultNS: 'settings',
-  resources: {
-    en: {
-      settings: settingsEn,
-      connectSetup: connectSetupEn,
-      access: accessEn,
-    },
-  },
-  interpolation: { escapeValue: false },
-})
 
 const ROLES: RoleResource[] = [
   { name: 'admin', description: 'Every ability.', abilities: ['root'] },
@@ -52,9 +32,9 @@ function renderDialog() {
   qc.setQueryData(roleKeys.list(), ROLES)
   return render(
     <QueryClientProvider client={qc}>
-      <I18nextProvider i18n={testI18n}>
+      <AllI18n>
         <InviteMemberDialog callerAbilities={['root']} />
-      </I18nextProvider>
+      </AllI18n>
     </QueryClientProvider>,
   )
 }

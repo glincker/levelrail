@@ -289,8 +289,8 @@ func (db *DB) DeleteServiceSecrets(ctx context.Context, serviceName string) erro
 	return nil
 }
 
-// RotateServiceDEKs reads every row in service_secrets, calls rewrap
-// once per row, writes back whatever it returns, and records the
+// RotateServiceDEKs reads every row in service_secrets and every
+// terminal recording key, calls rewrap once per row, writes back whatever it returns, and records the
 // rotation timestamp, all in one transaction: if rewrap returns an
 // error for any row, nothing is written, matching DeleteServiceSecrets's
 // own defer-rollback pattern. Callers (internal/secrets.RotateStoredDEKs)
@@ -338,6 +338,10 @@ func (db *DB) RotateServiceDEKs(ctx context.Context, rewrap func(serviceName str
 		`, newWrapped, d.serviceName); err != nil {
 			return fmt.Errorf("store: rotate service DEKs: update %q: %w", d.serviceName, err)
 		}
+	}
+
+	if err := rotateTerminalRecordingKeysTx(ctx, tx, rewrap); err != nil {
+		return err
 	}
 
 	if _, err := tx.ExecContext(ctx, `

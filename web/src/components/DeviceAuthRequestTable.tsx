@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { TerminalGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ExpiredCliCodeNotice } from './ExpiredCliCodeNotice'
@@ -19,23 +20,23 @@ import {
 } from '../queries/deviceAuth'
 import type { DeviceAuthRequest } from '../queries/deviceAuth'
 
-function formatRequestedAgo(iso: string): string {
+function formatRequestedAgo(iso: string, t: TFunction<'attention'>): string {
   const diffSec = Math.max(
     0,
     Math.round((Date.now() - new Date(iso).getTime()) / 1000),
   )
-  if (diffSec < 5) return 'just now'
-  if (diffSec < 60) return `${diffSec}s ago`
+  if (diffSec < 5) return t('deviceTable.justNow')
+  if (diffSec < 60) return t('deviceTable.secondsAgo', { n: diffSec })
   const diffMin = Math.round(diffSec / 60)
-  if (diffMin < 60) return `${diffMin}m ago`
-  return `${Math.round(diffMin / 60)}h ago`
+  if (diffMin < 60) return t('deviceTable.minutesAgo', { n: diffMin })
+  return t('deviceTable.hoursAgo', { n: Math.round(diffMin / 60) })
 }
 
-function formatExpiresIn(iso: string): string {
+function formatExpiresIn(iso: string, t: TFunction<'attention'>): string {
   const diffSec = Math.round((new Date(iso).getTime() - Date.now()) / 1000)
-  if (diffSec <= 0) return 'expiring'
-  if (diffSec < 60) return `${diffSec}s`
-  return `${Math.round(diffSec / 60)}m`
+  if (diffSec <= 0) return t('deviceTable.expiring')
+  if (diffSec < 60) return t('deviceTable.seconds', { n: diffSec })
+  return t('deviceTable.minutes', { n: Math.round(diffSec / 60) })
 }
 
 // One row per pending code, split out of the route so the route stays a
@@ -78,7 +79,7 @@ export function DeviceAuthRequestTable({
     {
       id: 'code',
       primary: true,
-      header: 'Code',
+      header: t('deviceTable.code'),
       cell: (request) => (
         <span className="font-mono font-medium text-foreground">
           {request.user_code}
@@ -87,13 +88,15 @@ export function DeviceAuthRequestTable({
     },
     {
       id: 'device',
-      header: 'Device',
+      header: t('deviceTable.device'),
       cell: (request) => (
         <div className="space-y-0.5">
           {request.client_name ? (
             <span className="block">{request.client_name}</span>
           ) : (
-            <span className="block text-muted-foreground">Unknown device</span>
+            <span className="block text-muted-foreground">
+              {t('deviceTable.unknownDevice')}
+            </span>
           )}
           <PlatformLine
             platform={platformFromUserAgent(request.user_agent)}
@@ -104,7 +107,7 @@ export function DeviceAuthRequestTable({
     },
     {
       id: 'from',
-      header: 'From',
+      header: t('deviceTable.from'),
       priority: 2,
       cell: (request) => (
         <span className="text-muted-foreground">
@@ -128,20 +131,20 @@ export function DeviceAuthRequestTable({
     },
     {
       id: 'requested',
-      header: 'Requested',
+      header: t('deviceTable.requested'),
       priority: 3,
       cell: (request) => (
         <span className="text-muted-foreground">
-          {formatRequestedAgo(request.created_at)}
+          {formatRequestedAgo(request.created_at, t)}
         </span>
       ),
     },
     {
       id: 'expires',
-      header: 'Expires',
+      header: t('deviceTable.expires'),
       priority: 2,
       cell: (request) => (
-        <Badge variant="muted">{formatExpiresIn(request.expires_at)}</Badge>
+        <Badge variant="muted">{formatExpiresIn(request.expires_at, t)}</Badge>
       ),
     },
   ]
@@ -175,7 +178,11 @@ export function DeviceAuthRequestTable({
                   deny.mutate(request.user_code, {
                     onSuccess: () => {
                       toast.add({
-                        title: `Denied login for "${request.client_name || 'Unknown device'}".`,
+                        title: t('deviceTable.denied', {
+                          name:
+                            request.client_name ||
+                            t('deviceTable.unknownDevice'),
+                        }),
                         type: 'success',
                       })
                     },
@@ -185,7 +192,7 @@ export function DeviceAuthRequestTable({
                   })
                 }}
               >
-                Deny
+                {t('deviceTable.deny')}
               </Button>
               <Button
                 type="button"

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   ArrowLeftGlassIcon,
@@ -63,6 +64,7 @@ export function AttachIntegrationDialog({
   attachedKeys: string[]
   onAttached?: () => void
 }) {
+  const { t } = useTranslation('panelCopy')
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<IntegrationCatalogEntry | null>(null)
@@ -94,7 +96,9 @@ export function AttachIntegrationDialog({
       (field) => field.required && !fieldValues[field.name]?.trim(),
     )
     if (missing.length > 0) {
-      setFieldErrors(missing.map((field) => `${field.name} is required`))
+      setFieldErrors(
+        missing.map((field) => t('integration.required', { name: field.name })),
+      )
       return
     }
     setFieldErrors([])
@@ -103,8 +107,11 @@ export function AttachIntegrationDialog({
       {
         onSuccess: () => {
           toast.add({
-            title: 'Integration attached.',
-            description: `${selected.name}'s env vars will be injected at ${appName}'s next deploy.`,
+            title: t('integration.attachedTitle'),
+            description: t('integration.attachedDescription', {
+              name: selected.name,
+              app: appName,
+            }),
             type: 'success',
           })
           handleOpenChange(false)
@@ -112,7 +119,7 @@ export function AttachIntegrationDialog({
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not attach integration.',
+            title: t('integration.failed'),
             description: error.message,
             type: 'error',
           })
@@ -137,7 +144,7 @@ export function AttachIntegrationDialog({
       trigger={
         <DialogTrigger render={<Button type="button" size="sm" />}>
           <PlugGlassIcon className="size-5" aria-hidden="true" />
-          Attach integration
+          {t('integration.attach')}
         </DialogTrigger>
       }
       focusBody
@@ -145,12 +152,10 @@ export function AttachIntegrationDialog({
       <div className="grid gap-4">
         <ModalHeader>
           <DialogTitle>
-            {selected ? selected.name : 'Attach an integration'}
+            {selected ? selected.name : t('integration.attachTitle')}
           </DialogTitle>
           <DialogDescription>
-            {selected
-              ? 'Fill in the field(s) this integration needs. Values are stored encrypted and never shown again.'
-              : 'Pick a tool, then paste its keys. They reach the app as env vars at its next deploy.'}
+            {selected ? t('integration.fillHint') : t('integration.pickHint')}
           </DialogDescription>
         </ModalHeader>
 
@@ -165,14 +170,14 @@ export function AttachIntegrationDialog({
               }}
             >
               <ArrowLeftGlassIcon size="1.4em" />
-              Back
+              {t('integration.back')}
             </Button>
 
             {selected.env_vars.map((field) => (
               <Field key={field.name}>
                 <FieldLabel htmlFor={`integration-field-${field.name}`}>
                   {field.name}
-                  {field.required ? null : ' (optional)'}
+                  {field.required ? null : t('integration.optional')}
                 </FieldLabel>
                 <Input
                   id={`integration-field-${field.name}`}
@@ -190,7 +195,7 @@ export function AttachIntegrationDialog({
                 />
                 {field.default ? (
                   <FieldDescription>
-                    Defaults to {field.default} if left blank.
+                    {t('integration.defaultsTo', { value: field.default })}
                   </FieldDescription>
                 ) : null}
               </Field>
@@ -202,7 +207,7 @@ export function AttachIntegrationDialog({
               rel="noreferrer noopener"
               className="inline-block text-xs text-primary underline underline-offset-4"
             >
-              {selected.name} setup docs
+              {t('integration.docs', { name: selected.name })}
             </a>
 
             {fieldErrors.length > 0 ? (
@@ -222,7 +227,9 @@ export function AttachIntegrationDialog({
                 disabled={attach.isPending}
                 onClick={handleSubmit}
               >
-                {attach.isPending ? 'Attaching...' : 'Attach'}
+                {attach.isPending
+                  ? t('integration.attaching')
+                  : t('integration.submit')}
               </Button>
             </ModalFooter>
           </div>
@@ -238,8 +245,8 @@ export function AttachIntegrationDialog({
                 onChange={(e) => {
                   setSearch(e.target.value)
                 }}
-                placeholder="Search integrations..."
-                aria-label="Search integrations"
+                placeholder={t('integration.searchPlaceholder')}
+                aria-label={t('integration.search')}
                 className="pl-8"
               />
             </div>
@@ -283,8 +290,8 @@ export function AttachIntegrationDialog({
             {filtered.length === 0 && !catalogQuery.isLoading ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
                 {catalog.length === 0
-                  ? 'Every available integration is already attached.'
-                  : `No integrations match "${search}".`}
+                  ? t('integration.allAttached')
+                  : t('integration.noMatch', { search })}
               </p>
             ) : null}
           </div>

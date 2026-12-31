@@ -8,10 +8,11 @@ import (
 	"io"
 	"math"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // MetricGaugePrefix marks a policy metric that reads a gauge from the app's own metrics path, as "gauge:<name>".
@@ -26,7 +27,7 @@ const (
 	DefaultGaugeMaxBody = 1 << 20
 )
 
-var gaugeNameRE = regexp.MustCompile(`^[a-zA-Z_:][a-zA-Z0-9_:]{0,127}$`)
+var gaugeNameRE = lazyre.New(`^[a-zA-Z_:][a-zA-Z0-9_:]{0,127}$`)
 
 // GaugeName returns the gauge a policy reads, or "" when the metric is a built-in one.
 func GaugeName(metric string) string {

@@ -1,0 +1,11 @@
+{
+  "button": "Exécuter maintenant",
+  "label": "Exécuter {{name}} maintenant",
+  "open": "Ouvrir la page",
+  "openLabel": "Ouvrir la page de {{name}}",
+  "done": "Terminé",
+  "restartTitle": "Redémarrer {{name}} maintenant ?",
+  "restartBody": "L’application redémarre et peut être brièvement indisponible.",
+  "stopTitle": "Arrêter {{name}} maintenant ?",
+  "stopBody": "L’application reste arrêtée jusqu’à son prochain démarrage."
+}

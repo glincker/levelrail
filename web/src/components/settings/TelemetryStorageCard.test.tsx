@@ -1,11 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 import { TelemetryStorageCard } from './TelemetryStorageCard'
 
 vi.mock('@/hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, children }: { to: string; children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
 
 const storage = {
   budget_bytes: 1 << 30,
@@ -60,5 +66,8 @@ describe('TelemetryStorageCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Preview' }))
     expect(await screen.findByText(/4 oldest rows/)).toBeInTheDocument()
     expect(screen.getByRole('switch')).not.toBeChecked()
+    expect(
+      screen.getByRole('link', { name: 'See log volume by app' }),
+    ).toHaveAttribute('href', '/settings/observability')
   })
 })

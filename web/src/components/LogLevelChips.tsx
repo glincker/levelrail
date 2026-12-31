@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ComponentType } from 'react'
 import {
   BugGlassIcon,
@@ -60,10 +61,11 @@ export function LogLevelChips({
   selected: ReadonlySet<LevelBucket>
   onToggle: (bucket: LevelBucket) => void
 }) {
+  const { t } = useTranslation('observability')
   return (
     <div
       role="group"
-      aria-label="Filter by log level"
+      aria-label={t('levelChips.filter')}
       className="flex flex-wrap items-center gap-1.5"
     >
       {LEVEL_BUCKETS.filter((b) => b !== 'none' || counts.none > 0).map(
@@ -83,7 +85,7 @@ export function LogLevelChips({
               }}
             >
               {Icon ? <Icon className="size-4.5" aria-hidden="true" /> : null}
-              {label}
+              {bucket === 'none' ? t('levelChips.noLevel') : label}
               <span className="tabular-nums opacity-80">
                 {counts[bucket].toLocaleString()}
               </span>

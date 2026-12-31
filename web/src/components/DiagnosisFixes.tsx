@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -47,9 +48,18 @@ export function DiagnosisFixes({
   /** Cause codes the surrounding card already offers its own button for. */
   hide?: string[]
 }) {
-  const { data } = useDiagnosis(appName, deployId, true)
+  const diagnosis = useDiagnosis(appName, deployId, true)
+  const { data } = diagnosis
   const causes = (data?.causes ?? []).filter((c) => !hide?.includes(c.code))
   const changes = data?.recent_changes?.changes ?? []
+  if (diagnosis.isError && !data) {
+    return (
+      <LoadError
+        error={diagnosis.error}
+        onRetry={() => void diagnosis.refetch()}
+      />
+    )
+  }
   if (causes.length === 0 && changes.length === 0) {
     return null
   }
@@ -92,6 +102,7 @@ function CauseCard({
   deployId?: string
   cause: DiagnosisCause
 }) {
+  const { t } = useTranslation('fixit')
   const fixes = (
     <ul className="mt-3 space-y-2">
       {cause.fixes.map((fix) => (
@@ -148,7 +159,9 @@ function CauseCard({
         <Badge
           variant={cause.confidence === 'high' ? 'destructive' : 'warning'}
         >
-          {cause.confidence === 'high' ? 'High confidence' : 'Possible cause'}
+          {cause.confidence === 'high'
+            ? t('causeUi.high')
+            : t('causeUi.possible')}
         </Badge>
       </div>
       <p className="mt-1 text-muted-foreground">{cause.explanation}</p>
@@ -366,6 +379,7 @@ function FixRow({
   deployId?: string
   fix: DiagnosisFix
 }) {
+  const { t } = useTranslation('fixit')
   const [open, setOpen] = useState(false)
   // A server suggestion starts in the field, where it can be edited before applying.
   const [inputs, setInputs] = useState<Record<string, string>>(() =>
@@ -401,7 +415,7 @@ function FixRow({
       { fix, inputs, redeploy: redeploy && Boolean(fix.redeploy) },
       {
         onSuccess: () => {
-          toast.add({ title: 'Fix applied.', type: 'success' })
+          toast.add({ title: t('causeUi.applied'), type: 'success' })
           setOpen(false)
         },
         onError: (error) => toast.add({ title: error.message, type: 'error' }),
@@ -421,7 +435,7 @@ function FixRow({
           onClick={() => setOpen((v) => !v)}
         >
           <WrenchGlassIcon size="1.4em" aria-hidden="true" />
-          {open ? 'Hide preview' : 'Preview fix'}
+          {open ? t('causeUi.hide') : t('causeUi.preview')}
         </Button>
       </div>
       {fix.hint ? <Hint text={fix.hint} /> : null}
@@ -434,8 +448,8 @@ function FixRow({
               </p>
               {c.needs_input ? (
                 <Input
-                  aria-label={`Value for ${c.field}`}
-                  placeholder="Value"
+                  aria-label={t('causeUi.valueFor', { field: c.field })}
+                  placeholder={t('causeUi.value')}
                   value={inputs[c.field] ?? ''}
                   onChange={(e) =>
                     setInputs((prev) => ({
@@ -462,7 +476,7 @@ function FixRow({
                 checked={redeploy}
                 onCheckedChange={(v) => setRedeploy(v === true)}
               />
-              Redeploy after applying
+              {t('causeUi.redeploy')}
             </label>
           ) : null}
           <Button
@@ -471,7 +485,7 @@ function FixRow({
             disabled={apply.isPending || missingInput}
             onClick={onApply}
           >
-            {apply.isPending ? 'Applying...' : 'Apply fix'}
+            {apply.isPending ? t('causeUi.applying') : t('causeUi.apply')}
           </Button>
         </div>
       ) : null}

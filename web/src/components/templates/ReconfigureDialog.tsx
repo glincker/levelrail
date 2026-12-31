@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -70,7 +71,7 @@ export function ReconfigureDialog({ appId }: { appId: string }) {
   })
   const result = submit.data
   const dirty = Object.keys(env).length + Object.keys(domains).length > 0
-  const error = submit.error ?? form.error
+  const error = submit.error
 
   return (
     <ModalShell
@@ -94,6 +95,9 @@ export function ReconfigureDialog({ appId }: { appId: string }) {
       }
     >
       <div className="space-y-3 text-sm">
+        {form.isError && !form.data ? (
+          <LoadError error={form.error} onRetry={() => void form.refetch()} />
+        ) : null}
         {form.data?.fields.map((f) => (
           <label key={f.key} className="grid gap-1">
             {f.label ?? f.key}

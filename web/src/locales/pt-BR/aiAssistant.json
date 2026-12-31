@@ -40,5 +40,10 @@
     "legend": "GPUs específicas",
     "hint": "Deixe tudo desmarcado para escolher pela quantidade.",
     "option": "GPU {{index}}, {{name}}, {{free}} livres"
+  },
+  "composer": {
+    "placeholder": "Pergunte sobre logs, métricas, histórico de deploys...",
+    "label": "Mensagem",
+    "send": "Enviar"
   }
 }

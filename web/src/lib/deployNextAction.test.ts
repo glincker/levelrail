@@ -12,6 +12,11 @@ describe('recommendNextAction', () => {
     ],
     ['build no cause', { stageKey: 'build', hasLastGood: true }, 'logs'],
     [
+      'refused license',
+      { stageKey: 'rollout', hasLastGood: true, licenseBlocked: true },
+      'license',
+    ],
+    [
       'health with good',
       {
         stageKey: 'health-check',

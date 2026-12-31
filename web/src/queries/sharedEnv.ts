@@ -11,6 +11,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import { SecretsNotConfiguredError } from './secrets'
+import { environmentEnvQueryKey } from './environmentEnv'
+import { organizationEnvQueryKey } from './organizationEnv'
+import { projectEnvQueryKey } from './projectEnv'
 
 export type SharedEnvScope = 'project' | 'organization' | 'environment'
 
@@ -48,6 +51,14 @@ export const sharedEnvKeys = {
   all: ['shared-env'] as const,
   list: (scope: SharedEnvScope, id: string) =>
     [...sharedEnvKeys.all, 'list', scope, id] as const,
+}
+
+// The plain GET/PUT query of a scope. Re-read it after a secret change, which
+// moves the revision a plain save must name.
+export function plainEnvQueryKey(scope: SharedEnvScope, id: string) {
+  if (scope === 'project') return projectEnvQueryKey(id)
+  if (scope === 'organization') return organizationEnvQueryKey(id)
+  return environmentEnvQueryKey(id)
 }
 
 // Fetches every shared var at scope/id, plain and secret-marked alike.
@@ -121,6 +132,9 @@ export function useSetSharedEnvSecret(scope: SharedEnvScope, id: string) {
       void queryClient.invalidateQueries({
         queryKey: sharedEnvKeys.list(scope, id),
       })
+      void queryClient.invalidateQueries({
+        queryKey: plainEnvQueryKey(scope, id),
+      })
     },
   })
 }
@@ -157,6 +171,9 @@ export function useDeleteSharedEnvSecret(scope: SharedEnvScope, id: string) {
       deleteSharedEnvSecret(scope, id, key, force),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: sharedEnvKeys.all })
+      void queryClient.invalidateQueries({
+        queryKey: plainEnvQueryKey(scope, id),
+      })
     },
   })
 }

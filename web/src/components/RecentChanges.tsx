@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { InfoTip, Timeline } from '@/components/kit'
 import { useAppChanges } from '../queries/appChanges'
 import { LoadError } from './LoadError'
@@ -14,13 +15,14 @@ export function RecentChanges({
   until?: string
   className?: string
 }) {
+  const { t } = useTranslation('recentChanges')
   const { data, isLoading, isError, error, refetch } = useAppChanges(app, until)
   const items = useMemo(() => toTimelineItems(data?.changes ?? []), [data])
   if (isError && !data)
     return (
       <div className={className}>
         <LoadError
-          title="Recent changes"
+          title={t('title')}
           error={error}
           onRetry={() => void refetch()}
         />
@@ -33,20 +35,14 @@ export function RecentChanges({
   return (
     <div className={className} data-testid="recent-changes">
       <h3 className="mb-2 flex items-center gap-1 text-xs font-semibold text-foreground">
-        What changed in the last {minutes} minutes
-        <InfoTip label="About recent changes">
-          Deploys (with digest and who), rollbacks, config, domain, scaling and
-          load balancer changes, and env or secret key names. Values are never
-          shown.
-        </InfoTip>
+        {t('window', { count: minutes })}
+        <InfoTip label={t('about')}>{t('aboutBody')}</InfoTip>
       </h3>
-      <Timeline
-        items={items}
-        loading={isLoading}
-        emptyLabel="Nothing changed on this app in that window."
-      />
+      <Timeline items={items} loading={isLoading} emptyLabel={t('empty')} />
       {more > 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">and {more} more</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {t('more', { count: more })}
+        </p>
       ) : null}
     </div>
   )

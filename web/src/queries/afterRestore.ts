@@ -38,8 +38,13 @@ const BASE = '/api/v1/system/after-restore'
 const KEEP_BATCH = 500
 const afterRestoreKeys = { all: ['afterRestore'] as const }
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+async function request<T>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
+    signal,
     ...(body === undefined
       ? {}
       : {
@@ -60,7 +65,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 export function useAfterRestore() {
   return useQuery({
     queryKey: afterRestoreKeys.all,
-    queryFn: () => request<AfterRestoreReview>(''),
+    queryFn: ({ signal }) => request<AfterRestoreReview>('', undefined, signal),
     retry: false,
   })
 }

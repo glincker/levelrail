@@ -1,3 +1,4 @@
+import '../test/allI18n'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -35,9 +36,7 @@ describe('TopResourceConsumers', () => {
 
     await screen.findByText('Top resource consumers')
     const before = fetchMock.mock.calls.length
-    fireEvent.click(
-      screen.getByRole('button', { name: 'routeError.unreachable.retry' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await waitFor(() =>
       expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
     )

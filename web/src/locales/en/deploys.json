@@ -163,7 +163,8 @@
       "start": "starting a stopped app",
       "stop": "stopping the app",
       "pr_comment": "a pull request comment"
-    }
+    },
+    "fullRef": "Full image reference"
   },
   "imageAutoUpdate": {
     "title": "Update when the image changes",
@@ -1336,5 +1337,189 @@
   "specResult": {
     "failed": "Failed",
     "started": "Started"
+  },
+  "cancelDialog": {
+    "title": "Cancel this deploy?",
+    "running": "Stops the build in progress. The release currently serving traffic is untouched.",
+    "queued": "Removes this deploy from the queue.",
+    "keep": "Keep it running",
+    "toast": "Deploy canceled.",
+    "pending": "Canceling...",
+    "confirm": "Cancel deploy"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "Resolved from the registry at deploy time",
+      "AlreadyPinned": "The deployed reference already carried this digest",
+      "LocalBuild": "Image ID of the image this deploy built",
+      "PullFailedUsingCached": "The registry was unreachable, so the locally cached image was deployed",
+      "Unresolved": "Neither the registry nor the local cache knew this tag; the node resolves it when it starts the container"
+    },
+    "noDigest": "no digest",
+    "unresolved": "unresolved",
+    "cached": "cached",
+    "serving": "Serving",
+    "mismatch": "Image mismatch",
+    "runningInstead": "Running {{id}} instead of the deployed image",
+    "unknown": "unknown"
+  },
+  "quickLinks": {
+    "logs": "Logs",
+    "logsDesc": "Live and historical container output",
+    "metrics": "Metrics",
+    "metricsDesc": "CPU, memory, and network usage",
+    "alerts": "Alerts",
+    "alertsDesc": "Notification rules for this app",
+    "history": "Deploy history",
+    "historyDesc": "Every attempt for this app"
+  },
+  "buildStrain": {
+    "title": "This node is under sustained load",
+    "detail": "Builds and apps both run on this one node, so a heavy build competes with whatever else is serving traffic. Add a second node to spread that load, then route builds to it from that node's detail page.",
+    "guide": "Read the build routing guide"
+  },
+  "repoBar": {
+    "private": "Private repository",
+    "select": "Select a branch",
+    "search": "Search branches...",
+    "change": "Change"
+  },
+  "deploymentNote": {
+    "blockedBy": "(blocked by <ref/>)",
+    "canceled": "Canceled",
+    "canceledBy": "Canceled by {{name}}",
+    "replacedBy": "Replaced by <ref/>",
+    "supersededBy": "Superseded by <ref/>. A newer deploy for the same branch replaced this one before it built.",
+    "queued": "Queued",
+    "queuedAt": "Queued #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "Deploy sections"
+  },
+  "stages": {
+    "title": "Deploy stages",
+    "status": {
+      "pending": "Pending",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "unknown": "Unknown"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "Screenshot",
+      "siteImage": "Site image",
+      "card": "Card"
+    },
+    "captureFailed": "Could not start a preview capture.",
+    "alt": "Preview of deployment {{id}}",
+    "noPreview": "No preview",
+    "capturing": "Capturing...",
+    "recapture": "Recapture"
+  },
+  "compareView": {
+    "from": "From",
+    "to": "To",
+    "notTracked": "Not tracked: {{fields}}",
+    "rollbackTriggered": "Rollback triggered.",
+    "redeploying": "Redeploying {{image}}.",
+    "running": "Currently running",
+    "started": "Started {{date}}",
+    "rollingBack": "Rolling back...",
+    "rollbackTo": "Roll back to this build"
+  },
+  "specForm": {
+    "keyRequired": "Service key is required",
+    "imageRequired": "Image reference is required for build type \"image\"",
+    "composeRequired": "Compose file path is required for build type \"compose\"",
+    "repoRequired": "Repository URL is required",
+    "refRequired": "Branch, tag, or commit is required",
+    "servicesRequired": "At least one service is required",
+    "duplicateKey": "Duplicate service key",
+    "title": "Deploy multiple services",
+    "intro": "Fan an app.yaml-style services: map out into independent builds, all under this app.",
+    "repoUrl": "Repository URL",
+    "ref": "Branch, tag, or commit",
+    "imagePrefix": "Image name prefix (optional)",
+    "addService": "Add service",
+    "deploying": "Deploying...",
+    "deploy": "Deploy services",
+    "key": "Service key",
+    "buildType": "Build type",
+    "port": "Port (optional)",
+    "removeService": "Remove service",
+    "imageRef": "Image reference",
+    "domains": "Domains (optional, comma-separated)",
+    "placeholderNote": "The service key above is a placeholder: every service this compose file declares becomes its own real service under this app, using its own name, port, and domains from the file itself.",
+    "composePath": "Compose file path",
+    "dockerfilePath": "Dockerfile path (optional)",
+    "buildPath": "Build path (optional)",
+    "triggered": "Deploy triggered for app_id {{id}}"
+  },
+  "strategyEditor": {
+    "replicasRequired": "Replicas is required",
+    "replicasWhole": "Replicas must be a whole number",
+    "replicasMin": "Replicas must be at least 1",
+    "recreate": "Recreate",
+    "blueGreen": "Blue-green",
+    "rolling": "Rolling",
+    "saved": "Deploy strategy saved.",
+    "title": "Deploy strategy",
+    "intro": "How new deploys roll out, and how many replicas stay running.",
+    "strategy": "Strategy",
+    "replicas": "Replicas",
+    "saving": "Saving...",
+    "save": "Save deploy strategy"
+  },
+  "promotePlan": {
+    "untouched": "Left untouched: {{list}}. Values are never shown.",
+    "anyway": "Promote anyway",
+    "freeze": "Deploy freeze",
+    "freezeActive": "A freeze window is active.",
+    "override": "Override the freeze",
+    "reasonLabel": "Freeze override reason",
+    "reasonPlaceholder": "Reason (recorded on the deploy)",
+    "applyEnv_one": "Also apply the {{count}} env key change",
+    "applyEnv_other": "Also apply the {{count}} env key changes"
+  },
+  "list": {
+    "loading": "Loading deployments",
+    "loadMoreFailed": "Could not load more.",
+    "loadingShort": "Loading",
+    "retry": "Retry",
+    "loadMore": "Load More"
+  },
+  "comparePage": {
+    "emptyTitle": "Nothing selected to compare",
+    "emptyHint": "Pick two deploys (or one deploy and “compare to current”) from the deploy history list.",
+    "back": "Back to deploy history",
+    "comparing": "Comparing deploys"
+  },
+  "indexPage": {
+    "title": "Deploy history"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "running": "Running",
+      "held": "Held (frozen)",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "refused": "Refused",
+      "pending": "Queued until node returns"
+    },
+    "compareCurrent": "Compare to current",
+    "compareCurrentHint": "See what changed against the live release",
+    "noDigest": "No digest recorded: redeploys by image tag",
+    "cancelDeploy": "Cancel deploy",
+    "cancelRunningHint": "Stops the build; the serving release is untouched",
+    "cancelQueuedHint": "Removes it from the queue",
+    "select": "Select {{title}} to compare",
+    "moreActions": "More actions for {{title}}"
   }
 }

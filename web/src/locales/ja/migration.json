@@ -956,5 +956,18 @@
     "applying": "適用中",
     "apply": "適用",
     "useToken": "API トークンを使う"
+  },
+  "importReport": {
+    "mapped": "準備完了",
+    "needs-attention": "要確認",
+    "unsupported": "非対応",
+    "already-imported": "インポート済み",
+    "skipped": "スキップ",
+    "created": "作成済み",
+    "failed": "失敗",
+    "open": "{{target}} を開く",
+    "importItem": "{{name}} をインポート",
+    "as": "{{target}} として",
+    "next": "次の手順:"
   }
 }

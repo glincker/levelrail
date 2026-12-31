@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -214,19 +215,16 @@ func (rt *Router) auditRestoreSchedule(ctx context.Context, action string, detai
 }
 
 // RunProjectRestoreScheduler takes the scheduled restore points until ctx ends.
-func (rt *Router) RunProjectRestoreScheduler(ctx context.Context) error {
+func (rt *Router) RunProjectRestoreScheduler(ctx context.Context) {
 	if rt.projectRestorePoints == nil || rt.projects == nil || rt.runtimeSettings == nil || rt.apps == nil || rt.databases == nil || rt.backupTargets == nil {
-		return nil
+		return
 	}
-	for {
-		tick := time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyProjectRestoreScheduleTickSec)) * time.Second
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(tick):
-			rt.runDueRestoreSchedules(ctx, time.Now())
-		}
+	every := func(ctx context.Context) time.Duration {
+		return time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyProjectRestoreScheduleTickSec)) * time.Second
 	}
+	footprint.AfterVar(ctx, every(ctx), every, func(ctx context.Context) {
+		rt.runDueRestoreSchedules(ctx, time.Now())
+	})
 }
 
 // runDueRestoreSchedules starts every due project; at most the parallel setting capture at once. The wait group ends when they all finish.

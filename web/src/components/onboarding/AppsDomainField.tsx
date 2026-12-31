@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -83,7 +84,10 @@ function DnsState({ domain }: { domain: string }) {
   // A wildcard record answers for any name, so one probe name stands for every app.
   const check = useDomainCheck('', `app.${domain}`)
   if (check.isPending) return <>{t('appsDomain.checking')}</>
-  if (check.isError) return <>{t('appsDomain.checkFailed')}</>
+  if (check.isError)
+    return (
+      <LoadError error={check.error} onRetry={() => void check.refetch()} />
+    )
   if (check.data.status === 'connected')
     return (
       <span className="flex items-center gap-1.5 text-tone-success">
@@ -109,7 +113,8 @@ export function AppsDomainField() {
   const { t } = useTranslation('onboarding')
   const { setDraft } = useOnboardingFlow()
   const id = useId()
-  const { data: settings } = useQuery(ingressSettingsQueryOptions())
+  const ingress = useQuery(ingressSettingsQueryOptions())
+  const settings = ingress.data
   const { data: address } = useServerAddress()
   const update = useUpdateIngressSettings({ inlineError: true })
   const [typed, setTyped] = useState<string>()
@@ -117,6 +122,11 @@ export function AppsDomainField() {
   const value = typed ?? saved
   const domain = appsDomainFrom(value)
   const settled = useDebouncedValue(domain, CHECK_DELAY_MS)
+  if (ingress.isError && !settings) {
+    return (
+      <LoadError error={ingress.error} onRetry={() => void ingress.refetch()} />
+    )
+  }
   if (!settings) return null
 
   const invalid = value.trim() !== '' && domain === null

@@ -1,5 +1,5 @@
 import { useState, lazy, Suspense } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
@@ -30,37 +30,7 @@ const LanguageVersionCard = lazy(
 )
 import { SupplyChainProvenancePanel } from './SupplyChainProvenancePanel'
 
-interface GateOption {
-  gate: ScanGate
-  label: string
-  summary: string
-  detail: string
-}
-
-const GATES: GateOption[] = [
-  {
-    gate: 'off',
-    label: 'Report only',
-    summary: 'Scan and record, never hold a release.',
-    detail:
-      'Every build is scanned and the counts are shown per deploy, but a release always goes live.',
-  },
-  {
-    gate: 'warn',
-    label: 'Warn',
-    summary: 'Release anyway, flag critical findings.',
-    detail:
-      'A release with critical vulnerabilities still goes live. The deploy is marked with a warning and the reason.',
-  },
-  {
-    gate: 'block_on_critical',
-    label: 'Block on critical',
-    summary: 'Keep the previous release serving.',
-    detail:
-      'A release with a critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed.',
-  },
-  { gate: 'block_on_high', label: '', summary: '', detail: '' },
-]
+const GATES: ScanGate[] = ['off', 'warn', 'block_on_critical', 'block_on_high']
 
 function GateSelector({
   value,
@@ -72,18 +42,24 @@ function GateSelector({
   onChange: (gate: ScanGate) => void
 }) {
   const { t } = useTranslation('security')
-  const options = GATES.map((g) =>
-    g.gate === 'block_on_high'
-      ? {
-          ...g,
-          label: t('supplyGate.blockOnHigh.label'),
-          summary: t('supplyGate.blockOnHigh.summary'),
-          detail: t('supplyGate.blockOnHigh.detail'),
-        }
-      : g,
-  )
+  const options = GATES.map((gate) => {
+    const key =
+      gate === 'block_on_high'
+        ? ('supplyGate.blockOnHigh' as const)
+        : (`supplyCard.gates.${gate}` as const)
+    return {
+      gate,
+      label: t(`${key}.label`),
+      summary: t(`${key}.summary`),
+      detail: t(`${key}.detail`),
+    }
+  })
   return (
-    <div role="radiogroup" aria-label="Scan gate" className="grid gap-2">
+    <div
+      role="radiogroup"
+      aria-label={t('supplyCard.gateLabel')}
+      className="grid gap-2"
+    >
       {options.map((g) => {
         const id = `scan-gate-${g.gate}`
         const selected = value === g.gate
@@ -119,7 +95,9 @@ function GateSelector({
                 {g.summary}
               </span>
             </label>
-            <InfoTip label={`About ${g.label}`}>{g.detail}</InfoTip>
+            <InfoTip label={t('supplyCard.aboutGate', { gate: g.label })}>
+              {g.detail}
+            </InfoTip>
           </div>
         )
       })}
@@ -131,36 +109,29 @@ function GateSelector({
 // what a scan may do to a release (GET/PUT /api/v1/apps/{name}/supply-chain).
 export function SupplyChainSettingsCard({ appName }: { appName: string }) {
   const settings = useSupplyChainSettings(appName)
+  const { t } = useTranslation('security')
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheckGlassIcon className="size-5 text-muted-foreground" />
-            Supply chain
-            <InfoTip label="About vulnerability scanning">
-              Each Dockerfile build can record a software bill of materials.
-              When scanning is on, a scanner container checks it for known
-              vulnerabilities before the release goes live.
+            {t('supplyCard.title')}
+            <InfoTip label={t('supplyCard.aboutScanning')}>
+              {t('supplyCard.aboutScanningBody')}
             </InfoTip>
           </CardTitle>
-          <CardDescription>
-            Scan the software bill of materials of each deploy for known
-            vulnerabilities, and optionally hold releases with critical ones.
-          </CardDescription>
+          <CardDescription>{t('supplyCard.description')}</CardDescription>
         </CardHeader>
         <CardContent>
           {settings.isPending ? (
-            <div
-              className="space-y-2"
-              aria-label="Loading supply chain settings"
-            >
+            <div className="space-y-2" aria-label={t('supplyCard.loading')}>
               <SkeletonLine width="60%" />
               <SkeletonLine width="40%" />
             </div>
           ) : settings.isError ? (
             <p className="text-sm text-muted-foreground">
-              Supply chain visibility is not available on this control plane.
+              {t('supplyCard.unavailable')}
             </p>
           ) : (
             <SupplyChainForm appName={appName} settings={settings.data} />
@@ -185,6 +156,7 @@ function SupplyChainForm({
 }) {
   const save = useSetSupplyChain(appName)
   const override = useOverrideScanGate(appName)
+  const { t } = useTranslation('security')
   const [reason, setReason] = useState('')
   const blocked =
     settings.scan_gate === 'block_on_critical' ||
@@ -202,10 +174,10 @@ function SupplyChainForm({
       {
         onSuccess: () =>
           toast.add({
-            title: next ? 'Vulnerability scanning on.' : 'Scanning turned off.',
+            title: next ? t('supplyCard.onToast') : t('supplyCard.offToast'),
             type: 'success',
           }),
-        onError: onError('Could not update scanning.'),
+        onError: onError(t('supplyCard.updateFailed')),
       },
     )
   }
@@ -215,8 +187,8 @@ function SupplyChainForm({
       { scan_gate: gate },
       {
         onSuccess: () =>
-          toast.add({ title: 'Scan gate updated.', type: 'success' }),
-        onError: onError('Could not update the scan gate.'),
+          toast.add({ title: t('supplyCard.gateUpdated'), type: 'success' }),
+        onError: onError(t('supplyCard.gateFailed')),
       },
     )
   }
@@ -226,11 +198,11 @@ function SupplyChainForm({
       onSuccess: () => {
         setReason('')
         toast.add({
-          title: 'Override armed for the next release.',
+          title: t('supplyCard.armed'),
           type: 'success',
         })
       },
-      onError: onError('Could not arm the override.'),
+      onError: onError(t('supplyCard.armFailed')),
     })
   }
 
@@ -238,36 +210,38 @@ function SupplyChainForm({
     <div className="space-y-5">
       {!settings.server_enabled && (
         <p className="rounded-md border border-border bg-muted/50 p-3 text-sm text-muted-foreground">
-          Scanning is switched off on this server. Set{' '}
-          <code className="font-mono text-xs">APP_SCAN_ENABLED=true</code> and
-          restart the control plane to allow it.
+          <Trans
+            t={t}
+            i18nKey="supplyCard.serverOff"
+            components={{ code: <code className="font-mono text-xs" /> }}
+          />
         </p>
       )}
       {!settings.build_attest && (
         <p className="rounded-md border border-border bg-muted/50 p-3 text-sm text-muted-foreground">
-          Builds do not record a software bill of materials yet, so there is
-          nothing to scan. Set{' '}
-          <code className="font-mono text-xs">APP_BUILD_ATTEST=true</code> and
-          restart the control plane. It applies to Dockerfile builds only.
+          <Trans
+            t={t}
+            i18nKey="supplyCard.noAttest"
+            components={{ code: <code className="font-mono text-xs" /> }}
+          />
         </p>
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-border p-3">
         <div className="min-w-0 space-y-0.5">
           <p className="text-sm font-medium">
-            Scan each deploy
+            {t('supplyCard.scanEach')}
             <span className="ml-1.5 align-middle">
-              <InfoTip label="About the scanner cost">
-                Off by default. The first scan pulls the {settings.scanner}{' '}
-                scanner image ({settings.scanner_image}, roughly 100 to 250 MB,
-                size not measured) and its vulnerability database, then reuses
-                both. Each scan runs a short-lived container capped at 1 GB of
-                memory, and a deploy waits for it before going live.
+              <InfoTip label={t('supplyCard.aboutCost')}>
+                {t('supplyCard.costBody', {
+                  scanner: settings.scanner,
+                  image: settings.scanner_image,
+                })}
               </InfoTip>
             </span>
           </p>
           <p className="text-sm text-muted-foreground">
-            Uses {settings.scanner}, downloaded on the first scan.
+            {t('supplyCard.uses', { scanner: settings.scanner })}
           </p>
         </div>
         <Button
@@ -277,7 +251,9 @@ function SupplyChainForm({
           disabled={save.isPending || !settings.server_enabled}
           aria-pressed={settings.scan_enabled}
         >
-          {settings.scan_enabled ? 'Turn off' : 'Turn on'}
+          {settings.scan_enabled
+            ? t('supplyCard.turnOff')
+            : t('supplyCard.turnOn')}
         </Button>
       </div>
 
@@ -297,15 +273,16 @@ function SupplyChainForm({
                 htmlFor="scan-override"
                 className="flex items-center gap-1.5"
               >
-                Let the next blocked release through
-                <InfoTip label="About the override">
-                  Applies to one release and expires after an hour. Your reason
-                  is recorded in the app timeline.
+                {t('supplyCard.letThrough')}
+                <InfoTip label={t('supplyCard.aboutOverride')}>
+                  {t('supplyCard.overrideBody')}
                 </InfoTip>
               </Label>
               {settings.override_armed ? (
                 <p className="text-sm text-muted-foreground">
-                  Armed: {settings.override_reason}
+                  {t('supplyCard.armedReason', {
+                    reason: settings.override_reason,
+                  })}
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -314,7 +291,7 @@ function SupplyChainForm({
                     className="min-w-0 flex-1"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder="Why this release may go live"
+                    placeholder={t('supplyCard.reasonPlaceholder')}
                   />
                   <Button
                     size="sm"
@@ -322,7 +299,7 @@ function SupplyChainForm({
                     onClick={arm}
                     disabled={reason.trim() === '' || override.isPending}
                   >
-                    Arm override
+                    {t('supplyCard.arm')}
                   </Button>
                 </div>
               )}

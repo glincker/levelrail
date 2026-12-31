@@ -138,5 +138,11 @@
         "apexNs": "Les enregistrements NS à la racine de la zone ne sont pas modifiables."
       }
     }
-  }
+  },
+  "cronFields": "L’expression cron requiert 5 champs : minute heure jour-du-mois mois jour-de-semaine",
+  "time": "Saisissez une heure valide",
+  "backupTarget": "Choisissez une destination de sauvegarde",
+  "retention": "La rétention doit être un entier supérieur ou égal à 0",
+  "keyRequired": "La clé est obligatoire",
+  "duplicateKey": "Clé en double"
 }

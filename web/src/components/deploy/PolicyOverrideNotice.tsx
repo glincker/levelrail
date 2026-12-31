@@ -9,6 +9,12 @@ const RehearseNow = lazy(() =>
   import('./RehearseNow').then((m) => ({ default: m.RehearseNow })),
 )
 
+const LicenseBlockFix = lazy(() =>
+  import('../policy/LicenseBlockFix').then((m) => ({
+    default: m.LicenseBlockFix,
+  })),
+)
+
 export interface PolicyOverrideActions {
   appName: string
   policyBlock: { message: string; violations: ApiPolicyViolation[] } | null
@@ -66,6 +72,11 @@ export function PolicyOverrideNotice({
       {violations.some((v) => v.code === 'policy_rehearsal_required') ? (
         <Suspense fallback={null}>
           <RehearseNow appName={actions.appName} />
+        </Suspense>
+      ) : null}
+      {violations.some((v) => v.code.startsWith('policy_license_')) ? (
+        <Suspense fallback={null}>
+          <LicenseBlockFix appName={actions.appName} />
         </Suspense>
       ) : null}
       <Button

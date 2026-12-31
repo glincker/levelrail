@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { GitSelectedRepoBar } from './GitSelectedRepoBar'
@@ -45,6 +46,7 @@ function ConnectedProviderRow({
     branchArgsFrom: (ref: ProviderRef) => [string, string]
   }
 >) {
+  const { t: tp } = useTranslation('panelCopy')
   const enabled = provider.connected
   const [selected, setSelected] = useState<NormalizedRepoOption | null>(null)
   const [selectedBranch, setSelectedBranch] = useState('')
@@ -91,7 +93,9 @@ function ConnectedProviderRow({
         />
       ) : (
         <Field>
-          <FieldLabel htmlFor={`${idPrefix}-repo`}>Repository</FieldLabel>
+          <FieldLabel htmlFor={`${idPrefix}-repo`}>
+            {tp('more.repository')}
+          </FieldLabel>
           <GitRepoListPicker
             provider={providerKey}
             enabled={enabled}

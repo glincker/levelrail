@@ -15,6 +15,7 @@
   "pruneFailed": "La purge a échoué.",
   "cli": "CLI : system db-space",
   "telemetry": {
+    "byApp": "Voir le volume de logs par application",
     "title": "Budget disque de télémétrie",
     "description": "Une seule limite pour les métriques, journaux, traces, erreurs et données de requêtes.",
     "loading": "Mesure en cours",

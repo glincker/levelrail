@@ -7,6 +7,7 @@ import {
   failedDeployWindows,
   positionOf,
 } from './healthTimeline'
+import i18n from '../i18n'
 
 const MIN = 60 * 1000
 const from = Date.parse('2026-09-01T00:00:00Z')
@@ -22,6 +23,8 @@ function attempt(over: Partial<DeployAttempt>): DeployAttempt {
     ...over,
   }
 }
+
+await i18n.loadNamespaces('statePlaceholders')
 
 describe('positionOf', () => {
   it.each([

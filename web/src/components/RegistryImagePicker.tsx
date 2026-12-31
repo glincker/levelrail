@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Select,
   SelectContent,
@@ -76,6 +77,7 @@ export function RegistryImagePicker({
    *  GitRepoSourcePicker's own onSelect documents. */
   onSelect: (imageRef: string) => void
 }) {
+  const { t } = useTranslation('registryCredentials')
   const registryStatus = useRegistryStatus()
   const registry = registryStatus.data
   const builtinAvailable = Boolean(
@@ -88,7 +90,7 @@ export function RegistryImagePicker({
 
   const sources: { id: string; label: string }[] = []
   if (builtinAvailable)
-    sources.push({ id: BUILTIN_SOURCE_ID, label: 'Built-in registry' })
+    sources.push({ id: BUILTIN_SOURCE_ID, label: t('picker.builtIn') })
   for (const credential of credentials) {
     sources.push({
       id: credential.id,
@@ -164,14 +166,14 @@ export function RegistryImagePicker({
   return (
     <div className="space-y-3 rounded-lg border border-dashed border-border p-3">
       <FieldDescription>
-        {hasCredentials
-          ? 'Browse images already pushed to a registry, search public Docker Hub, or type a full reference below instead.'
-          : 'Browse images already pushed to the built-in registry, search public Docker Hub, or type a full reference below instead.'}
+        {hasCredentials ? t('picker.browseAny') : t('picker.browseBuiltIn')}
       </FieldDescription>
 
       {sources.length > 1 ? (
         <Field>
-          <FieldLabel htmlFor="registry-picker-source">Registry</FieldLabel>
+          <FieldLabel htmlFor="registry-picker-source">
+            {t('picker.registry')}
+          </FieldLabel>
           <Select
             value={effectiveSource}
             onValueChange={(value) => {
@@ -180,7 +182,7 @@ export function RegistryImagePicker({
             disabled={disabled}
           >
             <SelectTrigger id="registry-picker-source" className="w-full">
-              <SelectValue placeholder="Select a registry" />
+              <SelectValue placeholder={t('picker.selectRegistry')} />
             </SelectTrigger>
             <SelectContent>
               {sources.map((option) => (
@@ -216,7 +218,9 @@ export function RegistryImagePicker({
       ) : (
         <>
           <Field>
-            <FieldLabel htmlFor="registry-picker-repo">Repository</FieldLabel>
+            <FieldLabel htmlFor="registry-picker-repo">
+              {t('picker.repository')}
+            </FieldLabel>
             <Combobox
               id="registry-picker-repo"
               value={selectedRepo}
@@ -226,8 +230,8 @@ export function RegistryImagePicker({
               }))}
               isLoading={repos.isLoading}
               disabled={disabled || repos.isLoading}
-              placeholder="Select a repository"
-              searchPlaceholder="Search repositories..."
+              placeholder={t('picker.selectRepository')}
+              searchPlaceholder={t('picker.searchRepositories')}
               triggerClassName="font-mono"
               onValueChange={setSelectedRepo}
             />
@@ -239,8 +243,8 @@ export function RegistryImagePicker({
             (repos.data ?? []).length === 0 ? (
               <p className="text-xs text-muted-foreground">
                 {isBuiltinSelected
-                  ? 'No images have been pushed to the built-in registry yet.'
-                  : 'No repositories found in this registry yet.'}
+                  ? t('picker.nonePushed')
+                  : t('picker.noneFound')}
               </p>
             ) : null}
           </Field>
@@ -264,7 +268,9 @@ export function RegistryImagePicker({
             </Suspense>
           ) : selectedRepo ? (
             <Field>
-              <FieldLabel htmlFor="registry-picker-tag">Tag</FieldLabel>
+              <FieldLabel htmlFor="registry-picker-tag">
+                {t('picker.tag')}
+              </FieldLabel>
               <Combobox
                 id="registry-picker-tag"
                 value=""
@@ -274,8 +280,8 @@ export function RegistryImagePicker({
                 }))}
                 isLoading={tags.isLoading}
                 disabled={disabled || tags.isLoading || !host}
-                placeholder="Select a tag"
-                searchPlaceholder="Search tags..."
+                placeholder={t('picker.selectTag')}
+                searchPlaceholder={t('picker.searchTags')}
                 triggerClassName="font-mono"
                 onValueChange={(tag) => {
                   if (!host) return
@@ -326,15 +332,18 @@ function DockerHubSearchFields({
   tagsError: string | null
   onSelectTag: (tag: string) => void
 }) {
+  const { t } = useTranslation('registryCredentials')
   const hasQuery = query.trim() !== ''
 
   return (
     <>
       <Field>
-        <FieldLabel htmlFor="dockerhub-search">Search Docker Hub</FieldLabel>
+        <FieldLabel htmlFor="dockerhub-search">
+          {t('picker.searchHub')}
+        </FieldLabel>
         <Input
           id="dockerhub-search"
-          placeholder="e.g. postgres"
+          placeholder={t('picker.hubPlaceholder')}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           disabled={disabled}
@@ -345,16 +354,16 @@ function DockerHubSearchFields({
       {hasQuery ? (
         <div
           role="listbox"
-          aria-label="Docker Hub search results"
+          aria-label={t('picker.hubResults')}
           className="max-h-56 space-y-1 overflow-y-auto rounded-md border border-border p-1"
         >
           {isLoading ? (
             <p className="p-2 text-xs text-muted-foreground">
-              Searching Docker Hub...
+              {t('picker.searching')}
             </p>
           ) : results.length === 0 ? (
             <p className="p-2 text-xs text-muted-foreground">
-              No matching public images found.
+              {t('picker.noMatches')}
             </p>
           ) : (
             results.map((repo) => (
@@ -372,10 +381,10 @@ function DockerHubSearchFields({
                 <span className="flex items-center gap-2">
                   <span className="font-mono text-sm">{repo.repo_name}</span>
                   {repo.is_official ? (
-                    <Badge variant="success">Official</Badge>
+                    <Badge variant="success">{t('picker.official')}</Badge>
                   ) : null}
                   {repo.is_automated ? (
-                    <Badge variant="outline">Automated</Badge>
+                    <Badge variant="outline">{t('picker.automated')}</Badge>
                   ) : null}
                 </span>
                 {repo.short_description ? (
@@ -385,7 +394,9 @@ function DockerHubSearchFields({
                   </span>
                 ) : null}
                 <span className="text-xs text-muted-foreground">
-                  {repo.star_count.toLocaleString()} stars
+                  {t('picker.stars', {
+                    n: repo.star_count.toLocaleString(),
+                  })}
                 </span>
               </button>
             ))
@@ -395,15 +406,15 @@ function DockerHubSearchFields({
 
       {selectedRepo ? (
         <Field>
-          <FieldLabel htmlFor="dockerhub-tag">Tag</FieldLabel>
+          <FieldLabel htmlFor="dockerhub-tag">{t('picker.tag')}</FieldLabel>
           <Combobox
             id="dockerhub-tag"
             value=""
             options={tags.map((tag) => ({ value: tag, label: tag }))}
             isLoading={tagsLoading}
             disabled={disabled || tagsLoading}
-            placeholder="Select a tag"
-            searchPlaceholder="Search tags..."
+            placeholder={t('picker.selectTag')}
+            searchPlaceholder={t('picker.searchTags')}
             triggerClassName="font-mono"
             onValueChange={onSelectTag}
           />

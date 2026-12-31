@@ -1,12 +1,18 @@
+import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
+import type { TFunction } from 'i18next'
 import type { ProbeAttempt } from '../types/probeAttempt'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
-function outcomeText(a: ProbeAttempt): string {
-  if (a.success) return a.status_code ? `ok (${a.status_code})` : 'ok'
+function outcomeText(a: ProbeAttempt, t: TFunction): string {
+  if (a.success) {
+    return a.status_code
+      ? t('probe.okWithCode', { code: a.status_code })
+      : t('probe.ok')
+  }
   if (a.error) return a.error
-  return a.status_code ? `${a.status_code}` : 'failed'
+  return a.status_code ? `${a.status_code}` : t('probe.failed')
 }
 
 // Renders the individual readiness-probe attempts a deploy's cutover
@@ -17,10 +23,11 @@ function outcomeText(a: ProbeAttempt): string {
 // gate ConditionsPanel's caller already applies for an app with no
 // readiness probe configured.
 export function ProbeAttemptsPanel({ attempts }: { attempts: ProbeAttempt[] }) {
+  const { t } = useTranslation('panelCopy')
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Readiness probe attempts</CardTitle>
+        <CardTitle>{t('probe.title')}</CardTitle>
       </CardHeader>
       <CardContent>
         <ol className="-mx-4 divide-y divide-border">
@@ -42,20 +49,20 @@ export function ProbeAttemptsPanel({ attempts }: { attempts: ProbeAttempt[] }) {
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">
-                  Attempt #{i + 1}{' '}
+                  {t('probe.attempt', { number: i + 1 })}{' '}
                   <span className="font-mono text-xs text-muted-foreground">
                     {a.target}
                   </span>
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {outcomeText(a)} · {a.latency_ms}ms
+                  {outcomeText(a, t)} · {a.latency_ms}ms
                 </p>
               </div>
               <Badge
                 variant={a.success ? 'success' : 'destructive'}
                 className="mt-0.5 shrink-0 rounded-full"
               >
-                {a.success ? 'OK' : 'FAIL'}
+                {a.success ? t('probe.badgeOk') : t('probe.badgeFail')}
               </Badge>
             </li>
           ))}

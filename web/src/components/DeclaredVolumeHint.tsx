@@ -25,10 +25,15 @@ export function DeclaredVolumeHint({
     queryKey: ['preflight', 'declared-volumes', appName, mounted],
     retry: false,
     staleTime: 60_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<PreflightReport>(
         `/api/v1/apps/${encodeURIComponent(appName)}/preflight`,
-        { method: 'POST', body: {}, fallbackMessage: 'preflight failed' },
+        {
+          method: 'POST',
+          body: {},
+          fallbackMessage: 'preflight failed',
+          signal,
+        },
       ),
   })
   const paths = (data?.checks ?? [])

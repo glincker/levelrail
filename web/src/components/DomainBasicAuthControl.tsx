@@ -76,13 +76,11 @@ export function DomainBasicAuthControl({
     e.preventDefault()
     setFormError(null)
     if (!username.trim()) {
-      setFormError('A username is required.')
+      setFormError(t('basicAuthUi.usernameRequired'))
       return
     }
     if (!auth?.has_password && !password.trim()) {
-      setFormError(
-        'A password is required the first time this domain is protected.',
-      )
+      setFormError(t('basicAuthUi.passwordRequired'))
       return
     }
     setAuth.mutate(
@@ -98,13 +96,13 @@ export function DomainBasicAuthControl({
           <EnforcedBadge domain={domain} control="basic_auth">
             <Badge variant="success" className="shrink-0">
               <LockGlassIcon className="size-4.5" />
-              Basic auth on
+              {t('basicAuthUi.on')}
             </Badge>
           </EnforcedBadge>
         ) : (
           <Badge variant="muted" className="shrink-0">
             <LockOpenGlassIcon className="size-4.5" />
-            Not protected
+            {t('basicAuthUi.off')}
           </Badge>
         )
       }
@@ -116,8 +114,10 @@ export function DomainBasicAuthControl({
           active={protectedNow}
         />
       }
-      editLabel={protectedNow ? 'Manage' : 'Protect with basic auth'}
-      closeLabel="Hide"
+      editLabel={
+        protectedNow ? t('basicAuthUi.manage') : t('basicAuthUi.protect')
+      }
+      closeLabel={t('basicAuthUi.hide')}
       editing={open}
       onEditingChange={setOpen}
     >
@@ -129,7 +129,7 @@ export function DomainBasicAuthControl({
       >
         <Field>
           <FieldLabel htmlFor={`basic-auth-username-${domain}`}>
-            Username
+            {t('basicAuthUi.username')}
           </FieldLabel>
           <Input
             id={`basic-auth-username-${domain}`}
@@ -145,7 +145,7 @@ export function DomainBasicAuthControl({
         </Field>
         <Field>
           <FieldLabel htmlFor={`basic-auth-password-${domain}`}>
-            Password
+            {t('basicAuthUi.password')}
           </FieldLabel>
           <Input
             id={`basic-auth-password-${domain}`}
@@ -155,13 +155,15 @@ export function DomainBasicAuthControl({
             onChange={(e) => setPassword(e.target.value)}
             disabled={pending}
             placeholder={
-              auth?.has_password ? '••••••••••••' : 'Choose a password'
+              auth?.has_password
+                ? '••••••••••••'
+                : t('basicAuthUi.choosePassword')
             }
           />
           <FieldDescription>
             {auth?.has_password
-              ? 'A password is already set. Leave blank to keep it.'
-              : 'Anyone visiting this domain will be asked for these credentials.'}
+              ? t('basicAuthUi.keepHelp')
+              : t('basicAuthUi.newHelp')}
           </FieldDescription>
         </Field>
 
@@ -183,7 +185,9 @@ export function DomainBasicAuthControl({
 
         <div className="flex items-center gap-2">
           <Button type="submit" size="sm" disabled={pending}>
-            {setAuth.isPending ? 'Saving...' : 'Save'}
+            {setAuth.isPending
+              ? t('basicAuthUi.saving')
+              : t('basicAuthUi.save')}
           </Button>
           {protectedNow ? (
             <Button
@@ -195,7 +199,9 @@ export function DomainBasicAuthControl({
                 setConfirmingRemove(true)
               }}
             >
-              {clearAuth.isPending ? 'Removing...' : 'Remove protection'}
+              {clearAuth.isPending
+                ? t('basicAuthUi.removing')
+                : t('basicAuthUi.remove')}
             </Button>
           ) : null}
         </div>

@@ -3,7 +3,7 @@ services:
     image: ghcr.io/kellnr/kellnr:7.1.0
     ports: ["8000"]
     environment:
-      KELLNR_ORIGIN__HOSTNAME: ${KELLNR_HOSTNAME}
+      KELLNR_ORIGIN__HOSTNAME: ${SERVICE_FQDN_KELLNR:-${KELLNR_HOSTNAME}}
       KELLNR_REGISTRY__DATA_DIR: /opt/kdata
     volumes:
       - kdata:/opt/kdata

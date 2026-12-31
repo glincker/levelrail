@@ -24,6 +24,7 @@ import type { DatabaseResource } from '../../types/databaseDetail'
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { BrandTile } from '../BrandLogoBadge'
 import { OplogRestoreForm } from './OplogRestoreForm'
+import { SetupLink } from '@/components/SetupLink'
 
 // The server accepts only S3 compatible targets for oplog capture.
 const S3_PROVIDERS = new Set(['aws', 'r2', 'custom'])
@@ -197,7 +198,10 @@ function OplogForm({
   return (
     <div className="space-y-3">
       {targets.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('oplog.noTargets')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t('oplog.noTargets')}{' '}
+          <SetupLink to="/settings/backup-targets" labelKey="addBackupTarget" />
+        </p>
       ) : (
         <div className="flex flex-wrap items-start gap-3">
           <div className="w-full space-y-1 sm:w-64">

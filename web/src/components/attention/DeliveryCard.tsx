@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BellRingGlassIcon } from '@thesvg/ui-react'
@@ -15,9 +16,17 @@ const LEVELS = ['critical', 'warning', 'info'] as const
 /** Who is told when a server warning opens and clears. Only root can read it, so others see nothing. */
 export function DeliveryCard() {
   const { t } = useTranslation('attention')
-  const { data } = useQuery(attentionDeliveryQueryOptions())
-  const { data: channels } = useQuery(notificationChannelListQueryOptions())
+  const delivery = useQuery(attentionDeliveryQueryOptions())
+  const { data } = delivery
+  const channelList = useQuery(notificationChannelListQueryOptions())
+  const channels = channelList.data
   const save = useSaveAttentionDelivery()
+  const failed = [delivery, channelList].find((q) => q.isError && !q.data)
+  if (failed) {
+    return (
+      <LoadError error={failed.error} onRetry={() => void failed.refetch()} />
+    )
+  }
   if (!data) return null
   // Project channels never receive server warnings.
   const serverWide = (channels ?? []).filter(

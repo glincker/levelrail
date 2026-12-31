@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -95,10 +96,14 @@ export function EnvironmentTargetSelect({
   onChange: (value: string) => void
 }) {
   const { t } = useTranslation('domains')
-  const { data } = useQuery({
+  const sets = useQuery({
     ...appEnvironmentDomainsQueryOptions(app),
     enabled: app !== '',
   })
+  const data = sets.data
+  if (sets.isError && !data) {
+    return <LoadError error={sets.error} onRetry={() => void sets.refetch()} />
+  }
   return (
     <div className="flex items-center gap-2">
       <Label htmlFor={id} className="shrink-0">

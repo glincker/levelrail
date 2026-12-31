@@ -12,7 +12,7 @@ func runNodesProfileCopy(prog string, args []string, stdout, stderr io.Writer, l
 	// ref: c8e991b1459f
 	const label = "nodes apply-settings"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
-	to := fs.String("to", "", "comma separated target server ids")
+	to := fs.String("to", "", "comma separated target server ids or names")
 	sections := fs.String("sections", "", "comma separated: labels,thresholds,guardrails,patch_safety (default all)")
 	apply := fs.Bool("apply", false, "apply the changes, without it only a preview is shown")
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes apply-settings <source-node-id> --to id1,id2 [--sections labels] [--apply] [flags]\n\nFlags:\n", prog))
