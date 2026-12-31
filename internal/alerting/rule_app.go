@@ -1,9 +1,8 @@
 package alerting
 
 import (
+	"github.com/glincker/levelrail/internal/store"
 	"strings"
-
-	"github.com/glincker/levelrail/internal/dbauthz"
 )
 
 // App names the one app a rule is about, or "" when it reads as a platform alert.
@@ -20,7 +19,7 @@ func (r Rule) App() string {
 
 // subjectResource is the resource routes and push audiences follow: a database rule belongs to its owner app.
 func (r Rule) subjectResource() string {
-	if r.OwnerApp != "" && strings.HasPrefix(r.ResourceID, dbauthz.ResourcePrefix) {
+	if r.OwnerApp != "" && strings.HasPrefix(r.ResourceID, store.DatabaseResourcePrefix) {
 		return "service:" + r.OwnerApp
 	}
 	return r.ResourceID

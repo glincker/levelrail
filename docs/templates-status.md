@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 766 templates.
+Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 275 not checked** of 757 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -161,7 +161,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `affine` | yes | linux/amd64, linux/arm64 |
 | `agent-zero` | not checked | - |
 | `agentgateway` | not checked | - |
-| `airflow` | not checked | - |
 | `airsonic-advanced` | yes | linux/amd64, linux/arm64 |
 | `alertmanager` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `alist` | not checked | - |
@@ -197,7 +196,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `bifrost` | not checked | - |
 | `big-agi` | not checked | - |
 | `blackbox-exporter` | not checked | - |
-| `blinko` | not checked | - |
 | `blocky` | not checked | - |
 | `bluesky-pds` | not checked | - |
 | `bolt-diy` | not checked | - |
@@ -270,7 +268,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `dgraph` | yes | linux/amd64, linux/arm64 |
 | `dillinger` | not checked | - |
 | `directus` | yes | linux/amd64, linux/arm64 |
-| `dispatcharr` | not checked | - |
 | `diun` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `dnote` | not checked | - |
 | `docker-registry` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
@@ -342,7 +339,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `formbricks` | yes | linux/amd64, linux/arm64 |
 | `freescout` | yes | linux/amd64, linux/arm64 |
 | `freshrss` | yes | linux/amd64, linux/arm64 |
-| `frigate` | not checked | - |
 | `gancio` | yes | linux/amd64, linux/arm64 |
 | `garage` | not checked | - |
 | `garnet` | not checked | - |
@@ -414,7 +410,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `infisical` | yes | linux/amd64, linux/arm64 |
 | `influxdb` | yes | linux/amd64, linux/arm64 |
 | `inngest` | yes | linux/amd64, linux/arm64 |
-| `inventree` | not checked | - |
 | `invoice-ninja` | yes | linux/amd64, linux/arm64 |
 | `invoiceshelf` | not checked | - |
 | `isso` | not checked | - |
@@ -462,7 +457,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `kubo` | yes | linux/amd64, linux/arm64 |
 | `kutt` | yes | linux/amd64, linux/arm64 |
 | `label-studio` | yes | linux/amd64, linux/arm64 |
-| `lago` | not checked | - |
 | `lakekeeper` | yes | linux/amd64, linux/arm64 |
 | `langflow` | yes | linux/amd64, linux/arm64 |
 | `langfuse` | yes | linux/amd64, linux/arm64 |
@@ -514,7 +508,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `mariadb` | not checked | - |
 | `mariadb-adminer` | not checked | - |
 | `marimo` | yes | linux/amd64, linux/arm64 |
-| `martin` | not checked | - |
 | `matomo` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `matrix-synapse` | yes | linux/amd64, linux/arm64 |
 | `matrix-synapse-postgres` | yes | linux/amd64, linux/arm64 |
@@ -741,7 +734,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `rsshub` | yes | linux/amd64, linux/arm64 |
 | `rustdesk-server` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `rustfs` | yes | linux/amd64, linux/arm64 |
-| `rybbit` | not checked | - |
 | `ryot` | yes | linux/amd64, linux/arm64 |
 | `sabnzbd` | yes | linux/amd64, linux/arm64 |
 | `screego` | yes | linux/amd64, linux/arm64 |
@@ -807,7 +799,6 @@ Last scan: 2026-12-10T03:16:46Z. **467 yes, 15 amd64 only, 284 not checked** of 
 | `svix` | not checked | - |
 | `swagger-editor` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `swagger-ui` | not checked | - |
-| `swetrix` | not checked | - |
 | `syncthing` | yes | linux/amd64, linux/arm64 |
 | `syncthing-discovery` | not checked | - |
 | `syncthing-relay` | not checked | - |

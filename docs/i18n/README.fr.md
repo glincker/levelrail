@@ -43,7 +43,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail est votre propre plateforme d'auto-hébergement pour les apps, les bases de données, les outils d'IA et les domaines.</strong><br />
 Installez-le sur votre serveur, faites un <code>git push</code> ou choisissez une app en un clic, et elle est en ligne en HTTPS. Un seul binaire Go open source (Apache 2.0), piloté depuis le tableau de bord, la CLI, l'API, Terraform ou MCP.</p>
 
-<p align="center">740+ apps en un clic, 15 moteurs de base de données, 282 outils MCP, 348 Mio de RAM au repos, 0 $ par utilisateur</p>
+<p align="center">740+ apps en un clic, 15 moteurs de base de données, 282 outils MCP, environ 288 Mio de RAM au repos (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), 0 $ par utilisateur</p>
 
 <table>
   <tr>
@@ -108,9 +108,11 @@ What you get
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
+* Time machine: see what changed on the server and put it back after showing the plan
+* Drift report and recovery readiness checks, on the dashboard or the CLI
 
 Numbers
-* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
+* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -342,7 +344,7 @@ Do not write any token or password to a file or into this chat.
 | **[N'importe quel cloud, plusieurs serveurs](../../docs/node-provisioning.md)** | Créez des nœuds chez 6 clouds ou rejoignez n'importe quel hôte Linux. Les agents initient la connexion en mTLS, même derrière un NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[Observabilité](../../docs/observability.md)** | Métriques, recherche dans les journaux, moniteurs de disponibilité, alertes, ingestion OTLP et une page de statut sans pile séparée | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[Mise en veille au repos](../../docs/sleep-when-idle.md)** | Les apps inactives n'utilisent ni mémoire ni CPU et se réveillent à la requête suivante | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Plan de contrôle léger](../../docs/performance.md)** | Un seul binaire Go avec SQLite, à 348 Mio au repos, pour que votre mémoire serve à vos apps | CLI, API HTTP, Terraform, OpenTofu |
+| **[Plan de contrôle léger](../../docs/performance.md)** | Un seul binaire Go avec SQLite, à environ 288 Mio au repos (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), pour que votre mémoire serve à vos apps | CLI, API HTTP, Terraform, OpenTofu |
 | **[Migration facile](../../docs/migrate-to-levelrail.md)** | Des importateurs et des guides pour la plateforme que vous utilisez aujourd'hui, [comparées côte à côte](../../docs/comparison.md) | Coolify, Heroku, Vercel et d'autres |
 | **Une seule édition** | Apache 2.0, aucune offre payante et aucun prix par utilisateur | |
 
@@ -472,7 +474,7 @@ v2.x. Levelrail fonctionne avec les clusters Kubernetes et les comptes cloud que
 
 ### Est-ce une alternative à Coolify, Dokku ou Dokploy ?
 
-Ils résolvent le même problème : déployer des apps sur vos propres serveurs. Levelrail est un seul binaire Go dont le plan de contrôle consomme 348 Mio au repos (v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28), et il est livré avec des bases de données (sauvegardes et branches), des environnements de prévisualisation, un agent multi-nœud et un serveur MCP. Côte à côte : [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
+Ils résolvent le même problème : déployer des apps sur vos propres serveurs. Levelrail est un seul binaire Go dont le plan de contrôle consomme environ 288 Mio au repos (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), et il est livré avec des bases de données (sauvegardes et branches), des environnements de prévisualisation, un agent multi-nœud et un serveur MCP. Côte à côte : [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
 
 ### Peut-il remplacer Heroku, Vercel, Netlify ou Railway ?
 

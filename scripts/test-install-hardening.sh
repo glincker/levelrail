@@ -232,6 +232,7 @@ refute "beta of the first signed release" "$out" "should publish"
 in_ct 'rm /fake/cosign'
 out="$(mirror_run LEVELRAIL_VERSION=v0.6.0)"
 expect "mirror without cosign" "$out" "signature was NOT verified"
+expect "mirror without cosign" "$out" "cosign not found"
 expect "mirror without cosign" "$out" "Already on v0.6.0, nothing to do"
 
 echo "== the CLI installer is not run without a checksum entry"

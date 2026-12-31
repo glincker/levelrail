@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -85,7 +84,7 @@ func (e *Engine) orphanReason(ctx context.Context, app, db string) (string, erro
 
 // retireOrphanDatabaseRule is level-triggered, so unlink, app deletion and database deletion are all covered.
 func (e *Engine) retireOrphanDatabaseRule(ctx context.Context, r Rule, now time.Time) (bool, error) {
-	db, ok := strings.CutPrefix(r.ResourceID, dbauthz.ResourcePrefix)
+	db, ok := strings.CutPrefix(r.ResourceID, store.DatabaseResourcePrefix)
 	if !ok || e.dbRules.owners == nil || e.dbRules.rules == nil {
 		return false, nil
 	}

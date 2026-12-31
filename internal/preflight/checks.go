@@ -62,7 +62,13 @@ func checkDomains(ctx context.Context, req Request, env Env) []Check {
 		}
 	}
 	var out []Check
-	for _, d := range req.Domains {
+	domains := req.Domains
+	if limit := env.Limits.MaxDomains; limit > 0 && len(domains) > limit {
+		out = append(out, warn("domains_skipped", "Domains", fmt.Sprintf("%d of %d domains were not checked", len(domains)-limit, len(domains)),
+			"Check fewer domains at a time."))
+		domains = domains[:limit]
+	}
+	for _, d := range domains {
 		out = append(out, checkDomain(ctx, d, serverIP, env))
 	}
 	return out

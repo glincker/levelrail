@@ -2,8 +2,7 @@ package fixit
 
 import (
 	"sort"
-
-	"github.com/glincker/levelrail/internal/brand"
+	"strings"
 )
 
 // Explanation is the fixed plain-language text for one doctor check. It is a
@@ -20,9 +19,11 @@ type Explanation struct {
 	Kind  Kind   `json:"kind"`
 }
 
-// Explain returns the explanation for a check id.
-func Explain(id string) (Explanation, bool) {
+// Explain returns the explanation for a check id, naming client as the command to run.
+func Explain(id, client string) (Explanation, bool) {
 	e, ok := explainTable[id]
+	name := strings.NewReplacer(cli, client)
+	e.Plain, e.Why, e.Next = name.Replace(e.Plain), name.Replace(e.Why), name.Replace(e.Next)
 	return e, ok
 }
 
@@ -42,9 +43,9 @@ func ex(id, plain, why, next, fixID string, kind Kind) Explanation {
 
 const nextFixButton = "Press Fix on this check in Doctor. "
 
-// Hints name the branded client command, so a rename does not leave stale ones.
-var (
-	cli        = brand.DefaultClientCommand()
+// Hints hold a placeholder for the branded client command, so a rename does not leave stale ones.
+const (
+	cli        = "{client}"
 	nextCLIFix = "From a terminal, " + cli + " doctor --fix --apply does the same."
 )
 

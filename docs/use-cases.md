@@ -68,7 +68,7 @@ every time something new needs HTTPS and a database.
 
 ### What should I verify before relying on it?
 
-- The measured idle footprint (348 MiB RSS on a 2 vCPU x86 VPS,
+- The measured idle footprint (about 288 MiB idle RSS,
   v2.1.4 pre-release build, measured 2026-12-28, [performance.md](/performance)) is one run on one
   server. Your apps add their own memory on top.
 - TLS defaults to an internal, self-signed issuer. The public ACME issuer

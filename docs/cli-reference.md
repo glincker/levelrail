@@ -1707,11 +1707,16 @@ levelrail-cli monitors list
 levelrail-cli monitors results <id|name> [--window 24h] [--limit N]
 levelrail-cli monitors edit <id> [--name NAME] [--url URL] [--interval 60s] [--timeout 5s] [any other create flag, the kind is fixed] [--clear-headers]
 levelrail-cli monitors edit <id> [--status-link=true|false] [--link-confirm N] [--link-recovery 2m]
+levelrail-cli monitors cover [--dry-run] [--yes]
+levelrail-cli monitors import <export.json> [--dry-run] [--yes]
+levelrail-cli monitors pause <id|name>
+levelrail-cli monitors resume <id|name>
 levelrail-cli monitors rotate-token <id>
 levelrail-cli monitors delete <id|name>
 ```
 
 - `monitors create <target>` picks the kind from the target: `https://host/path` (http), `host:443` (tls), `host:port` or `tcp://host:port` (tcp), a bare host or IP, with or without IPv6 brackets (ping). The name defaults to the host. Flags you set win, and one that contradicts the target is an error.
+- `monitors cover` adds an http monitor for each public domain that has none. `monitors import` reads an Uptime Kuma backup or an UptimeRobot export. Both take `--dry-run`.
 - `--header` values are stored encrypted and never returned; only header names are listed.
 - `monitors test` runs a definition once and stores nothing. It prints pass or fail, timing, status code and reason class, never the reply. Redirects are not followed, and loopback, link-local and metadata targets are always refused. It is limited to 20 runs a minute.
 - `monitors edit` (alias `update`) changes only the flags you give and keeps the history and the ping URL. `--header` replaces every stored header, `--clear-headers` removes them, and a `--url` on another origin needs the headers again. The kind cannot change.

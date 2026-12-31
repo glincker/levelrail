@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/queueview"
+	"github.com/glincker/levelrail/internal/autoscale"
 )
 
 // Queue rules watch one job queue, named in Metric as "queue:<database>/<queue>".
@@ -27,8 +27,8 @@ const defaultQueueMaxFailures = 1000
 
 // QueueSource reads queue counts of a database an app links. An error means unknown.
 type QueueSource interface {
-	QueueWaiting(ctx context.Context, app string, ref queueview.Ref) (int64, error)
-	QueueFailedSince(ctx context.Context, app string, ref queueview.Ref, since time.Time, limit int) (int64, error)
+	QueueWaiting(ctx context.Context, app string, ref autoscale.Ref) (int64, error)
+	QueueFailedSince(ctx context.Context, app string, ref autoscale.Ref, since time.Time, limit int) (int64, error)
 }
 
 // IsQueueKind reports whether k watches a job queue.
@@ -45,7 +45,7 @@ func QueueMaxFailures() int {
 
 // ValidateQueueRule checks the fields a queue rule needs.
 func ValidateQueueRule(r Rule) error {
-	if _, ok := queueview.ParseRef(r.Metric); !ok {
+	if _, ok := autoscale.ParseRef(r.Metric); !ok {
 		return fmt.Errorf("metric must be queue:<database>/<queue> for a %s rule", r.Kind)
 	}
 	if r.Threshold < 0 || r.ForDuration < 0 {
@@ -66,7 +66,7 @@ func ValidateQueueRule(r Rule) error {
 // EvaluateQueueRule moves one queue rule by one tick. On an error the rule must be left
 // as it is: an unreadable queue neither fires nor resolves.
 func EvaluateQueueRule(ctx context.Context, src QueueSource, r Rule, now time.Time) (Rule, string, error) {
-	ref, ok := queueview.ParseRef(r.Metric)
+	ref, ok := autoscale.ParseRef(r.Metric)
 	app, isApp := strings.CutPrefix(r.ResourceID, "service:")
 	if !ok || !isApp {
 		return r, "", errors.New("not a queue rule of an app")

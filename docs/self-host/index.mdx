@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-766 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+757 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -79,8 +79,6 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Metabase with Postgres](/self-host/metabase-postgres): Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open.
 - [Plausible Analytics](/self-host/plausible): Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required.
 - [Pulse Analytics](/self-host/pulse-analytics): Cookieless web analytics on your own server. Events go to ClickHouse, page pictures and install checks run in two headless browser runners, and visitor day keys stay in memory only. Pulse needs a public HTTPS address, so set the Public URL before you add a site.
-- [Rybbit](/self-host/rybbit): Web and product analytics without cookies, with sessions, funnels and replays, backed by ClickHouse and Postgres.
-- [Swetrix](/self-host/swetrix): Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.
 - [Tianji](/self-host/tianji): An all-in-one insight hub that combines website analytics, uptime monitoring and server status in one dashboard.
 - [Umami](/self-host/umami): Simple, privacy-focused website analytics without tracking cookies or ad-tech.
 
@@ -106,7 +104,6 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Homebridge](/self-host/homebridge): A lightweight bridge that exposes smart home devices without native Apple Home support to the Home app, through plugins you manage in a web UI. Apache-2.0 licensed. Discovery over the local network (mDNS) needs host networking, which this template does not use, so the Home app may not find the bridge on its own.
 - [HortusFox](/self-host/hortusfox): A collaborative plant management app for home gardens and plant collections.
 - [Huginn](/self-host/huginn): A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container.
-- [InvenTree](/self-host/inventree): Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres.
 - [Joomla](/self-host/joomla): A long-established CMS with a large extension ecosystem for business sites, portals, and communities.
 - [Keila](/self-host/keila): A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail.
 - [Kiwix](/self-host/kiwix): Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume.
@@ -149,7 +146,6 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 ## Automation
 
 - [Activepieces](/self-host/activepieces): An open-source, no-code automation tool for connecting apps and building AI-powered workflows.
-- [Apache Airflow](/self-host/airflow): Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.
 - [autobrr](/self-host/autobrr): Matches torrent releases from your indexers against filters and pushes hits straight to your download client.
 - [Automatisch](/self-host/automatisch): A workflow automation tool that connects apps with triggers and actions.
 - [Cronicle](/self-host/cronicle): A multi-server task scheduler and runner with a web UI, live logs and history.
@@ -363,7 +359,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [MailHog](/self-host/mailhog): An SMTP test server that catches outgoing mail from your apps and shows it in a web inbox.
 - [Mailpit](/self-host/mailpit): A local SMTP server and web inbox for catching and inspecting outgoing email during development.
 - [marimo](/self-host/marimo): A reactive Python notebook that is reproducible, git-friendly, and shareable as an app.
-- [Martin](/self-host/martin): A map tile server that turns the tables of your own PostGIS database into vector tiles.
 - [Material for MkDocs](/self-host/mkdocs-material): A documentation site generator with a searchable Material theme. This serves your Markdown files live; put them in the docs volume and edit the generated config to set the site name and navigation.
 - [MAZANOKE](/self-host/mazanoke): A private image optimizer that compresses and converts photos in the browser. Images are processed on the visitor device and never uploaded to the server.
 - [MCP Inspector](/self-host/mcp-inspector): The official visual tester for Model Context Protocol servers: connect, list tools and resources and call them from the browser. MIT licensed. Open the logs to copy the session token.
@@ -429,7 +424,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [I hate money](/self-host/ihatemoney): A shared expense tracker for groups, with no account needed.
 - [Invoice Ninja](/self-host/invoice-ninja): Self-hosted invoicing, quotes, and payments for freelancers and small businesses.
 - [InvoiceShelf](/self-host/invoiceshelf): Invoicing, estimates, expenses and payments for small businesses, backed by Postgres.
-- [Lago](/self-host/lago): Metering and usage-based billing with plans, invoices and payment provider links, backed by Postgres.
 - [Paymenter](/self-host/paymenter): Open-source billing and client management for hosting providers, with invoices, subscriptions and provisioning extensions.
 - [Spliit](/self-host/spliit): A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres.
 - [SubTrackr](/self-host/subtrackr): Track recurring subscriptions, renewal dates and spending, with a calendar, reminders and exports. Runs on SQLite in one container.
@@ -513,11 +507,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Calibre-Web Automated](/self-host/calibre-web-automated): A Calibre-Web fork that auto imports, converts and fixes books dropped into an ingest folder.
 - [Castopod](/self-host/castopod): An open-source podcast hosting platform with built-in analytics, a web player, and ActivityPub federation.
 - [Cobalt API](/self-host/cobalt): A media downloader API that turns links into clean files with no ads or trackers.
-- [Dispatcharr](/self-host/dispatcharr): Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players.
 - [Emby](/self-host/emby): A media server that organizes your movies, shows, and music and streams them to any device.
 - [Feishin](/self-host/feishin): A modern web client for Navidrome, Jellyfin and other music servers with a queue, lyrics, visualizer and playlists. Static web app that connects to your music server from the browser.
 - [Flood](/self-host/flood): A modern web interface for rTorrent, qBittorrent, Transmission and Deluge.
-- [Frigate](/self-host/frigate): A network video recorder for IP cameras with object detection that runs on your own server. This template detects on the CPU, without a GPU or accelerator.
 - [gonic](/self-host/gonic): A lightweight music server that speaks the Subsonic API, with a small web admin.
 - [Grimmory](/self-host/grimmory): Organize, read, annotate, and sync your entire book collection from one place.
 - [Immich](/self-host/immich): Self-hosted photo and video backup with mobile apps, facial recognition, and timeline search.
@@ -658,7 +650,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Baby Buddy](/self-host/babybuddy): Track sleep, feeding, diaper changes, and growth for a baby or toddler, with charts and timers.
 - [Baikal](/self-host/baikal): A lightweight CalDAV and CardDAV server for calendars and contacts.
 - [BentoPDF](/self-host/bentopdf): A privacy-first PDF toolkit that merges, splits, converts and edits files entirely in the browser, with no uploads.
-- [Blinko](/self-host/blinko): A quick note app with tags, search and optional AI features, backed by Postgres.
 - [BookStack](/self-host/bookstack): A simple, self-hosted platform for organizing documentation into books, chapters, and pages.
 - [Cal.com](/self-host/calcom): Open-source scheduling infrastructure for booking meetings without the back-and-forth.
 - [Chhoto URL](/self-host/chhoto-url): A very small self-hosted URL shortener with a simple web UI.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "latest_release": "v2.1.3",
   "rules": [
     "Quote a value only from this file, with its version and date for anything measured on a host.",
@@ -11,25 +11,35 @@
   "facts": [
     {
       "id": "idle_rss",
+      "value": 288,
+      "unit": "MiB",
+      "version": "v2.1.5",
+      "date": "2026-12-29",
+      "method": "Resident memory (RSS) of the control plane process, 10 minutes after a restart",
+      "host": "2 vCPU, 8 GB RAM",
+      "note": "Mesh on. 105 MiB of it is private memory. Quote it as about 288 MiB idle RSS.",
+      "headline": true,
+      "display": "288 MiB"
+    },
+    {
+      "id": "idle_private_memory",
+      "value": 105,
+      "unit": "MiB",
+      "version": "v2.1.5",
+      "date": "2026-12-29",
+      "method": "Private memory of the control plane process, same reading as idle_rss",
+      "host": "2 vCPU, 8 GB RAM",
+      "note": "Part of idle_rss. Never quote it as the total."
+    },
+    {
+      "id": "idle_rss_v2_1_4_prerelease",
       "value": 348,
       "unit": "MiB",
       "version": "v2.1.4 pre-release build",
       "date": "2026-12-28",
       "method": "VmRSS from /proc/<pid>/status of the control plane, 6 samples 20 s apart, range 347.6 to 347.7 MiB",
       "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
-      "note": "One run, idle, 0 app containers, mesh on, about 15.7 hours after start. The build is not the published release asset. Of this, 142 MiB is private memory and 206 MiB is file-backed pages of the binary, which the kernel can reclaim.",
-      "headline": true,
-      "display": "348 MiB"
-    },
-    {
-      "id": "idle_private_memory",
-      "value": 142,
-      "unit": "MiB",
-      "version": "v2.1.4 pre-release build",
-      "date": "2026-12-28",
-      "method": "RssAnon from /proc/<pid>/status, same samples as idle_rss",
-      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
-      "note": "Part of idle_rss. Never quote it as the total."
+      "note": "One run, idle, 0 app containers, mesh on, about 15.7 hours after start. The build is not the published release asset. Historical row, not the current headline. Of this, 142 MiB is private memory and 206 MiB is file-backed pages of the binary, which the kernel can reclaim."
     },
     {
       "id": "idle_service_cgroup_memory",

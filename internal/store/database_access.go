@@ -292,3 +292,6 @@ func NewDatabaseAccessID() (string, error) {
 	}
 	return hex.EncodeToString(b), nil
 }
+
+// DatabaseResourcePrefix is the policy resource namespace for databases.
+const DatabaseResourcePrefix = "database:"

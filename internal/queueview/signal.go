@@ -6,43 +6,23 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/autoscale"
 )
 
 // RefPrefix starts the string an autoscale policy or alert rule names a queue with.
-const RefPrefix = "queue:"
-
-const defaultPrefix = "bull"
+const RefPrefix = autoscale.RefPrefix
 
 // ErrNoQueue means the database holds no queue of that name and prefix.
 var ErrNoQueue = errors.New("queueview: no such queue")
 
 // Ref names one queue of one database.
-type Ref struct {
-	Database string
-	Prefix   string
-	Queue    string
-}
+type Ref = autoscale.Ref
 
 // ParseRef reads "queue:<database>/<queue>" or "queue:<database>/<prefix>:<queue>".
 func ParseRef(s string) (Ref, bool) {
 	// ref: 3d54588611e8
-	rest, ok := strings.CutPrefix(s, RefPrefix)
-	if !ok {
-		return Ref{}, false
-	}
-	database, queue, ok := strings.Cut(rest, "/")
-	if !ok {
-		return Ref{}, false
-	}
-	ref := Ref{Database: database, Prefix: defaultPrefix, Queue: queue}
-	// Queue names cannot hold a colon, prefixes can.
-	if i := strings.LastIndex(queue, ":"); i >= 0 {
-		ref.Prefix, ref.Queue = queue[:i], queue[i+1:]
-	}
-	if ref.Database == "" || ref.Prefix == "" || ref.Queue == "" {
-		return Ref{}, false
-	}
-	return ref, true
+	return autoscale.ParseRef(s)
 }
 
 // Depth counts one known queue without scanning for others. Workers and Status stay unset.

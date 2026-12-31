@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -14,7 +15,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/netclient"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
 	"github.com/glincker/levelrail/internal/vmruntime/lima"
 )
@@ -240,7 +240,7 @@ func Exchange(ctx context.Context, client *http.Client, port int, token string) 
 	var body struct {
 		ExpiresAt string `json:"expires_at"`
 	}
-	if err := netclient.DecodeJSON(resp.Body, &body); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, maxExchangeReplyBytes)).Decode(&body); err != nil {
 		return nil, "", fmt.Errorf("exchange reply: %w", err)
 	}
 	for _, c := range resp.Cookies() {
@@ -253,6 +253,9 @@ func Exchange(ctx context.Context, client *http.Client, port int, token string) 
 
 // Lookup reads one env value, like os.LookupEnv.
 type Lookup func(string) (string, bool)
+
+// maxExchangeReplyBytes bounds the loopback sign in reply, which holds one timestamp.
+const maxExchangeReplyBytes = 64 << 10
 
 // SeedFromEnv builds first-init settings from env over the ADR defaults.
 // Ports stay 0 when unset: the caller picks free ones.

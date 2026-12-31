@@ -70,18 +70,22 @@ func TestPolicyFix_LimitsPreviewsByDefaultAndKeepsTheRest(t *testing.T) {
 	}
 	apply := `{"app":"web","code":"` + policy.CodeLimitsRequired + `","dry_run":false,"expected_plan_hash":"` + preview.PlanHash + `"}`
 
-	token := seedMatrixToken(t, db, "reader", []string{AbilityRead})
-	as := func(payload string) int {
+	reader := seedMatrixToken(t, db, "reader", []string{AbilityRead})
+	writer := seedMatrixToken(t, db, "writer", []string{AbilityRead, AbilityWrite})
+	as := func(token, payload string) int {
 		req := httptest.NewRequest(http.MethodPost, policyFixPath, strings.NewReader(payload))
 		req.Header.Set("Authorization", "Bearer "+token)
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, req)
 		return rec.Code
 	}
-	if got := as(body); got != http.StatusOK {
+	if got := as(reader, body); got != http.StatusForbidden {
 		t.Fatalf("read only preview = %d", got)
 	}
-	if got := as(apply); got != http.StatusForbidden {
+	if got := as(writer, body); got != http.StatusOK {
+		t.Fatalf("write preview = %d", got)
+	}
+	if got := as(reader, apply); got != http.StatusForbidden {
 		t.Fatalf("read only apply = %d", got)
 	}
 	tmCall(t, rt, cookie, http.MethodPost, policyFixPath, unseen, http.StatusBadRequest, nil)

@@ -111,6 +111,11 @@ type Limits struct {
 	DiskFactor     float64
 	MinFreeDisk    int64
 	ImageCacheTTL  time.Duration
+	// ImageCacheMaxRefLen and ImageCacheMaxEntries bound the lookup cache's memory.
+	ImageCacheMaxRefLen  int
+	ImageCacheMaxEntries int
+	// MaxDomains caps the outbound DNS lookups one report makes.
+	MaxDomains int
 }
 
 const (
@@ -119,11 +124,17 @@ const (
 	defaultDiskFactor    = 3.0
 	defaultMinFreeDisk   = 2 << 30
 	defaultImageCacheTTL = 5 * time.Minute
+	defaultMaxDomains    = 20
+	defaultImageRefLen   = 512
+	defaultImageEntries  = 1000
 	envTimeout           = "APP_PREFLIGHT_TIMEOUT"
 	envMinMemory         = "APP_PREFLIGHT_MIN_MEMORY_BYTES"
 	envDiskFactor        = "APP_PREFLIGHT_DISK_FACTOR"
 	envMinFreeDisk       = "APP_PREFLIGHT_MIN_FREE_DISK_BYTES"
 	envImageCacheTTL     = "APP_PREFLIGHT_IMAGE_CACHE_TTL"
+	envMaxDomains        = "APP_PREFLIGHT_MAX_DOMAINS"
+	envImageRefLen       = "APP_PREFLIGHT_IMAGE_CACHE_MAX_REF_LEN"
+	envImageEntries      = "APP_PREFLIGHT_IMAGE_CACHE_MAX_ENTRIES"
 )
 
 // LimitsFromEnv reads the thresholds, falling back to defaults.
@@ -134,6 +145,10 @@ func LimitsFromEnv() Limits {
 		DiskFactor:     envFloat(envDiskFactor, defaultDiskFactor),
 		MinFreeDisk:    envInt(envMinFreeDisk, defaultMinFreeDisk),
 		ImageCacheTTL:  envDuration(envImageCacheTTL, defaultImageCacheTTL),
+		MaxDomains:     int(envInt(envMaxDomains, defaultMaxDomains)),
+
+		ImageCacheMaxRefLen:  int(envInt(envImageRefLen, defaultImageRefLen)),
+		ImageCacheMaxEntries: int(envInt(envImageEntries, defaultImageEntries)),
 	}
 }
 
@@ -149,6 +164,9 @@ func (l Limits) withDefaults() Limits {
 	}
 	if l.MinFreeDisk <= 0 {
 		l.MinFreeDisk = defaultMinFreeDisk
+	}
+	if l.MaxDomains <= 0 {
+		l.MaxDomains = defaultMaxDomains
 	}
 	return l
 }

@@ -104,7 +104,16 @@ Hardware: Apple M4 Max, 14 cores, 36 GB RAM, macOS 27.2, Go 1.26.9. The fixture 
 | 2000 | 2000 | 0 of 30000 | 0.18 | 0.45 | 4.93 | 54.9 | 0 |
 | 5000 | 5000 | 0 of 75000 | 0.16 | 6.16 | 16.45 | 40.7 | 0 |
 
+### Control plane idle footprint by release
+
+| Release | Measured | Host | Conditions | RSS | Private |
+| --- | --- | --- | --- | --- | --- |
+| v2.1.5 | 2026-12-29 | 2 vCPU, 8 GB | 10 minutes after a restart, mesh on | 288 MiB | 105 MiB |
+| v2.1.4 pre-release build | 2026-12-28 | 2 vCPU x86 VPS, 8 GB | about 15.7 hours after start, mesh on, no app containers | 348 MiB | 142 MiB |
+
 ### Control plane idle footprint (2026-10-19)
+
+This run is from an old release line: v0.6.0 was the latest release on that date.
 
 Live instance, 2 vCPU and 8 GB test box, all features at defaults, no apps under load: idle RSS 200 MB (peak 253 MB), 273 goroutines, 11 threads, 1.5 percent CPU, database p95 0.4 ms, reconcile pass 400 ms, metrics database 395 MB. The Control plane health page shows these numbers live, plus every background loop.
 

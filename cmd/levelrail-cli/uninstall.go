@@ -3,13 +3,14 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -23,6 +24,16 @@ import (
 
 // installManifest is what install-cli.sh writes next to the binary it installed.
 func installManifest() string { return "." + brand.DefaultClientCommand() + "-installed-files" }
+
+// dockerContextDir is where the docker CLI keeps a context. It is only looked at: docker is never run here.
+func dockerContextDir(home, name string, lookupEnv func(string) (string, bool)) string {
+	base, _ := lookupEnv("DOCKER_CONFIG")
+	if base == "" {
+		base = filepath.Join(home, ".docker")
+	}
+	sum := sha256.Sum256([]byte(name))
+	return filepath.Join(base, "contexts", "meta", hex.EncodeToString(sum[:]))
+}
 
 // removalGroup is one set of parts that is asked about and removed together.
 type removalGroup struct {
@@ -174,14 +185,9 @@ func hostUninstall(prog string, stdout, stderr io.Writer, lookupEnv func(string)
 		}
 	}
 
-	if docker, err := exec.LookPath("docker"); err == nil && exec.CommandContext(context.Background(), docker, "context", "inspect", vmDockerContext).Run() == nil { //nolint:gosec // fixed argv
-		add(removalGroup{Name: "the docker context " + vmDockerContext, remove: func(ctx context.Context) error {
-			out, err := exec.CommandContext(ctx, docker, "context", "rm", vmDockerContext).CombinedOutput() //nolint:gosec // fixed argv
-			if err != nil {
-				return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
-			}
-			return nil
-		}})
+	if dir := dockerContextDir(home, vmDockerContext, lookupEnv); len(present(dir)) > 0 {
+		add(removalGroup{Name: "the docker context " + vmDockerContext, Paths: []string{dir},
+			Note: "if it is still there after removing the VM, remove it with: docker context rm " + vmDockerContext})
 	}
 
 	if dir, err := configDir(brand.DefaultClientCommand()); err == nil && len(present(dir)) > 0 {

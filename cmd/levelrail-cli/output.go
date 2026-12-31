@@ -1027,7 +1027,7 @@ func firstDoctorFixCommand(prog string, checks []doctorCheckResource) string {
 		if c.Code == "disk_space" {
 			return prog + " cleanup list"
 		}
-		if _, ok := fixit.Explain(c.Code); ok {
+		if _, ok := fixit.Explain(c.Code, prog); ok {
 			return prog + " doctor explain " + c.Code
 		}
 	}
@@ -1073,7 +1073,7 @@ func printSystemDoctorNext(out io.Writer, prog string, checks []doctorCheckResou
 		}
 		next := prog + " cleanup list"
 		if c.Code != "disk_space" {
-			if _, ok := fixit.Explain(c.Code); !ok {
+			if _, ok := fixit.Explain(c.Code, prog); !ok {
 				continue
 			}
 			next = prog + " doctor explain " + c.Code

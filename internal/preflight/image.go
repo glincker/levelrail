@@ -50,6 +50,9 @@ type cachedInfo struct {
 type RegistryInspector struct {
 	Client *http.Client
 	TTL    time.Duration
+	// MaxRefLen and MaxEntries bound the cache; zero means the default.
+	MaxRefLen  int
+	MaxEntries int
 
 	mu    sync.Mutex
 	cache map[string]cachedInfo
@@ -66,14 +69,40 @@ func (r *RegistryInspector) Inspect(ctx context.Context, ref string) (ImageInfo,
 
 	info, err := r.fetch(ctx, ref)
 	if ctx.Err() == nil && (err == nil || errors.Is(err, ErrImageNotFound) || errors.Is(err, ErrImageUnauthorized)) {
-		r.mu.Lock()
-		if r.cache == nil {
-			r.cache = map[string]cachedInfo{}
-		}
-		r.cache[ref] = cachedInfo{info: info, err: err, at: time.Now()}
-		r.mu.Unlock()
+		r.store(ref, cachedInfo{info: info, err: err, at: time.Now()})
 	}
 	return info, err
+}
+
+// store caches c under ref. Refs are caller supplied, so long ones are skipped
+// and the oldest entry is evicted when the cache is full.
+func (r *RegistryInspector) store(ref string, c cachedInfo) {
+	maxLen, maxEntries := r.MaxRefLen, r.MaxEntries
+	if maxLen <= 0 {
+		maxLen = defaultImageRefLen
+	}
+	if maxEntries <= 0 {
+		maxEntries = defaultImageEntries
+	}
+	if len(ref) > maxLen {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.cache == nil {
+		r.cache = map[string]cachedInfo{}
+	}
+	if _, ok := r.cache[ref]; !ok && len(r.cache) >= maxEntries {
+		oldest, at := "", c.at
+		for k, v := range r.cache {
+			if oldest == "" || v.at.Before(at) {
+				oldest, at = k, v.at
+			}
+		}
+		delete(r.cache, oldest)
+	}
+	// The clone keeps a ref sliced from a larger request body from pinning it.
+	r.cache[strings.Clone(ref)] = c
 }
 
 type imageRef struct{ host, repo, tag string }

@@ -6,14 +6,13 @@
 package bindmount
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync/atomic"
-
-	"github.com/glincker/levelrail/internal/brand"
 )
 
 // ForbiddenPaths are host paths a bind mount may never target, enforced
@@ -105,10 +104,16 @@ func currentSettings() Settings {
 	return s
 }
 
+// defaultSecretRoot is where secret files are staged unless configured. It is computed here, not
+// passed in, so no caller can leave it allowed; a test pins it to the brand and internal/docker.
+func defaultSecretRoot() string {
+	return "/var/lib/" + strings.ToLower(cmp.Or(os.Getenv("APP_BRAND_SHORT_NAME"), "levelrail")) + "-secrets"
+}
+
 // forbiddenPaths is ForbiddenPaths plus the brand's secret root and the directories
 // this process was configured with, since the listed paths are only one possibility.
 func forbiddenPaths() []string {
-	out := append(slices.Clone(ForbiddenPaths), brand.DefaultSecretFilesDir())
+	out := append(slices.Clone(ForbiddenPaths), defaultSecretRoot())
 	for _, env := range []string{"APP_DATA_DIR", "APP_SECRET_FILES_DIR"} {
 		if d := strings.TrimSpace(os.Getenv(env)); d != "" && filepath.IsAbs(d) {
 			out = append(out, filepath.Clean(d))

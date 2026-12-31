@@ -11,7 +11,7 @@ var bannedDashes = string([]rune{0x2013, 0x2014})
 func TestExplainEntriesAreWellFormed(t *testing.T) {
 	t.Parallel()
 	for _, id := range ExplainIDs() {
-		e, ok := Explain(id)
+		e, ok := Explain(id, "cli")
 		if !ok || e.ID != id {
 			t.Fatalf("Explain(%q) = %+v, %v", id, e, ok)
 		}
@@ -30,7 +30,7 @@ func TestExplainEntriesAreWellFormed(t *testing.T) {
 			t.Errorf("%s: next must name a button or guided step before a command", id)
 		}
 	}
-	if _, ok := Explain("no_such_check"); ok {
+	if _, ok := Explain("no_such_check", "cli"); ok {
 		t.Error("unknown id must not resolve")
 	}
 }

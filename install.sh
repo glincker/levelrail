@@ -1634,7 +1634,7 @@ mirror_without_cosign() {
 }
 
 warn_mirror_unverified() {
-	warn "the release signature was NOT verified: cosign is not installed and ${VERSION} comes from a mirror, so only the SHA-256 checksum is checked. Install cosign to verify it."
+	warn "cosign not found: the release signature was NOT verified and ${VERSION} comes from a mirror, so only the SHA-256 checksum is checked. Install cosign to verify it."
 }
 
 # verify_signature checks the cosign keyless bundle over checksums.txt. A

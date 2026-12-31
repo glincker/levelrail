@@ -7,7 +7,6 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/localbuild"
 	"github.com/glincker/levelrail/internal/localmode"
 )
 
@@ -27,8 +26,8 @@ func localEngineChecks(ctx context.Context, lookupEnv func(string) (string, bool
 	warn := func(code, name, message, fix string) {
 		out = append(out, doctorCheckResource{Code: code, Name: name, Group: localDoctorGroupHost, Status: "warn", Message: message, Fix: fix})
 	}
-	if bin, err := dockerCLI(); err == nil && !localbuild.HasBuildx(ctx, bin) {
-		warn("docker_buildx", "Local builds", "deploy --build-local needs the buildx plugin", localbuild.BuildxHelp)
+	if bin, err := dockerCLI(); err == nil && !hasBuildx(ctx, bin) {
+		warn("docker_buildx", "Local builds", "deploy --build-local needs the buildx plugin", buildxHelp)
 	}
 	if helpers := missingHelpers(lookupEnv); len(helpers) > 0 {
 		warn("docker_credential_helper", "Docker sign-in", "image downloads can fail", strings.Join(helpers, " "))

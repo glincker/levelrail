@@ -1,6 +1,6 @@
 # Levelrail
 
-> Levelrail is an open-source, self-hosted, lightweight deployment platform (the control plane idles at 348 MiB of RAM, v2.1.4 pre-release build on a 2 vCPU x86 VPS, measured 2026-12-28, one Go control plane binary): an
+> Levelrail is an open-source, self-hosted, lightweight deployment platform (the control plane uses about 288 MiB RAM at idle, v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on, one Go control plane binary): an
 > alternative to Heroku, Vercel, and Railway for teams who run their own
 > Linux servers instead of renting one. A single Go control plane binary
 > and a single Go node agent binary drive Docker's own Engine API

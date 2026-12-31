@@ -74,7 +74,7 @@ func looksLikeCommand(s string) bool {
 func fixitIDs() map[string]bool {
 	out := map[string]bool{}
 	for _, id := range fixit.ExplainIDs() {
-		if e, _ := fixit.Explain(id); e.FixID != "" {
+		if e, _ := fixit.Explain(id, "cli"); e.FixID != "" {
 			out[e.FixID] = true
 		}
 	}

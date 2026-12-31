@@ -39,6 +39,7 @@ levelrail-cli auth login --device
 - `logs`, `env`, `domains`: inspect and configure an app
 - `db`, `backup`, `restore`: databases and their backups
 - `apps`: everything else about apps
+- `time-machine`, `drift`, `backups readiness`: what changed, what is out of sync, and whether you could restore today
 
 Full reference: [CLI reference](https://docs.levelrail.com/cli-reference).
 

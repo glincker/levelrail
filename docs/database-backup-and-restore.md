@@ -238,6 +238,8 @@ Deleting removes the stored object and its history row and does not touch the sc
 
 ## Check recovery readiness
 
+From the terminal, `levelrail-cli backups readiness` lists every database and app volume as ready, at risk, not ready or unknown. Add `--check` to exit non-zero unless all are ready. `levelrail-cli backups protect --dry-run` shows the schedules and restore drills it would add, and the same command without `--dry-run` creates them.
+
 Open **Backups** to see, for each resource, whether you could get it back today. Only a resource with proof shows as ready. Anything unproven, such as a copy that may sit on the same server as the data, shows as unknown. Where a surviving copy is known, you also see how much data you would lose if this server failed now.
 
 To fix the gaps, open the protect plan from the same section. It lists the changes that would help and the gaps it cannot fix, and changes nothing until you apply it.
