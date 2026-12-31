@@ -2016,5 +2016,10 @@
       "destination": "/coolify-alternative",
       "permanent": true
     }
-  ]
+  ],
+  "integrations": {
+    "ga4": {
+      "measurementId": "G-FNCFRT4VEV"
+    }
+  }
 }
