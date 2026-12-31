@@ -34,7 +34,11 @@
       "chatgpt",
       "claude",
       "cursor",
-      "mcp"
+      "mcp",
+      "assistant",
+      "vscode",
+      "add-mcp",
+      "perplexity"
     ]
   },
   "navbar": {
@@ -1840,14 +1844,14 @@
     "canonical": "https://docs.levelrail.com",
     "indexing": "navigable",
     "organization": {
-      "id": " https://glinr.com/#organization",
-      "name": "GLINR STUDIOS",
-      "legalName": "Levelrail | GLINR STUDIOS",
+      "id": "https://levelrail.com/#organization",
+      "name": "Levelrail",
       "url": "https://levelrail.com/",
       "sameAs": [
-        "http://x.com/levelrail_app",
+        "https://x.com/levelrail_app",
         "https://www.linkedin.com/company/levelrail"
-      ]
+      ],
+      "logo": "https://levelrail.com/icon-512.png"
     }
   },
   "search": {
