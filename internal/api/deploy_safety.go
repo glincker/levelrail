@@ -473,13 +473,11 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 	if err := rt.cancels.Commit(a.ID); err != nil {
 		return err
 	}
-	id, handled, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
-	switch {
-	case !handled:
-		return nil
-	case status == http.StatusAccepted:
+	id, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
+	switch status {
+	case http.StatusAccepted:
 		return &deploy.ParkedError{ApprovalID: id}
-	case status == http.StatusServiceUnavailable:
+	case http.StatusServiceUnavailable:
 		return fmt.Errorf("%w: %s", deploy.ErrDeferred, strings.TrimSpace(msg))
 	}
 	return errors.New(strings.TrimSpace(msg))

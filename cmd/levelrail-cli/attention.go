@@ -171,8 +171,8 @@ func printAttentionHuman(out io.Writer, items []attentionItem) {
 	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
 	for i, line := range lines {
 		cell := "SEVERITY"
-		if i > 0 {
-			cell = items[i-1].Severity
+		if n := i - 1; n >= 0 && n < len(items) {
+			cell = items[n].Severity
 		}
 		_, _ = fmt.Fprintf(out, "%s  %s\n", severityCell(st, cell), line)
 	}

@@ -183,7 +183,7 @@ func (rt *Router) refuseComposeNodeFull(w http.ResponseWriter, r *http.Request, 
 		}
 		why = rt.nodeDisplayName(ctx, nodeID) + ": " + why
 		if had {
-			rt.recordRefusedAttempt(ctx, prev, svc.Image, source, errCodeNodeCapacity, "this node is out of room ("+why+")")
+			rt.recordRefusedAttempt(ctx, prev, svc.Image, source, "this node is out of room ("+why+")")
 		}
 		first = cmp.Or(first, why)
 	}

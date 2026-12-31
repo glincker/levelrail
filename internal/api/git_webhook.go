@@ -626,7 +626,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		if _, adopted := adoptedAttemptID(ctx); adopted {
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, msg)
 		} else {
-			rt.recordRefusedAttempt(ctx, *existing, rt.ownImageRepo(ctx, name, existing.Image)+":"+commitLabel, source, errCodeNodeCapacity, msg)
+			rt.recordRefusedAttempt(ctx, *existing, rt.ownImageRepo(ctx, name, existing.Image)+":"+commitLabel, source, msg)
 		}
 		return http.StatusInsufficientStorage, nodeFullMessage(why) + "\n"
 	}

@@ -15,7 +15,7 @@ func TestRecordRefusedAttemptStoresReasonAndCode(t *testing.T) {
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
 		t.Fatalf("seed app: %v", err)
 	}
-	rt.recordRefusedAttempt(ctx, svc, "nginx:2", store.DeployAttemptSourceImage, errCodeNodeCapacity, "this node is out of room (disk space is down to 1.5% free)")
+	rt.recordRefusedAttempt(ctx, svc, "nginx:2", store.DeployAttemptSourceImage, "this node is out of room (disk space is down to 1.5% free)")
 
 	got, err := db.ListDeployAttempts(ctx, "web")
 	if err != nil || len(got) != 1 {

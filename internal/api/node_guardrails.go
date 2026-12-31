@@ -181,7 +181,7 @@ func (rt *Router) blockNodeDeploy(ctx context.Context, svc store.DesiredService,
 	if reason == "" {
 		return nil
 	}
-	rt.recordRefusedAttempt(ctx, svc, image, source, errCodeNodeCapacity, "this node is out of room ("+reason+")")
+	rt.recordRefusedAttempt(ctx, svc, image, source, "this node is out of room ("+reason+")")
 	return &nodeFullError{reason}
 }
 
@@ -191,15 +191,15 @@ func (rt *Router) refuseNodeCritical(ctx context.Context, w http.ResponseWriter,
 	if reason == "" {
 		return false
 	}
-	rt.recordRefusedAttempt(ctx, svc, image, source, errCodeNodeCapacity, "this node is out of room ("+reason+")")
+	rt.recordRefusedAttempt(ctx, svc, image, source, "this node is out of room ("+reason+")")
 	writeNodeFull(w, reason)
 	return true
 }
 
 // recordRefusedAttempt leaves a finished refused row so a turned-away deploy
 // shows in history, the overview and the attention feed, not only in the 507.
-func (rt *Router) recordRefusedAttempt(ctx context.Context, svc store.DesiredService, image, source, code, msg string) {
-	rt.recordEndedAttempt(ctx, svc, image, source, store.DeployAttemptStatusRefused, code, msg)
+func (rt *Router) recordRefusedAttempt(ctx context.Context, svc store.DesiredService, image, source, msg string) {
+	rt.recordEndedAttempt(ctx, svc, image, source, store.DeployAttemptStatusRefused, errCodeNodeCapacity, msg)
 }
 
 // recordEndedAttempt leaves an already finished row for a deploy that never started.
