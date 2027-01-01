@@ -144,6 +144,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerInterruptedWorkRoutes(mux)
 	rt.registerSSORoutes(mux)
 	rt.registerProxyIntegrationRoutes(mux)
+	rt.registerProxyRepoRoutes(mux)
 	rt.registerSetupGuideRoutes(mux)
 	rt.registerAccessSetupRoutes(mux)
 	rt.registerDNSZoneRoutes(mux)

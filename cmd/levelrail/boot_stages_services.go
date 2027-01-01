@@ -326,6 +326,7 @@ func (s *bootState) wireRouter() {
 	startCanaryReconciler(ctx, logger, db, apiRouter)
 	startStackDrift(ctx, logger, db, apiRouter)
 	apiRouter.StartStackSync(ctx)
+	apiRouter.StartProxyRepos(ctx)
 	// Both default to off, so they cost nothing until the operator turns them on.
 	lazySettings := apiRouter.RuntimeSettings()
 	// The shared service sees API and CLI writes at once; the boot copy would not.

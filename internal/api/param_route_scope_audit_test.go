@@ -867,6 +867,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/hooks/pipeline-status/{token}":                                             "public or token-authenticated: handlePublicPipelineStatus",
 	"POST /api/v1/hooks/stacks/{name}/refresh":                                              "public or token-authenticated: handleStackSyncRefreshWebhook",
 	"POST /api/v1/hooks/stacks/{name}/sync":                                                 "public or token-authenticated: handleStackSyncWebhook",
+	"POST /api/v1/hooks/proxy-repos/{name}":                                                 "public or token-authenticated: handleProxyRepoWebhook",
 	"POST /api/v1/iam/policies/{id}/attachments":                                            "requireAbility, handler checks scope: handleAttachPolicy",
 	"POST /api/v1/iam/policy-templates/{id}/apply":                                          "requireAbility, handler checks scope: handleApplyPolicyTemplate",
 	"POST /api/v1/iam/policy-templates/{id}/render":                                         "requireAbility, handler checks scope: handleRenderPolicyTemplate",

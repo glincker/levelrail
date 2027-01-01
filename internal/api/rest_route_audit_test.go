@@ -131,6 +131,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/github-app/webhook",
 		"POST /api/v1/hooks/stacks/{name}/sync",
 		"POST /api/v1/hooks/stacks/{name}/refresh",
+		"POST /api/v1/hooks/proxy-repos/{name}",
 		"POST /api/v1/webhooks/functions/{name}",
 		"POST /api/v1/webhooks/slack/interactions",
 		"POST /api/v1/webhooks/discord/interactions",

@@ -288,6 +288,7 @@ export const NAMESPACES = [
   'appStartAfter',
   'appWorkloadIdentity',
   'proxyAsCode',
+  'proxyRepos',
   'appTimeTravel',
   'containerManager',
   'debugCopy',

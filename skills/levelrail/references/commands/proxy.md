@@ -20,6 +20,7 @@ Usage:
   levelrail-cli proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict] [--container C --cert-dir DIR --dynamic-dir DIR]
   levelrail-cli proxy import-nginx <file or dir> (same as proxy import nginx)
   levelrail-cli proxy import caddy <Caddyfile or dir> [--out dir] [--app NAME=APP] [--strict]
+  levelrail-cli proxy repo list|connect|show|check|releases|disconnect   proxy configuration kept in Git
   levelrail-cli proxy export (print the managed proxy as a ProxyIntegration document for apply)
 
 routes lists the domain to upstream routes this server manages for the detected proxy

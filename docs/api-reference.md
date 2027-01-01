@@ -4115,6 +4115,14 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/alert-coverage` | AbilityRead | handleAlertCoverage |
 | GET | `/api/v1/reliability-report` | AbilityRead | handleReliabilityReport |
 | GET | `/api/v1/fleet/health` | AbilityRead | handleFleetHealth |
+| GET | `/api/v1/proxy-repos` | AbilityRoot | handleListProxyRepos |
+| POST | `/api/v1/proxy-repos` | AbilityRoot | handleCreateProxyRepo |
+| GET | `/api/v1/proxy-repos/{name}` | AbilityRoot | handleGetProxyRepo |
+| DELETE | `/api/v1/proxy-repos/{name}` | AbilityRoot | handleDeleteProxyRepo |
+| POST | `/api/v1/proxy-repos/{name}/check` | AbilityRoot | handleCheckProxyRepo |
+| GET | `/api/v1/proxy-repos/{name}/releases` | AbilityRoot | handleListProxyReleases |
+| POST | `/api/v1/proxy-repos/{name}/webhook-secret/rotate` | AbilityRoot | handleRotateProxyRepoWebhookSecret |
+| POST | `/api/v1/hooks/proxy-repos/{name}` | Public | handleProxyRepoWebhook |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-262 of 3893 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+264 of 3901 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -33,7 +33,7 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 
 ## Dashboard gaps
 
-555 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
+556 API routes have no dashboard source that names their path. Inbound and machine endpoints (webhooks, callbacks, SCIM and the like) are not counted. Paths built through helpers the generator cannot follow are over-reported. A ratchet test fails when the count grows.
 
 | Method | Path | Ability |
 | --- | --- | --- |

@@ -993,6 +993,9 @@ func (s *bootState) serve() error {
 	if !s.apiRouter.ShutdownCIGates(shutdownCtx) {
 		logger.Warn("shutdown limit reached with CI gates still ending")
 	}
+	if !s.apiRouter.ShutdownProxyRepos(shutdownCtx) {
+		logger.Warn("shutdown limit reached with proxy repository checks still running")
+	}
 	if err := httpServer.Shutdown(shutdownCtx); err != nil {
 		logger.Error("http server shutdown failed", slog.String("error", err.Error()))
 	}

@@ -103,6 +103,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/webhooks/github/{name}":            "authenticated by the HMAC signature of the app's webhook secret",
 	"POST /api/v1/hooks/stacks/{name}/sync":          "authenticated by the HMAC SHA-256 signature or GitLab token of the stack's sync webhook secret, uniform 404 on any mismatch, rate limited",
 	"POST /api/v1/hooks/stacks/{name}/refresh":       "authenticated by the HMAC SHA-256 signature or GitLab token of the stack's sync webhook secret, uniform 404 on any mismatch, rate limited",
+	"POST /api/v1/hooks/proxy-repos/{name}":          "authenticated by the HMAC SHA-256 signature or GitLab token of the proxy repository's webhook secret, uniform 404 on any mismatch, rate limited",
 	"POST /api/v1/webhooks/functions/{name}":         "authenticated by the HMAC of timestamp and body with the function's own webhook secret, inside a replay window, rate limited per IP and function",
 	"GET /api/v1/hooks/deploy-log-share/{token}":     "authenticated by an expiring, revocable link token (only its sha256 is stored, uniform 404), off by default, one masked deploy log only, rate limited",
 	"GET /api/v1/hooks/tls-calendar/{token}":         "authenticated by a revocable certificate calendar link token (only its hash is stored, matched in constant time, uniform 404), off until a token is created, per IP rate limited",

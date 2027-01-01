@@ -11,6 +11,8 @@ import (
 func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) > 0 {
 		switch args[0] {
+		case "repo":
+			return runProxyRepo(prog, args[1:], stdout, stderr, lookupEnv)
 		case "import":
 			return runProxyImport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "import-nginx":
@@ -84,6 +86,7 @@ func proxyUsage(prog string) string {
   %[1]s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict] [--container C --cert-dir DIR --dynamic-dir DIR]
   %[1]s proxy import-nginx <file or dir> (same as proxy import nginx)
   %[1]s proxy import caddy <Caddyfile or dir> [--out dir] [--app NAME=APP] [--strict]
+  %[1]s proxy repo list|connect|show|check|releases|disconnect   proxy configuration kept in Git
   %[1]s proxy export (print the managed proxy as a ProxyIntegration document for apply)
 
 routes lists the domain to upstream routes this server manages for the detected proxy

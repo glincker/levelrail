@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3893 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3901 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2486,6 +2486,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/hooks/pages/{site}/{secret}", Ability: "Public", Group: "Other", Handler: "handleStaticSiteHookTrigger", Description: "Is the public hook URL."},
 	{Method: "GET", Path: "/api/v1/hooks/pipeline-status/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicPipelineStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/pipeline/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handlePipelineWebhook", Description: ""},
+	{Method: "POST", Path: "/api/v1/hooks/proxy-repos/{name}", Ability: "Public", Group: "Other", Handler: "handleProxyRepoWebhook", Description: "Git push webhook for a proxy repository: no session, authenticated only by X-Hub-Signature-256 or X-Gitlab-Token against the repository's webhook secret. A push to the configured branch starts one check; the commit and files are read from the git host, never from the payload. Unknown repository and a bad signature answer the same 404. Returns 202 without waiting, with ignored when nothing was started."},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/refresh", Ability: "Public", Group: "Other", Handler: "handleStackSyncRefreshWebhook", Description: "Same as the sync webhook, but the queued run only plans, whatever the stack's apply flag says."},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/sync", Ability: "Public", Group: "Other", Handler: "handleStackSyncWebhook", Description: "Git push webhook for a stack sync: no session, authenticated only by X-Hub-Signature-256 (HMAC SHA-256 of the raw body; SHA-1 alone is refused) or X-Gitlab-Token against the stack's webhook secret. JSON body capped by stacks.sync_webhook_max_body_kb (413). Only ref and after are read: a push to the configured branch queues one sync that plans and applies per the stack's apply flags; other branches, tags and deletes answer 202 with ignored. Unknown stack, sync off and a bad signature all answer the same 404. Returns 202 without waiting; bursts coalesce into one pending run."},
 	{Method: "GET", Path: "/api/v1/hooks/tls-calendar/{token}", Ability: "Public", Group: "Other", Handler: "handleTLSCalendarFeed", Description: "Serves the ICS feed."},
@@ -2996,6 +2997,13 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/proxmox/backups", Ability: "AbilityRoot", Group: "Other", Handler: "handleProxmoxBackups", Description: "Reports the newest backup of every guest and recent failed backup tasks. Read only."},
 	{Method: "POST", Path: "/api/v1/proxmox/backups", Ability: "AbilityRoot", Group: "Other", Handler: "handleProxmoxBackupNow", Description: "Starts a snapshot backup of one guest; confirm must equal its VMID."},
 	{Method: "GET", Path: "/api/v1/proxmox/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleProxmoxInventory", Description: "Lists nodes, VMs, containers and storage, matched to servers. Read only."},
+	{Method: "GET", Path: "/api/v1/proxy-repos", Ability: "AbilityRoot", Group: "Other", Handler: "handleListProxyRepos", Description: "List connected proxy configuration repositories, each with its newest release. No credential or file content."},
+	{Method: "POST", Path: "/api/v1/proxy-repos", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateProxyRepo", Description: "Connect a proxy configuration repository: name, https repo_url, branch, path, engine (nginx, haproxy or traefik), target label and an optional git connection_id on the same host. Check only. Audited."},
+	{Method: "DELETE", Path: "/api/v1/proxy-repos/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteProxyRepo", Description: "Disconnect a proxy repository and delete its history. Returns what was removed. The repository and the proxy are not touched. Audited."},
+	{Method: "GET", Path: "/api/v1/proxy-repos/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetProxyRepo", Description: "One proxy repository with its newest release."},
+	{Method: "POST", Path: "/api/v1/proxy-repos/{name}/check", Ability: "AbilityRoot", Group: "Other", Handler: "handleCheckProxyRepo", Description: "Fetch the branch head and check it now in a container with no network. Returns the release, with verdict passed, failed or could_not_check. 429 inside proxy.repo_min_check_gap_seconds. Audited."},
+	{Method: "GET", Path: "/api/v1/proxy-repos/{name}/releases", Ability: "AbilityRoot", Group: "Other", Handler: "handleListProxyReleases", Description: "The newest releases of a proxy repository: commit, author, verdict, findings with file and line, checker image and output."},
+	{Method: "POST", Path: "/api/v1/proxy-repos/{name}/webhook-secret/rotate", Ability: "AbilityRoot", Group: "Other", Handler: "handleRotateProxyRepoWebhookSecret", Description: "Rotate the signing secret of the proxy repository webhook and return it once with Cache-Control no-store; no GET ever returns it. Root only, audited. 501 without a master key."},
 	{Method: "GET", Path: "/api/v1/recently-deleted", Ability: "AbilityRead", Group: "Other", Handler: "handleListRecentlyDeleted", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/recently-deleted/{kind}/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handlePurgeRecentlyDeleted", Description: ""},
 	{Method: "POST", Path: "/api/v1/recently-deleted/{kind}/{name}/restore", Ability: "AbilityWrite", Group: "Other", Handler: "handleRestoreRecentlyDeleted", Description: ""},
