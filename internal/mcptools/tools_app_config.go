@@ -44,6 +44,6 @@ func registerAppConfigTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type appDomainInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name" jsonschema:"app"`
 	Domain string `json:"domain" jsonschema:"domain, e.g. app.example.com"`
 }

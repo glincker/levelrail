@@ -9,7 +9,7 @@ import (
 )
 
 type envCodeScanInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name"`
 }
 
 func registerEnvCodeScanTools(server *mcp.Server, client *apiclient.Client) {

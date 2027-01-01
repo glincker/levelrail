@@ -13,7 +13,7 @@ type appCommandsResult struct {
 }
 
 type runAppCommandInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name"`
 	Command string `json:"command" jsonschema:"name from list_app_commands"`
 	Confirm string `json:"confirm,omitempty" jsonschema:"command name, after the user agrees"`
 }

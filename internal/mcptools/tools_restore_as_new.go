@@ -22,7 +22,7 @@ type restoreDatabaseAsNewInput struct {
 }
 
 type restoreVolumeAsNewInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name" jsonschema:"app"`
 	Volume   string `json:"volume" jsonschema:"source volume, never written"`
 	BackupID string `json:"backup_id" jsonschema:"a succeeded backup of it"`
 	NewName  string `json:"new_name,omitempty" jsonschema:"new volume name, generated when empty"`

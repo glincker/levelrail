@@ -315,7 +315,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type deployRefInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name" jsonschema:"app"`
 	DeployID string `json:"deploy_id,omitempty" jsonschema:"deploy id; default newest with data"`
 }
 
@@ -353,7 +353,7 @@ func tailLogEntries(entries []apiclient.LogEntryResource, tail int) []apiclient.
 }
 
 type listDeployAttemptsInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Branch string `json:"branch,omitempty"`
 	Author string `json:"author,omitempty"`
 	Commit string `json:"commit,omitempty" jsonschema:"commit SHA or prefix"`
@@ -364,7 +364,7 @@ type listDeployAttemptsInput struct {
 }
 
 type appNameInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name" jsonschema:"app"`
 }
 
 type retryReleaseOutput struct {
@@ -372,7 +372,7 @@ type retryReleaseOutput struct {
 }
 
 type getDeployInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name" jsonschema:"app"`
 	DeployID string `json:"deploy_id,omitempty" jsonschema:"the deploy attempt id, or latest (default)"`
 }
 
@@ -385,7 +385,7 @@ type cloneAppInput struct {
 }
 
 type deployAppInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name"`
 	Image   string `json:"image" jsonschema:"e.g. registry.example.com/app:tag"`
 	Confirm bool   `json:"confirm,omitempty" jsonschema:"true confirms a protected environment"`
 }
@@ -401,7 +401,7 @@ type deployAppOutput struct {
 	apiclient.DeployTriggerResult
 	Wait     *waitForDeployOutput `json:"wait,omitempty" jsonschema:"set when wait=true"`
 	WaitNote string               `json:"wait_note,omitempty"`
-	WebURL   string               `json:"web_url,omitempty" jsonschema:"dashboard page"`
+	WebURL   string               `json:"web_url,omitempty"`
 }
 
 // deployWebURL links the deploy, or the app when the server named none.
@@ -414,7 +414,7 @@ func deployWebURL(ctx context.Context, client *apiclient.Client, app, deployID s
 }
 
 type rollbackToDeployInput struct {
-	Name           string `json:"name" jsonschema:"app name"`
+	Name           string `json:"name"`
 	DeployID       string `json:"deploy_id" jsonschema:"id from list_deploy_attempts"`
 	Confirm        bool   `json:"confirm,omitempty" jsonschema:"true confirms a protected environment"`
 	OverrideFreeze bool   `json:"override_freeze,omitempty" jsonschema:"override a freeze; needs override_reason"`
@@ -431,7 +431,7 @@ type deployComposeInput struct {
 }
 
 type appLogsInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name"`
 	Since string `json:"since,omitempty" jsonschema:"lookback, e.g. 30m; default 1h"`
 	Query string `json:"query,omitempty" jsonschema:"search phrase; empty matches all"`
 	Tail  int    `json:"tail,omitempty" jsonschema:"newest entries, max 200 (default)"`

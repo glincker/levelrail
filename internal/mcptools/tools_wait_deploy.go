@@ -36,7 +36,7 @@ func envSeconds(key string, def time.Duration) time.Duration {
 }
 
 type waitForDeployInput struct {
-	Name           string `json:"name" jsonschema:"app name"`
+	Name           string `json:"name" jsonschema:"app"`
 	DeployID       string `json:"deploy_id,omitempty" jsonschema:"deploy id or latest (default)"`
 	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds (default 55)"`
 }
@@ -46,7 +46,7 @@ type waitForDeployOutput struct {
 	PollAgain bool                            `json:"poll_again" jsonschema:"still running: call again with deploy_id"`
 	DeployID  string                          `json:"deploy_id"`
 	App       string                          `json:"app"`
-	WebURL    string                          `json:"web_url,omitempty" jsonschema:"dashboard page"`
+	WebURL    string                          `json:"web_url,omitempty"`
 	Failure   *apiclient.DeployFailure        `json:"failure,omitempty"`
 	Diagnosis *compactDiagnosis               `json:"diagnosis,omitempty"`
 	Deploy    apiclient.DeployAttemptResource `json:"deploy"`

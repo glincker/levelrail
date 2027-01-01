@@ -35,7 +35,7 @@ func registerGlobalEnvironmentTools(server *mcp.Server, client *apiclient.Client
 }
 
 type moveAppEnvironmentInput struct {
-	Name          string `json:"name" jsonschema:"app name"`
+	Name          string `json:"name"`
 	EnvironmentID string `json:"environment_id" jsonschema:"id from list_global_environments; empty untags"`
 	Confirm       bool   `json:"confirm,omitempty" jsonschema:"allow touching a protected environment"`
 }

@@ -11,12 +11,12 @@ import (
 )
 
 type goLiveInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name" jsonschema:"app"`
 	Domain string `json:"domain" jsonschema:"a domain of the app"`
 }
 
 type runGoLiveInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name" jsonschema:"app"`
 	Domain   string `json:"domain" jsonschema:"a domain of the app"`
 	PlanHash string `json:"plan_hash" jsonschema:"from plan_go_live"`
 	Confirm  string `json:"confirm" jsonschema:"must equal domain"`
@@ -25,7 +25,7 @@ type runGoLiveInput struct {
 }
 
 type renewCertificateInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name" jsonschema:"app"`
 	Domain  string `json:"domain" jsonschema:"a domain of the app"`
 	Reason  string `json:"reason,omitempty"`
 	Confirm string `json:"confirm" jsonschema:"must equal domain"`

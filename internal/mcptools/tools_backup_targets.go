@@ -39,5 +39,5 @@ type backupTargetIDInput struct {
 // shape: the underlying REST endpoint returns 204 No Content, so there is
 // no apiclient resource type to reuse here.
 type backupTargetTestResult struct {
-	OK bool `json:"ok" jsonschema:"true when the connection check succeeded"`
+	OK bool `json:"ok"`
 }

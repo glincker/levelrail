@@ -73,10 +73,9 @@ describe('FindingCard', () => {
     renderWithQueryI18n(<FindingCard finding={idleDb} />)
     await user.click(screen.getByRole('button', { name: 'Sleep pg' }))
     // Opening the confirm only reads eligibility, nothing sleeps yet.
-    expect(fetchMock).not.toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ method: 'POST' }),
-    )
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init?.method ?? 'GET').toBe('GET')
+    }
     const confirm = screen.getByRole('button', { name: 'Sleep' })
     await waitFor(() => expect(confirm).toBeEnabled())
     await user.click(confirm)

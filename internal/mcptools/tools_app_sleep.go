@@ -9,7 +9,7 @@ import (
 )
 
 type getAppSleepInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name"`
 	History bool   `json:"history,omitempty" jsonschema:"return sleep and wake history instead of state"`
 	Since   string `json:"since,omitempty" jsonschema:"history window such as 7d"`
 }
@@ -20,7 +20,7 @@ type getAppSleepOutput struct {
 }
 
 type setAppSleepInput struct {
-	Name         string `json:"name" jsonschema:"app name"`
+	Name         string `json:"name"`
 	Action       string `json:"action" jsonschema:"enable, disable, now (sleep now) or wake"`
 	IdleMinutes  int    `json:"idle_minutes,omitempty" jsonschema:"enable only; server default when unset"`
 	HoldRequests *bool  `json:"hold_requests,omitempty" jsonschema:"enable only; a waking request waits for the app"`

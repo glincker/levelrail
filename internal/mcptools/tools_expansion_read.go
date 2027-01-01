@@ -21,7 +21,7 @@ const (
 )
 
 type investigateInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name"`
 	From  string `json:"from,omitempty" jsonschema:"start, RFC3339; default to minus since"`
 	To    string `json:"to,omitempty" jsonschema:"window end, RFC3339; default now"`
 	Since string `json:"since,omitempty" jsonschema:"window if from unset; default 1h"`
@@ -40,12 +40,12 @@ type investigateOutput struct {
 }
 
 type failureContextInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name"`
 	MaxLines int    `json:"max_lines,omitempty" jsonschema:"newest lines, default 40, max 100"`
 }
 
 type domainDoctorInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name" jsonschema:"app"`
 	Domain string `json:"domain" jsonschema:"hostname attached to the app"`
 }
 

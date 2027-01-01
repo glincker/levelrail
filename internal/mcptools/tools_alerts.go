@@ -88,7 +88,7 @@ type copyAlertRulesInput struct {
 }
 
 type sloStatusInput struct {
-	Name      string  `json:"name" jsonschema:"app name"`
+	Name      string  `json:"name" jsonschema:"app"`
 	Target    float64 `json:"target,omitempty" jsonschema:"SLO good-request percent (default 99.9)"`
 	LatencyMs float64 `json:"latency_ms,omitempty" jsonschema:"latency SLO in ms"`
 }

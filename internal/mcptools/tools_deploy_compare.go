@@ -33,12 +33,12 @@ func registerDeployCompareTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type deployReceiptInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name" jsonschema:"app"`
 	DeployID string `json:"deploy_id" jsonschema:"deploy attempt id"`
 }
 
 type compareDeploysInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name" jsonschema:"app"`
 	From string `json:"from" jsonschema:"deploy attempt id to compare from"`
 	To   string `json:"to,omitempty" jsonschema:"compare to attempt; default live state"`
 }

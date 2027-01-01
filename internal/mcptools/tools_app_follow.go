@@ -9,7 +9,7 @@ import (
 )
 
 type appFollowInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name" jsonschema:"app"`
 }
 
 func registerAppFollowTools(server *mcp.Server, client *apiclient.Client) {

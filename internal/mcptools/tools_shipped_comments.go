@@ -10,7 +10,7 @@ import (
 )
 
 type setShippedCommentsInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name" jsonschema:"app"`
 	Enabled bool   `json:"enabled"`
 }
 

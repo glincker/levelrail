@@ -60,8 +60,8 @@ func registerVolumeBackupTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type createVolumeBackupInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
-	Volume   string `json:"volume" jsonschema:"volume name"`
+	Name     string `json:"name"`
+	Volume   string `json:"volume"`
 	TargetID string `json:"target_id,omitempty" jsonschema:"optional if only one"`
 }
 
@@ -71,7 +71,7 @@ type verifyBackupOutput struct {
 }
 
 type volumeBackupsInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Volume string `json:"volume" jsonschema:"the service volume's name"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"max rows"`
 	Before string `json:"before,omitempty" jsonschema:"only before this RFC3339 time (paging)"`

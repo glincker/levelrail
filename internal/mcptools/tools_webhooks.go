@@ -90,7 +90,7 @@ type eventWebhookIDInput struct {
 }
 
 type webhookDeliveriesInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name" jsonschema:"app"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"max rows; default is the server's"`
 	Before string `json:"before,omitempty" jsonschema:"only before this RFC3339 time (paging)"`
 }

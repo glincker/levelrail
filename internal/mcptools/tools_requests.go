@@ -57,12 +57,12 @@ func registerAppTrafficTool(server *mcp.Server, client *apiclient.Client) {
 }
 
 type appTrafficInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Window string `json:"window,omitempty" jsonschema:"one of 5m, 1h, 24h or 7d; default 1h"`
 }
 
 type appRequestsInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name"`
 	Since string `json:"since,omitempty" jsonschema:"lookback, e.g. 30m; default 1h"`
 	Step  string `json:"step,omitempty" jsonschema:"bucket width, e.g. 1m"`
 }

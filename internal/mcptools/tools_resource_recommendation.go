@@ -33,7 +33,7 @@ func registerResourceRecommendationTools(server *mcp.Server, client *apiclient.C
 }
 
 type resourceRecommendationInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name" jsonschema:"app"`
 }
 
 type databaseResourceRecommendationInput struct {

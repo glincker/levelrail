@@ -9,7 +9,7 @@ import (
 )
 
 type resetPreviewDataInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name" jsonschema:"app"`
 	PR      int    `json:"pr" jsonschema:"PR number"`
 	Confirm string `json:"confirm" jsonschema:"the preview app name, typed by the user"`
 }

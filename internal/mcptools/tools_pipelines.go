@@ -18,7 +18,7 @@ type listPipelineRunsInput struct {
 }
 
 type pipelineRunInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name" jsonschema:"app"`
 	RunID string `json:"run_id" jsonschema:"the pipeline run id"`
 }
 

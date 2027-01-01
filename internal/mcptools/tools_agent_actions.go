@@ -22,8 +22,8 @@ type restoreDeletedInput struct {
 }
 
 type volumeScheduleInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
-	Volume   string `json:"volume" jsonschema:"volume name"`
+	Name     string `json:"name"`
+	Volume   string `json:"volume"`
 	Schedule string `json:"schedule" jsonschema:"cron"`
 	TargetID string `json:"target_id,omitempty" jsonschema:"optional if only one"`
 }

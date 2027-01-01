@@ -110,6 +110,53 @@ func TestSandboxPrivatePortAnsweredPublicIsRefusedAndAudited(t *testing.T) {
 	t.Fatalf("refusal not audited with both values: %+v", entries)
 }
 
+func TestSandboxPrivatePortLinkIsNeverCachedOrAudited(t *testing.T) {
+	const link = "https://8080-a.example/?t=one-time-marker"
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/v1/me":
+			_, _ = w.Write([]byte(`{"login":"dana"}`))
+		case r.Method == http.MethodGet:
+			_, _ = w.Write([]byte(`{"id":"a","state":"running","metadata":{"managed_by":"levelrail"}}`))
+		default:
+			_, _ = w.Write([]byte(`{"url":"https://8080-a.example","access":"private","tokenUrl":"` + link + `"}`))
+		}
+	}))
+	defer provider.Close()
+	rt, db := newTestRouter(t)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.sandboxHub = sandbox.NewService(SandboxHubStore(db), secrets.NewManager(db, mk), provider.URL)
+	a, err := rt.sandboxHub.AddAccount(context.Background(), "main", sandbox.ProviderInstaBox, "ik_api_test_key_value")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/sandbox/accounts/"+a.ID+"/boxes/a/ports", strings.NewReader(`{"port":8080}`))
+	req.Header.Set("Authorization", "Bearer "+sandboxTestToken(t, db, "root-p", AbilityRoot))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "one-time-marker") || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("expose = %d cache=%q %s", rec.Code, rec.Header().Get("Cache-Control"), rec.Body)
+	}
+	entries, err := db.ListAuditEntries(context.Background(), 20, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	audited := false
+	for _, e := range entries {
+		audited = audited || e.Action == "sandbox.box.expose"
+		if strings.Contains(e.Detail, "one-time-marker") || strings.Contains(e.Path, "one-time-marker") {
+			t.Fatalf("link recorded: %+v", e)
+		}
+	}
+	if !audited {
+		t.Fatalf("expose not audited: %+v", entries)
+	}
+}
+
 func TestSandboxLostRepliesAreAuditedAfterTheCallerLeaves(t *testing.T) {
 	var leave context.CancelFunc
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

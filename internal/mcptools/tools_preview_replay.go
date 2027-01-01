@@ -9,7 +9,7 @@ import (
 )
 
 type replayPreviewInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name" jsonschema:"app"`
 	PR   int    `json:"pr" jsonschema:"PR number"`
 }
 

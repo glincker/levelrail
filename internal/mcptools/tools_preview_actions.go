@@ -11,14 +11,14 @@ import (
 )
 
 type previewActionInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
-	PR      int    `json:"pr_number" jsonschema:"PR number"`
+	Name    string `json:"name"`
+	PR      int    `json:"pr_number"`
 	Confirm string `json:"confirm" jsonschema:"must equal name"`
 }
 
 type approvePreviewInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
-	PR      int    `json:"pr_number" jsonschema:"PR number"`
+	Name    string `json:"name" jsonschema:"app"`
+	PR      int    `json:"pr_number"`
 	HeadSHA string `json:"head_sha" jsonschema:"the reviewed commit; empty with dry_run"`
 	Confirm string `json:"confirm" jsonschema:"equals name; empty with dry_run"`
 	DryRun  bool   `json:"dry_run,omitempty" jsonschema:"show the held preview, change nothing"`

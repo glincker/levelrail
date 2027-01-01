@@ -56,7 +56,7 @@ type preflightModelInput struct {
 }
 
 type modelActionResult struct {
-	OK bool `json:"ok" jsonschema:"true when accepted"`
+	OK bool `json:"ok"`
 }
 
 func registerModelTools(server *mcp.Server, client *apiclient.Client) {

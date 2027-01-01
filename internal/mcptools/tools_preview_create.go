@@ -9,8 +9,8 @@ import (
 )
 
 type createPreviewInput struct {
-	Name    string            `json:"name" jsonschema:"app name"`
-	PR      int               `json:"pr_number" jsonschema:"PR number"`
+	Name    string            `json:"name"`
+	PR      int               `json:"pr_number"`
 	Image   string            `json:"image,omitempty" jsonschema:"built image"`
 	Images  map[string]string `json:"images,omitempty" jsonschema:"image per service, for a compose app"`
 	Branch  string            `json:"branch,omitempty"`

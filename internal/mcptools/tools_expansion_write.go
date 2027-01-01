@@ -16,7 +16,7 @@ const (
 )
 
 type extendPreviewInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name"`
 	PR      int    `json:"pr_number" jsonschema:"pull request number of the preview"`
 	Hours   int    `json:"hours,omitempty" jsonschema:"hours to add, default 24, max 168"`
 	Confirm string `json:"confirm" jsonschema:"must equal name"`

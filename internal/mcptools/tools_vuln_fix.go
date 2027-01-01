@@ -10,7 +10,7 @@ import (
 )
 
 type listVulnFixesInput struct {
-	App          string `json:"app" jsonschema:"app name"`
+	App          string `json:"app"`
 	DeploymentID string `json:"deployment_id,omitempty" jsonschema:"deployment; default last good"`
 }
 

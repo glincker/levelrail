@@ -10,7 +10,7 @@ import (
 )
 
 type getMigrationRehearsalInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name" jsonschema:"app"`
 	ID   string `json:"id,omitempty" jsonschema:"rehearsal id; empty lists runs"`
 }
 

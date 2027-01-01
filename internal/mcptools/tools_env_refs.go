@@ -9,7 +9,7 @@ import (
 )
 
 type appRefsInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name"`
 }
 
 func registerAppRefTools(server *mcp.Server, client *apiclient.Client) {

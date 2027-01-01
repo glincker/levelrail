@@ -10,7 +10,7 @@ import (
 )
 
 type cancelDeployInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name"`
 	DeployID string `json:"deploy_id" jsonschema:"deploy attempt id, from list_deploy_attempts"`
 }
 

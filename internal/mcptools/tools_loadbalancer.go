@@ -9,22 +9,22 @@ import (
 )
 
 type setLoadBalancerInput struct {
-	Name   string                       `json:"name" jsonschema:"app name"`
+	Name   string                       `json:"name"`
 	Config apiclient.LoadBalancerConfig `json:"config" jsonschema:"full config. algorithm: round_robin, least_conn, ip_hash, client_ip_hash, uri_hash, cookie, weighted"`
 }
 
 type exportLoadBalancerInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Format string `json:"format" jsonschema:"terraform, cdk, cloudformation, caddy or caddy-json"`
 }
 
 type loadBalancerHistoryInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name" jsonschema:"app"`
 	Limit int    `json:"limit,omitempty" jsonschema:"most recent checks per upstream, default 60"`
 }
 
 type setLoadBalancerUpstreamStateInput struct {
-	Name       string `json:"name" jsonschema:"app name"`
+	Name       string `json:"name"`
 	UpstreamID string `json:"upstream_id" jsonschema:"the upstream id from the status, e.g. web#0"`
 	State      string `json:"state" jsonschema:"active, draining or disabled"`
 }

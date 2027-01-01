@@ -9,14 +9,14 @@ import (
 )
 
 type wellKnownSetInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name"`
 	Domain  string `json:"domain" jsonschema:"an app domain"`
 	File    string `json:"file" jsonschema:"security.txt, apple-app-site-association, assetlinks.json"`
 	Content string `json:"content" jsonschema:"the whole file text; it becomes public"`
 }
 
 type wellKnownDeleteInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Domain string `json:"domain" jsonschema:"an app domain"`
 	File   string `json:"file" jsonschema:"security.txt, apple-app-site-association, assetlinks.json"`
 }

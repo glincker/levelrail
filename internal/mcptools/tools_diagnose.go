@@ -38,11 +38,11 @@ type diagnoseAppOutput struct {
 }
 
 type preflightAppInput struct {
-	Name        string   `json:"name" jsonschema:"app name"`
+	Name        string   `json:"name"`
 	RequiredEnv []string `json:"required_env,omitempty" jsonschema:"env vars required to start"`
 }
 
 type diagnoseAppInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name"`
 	DeployID string `json:"deploy_id,omitempty" jsonschema:"past attempt to diagnose"`
 }

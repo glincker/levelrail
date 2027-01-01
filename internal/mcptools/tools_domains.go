@@ -9,14 +9,14 @@ import (
 )
 
 type explainRouteInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Domain string `json:"domain" jsonschema:"an app domain"`
 	Path   string `json:"path,omitempty" jsonschema:"default /"`
 	Method string `json:"method,omitempty" jsonschema:"default GET"`
 }
 
 type setDomainMaintenanceInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name"`
 	Domain  string `json:"domain" jsonschema:"an app domain"`
 	Enabled bool   `json:"enabled" jsonschema:"false turns it off"`
 	Title   string `json:"title,omitempty" jsonschema:"page title"`
@@ -25,7 +25,7 @@ type setDomainMaintenanceInput struct {
 }
 
 type setDomainRedirectInput struct {
-	Name       string `json:"name" jsonschema:"app name"`
+	Name       string `json:"name"`
 	Domain     string `json:"domain" jsonschema:"an app domain"`
 	Enabled    bool   `json:"enabled" jsonschema:"false removes the redirect"`
 	TargetURL  string `json:"target_url,omitempty" jsonschema:"required when enabled"`
@@ -33,7 +33,7 @@ type setDomainRedirectInput struct {
 }
 
 type setDomainErrorPageInput struct {
-	Name       string `json:"name" jsonschema:"app name"`
+	Name       string `json:"name"`
 	Domain     string `json:"domain" jsonschema:"an app domain"`
 	Enabled    bool   `json:"enabled" jsonschema:"false removes this code's page"`
 	StatusCode int    `json:"status_code" jsonschema:"HTTP status the page answers"`

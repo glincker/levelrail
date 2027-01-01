@@ -9,7 +9,7 @@ import (
 )
 
 type listFlagsInput struct {
-	Name string `json:"name,omitempty" jsonschema:"app name"`
+	Name string `json:"name,omitempty"`
 }
 
 // registerFeatureFlagTools registers only the read side of feature

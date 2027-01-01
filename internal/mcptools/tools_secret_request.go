@@ -9,7 +9,7 @@ import (
 )
 
 type requestSecretInput struct {
-	Name     string   `json:"name" jsonschema:"app name"`
+	Name     string   `json:"name"`
 	Fields   []string `json:"fields" jsonschema:"secret names to ask for"`
 	Note     string   `json:"note,omitempty" jsonschema:"shown to the recipient"`
 	TTLHours int      `json:"ttl_hours,omitempty"`
@@ -22,7 +22,7 @@ type requestSecretOutput struct {
 }
 
 type secretRequestsInput struct {
-	Name string `json:"name" jsonschema:"app name"`
+	Name string `json:"name"`
 }
 
 func registerSecretRequestTools(server *mcp.Server, client *apiclient.Client) {

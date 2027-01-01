@@ -11,12 +11,12 @@ import (
 )
 
 type imageHistoryInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name"`
 	Limit int    `json:"limit,omitempty" jsonschema:"deploys to include"`
 }
 
 type domainAPIKeysInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name" jsonschema:"app"`
 	Domain string `json:"domain" jsonschema:"the app's domain"`
 	KeyID  string `json:"key_id,omitempty" jsonschema:"also return this key's daily usage"`
 	Days   int    `json:"days,omitempty" jsonschema:"usage days back, default 30"`

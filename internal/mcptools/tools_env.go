@@ -13,7 +13,7 @@ import (
 const envDeployHint = "Call deploy_app (or restart_app) for the running container to pick this up."
 
 type setAppEnvInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Key    string `json:"key" jsonschema:"the environment variable name"`
 	Value  string `json:"value" jsonschema:"the value to store; never returned or logged"`
 	Secret bool   `json:"secret,omitempty" jsonschema:"store as write-only secret"`
@@ -23,7 +23,7 @@ type setAppEnvInput struct {
 }
 
 type unsetAppEnvInput struct {
-	Name   string `json:"name" jsonschema:"app name"`
+	Name   string `json:"name"`
 	Key    string `json:"key" jsonschema:"the environment variable name to remove"`
 	Secret bool   `json:"secret,omitempty" jsonschema:"remove a secret, not a plain var"`
 	Force  bool   `json:"force,omitempty" jsonschema:"secret only: remove even if the key is locked"`

@@ -11,7 +11,7 @@ import (
 )
 
 type createScheduledTaskInput struct {
-	Name           string   `json:"name" jsonschema:"app name"`
+	Name           string   `json:"name"`
 	JobName        string   `json:"job_name,omitempty"`
 	Command        []string `json:"command" jsonschema:"argv run in the app; no secrets"`
 	Schedule       string   `json:"schedule" jsonschema:"cron expression"`
@@ -23,7 +23,7 @@ type createScheduledTaskInput struct {
 }
 
 type updateScheduledTaskInput struct {
-	Name           string   `json:"name" jsonschema:"app name"`
+	Name           string   `json:"name"`
 	ID             string   `json:"id" jsonschema:"scheduled task id"`
 	JobName        string   `json:"job_name,omitempty"`
 	Command        []string `json:"command,omitempty" jsonschema:"argv run in the app; no secrets"`

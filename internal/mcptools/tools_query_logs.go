@@ -11,7 +11,7 @@ import (
 )
 
 type queryLogsInput struct {
-	App      string `json:"app" jsonschema:"app name"`
+	App      string `json:"app"`
 	DeployID string `json:"deploy_id,omitempty" jsonschema:"only this attempt's time window"`
 	Level    string `json:"level,omitempty" jsonschema:"minimum level: trace to fatal"`
 	Since    string `json:"since,omitempty" jsonschema:"start: ago or RFC3339; default 1h"`

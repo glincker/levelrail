@@ -9,7 +9,7 @@ import (
 )
 
 type canaryStartInput struct {
-	Name         string  `json:"name" jsonschema:"app name"`
+	Name         string  `json:"name" jsonschema:"app"`
 	Image        string  `json:"image" jsonschema:"image reference to run as the canary"`
 	Weight       int     `json:"weight,omitempty" jsonschema:"manual canary traffic 1-99; omit with stages"`
 	Stages       []int   `json:"stages,omitempty" jsonschema:"ascending traffic percents, e.g. [10,50,100]"`

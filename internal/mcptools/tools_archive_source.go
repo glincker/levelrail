@@ -10,7 +10,7 @@ import (
 )
 
 type setArchiveSourceInput struct {
-	Name      string `json:"name" jsonschema:"app name"`
+	Name      string `json:"name"`
 	Kind      string `json:"kind" jsonschema:"url or release"`
 	URL       string `json:"url,omitempty"`
 	SHA256    string `json:"sha256,omitempty" jsonschema:"required for kind url"`

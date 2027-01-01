@@ -12,12 +12,12 @@ import (
 )
 
 type appTimelineInput struct {
-	Name  string `json:"name" jsonschema:"app name"`
+	Name  string `json:"name"`
 	Limit int    `json:"limit,omitempty" jsonschema:"newest N, default 20, max 200"`
 }
 
 type setAppDomainsInput struct {
-	Name    string   `json:"name" jsonschema:"app name"`
+	Name    string   `json:"name"`
 	Domains []string `json:"domains" jsonschema:"complete domain list; replaces the current one"`
 }
 

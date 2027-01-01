@@ -458,6 +458,7 @@ func (rt *Router) handleSandboxBoxLogs(w http.ResponseWriter, r *http.Request) {
 	for _, o := range l.Operations {
 		out.Operations = append(out.Operations, sandboxOperationResource{Type: o.Type, State: o.State, Trigger: o.Trigger, ErrorCode: o.ErrorCode, CreatedAt: sandboxTime(o.CreatedAt)})
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -591,6 +592,7 @@ func (rt *Router) handleExecSandboxBox(w http.ResponseWriter, r *http.Request) {
 		rt.sandboxError(w, "api: exec in sandbox box", err)
 		return
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, sandboxExecResponse{Stdout: res.Stdout, Stderr: res.Stderr, ExitCode: res.ExitCode, TimedOut: res.TimedOut, Truncated: res.Truncated})
 }
 
@@ -618,6 +620,7 @@ func (rt *Router) handleExposeSandboxPort(w http.ResponseWriter, r *http.Request
 		rt.sandboxError(w, "api: expose sandbox port", err)
 		return
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, sandboxPortResponse{URL: p.URL, Access: p.Access, TokenURL: p.TokenURL})
 }
 
