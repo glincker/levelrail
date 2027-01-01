@@ -140,7 +140,7 @@ If the control plane cannot start, restarting it again will not help and a super
 
 Safe mode serves a read-only page on the normal HTTP address. It shows the reason, and unlocks details and actions with a recovery code that only a person with host access can read: `<data dir>/safe-mode-token`. Wrong codes are rate limited. The actions are Retry boot and Restore (the newest verified snapshot, or a chosen one). Both clear the ledger and ask the supervisor to restart (exit code 75). Without a supervisor the restore is staged and the page says to start the service again. Stopping the process without acting leaves one more attempt for the next start, so fixing the cause (for example starting Docker) and restarting the service works.
 
-Your apps are not touched: containers keep running and serving. Embedded ingress is part of the control plane process, so safe mode also starts it from the last sealed [route snapshot](#route-snapshot). Nothing reconciles and nothing is written to the database, so routes may be out of date. The recovery page and `GET /api/v1/safe-mode` say whether routes are served and when they were saved. `APP_SAFE_MODE_SERVE_ROUTES=false` turns this off.
+Your apps are not touched: containers keep running and serving. Embedded ingress is part of the control plane process, so safe mode also starts it from the last sealed [route snapshot](#route-snapshot). Nothing reconciles and nothing is written to the database, so routes may be out of date. The recovery page and its `/api/v1/safe-mode` status endpoint say whether routes are served and when they were saved. `APP_SAFE_MODE_SERVE_ROUTES=false` turns this off.
 
 Limits in safe mode:
 

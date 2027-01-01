@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/kit/pathfilter"
 )
 
 // File is one document read from the checkout; Name is relative to the sync path.
@@ -24,7 +25,7 @@ var docExt = map[string]bool{".yaml": true, ".yml": true, ".json": true}
 // ReadTree reads the documents under rel without following any symlink. A
 // symlink anywhere on the path or under it refuses the whole sync.
 func ReadTree(root, rel string, lim Limits) ([]File, error) {
-	clean, err := iac.CleanSyncPath(rel)
+	clean, err := pathfilter.CleanRepoPath(rel)
 	if err != nil {
 		return nil, &CodedError{Code: iac.CodeSyncPathInvalid, Msg: "path leaves the checkout"}
 	}

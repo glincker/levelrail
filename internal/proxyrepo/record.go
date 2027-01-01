@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/pathfilter"
 )
 
 // Engine is the proxy a repository configures.
@@ -77,7 +77,7 @@ func Validate(r *Repo) error {
 	if !branchPattern.MatchString(r.Branch) || strings.Contains(r.Branch, "..") {
 		return invalid("branch name is not allowed")
 	}
-	p, err := iac.CleanSyncPath(r.Path)
+	p, err := pathfilter.CleanRepoPath(r.Path)
 	if err != nil {
 		return invalid("path is not allowed")
 	}

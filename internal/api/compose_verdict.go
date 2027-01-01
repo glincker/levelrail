@@ -207,7 +207,7 @@ func composeNextSteps(services []composePreviewService, suggestions []compose.Se
 	var out []composeNextStep
 	if slices.ContainsFunc(services, func(s composePreviewService) bool { return len(s.Volumes) > 0 }) {
 		out = append(out, composeNextStep{Code: "data_starts_empty", Message: "This starts with empty data. To bring existing data, move the running project over instead.",
-			Command: "levelrail import adopt move <path> <project> --yes"})
+			Command: "levelrail-cli import adopt move <path> <project> --yes"})
 	}
 	if slices.ContainsFunc(services, func(s composePreviewService) bool { return len(s.BindMounts) > 0 }) {
 		out = append(out, composeNextStep{Code: "host_folders", Message: "Host folders in this file must already exist on the server with their content."})
@@ -217,7 +217,7 @@ func composeNextSteps(services []composePreviewService, suggestions []compose.Se
 	})
 	if proxy {
 		out = append(out, composeNextStep{Code: "old_proxy", Message: "This file uses port 80 or 443. If an old proxy holds them, plan a takeover.",
-			Command: "levelrail import takeover plan"})
+			Command: "levelrail-cli import takeover plan"})
 	}
 	return out
 }

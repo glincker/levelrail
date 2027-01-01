@@ -177,7 +177,7 @@ Pick a channel and select **Enable** on a gap. For an app this creates a rule fo
 
 Silences and maintenance windows are not counted. Preview environments are left out unless default alerts include them. You only see the apps and databases you can read.
 
-The same grid is available from the command line with `levelrail alerts coverage` and from `GET /api/v1/alert-coverage`.
+The same grid is available from the command line with `levelrail-cli alerts coverage` and from `GET /api/v1/alert-coverage`.
 
 ## How reliable have my apps been?
 
@@ -189,7 +189,7 @@ The same grid is available from the command line with `levelrail alerts coverage
 - An alert sent to several channels counts once.
 - Days are UTC. Preview environments are left out, and you only see the apps you can read.
 
-The same numbers are available from `levelrail alerts reliability --days 30` and from `GET /api/v1/reliability-report`.
+The same numbers are available from `levelrail-cli alerts reliability --days 30` and from `GET /api/v1/reliability-report`.
 
 ## How do I route alerts to the right people?
 
