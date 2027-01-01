@@ -14,6 +14,7 @@ import { useTeamScope } from '@/lib/teamScope'
 import { cn } from '@/lib/utils'
 import { CliModal } from '../cli/CliModal'
 import { CliStatusBadge } from '../cli/CliStatusBadge'
+import { DeployingNowButton } from './DeployingNowButton'
 import { HeaderOverflow, HeaderUtilities } from './HeaderOverflow'
 import { HeaderLanguageSelect } from '../language/HeaderLanguageSelect'
 import { InboxBadge } from './InboxBadge'
@@ -109,6 +110,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
             <div className="flex shrink-0 items-center gap-2 max-sm:hidden @max-md:hidden @xl:gap-2.5">
               <CliStatusBadge />
             </div>
+            <DeployingNowButton />
             <StatusChip />
             <div className="flex items-center rounded-full @md:border @md:border-border @md:bg-background">
               <InboxBadge />

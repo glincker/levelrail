@@ -280,6 +280,13 @@ func Parse(data []byte) (*File, error) {
 		svc.DependsOnHealthy = healthy[name]
 		svc.DependsOnCompleted = completed[name]
 		svc.EnvFiles = envFiles[name]
+		// An empty entrypoint clears the image's, an empty command is unset.
+		if svc.Entrypoint != nil && len(svc.Entrypoint) == 0 {
+			svc.Entrypoint = Command{""}
+		}
+		if len(svc.Command) == 0 {
+			svc.Command = nil
+		}
 		f.Services[name] = Service(svc)
 	}
 	// A service others wait on with service_completed_successfully is a one-shot even when it omits restart.

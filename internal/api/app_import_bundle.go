@@ -358,6 +358,14 @@ func (rt *Router) planBundleServices(w http.ResponseWriter, r *http.Request, nam
 		return nil, false
 	}
 	file.InterpVars = plain
+	skipped, err := file.ApplyProfiles(nil)
+	if err != nil {
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return nil, false
+	}
+	if len(skipped) > 0 {
+		resp.Warnings = append(resp.Warnings, "not started, these services need a compose profile: "+strings.Join(skipped, ", "))
+	}
 	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {

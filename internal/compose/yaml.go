@@ -460,6 +460,11 @@ type Command []string
 func (c *Command) UnmarshalYAML(node *yaml.Node) error {
 	switch node.Kind {
 	case yaml.ScalarNode:
+		// '' never becomes a shell call; Parse decides what empty means.
+		if node.Value == "" {
+			*c = Command{}
+			return nil
+		}
 		*c = []string{"/bin/sh", "-c", node.Value}
 		return nil
 	case yaml.SequenceNode:

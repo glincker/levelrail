@@ -539,6 +539,11 @@
     }
   },
   "shell": {
+    "deploying": {
+      "label": "Implantando agora: {{count}}",
+      "title": "Implantando agora",
+      "scope": "Todos os projetos e ambientes"
+    },
     "versionStatus": {
       "healthy": "Atualizado",
       "update": "Atualização disponível",

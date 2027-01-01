@@ -217,6 +217,14 @@ func (b *projectBuild) check(body []byte, top *yaml.Node) {
 		b.block("compose_invalid", b.report.File, "the compose file cannot be parsed here; check it with docker compose config")
 		return
 	}
+	skipped, err := f.ApplyProfiles(nil)
+	if err != nil {
+		b.block("compose_rejected", b.report.File, err.Error())
+		return
+	}
+	for _, name := range skipped {
+		b.warn("profile_skipped", name, "not started, the service needs a compose profile")
+	}
 	for name, svc := range f.Services {
 		b.report.Services = append(b.report.Services, FolderService{Name: name, Image: svc.Image})
 		if svc.Node != "" {

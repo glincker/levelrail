@@ -27,6 +27,7 @@ import {
 import { BrandIcon } from '@/components/BrandIcon'
 import { Badge } from '@/components/ui/badge'
 import { AgentCliSteps } from '../cli/AgentCliSteps'
+import { McpInstallButton } from '../cli/McpInstallButton'
 import { AGENT_CLIENTS, buildClientConfig } from '../../lib/agentClients'
 import {
   AGENT_MODES,
@@ -170,6 +171,10 @@ export function AgentConnectCard({
             </SelectContent>
           </Select>
         </div>
+        <McpInstallButton
+          client={client}
+          input={{ serverKey, binary, mode, apiURL }}
+        />
         <CodeBlock
           code={buildClientConfig(client.id, {
             serverKey,

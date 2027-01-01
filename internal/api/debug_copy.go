@@ -481,6 +481,10 @@ func debugOriginalCommand(ctx context.Context, runtime docker.Runtime, svc *stor
 			}
 		}
 	}
+	// A lone "" clears the entrypoint, it is not a program.
+	if len(entrypoint) == 1 && entrypoint[0] == "" {
+		entrypoint = nil
+	}
 	return append(append([]string{}, entrypoint...), command...)
 }
 

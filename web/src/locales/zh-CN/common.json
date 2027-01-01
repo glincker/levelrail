@@ -534,6 +534,11 @@
     }
   },
   "shell": {
+    "deploying": {
+      "label": "正在部署：{{count}}",
+      "title": "正在部署",
+      "scope": "所有项目和环境"
+    },
     "versionStatus": {
       "healthy": "已是最新",
       "update": "有可用更新",

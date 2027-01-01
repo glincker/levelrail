@@ -534,6 +534,11 @@
     }
   },
   "shell": {
+    "deploying": {
+      "label": "Déploiements en cours : {{count}}",
+      "title": "Déploiements en cours",
+      "scope": "Tous les projets et environnements"
+    },
     "versionStatus": {
       "healthy": "À jour",
       "update": "Mise à jour disponible",

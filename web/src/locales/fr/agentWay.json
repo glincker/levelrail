@@ -12,7 +12,9 @@
     "client": "Client MCP",
     "localTitle": "MCP local",
     "localBody": "{{binary}} s'exécute sur votre ordinateur et n'ajoute aucune mémoire serveur. Rien à activer. Placez le jeton dans APP_API_TOKEN.",
-    "localLabel": "Configuration MCP locale"
+    "localLabel": "Configuration MCP locale",
+    "install": "Ajouter à {{client}}",
+    "installNote": "Le binaire local doit être installé. Le lien ne contient aucun jeton."
   },
   "steps": {
     "login": "Connectez-vous vous-même. Ce jeton a vos droits, donnez donc à l'agent le sien ci-dessous.",

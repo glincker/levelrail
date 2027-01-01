@@ -404,6 +404,11 @@
     "emergencyDocs": "Acceso de emergencia"
   },
   "shell": {
+    "deploying": {
+      "label": "Desplegando ahora: {{count}}",
+      "title": "Desplegando ahora",
+      "scope": "Todos los proyectos y entornos"
+    },
     "versionStatus": {
       "healthy": "Al día",
       "update": "Actualización disponible",

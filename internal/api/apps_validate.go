@@ -64,7 +64,7 @@ func validateAppResourceWith(a appResource, storedPortless bool, stored *store.S
 	if a.Image == "" {
 		return errors.New("image is required")
 	}
-	if len(a.Entrypoint) > 0 && a.Entrypoint[0] == "" {
+	if len(a.Entrypoint) > 1 && a.Entrypoint[0] == "" {
 		return errors.New("entrypoint: the program name is empty")
 	}
 	if err := spec.ValidateUser(a.User); err != nil {

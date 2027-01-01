@@ -12,7 +12,9 @@
     "client": "MCP client",
     "localTitle": "Local MCP",
     "localBody": "{{binary}} runs on your computer and adds no server memory. Nothing to enable. Set the token in APP_API_TOKEN.",
-    "localLabel": "Local MCP config"
+    "localLabel": "Local MCP config",
+    "install": "Add to {{client}}",
+    "installNote": "Needs the local binary installed. No token is in the link."
   },
   "steps": {
     "login": "Sign yourself in. This token has your own access, so give the agent its own token below.",

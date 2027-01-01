@@ -40,3 +40,12 @@ func TestValidateBuildTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestParse_EmptyEntrypointProgram(t *testing.T) {
+	for entrypoint, ok := range map[string]bool{`[""]`: true, `["", "x"]`: false} {
+		_, err := Parse([]byte("version: 1\nservices:\n  web:\n    build:\n      type: dockerfile\n    port: 3000\n    entrypoint: " + entrypoint + "\n"))
+		if (err == nil) != ok {
+			t.Errorf("entrypoint %s: error = %v", entrypoint, err)
+		}
+	}
+}

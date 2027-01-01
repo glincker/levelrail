@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
+import { McpInstallButton } from './McpInstallButton'
 import { AGENT_CLIENTS, buildClientConfig } from '../../lib/agentClients'
 
 export function McpSetupPanel({
@@ -38,6 +39,10 @@ export function McpSetupPanel({
         <p className="text-xs text-muted-foreground">
           {t('mcp.localBody', { binary })}
         </p>
+        <McpInstallButton
+          client={client}
+          input={{ serverKey, binary, mode: 'agent-core', apiURL }}
+        />
         <CodeBlock
           code={buildClientConfig(client.id, {
             serverKey,

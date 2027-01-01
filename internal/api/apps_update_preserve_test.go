@@ -225,3 +225,30 @@ func TestAppsPutUserAndWorkingDirSetAndClear(t *testing.T) {
 		t.Fatalf("relative working_dir = %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+// A compose empty entrypoint is stored as [""] and a later PUT copies it back.
+func TestAppsPutKeepsStoredEmptyEntrypoint(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	svc := seedFullApp(t, db)
+	svc.Entrypoint = []string{""}
+	if err := db.SaveDesiredService(t.Context(), svc); err != nil {
+		t.Fatal(err)
+	}
+
+	putFullApp(t, rt, cookie, `{"env":{"MODE":"dev"}}`)
+	got, err := db.GetDesiredService(t.Context(), "full")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(got.Entrypoint, []string{""}) || got.Env["MODE"] != "dev" {
+		t.Fatalf("entrypoint = %q env = %v", got.Entrypoint, got.Env)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/full", `{"entrypoint":["","x"]}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("empty program with arguments: status = %d body = %s", rec.Code, rec.Body.String())
+	}
+}

@@ -1,6 +1,7 @@
 package application
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -316,9 +317,11 @@ func TestUserNetworks_ReplacesOwnStaleOverlap(t *testing.T) {
 		declared bool
 		listErr  error
 		want     string
+		oldRange string
 	}{
 		{name: "own and unused", labels: own},
-		{name: "still attached", labels: own, attached: 1, want: "stop the app first"},
+		{name: "gateway change while attached", labels: own, attached: 1, want: "gateway (or name) cannot change"},
+		{name: "wider range still attached", labels: own, attached: 1, oldRange: "10.0.0.0/8", want: "does not overlap"},
 		{name: "declared by another service", labels: own, declared: true, want: "refused"},
 		{name: "another app", labels: labels("inst-a", "blog"), want: "refused"},
 		{name: "another instance", labels: labels("inst-b", "shop"), want: "refused"},
@@ -334,7 +337,7 @@ func TestUserNetworks_ReplacesOwnStaleOverlap(t *testing.T) {
 				st.services = append(st.services, *networkedService("api:1", ""))
 			}
 			rt := &overlapRuntime{adminRuntime: &adminRuntime{fakeRuntime: newFakeRuntime(0), details: []docker.NetworkDetail{
-				{Name: oldName, Labels: tt.labels, Subnets: []string{was.Subnet}, Attached: tt.attached},
+				{Name: oldName, Labels: tt.labels, Subnets: []string{cmp.Or(tt.oldRange, was.Subnet)}, Attached: tt.attached},
 			}}}
 			c := New("web", st, rt, WithInstanceID("inst-a"))
 			err := c.ensureUserNetworks(context.Background(), desired)

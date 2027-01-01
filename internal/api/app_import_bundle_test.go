@@ -246,3 +246,22 @@ func TestNormalizeBundlePorts_OnlyPortsBlocks(t *testing.T) {
 		t.Fatalf("got:\n%s", got)
 	}
 }
+
+func TestImportBundlePlanSkipsProfiledServices(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	body := string(makeBundle(t, bundleEntry{name: bundleComposeName, body: bundleCompose + "  debug:\n    image: busybox:1\n    profiles: [dev]\n"}))
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/import-bundle?name=shop&dry_run=true", body))
+	var plan appBundleImportResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &plan); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, err = %v: %s", rec.Code, err, rec.Body.String())
+	}
+	if len(plan.Services) != 1 || plan.Services[0].Name != "shop-web" {
+		t.Fatalf("services = %+v", plan.Services)
+	}
+	if !strings.Contains(strings.Join(plan.Warnings, " "), "profile: debug") {
+		t.Fatalf("warnings = %v", plan.Warnings)
+	}
+}

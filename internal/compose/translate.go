@@ -99,9 +99,6 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
-		if replicas > 1 && d.Runtime.HasStaticAddress() {
-			return nil, nil, fmt.Errorf("service %q: ipv4_address cannot be combined with more than one replica", key)
-		}
 		d.Replicas = replicas
 		ports, err := servicePorts(svc)
 		if err != nil {

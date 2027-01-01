@@ -55,6 +55,12 @@ func (h *hostList) UnmarshalYAML(node *yaml.Node) error {
 	if err := node.Decode(&items); err != nil {
 		return fmt.Errorf("extra_hosts: expected a list of host:ip entries")
 	}
+	for i, it := range items {
+		// Compose also writes name=ip.
+		if name, ip, ok := strings.Cut(it, "="); ok {
+			items[i] = name + ":" + strings.Trim(ip, "[]")
+		}
+	}
 	*h = items
 	return nil
 }
