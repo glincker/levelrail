@@ -140,7 +140,15 @@ If the control plane cannot start, restarting it again will not help and a super
 
 Safe mode serves a read-only page on the normal HTTP address. It shows the reason, and unlocks details and actions with a recovery code that only a person with host access can read: `<data dir>/safe-mode-token`. Wrong codes are rate limited. The actions are Retry boot and Restore (the newest verified snapshot, or a chosen one). Both clear the ledger and ask the supervisor to restart (exit code 75). Without a supervisor the restore is staged and the page says to start the service again. Stopping the process without acting leaves one more attempt for the next start, so fixing the cause (for example starting Docker) and restarting the service works.
 
-Your apps are not touched: containers keep running and serving. Embedded ingress is part of the control plane process, so routing follows the rules above.
+Your apps are not touched: containers keep running and serving. Embedded ingress is part of the control plane process, so safe mode also starts it from the last sealed [route snapshot](#route-snapshot). Nothing reconciles and nothing is written to the database, so routes may be out of date. The recovery page and `GET /api/v1/safe-mode` say whether routes are served and when they were saved. `APP_SAFE_MODE_SERVE_ROUTES=false` turns this off.
+
+Limits in safe mode:
+
+- The snapshot needs the existing master key. Safe mode never creates one.
+- Certificates are read from the database and are not issued or renewed. If the database cannot be read, HTTPS names that depend on it fail.
+- Routes that pointed at the control plane (the dashboard domain, sleeping apps) reach the recovery page.
+- The geo database path, trusted proxies and bot list saved in settings come from the snapshot. When no country source is usable, routes with a country rule answer 503.
+- If the process dies while serving these routes `APP_SAFE_MODE_ROUTE_ATTEMPTS` times in a row (default 3), the next start leaves the proxy off so the recovery page stays up. A healthy normal start clears the count. To try again sooner, delete `safe-mode-routes.attempt` in the data directory and restart.
 
 ## Reconcile storm protection
 

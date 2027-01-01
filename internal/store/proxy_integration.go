@@ -111,6 +111,25 @@ func (db *DB) UpdateProxyIntegrationSettings(ctx context.Context, s ProxyIntegra
 	return nil
 }
 
+// ProxyReloadPending returns the proxy container that still has to load the
+// files on disk (migrations/4781), or "".
+func (db *DB) ProxyReloadPending(ctx context.Context) (string, error) {
+	var container string
+	err := db.QueryRowContext(ctx, `SELECT reload_container FROM proxy_integration_settings WHERE id = 1`).Scan(&container)
+	if err != nil {
+		return "", fmt.Errorf("store: get pending proxy reload: %w", err)
+	}
+	return container, nil
+}
+
+// SetProxyReloadPending records or, with "", clears a pending proxy reload.
+func (db *DB) SetProxyReloadPending(ctx context.Context, container string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE proxy_integration_settings SET reload_container = ? WHERE id = 1`, container); err != nil {
+		return fmt.Errorf("store: set pending proxy reload: %w", err)
+	}
+	return nil
+}
+
 func formatProxyTime(t time.Time) string {
 	if t.IsZero() {
 		return ""

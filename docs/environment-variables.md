@@ -2411,6 +2411,8 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_TAKEOVER_WINDOW` / `APP_TAKEOVER_VERIFY_INTERVAL` | `5m` / `10s` | How long a same-server port takeover may stay unverified before it rolls back by itself, and the pause between checks. Control plane. See [Migrate on the same server](/migrate-same-server). |
 | `APP_TAKEOVER_MIN_DISK_GB` / `APP_TAKEOVER_MIN_MEMORY_MB` | `2` / `256` | Free disk (GB) and total memory (MB) below which the takeover preflight blocks. Control plane. |
 | `APP_PROXY_VERIFY_TIMEOUT` | `8s` | Time limit for each managed proxy route check (TLS handshake and request through the proxy) and for the DNS checks of the proxy setup checklist. Control plane. |
+| `APP_PROXY_RELOAD_TIMEOUT` | `10s` | Time limit for a managed nginx reload to start new workers. After it the previous route files are restored and the reload is reported as failed. Control plane. |
+| `APP_PROXY_REJECT_RETRY` | `2m` | How long route files that nginx rejected wait before they are written and tried again. A changed route is tried at once. Control plane. |
 | `APP_DOCTOR_PUBLIC_IP_ENDPOINT` | `https://api.ipify.org` | URL that returns the caller's public IP as plain text, used by the `public_ip` doctor check and by deploy preflight. Control plane. |
 | `APP_DIAGNOSE_PROBE_TIMEOUT` | `4s` | Time limit for each live probe (container state and container logs) when diagnosing an app. Zero or invalid values use the default. Control plane. |
 | `APP_ATTENTION_COPY_FAILURE_DAYS` | `14` | Days a failed data copy stays in the attention feed before it drops to history. Positive integer. Control plane. |
@@ -2535,6 +2537,8 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_BOOT_BACKOFF_MAX` | ``1m`` | Longest wait between startup attempts after failed boots. Control plane. |
 | `APP_BOOT_HEALTHY_AFTER` | ``30s`` | How long a boot must stay up before the failure count resets. Control plane. |
 | `APP_SAFE_MODE_AFTER_FAILURES` | ``3`` | Consecutive failed boots before the control plane starts in safe mode. Control plane. |
+| `APP_SAFE_MODE_ROUTE_ATTEMPTS` | ``3`` | How many times in a row the process may die while serving saved routes in safe mode before the built in proxy stays off. A healthy start resets it. Control plane. |
+| `APP_SAFE_MODE_SERVE_ROUTES` | ``true`` | In safe mode the built in proxy serves the last sealed route snapshot, which may be out of date. ``false`` keeps it off. Control plane. |
 | `APP_RESTART_SUPERVISED` | computed | Set to 1 or true when a supervisor relaunches the control plane after it exits. This overrides automatic detection. Control plane. |
 | `APP_LOCAL_RELAY_DIR` | unset | Set by `levelrail-cli dev` when it runs the server in Docker: the directory of the sockets that connect the server to the container that publishes its ports. Do not set it yourself. Control plane. |
 | `APP_LOCAL_MODE` | computed | Set to 1, true, yes or on to run the process as a local instance on one machine. Control plane. |

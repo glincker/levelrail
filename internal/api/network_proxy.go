@@ -53,7 +53,7 @@ type networkProxyResponse struct {
 // handleGetNetworkProxy handles GET /api/v1/network/proxy. See this
 // file's own header for what it joins and why.
 func (rt *Router) handleGetNetworkProxy(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
+	ctx := withMeshPathMemo(r.Context())
 
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -84,8 +84,16 @@ func (rt *Router) handleGetNetworkProxy(w http.ResponseWriter, r *http.Request) 
 
 	out := make([]networkProxyDomainResource, 0, len(services))
 	for _, svc := range services {
+		if len(svc.Domains) == 0 {
+			continue
+		}
+		// Both verdicts depend only on the service, so resolve them once.
+		_, why, blocked := rt.meshIngressBlock(ctx, svc)
+		viaTunnel := blocked && rt.viaAgentTunnel(svc.NodeID)
+		if viaTunnel {
+			why, blocked = "", false
+		}
 		for _, domain := range svc.Domains {
-			_, why, blocked := rt.remoteIngressBlock(ctx, svc)
 			row := networkProxyDomainResource{
 				Domain:      domain,
 				App:         svc.Name,
@@ -96,11 +104,10 @@ func (rt *Router) handleGetNetworkProxy(w http.ResponseWriter, r *http.Request) 
 				Reachable:   !blocked,
 				Reason:      why,
 			}
-			if _, _, viaMesh := rt.meshIngressBlock(ctx, svc); viaMesh && !blocked {
+			if viaTunnel {
 				row.Reason = "reachable through the agent tunnel"
 			}
 			if blocked {
-				row.Reason = why
 				if rt.meshPaths != nil {
 					row.Reason += ". Repair the mesh on the Network page (/network), or use Move"
 				}

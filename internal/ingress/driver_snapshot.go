@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"regexp"
 	"sort"
 	"time"
@@ -69,6 +70,8 @@ func (d *Driver) RestoreSnapshot(ctx context.Context) (bool, error) {
 			return false, err
 		}
 	}
+	// The listeners open during the load, so the rules must be in force first.
+	data.Edge.publish()
 	if err := loadConfig(data.Config, true); err != nil {
 		err = fmt.Errorf("ingress: restore snapshot: load config: %w", err)
 		d.noteRestoreFailure(err)
@@ -81,6 +84,7 @@ func (d *Driver) RestoreSnapshot(ctx context.Context) (bool, error) {
 	for _, p := range data.Ports {
 		d.listenPorts[p] = true
 	}
+	d.snapshotEdge = data.Edge
 	d.snapStatus.Restored = true
 	d.snapStatus.SavedAt = data.SavedAt
 	d.snapStatus.RestoreError = ""
@@ -104,6 +108,16 @@ func (d *Driver) noteRestoreFailure(err error) {
 	d.mu.Unlock()
 }
 
+// refreshSnapshotEdge saves again when only the settings beside the config changed.
+func (d *Driver) refreshSnapshotEdge(payload []byte) {
+	d.mu.Lock()
+	same := d.snapshot == nil || reflect.DeepEqual(d.snapshotEdge, currentEdgeSources())
+	d.mu.Unlock()
+	if !same {
+		d.saveSnapshot(payload)
+	}
+}
+
 func (d *Driver) saveSnapshot(payload []byte) {
 	d.mu.Lock()
 	store, fp := d.snapshot, d.snapshotFingerprint
@@ -117,16 +131,20 @@ func (d *Driver) saveSnapshot(payload []byte) {
 	}
 	sort.Ints(ports)
 	now := time.Now().UTC()
-	err := store.Save(SnapshotData{SavedAt: now, Fingerprint: fp, Ports: ports, Config: payload})
+	edge := currentEdgeSources()
+	err := store.Save(SnapshotData{SavedAt: now, Fingerprint: fp, Ports: ports, Config: payload, Edge: edge})
 	d.mu.Lock()
+	// A failed save is tried again every pass, so only the first one is logged.
+	failedBefore := d.snapStatus.SaveError != ""
 	if err != nil {
 		d.snapStatus.SaveError = err.Error()
 	} else {
 		d.snapStatus.SaveError = ""
 		d.snapStatus.SavedAt = now
+		d.snapshotEdge = edge
 	}
 	d.mu.Unlock()
-	if err != nil {
+	if err != nil && !failedBefore {
 		d.logger.Warn("ingress route snapshot not saved, a restart will wait for the first reconcile", "error", err)
 	}
 }

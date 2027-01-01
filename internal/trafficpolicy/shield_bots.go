@@ -41,6 +41,14 @@ func PublishBotAgents(list []string) {
 	savedBotAgents.Store(&clean)
 }
 
+// PublishedBotAgents is the saved denylist in force, nil when none is saved.
+func PublishedBotAgents() []string {
+	if saved := savedBotAgents.Load(); saved != nil {
+		return slices.Clone(*saved)
+	}
+	return nil
+}
+
 // BotAgentsSaved reports whether a saved list is in force.
 func BotAgentsSaved() bool { return savedBotAgents.Load() != nil }
 

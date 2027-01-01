@@ -97,6 +97,8 @@ func Probe(ctx context.Context, t ProbeTarget) ProbeResult {
 	client := &http.Client{
 		Transport: &http.Transport{
 			TLSClientConfig: tlsCfg,
+			// One transport per probe: nothing would ever reuse the connection.
+			DisableKeepAlives: true,
 			DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 				return dialer.DialContext(ctx, network, t.Address)
 			},

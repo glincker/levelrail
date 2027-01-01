@@ -3,6 +3,7 @@ package proxyroutes
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -210,12 +211,39 @@ type fakeExec struct {
 	calls   [][]string
 	failOn  string
 	message string
+	// workers, when set, answers each worker listing in turn; the last repeats.
+	workers []string
+	// gone names containers that no longer exist, reloaded the ones that
+	// reloaded, in order.
+	gone     map[string]bool
+	reloaded []string
+	// reject, when set, decides whether nginx -t refuses the directory.
+	reject func() bool
 }
 
-func (f *fakeExec) Exec(_ context.Context, _ string, cmd []string) (string, error) {
+func (f *fakeExec) Exec(_ context.Context, container string, cmd []string) (string, error) {
+	if f.gone[container] {
+		return "", fmt.Errorf("exec in %s: %w", container, ErrContainerNotFound)
+	}
+	if cmd[0] == "sh" {
+		if len(f.workers) == 0 {
+			return "", nil
+		}
+		out := f.workers[0]
+		if len(f.workers) > 1 {
+			f.workers = f.workers[1:]
+		}
+		return out, nil
+	}
 	f.calls = append(f.calls, cmd)
 	if f.failOn != "" && strings.Join(cmd, " ") == f.failOn {
 		return "", &ExecError{Output: f.message, Err: errors.New("exited 1")}
+	}
+	if cmd[1] == "-t" && f.reject != nil && f.reject() {
+		return "", &ExecError{Output: "emerg", Err: errors.New("exited 1")}
+	}
+	if cmd[1] == "-s" {
+		f.reloaded = append(f.reloaded, container)
 	}
 	return "", nil
 }
@@ -349,5 +377,195 @@ func TestSync_NginxDisableRemovesOwnFiles(t *testing.T) {
 	}
 	if got := managedFiles(t, dir); len(got) != 0 {
 		t.Errorf("files left after disable: %v", got)
+	}
+}
+
+func TestSync_NginxReloadMustStartNewWorkers(t *testing.T) {
+	t.Setenv(envReloadTimeout, "250ms")
+	ex := &fakeExec{workers: []string{"7\n", "7\n8\n"}}
+	s, st, dir := nginxSyncer(t, ex)
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err != nil || st.pending != "" {
+		t.Fatalf("new worker: err=%v pending=%q", err, st.pending)
+	}
+	path := filepath.Join(dir, "acme-managed-a.example.com.conf")
+	before, err := os.ReadFile(path) //nolint:gosec // test temp dir
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ex.workers = []string{"8\n"}
+	st.settings.CertDir = "/certs"
+	rep, err := s.Sync(ctx)
+	var rej *RejectedError
+	if !errors.As(err, &rej) || !strings.Contains(rep.Failed["a.example.com"], "did not take effect") {
+		t.Fatalf("stuck workers: err=%v failed=%v", err, rep.Failed)
+	}
+	if after, err := os.ReadFile(path); err != nil || string(after) != string(before) { //nolint:gosec // test temp dir
+		t.Errorf("previous file not restored: %v", err)
+	}
+	if st.pending == "" {
+		t.Error("a reload is still owed after a failed one")
+	}
+}
+
+func TestSync_NginxDoesNotRetryRejectedFilesAtOnce(t *testing.T) {
+	ex := &fakeExec{failOn: "nginx -t", message: "emerg"}
+	s, st, dir := nginxSyncer(t, ex)
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err == nil {
+		t.Fatal("want a rejection")
+	}
+	ex.calls, st.writes = nil, 0
+	rep, err := s.Sync(ctx)
+	if err == nil || rep.Failed["a.example.com"] == "" {
+		t.Fatalf("held pass must still report: err=%v failed=%v", err, rep.Failed)
+	}
+	if len(ex.calls) != 0 || st.writes != 0 || len(managedFiles(t, dir)) != 0 {
+		t.Errorf("held pass: calls=%v writes=%d", ex.calls, st.writes)
+	}
+}
+
+func TestSync_NginxRetriesPendingReload(t *testing.T) {
+	ex := &fakeExec{}
+	s, st, _ := nginxSyncer(t, ex)
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	ex.calls, st.pending, st.writes = nil, "edge-nginx", 0
+	if _, err := s.Sync(ctx); err != nil || st.pending != "" {
+		t.Fatalf("err=%v pending=%q", err, st.pending)
+	}
+	if want := [][]string{{"nginx", "-t"}, {"nginx", "-s", "reload"}}; !reflect.DeepEqual(ex.calls, want) {
+		t.Errorf("exec calls = %v", ex.calls)
+	}
+	if st.writes != 0 {
+		t.Errorf("unchanged routes wrote status %d times", st.writes)
+	}
+}
+
+func TestSync_NginxDisableRetriesFailedReload(t *testing.T) {
+	ex := &fakeExec{}
+	s, st, _ := nginxSyncer(t, ex)
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	st.settings.Mode, ex.failOn = store.ProxyIntegrationOff, "nginx -s reload"
+	if _, err := s.Sync(ctx); err == nil || st.pending == "" {
+		t.Fatalf("failed reload: err=%v pending=%q", err, st.pending)
+	}
+	ex.failOn, ex.calls = "", nil
+	if _, err := s.Sync(ctx); err != nil || st.pending != "" || len(ex.calls) != 2 {
+		t.Errorf("retry: err=%v pending=%q calls=%v", err, st.pending, ex.calls)
+	}
+}
+
+func TestSync_NginxDisableAfterContainerIsGone(t *testing.T) {
+	ex := &fakeExec{}
+	s, st, dir := nginxSyncer(t, ex)
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	ex.gone = map[string]bool{"edge-nginx": true}
+	st.settings.Mode = store.ProxyIntegrationOff
+	if _, err := s.Sync(ctx); err != nil || st.pending != "" {
+		t.Errorf("err=%v pending=%q, want a settled disable", err, st.pending)
+	}
+	if got := managedFiles(t, dir); len(got) != 0 {
+		t.Errorf("files left: %v", got)
+	}
+}
+
+func TestSync_NginxReloadsPreviousProxyAfterSwitch(t *testing.T) {
+	tests := []struct {
+		name         string
+		mutate       func(*store.ProxyIntegrationSettings, *fakeExec)
+		wantReloaded []string
+		wantPending  string
+	}{
+		{"another container", func(s *store.ProxyIntegrationSettings, _ *fakeExec) { s.Container = "new-nginx" }, []string{"old-nginx"}, ""},
+		{"another mode", func(s *store.ProxyIntegrationSettings, _ *fakeExec) {
+			s.Mode, s.EntrypointHTTP, s.EntrypointHTTPS, s.CertResolver = store.ProxyIntegrationTraefikFile, "http", "https", "letsencrypt"
+		}, []string{"old-nginx"}, ""},
+		{"previous one is gone", func(s *store.ProxyIntegrationSettings, ex *fakeExec) {
+			s.Container, ex.gone = "new-nginx", map[string]bool{"old-nginx": true}
+		}, nil, ""},
+		{"previous one still refuses", func(s *store.ProxyIntegrationSettings, ex *fakeExec) {
+			s.Container, ex.failOn = "new-nginx", "nginx -s reload"
+		}, nil, "old-nginx"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ex := &fakeExec{}
+			s, st, _ := nginxSyncer(t, ex)
+			ctx := context.Background()
+			if _, err := s.Sync(ctx); err != nil {
+				t.Fatal(err)
+			}
+			st.pending, ex.reloaded = "old-nginx", nil
+			tc.mutate(&st.settings, ex)
+			if _, err := s.Sync(ctx); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(ex.reloaded, tc.wantReloaded) || st.pending != tc.wantPending {
+				t.Errorf("reloaded=%v pending=%q, want %v and %q", ex.reloaded, st.pending, tc.wantReloaded, tc.wantPending)
+			}
+		})
+	}
+}
+
+// crashExec stops the pass at nginx -t, as a killed process would.
+type crashExec struct{}
+
+func (crashExec) Exec(context.Context, string, []string) (string, error) { panic("killed") }
+
+func TestSync_NginxUndoesInterruptedChange(t *testing.T) {
+	ex := &fakeExec{}
+	s, st, dir := nginxSyncer(t, ex)
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	aPath := filepath.Join(dir, "acme-managed-a.example.com.conf")
+	good, err := os.ReadFile(aPath) //nolint:gosec // test temp dir
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	st.settings.CertDir = "/bad"
+	st.services[0].Domains = append(st.services[0].Domains, "b.example.com")
+	s.Exec = crashExec{}
+	func() {
+		defer func() { _ = recover() }()
+		_, _ = s.Sync(ctx)
+	}()
+	if got, _ := os.ReadFile(aPath); string(got) == string(good) { //nolint:gosec // test temp dir
+		t.Fatal("setup: the interrupted pass wrote nothing")
+	}
+
+	ex.reloaded = nil
+	ex.reject = func() bool {
+		b, _ := os.ReadFile(aPath) //nolint:gosec // test temp dir
+		return strings.Contains(string(b), "/bad/")
+	}
+	restarted := newTestSyncer(st)
+	restarted.Exec = ex
+	rep, err := restarted.Sync(ctx)
+	if err == nil || rep.Failed["a.example.com"] == "" {
+		t.Errorf("err=%v failed=%v, want the refusal reported", err, rep.Failed)
+	}
+	if got, _ := os.ReadFile(aPath); string(got) != string(good) { //nolint:gosec // test temp dir
+		t.Errorf("a.example.com not restored:\n%s", got)
+	}
+	if got := managedFiles(t, dir); !reflect.DeepEqual(got, []string{"acme-managed-a.example.com.conf"}) {
+		t.Errorf("files = %v, want only the last loaded one", got)
+	}
+
+	st.settings.CertDir = "/etc/letsencrypt/live"
+	if _, err := restarted.Sync(ctx); err != nil || st.pending != "" || !reflect.DeepEqual(ex.reloaded, []string{"edge-nginx"}) {
+		t.Errorf("after the fix: err=%v pending=%q reloaded=%v", err, st.pending, ex.reloaded)
 	}
 }

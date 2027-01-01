@@ -111,6 +111,15 @@ func (g *GeoResolver) openDB(path string) {
 	g.status.DBBuildEpoch = r.Metadata.BuildEpoch
 }
 
+// usable reports whether a country can be known at all: a database that did not load, or a
+// header no proxy is trusted to send, is no source.
+func (g *GeoResolver) usable() bool {
+	if g == nil || g.status.Error != "" {
+		return false
+	}
+	return g.reader != nil || (g.headerOn() && TrustedProxiesConfigured(g.seedTrust))
+}
+
 // Status reports the active sources.
 func (g *GeoResolver) Status() GeoStatus {
 	st := g.status

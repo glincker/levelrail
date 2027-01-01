@@ -37,6 +37,13 @@ type Entry struct {
 	Failures int
 }
 
+// RoutesStatus says what the built in proxy serves during safe mode.
+type RoutesStatus struct {
+	Serving bool       `json:"serving"`
+	SavedAt *time.Time `json:"saved_at,omitempty"`
+	Note    string     `json:"note"`
+}
+
 // Config wires the recovery page to the process.
 type Config struct {
 	DataDir string
@@ -47,8 +54,10 @@ type Config struct {
 	Ledger  *Ledger
 	// Restart asks the process to exit so its supervisor relaunches it.
 	Restart func()
-	Logger  *slog.Logger
-	Now     func() time.Time
+	// Routes is shown without the recovery code, so it must carry no secrets or paths.
+	Routes *RoutesStatus
+	Logger *slog.Logger
+	Now    func() time.Time
 }
 
 // Server is the read-only recovery surface served instead of the dashboard.
@@ -104,6 +113,7 @@ type statusResponse struct {
 	Since      time.Time             `json:"since"`
 	Version    string                `json:"version"`
 	Unlocked   bool                  `json:"unlocked"`
+	Routes     *RoutesStatus         `json:"routes,omitempty"`
 	Detail     string                `json:"detail,omitempty"`
 	Failures   int                   `json:"failures,omitempty"`
 	Pending    *integrity.Pending    `json:"pending,omitempty"`
@@ -147,7 +157,7 @@ func (s *Server) noteBadCode() {
 }
 
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
-	res := statusResponse{SafeMode: true, Reason: s.cfg.Entry.Reason, Since: s.since, Version: s.cfg.Version}
+	res := statusResponse{SafeMode: true, Reason: s.cfg.Entry.Reason, Since: s.since, Version: s.cfg.Version, Routes: s.cfg.Routes}
 	if s.authorized(r) {
 		res.Unlocked = true
 		res.Detail, res.Failures = s.cfg.Entry.Detail, s.cfg.Entry.Failures
@@ -259,7 +269,11 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'nonce-"+n+"'; script-src 'nonce-"+n+"'; connect-src 'self'; base-uri 'none'; form-action 'none'")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	_ = pageTemplate.Execute(w, map[string]any{"Nonce": n, "Brand": s.cfg.Brand, "Reason": s.cfg.Entry.Reason, "File": filepath.Join(s.cfg.DataDir, TokenFilename)})
+	note := ""
+	if s.cfg.Routes != nil {
+		note = s.cfg.Routes.Note
+	}
+	_ = pageTemplate.Execute(w, map[string]any{"Nonce": n, "Brand": s.cfg.Brand, "Reason": s.cfg.Entry.Reason, "Routes": note, "File": filepath.Join(s.cfg.DataDir, TokenFilename)})
 }
 
 var pageTemplate = template.Must(template.New("safe").Parse(`<!doctype html>
@@ -280,6 +294,7 @@ li{margin:.4rem 0}
 </style></head><body><main>
 <h1>{{.Brand}} is in safe mode</h1>
 <p class="muted">The control plane did not start normally, so it stopped restarting and is serving only this page. Your running apps are not touched.</p>
+{{if .Routes}}<p class="warn">{{.Routes}}</p>{{end}}
 <div class="card"><strong id="reason">{{.Reason}}</strong><p id="explain" class="muted"></p></div>
 <div class="card">
 <label for="code">Recovery code</label><br>

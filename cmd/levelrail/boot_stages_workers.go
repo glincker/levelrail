@@ -941,7 +941,7 @@ func (s *bootState) serve() error {
 		safego.Go("deferred boot stages", func() { s.runDeferredStages(s.deferredQueue) })
 	}
 
-	healthy := time.AfterFunc(s.bootPolicy.HealthyAfter, s.ledger.MarkHealthy)
+	healthy := time.AfterFunc(s.bootPolicy.HealthyAfter, func() { markBootHealthy(s.ledger, logger, dataDirFromEnv()) })
 	defer healthy.Stop()
 
 	engine.SetDrainTimeout(envDurationOr(logger, shutdownDrainEnv, defaultShutdownDrain))

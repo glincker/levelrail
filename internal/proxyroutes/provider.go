@@ -18,6 +18,9 @@ type Exec interface {
 	Exec(ctx context.Context, container string, cmd []string) (string, error)
 }
 
+// ErrContainerNotFound is returned by Exec when the container no longer exists.
+var ErrContainerNotFound = errors.New("the proxy container no longer exists")
+
 // ExecError is a command that ran and exited non-zero; Output is what it
 // printed, verbatim.
 type ExecError struct {
