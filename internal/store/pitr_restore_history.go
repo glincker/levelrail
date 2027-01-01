@@ -25,6 +25,21 @@ type PITRRestoreHistory struct {
 	Error               string
 	StartedAt           string
 	FinishedAt          string
+	// ForkState, ForkedAt and the volumes are only set by an in-place PostgreSQL restore.
+	ForkState    string
+	ForkedAt     string
+	HeldVolume   string
+	SafetyVolume string
+}
+
+const pitrRestoreColumns = `id, database_name, base_backup_history_id, target_timestamp, status, error, started_at, finished_at,
+			fork_state, forked_at, held_volume, safety_volume`
+
+func scanPITRRestore(scan func(...any) error) (PITRRestoreHistory, error) {
+	var h PITRRestoreHistory
+	err := scan(&h.ID, &h.DatabaseName, &h.BaseBackupHistoryID, &h.TargetTimestamp, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt,
+		&h.ForkState, &h.ForkedAt, &h.HeldVolume, &h.SafetyVolume)
+	return h, err
 }
 
 // StartPITRRestoreHistory records a PITR restore attempt beginning,
@@ -104,7 +119,7 @@ func (db *DB) ListPITRRestoreHistory(ctx context.Context, databaseName string) (
 		since, _ = time.Parse(time.RFC3339, live.CreatedAt)
 	}
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, database_name, base_backup_history_id, target_timestamp, status, error, started_at, finished_at
+		SELECT `+pitrRestoreColumns+`
 		FROM pitr_restore_history
 		WHERE database_name = ?
 		ORDER BY started_at DESC
@@ -118,8 +133,8 @@ func (db *DB) ListPITRRestoreHistory(ctx context.Context, databaseName string) (
 
 	var out []PITRRestoreHistory
 	for rows.Next() {
-		var h PITRRestoreHistory
-		if err := rows.Scan(&h.ID, &h.DatabaseName, &h.BaseBackupHistoryID, &h.TargetTimestamp, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt); err != nil {
+		h, err := scanPITRRestore(rows.Scan)
+		if err != nil {
 			return nil, fmt.Errorf("scan pitr restore history row: %w", err)
 		}
 		if at, perr := time.Parse(time.RFC3339, h.StartedAt); perr != nil || !at.Before(since.Truncate(time.Second)) {
@@ -135,12 +150,11 @@ func (db *DB) ListPITRRestoreHistory(ctx context.Context, databaseName string) (
 // GetPITRRestoreHistory returns the PITR restore attempt with this ID,
 // or ErrPITRRestoreHistoryNotFound.
 func (db *DB) GetPITRRestoreHistory(ctx context.Context, id string) (PITRRestoreHistory, error) {
-	var h PITRRestoreHistory
-	err := db.QueryRowContext(ctx, `
-		SELECT id, database_name, base_backup_history_id, target_timestamp, status, error, started_at, finished_at
+	h, err := scanPITRRestore(db.QueryRowContext(ctx, `
+		SELECT `+pitrRestoreColumns+`
 		FROM pitr_restore_history
 		WHERE id = ?
-	`, id).Scan(&h.ID, &h.DatabaseName, &h.BaseBackupHistoryID, &h.TargetTimestamp, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt)
+	`, id).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return PITRRestoreHistory{}, ErrPITRRestoreHistoryNotFound
 	}

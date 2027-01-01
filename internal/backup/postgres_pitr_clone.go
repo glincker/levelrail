@@ -98,7 +98,7 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 		return fmt.Errorf("target time %s is before base backup %q finished at %s", c.target.UTC().Format(time.RFC3339), bh.ID, settled.UTC().Format(time.RFC3339))
 	}
 
-	timeline, err := r.timelineFor(ctx, bh, c.target)
+	timeline, err := r.timelineFor(ctx, historyID, bh, c.target)
 	if err != nil {
 		return err
 	}

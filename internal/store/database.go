@@ -459,6 +459,17 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 		return fmt.Errorf("store: update suspended for database %q: begin: %w", name, err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	if err := setDatabaseSuspended(ctx, tx, name, suspended); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
+	}
+	passed()
+	return nil
+}
+
+func setDatabaseSuspended(ctx context.Context, tx *sql.Tx, name string, suspended bool) error {
 	res, err := tx.ExecContext(ctx, `
 		UPDATE desired_databases SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, suspended, name)
@@ -478,10 +489,6 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 			return fmt.Errorf("store: end sleep of database %q: %w", name, err)
 		}
 	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
-	}
-	passed()
 	return nil
 }
 
