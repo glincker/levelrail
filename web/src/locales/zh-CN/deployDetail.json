@@ -544,6 +544,7 @@
     "copyId": "复制 ID",
     "rollbackPrevious": "回滚",
     "rollbackPreviousWhy": "重新提供 {{image}}。",
+    "instantUndoReady": "即时撤销已就绪",
     "reason": "原因：{{reason}}",
     "status": {
       "done": "完成",

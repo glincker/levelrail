@@ -95,6 +95,7 @@ import (
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/imageupdate"
+	"github.com/glincker/levelrail/internal/instantundo"
 	"github.com/glincker/levelrail/internal/nas/synology"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
@@ -1102,13 +1103,15 @@ type Router struct {
 	heartbeatSvc                 *heartbeat.Service   // nil serves 501 on /settings/heartbeat
 	jobPings                     *heartbeat.JobPinger // nil rejects per-job heartbeat URLs
 	monitorsMu                   sync.RWMutex
-	monitors                     MonitorService           // nil is valid: monitor routes return 404 (monitors setting off)
-	parkedRetention              parkedRetentionState     // last retention run, for the dry run's next_run
-	appSummaryCache              summaryCache             // live restarts and db size for the apps list
-	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
-	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
-	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
-	accountMail                  accountMailState         // zero value works
+	monitors                     MonitorService            // nil is valid: monitor routes return 404 (monitors setting off)
+	parkedRetention              parkedRetentionState      // last retention run, for the dry run's next_run
+	appSummaryCache              summaryCache              // live restarts and db size for the apps list
+	announcementsState           announcementsHolder       // lazily built poller for the signed announcement feed
+	addonsState                  addonsHolder              // lazily built add-on store, rebuilt when its limits change
+	runtimeSettings              *runtimesettings.Service  // nil only in unit tests of other packages; nil serves env then default
+	accountMail                  accountMailState          // zero value works
+	undoTracker                  *application.DrainTracker // nil leaves instant_undo off the app read
+	undoConfig                   instantundo.Config
 	pipelineProg                 pipelineProgress
 	containerChanges             singleflight.Group // one diff per container at a time
 	unsaved                      unsavedState       // cached checks and keep runs; zero value works

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3903 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3941 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{

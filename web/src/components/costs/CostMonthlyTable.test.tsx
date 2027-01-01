@@ -20,7 +20,7 @@ describe('CostMonthlyTable', () => {
       'href',
       expect.stringContaining('month=2023-12'),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(refetch).toHaveBeenCalledTimes(1)
   })
 

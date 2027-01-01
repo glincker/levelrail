@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { Display } from '@/components/ui/typography'
 import { lazy, Suspense, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeftGlassIcon,
@@ -23,6 +24,7 @@ import { DeployReceiptButton } from './deploy/DeployReceiptButton'
 import { DeployImageSizeLine } from './deploy/DeployImageSizeLine'
 import { Button } from '@/components/ui/button'
 import { useDomainUrl } from './overview/useAppUrl'
+import { appDetailQueryOptions } from '../queries/apps'
 import { RunnerChip } from './buildRunners/RunnerChip'
 import { BuildRecordLine } from './buildRunners/BuildRecordLine'
 import { ImageBloatNote } from './builds/ImageBloatNote'
@@ -85,6 +87,12 @@ export function DeployHeader({
   const { t } = useDeployDetailT()
   const [copied, setCopied] = useState(false)
   const domainUrl = useDomainUrl(Boolean(domain))
+  // The parked release is the one the live deploy's rollback goes back to.
+  const app = useQuery({
+    ...appDetailQueryOptions(appName),
+    enabled: isLive,
+  })
+  const undoReady = isLive && app.data?.instant_undo?.ready === true
   const branchName = attempt.branch || branch
   const sha = attempt.commit_sha?.slice(0, 7)
   const duration = totalMs === null ? null : formatDurationMs(totalMs)
@@ -154,6 +162,12 @@ export function DeployHeader({
             isLive={isLive}
             previousGood={previousGood}
           />
+          {undoReady ? (
+            <StatusPill
+              tone="success"
+              label={t('deployRail.instantUndoReady')}
+            />
+          ) : null}
           {domain && succeeded ? (
             <Button
               size="sm"

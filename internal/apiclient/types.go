@@ -263,6 +263,8 @@ type AppResource struct {
 	ReplicaSpread *ReplicaSpreadNote `json:"replica_spread,omitempty"`
 	// DeployPause is set only when the next deploy will interrupt the app (GET only).
 	DeployPause *DeployPause `json:"deploy_pause,omitempty"`
+	// InstantUndo says whether a rollback only has to start the parked release (GET only).
+	InstantUndo *InstantUndoStatus `json:"instant_undo,omitempty"`
 	// Volumes mirrors internal/api's appResource.Volumes: this app's
 	// declared named Docker volumes, response-only (declared through
 	// app.yaml, not settable here).
@@ -293,6 +295,14 @@ type AppResource struct {
 	// store.Tag attached to this app, response-only, set via POST/DELETE
 	// /api/v1/apps/{name}/tags (AttachAppTag/DetachAppTag).
 	Tags []string `json:"tags,omitempty"`
+}
+
+// InstantUndoStatus mirrors application.InstantUndoStatus.
+type InstantUndoStatus struct {
+	Ready     bool   `json:"ready"`
+	Code      string `json:"code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+	HeldUntil string `json:"held_until,omitempty"`
 }
 
 // TagResource mirrors internal/api's tagResource

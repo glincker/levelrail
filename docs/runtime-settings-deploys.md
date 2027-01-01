@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 737 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 753 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 

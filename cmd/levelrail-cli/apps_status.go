@@ -123,7 +123,27 @@ func printStatusExtras(ctx context.Context, client *Client, prog, name string, o
 		}
 		_, _ = fmt.Fprintf(out, "\npending changes: %s (run: %s apps apply %s)\n", describePendingChanges(pending), prog, name)
 	}
-	if app, err := client.GetApp(ctx, name); err == nil && app.PreviousReleaseHeldUntil != "" {
+	app, err := client.GetApp(ctx, name)
+	if err != nil {
+		return
+	}
+	if app.PreviousReleaseHeldUntil != "" {
 		_, _ = fmt.Fprintf(out, "previous release held until %s (instant rollback target)\n", formatTimelineTime(app.PreviousReleaseHeldUntil))
 	}
+	if line := instantUndoLine(app.InstantUndo); line != "" {
+		_, _ = fmt.Fprintf(out, "instant undo: %s\n", line)
+	}
+}
+
+// instantUndoLine is "" when the server sent no fact.
+func instantUndoLine(u *apiclient.InstantUndoStatus) string {
+	switch {
+	case u == nil:
+		return ""
+	case !u.Ready:
+		return "not ready, " + asciiName(u.Reason, 2*statusWidth)
+	case u.HeldUntil == "":
+		return "ready"
+	}
+	return "ready until " + formatTimelineTime(u.HeldUntil)
 }

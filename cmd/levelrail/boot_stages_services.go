@@ -7,6 +7,7 @@ import (
 
 	"fmt"
 	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/instantundo"
 	"github.com/glincker/levelrail/internal/nodepreflight"
 	"log/slog"
 	"net/http"
@@ -547,6 +548,7 @@ func (s *bootState) startReconciler() {
 	telemetryDB := s.telemetryDB
 	engine.SetStore(db)
 	gate := newDeployGate(logger, db, client, b.ShortName, meshLocalNodeID(meshCfg))
+	s.apiRouter.SetInstantUndoStatus(gate.drain, instantundo.ConfigFromEnv(os.LookupEnv))
 	wireImageGuard(ctx, s.apiRouter, db, client, s.agentRegistry, gate, b.ShortName, meshLocalNodeID(meshCfg), s.instanceID, logger)
 	databasereconcile.SetPoolerImageSource(func() string {
 		if svc := s.apiRouter.RuntimeSettings(); svc != nil {

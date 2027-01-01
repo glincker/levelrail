@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 331 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 343 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 

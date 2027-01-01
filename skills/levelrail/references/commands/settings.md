@@ -78,7 +78,7 @@ No entries clears the chain.
 
 ## levelrail-cli settings ai-assistant providers
 
-Subcommands: list, models, readiness, remove, set, test
+Subcommands: list, models, remove, set, test
 
 ```
 Usage:

@@ -112,4 +112,4 @@ Status words: **moves** means created on the new side, **reported** means the to
 
 ## Checked against the code
 
-Last checked against the importer in `internal/platformimport/coolify.go` on 2026-11-08. Backup schedules and S3 destinations are still only listed as manual rows with the command to run (`reportBackups`); nothing creates them during `--apply` yet. Every row marked built or moves is covered by fixture tests in `internal/platformimport` and `cmd/levelrail-cli`, none by a real instance.
+Last checked against the importer in `internal/platformimport/coolify.go` on 2026-11-08. `import apps` still lists backup schedules and S3 destinations as manual rows with the command to run (`reportBackups`). `migrate coolify --apply --import-backups` creates them, taking each destination's endpoint and keys from the `--s3-storages` file, since the importer does not read them from Coolify. Every row marked built or moves is covered by fixture tests in `internal/platformimport` and `cmd/levelrail-cli`, none by a real instance.

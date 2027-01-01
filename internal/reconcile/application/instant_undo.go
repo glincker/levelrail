@@ -185,6 +185,15 @@ func (c *Controller) undoFacts(ctx context.Context, desired *store.DesiredServic
 	if err != nil {
 		return instantundo.App{}, instantundo.Data{}, false
 	}
+	app := undoApp(desired)
+	app.Spread = c.replicaIndexes.set || c.gateOn
+	app.FixedHostPorts = app.FixedHostPorts || len(streams) > 0
+	app.StopFirst = desired.Strategy == strategyRecreate || c.planHandoff(ctx, desired).stopFirst()
+	return app, undoData(desired), true
+}
+
+// undoApp is the part of the app facts the desired config alone decides.
+func undoApp(desired *store.DesiredService) instantundo.App {
 	writable := 0
 	for _, v := range desired.Volumes {
 		if !v.ReadOnly {
@@ -196,23 +205,24 @@ func (c *Controller) undoFacts(ctx context.Context, desired *store.DesiredServic
 			writable++
 		}
 	}
-	app := instantundo.App{
+	return instantundo.App{
 		CanPause:         true,
-		Spread:           c.replicaIndexes.set || c.gateOn,
 		Stopped:          desired.Suspended,
 		Routed:           desired.Port > 0,
 		RunToCompletion:  desired.RunsToCompletion(),
-		FixedHostPorts:   desired.HostPort != nil || len(desired.PublishedPorts) > 0 || len(streams) > 0,
+		FixedHostPorts:   desired.HostPort != nil || len(desired.PublishedPorts) > 0,
 		WritableVolumes:  writable,
-		StopFirst:        desired.Strategy == strategyRecreate || c.planHandoff(ctx, desired).stopFirst(),
 		SidecarsOrEgress: len(desired.Sidecars) > 0 || desired.Egress != nil,
 	}
-	// Nothing here reads a schema, so only an app with no database is known to be safe.
+}
+
+// undoData: nothing here reads a schema, so only an app with no database is known to be safe.
+func undoData(desired *store.DesiredService) instantundo.Data {
 	data := instantundo.Data{PreDeployHook: desired.Hooks != nil && desired.Hooks.PreDeploy != ""}
 	if !data.PreDeployHook && len(desired.DatabaseEnv) == 0 && desired.DatabaseAttachment == nil {
 		data.SchemaVerdict = dbschema.VerdictNone
 	}
-	return app, data, true
+	return data
 }
 
 // ignoreMemory drops the memory refusals: they guard a frozen process, and a

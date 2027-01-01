@@ -106,6 +106,11 @@ Flags:
   --only string                   limit --dry-run and --verify to these app names or Coolify ids
   --insecure-tls                  skip TLS verification of Coolify (--dry-run and --verify, and the services read)
   --allow-private                 allow a private-network Coolify address
+  --import-backups                also import database backup schedules and S3 destinations
+  --s3-storages string            with --import-backups, JSON file keyed by Coolify storage UUID: {"name","endpoint",
+                                  "region","bucket","access_key_id","secret_access_key"}; without an entry the
+                                  destination is listed with the command to create it
+  --enable-backup-schedules       keep imported schedules running when they were on (default: imported paused)
   --include-secret-values     fetch real env var values from Coolify (requires a Coolify token with the read:sensitive ability)
   --target-token string        Levelrail API token, --apply only (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
   --target-profile string      named credentials profile for the target Levelrail instance, --apply only

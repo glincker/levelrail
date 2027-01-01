@@ -62,6 +62,7 @@ func (rt *Router) handleGetApp(w http.ResponseWriter, r *http.Request) {
 		MemoryFromTemplate:       notes.memoryFromTemplate,
 		ReplicaSpread:            rt.replicaSpreadNoteFor(r.Context(), *svc),
 		DeployPause:              rt.deployPauseFor(r.Context(), *svc),
+		InstantUndo:              rt.instantUndoFor(r.Context(), *svc),
 	})
 }
 
@@ -108,6 +109,8 @@ type appWithRequests struct {
 	ReplicaSpread *replicaSpreadNote `json:"replica_spread,omitempty"`
 	// DeployPause is set only when the next deploy will interrupt the app.
 	DeployPause *deployPause `json:"deploy_pause,omitempty"`
+	// InstantUndo says whether a rollback only has to start the parked release.
+	InstantUndo *application.InstantUndoStatus `json:"instant_undo,omitempty"`
 }
 
 // deployPause is why the next deploy stops the running release first.

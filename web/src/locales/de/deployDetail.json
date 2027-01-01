@@ -548,6 +548,7 @@
     "copyId": "ID kopieren",
     "rollbackPrevious": "Zurückrollen",
     "rollbackPreviousWhy": "{{image}} wieder ausliefern.",
+    "instantUndoReady": "Sofortiges Rückgängig bereit",
     "reason": "Grund: {{reason}}",
     "status": {
       "done": "Fertig",

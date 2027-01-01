@@ -146,6 +146,13 @@ export interface AppDetail {
   }
   /** When the held previous release is removed; absent when none is held. */
   previous_release_held_until?: string
+  /** Whether a rollback only has to start the parked release; single-app read only. */
+  instant_undo?: {
+    ready: boolean
+    code?: string
+    reason?: string
+    held_until?: string
+  }
   // Name of the stack managing this app, absent when none or iac is off.
   managed_by_stack?: string
   /** "per-node" runs one replica on every node. */

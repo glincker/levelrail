@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 633 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 639 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 

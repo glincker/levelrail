@@ -41,7 +41,9 @@ type statusAppRow struct {
 	LastDeploy *statusAppDeploy `json:"last_deploy,omitempty"`
 	URL        string           `json:"url,omitempty"`
 	URLs       []string         `json:"urls"`
-	Error      string           `json:"error,omitempty"`
+	// InstantUndo is set for a single named app only.
+	InstantUndo *apiclient.InstantUndoStatus `json:"instant_undo,omitempty"`
+	Error       string                       `json:"error,omitempty"`
 	// NextCommand is set when the app or its last deploy failed.
 	NextCommand string `json:"next_command,omitempty"`
 }
@@ -96,6 +98,7 @@ func collectStatusApp(ctx context.Context, client *Client, name string) (statusA
 		return statusAppRow{}, fmt.Errorf("get app %q: %w", name, err)
 	}
 	r := newStatusAppRow(app, domainURLBuilder(ctx, client))
+	r.InstantUndo = app.InstantUndo
 	list, err := client.ListDeployments(ctx, apiclient.DeploymentListOptions{App: name, Limit: statusAppDeployScan})
 	if err != nil {
 		r.Error = "deploys unavailable (" + statusReason(err) + ")"
@@ -236,6 +239,9 @@ func printStatusApp(w io.Writer, st clistyle.Styler, prog string, r statusAppRow
 		last = st.Muted(r.Error)
 	}
 	p("Last deploy", last)
+	if line := instantUndoLine(r.InstantUndo); line != "" {
+		p("Instant undo", line)
+	}
 	if len(r.URLs) == 0 {
 		p("URL", "none")
 	}

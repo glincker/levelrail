@@ -556,6 +556,7 @@
     "copyId": "Копировать ID",
     "rollbackPrevious": "Откатить",
     "rollbackPreviousWhy": "Снова обслуживать {{image}}.",
+    "instantUndoReady": "Мгновенный откат готов",
     "reason": "Причина: {{reason}}",
     "status": {
       "done": "Готово",

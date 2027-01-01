@@ -23,6 +23,7 @@ func appsInboxUsage(prog string) string {
   %[1]s apps inbox deliveries <app-name> <hook-id> [flags]
   %[1]s apps inbox show <app-name> <hook-id> <delivery-id> [flags]
   %[1]s apps inbox replay <app-name> <hook-id> <delivery-id> [--yes]
+  %[1]s apps inbox listen <app-name> <hook-id> --forward http://localhost:PORT/path [--interval 2s]
 
 Accepts signed webhooks for an app and keeps them until they are replayed.
 Off by default: turn on the webhook_inbox.enabled runtime setting first.
@@ -31,11 +32,17 @@ The URL and a generated secret are shown once. Stripe, Slack and GitLab issue
 their own secret, so create needs --secret-file for them. Stripe shows it only
 after you add the URL: create with a placeholder, then use update.
 
+listen forwards only webhooks received after it starts, and needs the
+read-sensitive ability. It sends the copy the API returns: secrets and signature
+headers are masked, so signature checks fail, and binary bodies are skipped.
+
 Flags:
   --mode string           signature scheme for create: github (default), timestamped, stripe, slack, gitlab or standard-webhooks
   --target-path string    path on the app a replay is sent to (default /)
   --secret-file string    read the signing secret from a file, or - for stdin (create: generate one)
   --yes                   do not ask before delete, test or replay
+  --forward string        listen: localhost URL that new webhooks are POSTed to
+  --interval duration     listen: poll interval (default 2s, at least 500ms)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read
@@ -86,6 +93,9 @@ func runAppsInbox(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitOK
 	}
 	sub, rest := args[0], args[1:]
+	if sub == "listen" {
+		return runAppsInboxListen(prog, rest, stdout, stderr, lookupEnv)
+	}
 	want := map[string]int{"list": 1, "create": 2, "update": 2, "enable": 2, "disable": 2, "delete": 2, "test": 2, "deliveries": 2, "show": 3, "replay": 3}[sub]
 	if want == 0 {
 		_, _ = fmt.Fprintf(stderr, "%s: unknown subcommand %q\n\n%s", label, sub, appsInboxUsage(prog))

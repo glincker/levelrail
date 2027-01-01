@@ -1093,6 +1093,9 @@
           "image_digest": {
             "type": "string"
           },
+          "instant_undo": {
+            "$ref": "#/components/schemas/InstantUndoStatus"
+          },
           "is_trial": {
             "type": "boolean"
           },
@@ -2972,6 +2975,27 @@
           "short_name",
           "version",
           "fingerprint"
+        ],
+        "type": "object"
+      },
+      "InstantUndoStatus": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "held_until": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ready"
         ],
         "type": "object"
       },

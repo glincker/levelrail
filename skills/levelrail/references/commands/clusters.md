@@ -80,3 +80,11 @@ Usage:
 Credentials come from a file, or "-" for stdin, never from an argument.
 ```
 
+## levelrail-cli clusters rollout
+
+Subcommands: history, undo
+
+```
+usage: clusters rollout history|undo <cluster> <app> [--revision N --yes]
+```
+

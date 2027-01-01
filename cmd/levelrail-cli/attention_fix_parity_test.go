@@ -4,7 +4,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
 )
 
 // parityRun runs one fix and returns the exit code, stderr and the writes sent.

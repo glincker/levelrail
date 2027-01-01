@@ -1235,10 +1235,23 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/deploys/{deployId}/impact` | AbilityRead | handleGetDeployImpact |
 | GET | `/api/v1/apps/{name}/build-hooks/{id}/requests` | AbilityRead | handleListBuildHookRequests |
 | POST | `/api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run` | AbilityDeploy | handleRunBuildHookRequest |
+| GET | `/api/v1/apps/{name}/change-guard` | AbilityRead | handleGetAppChangeGuard |
+| POST | `/api/v1/apps/{name}/reclaim-limit` | AbilityWrite | handleApplySqueezeLimit |
+| DELETE | `/api/v1/apps/{name}/reclaim-limit` | AbilityWrite | handleRevertSqueezeLimit |
+| GET | `/api/v1/apps/{name}/wake-ahead` | AbilityRead | handleAppWakeAhead |
+| GET | `/api/v1/apps/{name}/first-answer` | AbilityRead | handleGetAppFirstAnswer |
+| GET | `/api/v1/apps/{name}/since-healthy` | AbilityRead | handleGetAppSinceHealthy |
+| GET | `/api/v1/apps/{name}/inbox` | AbilityRead | handleListWebhookInboxHooks |
+| POST | `/api/v1/apps/{name}/inbox` | AbilityWriteSensitive | handleCreateWebhookInboxHook |
+| PUT | `/api/v1/apps/{name}/inbox/{id}` | AbilityWriteSensitive | handleUpdateWebhookInboxHook |
+| DELETE | `/api/v1/apps/{name}/inbox/{id}` | AbilityWriteSensitive | handleDeleteWebhookInboxHook |
+| GET | `/api/v1/apps/{name}/inbox/{id}/deliveries` | AbilityRead | handleListWebhookInboxDeliveries |
+| GET | `/api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}` | AbilityReadSensitive | handleGetWebhookInboxDelivery |
+| POST | `/api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}/replay` | AbilityDeploy | handleReplayWebhookInboxDelivery |
+| POST | `/api/v1/apps/{name}/inbox/{id}/test` | AbilityDeploy | handleTestWebhookInboxHook |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
-| POST | `/api/v1/apps/{name}/inbox/{id}/test` | AbilityDeploy | handleTestWebhookInboxHook |
 
 </Accordion>
 
@@ -4129,6 +4142,27 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/proxy-repos/{name}/releases` | AbilityRoot | handleListProxyReleases |
 | POST | `/api/v1/proxy-repos/{name}/webhook-secret/rotate` | AbilityRoot | handleRotateProxyRepoWebhookSecret |
 | POST | `/api/v1/hooks/proxy-repos/{name}` | Public | handleProxyRepoWebhook |
+| GET | `/api/v1/sleep/reclaimable` | AbilityRead | handleSqueezeReport |
+| GET | `/api/v1/platform-receipt` | AbilityRead | handleGetPlatformReceipt |
+| GET | `/api/v1/sandbox/accounts` | AbilityRoot | handleListSandboxAccounts |
+| POST | `/api/v1/sandbox/accounts` | AbilityRoot | handleAddSandboxAccount |
+| DELETE | `/api/v1/sandbox/accounts/{id}` | AbilityRoot | handleRemoveSandboxAccount |
+| GET | `/api/v1/sandbox/accounts/{id}/plan` | AbilityRoot | handleGetSandboxPlan |
+| GET | `/api/v1/sandbox/accounts/{id}/boxes` | AbilityRoot | handleListSandboxBoxes |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes` | AbilityRoot | handleCreateSandboxBox |
+| GET | `/api/v1/sandbox/accounts/{id}/templates` | AbilityRoot | handleListSandboxTemplates |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/pause` | AbilityRoot | handlePauseSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/resume` | AbilityRoot | handleResumeSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/fork` | AbilityRoot | handleForkSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/snapshots` | AbilityRoot | handleSaveSandboxSnapshot |
+| GET | `/api/v1/sandbox/accounts/{id}/snapshots` | AbilityRoot | handleListSandboxSnapshots |
+| DELETE | `/api/v1/sandbox/accounts/{id}/snapshots/{snapshot}` | AbilityRoot | handleDeleteSandboxSnapshot |
+| GET | `/api/v1/sandbox/accounts/{id}/boxes/{box}/logs` | AbilityRoot | handleSandboxBoxLogs |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/exec` | AbilityRoot | handleExecSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/ports` | AbilityRoot | handleExposeSandboxPort |
+| DELETE | `/api/v1/sandbox/accounts/{id}/boxes/{box}/ports/{port}` | AbilityRoot | handleCloseSandboxPort |
+| DELETE | `/api/v1/sandbox/accounts/{id}/boxes/{box}` | AbilityRoot | handleDeleteSandboxBox |
+| POST | `/api/v1/hooks/inbox/{id}/{token}` | Public | handleWebhookInboxIntake |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |
