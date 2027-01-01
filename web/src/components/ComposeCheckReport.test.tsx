@@ -123,6 +123,7 @@ describe('ComposeCheckReport', () => {
         composeYaml="services: {}"
         choices={[web]}
         onChoicesChange={() => undefined}
+        onComposeChange={() => undefined}
       />,
     )
     await waitFor(() => {

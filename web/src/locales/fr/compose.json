@@ -420,6 +420,10 @@
     "insert": "Insérer dans compose.yaml",
     "absolute": "Les deux chemins doivent être absolus (commencer par « / »)."
   },
+  "networkFix": {
+    "declare": "Déclarer le réseau {{name}}",
+    "hint": "Ajoute le réseau sous la clé networks de premier niveau. Vérifiez le fichier, puis déployez."
+  },
   "pullPolicy": {
     "before": "Pour forcer un nouveau téléchargement de l’image à chaque déploiement d’un service (utile pour un tag modifiable comme :latest), ajoutez",
     "after": "sous ce service dans le compose.yaml ci-dessous."

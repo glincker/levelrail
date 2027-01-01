@@ -39,7 +39,7 @@ func runAuthWhoami(prog string, args []string, stdout, stderr io.Writer, lookupE
 		_, _ = fmt.Fprintf(stdout, "abilities:   %s\n", strings.Join(info.Abilities, ", "))
 		_, _ = fmt.Fprintf(stdout, "expires_at:  %s\n", info.ExpiresAt)
 		if c, cerr := readCredentialsFile(prog, resolveProfile(profileFlag, lookupEnv)); cerr == nil && c.InstanceID != "" {
-			_, _ = fmt.Fprintf(stdout, "server:      %s (%s), fingerprint %s, %s\n", c.ServerName, apiclient.ShortInstanceID(c.InstanceID), c.Fingerprint, c.APIURL)
+			_, _ = fmt.Fprintf(stdout, "server:      %s (%s), fingerprint %s, %s\n", c.ServerName, apiclient.ShortInstanceID(c.InstanceID), c.Fingerprint, apiclient.ShownURL(c.APIURL))
 		}
 	})
 }

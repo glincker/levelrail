@@ -416,6 +416,10 @@
     "insert": "插入到 compose.yaml",
     "absolute": "两个路径都必须是绝对路径（以“/”开头）。"
   },
+  "networkFix": {
+    "declare": "声明网络 {{name}}",
+    "hint": "在顶层 networks 键下添加该网络。检查文件后再部署。"
+  },
   "pullPolicy": {
     "before": "要在每次部署服务时强制重新拉取镜像（适用于 :latest 这类可变标签），请在下方 compose.yaml 中该服务下添加",
     "after": "。"

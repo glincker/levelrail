@@ -8,6 +8,7 @@ import { useComposePreview, useComposeRevision } from '../queries/composeStack'
 import { lineDiff } from '../lib/lineDiff'
 import { ComposeLockNotice } from './ComposeLockNotice'
 import { ComposeCheckReport } from './ComposeCheckReport'
+import { UndeclaredNetworkFix } from './UndeclaredNetworkFix'
 import type { PortChoice } from '../types/composeChoices'
 import {
   PolicyOverrideNotice,
@@ -141,6 +142,20 @@ function EditForm({
             <li key={problem}>{problem}</li>
           ))}
         </ul>
+      ) : null}
+      {reviewing ? (
+        <UndeclaredNetworkFix
+          messages={[
+            ...problems,
+            ...(preview.data?.notices ?? []).map((n) => n.message),
+          ]}
+          yaml={text}
+          onChange={(next) => {
+            setText(next)
+            setPolicyBlock(null)
+            if (save.isError) save.reset()
+          }}
+        />
       ) : null}
       {reviewing && preview.data ? (
         <ComposeCheckReport

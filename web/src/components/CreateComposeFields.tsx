@@ -531,6 +531,9 @@ export function CreateComposeFields({
         app={taken?.app_id}
         choices={choices}
         onChoicesChange={setChoices}
+        onComposeChange={(next) => {
+          setValue('compose', next, { shouldValidate: true })
+        }}
       />
 
       <BindMountHelper onInsert={handleInsertLine} />

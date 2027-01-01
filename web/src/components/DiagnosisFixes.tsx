@@ -140,6 +140,11 @@ function CauseCard({
           <PackageRegistriesLink />
         </li>
       ) : null}
+      {cause.code === 'NETWORK_REFUSED' ? (
+        <li>
+          <EditComposeLink appName={appName} />
+        </li>
+      ) : null}
       {cause.code === 'PERMISSION_DENIED' ? (
         <li>
           <VolumeOwnerFix appName={appName} />
@@ -235,6 +240,21 @@ function PackageRegistriesLink() {
       }
     >
       {t('connect.packageRegistries')}
+    </Button>
+  )
+}
+
+// The compose file editor lives on the services tab.
+function EditComposeLink({ appName }: { appName: string }) {
+  const { t } = useTranslation('fixit')
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={<Link to="/apps/$name/services" params={{ name: appName }} />}
+    >
+      {t('connect.editCompose')}
     </Button>
   )
 }

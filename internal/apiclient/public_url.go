@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"errors"
 	"net/url"
 	"strings"
 	"time"
@@ -30,6 +31,23 @@ func (c *Client) PublicURL(ctx context.Context) string {
 		return fallback
 	}
 	return u.Scheme + "://" + u.Host
+}
+
+// ShownURL is raw as it may be printed: without any login, or a placeholder when it cannot be read.
+func ShownURL(raw string) string {
+	if s := withoutUserinfo(raw); s != "" || raw == "" {
+		return s
+	}
+	return "<server URL>"
+}
+
+// shownURLError strips the login from the address a transport error quotes.
+func shownURLError(err error) error {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		ue.URL = ShownURL(ue.URL)
+	}
+	return err
 }
 
 // withoutUserinfo drops a login from raw, since a printed link is shared. An address that may hold

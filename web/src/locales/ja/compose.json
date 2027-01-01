@@ -416,6 +416,10 @@
     "insert": "compose.yaml に挿入",
     "absolute": "両方のパスは絶対パス（「/」で始まる）にする必要があります。"
   },
+  "networkFix": {
+    "declare": "ネットワーク {{name}} を宣言",
+    "hint": "最上位の networks キーにネットワークを追加します。ファイルを確認してからデプロイしてください。"
+  },
   "pullPolicy": {
     "before": "サービスのデプロイのたびにイメージを必ず取得し直すには（:latest のような可変タグに便利）、次を追加します:",
     "after": "（下の compose.yaml の該当サービスの下）。"

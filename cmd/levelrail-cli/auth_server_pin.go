@@ -125,7 +125,7 @@ type serverStatus struct {
 }
 
 func buildServerStatus(prog, profile, apiURL string) serverStatus {
-	st := serverStatus{Profile: profile, APIURL: apiURL}
+	st := serverStatus{Profile: profile, APIURL: apiclient.ShownURL(apiURL)}
 	if c, err := readCredentialsFile(prog, profile); err == nil && c.InstanceID != "" {
 		st.Pinned, st.ServerName, st.InstanceID, st.Fingerprint = true, c.ServerName, c.InstanceID, c.Fingerprint
 	}
@@ -204,7 +204,7 @@ func runAuthTrustServer(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	if info == nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s did not report a server identity, nothing to pin", apiURL))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s did not report a server identity, nothing to pin", apiclient.ShownURL(apiURL)))
 	}
 	if terr := confirmPin(creds, *info, *yes, stdin, stderr, prog, profile, apiURL); terr != nil {
 		return reportError(stdout, stderr, jsonOut, terr)
@@ -218,7 +218,7 @@ func runAuthTrustServer(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func confirmPin(creds credentials, info instanceInfo, yes bool, stdin io.Reader, stderr io.Writer, prog, profile, apiURL string) error {
-	_, _ = fmt.Fprintf(stderr, "Server at %s: %s\n", apiURL, describeServer(info))
+	_, _ = fmt.Fprintf(stderr, "Server at %s: %s\n", apiclient.ShownURL(apiURL), describeServer(info))
 	if creds.InstanceID != "" && creds.InstanceID != info.InstanceID {
 		_, _ = fmt.Fprintf(stderr, "This replaces the current pin: %s (%s).\nThe saved token was issued by that server and will be rejected here; use \"%s auth login --reauth --profile %s\" to get a token for this one.\n",
 			creds.ServerName, apiclient.ShortInstanceID(creds.InstanceID), prog, profile)
@@ -259,7 +259,7 @@ Flags:
 // pinMismatchError keeps every command on its own next line so a paste never carries prose.
 func pinMismatchError(prog, profile, apiURL string, existing credentials, got, gotID string) error {
 	msg := fmt.Sprintf("profile %q is pinned to %q (%s) but %s is %s",
-		profile, existing.ServerName, apiclient.ShortInstanceID(existing.InstanceID), apiURL, got)
+		profile, existing.ServerName, apiclient.ShortInstanceID(existing.InstanceID), apiclient.ShownURL(apiURL), got)
 	other := savedProfileFor(prog, gotID, profile)
 	if other == "" {
 		other = savedProfileForURL(prog, apiURL, profile, gotID)
@@ -271,7 +271,7 @@ func pinMismatchError(prog, profile, apiURL string, existing credentials, got, g
 			Next: []string{fmt.Sprintf("%s profile use %s", prog, other)},
 		}
 	}
-	next := []string{fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profileNameFromURL(apiURL))}
+	next := []string{fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiclient.ShownURL(apiURL), profileNameFromURL(apiURL))}
 	// Replacing the pin only makes sense at the pinned address, where the server was reinstalled.
 	if existing.APIURL == "" || sameServerURL(existing.APIURL, apiURL) {
 		next = append(next, fmt.Sprintf("%s auth login --reauth --profile %s", prog, profile))

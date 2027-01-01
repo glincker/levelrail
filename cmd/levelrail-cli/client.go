@@ -456,6 +456,6 @@ func hintIfNotLevelrail(baseURL string, rt http.RoundTripper, stderr io.Writer) 
 		// Desktop mode refuses this way, and the error itself says what to do.
 		return false
 	}
-	_, _ = fmt.Fprintf(stderr, "hint: %s answers but is not a Levelrail API; set %s to your control plane URL\n", baseURL, envLevelrailAPIURL)
+	_, _ = fmt.Fprintf(stderr, "hint: %s answers but is not a Levelrail API; set %s to your control plane URL\n", apiclient.ShownURL(baseURL), envLevelrailAPIURL)
 	return true
 }

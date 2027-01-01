@@ -418,6 +418,10 @@
     "insert": "Insert into compose.yaml",
     "absolute": "Both paths must be absolute (start with “/”)."
   },
+  "networkFix": {
+    "declare": "Declare network {{name}}",
+    "hint": "Adds the network under the top level networks key. Review the file, then deploy."
+  },
   "pullPolicy": {
     "before": "To force a fresh image pull on every deploy for a service (useful for a mutable tag like :latest), add",
     "after": "under that service in the compose.yaml below."

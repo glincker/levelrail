@@ -420,6 +420,10 @@
     "insert": "Inserir no compose.yaml",
     "absolute": "Os dois caminhos devem ser absolutos (começar com “/”)."
   },
+  "networkFix": {
+    "declare": "Declarar a rede {{name}}",
+    "hint": "Adiciona a rede na chave networks de nível superior. Revise o arquivo e implante."
+  },
   "pullPolicy": {
     "before": "Para forçar o download da imagem a cada implantação de um serviço (útil para uma tag mutável como :latest), adicione",
     "after": "sob esse serviço no compose.yaml abaixo."

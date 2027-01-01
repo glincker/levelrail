@@ -418,6 +418,10 @@
     "insert": "Insertar en compose.yaml",
     "absolute": "Ambas rutas deben ser absolutas (empezar por «/»)."
   },
+  "networkFix": {
+    "declare": "Declarar la red {{name}}",
+    "hint": "Añade la red bajo la clave networks de nivel superior. Revisa el archivo y despliega."
+  },
   "pullPolicy": {
     "before": "Para forzar una descarga nueva de la imagen en cada despliegue de un servicio (útil para una etiqueta mutable como :latest), añada",
     "after": "bajo ese servicio en el compose.yaml de abajo."

@@ -99,7 +99,7 @@ func loginFix(prog, profile, apiURL string) string {
 	if profile == apiclient.LocalProfile {
 		return vmCommand(prog, "login", os.LookupEnv)
 	}
-	return fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profile)
+	return fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiclient.ShownURL(apiURL), profile)
 }
 
 // verifyCredential asks the server who the token is with one cheap call.
@@ -137,7 +137,7 @@ func collectStatus(prog, profileFlag, apiURLFlag, tokenFlag string, verify bool,
 		st.ExpiringSoon = time.Until(exp) < durationEnv(lookupEnv, envExpiryWarnWindow, defaultExpiryWarnWindow)
 	}
 	if !st.HasCredential {
-		st.Problem = fmt.Sprintf("no credential for profile %q at %s", profile, st.APIURL)
+		st.Problem = fmt.Sprintf("no credential for profile %q at %s", profile, apiclient.ShownURL(st.APIURL))
 		st.NextCommand = signInCommand(prog, profile, st.APIURL)
 		st.RunBy = "a person at a terminal (login can need a password and a new-device approval, an agent must not do either)"
 		return st
@@ -170,13 +170,13 @@ func collectStatus(prog, profileFlag, apiURLFlag, tokenFlag string, verify bool,
 func classifyVerifyError(prog string, st sessionStatus, err error) (problem, next, runBy string) {
 	var apiErr *apiError
 	if errors.As(err, &apiErr) && (apiErr.StatusCode == 401 || apiErr.StatusCode == 403) {
-		return fmt.Sprintf("the server at %s rejected the %s (expired, revoked or for another server)", st.APIURL, st.CredentialSource),
+		return fmt.Sprintf("the server at %s rejected the %s (expired, revoked or for another server)", apiclient.ShownURL(st.APIURL), st.CredentialSource),
 			signInCommand(prog, st.Profile, st.APIURL), "a person at a terminal"
 	}
 	if errors.As(err, &apiErr) {
-		return fmt.Sprintf("the server at %s answered with an error: %v", st.APIURL, err), prog + " doctor", "anyone"
+		return fmt.Sprintf("the server at %s answered with an error: %v", apiclient.ShownURL(st.APIURL), err), prog + " doctor", "anyone"
 	}
-	return fmt.Sprintf("could not reach %s: %v", st.APIURL, err), "check the API URL and that the server is up, then run: " + prog + " whoami --json", "anyone"
+	return fmt.Sprintf("could not reach %s: %v", apiclient.ShownURL(st.APIURL), err), "check the API URL and that the server is up, then run: " + prog + " whoami --json", "anyone"
 }
 
 var expiryWarned = map[string]bool{}
@@ -223,6 +223,7 @@ func reusableLogin(prog, profileFlag, apiURLFlag string, lookupEnv func(string) 
 		return sessionStatus{}, false
 	}
 	st := collectStatus(prog, profileFlag, apiURLFlag, "", true, lookupEnv)
+	st.APIURL = apiclient.ShownURL(st.APIURL)
 	return st, st.Verified
 }
 
@@ -262,6 +263,7 @@ func runWhoami(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return exitCode
 	}
 	st := collectStatus(prog, profileFlag, apiURLFlag, tokenFlag, true, lookupEnv)
+	st.APIURL = apiclient.ShownURL(st.APIURL)
 	if err := renderResult(stdout, of.Format, of.Query, st, func() { printStatus(stdout, st) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -347,7 +349,7 @@ func buildProfileRows(prog string, profiles []profileSummary, verify bool, looku
 	rows := make([]profileRow, 0, len(profiles))
 	for _, p := range profiles {
 		c, _ := readCredentialsFile(prog, p.Name)
-		row := profileRow{Name: p.Name, APIURL: p.APIURL, Active: p.Name == active, HasToken: c.Token != "", ExpiresAt: c.TokenExpiresAt, TrustedDevice: c.TrustedDevice != "", ServerName: c.ServerName}
+		row := profileRow{Name: p.Name, APIURL: apiclient.ShownURL(p.APIURL), Active: p.Name == active, HasToken: c.Token != "", ExpiresAt: c.TokenExpiresAt, TrustedDevice: c.TrustedDevice != "", ServerName: c.ServerName}
 		if row.Active {
 			row.ActiveSource = activeProfileSource(prog, p.Name, source)
 		}

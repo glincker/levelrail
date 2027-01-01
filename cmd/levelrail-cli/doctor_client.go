@@ -138,7 +138,7 @@ func (r *doctorClientRun) checkProfile() doctorClientCheck {
 	c := doctorClientCheck{ID: "profile", Name: "Profile"}
 	u, err := url.Parse(r.in.APIURL)
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
-		c.Status, c.Message = doctorFail, fmt.Sprintf("profile %q has no usable server URL (%q)", r.in.Profile, r.in.APIURL)
+		c.Status, c.Message = doctorFail, fmt.Sprintf("profile %q has no usable server URL (%q)", r.in.Profile, apiclient.ShownURL(r.in.APIURL))
 		c.Why = "the server URL must look like https://host"
 		c.Next = []string{loginFix(r.in.Prog, r.in.Profile, "https://<your-server>")}
 		return c
@@ -147,10 +147,10 @@ func (r *doctorClientRun) checkProfile() doctorClientCheck {
 	if r.port == "" {
 		r.port = map[string]string{"https": "443", "http": "80"}[u.Scheme]
 	}
-	c.Message = fmt.Sprintf("profile %q, %s", r.in.Profile, strings.TrimRight(r.in.APIURL, "/"))
+	c.Message = fmt.Sprintf("profile %q, %s", r.in.Profile, apiclient.ShownURL(strings.TrimRight(r.in.APIURL, "/")))
 	if r.in.Token == "" {
 		c.Status, c.Why = doctorWarn, "no saved login or token for this profile"
-		c.Next = []string{loginFix(r.in.Prog, r.in.Profile, r.in.APIURL)}
+		c.Next = []string{loginFix(r.in.Prog, r.in.Profile, apiclient.ShownURL(r.in.APIURL))}
 		c.Message += ", not signed in"
 		return c
 	}
@@ -420,7 +420,7 @@ func (r *doctorClientRun) apiTransportFailure(c doctorClientCheck, err error) do
 		c.Next = []string{"fix the certificate on the server, then run " + r.in.Prog + " doctor"}
 		return c
 	}
-	c.Message, c.Why = fmt.Sprintf("could not reach %s", strings.TrimRight(r.in.APIURL, "/")), netFailure(err)
+	c.Message, c.Why = fmt.Sprintf("could not reach %s", apiclient.ShownURL(strings.TrimRight(r.in.APIURL, "/"))), netFailure(err)
 	c.Next = []string{"check the URL, the proxy settings and your firewall"}
 	return c
 }

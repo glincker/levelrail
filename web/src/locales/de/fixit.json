@@ -223,7 +223,8 @@
     "connecting": "Wird verbunden...",
     "done": "Datenbank verbunden.",
     "freeSpace": "Speicherplatz freigeben",
-    "packageRegistries": "Paket-Registries öffnen"
+    "packageRegistries": "Paket-Registries öffnen",
+    "editCompose": "Compose Datei bearbeiten"
   },
   "cta": {
     "channels": {

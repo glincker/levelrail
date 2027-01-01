@@ -9,6 +9,7 @@ import { useComposeCheck } from '../hooks/useComposeCheck'
 import type { ComposePreviewService } from '../types/compose'
 import type { PortChoice } from '../types/composeChoices'
 import { ComposeCheckReport } from './ComposeCheckReport'
+import { UndeclaredNetworkFix } from './UndeclaredNetworkFix'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -20,11 +21,13 @@ export function ComposePreviewPanel({
   app,
   choices,
   onChoicesChange,
+  onComposeChange,
 }: {
   composeYaml: string
   app?: string
   choices: PortChoice[]
   onChoicesChange: (choices: PortChoice[]) => void
+  onComposeChange: (yaml: string) => void
 }) {
   const { t } = useTranslation('compose')
   const { body, preview } = useComposeCheck(composeYaml, choices, app)
@@ -82,6 +85,14 @@ export function ComposePreviewPanel({
           ))}
         </ul>
       ) : null}
+      <UndeclaredNetworkFix
+        messages={[
+          ...(data.errors ?? []),
+          ...(data.notices ?? []).map((n) => n.message),
+        ]}
+        yaml={composeYaml}
+        onChange={onComposeChange}
+      />
       {data.needs_root ? (
         <Alert>
           <ShieldAlertGlassIcon className="text-tone-warning" size="1.4em" />

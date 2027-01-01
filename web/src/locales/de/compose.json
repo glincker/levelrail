@@ -418,6 +418,10 @@
     "insert": "In compose.yaml einfügen",
     "absolute": "Beide Pfade müssen absolut sein (mit „/“ beginnen)."
   },
+  "networkFix": {
+    "declare": "Netzwerk {{name}} deklarieren",
+    "hint": "Fügt das Netzwerk unter dem obersten Schlüssel networks hinzu. Prüfe die Datei und deploye dann."
+  },
   "pullPolicy": {
     "before": "Um bei jedem Deployment eines Dienstes das Image neu zu ziehen (nützlich für veränderliche Tags wie :latest), fügen Sie",
     "after": "unter diesem Dienst in der compose.yaml unten hinzu."

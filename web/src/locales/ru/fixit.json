@@ -227,7 +227,8 @@
     "connecting": "Подключение...",
     "done": "База данных подключена.",
     "freeSpace": "Освободить место на диске",
-    "packageRegistries": "Открыть реестры пакетов"
+    "packageRegistries": "Открыть реестры пакетов",
+    "editCompose": "Изменить файл compose"
   },
   "cta": {
     "channels": {
