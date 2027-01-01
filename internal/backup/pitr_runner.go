@@ -26,7 +26,7 @@ type PITRHistoryStore interface {
 	HoldPITRRestore(ctx context.Context, id, dataVolume, safetyVolume string) error
 	OpenPITRFork(ctx context.Context, id, databaseName, at string) error
 	UndoPITRFork(ctx context.Context, id, databaseName, at string) error
-	SettlePITRRestore(ctx context.Context, id, at string) error
+	SettlePITRRestore(ctx context.Context, id string) error
 	ListPITRRestoreHistory(ctx context.Context, databaseName string) ([]store.PITRRestoreHistory, error)
 }
 
@@ -259,25 +259,27 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, historyID, databaseNa
 	if err := r.Store.HoldPITRRestore(ctx, historyID, dataVolumeName, safety.volume); err != nil {
 		return fmt.Errorf("record the copy of volume %q before restoring, nothing was changed: %w", dataVolumeName, err)
 	}
+	// Held until settled, so a panic cannot delete the copy or start the database.
+	safety.keep, held = true, true
 
 	settled := context.WithoutCancel(ctx)
 	restoreErr := r.applyRestore(ctx, historyID, databaseName, containerName, dataVolumeName, tar, targetTime, timeline)
 	if restoreErr == nil {
-		if err := r.Store.SettlePITRRestore(settled, historyID, r.stamp()); err != nil {
-			safety.keep = true
+		if err := r.Store.SettlePITRRestore(settled, historyID); err != nil {
+			held = false
 			return fmt.Errorf("the data was restored and the database runs, but that could not be recorded, restart Levelrail to settle it (the data from before is in volume %q): %w", safety.volume, err)
 		}
+		safety.keep, held = false, false
 		return nil
 	}
 	if err := r.rollbackData(settled, historyID, databaseName, containerName, safety); err != nil {
 		// Starting a half restored volume could initialise an empty database over it.
-		safety.keep, held = true, true
 		return errors.Join(restoreErr, fmt.Errorf("could not put the previous data back, the database is left stopped and the old data is in volume %q: %w", safety.volume, err))
 	}
-	if err := r.Store.SettlePITRRestore(settled, historyID, r.stamp()); err != nil {
-		safety.keep, held = true, true
+	if err := r.Store.SettlePITRRestore(settled, historyID); err != nil {
 		return errors.Join(restoreErr, fmt.Errorf("the previous data was put back but that could not be recorded, the database is left stopped, restart Levelrail to settle it: %w", err))
 	}
+	safety.keep, held = false, false
 	return fmt.Errorf("%w (the data from before the restore was put back)", restoreErr)
 }
 

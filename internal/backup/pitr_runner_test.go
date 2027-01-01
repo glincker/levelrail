@@ -100,7 +100,7 @@ func (f *fakePITRHistoryStore) UndoPITRFork(ctx context.Context, _, name, _ stri
 	return errors.Join(f.mark("undo"), f.UpdateDatabaseSuspended(ctx, name, true))
 }
 
-func (f *fakePITRHistoryStore) SettlePITRRestore(context.Context, string, string) error {
+func (f *fakePITRHistoryStore) SettlePITRRestore(context.Context, string) error {
 	return f.mark("settle")
 }
 

@@ -23,14 +23,14 @@ func TestPITRForkMarks(t *testing.T) {
 	hold := func(db *DB) error { return db.HoldPITRRestore(ctx, "p1", "db-pg-data", "copy") }
 	open := func(db *DB) error { return db.OpenPITRFork(ctx, "p1", "pg", "t1") }
 	undo := func(db *DB) error { return db.UndoPITRFork(ctx, "p1", "pg", "t2") }
-	settle := func(db *DB) error { return db.SettlePITRRestore(ctx, "p1", "t3") }
+	settle := func(db *DB) error { return db.SettlePITRRestore(ctx, "p1") }
 	for name, tc := range map[string]struct {
 		steps           []func(*DB) error
 		state, at, held string
 		suspended       bool
 	}{
 		"started on the new data":       {[]func(*DB) error{hold, open}, PITRForkOpen, "t1", "db-pg-data", false},
-		"promoted":                      {[]func(*DB) error{hold, open, settle}, PITRForkKept, "t3", "", false},
+		"promoted":                      {[]func(*DB) error{hold, open, settle}, PITRForkKept, "t1", "", false},
 		"stopped to be rolled back":     {[]func(*DB) error{hold, open, undo}, PITRForkUndone, "t2", "db-pg-data", true},
 		"rolled back":                   {[]func(*DB) error{hold, open, undo, settle}, PITRForkUndone, "t2", "", true},
 		"rolled back before it started": {[]func(*DB) error{hold, undo, settle}, "", "", "", true},

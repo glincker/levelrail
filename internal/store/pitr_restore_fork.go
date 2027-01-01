@@ -17,6 +17,7 @@ const (
 // HoldPITRRestore records, before the data volume is wiped, that its contents may be incomplete and
 // which volume has the data from before.
 func (db *DB) HoldPITRRestore(ctx context.Context, id, dataVolume, safetyVolume string) error {
+	// ref: d8f867ef30df
 	res, err := db.ExecContext(ctx, `UPDATE pitr_restore_history SET held_volume = ?, safety_volume = ?
 		WHERE id = ? AND EXISTS (SELECT 1 FROM desired_databases d WHERE d.name = database_name)`, dataVolume, safetyVolume, id)
 	return pitrRowChanged(res, err, "hold", id)
@@ -59,13 +60,13 @@ func (db *DB) startOrStopPITRFork(ctx context.Context, databaseName string, susp
 	return nil
 }
 
-// SettlePITRRestore ends the hold: the data volume is whole again. A fork still open was promoted.
-func (db *DB) SettlePITRRestore(ctx context.Context, id, at string) error {
+// SettlePITRRestore ends the hold: the data volume is whole again. A fork still open was promoted,
+// so it keeps the time it opened: settling may happen long after.
+func (db *DB) SettlePITRRestore(ctx context.Context, id string) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE pitr_restore_history SET held_volume = '', safety_volume = '',
-			forked_at = CASE WHEN fork_state = ? THEN ? ELSE forked_at END,
 			fork_state = CASE WHEN fork_state = ? THEN ? ELSE fork_state END
-		WHERE id = ?`, PITRForkOpen, at, PITRForkOpen, PITRForkKept, id)
+		WHERE id = ?`, PITRForkOpen, PITRForkKept, id)
 	return pitrRowChanged(res, err, "settle", id)
 }
 

@@ -26,6 +26,7 @@ var errHoldStays = errors.New("the previous data is kept")
 // its data, any other gets the data from before the restore back. What cannot be proven stays held, with its copy.
 // It claims each database before returning; the work runs in the background. Call it once at boot.
 func (r *PITRRunner) RecoverHeldRestores(ctx context.Context, logger *slog.Logger, containerName func(string) string) (wait func()) {
+	// ref: d0143ee6ce72
 	var wg sync.WaitGroup
 	journal, jok := r.Store.(heldRestoreJournal)
 	vols, vok := r.Runtime.(cloneVolumes)
@@ -177,7 +178,7 @@ func (r *PITRRunner) heldCopy(ctx context.Context, vols cloneVolumes, h store.PI
 // finishHeld ends the hold first. Only after that the copy is removed and a database that was put back started.
 func (r *PITRRunner) finishHeld(ctx context.Context, vols cloneVolumes, h store.PITRRestoreHistory, status, msg string) error {
 	ctx = context.WithoutCancel(ctx)
-	if err := r.Store.SettlePITRRestore(ctx, h.ID, r.stamp()); err != nil {
+	if err := r.Store.SettlePITRRestore(ctx, h.ID); err != nil {
 		return err
 	}
 	var errs []error
