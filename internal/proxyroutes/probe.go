@@ -50,10 +50,14 @@ type ProbeResult struct {
 	CertClass string
 	// NoRoute is true when the proxy answered with its own "no router matched" 404.
 	NoRoute bool
+	// Location is the redirect target of a 3xx answer.
+	Location string
 	// Delivered is true when the Marker reply came back: the proxy handed
 	// the request to the built-in ingress.
 	Delivered bool
 	Err       string
+	// Cause is the transport error when no response came back.
+	Cause error
 }
 
 // WaitingForRoute is the pending message recorded when the proxy had not
@@ -116,12 +120,14 @@ func Probe(ctx context.Context, t ProbeTarget) ProbeResult {
 	}
 	resp, err := client.Do(req) //nolint:gosec // dialed address is fixed above, the URL only carries SNI and Host
 	if err != nil {
+		res.Cause = err
 		res.Err = "could not reach https://" + t.Domain + " through " + t.Address + ": " + err.Error()
 		return res
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256))
 	res.StatusCode = resp.StatusCode
+	res.Location = resp.Header.Get("Location")
 	if t.Marker != nil && t.Marker.Reply != "" {
 		got := resp.Header.Get(t.Marker.ReplyHeader)
 		res.Delivered = subtle.ConstantTimeCompare([]byte(got), []byte(t.Marker.Reply)) == 1

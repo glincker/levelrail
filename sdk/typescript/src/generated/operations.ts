@@ -3662,6 +3662,7 @@ export const operations = {
   handleGetSystemProcesses: ["GET","/api/v1/system/processes",0,0],
   handleGetProxyIntegration: ["GET","/api/v1/system/proxy-integration",0,0],
   handleApplyProxyIntegration: ["POST","/api/v1/system/proxy-integration/apply",1,0],
+  handleCheckProxyIntegration: ["POST","/api/v1/system/proxy-integration/check",1,0],
   handleInstallProxy: ["POST","/api/v1/system/proxy-integration/install",1,0],
   handleSetupProxyIntegration: ["POST","/api/v1/system/proxy-integration/setup",1,0],
   handleVerifyProxyIntegration: ["POST","/api/v1/system/proxy-integration/verify",1,0],

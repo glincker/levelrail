@@ -186,6 +186,7 @@ System endpoints for:
 | GET | `/api/v1/system/host-facts` | AbilityRoot | handleGetHostFacts |
 | GET | `/api/v1/system/disk/folders` | AbilityRoot | handleGetDiskFolders |
 | GET | `/api/v1/system/disk/map` | AbilityRead | handleDiskMap |
+| POST | `/api/v1/system/proxy-integration/check` | AbilityRoot | handleCheckProxyIntegration |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

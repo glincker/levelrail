@@ -111,6 +111,37 @@ func (db *DB) UpdateProxyIntegrationSettings(ctx context.Context, s ProxyIntegra
 	return nil
 }
 
+// ProxyInUse is a hand configured proxy that passed a check (migrations/4790).
+// A zero Provider means none.
+type ProxyInUse struct {
+	Provider  string
+	Address   string
+	CheckedAt time.Time
+}
+
+// ProxyInUse returns the saved hand configured proxy.
+func (db *DB) ProxyInUse(ctx context.Context) (ProxyInUse, error) {
+	var p ProxyInUse
+	var at string
+	err := db.QueryRowContext(ctx, `SELECT manual_provider, manual_address, manual_checked_at FROM proxy_integration_settings WHERE id = 1`).
+		Scan(&p.Provider, &p.Address, &at)
+	if err != nil {
+		return ProxyInUse{}, fmt.Errorf("store: get proxy in use: %w", err)
+	}
+	p.CheckedAt, _ = time.Parse(time.RFC3339, at)
+	return p, nil
+}
+
+// SetProxyInUse saves or, with a zero value, clears the hand configured proxy.
+func (db *DB) SetProxyInUse(ctx context.Context, p ProxyInUse) error {
+	_, err := db.ExecContext(ctx, `UPDATE proxy_integration_settings SET manual_provider = ?, manual_address = ?, manual_checked_at = ? WHERE id = 1`,
+		p.Provider, p.Address, formatProxyTime(p.CheckedAt))
+	if err != nil {
+		return fmt.Errorf("store: set proxy in use: %w", err)
+	}
+	return nil
+}
+
 // ProxyReloadPending returns the proxy container that still has to load the
 // files on disk (migrations/4781), or "".
 func (db *DB) ProxyReloadPending(ctx context.Context) (string, error) {

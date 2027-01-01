@@ -95,7 +95,9 @@ export default function ProxyStage({
   const internet = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const slots = useRef<(HTMLLIElement | null)[]>([])
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState<'map.app' | 'map.external' | null>(
+    null,
+  )
   const nodes = useRef(new Map<string, HTMLLIElement>())
 
   const layout = buildLayout(targets, activeId, narrow)
@@ -334,7 +336,7 @@ export default function ProxyStage({
               >
                 <button
                   type="button"
-                  onClick={() => setAdding(true)}
+                  onClick={() => setAdding(slot)}
                   className={cn(
                     'block -translate-x-1/2 rounded-md px-1.5 py-0.5 text-center whitespace-nowrap outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring',
                     layout.nodes[i]?.back && '-translate-y-full',
@@ -378,7 +380,8 @@ export default function ProxyStage({
           <ProxyActionDialogs
             dialog="route"
             rows={[]}
-            onClose={() => setAdding(false)}
+            initialMode={adding === 'map.external' ? 'url' : 'port'}
+            onClose={() => setAdding(null)}
           />
         </Suspense>
       ) : null}

@@ -4,14 +4,17 @@ import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { StandaloneDomainForm } from '../domains/StandaloneDomainForm'
+import type { TargetMode } from '@/lib/standaloneDomain'
 import type { RouteRow } from './proxyModel'
 
 export default function ProxyActionDialogs({
   onClose,
+  initialMode,
 }: {
   dialog: 'route'
   rows: RouteRow[]
   onClose: () => void
+  initialMode?: TargetMode
 }) {
   const { t } = useTranslation('proxyPage')
   return (
@@ -28,6 +31,7 @@ export default function ProxyActionDialogs({
           <DialogDescription>{t('dialog.route')}</DialogDescription>
         </ModalHeader>
         <StandaloneDomainForm
+          initialMode={initialMode}
           onSaved={(d) => {
             toast.add({
               title: t('dialog.added', { domain: d.domain }),

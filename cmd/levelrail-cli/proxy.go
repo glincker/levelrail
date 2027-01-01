@@ -25,6 +25,8 @@ func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			return runProxyInstall(prog, args[1:], stdout, stderr, lookupEnv)
 		case "setup", "status", "apply", "verify", "disable", "routes":
 			return runProxyIntegration(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+		case "check":
+			return runProxyCheck(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "proxy", "print the guide as JSON to stdout and nothing else", stderr)
@@ -83,6 +85,7 @@ func proxyUsage(prog string) string {
   %[1]s proxy apply
   %[1]s proxy verify [--domain D [--retry-cert]]
   %[1]s proxy disable
+  %[1]s proxy check --provider traefik|nginx|caddy|haproxy --address HOST[:PORT] [--domain D]
   %[1]s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict] [--container C --cert-dir DIR --dynamic-dir DIR]
   %[1]s proxy import-nginx <file or dir> (same as proxy import nginx)
   %[1]s proxy import caddy <Caddyfile or dir> [--out dir] [--app NAME=APP] [--strict]
@@ -100,6 +103,9 @@ setup detects the proxy that owns ports 80 and 443. For Traefik and nginx, --con
 this server write one route file per domain into the proxy's directory (nginx is checked
 with nginx -t and reloaded, and rolled back if it refuses). For caddy and haproxy it only
 prints the configuration to add by hand. Without --confirm it only prints what would change.
+check sends one request for an app domain through your own proxy at --address. Only when it
+reaches this server is that proxy saved as in use; otherwise it says why. disable clears it.
+
 --provider picks the proxy; auto (the default) uses the one detected.
 
 install starts a pinned Traefik container for you when none runs on this server, through the

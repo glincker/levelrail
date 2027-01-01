@@ -1,22 +1,23 @@
 // A proxy you run yourself: say where it is, copy the config, check it answers.
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import { Label } from '@/components/ui/label'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useProxyProviderForm } from '../../hooks/useProxyProviderForm'
+import { useCheckProxy, useTrustProxyTLS } from '../../queries/proxyIntegration'
 import {
-  verifyProxyRoutes,
-  type ProxyDomain,
-} from '../../queries/proxyIntegration'
-import { hostError, MANUAL_FILES, withUpstream } from './flowModel'
+  hostError,
+  MANUAL_FILES,
+  proxyAddressError,
+  withUpstream,
+} from './flowModel'
 import { FlowField, FlowShell } from './flowParts'
 import type { FlowProps } from './flowTypes'
 import { ProxyProviderResult } from './ProxyProviderResult'
-import { VerifyResults } from './VerifyResults'
 
 const PLACES = ['this', 'other', 'unsure'] as const
 type Place = (typeof PLACES)[number]
@@ -39,12 +40,17 @@ export function ManualFlow({
   const [step, setStep] = useState<Step>('where')
   const [place, setPlace] = useState<Place>('this')
   const [address, setAddress] = useState('')
-  const [verified, setVerified] = useState<ProxyDomain[] | null>(null)
-  const [verifying, setVerifying] = useState(false)
+  const [typedProxy, setTypedProxy] = useState<string | null>(null)
+  const check = useCheckProxy()
+  const trust = useTrustProxyTLS()
   const id = useId()
   const proxy = tp(`proxyPicker.provider.${kind}`)
   const files = kind === 'haproxy' ? MANUAL_FILES.haproxy : MANUAL_FILES.caddy
   const addressError = place === 'other' ? hostError(address) : null
+  const saved = data.in_use?.provider === kind ? data.in_use : undefined
+  const proxyAddress =
+    typedProxy ?? saved?.address ?? (place === 'other' ? '' : '127.0.0.1')
+  const proxyError = proxyAddressError(proxyAddress)
   const shell = { open, kind, onClose, onChange: onClose }
 
   if (data.domains.length === 0) {
@@ -62,20 +68,10 @@ export function ManualFlow({
     setStep('config')
     form.run(false, kind, undefined)
   }
-  const verify = async () => {
+  const verify = () => {
     setStep('verify')
-    setVerifying(true)
-    try {
-      setVerified((await verifyProxyRoutes()).domains)
-    } catch (error) {
-      setVerified(null)
-      toast.add({
-        title: t('software.verifyFailed'),
-        description: error instanceof Error ? error.message : undefined,
-        type: 'error',
-      })
-    } finally {
-      setVerifying(false)
+    if (isRoot && proxyError === null) {
+      check.mutate({ provider: kind, address: proxyAddress.trim() })
     }
   }
   const raw = form.result?.snippet ?? ''
@@ -83,7 +79,7 @@ export function ManualFlow({
     place === 'other'
       ? withUpstream(
           raw,
-          data.detected.upstream_host || data.settings.upstream_host,
+          data.settings.upstream_host || data.detected.upstream_host,
           address,
         )
       : raw
@@ -92,6 +88,7 @@ export function ManualFlow({
   return (
     <FlowShell
       {...shell}
+      status={saved ? t('inFront.inUse', { proxy }) : undefined}
       steps={STEPS.map((s) => t(`flow.manual.step.${s}`))}
       current={STEPS.indexOf(step)}
       onBack={
@@ -117,13 +114,15 @@ export function ManualFlow({
                   disabledReason: snippet
                     ? undefined
                     : t('flow.manual.waiting'),
-                  onClick: () => void verify(),
+                  onClick: verify,
                 }
             : {
-                label: t('flow.again'),
-                busy: verifying,
-                disabledReason: root,
-                onClick: () => void verify(),
+                label: t('flow.manual.checkThrough', { proxy }),
+                busy: check.isPending,
+                disabledReason:
+                  root ??
+                  (proxyError ? t(`flow.errors.${proxyError}`) : undefined),
+                onClick: verify,
               }
       }
     >
@@ -192,12 +191,43 @@ export function ManualFlow({
       ) : null}
       {step === 'verify' ? (
         <>
-          {verifying ? <LevelrailLoader size="row" /> : null}
-          {!verifying && verified ? <VerifyResults domains={verified} /> : null}
-          {!verifying && !verified ? (
-            <p role="alert" className="text-sm">
-              {t('software.verifyFailed')}
-            </p>
+          <FlowField
+            label={t('flow.manual.proxyAddress', { proxy })}
+            hint={t('flow.manual.proxyAddressHint')}
+            value={proxyAddress}
+            error={proxyAddress === '' ? null : proxyError}
+            onChange={(v) => {
+              setTypedProxy(v)
+              check.reset()
+            }}
+          />
+          {check.isPending ? <LevelrailLoader size="row" /> : null}
+          {check.data?.ok ? (
+            <div role="status" className="space-y-1 text-sm">
+              <p className="font-medium">{t('flow.manual.passed')}</p>
+              <p>{check.data.message}</p>
+              {check.data.warning ? <p>{check.data.warning}</p> : null}
+            </div>
+          ) : check.data || check.error ? (
+            <div role="alert" className="space-y-1 text-sm">
+              <p className="font-medium">{t('flow.manual.failed')}</p>
+              <p>{check.data?.message ?? check.error?.message}</p>
+              {check.data?.code === 'redirect_loop' ? (
+                <>
+                  <p>{t('flow.manual.trustProxy.change')}</p>
+                  {trust.error ? <p>{trust.error.message}</p> : null}
+                  <Button
+                    size="sm"
+                    disabled={trust.isPending}
+                    onClick={() =>
+                      trust.mutate(undefined, { onSuccess: verify })
+                    }
+                  >
+                    {t('flow.manual.trustProxy.button')}
+                  </Button>
+                </>
+              ) : null}
+            </div>
           ) : null}
           <p className="text-xs text-muted-foreground">
             {t('flow.manual.limit', { proxy })}

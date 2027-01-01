@@ -159,7 +159,8 @@ func (nginxProvider) Render(ns Namespace, r Route) ([]byte, error) {
 		}
 	}
 	certDir := strings.TrimSuffix(r.CertDir, "/")
-	conn := "$" + string(ns) + "_connection"
+	// nginx variable names take no hyphen.
+	conn := "$" + strings.ReplaceAll(string(ns), "-", "_") + "_connection"
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "%s\n# Do not edit: rewritten on every reconcile. Remove the domain instead.\n", ns.Header())
 	fmt.Fprintf(&b, "server {\n\tlisten 80;\n\tlisten [::]:80;\n\tserver_name %s;\n", d)

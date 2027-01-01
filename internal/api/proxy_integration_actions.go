@@ -113,6 +113,12 @@ func (rt *Router) handleUpdateProxyIntegrationSettings(w http.ResponseWriter, r 
 		writeJSON(w, http.StatusConflict, c)
 		return
 	}
+	if !s.Enabled() {
+		if err := deps.store.SetProxyInUse(r.Context(), store.ProxyInUse{}); err != nil {
+			rt.internalError(w, "proxy integration: clear in use", err)
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, toProxySettingsResource(s))
 }
 

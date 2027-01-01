@@ -101,6 +101,25 @@ export interface ProxyStep {
   detail: string
 }
 
+// A hand configured proxy that last passed a check.
+export interface ProxyInUse {
+  provider: ProxyProviderKind
+  address: string
+  checked_at: string
+}
+
+export interface ProxyCheckRequest {
+  provider: ProxyProviderKind
+  address: string
+}
+
+export interface ProxyCheckResult {
+  ok: boolean
+  code?: string
+  message: string
+  warning?: string
+}
+
 export interface ProxyIntegration {
   detected: DetectedProxy
   settings: ProxySettings
@@ -109,6 +128,7 @@ export interface ProxyIntegration {
   steps: ProxyStep[]
   provider?: ProxyProviderKind
   providers?: ProxyProvider[]
+  in_use?: ProxyInUse
 }
 
 export interface ProxySetupRequest {
@@ -237,9 +257,28 @@ export function useSetupProxyIntegration() {
   )
 }
 
+// Partial update: the server keeps every ingress field that is not sent.
+export function useTrustProxyTLS() {
+  return useInvalidating<void, unknown>(() =>
+    send(
+      'PUT',
+      '/api/v1/settings/ingress',
+      { tls_terminated_upstream: true },
+      'update ingress settings',
+    ),
+  )
+}
+
 export function useApplyProxyIntegration() {
   return useInvalidating<void, ProxyIntegration>(() =>
     send('POST', `${BASE}/apply`),
+  )
+}
+
+// Sends one request through the user's own proxy; a pass saves it as in use.
+export function useCheckProxy() {
+  return useInvalidating<ProxyCheckRequest, ProxyCheckResult>((req) =>
+    send('POST', `${BASE}/check`, req, 'proxy check'),
   )
 }
 

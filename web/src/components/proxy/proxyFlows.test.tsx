@@ -60,6 +60,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const CHECK = 'POST /api/v1/system/proxy-integration/check'
+
 describe('managed proxy flow', () => {
   it('refuses a relative directory with the reason beside the button', async () => {
     const detected = proxyIntegration().detected
@@ -103,6 +105,23 @@ describe('managed proxy flow', () => {
 })
 
 describe('managed proxy verify', () => {
+  it('opens on the applied state instead of Detect', async () => {
+    const fetch = stub({
+      provider: 'traefik',
+      settings: { ...proxyIntegration().settings, integration: 'traefik_file' },
+      domains: [proxyDomain({ checked_at: '' })],
+    })
+    const dialog = await open(/^Traefik/)
+    const step = within(dialog)
+      .getAllByRole('listitem')
+      .find((li) => li.getAttribute('aria-current') === 'step')
+    expect(step?.textContent).toMatch(/Verify/)
+    expect(button(dialog, 'Verify routes')).toBeTruthy()
+    expect(writes(fetch)).toHaveLength(0)
+    fireEvent.click(button(dialog, 'Back'))
+    expect(button(dialog, 'Show changes')).toBeTruthy()
+  })
+
   it('leaves verify unticked and offers no manual fix when a domain is silent', async () => {
     const silent = [proxyDomain({ reachable: false, last_error: 'refused' })]
     let calls = 0
@@ -192,28 +211,81 @@ describe('manual proxy flow', () => {
     ).toBeNull()
   })
 
-  it('reports a domain that does not answer after the check', async () => {
-    stub(
+  it('says why the proxy does not reach the server', async () => {
+    const fetch = stub(
       { provider: 'embedded', domains: [proxyDomain()] },
       {
-        'POST /api/v1/system/proxy-integration/verify': () =>
-          jsonResponse(
-            proxyIntegration({
-              domains: [
-                proxyDomain({
-                  reachable: false,
-                  last_error: 'connection refused',
-                }),
-              ],
-            }),
-          ),
+        [CHECK]: () =>
+          jsonResponse({
+            ok: false,
+            code: 'connection_refused',
+            message: 'Nothing is listening on 127.0.0.1:443.',
+          }),
         [SETUP]: manual,
       },
     )
     const dialog = await open(/^Caddy \(external\)/)
     await press(dialog, 'Show config')
     await press(dialog, 'Check it now')
-    expect(await within(dialog).findByText(/connection refused/)).toBeTruthy()
+    expect(await within(dialog).findByText(/Nothing is listening/)).toBeTruthy()
+    const body = writes(fetch)
+      .map(([, init]) => init?.body as string)
+      .find((b) => b.includes('address'))
+    expect(JSON.parse(body ?? '{}')).toEqual({
+      provider: 'caddy',
+      address: '127.0.0.1',
+    })
+  })
+
+  it('offers to trust the proxy when the check finds a redirect loop', async () => {
+    const put = 'PUT /api/v1/settings/ingress'
+    let trusted = false
+    const fetch = stub(
+      { provider: 'embedded', domains: [proxyDomain()] },
+      {
+        [CHECK]: () =>
+          jsonResponse(
+            trusted
+              ? { ok: true, message: 'web.example.com answers.' }
+              : { ok: false, code: 'redirect_loop', message: 'It loops.' },
+          ),
+        [put]: () => {
+          trusted = true
+          return jsonResponse({ tls_terminated_upstream: true })
+        },
+        [SETUP]: manual,
+      },
+    )
+    const dialog = await open(/^Caddy \(external\)/)
+    await press(dialog, 'Show config')
+    await press(dialog, 'Check it now')
+    expect(await within(dialog).findByText(/off now, on after/)).toBeTruthy()
+    expect(writes(fetch).some(([url]) => String(url).includes('ingress'))).toBe(
+      false,
+    )
+    await press(dialog, 'Turn off HTTPS for all domains and check again')
+    expect(
+      await within(dialog).findByText('Passed and saved as in use'),
+    ).toBeTruthy()
+    const sent = writes(fetch).find(([url]) => String(url).includes('ingress'))
+    expect(sent?.[1]?.body as string).toBe('{"tls_terminated_upstream":true}')
+  })
+
+  it('shows a passed check as saved', async () => {
+    stub(
+      { provider: 'embedded', domains: [proxyDomain()] },
+      {
+        [CHECK]: () =>
+          jsonResponse({ ok: true, message: 'web.example.com answers.' }),
+        [SETUP]: manual,
+      },
+    )
+    const dialog = await open(/^Caddy \(external\)/)
+    await press(dialog, 'Show config')
+    await press(dialog, 'Check it now')
+    expect(
+      await within(dialog).findByText('Passed and saved as in use'),
+    ).toBeTruthy()
   })
 })
 

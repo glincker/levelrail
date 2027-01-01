@@ -103,6 +103,7 @@ type ProxyIntegration struct {
 	// Provider is the selected provider kind; Providers is the picker list.
 	Provider  string          `json:"provider"`
 	Providers []ProxyProvider `json:"providers"`
+	InUse     *ProxyInUse     `json:"in_use,omitempty"`
 	// DryRun, Changes, Manual and Snippet are set by setup only.
 	DryRun  bool     `json:"dry_run,omitempty"`
 	Changes []string `json:"changes,omitempty"`
@@ -160,5 +161,36 @@ func (c *Client) VerifyProxyIntegrationOpts(ctx context.Context, domain string, 
 func (c *Client) UpdateProxyIntegrationSettings(ctx context.Context, s ProxyIntegrationSettings) (ProxyIntegrationSettings, error) {
 	var out ProxyIntegrationSettings
 	err := c.do(ctx, http.MethodPut, "/api/v1/settings/proxy-integration", s, &out)
+	return out, err
+}
+
+// ProxyCheckRequest is POST /api/v1/system/proxy-integration/check's body.
+type ProxyCheckRequest struct {
+	Provider string `json:"provider"`
+	Address  string `json:"address"`
+	Domain   string `json:"domain,omitempty"`
+}
+
+// ProxyCheck is the outcome of one request through a hand configured proxy.
+type ProxyCheck struct {
+	OK      bool   `json:"ok"`
+	Code    string `json:"code,omitempty"`
+	Message string `json:"message"`
+	Warning string `json:"warning,omitempty"`
+	Domain  string `json:"domain,omitempty"`
+	Address string `json:"address,omitempty"`
+}
+
+// ProxyInUse is the hand configured proxy that last passed a check.
+type ProxyInUse struct {
+	Provider  string `json:"provider"`
+	Address   string `json:"address"`
+	CheckedAt string `json:"checked_at"`
+}
+
+// CheckProxyIntegration checks a hand configured proxy and saves it as in use when it passes.
+func (c *Client) CheckProxyIntegration(ctx context.Context, req ProxyCheckRequest) (ProxyCheck, error) {
+	var out ProxyCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/proxy-integration/check", req, &out)
 	return out, err
 }

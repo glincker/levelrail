@@ -467,6 +467,7 @@ var Operations = map[string]Operation{
 	"handleCheckImageUpstream":                   {Method: "POST", Path: "/api/v1/images/upstream/check", HasBody: true, Stream: false},
 	"handleCheckIngressDomain":                   {Method: "GET", Path: "/api/v1/settings/ingress/check", HasBody: false, Stream: false},
 	"handleCheckIngressReach":                    {Method: "POST", Path: "/api/v1/ingress/reach-check", HasBody: true, Stream: false},
+	"handleCheckProxyIntegration":                {Method: "POST", Path: "/api/v1/system/proxy-integration/check", HasBody: true, Stream: false},
 	"handleCheckProxyRepo":                       {Method: "POST", Path: "/api/v1/proxy-repos/{name}/check", HasBody: true, Stream: false},
 	"handleClaimMailDomain":                      {Method: "POST", Path: "/api/v1/mail/domains", HasBody: true, Stream: false},
 	"handleClaimOrphanedContainer":               {Method: "POST", Path: "/api/v1/system/containers/{name}/claim", HasBody: true, Stream: false},

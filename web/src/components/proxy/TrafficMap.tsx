@@ -125,7 +125,9 @@ export function TrafficMap({
   const empty = shown.length === 0
   const gap = shown.length > 1 ? Math.min(110, 204 / (shown.length - 1)) : 0
   const ys = shown.map((_, i) => MID + (i - (shown.length - 1) / 2) * gap)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState<'map.app' | 'map.external' | null>(
+    null,
+  )
   const bad = targets.filter((x) => x.health === 'problem').length
   const proxyHealth: RouteHealth = targets.length === 0 ? 'unknown' : 'ok'
 
@@ -289,7 +291,7 @@ export function TrafficMap({
                 <li key={slot} className="flex items-center py-2">
                   <button
                     type="button"
-                    onClick={() => setAdding(true)}
+                    onClick={() => setAdding(slot)}
                     className="flex h-16 w-full flex-col items-start justify-center rounded-xl border-2 border-dashed border-muted-foreground/40 px-3 text-left hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <span className="text-sm font-medium">{t(slot)}</span>
@@ -313,7 +315,8 @@ export function TrafficMap({
           <ProxyActionDialogs
             dialog="route"
             rows={[]}
-            onClose={() => setAdding(false)}
+            initialMode={adding === 'map.external' ? 'url' : 'port'}
+            onClose={() => setAdding(null)}
           />
         </Suspense>
       ) : null}

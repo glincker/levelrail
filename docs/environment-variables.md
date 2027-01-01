@@ -1079,6 +1079,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROXY_CHECK_IMAGE_NGINX` | [`proxy.check_image_nginx`](/runtime-settings-deploys#proxy) | `nginx:1.27-alpine` |
 | `APP_PROXY_CHECK_MEMORY_MB` | [`proxy.check_memory_mb`](/runtime-settings-deploys#proxy) | `256` |
 | `APP_PROXY_CHECK_TIMEOUT_SECONDS` | [`proxy.check_timeout_seconds`](/runtime-settings-deploys#proxy) | `60` |
+| `APP_PROXY_CHECKS_PER_MINUTE` | [`proxy.checks_per_minute`](/runtime-settings-deploys#proxy) | `10` |
 | `APP_PROXY_RELEASES_KEEP` | [`proxy.releases_keep`](/runtime-settings-deploys#proxy) | `50` |
 | `APP_PROXY_REPO_DELIVERY_MEMORY_DAYS` | [`proxy.repo_delivery_memory_days`](/runtime-settings-deploys#proxy) | `7` |
 | `APP_PROXY_REPO_INTERVAL` | [`proxy.repo_interval_seconds`](/runtime-settings-deploys#proxy) | `300` |

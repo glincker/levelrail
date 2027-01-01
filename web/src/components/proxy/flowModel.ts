@@ -1,7 +1,7 @@
 // Pure checks and text shaping for the proxy setup flows. Error values are
 // i18n ids under proxyPage.flow.errors.
 
-export type FieldError = 'required' | 'absolute' | 'dir' | 'host'
+export type FieldError = 'required' | 'absolute' | 'dir' | 'host' | 'address'
 
 const HOST =
   /^(?:[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?|\[[0-9A-Fa-f:]+\]|[0-9A-Fa-f]*:[0-9A-Fa-f:]+)$/
@@ -17,6 +17,18 @@ export function hostError(value: string): FieldError | null {
       : 'host'
   }
   return v.length <= 253 && HOST.test(v) ? null : 'host'
+}
+
+// A host with an optional port, as the proxy check accepts it.
+export function proxyAddressError(value: string): FieldError | null {
+  const v = value.trim()
+  if (v === '') return 'required'
+  const ported = /^(\[[^\]]+\]|[^:]+):([0-9]{1,5})$/.exec(v)
+  const [, host = v, port] = ported ?? []
+  if (port !== undefined && (Number(port) < 1 || Number(port) > 65535)) {
+    return 'address'
+  }
+  return hostError(host) === null ? null : 'address'
 }
 
 export function dirError(value: string): FieldError | null {

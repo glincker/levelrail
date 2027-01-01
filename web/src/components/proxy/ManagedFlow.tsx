@@ -72,6 +72,7 @@ export function ManagedFlow({
   const [confirming, setConfirming] = useState(false)
   const [verified, setVerified] = useState<ProxyDomain[] | null>(null)
   const [verifying, setVerifying] = useState(false)
+  const [redo, setRedo] = useState(false)
   const proxy = tp(`proxyPicker.provider.${kind}`)
   const shell = { open, kind, onClose, onChange: onClose }
   const switchBack =
@@ -112,7 +113,14 @@ export function ManagedFlow({
     certDir,
     data.domains.map((d) => d.domain),
   ])
-  const applied = form.result !== null && form.result.dry_run === false
+  // A reopened flow shows what is already applied, until asked to redo it.
+  const restored =
+    !missing &&
+    form.result === null &&
+    form.failure === null &&
+    data.provider === kind &&
+    data.settings.integration !== 'off'
+  const applied = !redo && (restored || form.result?.dry_run === false)
   const reviewing =
     !applied &&
     form.result !== null &&
@@ -120,8 +128,14 @@ export function ManagedFlow({
     previewed === inputs
   const stage = applied ? 'verify' : reviewing ? 'preview' : 'detect'
   // StepTrail counts from zero; verify is ticked only when every domain answers.
-  const allLive = verified?.every((d) => d.reachable) ?? false
-  const reached = verified
+  const checked = data.domains.every(
+    (d) => d.checked_at !== '' && !d.checked_at.startsWith('0001'),
+  )
+  // Stored check results only count for a reopened flow, never right after apply.
+  const results =
+    verified ?? (restored && !redo && checked ? data.domains : null)
+  const allLive = results?.every((d) => d.reachable) ?? false
+  const reached = results
     ? STEPS.indexOf('verify') + (allLive ? 1 : 0)
     : STEPS.indexOf(confirming ? 'apply' : stage)
   const root = isRoot ? undefined : tp('proxyPicker.rootOnly')
@@ -135,6 +149,7 @@ export function ManagedFlow({
   const apply = () => {
     setConfirming(false)
     setPreviewed('')
+    setRedo(false)
     form.run(true, kind, directory || undefined)
   }
   const verify = async () => {
@@ -163,7 +178,16 @@ export function ManagedFlow({
           ? t('inFront.inUse', { proxy })
           : undefined
       }
-      onBack={stage === 'preview' ? () => setPreviewed('') : undefined}
+      onBack={
+        stage === 'preview'
+          ? () => setPreviewed('')
+          : stage === 'verify' && !missing
+            ? () => {
+                setRedo(true)
+                setVerified(null)
+              }
+            : undefined
+      }
       primary={
         missing
           ? {
@@ -181,7 +205,7 @@ export function ManagedFlow({
               }
             : stage === 'verify'
               ? {
-                  label: verified ? t('flow.again') : t('software.verify'),
+                  label: results ? t('flow.again') : t('software.verify'),
                   busy: verifying,
                   disabledReason: root,
                   onClick: () => void verify(),
@@ -253,7 +277,7 @@ export function ManagedFlow({
           <p role="status" className="text-sm">
             {tp('proxyPicker.applyDone')}
           </p>
-          {verified ? <VerifyResults domains={verified} managed /> : null}
+          {results ? <VerifyResults domains={results} managed /> : null}
           <ProxyAsCode data={data} />
         </>
       ) : null}

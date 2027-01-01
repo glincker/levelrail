@@ -176,6 +176,14 @@ describe('ProxyPageView', () => {
 
   it('applies only after the changes were shown and confirmed', async () => {
     const fetch = stub({
+      // Not applied yet, so the flow starts at Detect.
+      'GET /api/v1/system/proxy-integration': () =>
+        jsonResponse(
+          proxyIntegration({
+            provider: 'embedded',
+            domains: [proxyDomain()],
+          }),
+        ),
       'POST /api/v1/system/proxy-integration/setup': () =>
         jsonResponse({
           dry_run: true,

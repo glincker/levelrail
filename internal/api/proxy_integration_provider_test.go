@@ -151,3 +151,24 @@ func contains(list []string, s string) bool {
 	}
 	return false
 }
+
+func TestProxyIntegrationManualSnippetUsesSavedUpstream(t *testing.T) {
+	env := newProxyTestEnv(t)
+	env.det.Kind = "caddy"
+	s, err := env.db.GetProxyIntegrationSettings(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.UpstreamHost = "10.0.0.9"
+	if err := env.db.UpdateProxyIntegrationSettings(context.Background(), s); err != nil {
+		t.Fatal(err)
+	}
+	code, body := env.do(t, http.MethodPost, "/api/v1/system/proxy-integration/setup", `{"confirm":true}`)
+	var res proxySetupResponse
+	if err := json.Unmarshal(body, &res); err != nil || code != http.StatusOK {
+		t.Fatalf("got %d %s", code, body)
+	}
+	if !strings.Contains(res.Snippet, "reverse_proxy 10.0.0.9:8088") {
+		t.Errorf("snippet ignored the saved upstream host: %s", res.Snippet)
+	}
+}

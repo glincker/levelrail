@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 721 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 735 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -836,6 +836,25 @@ description: The 721 runtime settings in the Deploys area, with defaults, ranges
 | `projects.import_max_bytes` | `268435456` | Largest import request body in bytes, which holds the base64 archive. Between 1 MiB and 64 GiB. A change applies to the next import. | int; value must be between 1048576 and 68719476736; seed `APP_PROJECT_IMPORT_MAX_BYTES` |
 | `projects.import_max_concurrent` | `2` | How many project imports one caller may run at once, from 1 to 16. Further requests get HTTP 429 until one finishes. A change applies at once. | int; value must be between 1 and 16; seed `APP_PROJECT_IMPORT_MAX_CONCURRENT` |
 | `projects.import_max_concurrent_global` | `8` | How many project imports may run at once across every caller, from 1 to 256. Further requests get HTTP 429 until one finishes. A change applies at once. | int; value must be between 1 and 256; seed `APP_PROJECT_IMPORT_MAX_CONCURRENT_GLOBAL` |
+
+## proxy
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `proxy.check_cpu_millis` | `1000` | CPU limit of the checker container in thousandths of a core, from 100 to 8000. The next check uses a changed value. | int; value must be between 100 and 8000; seed `APP_PROXY_CHECK_CPU_MILLIS` |
+| `proxy.check_image_haproxy` | `haproxy:3.0-alpine` | Image that runs haproxy -c on a configuration repository. Use the tag or digest of the HAProxy that serves the configuration. The next check uses a changed value. | string; any valid string; seed `APP_PROXY_CHECK_IMAGE_HAPROXY` |
+| `proxy.check_image_nginx` | `nginx:1.27-alpine` | Image that runs nginx -t on a configuration repository. Use the tag or digest of the nginx that serves the configuration. The next check uses a changed value. | string; any valid string; seed `APP_PROXY_CHECK_IMAGE_NGINX` |
+| `proxy.check_memory_mb` | `256` | Memory limit in MB of the checker container, from 64 to 4096. The next check uses a changed value. | int; value must be between 64 and 4096; seed `APP_PROXY_CHECK_MEMORY_MB` |
+| `proxy.check_timeout_seconds` | `60` | Seconds one configuration check may run in its container, from 5 to 600. The next check uses a changed value. | int; value must be between 5 and 600; seed `APP_PROXY_CHECK_TIMEOUT_SECONDS` |
+| `proxy.checks_per_minute` | `10` | Most times per minute the server dials a proxy address to check that requests reach it, from 1 to 120. Over the limit the check answers 429. The next check uses a changed value. | int; value must be between 1 and 120; seed `APP_PROXY_CHECKS_PER_MINUTE` |
+| `proxy.releases_keep` | `50` | Releases kept per proxy repository, from 1 to 1000. The next check uses a changed value. | int; value must be between 1 and 1000; seed `APP_PROXY_RELEASES_KEEP` |
+| `proxy.repo_delivery_memory_days` | `7` | Days a proxy repository webhook delivery is remembered so a replay is ignored, from 1 to 90. The next delivery uses a changed value. | int; value must be between 1 and 90; seed `APP_PROXY_REPO_DELIVERY_MEMORY_DAYS` |
+| `proxy.repo_interval_seconds` | `300` | Seconds between two automatic checks of a proxy configuration repository, from 60 to 86400. The next tick uses a changed value. | int; value must be between 60 and 86400; seed `APP_PROXY_REPO_INTERVAL` |
+| `proxy.repo_max_backoff_seconds` | `3600` | Longest wait in seconds between automatic checks of a proxy repository that cannot be fetched, from 60 to 86400. The wait doubles after each failure and is never shorter than the check interval. The next check uses a changed value. | int; value must be between 60 and 86400; seed `APP_PROXY_REPO_MAX_BACKOFF_SECONDS` |
+| `proxy.repo_max_files` | `200` | Most files read under the path of a proxy repository, from 1 to 2000. The next check uses a changed value. | int; value must be between 1 and 2000; seed `APP_PROXY_REPO_MAX_FILES` |
+| `proxy.repo_max_kb` | `2048` | Largest total size in KB of the files read under the path of a proxy repository, from 1 to 16384. The next check uses a changed value. | int; value must be between 1 and 16384; seed `APP_PROXY_REPO_MAX_KB` |
+| `proxy.repo_max_parallel_checks` | `2` | Most proxy repository checks running at once, from 1 to 16. The next check uses a changed value. | int; value must be between 1 and 16; seed `APP_PROXY_REPO_MAX_PARALLEL_CHECKS` |
+| `proxy.repo_min_check_gap_seconds` | `10` | Shortest gap in seconds between two manual or webhook checks of one proxy repository, from 1 to 3600. The next check uses a changed value. | int; value must be between 1 and 3600; seed `APP_PROXY_REPO_MIN_CHECK_GAP_SECONDS` |
 
 ## quota
 

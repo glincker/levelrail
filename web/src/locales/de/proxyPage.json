@@ -253,7 +253,8 @@
       "required": "Dieses Feld ausfüllen.",
       "absolute": "Einen absoluten Pfad eingeben, der mit / beginnt.",
       "dir": "Keine Leerzeichen oder .. im Pfad.",
-      "host": "Hostnamen oder Adresse ohne http:// eingeben."
+      "host": "Hostnamen oder Adresse ohne http:// eingeben.",
+      "address": "Geben Sie Host oder Host:Port ohne http:// ein."
     },
     "manual": {
       "step": {
@@ -279,11 +280,20 @@
       "reloadLabel": "Befehl zum Neuladen",
       "usual": "Das sind die üblichen Orte. Levelrail kann die Dateien des Proxys nicht sehen.",
       "empty": "Der Server hat für diese Domains keine Konfiguration geliefert.",
-      "limit": "Geprüft wird, ob jede Domain über HTTPS antwortet. Die Konfiguration von {{proxy}} kann nicht gelesen werden.",
+      "limit": "Dies sendet eine Anfrage für eine Ihrer Domains über {{proxy}} und prüft, ob sie Levelrail erreicht. Die Konfiguration von {{proxy}} wird nicht gelesen.",
+      "trustProxy": {
+        "change": "Einstellung \"Ein vorgeschalteter Proxy beendet TLS\": jetzt aus, danach an. Dieser Server fordert dann keine Zertifikate mehr an. Damit werden automatisches HTTPS und die Umleitung von HTTP auf HTTPS für jede Domain auf diesem Server abgeschaltet.",
+        "button": "HTTPS für alle Domains abschalten und erneut prüfen"
+      },
       "noUpstream": {
         "title": "Noch keine Konfiguration",
         "body": "Levelrail kann erst dann eine Konfiguration für {{proxy}} schreiben, wenn {{proxy}} diesen Server über eine Adresse erreicht. Der Server meldet:"
-      }
+      },
+      "proxyAddress": "Adresse Ihres {{proxy}}",
+      "proxyAddressHint": "Host oder Host:Port, wie dieser Server ihn erreicht. Ohne Angabe gilt Port 443.",
+      "checkThrough": "Über {{proxy}} prüfen",
+      "passed": "Bestanden und als aktiv gespeichert",
+      "failed": "Funktioniert noch nicht"
     },
     "managed": {
       "found": "{{proxy}} wurde gefunden. Prüfe die Änderungen, bevor etwas geschrieben wird.",

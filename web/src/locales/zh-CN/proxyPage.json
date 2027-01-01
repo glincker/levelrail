@@ -253,7 +253,8 @@
       "required": "请填写此项。",
       "absolute": "请输入以 / 开头的绝对路径。",
       "dir": "路径中不能包含空格或 ..",
-      "host": "请输入不带 http:// 的主机名或地址。"
+      "host": "请输入不带 http:// 的主机名或地址。",
+      "address": "请输入主机或主机:端口，不要带 http://。"
     },
     "manual": {
       "step": {
@@ -279,11 +280,20 @@
       "reloadLabel": "重新加载命令",
       "usual": "这些是常见位置。Levelrail 无法看到代理的文件。",
       "empty": "服务器没有返回这些域名的配置。",
-      "limit": "仅检查每个域名是否可通过 HTTPS 访问,无法读取 {{proxy}} 的配置。",
+      "limit": "通过 {{proxy}} 为你的某个域名发送一次请求，并检查它是否到达 Levelrail。不会读取 {{proxy}} 的配置。",
+      "trustProxy": {
+        "change": "设置“由前置代理终止 TLS”：当前关闭，操作后开启。之后本服务器不再申请证书。这会关闭本服务器上所有域名的自动 HTTPS 以及 HTTP 到 HTTPS 的重定向。",
+        "button": "为所有域名关闭 HTTPS 并重新检查"
+      },
       "noUpstream": {
         "title": "暂无配置",
         "body": "在 {{proxy}} 拥有可访问本服务器的地址之前，Levelrail 无法生成其配置。服务器返回："
-      }
+      },
+      "proxyAddress": "你的 {{proxy}} 地址",
+      "proxyAddressHint": "此服务器访问它所用的主机或主机:端口。默认端口为 443。",
+      "checkThrough": "通过 {{proxy}} 检查",
+      "passed": "检查通过，已保存为使用中",
+      "failed": "尚不可用"
     },
     "managed": {
       "found": "已找到 {{proxy}}。写入之前请先查看变更。",

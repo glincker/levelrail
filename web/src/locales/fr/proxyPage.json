@@ -253,7 +253,8 @@
       "required": "Renseignez ce champ.",
       "absolute": "Saisissez un chemin absolu qui commence par /.",
       "dir": "Pas d'espace ni de .. dans le chemin.",
-      "host": "Saisissez un nom d'hôte ou une adresse sans http://."
+      "host": "Saisissez un nom d'hôte ou une adresse sans http://.",
+      "address": "Saisissez un hôte ou hôte:port sans http://."
     },
     "manual": {
       "step": {
@@ -279,11 +280,20 @@
       "reloadLabel": "Commande de rechargement",
       "usual": "Ce sont les emplacements habituels. Levelrail ne voit pas les fichiers de votre proxy.",
       "empty": "Le serveur n'a renvoyé aucune configuration pour ces domaines.",
-      "limit": "Ceci vérifie que chaque domaine répond en HTTPS. La configuration de {{proxy}} ne peut pas être lue.",
+      "limit": "Envoie une requête pour l'un de vos domaines via {{proxy}} et vérifie qu'elle atteint Levelrail. La configuration de {{proxy}} n'est pas lue.",
+      "trustProxy": {
+        "change": "Réglage « Un proxy en amont termine TLS » : désactivé maintenant, activé ensuite. Ce serveur ne demandera plus de certificats. Cela désactive le HTTPS automatique et la redirection de HTTP vers HTTPS pour tous les domaines de ce serveur.",
+        "button": "Désactiver HTTPS pour tous les domaines et revérifier"
+      },
       "noUpstream": {
         "title": "Pas encore de configuration",
         "body": "Levelrail ne peut pas écrire la configuration de {{proxy}} tant que {{proxy}} n'a pas d'adresse pour joindre ce serveur. Le serveur indique :"
-      }
+      },
+      "proxyAddress": "Adresse de votre {{proxy}}",
+      "proxyAddressHint": "Hôte ou hôte:port, tel que ce serveur l'atteint. Le port par défaut est 443.",
+      "checkThrough": "Vérifier via {{proxy}}",
+      "passed": "Réussi et enregistré comme utilisé",
+      "failed": "Ne fonctionne pas encore"
     },
     "managed": {
       "found": "{{proxy}} a été trouvé. Vérifiez les changements avant toute écriture.",

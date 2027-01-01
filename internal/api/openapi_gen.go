@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3901 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3902 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -3844,6 +3844,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/processes", Ability: "AbilityRoot", Group: "System", Handler: "handleGetSystemProcesses", Description: "Process names and memory of the control plane host are admin only."},
 	{Method: "GET", Path: "/api/v1/system/proxy-integration", Ability: "AbilityRead", Group: "System", Handler: "handleGetProxyIntegration", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/apply", Ability: "AbilityRoot", Group: "System", Handler: "handleApplyProxyIntegration", Description: ""},
+	{Method: "POST", Path: "/api/v1/system/proxy-integration/check", Ability: "AbilityRoot", Group: "System", Handler: "handleCheckProxyIntegration", Description: "Sends one request through your proxy and saves it as in use only if it reaches this server."},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/install", Ability: "AbilityRoot", Group: "System", Handler: "handleInstallProxy", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/setup", Ability: "AbilityRoot", Group: "System", Handler: "handleSetupProxyIntegration", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/verify", Ability: "AbilityRoot", Group: "System", Handler: "handleVerifyProxyIntegration", Description: ""},

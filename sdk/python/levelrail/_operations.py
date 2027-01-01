@@ -475,6 +475,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCheckImageUpstream": Operation("POST", "/api/v1/images/upstream/check", True, False),
     "handleCheckIngressDomain": Operation("GET", "/api/v1/settings/ingress/check", False, False),
     "handleCheckIngressReach": Operation("POST", "/api/v1/ingress/reach-check", True, False),
+    "handleCheckProxyIntegration": Operation("POST", "/api/v1/system/proxy-integration/check", True, False),
     "handleCheckProxyRepo": Operation("POST", "/api/v1/proxy-repos/{name}/check", True, False),
     "handleClaimMailDomain": Operation("POST", "/api/v1/mail/domains", True, False),
     "handleClaimOrphanedContainer": Operation("POST", "/api/v1/system/containers/{name}/claim", True, False),
