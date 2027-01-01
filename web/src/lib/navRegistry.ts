@@ -357,6 +357,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'proxy-repos',
+    path: '/network/proxy-repos',
+    area: 'traffic',
+    titleKey: 'shell.nav.proxy-repos',
+    icon: 'GitBranch',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'private-networks',
     path: '/network/private',
     area: 'traffic',

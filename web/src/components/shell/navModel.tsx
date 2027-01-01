@@ -57,6 +57,7 @@ export type GlobalTo =
   | '/network'
   | '/network/proxy'
   | '/network/private'
+  | '/network/proxy-repos'
   | '/network/service-map'
   | '/cdn'
   | '/domains'
@@ -170,6 +171,7 @@ export const DOMAIN_GROUP_PATHS = [
 export const TRAFFIC_GROUP_PATHS = [
   '/network/proxy',
   '/network/private',
+  '/network/proxy-repos',
   '/network/service-map',
   '/loadbalancers',
   '/cdn',
@@ -432,6 +434,12 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     'Private network',
     '/network/private',
     glass('Lock'),
+  ),
+  folded(
+    'proxy-repos',
+    'Proxy repositories',
+    '/network/proxy-repos',
+    glass('GitBranch'),
   ),
   folded('node-addresses', 'Addresses', '/nodes/addresses', glass('Server')),
   folded('node-assets', 'Assets', '/nodes/assets', glass('Server')),

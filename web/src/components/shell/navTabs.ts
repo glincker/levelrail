@@ -47,6 +47,7 @@ export type NavTabId =
   | 'projects'
   | 'providers'
   | 'proxy'
+  | 'proxyRepos'
   | 'registry'
   | 'resources'
   | 'security'
@@ -130,6 +131,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
     id: 'traffic',
     tabs: [
       { id: 'proxy', to: at('proxy') },
+      { id: 'proxyRepos', to: at('proxy-repos') },
       { id: 'privateNetworks', to: at('private-networks') },
       {
         id: 'loadBalancers',
