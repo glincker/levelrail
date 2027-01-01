@@ -359,7 +359,6 @@ PUT /api/v1/external-apps/{name}/project
 PUT /api/v1/external-databases/{name}
 PUT /api/v1/external-databases/{name}/backup-schedule
 PUT /api/v1/firewall/exposure/restrictions/{protocol}/{port}
-PUT /api/v1/fixes/standing
 PUT /api/v1/github-app/manual
 PUT /api/v1/hetzner
 PUT /api/v1/instance/pipelines/{pname}

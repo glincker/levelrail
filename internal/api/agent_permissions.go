@@ -27,6 +27,8 @@ var destructiveVerbs = []string{
 
 // agentHostRoutes change the server, a volume, an index or saved data as root under a name no verb above matches.
 var agentHostRoutes = []string{
+	// A standing approval runs the fix later with no hold of its own.
+	"PUT /api/v1/fixes/standing",
 	"POST /api/v1/apps/{name}/volumes/{volume}/owner",
 	"POST /api/v1/databases/{name}/index-fixes",
 	"POST /api/v1/databases/{name}/index-fixes/{id}/undo",
