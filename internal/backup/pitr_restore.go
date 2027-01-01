@@ -52,7 +52,7 @@ func (r *ContainerPITRRestorer) Restore(ctx context.Context, dataVolumeName stri
 		_ = docker.RemoveDetached(context.Background(), r.Runtime, id)
 	}()
 
-	rc, err := r.Runtime.ExecWithInput(ctx, id, pitrWipeAndExtractCmd, baseBackup)
+	rc, err := r.Runtime.ExecWithInput(ctx, id, pitrWipeAndExtractCmd, completeTarTail(baseBackup))
 	if err != nil {
 		return fmt.Errorf("backup: pitr restore volume %q: extract base backup: %w", dataVolumeName, err)
 	}

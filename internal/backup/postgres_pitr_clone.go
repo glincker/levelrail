@@ -257,7 +257,7 @@ func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMo
 	if err := r.Runtime.Start(ctx, id); err != nil {
 		return fmt.Errorf("start helper container: %w", err)
 	}
-	rc, err := r.Runtime.ExecWithInput(ctx, id, cloneFillCmd, tar)
+	rc, err := r.Runtime.ExecWithInput(ctx, id, cloneFillCmd, completeTarTail(tar))
 	if err != nil {
 		return fmt.Errorf("extract base backup: %w", err)
 	}
