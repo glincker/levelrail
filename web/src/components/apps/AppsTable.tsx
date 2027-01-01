@@ -14,6 +14,8 @@ import { usePinnedPages } from '../../hooks/usePinnedPages'
 import { useDomainUrl } from '../overview/useAppUrl'
 import { useUsageReport } from '../../queries/usage'
 import { formatMoney } from '../../lib/usageFormat'
+import { formatBytes } from '../../lib/format'
+import { useAppResourceUsage } from '../../queries/appResourceUsage'
 import {
   ROW_LINK_OVERLAY,
   ResponsiveTable,
@@ -108,6 +110,26 @@ export function AppsTable({
   const { data: usage } = useUsageReport('mtd')
   const [sort, setSort] = useState<AppSort | null>(null)
   const { data: metrics } = useAppsMetrics()
+  const { data: resources } = useAppResourceUsage()
+  const memory = useMemo(
+    () =>
+      new Map(
+        (resources ?? []).flatMap((r) =>
+          r.memory_usage_bytes === undefined
+            ? []
+            : [
+                [
+                  r.name,
+                  {
+                    used: r.memory_usage_bytes,
+                    limit: r.memory_limit_bytes,
+                  },
+                ] as const,
+              ],
+        ),
+      ),
+    [resources],
+  )
   const rows = useMemo(
     () =>
       sortApps(
@@ -118,8 +140,9 @@ export function AppsTable({
             m.last_deploy_at ? [[m.name, m.last_deploy_at] as const] : [],
           ),
         ),
+        new Map([...memory].map(([name, m]) => [name, m.used] as const)),
       ),
-    [apps, sort, metrics],
+    [apps, sort, metrics, memory],
   )
   // No column until prices exist, so an unconfigured instance shows no zeroes.
   const costColumns = useMemo<ResponsiveColumn<AppListEntry>[]>(() => {
@@ -146,6 +169,40 @@ export function AppsTable({
       },
     ]
   }, [t, usage])
+  // No column without samples, so a control plane without telemetry shows nothing.
+  const memoryColumns = useMemo<ResponsiveColumn<AppListEntry>[]>(() => {
+    if (memory.size === 0) return []
+    return [
+      {
+        id: 'memory',
+        header: (
+          <SortHeader
+            label={t('appsList.colMemory')}
+            dir={sort?.key === 'memory' ? sort.dir : null}
+            onSort={() => {
+              setSort((current) => nextSort(current, 'memory'))
+            }}
+          />
+        ),
+        cardLabel: t('appsList.colMemory'),
+        ariaSort: ariaSortFor(sort, 'memory'),
+        priority: 3,
+        width: 'w-40',
+        cell: (app) => {
+          const m = memory.get(app.name)
+          return (
+            <span className="text-sm tabular-nums">
+              {m === undefined
+                ? '-'
+                : m.limit
+                  ? `${formatBytes(m.used)} / ${formatBytes(m.limit)}`
+                  : formatBytes(m.used)}
+            </span>
+          )
+        },
+      },
+    ]
+  }, [t, memory, sort])
   const columns = useMemo<ResponsiveColumn<AppListEntry>[]>(() => {
     const sortHeader = (key: AppSortKey, label: string) => (
       <SortHeader
@@ -275,9 +332,10 @@ export function AppsTable({
         width: 'w-28',
         cell: (app) => <MetricCell app={app} kind="deployed" />,
       },
+      ...memoryColumns,
       ...costColumns,
     ]
-  }, [t, staticNames, certsByApp, costColumns, sort])
+  }, [t, staticNames, certsByApp, memoryColumns, costColumns, sort])
   return (
     <ResponsiveTable
       tableId="apps"

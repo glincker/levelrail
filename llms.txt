@@ -10,6 +10,7 @@
 - [FAQ](https://docs.levelrail.com/faq): short answers to common questions
 - [Feature status](https://docs.levelrail.com/feature-status): the evidence behind each feature
 - [Alerts](https://docs.levelrail.com/alerts): notification channels, rules and the alert inbox
+- [Platform receipt](https://docs.levelrail.com/platform-receipt): a measured summary of what the platform did on its own over the last days.
 - [Kubernetes clusters](https://docs.levelrail.com/kubernetes-clusters): connect existing clusters as deploy targets
 - [Template catalog](https://docs.levelrail.com/template-catalog): 740+ active templates in the catalog, 345 with a recorded real-engine pass
 - [Comparison](https://docs.levelrail.com/comparison): Levelrail against Coolify, Dokploy, CapRover, Dokku and Kamal

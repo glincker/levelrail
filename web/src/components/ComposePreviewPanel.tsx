@@ -6,7 +6,7 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { useComposeCheck } from '../hooks/useComposeCheck'
-import type { ComposePreviewService } from '../types/compose'
+import type { ComposeFinding, ComposePreviewService } from '../types/compose'
 import type { PortChoice } from '../types/composeChoices'
 import { ComposeCheckReport } from './ComposeCheckReport'
 import { UndeclaredNetworkFix } from './UndeclaredNetworkFix'
@@ -93,6 +93,9 @@ export function ComposePreviewPanel({
         yaml={composeYaml}
         onChange={onComposeChange}
       />
+      {data.findings?.length ? (
+        <DoctorFindings findings={data.findings} />
+      ) : null}
       {data.needs_root ? (
         <Alert>
           <ShieldAlertGlassIcon className="text-tone-warning" size="1.4em" />
@@ -134,6 +137,50 @@ export function ComposePreviewPanel({
         ))}
       </ul>
     </section>
+  )
+}
+
+function DoctorFindings({ findings }: { findings: ComposeFinding[] }) {
+  const { t } = useTranslation('compose')
+  return (
+    <div className="space-y-2">
+      <h4 className="text-xs font-medium text-foreground">
+        {t('preview.doctor.title')}
+      </h4>
+      <ul className="space-y-2">
+        {findings.map((f) => (
+          <li
+            key={`${f.code}:${f.service ?? ''}:${f.message}`}
+            className="space-y-1 rounded-md bg-muted/40 p-2 text-xs"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={f.blocking ? 'warning' : 'muted'}>{f.code}</Badge>
+              {f.service ? (
+                <span className="font-medium text-foreground">{f.service}</span>
+              ) : null}
+              {f.blocking ? (
+                <span className="text-destructive">
+                  {t('preview.doctor.blocking')}
+                </span>
+              ) : null}
+            </div>
+            <p className="text-muted-foreground">{f.message}</p>
+            {f.fixes?.length ? (
+              <div className="flex flex-wrap items-center gap-1 text-muted-foreground">
+                <span>{t('preview.doctor.fixes')}:</span>
+                {f.fixes.map((fix) => (
+                  <Badge key={fix.id} variant="outline">
+                    {t(`preview.doctor.fix.${fix.id}`, {
+                      defaultValue: fix.label,
+                    })}
+                  </Badge>
+                ))}
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

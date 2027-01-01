@@ -10,7 +10,7 @@ import (
 )
 
 type scanVEXInput struct {
-	App     string `json:"app" jsonschema:"app name"`
+	App     string `json:"app"`
 	Status  string `json:"status,omitempty" jsonschema:"affected (default) or not_affected"`
 	Product string `json:"product,omitempty" jsonschema:"package URL your scanner uses for the image"`
 }

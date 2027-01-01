@@ -77,7 +77,12 @@
     "copy": "Copier le lien",
     "tokenNote": "Ce lien contient un jeton d'accès. Ne le partagez qu'avec des personnes de confiance.",
     "opened": "Ports ouverts dans cet onglet",
-    "linkShownOnce": "Le lien a été affiché une fois. Ouvrez à nouveau le port pour en obtenir un autre."
+    "linkShownOnce": "Le lien a été affiché une fois. Ouvrez à nouveau le port pour en obtenir un autre.",
+    "closeAction": "Fermer",
+    "closeLabel": "Fermer le port {{port}}",
+    "closeTitle": "Fermer le port",
+    "closeBody": "Le lien vers le port {{port}} cessera de fonctionner.",
+    "closeConfirm": "Fermer le port"
   },
   "delete": {
     "label": "Supprimer {{name}}",
@@ -206,7 +211,9 @@
     "deleteTitle": "Supprimer cet instantané ?",
     "which": "Instantané {{name}}",
     "kept": "Les box créées à partir de lui sont conservées.",
-    "deleteConfirm": "Supprimer l'instantané"
+    "deleteConfirm": "Supprimer l'instantané",
+    "elsewhereTitle": "Démarrer une box depuis ce snapshot ?",
+    "elsewhere": "Levelrail ne peut pas confirmer que ce snapshot provient d'une box qu'il a créée. Ses disques peuvent contenir les données de quelqu'un d'autre."
   },
   "copy": {
     "saveTitle": "Enregistrer un instantané de {{name}}",

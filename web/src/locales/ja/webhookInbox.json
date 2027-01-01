@@ -1,0 +1,67 @@
+{
+  "title": "Webhook 受信箱",
+  "description": "このアプリ宛ての署名付き Webhook を受け取り、保存して再送できます。",
+  "empty": {
+    "title": "受信フックはまだありません",
+    "turnOn": "受信箱は初期状態でオフです。先にインスタンス管理者が webhook_inbox.enabled 設定をオンにする必要があります。",
+    "url": "送信元は、アプリのアドレスではなく、フック作成時に表示される受信 URL を使う必要があります。"
+  },
+  "mode": {
+    "github": "GitHub 署名",
+    "timestamped": "タイムスタンプ付き署名",
+    "stripe": "Stripe 署名",
+    "slack": "Slack 署名",
+    "gitlab": "GitLab 署名トークン",
+    "standard-webhooks": "Standard Webhooks"
+  },
+  "disabled": "無効",
+  "disable": "無効にする",
+  "enable": "有効にする",
+  "delete": "削除",
+  "cancel": "キャンセル",
+  "failed": "受信箱の変更に失敗しました",
+  "deleteTitle": "{{name}} を削除しますか？",
+  "deleteDescription": "URL は使えなくなり、保存された Webhook も削除されます。",
+  "replayTitle": "この Webhook を再送しますか？",
+  "replayDescription": "{{app}} がもう一度受け取り、最初の処理を繰り返す可能性があります。",
+  "create": {
+    "open": "受信フックを追加",
+    "title": "受信フックを追加",
+    "subtitle": "フックごとに専用の URL と署名シークレットがあります。",
+    "name": "名前",
+    "nameHint": "小文字、数字、ハイフン",
+    "mode": "署名の種類",
+    "targetPath": "アプリ側のパス",
+    "secret": "署名シークレット",
+    "secretHint": "生成された値をそのまま使うか、送信元の値を貼り付けてください。Stripe、Slack、GitLab は独自の値を発行します。Stripe は URL の登録後に表示するため、仮の値を入力して後で変更してください。",
+    "submit": "フックを作成"
+  },
+  "created": {
+    "title": "今すぐコピーしてください",
+    "subtitle": "表示されるのは一度だけです。送信元はこの受信 URL を使う必要があります。",
+    "url": "受信 URL",
+    "secret": "署名シークレット",
+    "copy": "{{what}}をコピー",
+    "done": "完了"
+  },
+  "deliveries": {
+    "show": "配信履歴",
+    "empty": "Webhook はまだ届いていません。",
+    "attempts": "試行回数: {{count}}",
+    "view": "表示",
+    "replay": "再送",
+    "sent": "Webhook をアプリに送信しました",
+    "replayFailed": "再送に失敗しました"
+  },
+  "payload": {
+    "title": "保存された Webhook",
+    "subtitle": "機密値はマスクされています。",
+    "binary": "バイナリ本文のため表示できません。"
+  },
+  "secret": {
+    "change": "シークレットを変更",
+    "title": "{{name}} の新しいシークレット",
+    "subtitle": "古いシークレットはすぐに無効になります。",
+    "submit": "シークレットを保存"
+  }
+}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/compose"
@@ -55,6 +56,8 @@ type composePreviewResponse struct {
 	Verdict   string               `json:"verdict"`
 	Items     []composeVerdictItem `json:"items,omitempty"`
 	NextSteps []composeNextStep    `json:"next_steps,omitempty"`
+	// Findings are the compose doctor's problems with their fix options.
+	Findings []compose.Finding `json:"findings,omitempty"`
 }
 
 // handlePreviewCompose handles POST /api/v1/compose/preview: parses and
@@ -100,11 +103,34 @@ func (rt *Router) handlePreviewCompose(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+// doctorFindings drops findings of services the selected profiles skip. A file
+// the doctor cannot read has none; the parse errors already explain it.
+func doctorFindings(body []byte, skipped []string) []compose.Finding {
+	report, err := compose.Diagnose(body)
+	if err != nil {
+		return nil
+	}
+	return slices.DeleteFunc(report.Findings, func(f compose.Finding) bool { return slices.Contains(skipped, f.Service) })
+}
+
+// withoutRepeatedWarnings removes warnings and warning notices that say what a finding already says.
+func withoutRepeatedWarnings(out composePreviewResponse) composePreviewResponse {
+	repeats := func(msg string) bool {
+		return slices.ContainsFunc(out.Findings, func(f compose.Finding) bool {
+			return strings.Contains(msg, f.Message) && (f.Service == "" || strings.Contains(msg, strconv.Quote(f.Service)))
+		})
+	}
+	out.Warnings = slices.DeleteFunc(out.Warnings, repeats)
+	out.Notices = slices.DeleteFunc(out.Notices, func(n composeNoticeResult) bool { return repeats(n.Message) })
+	return out
+}
+
 func previewCompose(body []byte, profiles []string, existing bool) composePreviewResponse {
 	out := composePreviewResponse{Services: []composePreviewService{}}
 	f, err := compose.Parse(body)
 	if err != nil {
 		out.Errors = []string{err.Error()}
+		out.Findings = doctorFindings(body, nil)
 		return out
 	}
 	f.TolerateUndeclaredNetworks = existing
@@ -133,7 +159,8 @@ func previewCompose(body []byte, profiles []string, existing bool) composePrevie
 		out.Warnings = translationWarnings(body, profiles, existing)
 	}
 	out.Valid = len(out.Errors) == 0
-	return out
+	out.Findings = doctorFindings(body, out.Skipped)
+	return withoutRepeatedWarnings(out)
 }
 
 // previewModelUses leaves out services the selected profiles skip.

@@ -118,7 +118,7 @@ func TestSandboxLostRepliesAreAuditedAfterTheCallerLeaves(t *testing.T) {
 			_, _ = w.Write([]byte(`{"login":"dana"}`))
 		case r.Method == http.MethodGet:
 			_, _ = w.Write([]byte(`{"id":"a","state":"running","metadata":{"managed_by":"levelrail"}}`))
-		case r.Method == http.MethodDelete:
+		case r.Method == http.MethodDelete && !strings.Contains(r.URL.Path, "/ports/"):
 			_, _ = w.Write([]byte(`{}`))
 		default:
 			leave()
@@ -151,6 +151,16 @@ func TestSandboxLostRepliesAreAuditedAfterTheCallerLeaves(t *testing.T) {
 			t.Fatalf("%s = %d %s", path, rec.Code, rec.Body)
 		}
 	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	leave = cancel
+	req := httptest.NewRequestWithContext(ctx, http.MethodDelete, base+"ports/8080", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadGateway {
+		t.Fatalf("unexpose = %d %s", rec.Code, rec.Body)
+	}
 	entries, err := db.ListAuditEntries(context.Background(), 20, nil, store.AuditEntryFilter{})
 	if err != nil {
 		t.Fatal(err)
@@ -162,7 +172,8 @@ func TestSandboxLostRepliesAreAuditedAfterTheCallerLeaves(t *testing.T) {
 		}
 		got[e.Action] += e.Detail
 	}
-	if !strings.Contains(got["sandbox.box.exec"], `"failed":true`) || !strings.Contains(got["sandbox.box.expose"], `"unconfirmed":true`) {
+	if !strings.Contains(got["sandbox.box.exec"], `"failed":true`) || !strings.Contains(got["sandbox.box.expose"], `"unconfirmed":true`) ||
+		!strings.Contains(got["sandbox.box.unexpose"], `"unconfirmed":true`) {
 		t.Fatalf("attempts not audited: %+v", entries)
 	}
 }

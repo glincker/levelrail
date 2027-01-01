@@ -159,9 +159,23 @@ func (h *Health) Validate(service string) error {
 		if err == nil {
 			err = cfg.Validate()
 		}
+		if err == nil {
+			err = ValidateProbePort(pr.probe.Port, len(pr.probe.Exec) > 0)
+		}
 		if err != nil {
 			return fmt.Errorf("spec: service %q: health.%s: %w", service, pr.name, err)
 		}
+	}
+	return nil
+}
+
+// ValidateProbePort checks a probe's own port, 0 meaning the service port.
+func ValidateProbePort(port int, exec bool) error {
+	switch {
+	case port < 0 || port > 65535:
+		return fmt.Errorf("port: %d is not between 1 and 65535", port)
+	case port != 0 && exec:
+		return fmt.Errorf("port: only an http or tcp check has a port, not a command")
 	}
 	return nil
 }

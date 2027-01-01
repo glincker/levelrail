@@ -81,6 +81,7 @@
     "sleep": "空闲时休眠",
     "startAfter": "启动顺序",
     "identity": "工作负载身份",
+    "webhookInbox": "Webhook 收件箱",
     "devices": "设备",
     "startCommand": "启动命令",
     "publishedPorts": "发布端口",

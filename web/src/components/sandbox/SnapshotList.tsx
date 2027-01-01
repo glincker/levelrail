@@ -7,6 +7,7 @@ import { formatBytes } from '@/lib/format'
 import { formatDateTime } from '@/lib/formatDate'
 import {
   useDeleteSnapshot,
+  useInstaboxBoxes,
   useInstaboxSnapshots,
   type InstaboxBox,
   type InstaboxSnapshot,
@@ -28,9 +29,22 @@ export function SnapshotList({
   const t = useUntypedNamespaceT('instabox')
   const list = useInstaboxSnapshots(account)
   const remove = useDeleteSnapshot(account)
-  const [source, setSource] = useState<InstaboxSnapshot | null>(null)
+  const boxes = useInstaboxBoxes(account)
+  const [source, setSource] = useState<{
+    snapshot: InstaboxSnapshot
+    confirm: boolean
+  } | null>(null)
+  const [asking, setAsking] = useState<InstaboxSnapshot | null>(null)
   const [doomed, setDoomed] = useState<InstaboxSnapshot | null>(null)
   const snapshots = list.data ?? []
+  // Ask first unless the source box is listed as one of ours.
+  const start = (snapshot: InstaboxSnapshot) => {
+    const ours = boxes.data?.boxes.some(
+      (b) => b.id === snapshot.source_box_id && b.managed,
+    )
+    if (ours) setSource({ snapshot, confirm: false })
+    else setAsking(snapshot)
+  }
   const closeDelete = () => {
     setDoomed(null)
     remove.reset()
@@ -82,7 +96,7 @@ export function SnapshotList({
                 variant="outline"
                 disabled={!canWrite || snapshot.status === 'pending'}
                 onClick={() => {
-                  setSource(snapshot)
+                  start(snapshot)
                 }}
               >
                 <PlusGlassIcon aria-hidden="true" />
@@ -124,11 +138,32 @@ export function SnapshotList({
           if (doomed) remove.mutate(doomed.id, { onSuccess: closeDelete })
         }}
       />
+      <ConfirmDialog
+        open={asking !== null}
+        onOpenChange={(open) => {
+          if (!open) setAsking(null)
+        }}
+        tone="destructive"
+        title={t('snapshots.elsewhereTitle')}
+        consequences={
+          asking
+            ? [
+                t('snapshots.which', { name: asking.name }),
+                t('snapshots.elsewhere'),
+              ]
+            : []
+        }
+        confirmLabel={t('snapshots.newBox')}
+        onConfirm={() => {
+          if (asking) setSource({ snapshot: asking, confirm: true })
+          setAsking(null)
+        }}
+      />
       <Suspense fallback={null}>
         {source ? (
           <CopyBoxDialog
             account={account}
-            source={{ mode: 'restore', snapshot: source }}
+            source={{ mode: 'restore', ...source }}
             onMade={onMade}
             onClose={() => {
               setSource(null)

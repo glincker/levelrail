@@ -95,6 +95,9 @@ export const SETTING_CARDS: Record<SettingsCardKey, Card> = {
   appExpiry: byName(
     async () => (await import('../AppExpiryCard')).AppExpiryCard,
   ),
+  webhookInbox: byName(
+    async () => (await import('../WebhookInboxCard')).WebhookInboxCard,
+  ),
   devices: byName(
     async () => (await import('../AppDevicesCard')).AppDevicesCard,
   ),

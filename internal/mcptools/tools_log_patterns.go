@@ -9,7 +9,7 @@ import (
 )
 
 type newLogPatternsInput struct {
-	App string `json:"app" jsonschema:"app name"`
+	App string `json:"app"`
 }
 
 func registerLogPatternTools(server *mcp.Server, client *apiclient.Client) {

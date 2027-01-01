@@ -70,17 +70,31 @@ export function ThemeCards({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
 
   const onKeyDown = (e: KeyboardEvent, index: number) => {
-    const step =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? -1
-          : 0
-    if (step === 0) return
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
+    let next: number
+    switch (e.key) {
+      case 'Home':
+        next = 0
+        break
+      case 'End':
+        next = ORDER.length - 1
+        break
+      case 'ArrowRight':
+      case 'ArrowLeft':
+      case 'ArrowUp':
+      case 'ArrowDown': {
+        const forward =
+          e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
+        next = (index + (forward ? 1 : -1) + ORDER.length) % ORDER.length
+        break
+      }
+      default:
+        return
+    }
     e.preventDefault()
-    const next = (index + step + ORDER.length) % ORDER.length
     const target = ORDER[next]
-    if (target) onChange(target)
+    if (target && target !== value) onChange(target)
     refs.current[next]?.focus()
   }
 
@@ -88,7 +102,7 @@ export function ThemeCards({
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      className="grid grid-cols-2 gap-2 @lg/themes:grid-cols-4"
     >
       {ORDER.map((v, i) => {
         const selected = v === value
@@ -109,7 +123,7 @@ export function ThemeCards({
           >
             {selected ? <LiftCheck className="top-1.5 right-1.5" /> : null}
             <Thumb value={v} />
-            <span className="px-0.5">
+            <span className="min-w-0 px-0.5 wrap-anywhere">
               <span className="block text-sm font-medium">
                 {t(`appearancePage.hub.theme.${v}`)}
               </span>

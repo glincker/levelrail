@@ -68,7 +68,8 @@ func (rt *Router) advisorAutoPolicy(ctx context.Context) (resourceadvisor.AutoPo
 // and no earlier change still awaits its health check.
 func (rt *Router) StartAdvisorAutoApply(ctx context.Context) {
 	footprint.Schedule(ctx, "resource advisor auto apply", advisorAutoInterval, rt.logger, func(ctx context.Context) error {
-		return rt.advisorAutoTick(ctx, time.Now())
+		now := time.Now()
+		return errors.Join(rt.squeezeRevertOnOOM(ctx, now), rt.advisorAutoTick(ctx, now))
 	})
 }
 

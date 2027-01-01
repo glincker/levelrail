@@ -994,5 +994,10 @@
     },
     "count_one": "1 Problem zu beheben",
     "count_other": "{{count}} Probleme zu beheben"
+  },
+  "releaseNotify": {
+    "title": "Benachrichtigungen zu neuen Versionen",
+    "description": "Für jede neue Version eine Nachricht senden.",
+    "noChannels": "Noch keine serverweiten Benachrichtigungskanäle."
   }
 }

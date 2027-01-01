@@ -9,6 +9,7 @@ import { SleepHistoryCard } from '../SleepHistoryCard'
 import { AppSleepHero } from './AppSleepHero'
 import { SleepActivityStrip } from './SleepActivityStrip'
 import { SleepIssues } from './SleepIssues'
+import { WakeAheadCard } from './WakeAheadCard'
 
 const AppSleepCard = lazy(() =>
   import('../AppSleepCard').then((m) => ({ default: m.AppSleepCard })),
@@ -76,6 +77,7 @@ export function SleepPage({ appName }: Readonly<{ appName: string }>) {
         </section>
       ) : null}
       <SleepHistoryCard appName={appName} hideWhenOff />
+      <WakeAheadCard appName={appName} />
       <SettingSheet
         open={panel === SLEEP_PANEL}
         onClose={close}

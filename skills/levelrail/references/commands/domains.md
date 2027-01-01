@@ -271,6 +271,7 @@ Usage:
 NAME is digitalocean, hetzner or azure. DigitalOcean and Hetzner take an API
 token. Azure takes a JSON file with tenant_id, client_id, client_secret,
 subscription_id and resource_group (the DNS Zone Contributor role is enough).
+Use --credential-file - to read it from stdin.
 Connects records, automatic records on domain add and ACME DNS-01 wildcards.
 Cloudflare, Route53 and Google Cloud DNS take precedence if enabled.
 ```

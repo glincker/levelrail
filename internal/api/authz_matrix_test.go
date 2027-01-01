@@ -114,6 +114,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"GET /api/v1/hooks/calendar/{token}":             "authenticated by a revocable per-user link token (only its sha256 is stored, uniform 404), off until created, shows only what that user can read now, rate limited",
 	"GET /api/v1/hooks/pipeline-status/{token}":      "authenticated by an expiring, revocable status link token (only its sha256 is stored, uniform 404), off by default, one run status only",
 	"POST /api/v1/hooks/pipeline/{id}/{token}":       "authenticated by the per-pipeline secret URL token (sha256 compared in constant time, uniform 404 on any mismatch), optionally plus a body HMAC, rate limited",
+	"POST /api/v1/hooks/inbox/{id}/{token}":          "authenticated by the per-hook secret URL token (sha256 compared in constant time, uniform 404 on any mismatch) and a required body signature, off by default, rate limited per IP and hook",
 	"POST /api/v1/ci/oidc-exchange":                  "authenticated by a CI provider OIDC identity token (signature, issuer, audience and expiry verified) that must match a per-app trust, rate limited",
 	"POST /api/v1/ci/stack-oidc-exchange":            "authenticated by a CI provider OIDC identity token (signature, issuer, audience and expiry verified) that must match a per-stack trust, rate limited, mints a token confined to that stack",
 	"POST /api/v1/hooks/deploy/{id}/{token}":         "authenticated by the per-hook secret token in the path (hash compared in constant time); any mismatch answers a uniform 404",

@@ -77,7 +77,12 @@
     "copy": "Copiar link",
     "tokenNote": "Este link contém um token de acesso. Compartilhe apenas com pessoas de confiança.",
     "opened": "Portas abertas nesta aba",
-    "linkShownOnce": "O link foi mostrado uma vez. Abra a porta novamente para obter outro."
+    "linkShownOnce": "O link foi mostrado uma vez. Abra a porta novamente para obter outro.",
+    "closeAction": "Fechar",
+    "closeLabel": "Fechar a porta {{port}}",
+    "closeTitle": "Fechar porta",
+    "closeBody": "O link para a porta {{port}} deixará de funcionar.",
+    "closeConfirm": "Fechar porta"
   },
   "delete": {
     "label": "Excluir {{name}}",
@@ -206,7 +211,9 @@
     "deleteTitle": "Excluir este snapshot?",
     "which": "Snapshot {{name}}",
     "kept": "As caixas criadas a partir dele são mantidas.",
-    "deleteConfirm": "Excluir snapshot"
+    "deleteConfirm": "Excluir snapshot",
+    "elsewhereTitle": "Iniciar uma box a partir deste snapshot?",
+    "elsewhere": "O Levelrail não consegue confirmar que este snapshot vem de uma box criada por ele. Os discos podem conter dados de outra pessoa."
   },
   "copy": {
     "saveTitle": "Salvar um snapshot de {{name}}",

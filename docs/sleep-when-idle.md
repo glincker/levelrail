@@ -453,6 +453,11 @@ recorded as a `wake_failed` event with the reason, shown as a `last_wake_failed`
 warning, and cleared by the next successful wake. It does not retry in a loop:
 the next attempt is the next connection.
 
+## Related reports
+
+- [Wake ahead report](/wake-ahead): whether visits repeat at the same times. Its settings are the `APP_WAKE_AHEAD_*` variables in [environment variables](/environment-variables#wake-ahead-report).
+- [Reclaimable memory report](/reclaimable-memory): which idle apps could give memory back.
+
 <span id="cli" />
 
 ## More CLI commands

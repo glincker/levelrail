@@ -1,0 +1,25 @@
+{
+  "title": "Was sich seit dem letzten Funktionieren geändert hat",
+  "basis": {
+    "health_record": "Änderungen seit dem letzten fehlerfreien Zustand, {{at}}.",
+    "last_successful_deploy": "Der Zustand wird nicht aufgezeichnet, daher beginnt die Liste beim letzten erfolgreichen Deploy, {{at}}.",
+    "not_recorded": "Weder ein fehlerfreier Zeitpunkt noch ein erfolgreicher Deploy ist erfasst, daher werden alle erfassten Änderungen gezeigt."
+  },
+  "empty": "Keine Änderungen erfasst.",
+  "times_one": "{{count}} Mal",
+  "times_other": "{{count}} Mal",
+  "note": {
+    "not_recorded": "{{source}}: nicht aufgezeichnet.",
+    "trimmed": "{{source}}: der Verlauf reicht nicht so weit zurück.",
+    "not_permitted": "{{source}}: durch Ihre Berechtigungen ganz oder teilweise ausgeblendet."
+  },
+  "source": {
+    "deploys": "Deploys",
+    "app_events": "App-Ereignisse",
+    "env_changes": "Env-Änderungen",
+    "restarts": "Neustarts",
+    "database_changes": "Datenbankänderungen",
+    "domain_audit": "Domain-Änderungen",
+    "entries": "Einträge"
+  }
+}

@@ -81,7 +81,20 @@
     "healthcheck": "Health check: {{command}}",
     "build": "build from source (not supported here, use a git deploy)",
     "loadFailed": "Could not check the file: {{message}}",
-    "sourceLine": "Line {{line}} of your file:"
+    "sourceLine": "Line {{line}} of your file:",
+    "doctor": {
+      "title": "Compose doctor",
+      "blocking": "blocks deploy",
+      "fixes": "Fix options",
+      "fix": {
+        "use_image": "Use a prebuilt image",
+        "deploy_from_git": "Deploy from a git repository so the image can be built",
+        "add_image": "Add an image",
+        "use_named_volume": "Use a named volume",
+        "remove_mount": "Remove the mount",
+        "remove_key": "Remove the setting"
+      }
+    }
   },
   "install": {
     "title": "Install",

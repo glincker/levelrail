@@ -323,10 +323,16 @@ func (s *Service) CreateBox(ctx context.Context, account, name, template string,
 	return s.create(ctx, account, CreateSpec{Name: name, TemplateID: template, TTLSeconds: ttl}, defaultTTL, maxBoxes)
 }
 
-// CreateBoxFromSnapshot is CreateBox starting from a snapshot.
-func (s *Service) CreateBoxFromSnapshot(ctx context.Context, account, name, snapshot string, ttl, defaultTTL, maxBoxes int) (Box, error) {
+// CreateBoxFromSnapshot is CreateBox starting from a snapshot. The snapshot's source box must still
+// be one of ours, or confirm repeats the snapshot id.
+func (s *Service) CreateBoxFromSnapshot(ctx context.Context, account, name, snapshot string, ttl, defaultTTL, maxBoxes int, confirm string) (Box, error) {
 	if !boxIDPattern.MatchString(snapshot) {
 		return Box{}, fmt.Errorf("%w: malformed snapshot id", ErrInvalid)
+	}
+	if confirm != snapshot {
+		if err := s.ownedSnapshot(ctx, account, snapshot); err != nil {
+			return Box{}, err
+		}
 	}
 	return s.create(ctx, account, CreateSpec{Name: name, SnapshotID: snapshot, TTLSeconds: ttl}, defaultTTL, maxBoxes)
 }
@@ -446,6 +452,19 @@ func (s *Service) DeleteSnapshot(ctx context.Context, account, snapshot, confirm
 	return p.DeleteSnapshot(ctx, snapshot)
 }
 
+// notSentError marks a failed pre-check: the change itself never reached the provider.
+type notSentError struct{ err error }
+
+func (e notSentError) Error() string { return e.err.Error() }
+
+func (e notSentError) Unwrap() error { return e.err }
+
+// Unconfirmed reports whether a change was sent and got no usable answer, so it may have happened.
+func Unconfirmed(err error) bool {
+	var notSent notSentError
+	return errors.Is(err, ErrUnreachable) && !errors.As(err, &notSent)
+}
+
 // owned returns the provider once the box is one of ours, or confirm repeats its id.
 func (s *Service) owned(ctx context.Context, account, box, confirm string) (Provider, error) {
 	if !boxIDPattern.MatchString(box) {
@@ -457,12 +476,41 @@ func (s *Service) owned(ctx context.Context, account, box, confirm string) (Prov
 	}
 	b, err := p.Get(ctx, box)
 	if err != nil {
-		return nil, err
+		return nil, notSentError{err}
 	}
 	if !b.Managed && confirm != box {
 		return nil, ErrNotOurs
 	}
 	return p, nil
+}
+
+// ownedSnapshot fails unless the snapshot names a source box that is one of ours.
+func (s *Service) ownedSnapshot(ctx context.Context, account, snapshot string) error {
+	p, err := s.provider(ctx, account)
+	if err != nil {
+		return err
+	}
+	list, err := p.Snapshots(ctx)
+	if err != nil {
+		return err
+	}
+	for _, snap := range list {
+		if snap.ID != snapshot || !boxIDPattern.MatchString(snap.SourceBoxID) {
+			continue
+		}
+		b, err := p.Get(ctx, snap.SourceBoxID)
+		if errors.Is(err, ErrNotFound) {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		if b.Managed {
+			return nil
+		}
+		break
+	}
+	return ErrSnapshotNotOurs
 }
 
 // Exec runs a command in a box, at most maxRunning at once on one account.
@@ -522,6 +570,18 @@ func closePort(ctx context.Context, p Provider, box string, port int) error {
 	undo, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupBudget)
 	defer cancel()
 	return p.ClosePort(undo, box, port)
+}
+
+// ClosePort stops publishing a port of a box.
+func (s *Service) ClosePort(ctx context.Context, account, box string, port int, confirm string) error {
+	if port < 1 || port > 65535 {
+		return fmt.Errorf("%w: port must be from 1 to 65535", ErrInvalid)
+	}
+	p, err := s.owned(ctx, account, box, confirm)
+	if err != nil {
+		return err
+	}
+	return p.ClosePort(ctx, box, port)
 }
 
 // DeleteBox deletes a box.

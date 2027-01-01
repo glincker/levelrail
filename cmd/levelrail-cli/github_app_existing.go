@@ -84,6 +84,13 @@ func readGitHubAppKey(path string, stdin io.Reader, lookupEnv func(string) (stri
 		}
 	}
 	src := stdin
+	if path == "-" && lockStdinIsTTY(stdin) {
+		typed, err := readStdinSecret(stdin, true)
+		if err != nil {
+			return "", newValidationError("cannot read the private key")
+		}
+		src = strings.NewReader(typed)
+	}
 	if path != "-" {
 		f, err := os.Open(path) //nolint:gosec // the operator names their own key file
 		if err != nil {

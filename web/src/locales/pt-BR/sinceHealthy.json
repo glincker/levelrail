@@ -1,0 +1,26 @@
+{
+  "title": "O que mudou desde a última vez que funcionou",
+  "basis": {
+    "health_record": "Mudanças desde a última vez que esteve saudável, {{at}}.",
+    "last_successful_deploy": "A saúde não é registrada, então a lista começa no último deploy bem-sucedido, {{at}}.",
+    "not_recorded": "Não há registro de um momento saudável nem de um deploy bem-sucedido, então todas as mudanças registradas são mostradas."
+  },
+  "empty": "Nenhuma mudança registrada.",
+  "times_one": "{{count}} vez",
+  "times_many": "{{count}} vezes",
+  "times_other": "{{count}} vezes",
+  "note": {
+    "not_recorded": "{{source}}: não registrado.",
+    "trimmed": "{{source}}: o histórico não vai tão longe.",
+    "not_permitted": "{{source}}: oculto total ou parcialmente pelas suas permissões."
+  },
+  "source": {
+    "deploys": "Deploys",
+    "app_events": "Eventos do app",
+    "env_changes": "Mudanças de variáveis",
+    "restarts": "Reinícios",
+    "database_changes": "Mudanças em bancos de dados",
+    "domain_audit": "Mudanças de domínios",
+    "entries": "Entradas"
+  }
+}

@@ -82,6 +82,7 @@
     "sleep": "Suspender sin actividad",
     "startAfter": "Iniciar después de",
     "identity": "Identidad de carga de trabajo",
+    "webhookInbox": "Bandeja de webhooks",
     "devices": "Dispositivos",
     "startCommand": "Comando de inicio",
     "publishedPorts": "Puertos publicados",

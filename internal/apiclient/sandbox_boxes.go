@@ -162,6 +162,11 @@ func (c *Client) ExecSandboxBox(ctx context.Context, account, box, command strin
 	return out, err
 }
 
+// CloseSandboxPort stops publishing a port of a box.
+func (c *Client) CloseSandboxPort(ctx context.Context, account, box string, port int, confirm string) error {
+	return c.del(ctx, sandboxBoxPath(account, box, "/ports/"+strconv.Itoa(port), confirm))
+}
+
 // ExposeSandboxPort publishes a port; an empty access is private.
 func (c *Client) ExposeSandboxPort(ctx context.Context, account, box string, port int, access, confirm string) (SandboxPort, error) {
 	var out SandboxPort
@@ -227,8 +232,14 @@ type SandboxSnapshots struct {
 
 // CreateSandboxBoxFromSnapshot creates a box from a snapshot; a zero ttl uses the server default.
 func (c *Client) CreateSandboxBoxFromSnapshot(ctx context.Context, account, name, snapshotID string, ttlSeconds int) (SandboxBox, error) {
+	return c.CreateSandboxBoxFromConfirmedSnapshot(ctx, account, name, snapshotID, ttlSeconds, "")
+}
+
+// CreateSandboxBoxFromConfirmedSnapshot also sends confirm, the snapshot id, which the server
+// needs unless the snapshot's source box is one of ours.
+func (c *Client) CreateSandboxBoxFromConfirmedSnapshot(ctx context.Context, account, name, snapshotID string, ttlSeconds int, confirm string) (SandboxBox, error) {
 	var out SandboxBox
-	err := c.do(ctx, http.MethodPost, sandboxBoxPath(account, "", "", ""), map[string]any{"name": name, "snapshot_id": snapshotID, "ttl_seconds": ttlSeconds}, &out)
+	err := c.do(ctx, http.MethodPost, sandboxBoxPath(account, "", "", confirm), map[string]any{"name": name, "snapshot_id": snapshotID, "ttl_seconds": ttlSeconds}, &out)
 	return out, err
 }
 

@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -48,6 +49,9 @@ func validateHealth(h *store.ServiceHealth) error {
 			continue
 		}
 		if err := p.probe.ProbeConfig().Validate(); err != nil {
+			return fmt.Errorf("health.%s: %w", p.name, err)
+		}
+		if err := spec.ValidateProbePort(p.probe.Port, len(p.probe.Exec) > 0); err != nil {
 			return fmt.Errorf("health.%s: %w", p.name, err)
 		}
 	}

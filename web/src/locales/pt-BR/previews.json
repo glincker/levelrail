@@ -4,8 +4,21 @@
     "title": "Repetir contra o PR #{{number}}",
     "description": "Envia as requisições GET capturadas ao app em produção e à prévia, sem o login do visitante. Inicie antes uma captura no app.",
     "run": "Comparar",
-    "summary": "{{differs}} de {{total}} requisições diferem",
-    "row": "Produção {{live}} em {{liveMs}} ms, prévia {{preview}} em {{previewMs}} ms"
+    "summary": "{{replayed}} repetidas, {{differs}} diferem, de {{eligible}} elegíveis",
+    "row": "Produção {{live}} em {{liveMs}} ms, prévia {{preview}} em {{previewMs}} ms",
+    "coverage": "{{captured}} capturadas, {{compared}} comparadas, {{refused}} recusadas por ambos, {{slower}} mais lentas",
+    "verdict": {
+      "same": "Mesmo comportamento nas requisições comparadas",
+      "different": "A prévia se comporta de forma diferente",
+      "inconclusive": "Inconclusivo: nada provou que são iguais"
+    },
+    "reason": {
+      "status": "O status difere",
+      "shape": "A estrutura JSON difere",
+      "content_type": "O tipo de conteúdo difere",
+      "new_release_no_answer": "A prévia não respondeu"
+    },
+    "notCompared": "Não comparada"
   },
   "reset": {
     "button": "Redefinir dados",

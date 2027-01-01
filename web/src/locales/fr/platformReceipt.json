@@ -1,0 +1,16 @@
+{
+  "title": "Ce que la plateforme a fait (7 derniers jours)",
+  "notMeasured": "non mesuré",
+  "atLeast": "Au moins {{value}}",
+  "gibHours": "{{value}} Gio-heures",
+  "idleSleeps": "Mises en veille pour inactivité",
+  "asleep": "Temps en veille",
+  "memory": "Mémoire libérée pendant la veille",
+  "wakes": "Réveils à la demande",
+  "wakeTime": "Temps de réveil (p95)",
+  "unhealthyRestarts": "Redémarrages après échec des contrôles de santé",
+  "stoppedRestarts": "Redémarrages de conteneurs arrêtés",
+  "rollbacks": "Restaurations automatiques de version",
+  "proven": "Sauvegardes prouvées par restauration",
+  "requests": "Requêtes servies au réveil"
+}

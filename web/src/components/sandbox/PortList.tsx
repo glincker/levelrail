@@ -1,10 +1,28 @@
+import { useState } from 'react'
+import { XGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Badge } from '@/components/ui/badge'
-import { useOpenedPorts } from '../../queries/instabox'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { useClosePort, useOpenedPorts } from '../../queries/instabox'
 
-export function PortList({ account, box }: { account: string; box: string }) {
+export function PortList({
+  account,
+  box,
+  canWrite,
+}: {
+  account: string
+  box: string
+  canWrite: boolean
+}) {
   const t = useUntypedNamespaceT('instabox')
   const ports = useOpenedPorts(account, box)
+  const close = useClosePort(account, box)
+  const [doomed, setDoomed] = useState<number | null>(null)
+  const dismiss = () => {
+    setDoomed(null)
+    close.reset()
+  }
   if (!ports?.length) return null
   return (
     <div className="space-y-2">
@@ -30,9 +48,40 @@ export function PortList({ account, box }: { account: string; box: string }) {
                 {t('port.linkShownOnce')}
               </span>
             )}
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              className="ml-auto"
+              disabled={!canWrite}
+              aria-label={t('port.closeLabel', { port: p.port })}
+              onClick={() => {
+                setDoomed(p.port)
+              }}
+            >
+              <XGlassIcon aria-hidden="true" />
+              {t('port.closeAction')}
+            </Button>
           </li>
         ))}
       </ul>
+      <ConfirmDialog
+        open={doomed !== null}
+        onOpenChange={(open) => {
+          if (!open) dismiss()
+        }}
+        tone="destructive"
+        title={t('port.closeTitle')}
+        consequences={
+          doomed === null ? [] : [t('port.closeBody', { port: doomed })]
+        }
+        confirmLabel={t('port.closeConfirm')}
+        pending={close.isPending}
+        error={close.error?.message}
+        onConfirm={() => {
+          if (doomed !== null) close.mutate(doomed, { onSuccess: dismiss })
+        }}
+      />
     </div>
   )
 }

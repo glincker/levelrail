@@ -556,7 +556,14 @@ export function SandboxWorkspace({
           <p role="status" className="sr-only">
             {progress || finished}
           </p>
-          {isNew ? null : <PortList account={account} box={target.id} />}
+          {isNew ? null : (
+            <PortList
+              key={target.id}
+              account={account}
+              box={target.id}
+              canWrite={canWrite}
+            />
+          )}
         </div>
       </div>
       <Suspense fallback={null}>

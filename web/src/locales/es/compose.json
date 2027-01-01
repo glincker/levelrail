@@ -81,7 +81,20 @@
     "healthcheck": "Comprobación de salud: {{command}}",
     "build": "compilar desde el código (no se admite aquí, usa un despliegue desde git)",
     "loadFailed": "No se pudo comprobar el archivo: {{message}}",
-    "sourceLine": "Línea {{line}} de tu archivo:"
+    "sourceLine": "Línea {{line}} de tu archivo:",
+    "doctor": {
+      "title": "Diagnóstico de Compose",
+      "blocking": "bloquea el despliegue",
+      "fixes": "Soluciones posibles",
+      "fix": {
+        "use_image": "Usar una imagen ya construida",
+        "deploy_from_git": "Desplegar desde un repositorio git para construir la imagen",
+        "add_image": "Añadir una imagen",
+        "use_named_volume": "Usar un volumen con nombre",
+        "remove_mount": "Quitar el montaje",
+        "remove_key": "Quitar el ajuste"
+      }
+    }
   },
   "install": {
     "title": "Instalar",

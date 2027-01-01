@@ -135,6 +135,8 @@ var Tools = map[string]Meta{
 	"replay_event_webhook_delivery":         {clsM, "webhooks", outb},
 	"get_app_sleep":                         {clsR, "apps", unt},
 	"set_app_sleep":                         {clsM, "apps", 0},
+	"get_database_sleep":                    {clsR, "databases", 0},
+	"set_database_sleep":                    {clsM, "databases", 0},
 	"clone_app":                             {clsM, "apps", 0},
 	"bulk_apps":                             {clsM, "apps", 0},
 	"bulk_delete_apps":                      {clsD, "apps", 0},
@@ -453,4 +455,6 @@ var Tools = map[string]Meta{
 	"retry_notification_delivery":           {clsM, "notifications", outb},
 	"list_default_alerts":                   {clsR, "alerts", 0},
 	"set_default_alert":                     {clsM, "alerts", 0},
+	"get_sandbox":                           {clsR, "sandboxes", sens | outb | unt},
+	"manage_sandbox":                        {clsD, "sandboxes", sens | outb | unt | wg},
 }

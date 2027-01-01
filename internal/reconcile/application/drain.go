@@ -24,6 +24,9 @@ type DrainTracker struct {
 	retired  map[string]map[string]time.Time
 	shrink   map[string]bool
 	steady   map[string]steadyRelease
+	parked   map[string]parkedRelease
+	prints   map[string]map[string]string
+	created  map[string]map[string]string
 }
 
 // steadyRelease is a release and since when it has been ready without a break.
@@ -284,7 +287,7 @@ func (c *Controller) retireStale(ctx context.Context, targets []string, desired 
 			c.recordGate(ctx, desired, "", deploysafety.PhaseDrain, deploysafety.StatusStarted, "",
 				fmt.Sprintf("previous release keeps serving in-flight requests for %s", cfg.DrainTimeout))
 		}
-		return c.removeContainers(ctx, due)
+		return c.retire(ctx, targets, desired, due)
 	}
 
 	hold := c.effectiveHold(ctx, cfg)
@@ -314,7 +317,7 @@ func (c *Controller) retireStale(ctx context.Context, targets []string, desired 
 			running++
 		}
 	}
-	err := c.removeContainers(ctx, due)
+	err := c.retire(ctx, targets, desired, due)
 	if err == nil && running > 0 && cfg.DrainTimeout > 0 {
 		c.recordGate(ctx, desired, "", deploysafety.PhaseDrain, deploysafety.StatusPassed, "",
 			fmt.Sprintf("stopped %d container(s) of the previous release after draining", running))

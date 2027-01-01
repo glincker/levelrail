@@ -63,6 +63,8 @@ func buildExplainTable() map[string]Explanation {
 			"Raise the limit with a systemd drop-in, using the command shown in the check.", "", KindManual),
 		ex("host_readiness", "A host kernel setting or the operating system release is below what heavy apps need.", "Search engines fail to start and file sync apps stop seeing changes.",
 			nextFixButton+"It raises only low kernel limits on the main server and shows the undo steps. Otherwise follow the command shown in the check.", "host.sysctl.raise", KindAuto),
+		ex("host_overcommit", "The kernel is set to refuse memory overcommit that Redis needs.", "Saving to disk and replication can fail when memory is low.",
+			nextFixButton+"It sets vm.overcommit_memory to 1 on the main server and shows the undo step. Otherwise follow the command shown in the check.", "host.overcommit.enable", KindAuto),
 		ex("restore_points_disk", "Upgrade restore points use a large share of the data disk.", "A full disk stops builds, backups and the control plane.",
 			"Lower updates.restore_points_keep or updates.restore_points_max_mb in runtime settings.", "", KindManual),
 		ex("tls_min_version_low", "The minimum TLS version is below 1.2.", "Older versions have known weaknesses.",

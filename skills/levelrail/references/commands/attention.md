@@ -9,7 +9,7 @@ Subcommands: fix, history, notify
 ```
 Usage:
   levelrail-cli attention [flags]
-  levelrail-cli attention fix <id> [--dry-run] [--yes] [--target ID]
+  levelrail-cli attention fix <id> [--dry-run] [--yes] [--target ID] [--token-file F]
   levelrail-cli attention fix --all [--yes --plan HASH] [--target ID]
   levelrail-cli attention history [--open] [--limit N]
   levelrail-cli attention notify show|set
@@ -31,7 +31,7 @@ applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output. "attention fix
 --all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
 plan; with --yes alone it asks first. Restore drills, base image rebuilds,
-ending maintenance and cleanups that delete data are left for their own id. A source that cannot be read is
+ending maintenance, replacing a log drain credential and cleanups that delete data are left for their own id. A source that cannot be read is
 reported and the exit code is not 0.
 
 Flags:

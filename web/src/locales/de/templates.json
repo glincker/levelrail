@@ -617,5 +617,11 @@
     "save": "Vorlage speichern",
     "needValue_one": "{{count}} Umgebungsvariable benötigt einen Wert",
     "needValue_other": "{{count}} Umgebungsvariablen benötigen einen Wert"
+  },
+  "firstAnswer": {
+    "waiting": "Warten auf die erste Antwort",
+    "answered": "Antwortet unter {{path}} nach {{seconds}} s",
+    "gaveUp": "Noch keine Antwort: {{reason}}",
+    "noReason": "die App hat nicht rechtzeitig geantwortet"
   }
 }

@@ -44,6 +44,8 @@ const (
 	stepWebhook   = "webhook"
 	stepUndone    = "undone"
 	stepPaused    = "paused"
+	stepRuntime   = "runtime"
+	stepTags      = "tags"
 )
 
 const (
@@ -56,7 +58,7 @@ const (
 )
 
 var (
-	journalSteps         = []string{stepCreated, stepGitSource, stepNode, stepIngress, stepPreviews, stepSecrets, stepFiles, stepWebhook, stepUndone, stepPaused}
+	journalSteps         = []string{stepCreated, stepGitSource, stepNode, stepIngress, stepPreviews, stepSecrets, stepFiles, stepRuntime, stepTags, stepWebhook, stepUndone, stepPaused}
 	journalStates        = []string{stateDone, stateFailed, stateSkipped, statePending, stateReview, stateUnknown}
 	journalSources       = []string{"coolify", "dokploy"}
 	journalKinds         = []string{journalKindApp, journalKindBackupTarget, journalKindBackupSchedule, journalKindChannel}

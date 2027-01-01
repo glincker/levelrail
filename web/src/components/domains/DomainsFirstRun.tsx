@@ -15,6 +15,7 @@ import { GlassTile } from '@/components/ui/glass-tile'
 import { PageHero } from '@/components/ui/page-hero'
 import domainsArt from '@/brand-assets/domains.webp'
 import { useBrand } from '@/hooks/useBrand'
+import { cn } from '@/lib/utils'
 import { cliCommand } from '../../lib/cliCommand'
 import { firstRunSteps, type FirstRunStepId } from '../../lib/domainsFirstRun'
 
@@ -108,7 +109,13 @@ export function DomainsFirstRun({
                     <Icon />
                   </GlassTile>
                   <div className="min-w-0 flex-1 space-y-1">
-                    <h2 className="text-sm font-medium text-foreground">
+                    <h2
+                      className={cn(
+                        'text-sm font-medium text-foreground',
+                        step.current && 'font-semibold',
+                        step.done && 'text-muted-foreground',
+                      )}
+                    >
                       {t(`firstRun.${step.id}.title`)}
                       {step.done ? (
                         <span className="sr-only">{`, ${t('firstRun.done')}`}</span>

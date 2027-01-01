@@ -142,6 +142,8 @@ One plain text mail a week with apps, deploys, restarts, certificates, backups a
 
 The summary also counts server warnings opened and cleared, and names the ones still open.
 
+It also says what the platform did that week, such as idle sleeps, wakes, automatic rollbacks and backups proven by restore. For up to five apps with a failed deploy or a restart, it lists the last three changes since the app was last healthy.
+
 ## How do server warnings reach me?
 
 Status page warnings (disk health, threats, expiring tokens and more) are sent without an alert rule. See [Warnings that reach you](/attention-center#warnings-that-reach-you).

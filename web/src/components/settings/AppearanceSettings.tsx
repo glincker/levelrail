@@ -206,8 +206,9 @@ function activePreset(
       if (p.theme && p.theme !== theme) return false
       return (Object.keys(p.appearance) as (keyof Appearance)[]).every(
         (k) =>
-          // The stored custom hex only matters while the custom accent is on.
+          // Stored custom values only matter while their controls are active.
           (k === 'accentCustom' && appearance.accent !== 'custom') ||
+          (k === 'contentWidth' && width !== 'custom') ||
           p.appearance[k] === appearance[k],
       )
     }) ?? null
@@ -247,6 +248,7 @@ function TextSizeControl({
         <input
           type="range"
           aria-label={label}
+          aria-valuetext={`${value}%`}
           min={TEXT_SIZE_MIN}
           max={TEXT_SIZE_MAX}
           step={TEXT_SIZE_STEP}
@@ -264,7 +266,7 @@ function TextSizeControl({
         <div
           role="group"
           aria-label={quickLabel}
-          className="flex items-center gap-1.5"
+          className="flex flex-wrap items-center gap-1.5"
         >
           {TEXT_SIZE_QUICK.map((n) => (
             <Button
@@ -322,16 +324,17 @@ function SliderControl({
   onReset: () => void
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <input
         type="range"
         aria-label={label}
+        aria-valuetext={`${value}${unit}`}
         min={min}
         max={max}
         step={step}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-6 min-w-0 flex-1 cursor-pointer accent-state-accent"
+        className="h-6 min-w-0 flex-1 basis-32 cursor-pointer accent-state-accent"
       />
       <output className="w-16 text-right text-sm font-medium tabular-nums">
         {value}
@@ -376,7 +379,23 @@ function CustomAccentEditor({ appearance }: { appearance: Appearance }) {
           aria-label={t('appearancePage.accent.customHex')}
           aria-invalid={invalid}
           spellCheck={false}
-          maxLength={7}
+          autoCapitalize="none"
+          autoCorrect="off"
+          autoComplete="off"
+          aria-describedby={
+            invalid
+              ? `${hexId}-error`
+              : adjusted
+                ? `${hexId}-adjusted`
+                : undefined
+          }
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && draft !== null) {
+              event.preventDefault()
+              event.stopPropagation()
+              setDraft(null)
+            }
+          }}
           value={shown}
           onChange={(e) => {
             const next = e.target.value
@@ -393,12 +412,20 @@ function CustomAccentEditor({ appearance }: { appearance: Appearance }) {
         />
       </div>
       {invalid ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p
+          id={`${hexId}-error`}
+          role="alert"
+          className="text-xs text-destructive"
+        >
           {t('appearancePage.accent.customInvalid')}
         </p>
       ) : null}
-      {adjusted ? (
-        <p role="status" className="text-xs text-muted-foreground">
+      {adjusted && !invalid ? (
+        <p
+          id={`${hexId}-adjusted`}
+          role="status"
+          className="text-xs text-muted-foreground"
+        >
           {t('appearancePage.accent.adjusted')}
         </p>
       ) : null}
@@ -415,7 +442,11 @@ type TabId = (typeof TABS)[number]
 
 /** Palette and deep links name a tab or a row inside one. */
 function tabForHash(hash: string): TabId | null {
-  if (hash === 'list-keys') return 'layout'
+  if (hash === 'list-keys' || hash === 'width' || hash === 'radius')
+    return 'layout'
+  if (hash === 'background' || hash === 'motion') return 'look'
+  if (hash === 'text-size' || hash === 'code-size') return 'type'
+  if (hash === 'contrast') return 'color'
   return TABS.find((id) => id === hash) ?? null
 }
 
@@ -464,6 +495,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
   }
 
   const onReset = () => {
+    setUndo(null)
     resetAppearance()
     void appearanceSync.clearAccount()
   }
@@ -519,7 +551,15 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
     ACCENT_CHOICES.map((v) => ({
       value: v,
       label: t(`appearancePage.accent.${v}`),
-      sample: <AccentSample id={v} />,
+      sample:
+        v === 'custom' && appearance.accent === 'custom' ? (
+          <span
+            aria-hidden="true"
+            className="size-5 rounded-full bg-state-accent"
+          />
+        ) : (
+          <AccentSample id={v} />
+        ),
       isDefault: v === DEF.accent,
       isRecommended: v === REC.accent,
     }))
@@ -717,7 +757,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                 <div
                   role="group"
                   aria-label={t('appearancePage.presets.title')}
-                  className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
+                  className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 lg:grid-cols-4"
                 >
                   {PRESETS.map((id) => {
                     const Icon = PRESET_ICON[id]
@@ -729,20 +769,20 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                         aria-pressed={active}
                         onClick={() => onPreset(id)}
                         data-selected={active}
-                        className="glinr-lift flex min-w-0 flex-col items-start gap-2 p-3 text-left outline-none"
+                        className="glinr-lift flex min-w-0 flex-col items-start gap-2 p-3 text-left wrap-anywhere outline-none"
                       >
                         {active ? <LiftCheck /> : null}
-                        <span className="flex items-center gap-2 text-sm font-medium">
+                        <span className="flex items-center gap-2 pr-5 text-sm font-medium">
                           <Icon
                             aria-hidden="true"
-                            className="size-4 text-state-accent"
+                            className="size-4 shrink-0 text-state-accent"
                           />
                           {t(`appearancePage.presets.${id}`)}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {t(`appearancePage.presets.${id}Hint`)}
                         </span>
-                        <span className="w-full">
+                        <span className="mt-auto w-full">
                           <PresetSwatch id={id} />
                         </span>
                       </button>
@@ -789,6 +829,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                     </SettingRow>
                   </div>
                   <SettingRow
+                    id="contrast"
                     wide
                     className={ROW}
                     title={t('appearancePage.contrast.title')}
@@ -845,6 +886,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                   </SettingRow>
                   <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
                     <SettingRow
+                      id="text-size"
                       className={ROW_PAIR}
                       title={t('appearancePage.textSize.title')}
                       description={t('appearancePage.textSize.description')}
@@ -858,6 +900,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                       />
                     </SettingRow>
                     <SettingRow
+                      id="code-size"
                       className={ROW_PAIR}
                       title={t('appearancePage.codeSize.title')}
                       description={t('appearancePage.codeSize.description')}
@@ -899,6 +942,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
               <CardContent>
                 <SettingRows>
                   <SettingRow
+                    id="width"
                     wide
                     className={ROW}
                     title={t('appearancePage.width.title')}
@@ -938,6 +982,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                   </SettingRow>
                   <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
                     <SettingRow
+                      id="radius"
                       wide
                       className={ROW_PAIR}
                       title={t('appearancePage.radius.title')}
@@ -1009,12 +1054,15 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                     />
                   </SettingRow>
                   <SettingRow
+                    id="background"
                     wide
+                    className={cn(ROW, '@container/background')}
                     title={t('appearancePage.backdrop.title')}
                     description={t('appearancePage.backdrop.description')}
                   >
                     <ChoiceGroup
                       compact
+                      className="grid-cols-1 @3xs/background:grid-cols-2 @2xl/background:grid-cols-4"
                       label={t('appearancePage.backdrop.title')}
                       value={appearance.backdrop}
                       options={backdropOptions}
@@ -1023,6 +1071,7 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
                     />
                   </SettingRow>
                   <SettingRow
+                    id="motion"
                     wide
                     className={ROW}
                     title={t('appearancePage.motion.title')}

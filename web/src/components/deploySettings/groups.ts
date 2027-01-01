@@ -41,6 +41,7 @@ export type SettingsCardKey =
   | 'startAfter'
   | 'identity'
   | 'devices'
+  | 'webhookInbox'
   | 'ciTemplates'
   | 'processUser'
   | 'dnsNames'

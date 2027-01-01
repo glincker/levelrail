@@ -178,6 +178,30 @@ func TestUnmanagedBoxNeedsConfirm(t *testing.T) {
 	}
 }
 
+func TestClosePortNeedsConfirmForABoxNotCreatedHere(t *testing.T) {
+	var closed []string
+	f := &fakeBox{machines: []map[string]any{{"id": "theirs", "state": "running"}}}
+	f.hook = func(w http.ResponseWriter, r *http.Request) bool {
+		if r.Method != http.MethodDelete {
+			return false
+		}
+		closed = append(closed, r.URL.Path)
+		w.WriteHeader(http.StatusNoContent)
+		return true
+	}
+	svc, acct, _ := newTestService(t, f)
+	ctx := context.Background()
+	if err := svc.ClosePort(ctx, acct, "theirs", 8080, ""); !errors.Is(err, ErrNotOurs) || len(closed) != 0 {
+		t.Fatalf("unconfirmed close: %v %v", err, closed)
+	}
+	if err := svc.ClosePort(ctx, acct, "theirs", 70000, "theirs"); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("bad port: %v", err)
+	}
+	if err := svc.ClosePort(ctx, acct, "theirs", 8080, "theirs"); err != nil || len(closed) != 1 || closed[0] != "/v1/machines/theirs/ports/8080" {
+		t.Fatalf("confirmed close: %v %v", err, closed)
+	}
+}
+
 func TestAllowRefusesPastTheMinuteLimit(t *testing.T) {
 	svc := NewService(newMemStore(), memSecrets{}, "")
 	for i := range 2 {

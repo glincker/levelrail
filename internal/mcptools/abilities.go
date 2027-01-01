@@ -40,7 +40,7 @@ var deployTierTools = map[string]struct{}{
 // writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
 var writeSensitiveTools = map[string]struct{}{
 	"git_file_put": {}, "git_pr_open": {}, "git_export_app": {},
-	"restart_database": {}, "stop_database": {}, "start_database": {},
+	"restart_database": {}, "stop_database": {}, "start_database": {}, "set_database_sleep": {},
 	"restore_database_as_new": {}, "restore_volume_as_new": {}, "run_held_preview": {},
 	"create_volume_backup": {}, "verify_backup": {},
 	"set_database_backup_schedule": {}, "pause_database_backup": {}, "cancel_backup_run": {},
@@ -59,6 +59,7 @@ var rootTierTools = map[string]struct{}{
 	"run_go_live": {}, "renew_domain_certificate": {}, "add_scheduled_task": {}, "update_scheduled_task": {},
 	"get_data_recovery_report": {}, "get_migration_rehearsal": {},
 	"set_default_alert": {},
+	"get_sandbox":       {}, "manage_sandbox": {},
 }
 
 // writeReadTools change nothing but their API route needs the write ability.

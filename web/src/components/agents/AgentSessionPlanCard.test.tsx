@@ -17,6 +17,9 @@ const PLAN = {
         reversal,
         command: reversal === 'exact' ? 'apps deploys rollback-to web d1' : '',
       })),
+      order: [{ step: 0, covers: [0, 1] }],
+      skipped: [{ step: 1, by: 0 }],
+      blocked: [{ step: 2, code: 'later_change', reason: 'x' }],
     },
   ],
 }
@@ -38,6 +41,8 @@ describe('AgentSessionPlanCard', () => {
     expect(
       screen.getByText('lr apps deploys rollback-to web d1'),
     ).toBeInTheDocument()
+    expect(screen.getByText('Covered by step 1 above')).toBeInTheDocument()
+    expect(screen.getByText(/changed again afterwards/i)).toBeInTheDocument()
     expect(screen.getByText(/grouping is a guess/i)).toBeInTheDocument()
     expect(
       fetchMock.mock.calls.every(

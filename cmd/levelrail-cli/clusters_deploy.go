@@ -45,7 +45,7 @@ func runClustersDeploy(prog string, args []string, stdout, stderr io.Writer, loo
 		req.Replicas = &replicas
 	}
 	if envFile != "" {
-		raw, err := readSecretFileOrStdin(envFile)
+		raw, err := readSecretBlockOrStdin(envFile)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
 		}

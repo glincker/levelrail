@@ -32,6 +32,7 @@ import (
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/installping"
 	"github.com/glincker/levelrail/internal/monitor"
 	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
@@ -47,6 +48,7 @@ import (
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/tlsowner"
 	"github.com/glincker/levelrail/internal/updatecheck"
+	"github.com/glincker/levelrail/internal/webhookinbox"
 	"github.com/glincker/levelrail/kit/netguard"
 	"github.com/glincker/levelrail/kit/upgrade"
 )
@@ -554,6 +556,7 @@ func (s *bootState) startSchedulers() {
 		nodes: lbNodeUpstreams{db: db, local: client, registry: agentRegistry, localNodeID: localNodeID},
 	}
 	s.functionQueue.Target = scheduledTaskRunner.Target
+	go webhookinbox.RunPruner(ctx, db, runtimesettings.New(db, os.LookupEnv), logger)
 	queueDone := make(chan struct{})
 	safego.Go("function queue", func() {
 		defer close(queueDone)
@@ -655,6 +658,7 @@ func (s *bootState) startSchedulers() {
 	})
 	appsleep.SetStartHoldSource(apiRouter.SavedChangesHold)
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
+	go apiRouter.RunWakeAhead(ctx)
 	apiRouter.SetNapReclaimCheck(napmem.CgroupFS{}.Unavailable)
 	safego.Go("app sleep port wake", func() {
 		if err := portWake.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
@@ -737,7 +741,12 @@ func (s *bootState) startSchedulers() {
 	if m := apiRouter.Announcements(); m != nil {
 		updateCheckScheduler.Announcements = m
 	}
+	updateCheckScheduler.Releases = apiRouter.ReleaseNotice(alertingDB)
+	apiRouter.RunOutageNotices(ctx, alertingDB)
 	footprint.Schedule(ctx, "updatecheck", updateCheckInterval(logger), logger, updateCheckScheduler.Tick)
+
+	pinger := &installping.Reporter{DataDir: agentDataDir, Logger: logger, Config: installPingConfig(apiRouter.RuntimeSettings())}
+	footprint.ScheduleNow(ctx, "install ping", 24*time.Hour, logger, pinger.Tick)
 
 	cpBackups := cpbackup.NewManager(db, agentDataDir)
 	safego.Go("control plane backups", func() {

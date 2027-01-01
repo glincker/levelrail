@@ -1676,8 +1676,10 @@
   },
   "temporaryBoxes": {
     "title": "Temporäre Boxen",
-    "count_one": "{{count}} Sandbox-Box läuft",
-    "count_other": "{{count}} Sandbox-Boxen laufen",
+    "count_one": "{{count}} läuft",
+    "count_other": "{{count}} laufen",
+    "paused_one": "{{count}} pausiert",
+    "paused_other": "{{count}} pausiert",
     "expiry": "Nächster Ablauf {{when}}",
     "open": "Sandboxes öffnen"
   }

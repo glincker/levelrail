@@ -122,3 +122,29 @@ func TestSaveDesiredService_DoesNotTouchLogDrain(t *testing.T) {
 		t.Errorf("LogDrain = %+v after redeploy, want unchanged %+v", got.LogDrain, drain)
 	}
 }
+
+func TestSwapServiceLogDrain_RefusesAStalePrevious(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:v1", Port: 8080}); err != nil {
+		t.Fatalf("SaveDesiredService() error = %v", err)
+	}
+	first := &LogDrain{Type: LogDrainHTTP, Target: "https://a.example.com", Enabled: true}
+	second := &LogDrain{Type: LogDrainHTTP, Target: "https://b.example.com", Enabled: true}
+	if err := db.SwapServiceLogDrain(ctx, "web", nil, first); err != nil {
+		t.Fatalf("swap from none error = %v", err)
+	}
+	if err := db.SwapServiceLogDrain(ctx, "web", nil, second); !errors.Is(err, ErrLogDrainChanged) {
+		t.Fatalf("stale swap error = %v, want ErrLogDrainChanged", err)
+	}
+	got, err := db.GetDesiredService(ctx, "web")
+	if err != nil || got.LogDrain == nil || *got.LogDrain != *first {
+		t.Fatalf("drain = %+v, %v, want %+v", got.LogDrain, err, first)
+	}
+	if err := db.SwapServiceLogDrain(ctx, "web", first, second); err != nil {
+		t.Fatalf("matching swap error = %v", err)
+	}
+	if err := db.SwapServiceLogDrain(ctx, "ghost", nil, first); !errors.Is(err, ErrServiceNotFound) {
+		t.Fatalf("missing service error = %v, want ErrServiceNotFound", err)
+	}
+}

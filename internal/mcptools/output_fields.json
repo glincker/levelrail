@@ -3878,8 +3878,10 @@
   "state"
  ],
  "replay_requests_against_preview": [
+  "counts",
   "differs",
-  "items"
+  "items",
+  "verdict"
  ],
  "request_secret": [
   "expires_at",

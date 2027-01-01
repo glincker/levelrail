@@ -792,6 +792,7 @@ databases.stats_long_query_seconds
 databases.stats_max_databases
 databases.stats_size_interval_seconds
 databases.stats_timeout_seconds
+databases.upgrade_rehearsal_data_expansion
 databases.viewer_cache_seconds
 databases.volume_chown_timeout
 db.compact_min_free_percent
@@ -829,6 +830,7 @@ deploy.image_growth_warn_percent
 deploy.inline_source_keep
 deploy.inline_source_max_bytes
 deploy.inline_source_max_files
+deploy.instant_undo
 deploy.log_search_attempts
 deploy.log_search_matches
 deploy.log_search_timeout
@@ -1505,6 +1507,8 @@ otlp.ingest_max_records
 otlp.ingest_requests_per_min
 outage.interval
 outage.min_gap
+outage.notify_channels
+outage.notify_settle
 outage.probe_targets
 pages.analytics_retention_days
 pages.build_log_max_bytes
@@ -2022,6 +2026,8 @@ telemetry.disk_budget_enforce
 telemetry.disk_budget_floor_mb
 telemetry.disk_budget_mb
 telemetry.disk_budget_warn_days
+telemetry.install_ping
+telemetry.install_ping_url
 telemetry.log_budget_mb
 telemetry.log_budget_warn_pct
 telemetry.log_search_all_max_apps
@@ -2150,6 +2156,7 @@ updates.fallback_mirrors
 updates.fallback_mirrors_max
 updates.fallback_release_base_url
 updates.offered_channels
+updates.release_notify_channels
 updates.restore_points_disk_share_pct
 updates.restore_points_keep
 updates.restore_points_max_mb
@@ -2191,5 +2198,21 @@ volumes.transfer_spool_dir
 volumes.transfer_timeout
 volumes.usage_alert_percent
 volumes.usage_sample_interval
+wake_ahead.enabled
+wake_ahead.lead
+wake_ahead.min_share
 webhook_deliveries.log_keep
+webhook_inbox.app_max_pending
+webhook_inbox.app_max_pending_bytes
+webhook_inbox.delivered_retention
+webhook_inbox.delivery_timeout
+webhook_inbox.enabled
+webhook_inbox.global_max_bytes
+webhook_inbox.max_body_bytes
+webhook_inbox.max_header_bytes
+webhook_inbox.pending_retention
+webhook_inbox.rate_per_hook_per_minute
+webhook_inbox.rate_per_ip_per_minute
+webhook_inbox.signature_tolerance
+webhook_inbox.wake_enabled
 webhooks.rejected_attention_after

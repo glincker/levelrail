@@ -70,6 +70,7 @@ export interface Schemas {
   "RemovalItem": { "detail"?: string; "id"?: string; "message"?: string; "name": string; "reason"?: string; "removable": boolean };
   "RemovalReference": { "app": string; "detail"?: string; "kind": string };
   "ReplicaSpreadNote": { "fix"?: string; "reason": string };
+  "Report": { "blocked"?: string; "candidates": Array<Schemas["Candidate"]>; "expected_bytes": number; "host_available_bytes": number; "host_state"?: string; "host_swap_free_bytes": number; "host_total_bytes": number; "skipped": Array<Schemas["Skip"]> };
   "RequestSummary": { "error_rate_4xx": number; "error_rate_5xx": number; "has_traffic": boolean; "p95_ms": number; "rate_per_sec": number; "requests": number; "upstream_errors": number; "waking": number; "window_seconds": number };
   "Result": { "app": string; "changes": Array<Schemas["Change"]>; "since": string; "total": number; "truncated"?: boolean; "until": string; "window_seconds": number };
   "RetryResource": { "attempt": number; "code": string; "max": number; "next_at"?: string };
@@ -80,8 +81,11 @@ export interface Schemas {
   "ServiceGPU": { "count"?: number; "device_ids"?: Array<string> };
   "ServiceHealth": { "depends_on_completed"?: Array<string>; "liveness"?: Schemas["ServiceProbe"]; "readiness"?: Schemas["ServiceProbe"]; "ready_timeout"?: number; "restart"?: string; "self_heal_off"?: boolean; "self_heal_on"?: boolean; "self_heal_override"?: string; "startup"?: Schemas["ServiceProbe"] };
   "ServiceHooks": { "post_deploy"?: string; "pre_deploy"?: string };
-  "ServiceProbe": { "exec"?: Array<string>; "expected_status"?: string; "failures"?: number; "follow_redirects"?: boolean; "headers"?: { [key: string]: string }; "host"?: string; "interval"?: number; "path": string; "platform"?: boolean; "scheme"?: string; "tcp"?: boolean; "timeout"?: number; "tls_skip_verify"?: boolean };
+  "ServiceProbe": { "exec"?: Array<string>; "expected_status"?: string; "failures"?: number; "follow_redirects"?: boolean; "headers"?: { [key: string]: string }; "host"?: string; "interval"?: number; "path": string; "platform"?: boolean; "port"?: number; "scheme"?: string; "tcp"?: boolean; "timeout"?: number; "tls_skip_verify"?: boolean };
   "ServiceResources": { "cpuset_cpus"?: string; "gpu"?: Schemas["ServiceGPU"]; "io_read_bps"?: number; "io_write_bps"?: number; "memory_bytes"?: number; "nano_cpus"?: number; "net_mbit"?: number; "read_only_rootfs"?: boolean; "request_memory_bytes"?: number; "request_nano_cpus"?: number; "shm_size_bytes"?: number; "swap_memory_bytes"?: number };
+  "Skip": { "app": string; "applied"?: Schemas["AppliedLimit"]; "reason": string };
+  "SqueezeLimitRequest": { "margin_percent"?: number };
+  "SqueezeLimitResource": { "app": string; "applied_live": boolean; "memory_bytes": number; "previous_memory_bytes": number };
   "SystemStatusResponse": { "alerts_configured": boolean; "data_dir_free_bytes"?: number; "data_dir_total_bytes"?: number; "docker_connected": boolean; "docker_disk_usage"?: Schemas["DockerDiskUsageResource"]; "docker_error"?: string; "engine_kind"?: string; "secrets_configured": boolean; "telemetry_configured": boolean };
   "Taint": { "effect": string; "key": string; "value"?: string };
   "Toleration": { "effect"?: string; "key"?: string; "operator"?: string; "value"?: string };
@@ -99,6 +103,8 @@ export interface OperationTypes {
   handleDeployHistory: { response: Array<Schemas["Condition"]> };
   handleTriggerDeploy: { body: Schemas["DeployTriggerRequest"] };
   handleRollbackToDeploy: { body: Schemas["DeployTriggerRequest"] };
+  handleApplySqueezeLimit: { body: Schemas["SqueezeLimitRequest"]; response: Schemas["SqueezeLimitResource"] };
+  handleRevertSqueezeLimit: { response: Schemas["SqueezeLimitResource"] };
   handleGetAppRemovalPlan: { response: Schemas["AppRemovalPlan"] };
   handleDeviceAuthStart: { body: Schemas["DeviceStartRequest"] };
   handleDeviceAuthToken: { body: Schemas["DeviceTokenRequest"] };
@@ -116,5 +122,6 @@ export interface OperationTypes {
   handleConfirmSameInstance: { body: Schemas["ConfirmSameInstanceRequest"] };
   handleListNodes: { response: Array<Schemas["NodeResource"]> };
   handleGetNode: { response: Schemas["NodeResource"] };
+  handleSqueezeReport: { response: Schemas["Report"] };
   handleSystemStatus: { response: Schemas["SystemStatusResponse"] };
 }

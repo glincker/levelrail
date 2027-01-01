@@ -258,3 +258,16 @@ func TestProbeFlagsTCPProbe(t *testing.T) {
 		t.Fatal("tcp with a path must be rejected")
 	}
 }
+
+func TestProbeFlagsPort(t *testing.T) {
+	p, err := probeFlags{which: "readiness", path: "/healthz", port: 9090}.toProbe()
+	if err != nil {
+		t.Fatalf("toProbe() error = %v", err)
+	}
+	if p.Port != 9090 || !strings.Contains(describeProbe(p), "port 9090") {
+		t.Fatalf("probe = %+v, described %q", p, describeProbe(p))
+	}
+	if _, err := (probeFlags{which: "readiness", exec: "true", port: 9090}).toProbe(); err == nil {
+		t.Fatal("a port on an exec probe must be rejected")
+	}
+}

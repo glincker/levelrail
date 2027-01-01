@@ -80,6 +80,8 @@
 #                            while no stable release exists.
 #   LEVELRAIL_INSTALL_DIR    where the binary goes (default: /usr/local/bin)
 #   LEVELRAIL_DATA_DIR       control plane data dir (default: /var/lib/levelrail-data)
+#   LEVELRAIL_TELEMETRY=off  no anonymous install ping (DO_NOT_TRACK=1 also works)
+#   LEVELRAIL_TELEMETRY_URL  https endpoint for that ping; empty (default) sends nothing
 #   LEVELRAIL_BINARY_FILE    install this local binary instead of downloading
 #   LEVELRAIL_CLI_BINARY_FILE  install this local levelrail-cli, for a CLI from the
 #                            same build as LEVELRAIL_BINARY_FILE or _URL
@@ -274,6 +276,65 @@ fatal() {
 	exit 1
 }
 
+# installping:begin
+# Anonymous install ping (docs/install-ping.md). Sends nothing while the URL is
+# empty, runs in the background and never fails the run.
+TELEMETRY_DOCS_URL="https://docs.levelrail.com/install-ping"
+
+telemetry_env_off() {
+	[ "${DO_NOT_TRACK:-}" != "1" ] || return 0
+	case "${LEVELRAIL_TELEMETRY:-}" in off | OFF | 0 | false) return 0 ;; esac
+	return 1
+}
+
+telemetry_url() {
+	ping_url="${LEVELRAIL_TELEMETRY_URL:-}"
+	[ -n "$ping_url" ] || ping_url="$(setting LEVELRAIL_TELEMETRY_URL)"
+	case "$ping_url" in https://*) printf '%s' "$ping_url" ;; esac
+}
+
+# telemetry_remember keeps an env opt-out, which the service does not inherit.
+telemetry_remember() {
+	telemetry_env_off || return 0
+	{ mkdir -p "$DATA_DIR" && : >"$DATA_DIR/install-ping-off"; } 2>/dev/null || true
+}
+
+# telemetry_send EVENT VERSION
+telemetry_send() {
+	! telemetry_env_off || return 0
+	[ ! -e "$DATA_DIR/install-ping-off" ] || return 0
+	case "${CI:-}" in '' | 0 | false) ;; *) return 0 ;; esac
+	case "${APP_DEMO_MODE:-}" in '' | 0 | false) ;; *) return 0 ;; esac
+	[ "$OFFLINE" -eq 0 ] || return 0
+	case "$1" in install | upgrade) [ -z "${LEVELRAIL_BINARY_FILE:-}${LEVELRAIL_BINARY_URL:-}" ] || return 0 ;; esac
+	case "$2" in *-dev* | *-dirty | *-g[0-9a-f]* | *[!A-Za-z0-9.-]*) return 0 ;; v[0-9]*.[0-9]*.[0-9]* | [0-9]*.[0-9]*.[0-9]*) ;; *) return 0 ;; esac
+	ping_to="$(telemetry_url)"
+	[ -n "$ping_to" ] || return 0
+	ping_id="$(cat "$DATA_DIR/install-ping-id" 2>/dev/null || true)"
+	case "$ping_id" in *[!0-9a-f]*) ping_id="" ;; esac
+	if [ "${#ping_id}" -ne 32 ]; then
+		[ "$1" != "uninstall" ] || return 0
+		ping_id="$(od -An -N16 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')"
+		[ "${#ping_id}" -eq 32 ] || return 0
+		{ mkdir -p "$DATA_DIR" && (umask 077 && printf '%s\n' "$ping_id" >"$DATA_DIR/install-ping-id"); } 2>/dev/null || return 0
+	fi
+	[ "$1" != "install" ] || { printf 'script\n' >"$DATA_DIR/install-ping-method"; } 2>/dev/null || true
+	ping_body="$(printf '{"instance_id":"%s","event":"%s","version":"%s","os":"linux","arch":"%s","install_method":"script"}' "$ping_id" "$1" "$2" "${GOARCH:-unknown}")"
+	curl -fsS --proto '=https' --tlsv1.2 --connect-timeout 2 --max-time 3 -H 'Content-Type: application/json' --data "$ping_body" "$ping_to" </dev/null >/dev/null 2>&1 &
+	return 0
+}
+
+telemetry_notice() {
+	if telemetry_env_off || [ -e "$DATA_DIR/install-ping-off" ]; then
+		log "Anonymous install ping: off."
+	elif [ -z "$(telemetry_url)" ]; then
+		log "Anonymous install ping: no endpoint set, nothing is sent (${TELEMETRY_DOCS_URL})."
+	else
+		log "Anonymous install ping: on, turn off with: sudo APP_DATA_DIR=${DATA_DIR} ${BINARY_NAME} telemetry off (${TELEMETRY_DOCS_URL})."
+	fi
+}
+# installping:end
+
 # logo:begin
 # The rows must stay identical to markLines in internal/clistyle/logo.go (tested).
 logo_row1='    ▟██▙'
@@ -357,6 +418,7 @@ Environment (full list in the header of this file):
   LEVELRAIL_DASHBOARD_PORT / LEVELRAIL_HTTP_PORT / LEVELRAIL_HTTPS_PORT
   LEVELRAIL_OPEN_NODE_PORTS=0     do not open the second-server ports in ufw or firewalld
   LEVELRAIL_SKIP_REACHABILITY=1   skip the inbound port 80/443 probe
+  LEVELRAIL_TELEMETRY=off         no anonymous install ping (DO_NOT_TRACK=1 too)
 EOF
 }
 
@@ -3041,6 +3103,9 @@ do_install() {
 	print_cloud_rules
 	enable_https_after_healthy
 	print_summary
+	telemetry_remember
+	telemetry_notice
+	telemetry_send install "$VERSION"
 }
 
 do_upgrade() {
@@ -3098,6 +3163,8 @@ do_upgrade() {
 	drop_engine_backups
 	log "Control plane is healthy."
 	log "Upgraded to ${VERSION}."
+	telemetry_remember
+	telemetry_send upgrade "$VERSION"
 }
 
 do_retain() {
@@ -3140,6 +3207,9 @@ do_uninstall() {
 		log "Nothing to remove: no ${SERVICE_NAME} installation found on this host."
 		return 0
 	fi
+	# Before removal: the version and any endpoint in the unit are gone afterwards.
+	detect_arch
+	telemetry_send uninstall "$(installed_version)"
 	close_ports "$FIREWALL_RECORD"
 	if [ -f "$UNIT_PATH" ]; then
 		systemctl disable --now "$SERVICE_NAME" >/dev/null 2>&1 || true

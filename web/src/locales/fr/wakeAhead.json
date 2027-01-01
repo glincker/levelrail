@@ -1,0 +1,19 @@
+{
+  "title": "Rapport de réveil anticipé",
+  "readOnly": "Cette page se limite à un rapport. Le réveil anticipé reste désactivé tant que le réglage wake_ahead.enabled est inactif.",
+  "loadError": "Impossible de charger le rapport.",
+  "notEnough": "Historique insuffisant : {{recorded}} jours enregistrés sur {{needed}}.",
+  "noPattern": "Aucune heure de visite récurrente dans l’historique enregistré.",
+  "pattern": "Les visites se répètent à ces heures.",
+  "zone": "Les heures sont affichées en {{zone}}.",
+  "daily": "Chaque jour : visites de {{start}} à {{end}}, heure de réveil anticipé {{wake}}",
+  "weekly": "Chaque semaine, le {{day}} : visites de {{start}} à {{end}}, heure de réveil anticipé {{wake}}",
+  "days": "Jours avec visite : {{hits}} sur {{periods}}",
+  "weeks": "Semaines avec visite : {{hits}} sur {{periods}}",
+  "proofApp": "Réveils anticipés de cette application",
+  "proofFleet": "Réveils anticipés de toutes les applications",
+  "proofNoData": "Pas encore assez de données : aucun réveil anticipé terminé.",
+  "proofCounts": "Utiles : {{hits}}, manqués : {{misses}}. Démarrages à froid évités : {{avoided}}.",
+  "saved": "Attente mesurée évitée : {{time}} (réveils chronométrés : {{measured}}).",
+  "savedNoData": "Attente évitée : données insuffisantes."
+}

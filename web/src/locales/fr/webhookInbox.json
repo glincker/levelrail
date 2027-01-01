@@ -1,0 +1,67 @@
+{
+  "title": "Boîte de réception des webhooks",
+  "description": "Acceptez des webhooks signés pour cette application, conservez-les et renvoyez-les.",
+  "empty": {
+    "title": "Aucun hook de réception",
+    "turnOn": "La boîte de réception est désactivée par défaut. Un administrateur de l’instance doit d’abord activer le réglage webhook_inbox.enabled.",
+    "url": "Les expéditeurs doivent utiliser l’URL de réception obtenue à la création d’un hook, pas l’adresse de l’application."
+  },
+  "mode": {
+    "github": "Signature GitHub",
+    "timestamped": "Signature horodatée",
+    "stripe": "Signature Stripe",
+    "slack": "Signature Slack",
+    "gitlab": "Jeton de signature GitLab",
+    "standard-webhooks": "Standard Webhooks"
+  },
+  "disabled": "Désactivé",
+  "disable": "Désactiver",
+  "enable": "Activer",
+  "delete": "Supprimer",
+  "cancel": "Annuler",
+  "failed": "Échec de la modification",
+  "deleteTitle": "Supprimer {{name}} ?",
+  "deleteDescription": "Son URL cesse de fonctionner et les webhooks conservés sont supprimés.",
+  "replayTitle": "Renvoyer ce webhook ?",
+  "replayDescription": "{{app}} le reçoit à nouveau et peut répéter la même action.",
+  "create": {
+    "open": "Nouveau hook de réception",
+    "title": "Nouveau hook de réception",
+    "subtitle": "Chaque hook a sa propre URL et son secret de signature.",
+    "name": "Nom",
+    "nameHint": "Minuscules, chiffres et traits d’union",
+    "mode": "Type de signature",
+    "targetPath": "Chemin dans l’application",
+    "secret": "Secret de signature",
+    "secretHint": "Gardez la valeur générée ou collez celle de l’expéditeur. Stripe, Slack et GitLab fournissent la leur. Stripe l’affiche après l’ajout de l’URL : saisissez une valeur provisoire puis changez-la.",
+    "submit": "Créer le hook"
+  },
+  "created": {
+    "title": "Copiez-les maintenant",
+    "subtitle": "Affichés une seule fois. Les expéditeurs doivent utiliser cette URL.",
+    "url": "URL de réception",
+    "secret": "Secret de signature",
+    "copy": "Copier : {{what}}",
+    "done": "Terminé"
+  },
+  "deliveries": {
+    "show": "Livraisons",
+    "empty": "Aucun webhook reçu.",
+    "attempts": "Tentatives : {{count}}",
+    "view": "Voir",
+    "replay": "Renvoyer",
+    "sent": "Webhook envoyé à l’application",
+    "replayFailed": "Échec du renvoi"
+  },
+  "payload": {
+    "title": "Webhook conservé",
+    "subtitle": "Les valeurs sensibles sont masquées.",
+    "binary": "Contenu binaire, non affiché."
+  },
+  "secret": {
+    "change": "Changer le secret",
+    "title": "Nouveau secret pour {{name}}",
+    "subtitle": "L’ancien secret cesse aussitôt de fonctionner.",
+    "submit": "Enregistrer le secret"
+  }
+}

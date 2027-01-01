@@ -1692,9 +1692,12 @@
   },
   "temporaryBoxes": {
     "title": "Boîtes temporaires",
-    "count_one": "{{count}} boîte sandbox en cours",
-    "count_many": "{{count}} boîtes sandbox en cours",
-    "count_other": "{{count}} boîtes sandbox en cours",
+    "count_one": "{{count}} en cours",
+    "count_many": "{{count}} en cours",
+    "count_other": "{{count}} en cours",
+    "paused_one": "{{count}} en pause",
+    "paused_many": "{{count}} en pause",
+    "paused_other": "{{count}} en pause",
     "expiry": "Prochaine expiration {{when}}",
     "open": "Ouvrir les sandboxes"
   }

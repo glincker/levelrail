@@ -161,6 +161,24 @@ for an operator. With auto-rollback on, the previous release is held for the
 whole watch window, so the rollback target is still running if the watch
 trips.
 
+## Config change verdict
+
+After you save env, scale, resources, domains or health settings, Levelrail says whether that change broke the app. It reads the restart history, request counts and 5xx counts on both sides of the change, with the post-deploy watch settings. It never reverts anything.
+
+```sh
+levelrail-cli apps change-guard my-app
+```
+
+The same verdict shows above the recent changes list (`GET /api/v1/apps/{name}/change-guard`). It covers the latest recorded change only.
+
+| Verdict | Meaning |
+| --- | --- |
+| `ok` | The watch window passed with no failure signal. |
+| `suspect` | Crashes, OOM kills or a 5xx rise appeared after the change and were not there before. |
+| `cannot_tell` | Not enough to decide. |
+
+You get `cannot_tell` when no container newer than the change exists yet, when there are no samples on one side, when traffic is too low, when the app was already failing, when a deploy ran in the same period, or while the window is still open. Smoke check results are not used here. On a remote server the change counts as applied only once the new container passes readiness. Env values are masked in the response.
+
 ## Smoke checks
 
 A readiness probe asks one path before a release takes traffic. Smoke checks

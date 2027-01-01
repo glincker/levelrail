@@ -4,8 +4,21 @@
     "title": "Rejouer sur la PR nº {{number}}",
     "description": "Envoie les requêtes GET récemment capturées à l'application en production et à l'aperçu, sans la connexion du visiteur. Lancez d'abord une capture sur l'application.",
     "run": "Comparer",
-    "summary": "{{differs}} requêtes sur {{total}} diffèrent",
-    "row": "Production {{live}} en {{liveMs}} ms, aperçu {{preview}} en {{previewMs}} ms"
+    "summary": "{{replayed}} rejouées, {{differs}} différentes, sur {{eligible}} éligibles",
+    "row": "Production {{live}} en {{liveMs}} ms, aperçu {{preview}} en {{previewMs}} ms",
+    "coverage": "{{captured}} capturées, {{compared}} comparées, {{refused}} refusées des deux côtés, {{slower}} plus lentes",
+    "verdict": {
+      "same": "Même comportement sur les requêtes comparées",
+      "different": "L'aperçu se comporte différemment",
+      "inconclusive": "Non concluant : rien ne prouve qu’ils sont identiques"
+    },
+    "reason": {
+      "status": "Le statut diffère",
+      "shape": "La structure JSON diffère",
+      "content_type": "Le type de contenu diffère",
+      "new_release_no_answer": "L'aperçu n'a pas répondu"
+    },
+    "notCompared": "Non comparée"
   },
   "reset": {
     "button": "Réinitialiser les données",

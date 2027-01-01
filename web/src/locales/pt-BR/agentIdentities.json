@@ -153,6 +153,19 @@
       "exact": "Exato",
       "restorePoint": "Ponto de restauração",
       "none": "Sem volta"
+    },
+    "order": "Execute nesta ordem",
+    "covered": "Incluído no passo {{position}} acima",
+    "blocked": {
+      "incomplete_history": "Não será revertido: a lista de mudanças posteriores está incompleta",
+      "unknown_resource": "Não será revertido: não se sabe o que este passo alterou",
+      "unknown_time": "Não será revertido: a ordem das mudanças é desconhecida",
+      "later_change": "Não será revertido: o recurso foi alterado depois, por outra pessoa ou em uma sessão posterior",
+      "unmatched_change": "Não será revertido: uma mudança posterior não pôde ser associada a um recurso",
+      "irreversible": "Não será revertido: nada registrado consegue desfazer",
+      "no_start_state": "Não será revertido: o estado anterior à sessão não tem ponto de restauração",
+      "reused": "Não será revertido: o recurso foi alterado após ser excluído",
+      "deleted": "Não será revertido: o recurso foi excluído e não pode ser recuperado"
     }
   },
   "timeline": {

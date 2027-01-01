@@ -1,19 +1,20 @@
 import { logTone, type LogTone } from '../lib/logTone'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   DownloadGlassIcon,
+  ListGlassIcon,
   SearchGlassIcon,
-  XGlassIcon,
 } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { useDatabaseLogSearch } from '../queries/databaseLogs'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { databaseLogDownloadURL } from '../queries/logs'
 import { Button, buttonVariants } from './ui/button'
-import { Input } from './ui/input'
+import { LogSearchInput } from './LogSearchInput'
 import { LogSearchEmptyState } from './LogSearchEmptyState'
 import { Skeleton } from './ui/skeleton'
+import { stripAnsi } from '../lib/stripAnsi'
 import { TruncatedText } from './ui/TruncatedText'
 import {
   DEFAULT_TIME_RANGE_KEY,
@@ -70,6 +71,8 @@ export function DatabaseLogSearchPanel({
   search: DatabaseLogsSearch
   onSearchChange: (patch: DatabaseLogsSearch) => void
 }) {
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [wrap, setWrap] = useState(false)
   const query = urlSearch.q ?? ''
   const setQuery = (value: string) => {
     onSearchChange({ q: value || undefined })
@@ -102,7 +105,14 @@ export function DatabaseLogSearchPanel({
   const { t: tInbox } = useTranslation('inbox')
   const entries = data ?? []
   const { t } = useTranslation('observability')
-  const search = { query: debouncedQuery, rangeKey, setQuery, setRangeKey }
+  const search = {
+    query: debouncedQuery.trim(),
+    rangeKey,
+    clear: () => {
+      onSearchChange({ q: undefined, range: '30d' })
+      searchInputRef.current?.focus()
+    },
+  }
 
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
 
@@ -114,7 +124,10 @@ export function DatabaseLogSearchPanel({
   })
 
   return (
-    <section id="log-search" className="rounded-lg border border-border p-4">
+    <section
+      id="log-search"
+      className="min-w-0 rounded-lg border border-border p-3 sm:p-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-1.5 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
@@ -135,11 +148,21 @@ export function DatabaseLogSearchPanel({
             setRefreshNonce((n) => n + 1)
           }}
         >
+          <Button
+            type="button"
+            size="sm"
+            variant={wrap ? 'secondary' : 'outline'}
+            aria-pressed={wrap}
+            onClick={() => setWrap((w) => !w)}
+          >
+            <ListGlassIcon aria-hidden="true" className="size-5" />
+            {t('explorer.wrap')}
+          </Button>
           <a
             href={databaseLogDownloadURL(databaseName, {
               from: range.from,
               to: range.to,
-              q: debouncedQuery.trim() || undefined,
+              q: query.trim() || undefined,
             })}
             download
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
@@ -164,35 +187,16 @@ export function DatabaseLogSearchPanel({
         />
       </div>
 
-      <div className="relative mt-3">
-        <SearchGlassIcon
-          className="pointer-events-none absolute top-1/2 left-2.5 size-5 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
-          }}
-          placeholder={t('databaseLogs.searchPlaceholder')}
-          aria-label={t('databaseLogs.searchLabel')}
-          className="pl-8 font-mono"
-        />
-        {query ? (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('')
-            }}
-            aria-label={t('databaseLogs.clearSearch')}
-            className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-          >
-            <XGlassIcon className="size-5" aria-hidden="true" />
-          </button>
-        ) : null}
-      </div>
+      <LogSearchInput
+        inputRef={searchInputRef}
+        query={query}
+        setQuery={setQuery}
+        placeholder={t('databaseLogs.searchPlaceholder')}
+        label={t('databaseLogs.searchLabel')}
+        clearLabel={t('databaseLogs.clearSearch')}
+      />
 
-      <div className="mt-3">
+      <div className="mt-3" aria-busy={isLoading}>
         {isLoading ? (
           <LogSearchSkeleton />
         ) : error ? (
@@ -200,15 +204,14 @@ export function DatabaseLogSearchPanel({
             role="alert"
             className="flex flex-wrap items-center gap-3 px-1 py-2"
           >
-            <p className="text-sm text-destructive">{error.message}</p>
+            <p className="text-sm wrap-anywhere text-destructive">
+              {error.message}
+            </p>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => {
-                setRefreshNonce((n) => n + 1)
-                void refetch()
-              }}
+              onClick={() => void refetch()}
             >
               {tInbox('retry')}
             </Button>
@@ -217,11 +220,14 @@ export function DatabaseLogSearchPanel({
           <LogSearchEmptyState resourceKind="database" search={search} />
         ) : (
           <>
-            <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-              {debouncedQuery
+            <p
+              role="status"
+              className="mb-1.5 px-1 text-xs wrap-anywhere text-muted-foreground"
+            >
+              {debouncedQuery.trim()
                 ? t('databaseLogs.matching', {
                     total: formatNumber(entries.length),
-                    query: debouncedQuery,
+                    query: debouncedQuery.trim(),
                   })
                 : t('databaseLogs.entries', {
                     total: formatNumber(entries.length),
@@ -229,7 +235,10 @@ export function DatabaseLogSearchPanel({
             </p>
             <div
               ref={setScrollEl}
-              className="h-[50vh] overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg font-mono text-xs leading-5 text-glinr-code-fg"
+              role="region"
+              aria-label={t('databaseLogs.title')}
+              tabIndex={0}
+              className="h-[50vh] overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg font-mono text-xs leading-5 text-glinr-code-fg focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div
                 style={{
@@ -242,9 +251,11 @@ export function DatabaseLogSearchPanel({
                   if (!entry) {
                     return null
                   }
-                  const text = entry.structured
-                    ? formatStructuredFields(entry.fields, entry.message)
-                    : entry.message
+                  const text = stripAnsi(
+                    entry.structured
+                      ? formatStructuredFields(entry.fields, entry.message)
+                      : entry.message,
+                  )
                   const tone = logTone(entry.stream, text)
                   return (
                     <div
@@ -256,10 +267,10 @@ export function DatabaseLogSearchPanel({
                         top: 0,
                         left: 0,
                         width: '100%',
-                        height: ROW_HEIGHT_PX,
+                        height: wrap ? undefined : ROW_HEIGHT_PX,
                         transform: `translateY(${virtualRow.start}px)`,
                       }}
-                      className="flex items-baseline gap-2 truncate px-3"
+                      className="flex min-w-0 items-baseline gap-2 px-3 py-px"
                     >
                       <span className="shrink-0 text-glinr-code-log-timestamp tabular-nums">
                         {formatTime(new Date(entry.timestamp))}
@@ -278,10 +289,18 @@ export function DatabaseLogSearchPanel({
                           json
                         </span>
                       ) : null}
-                      <TruncatedText
-                        text={text}
-                        className={`whitespace-pre focus-visible:ring-inset ${TONE_CLASS[tone]}`}
-                      />
+                      {wrap ? (
+                        <span
+                          className={`min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap ${TONE_CLASS[tone]}`}
+                        >
+                          {text}
+                        </span>
+                      ) : (
+                        <TruncatedText
+                          text={text}
+                          className={`whitespace-pre focus-visible:ring-inset ${TONE_CLASS[tone]}`}
+                        />
+                      )}
                     </div>
                   )
                 })}

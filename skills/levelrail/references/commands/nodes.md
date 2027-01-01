@@ -14,6 +14,7 @@ Usage:
   levelrail-cli nodes domains                                               capacity per provider, region and zone, and single-domain warnings
   levelrail-cli nodes bmc <node> [flags]                                    power, sensors and event log of the management controller
   levelrail-cli nodes guardrails set <node> [--disk-warn-free-pct N] [--auto-clean=BOOL] [flags]   change a node's disk, inode, memory and swap thresholds
+  levelrail-cli nodes reclaimable [flags]                                   idle apps that could give memory back (dry run)
   levelrail-cli nodes get <id> [flags]                                      show one node
   levelrail-cli nodes open <id> [--print]                                    open its dashboard page
   levelrail-cli nodes delete <id> [flags]                                    delete a node (fails if it still has placements, drain first)

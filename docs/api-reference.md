@@ -1580,6 +1580,9 @@ Endpoints for:
 | GET | `/api/v1/databases/{name}/ask` | AbilityReadSensitive | handleGetDatabaseAsk |
 | PUT | `/api/v1/databases/{name}/ask` | AbilityRoot | handlePutDatabaseAsk |
 | POST | `/api/v1/databases/{name}/ask` | AbilityReadSensitive | handleDatabaseAsk |
+| POST | `/api/v1/databases/{name}/upgrade-rehearsal` | AbilityRoot | handleStartUpgradeRehearsal |
+| GET | `/api/v1/databases/{name}/upgrade-rehearsal` | AbilityRead | handleGetUpgradeRehearsal |
+| DELETE | `/api/v1/databases/{name}/upgrade-rehearsal` | AbilityRoot | handleCancelUpgradeRehearsal |
 | GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
 

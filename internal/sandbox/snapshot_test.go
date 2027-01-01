@@ -81,3 +81,37 @@ func TestSnapshotsSaveDeleteAndRefusals(t *testing.T) {
 		t.Fatalf("fork refusal = %v", err)
 	}
 }
+
+func TestBoxFromSnapshotNeedsConfirmUnlessSourceIsOurs(t *testing.T) {
+	f := &fakeBox{machines: []map[string]any{
+		{"id": "ours", "state": "running", "metadata": map[string]any{ManagedKey: ManagedValue}},
+		{"id": "theirs", "state": "running"},
+	}}
+	f.hook = func(w http.ResponseWriter, r *http.Request) bool {
+		if r.URL.Path != "/v1/snapshots" {
+			return false
+		}
+		_, _ = w.Write([]byte(`{"snapshots":[{"id":"sn_ours","sourceMachineId":"ours"},{"id":"sn_theirs","sourceMachineId":"theirs"},` +
+			`{"id":"sn_gone","sourceMachineId":"gone"},{"id":"sn_blank"}]}`))
+		return true
+	}
+	svc, acct, _ := newTestService(t, f)
+	create := func(snapshot, confirm string) error {
+		_, err := svc.CreateBoxFromSnapshot(context.Background(), acct, "", snapshot, 0, 900, 10, confirm)
+		return err
+	}
+	for _, id := range []string{"sn_theirs", "sn_gone", "sn_blank", "sn_unlisted"} {
+		if err := create(id, "ours"); !errors.Is(err, ErrSnapshotNotOurs) {
+			t.Errorf("%s without confirm = %v", id, err)
+		}
+	}
+	if len(f.creates) != 0 {
+		t.Fatalf("refused snapshots reached the provider: %v", f.creates)
+	}
+	if err := create("sn_ours", ""); err != nil {
+		t.Fatalf("own snapshot = %v", err)
+	}
+	if err := create("sn_theirs", "sn_theirs"); err != nil {
+		t.Fatalf("confirmed snapshot = %v", err)
+	}
+}

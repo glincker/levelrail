@@ -81,7 +81,20 @@
     "healthcheck": "Health check : {{command}}",
     "build": "build depuis les sources (non pris en charge ici, utilisez un déploiement git)",
     "loadFailed": "Impossible de vérifier le fichier : {{message}}",
-    "sourceLine": "Ligne {{line}} de votre fichier :"
+    "sourceLine": "Ligne {{line}} de votre fichier :",
+    "doctor": {
+      "title": "Diagnostic Compose",
+      "blocking": "bloque le déploiement",
+      "fixes": "Corrections possibles",
+      "fix": {
+        "use_image": "Utiliser une image déjà construite",
+        "deploy_from_git": "Déployer depuis un dépôt git pour construire l’image",
+        "add_image": "Ajouter une image",
+        "use_named_volume": "Utiliser un volume nommé",
+        "remove_mount": "Supprimer le montage",
+        "remove_key": "Supprimer le réglage"
+      }
+    }
   },
   "install": {
     "title": "Installer",

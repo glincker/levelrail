@@ -81,6 +81,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
         followRedirects: readiness.followRedirects,
         expectedStatus: readiness.expectedStatus,
         execCommand: readiness.execCommand,
+        port: readiness.port,
         intervalSeconds: liveness.intervalSeconds || defaults.intervalSeconds,
         timeoutSeconds: liveness.timeoutSeconds || defaults.timeoutSeconds,
         failures: liveness.failures || defaults.failures,

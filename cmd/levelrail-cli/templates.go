@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -320,7 +321,7 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	var nameFlag string
 	fs.StringVar(&nameFlag, "name", "", "app name to deploy under (default: the template id)")
 	wf := bindStackWaitFlags(fs)
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates deploy <id> [--name NAME] "+stackWaitUsage+" [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog))
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s templates deploy <id> [--name NAME] "+stackWaitUsage+" [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes). With --wait it also waits for the first answer from the login page.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -351,6 +352,7 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	if err := wf.snapshot(client, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
+	installedAt := time.Now().UTC()
 	result, err := client.CreateCompose(context.Background(), name, []byte(template.Compose), template.ID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy template %q as app %q: %w", id, name, createOnlyError(err, name)))
@@ -364,7 +366,7 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 		printTemplateSetup(stdout, prog, result.AppID, result.Setup)
 	}
 	if *wf.on {
-		return renderStackWait(client, wf, result.Services, result, of, jsonOut, stdout, stderr, lookupEnv, human)
+		return renderTemplateDeployWait(client, wf, result, installedAt, of, jsonOut, stdout, stderr, lookupEnv, human)
 	}
 	return writeResult(stdout, stderr, of, result, human)
 }

@@ -18,5 +18,10 @@
   },
   "restart": "Reiniciar",
   "restartApp": "Reiniciar {{name}}",
-  "appsUnknown": "Não foi possível ler a lista de apps, então não se sabe se todos voltaram."
+  "appsUnknown": "Não foi possível ler a lista de apps, então não se sabe se todos voltaram.",
+  "notify": {
+    "title": "Avisar após uma reinicialização",
+    "description": "Enviar uma mensagem com o tempo fora do ar e os apps que não voltaram.",
+    "noChannels": "Ainda não há canais de notificação para todo o servidor."
+  }
 }

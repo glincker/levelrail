@@ -127,6 +127,8 @@ var restExemptions = restExemptionSet(map[string][]string{
 	"public webhook or ingest authenticated by its own token, signature or DSN, not an operator mutation": {
 		"POST /api/v1/hooks/image-update/{name}/{token}",
 		"POST /api/v1/hooks/pipeline/{id}/{token}",
+		// Signed, rate limited and stored per delivery: auditing each hit would flood the log.
+		"POST /api/v1/hooks/inbox/{id}/{token}",
 		"POST /api/v1/webhooks/github/{name}",
 		"POST /api/v1/github-app/webhook",
 		"POST /api/v1/hooks/stacks/{name}/sync",

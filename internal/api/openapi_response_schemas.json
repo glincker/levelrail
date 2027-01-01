@@ -1241,6 +1241,52 @@
       ],
       "type": "object"
     },
+    "AppliedLimit": {
+      "properties": {
+        "applied_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "memory_bytes": {
+          "type": "integer"
+        },
+        "previous_memory_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "previous_memory_bytes",
+        "memory_bytes",
+        "applied_at"
+      ],
+      "type": "object"
+    },
+    "Candidate": {
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "app": {
+          "type": "string"
+        },
+        "applied": {
+          "$ref": "#/components/schemas/AppliedLimit"
+        },
+        "expected_bytes": {
+          "type": "integer"
+        },
+        "memory_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app",
+        "action",
+        "memory_bytes",
+        "expected_bytes"
+      ],
+      "type": "object"
+    },
     "CardMeta": {
       "properties": {
         "description": {
@@ -3289,6 +3335,49 @@
       ],
       "type": "object"
     },
+    "Report": {
+      "properties": {
+        "blocked": {
+          "type": "string"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "type": "array"
+        },
+        "expected_bytes": {
+          "type": "integer"
+        },
+        "host_available_bytes": {
+          "type": "integer"
+        },
+        "host_state": {
+          "type": "string"
+        },
+        "host_swap_free_bytes": {
+          "type": "integer"
+        },
+        "host_total_bytes": {
+          "type": "integer"
+        },
+        "skipped": {
+          "items": {
+            "$ref": "#/components/schemas/Skip"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "host_total_bytes",
+        "host_available_bytes",
+        "host_swap_free_bytes",
+        "expected_bytes",
+        "candidates",
+        "skipped"
+      ],
+      "type": "object"
+    },
     "RequestSummary": {
       "properties": {
         "error_rate_4xx": {
@@ -3570,6 +3659,9 @@
         "platform": {
           "type": "boolean"
         },
+        "port": {
+          "type": "integer"
+        },
         "scheme": {
           "type": "string"
         },
@@ -3627,6 +3719,55 @@
           "type": "integer"
         }
       },
+      "type": "object"
+    },
+    "Skip": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "applied": {
+          "$ref": "#/components/schemas/AppliedLimit"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "SqueezeLimitRequest": {
+      "properties": {
+        "margin_percent": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SqueezeLimitResource": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "applied_live": {
+          "type": "boolean"
+        },
+        "memory_bytes": {
+          "type": "integer"
+        },
+        "previous_memory_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app",
+        "previous_memory_bytes",
+        "memory_bytes",
+        "applied_live"
+      ],
       "type": "object"
     },
     "SystemStatusResponse": {
@@ -3807,6 +3948,9 @@
     "POST /api/v1/apps/{name}/deploys/{deployId}/rollback": {
       "$ref": "#/components/schemas/DeployTriggerRequest"
     },
+    "POST /api/v1/apps/{name}/reclaim-limit": {
+      "$ref": "#/components/schemas/SqueezeLimitRequest"
+    },
     "POST /api/v1/auth/device/start": {
       "$ref": "#/components/schemas/DeviceStartRequest"
     },
@@ -3830,6 +3974,9 @@
     }
   },
   "responses": {
+    "DELETE /api/v1/apps/{name}/reclaim-limit": {
+      "$ref": "#/components/schemas/SqueezeLimitResource"
+    },
     "GET /api/v1/apps": {
       "items": {
         "$ref": "#/components/schemas/AppListResource"
@@ -3893,8 +4040,14 @@
     "GET /api/v1/nodes/{id}": {
       "$ref": "#/components/schemas/NodeResource"
     },
+    "GET /api/v1/sleep/reclaimable": {
+      "$ref": "#/components/schemas/Report"
+    },
     "GET /api/v1/system/status": {
       "$ref": "#/components/schemas/SystemStatusResponse"
+    },
+    "POST /api/v1/apps/{name}/reclaim-limit": {
+      "$ref": "#/components/schemas/SqueezeLimitResource"
     }
   }
 }

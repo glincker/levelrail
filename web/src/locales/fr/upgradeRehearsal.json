@@ -1,0 +1,30 @@
+{
+  "title": "Répétition de mise à niveau",
+  "description": "Restaure la dernière sauvegarde dans une copie temporaire, met à niveau cette copie puis la supprime. Cette base de données n'est pas modifiée.",
+  "versionLabel": "Version cible",
+  "start": "Lancer la répétition",
+  "starting": "Lancement...",
+  "cancel": "Annuler la répétition",
+  "rootOnly": "Seul un utilisateur root peut lancer ou annuler une répétition.",
+  "empty": "Aucune répétition depuis le démarrage du serveur.",
+  "status": {
+    "running": "En cours",
+    "passed": "Réussie",
+    "failed": "Échouée",
+    "refused": "Non lancée"
+  },
+  "failedStep": "Échec à l'étape : {{step}}",
+  "step": {
+    "create_copy": "création de la copie",
+    "restore_backup": "restauration de la sauvegarde",
+    "upgrade": "mise à niveau de la copie",
+    "verify": "vérification de la copie",
+    "cleanup": "suppression de la copie"
+  },
+  "duration": {
+    "restore": "Restauration : {{value}}",
+    "upgrade": "Mise à niveau : {{value}}",
+    "total": "Durée totale : {{value}}"
+  },
+  "leftBehind": "La copie {{copy}} existe peut-être encore : {{error}}"
+}

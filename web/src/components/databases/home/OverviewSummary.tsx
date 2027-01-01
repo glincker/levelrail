@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { GlobeGlassIcon, LockGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CopyField } from '@/components/traffic/CopyField'
 import { engineHasBackups } from '@/lib/databaseCatalog'
@@ -69,6 +70,9 @@ function useRows(db: DatabaseResource): Row[] {
 export function ServiceSummary({ database }: { database: DatabaseResource }) {
   const { t } = useTranslation('databases')
   const rows = useRows(database)
+  const NetworkIcon = database.publicly_accessible
+    ? GlobeGlassIcon
+    : LockGlassIcon
   return (
     <Card>
       <CardHeader>
@@ -93,6 +97,12 @@ export function ServiceSummary({ database }: { database: DatabaseResource }) {
                     {t(`home.overview.rows.${r.key}`)}
                   </th>
                   <td className="py-2 pr-3 text-muted-foreground">
+                    {r.key === 'network' ? (
+                      <NetworkIcon
+                        aria-hidden="true"
+                        className="mr-1.5 inline-block size-4 align-text-bottom"
+                      />
+                    ) : null}
                     {r.status}
                   </td>
                   <td className="py-2 text-right">

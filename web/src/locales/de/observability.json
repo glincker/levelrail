@@ -129,6 +129,8 @@
     "hint": "Wählen Sie ein Diagramm, um diesen Zeitpunkt zu untersuchen. Wählen Sie eine Markierung für die Deploy-Details."
   },
   "range": {
+    "invalidTime": "Gib ein gültiges lokales Datum und eine Uhrzeit ein.",
+    "invalidOrder": "Das Ende muss nach dem Beginn liegen.",
     "from": "Von",
     "to": "Bis",
     "apply": "Zeitraum anwenden"

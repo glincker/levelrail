@@ -201,6 +201,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesSetResources(prog, rest, stdout, stderr, lookupEnv)
 	case "set-version":
 		return runDatabasesSetVersion(prog, rest, stdout, stderr, lookupEnv)
+	case "upgrade-rehearsal":
+		return runDatabasesUpgradeRehearsal(prog, rest, stdout, stderr, lookupEnv)
 	case "major-upgrade":
 		return runDatabasesMajorUpgrade(prog, rest, stdout, stderr, lookupEnv)
 	case "major-upgrades":
@@ -329,6 +331,7 @@ func databasesUsage(prog string) string {
   %[1]s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   %[1]s databases set-version <name> <version> [flags]  minor or patch image change, same data
   %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
+  %[1]s databases upgrade-rehearsal <name> [--version V | --cancel]  rehearse a major upgrade on a throwaway copy
   %[1]s databases major-upgrades <name> [flags]  list a database's major upgrade attempts
   %[1]s databases collation check|fix|stop <name> [flags]   Find and rebuild text indexes after the image's base system changed
   %[1]s databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)

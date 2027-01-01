@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/envread"
 	"github.com/glincker/levelrail/internal/policy"
+	"github.com/glincker/levelrail/internal/willitfit"
 )
 
 // Status is one check's outcome.
@@ -96,6 +97,9 @@ type Env struct {
 	// ImageVolumes lists the VOLUME paths of a locally present image, never pulling.
 	ImageVolumes func(ctx context.Context, ref string) ([]string, error)
 	GPUFit       func(ctx context.Context, nodeID string) error
+	// ServerFit is the target server without the app under check; nil skips the check.
+	ServerFit     func(ctx context.Context, nodeID string) (willitfit.Server, error)
+	FitThresholds willitfit.Thresholds
 	// NodeBlocked is why the node refuses new builds and deploys, "" when it does not.
 	NodeBlocked func(ctx context.Context, nodeID string) string
 	// HideHostNumbers keeps each check's status but leaves the node's disk and memory figures out of its message.
@@ -177,6 +181,7 @@ func Run(ctx context.Context, req Request, env Env) Report {
 		func(c context.Context) []Check { return checkHostPort(c, req, env) },
 		func(c context.Context) []Check { return checkImageAndDisk(c, req, env) },
 		func(c context.Context) []Check { return checkMemory(c, req, env) },
+		func(c context.Context) []Check { return checkServerFit(c, req, env) },
 		func(c context.Context) []Check { return checkGit(c, req, env) },
 		func(_ context.Context) []Check { return checkEnv(req) },
 		func(_ context.Context) []Check { return checkMounts(req) },

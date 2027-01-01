@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/preflight"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/willitfit"
 	"github.com/glincker/levelrail/kit/diskspace"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -269,6 +270,10 @@ func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredSer
 		},
 	}
 	env.HideHostNumbers = !hostDetails
+	env.FitThresholds = rt.fitThresholds()
+	env.ServerFit = func(ctx context.Context, nodeID string) (willitfit.Server, error) {
+		return rt.preflightServerFit(ctx, nodeID, existing)
+	}
 	if rt.isLocalNode(req.NodeID) {
 		if d, ok := rt.dockerPruner.(imageVolumeLister); ok && hostDetails {
 			env.ImageVolumes = d.LocalImageVolumes

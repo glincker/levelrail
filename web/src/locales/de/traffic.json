@@ -102,7 +102,8 @@
     "checkedJustNow": "Gerade eben geprüft",
     "recheck": "Erneut prüfen",
     "checking": "Wird geprüft...",
-    "empty": "Noch kein Resolver hat geantwortet."
+    "empty": "Noch kein Resolver hat geantwortet.",
+    "emptyHint": "Wählen Sie „Erneut prüfen“, um die Resolver jetzt abzufragen."
   },
   "cert": {
     "label": "Zertifikat",

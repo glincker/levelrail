@@ -648,6 +648,7 @@
       "additionalProperties": false,
       "properties": {
         "path": { "description": "HTTP path to request.", "type": "string", "minLength": 1 },
+        "port": { "description": "Container port HTTP and TCP probes use instead of the service port.", "type": "integer", "minimum": 1, "maximum": 65535 },
         "scheme": { "description": "http or https.", "enum": ["http", "https"] },
         "host": { "description": "Host header sent with the request.", "type": "string", "pattern": "^[^/\\s]+$" },
         "headers": {

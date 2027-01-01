@@ -392,7 +392,11 @@ func (rt *Router) attentionRetryDelay(ctx context.Context, attempts int) time.Du
 // sendAttentionChannels sends to the chosen server wide channels. external is -1 when none
 // is configured, else how many accepted the message.
 func (rt *Router) sendAttentionChannels(ctx context.Context, text string) (failure string, external int) {
-	ids := attentionChannelIDs(rt.runtimeSettings.String(ctx, runtimesettings.KeyAttentionNotifyChannels))
+	return rt.sendServerWideChannels(ctx, attentionChannelIDs(rt.runtimeSettings.String(ctx, runtimesettings.KeyAttentionNotifyChannels)), text)
+}
+
+// sendServerWideChannels sends to the enabled server wide channels among ids, with the same results.
+func (rt *Router) sendServerWideChannels(ctx context.Context, ids []string, text string) (failure string, external int) {
 	if len(ids) == 0 {
 		return "", -1
 	}
@@ -405,7 +409,7 @@ func (rt *Router) sendAttentionChannels(ctx context.Context, text string) (failu
 		return "channels could not be read", 0
 	}
 	for _, c := range channels {
-		// Project channels never receive server warnings, even if one was saved here by hand.
+		// Project channels never receive server messages, even if one was saved here by hand.
 		if !slices.Contains(ids, c.ID) || !c.Enabled || c.ProjectID != "" {
 			continue
 		}
@@ -414,7 +418,7 @@ func (rt *Router) sendAttentionChannels(ctx context.Context, text string) (failu
 		cancel()
 		if err != nil {
 			failure = alerting.RedactDeliveryError(err.Error())
-			rt.logger.Warn("api: attention sampler: send failed", slog.String("channel_id", c.ID), slog.String("error", failure))
+			rt.logger.Warn("api: server notice: send failed", slog.String("channel_id", c.ID), slog.String("error", failure))
 			continue
 		}
 		external++

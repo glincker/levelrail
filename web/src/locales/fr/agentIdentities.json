@@ -153,6 +153,19 @@
       "exact": "Exact",
       "restorePoint": "Point de restauration",
       "none": "Irréversible"
+    },
+    "order": "À exécuter dans cet ordre",
+    "covered": "Couvert par l'étape {{position}} ci-dessus",
+    "blocked": {
+      "incomplete_history": "Non annulé : la liste des changements ultérieurs est incomplète",
+      "unknown_resource": "Non annulé : on ignore ce que cette étape a modifié",
+      "unknown_time": "Non annulé : l'ordre des changements est inconnu",
+      "later_change": "Non annulé : la ressource a été modifiée ensuite, par quelqu'un d'autre ou lors d'une session ultérieure",
+      "unmatched_change": "Non annulé : un changement ultérieur n'a pu être rattaché à aucune ressource",
+      "irreversible": "Non annulé : rien d'enregistré ne permet de l'annuler",
+      "no_start_state": "Non annulé : l'état d'avant la session n'a pas de point de restauration",
+      "reused": "Non annulé : la ressource a été modifiée après sa suppression",
+      "deleted": "Non annulé : la ressource a été supprimée et ne peut pas être récupérée"
     }
   },
   "timeline": {

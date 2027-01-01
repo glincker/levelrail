@@ -37,11 +37,13 @@ export default function TemporaryBoxesStrip() {
   if (!isRoot || accounts.isError || lists.some((l) => l.isError || !l.data)) {
     return null
   }
-  const running = lists
-    .flatMap((l) => l.data?.boxes ?? [])
-    .filter((b) => b.state === 'running')
-  if (running.length === 0) return null
-  const nearest = running
+  // A paused box still holds a slot and a delete time.
+  const boxes = lists.flatMap((l) => l.data?.boxes ?? [])
+  const running = boxes.filter((b) => b.state === 'running')
+  const paused = boxes.filter((b) => b.state === 'paused')
+  const live = [...running, ...paused]
+  if (live.length === 0) return null
+  const nearest = live
     .map((b) => b.delete_at)
     .filter((at) => !Number.isNaN(Date.parse(at)))
     .sort((a, b) => Date.parse(a) - Date.parse(b))[0]
@@ -52,7 +54,12 @@ export default function TemporaryBoxesStrip() {
       className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-card px-4 py-2 text-sm"
     >
       <h2 className="font-medium">{t('temporaryBoxes.title')}</h2>
-      <span>{t('temporaryBoxes.count', { count: running.length })}</span>
+      {running.length > 0 ? (
+        <span>{t('temporaryBoxes.count', { count: running.length })}</span>
+      ) : null}
+      {paused.length > 0 ? (
+        <span>{t('temporaryBoxes.paused', { count: paused.length })}</span>
+      ) : null}
       {nearest ? (
         <span
           className="text-muted-foreground"

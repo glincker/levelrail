@@ -152,9 +152,14 @@ func fetchAndMapApplication(ctx context.Context, coolify *CoolifyClient, summary
 	}
 	st, err := coolify.ListStorages(ctx, summary.UUID)
 	if err != nil {
-		out.Issues = appendIssue(out.Issues, "file_storages", issueReview, "could not read file storages, copy config files by hand")
+		out.Issues = appendIssue(out.Issues, "volumes", issueReview, "could not read this app's storages, so no volume or config file was imported: check Persistent Storage in Coolify and recreate them before deploying")
 		return out
 	}
+	vols := make([]sourceVolume, 0, len(st.Persistent))
+	for _, p := range st.Persistent {
+		vols = append(vols, sourceVolume{Name: p.Name, HostPath: p.HostPath, ContainerPath: p.MountPath})
+	}
+	out.Service.Volumes, out.Issues = mapSourceVolumes(vols, out.Service.BuildType, out.Issues)
 	out.Files, out.Issues = mapFileStorages(st, includeSecretValues, out.Issues)
 	return out
 }

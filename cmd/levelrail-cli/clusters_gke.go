@@ -29,7 +29,7 @@ func buildGKERequest(name string, f gkeFlags) (apiclient.ConnectK8sClusterReques
 	if f.server == "" || f.caFile == "" || f.keyFile == "" {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("--gke needs --server, --ca-file and --gcp-key-file")
 	}
-	key, err := readSecretFileOrStdin(f.keyFile)
+	key, err := readSecretBlockOrStdin(f.keyFile)
 	if err != nil {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("%v", err)
 	}

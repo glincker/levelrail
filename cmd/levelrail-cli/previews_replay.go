@@ -5,7 +5,10 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func appsPreviewsReplayUsage(prog string) string {
@@ -14,8 +17,8 @@ func appsPreviewsReplayUsage(prog string) string {
   %[1]s apps previews replay <app-name> <pr-number> [flags]
 
 Sends the app's recently captured GET requests to the live app and to the
-preview, without visitor credentials, and lists what differs. Start a capture
-first. Exits 1 when something differs.
+preview, without visitor credentials, and gives a verdict: same, different or
+inconclusive. Start a capture first. Exits 1 unless the verdict is same.
 `, prog)
 }
 
@@ -43,14 +46,41 @@ func runAppsPreviewsReplay(prog string, args []string, stdout, stderr io.Writer,
 	}
 	code := writeResult(stdout, stderr, of, res, func() {
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "METHOD\tPATH\tLIVE\tPREVIEW\tMS LIVE\tMS PREVIEW\tDIFFERS")
+		_, _ = fmt.Fprintln(tw, "METHOD\tPATH\tLIVE\tPREVIEW\tMS LIVE\tMS PREVIEW\tRESULT")
 		for _, i := range res.Items {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%.0f\t%.0f\t%t\n", i.Method, i.Path, i.Live.Status, i.Preview.Status, i.Live.DurationMs, i.Preview.DurationMs, i.Differs)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%.0f\t%.0f\t%s\n", i.Method, i.Path, i.Live.Status, i.Preview.Status, i.Live.DurationMs, i.Preview.DurationMs, previewReplayResult(res.Verdict, i))
 		}
 		_ = tw.Flush()
+		for _, i := range res.Items {
+			for _, key := range i.ShapeAdded {
+				_, _ = fmt.Fprintf(stdout, "%s %s + %s\n", i.Method, i.Path, key)
+			}
+			for _, key := range i.ShapeRemoved {
+				_, _ = fmt.Fprintf(stdout, "%s %s - %s\n", i.Method, i.Path, key)
+			}
+		}
+		if res.Verdict != "" {
+			c := res.Counts
+			_, _ = fmt.Fprintf(stdout, "%s: %d replayed, %d differ, of %d eligible (%d captured, %d compared)\n",
+				res.Verdict, c.Replayed, c.Differs, c.Eligible, c.Captured, c.Compared)
+		}
 	})
-	if code == exitOK && res.Differs > 0 {
+	if code == exitOK && (res.Differs > 0 || res.Verdict == "inconclusive") {
 		return exitCheckFailed
 	}
 	return code
+}
+
+func previewReplayResult(verdict string, i apiclient.PreviewReplayItem) string {
+	switch {
+	case i.Differs && len(i.Reasons) > 0:
+		return strings.Join(i.Reasons, ",")
+	case i.Differs:
+		return "differs"
+	case verdict != "" && !i.Compared:
+		return "not compared"
+	case i.Slower:
+		return "same, slower"
+	}
+	return "same"
 }

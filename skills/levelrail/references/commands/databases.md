@@ -99,6 +99,7 @@ Usage:
   levelrail-cli databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   levelrail-cli databases set-version <name> <version> [flags]  minor or patch image change, same data
   levelrail-cli databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
+  levelrail-cli databases upgrade-rehearsal <name> [--version V | --cancel]  rehearse a major upgrade on a throwaway copy
   levelrail-cli databases major-upgrades <name> [flags]  list a database's major upgrade attempts
   levelrail-cli databases collation check|fix|stop <name> [flags]   Find and rebuild text indexes after the image's base system changed
   levelrail-cli databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)

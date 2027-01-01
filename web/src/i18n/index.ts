@@ -297,6 +297,7 @@ export const NAMESPACES = [
   'deployCandidate',
   'projectServices',
   'appDevices',
+  'webhookInbox',
   'ups',
   'mqtt',
   'deviceSnmp',
@@ -584,6 +585,11 @@ export const NAMESPACES = [
   'buildAdvice',
   'attentionList',
   'overviewSuggestions',
+  'platformReceipt',
+  'sinceHealthy',
+  'wakeAhead',
+  'upgradeRehearsal',
+  'reclaimableMemory',
 ] as const
 
 void i18n

@@ -493,6 +493,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runFleet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "nodes":
 		return runNodes(prog, args[1:], stdout, stderr, lookupEnv)
+	case "platform-receipt":
+		return runPlatformReceipt(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
 		return runStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "upgrade":
@@ -882,6 +884,7 @@ Usage:
   %[1]s receipts verify <file> [--key key]                    check a signed deploy receipt offline
   %[1]s audit-purge [flags]                                 delete audit log entries past the retention window now
   %[1]s diagnose <app|database|domain|node> <name> [flags]    why isn't this running: ranked causes, evidence and next actions
+  %[1]s platform-receipt [flags]                              what this control plane did: deploys, backups, restores proven
   %[1]s attention [flags]                                     everything failing right now: apps, nodes, certificates, doctor checks
   %[1]s tui [--read-only] [flags]                             interactive terminal UI: apps, databases, deploys, logs, restart
   %[1]s summary <area>               read-only roll-ups: backups, security, usage, slo, cloud, sleep and more

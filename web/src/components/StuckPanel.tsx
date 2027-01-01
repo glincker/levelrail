@@ -34,8 +34,8 @@ const ACTION_KEYS: Record<string, string> = {
   'Edit environment': 'editEnvironment',
 }
 
-// Deterministic "why is this not running" panel. Collapsed while the
-// resource is healthy or recently non-ready, expanded once it has been
+// Deterministic "why is this not running" panel. Hidden while the resource
+// is ready, or neither stuck nor has a cause; expanded once it has been
 // non-ready longer than the server's APP_STUCK_THRESHOLD.
 export function StuckPanel({
   kind,
@@ -52,7 +52,7 @@ export function StuckPanel({
   const { t } = useTranslation('fixit')
   const { data, refetch, isFetching } = useStuck(kind, name)
   const [override, setOverride] = useState<boolean | null>(null)
-  if (!data || data.ready) {
+  if (!data || data.ready || (!data.stuck && data.causes.length === 0)) {
     return null
   }
   const classified = data.causes.some((c) => c.cause_kind)

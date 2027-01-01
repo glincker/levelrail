@@ -436,6 +436,7 @@ export function MetricsDashboard({
       </div>
       <div className="mt-3">
         <CustomRangePicker
+          key={JSON.stringify([search.range, search.from, search.to])}
           from={range.from}
           to={range.to}
           onApply={(from, to) => {

@@ -13,7 +13,7 @@ Usage (Beta):
   levelrail-cli sandbox account remove ID                              delete the stored key
   levelrail-cli sandbox template list ACCOUNT                          what the plan can create from
   levelrail-cli sandbox box list ACCOUNT
-  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS]
+  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS] [--confirm SNAPSHOT]
   levelrail-cli sandbox box fork ACCOUNT BOX [--name NAME] [--ttl SECONDS] [--confirm BOX]
   levelrail-cli sandbox snapshot save ACCOUNT BOX NAME [--confirm BOX]
   levelrail-cli sandbox snapshot list ACCOUNT
@@ -22,12 +22,17 @@ Usage (Beta):
   levelrail-cli sandbox box resume ACCOUNT BOX [--confirm BOX]
   levelrail-cli sandbox box logs ACCOUNT BOX [--tail LINES] [--confirm BOX]
   levelrail-cli sandbox box exec ACCOUNT BOX COMMAND [--timeout SECONDS] [--confirm BOX]
+  levelrail-cli sandbox box run ACCOUNT COMMAND [--template ID[@VERSION]] [--ttl SECONDS] [--timeout SECONDS] [--keep]
   levelrail-cli sandbox box expose ACCOUNT BOX PORT [--public] [--confirm BOX]
+  levelrail-cli sandbox box unexpose ACCOUNT BOX PORT [--confirm BOX]
   levelrail-cli sandbox box delete ACCOUNT BOX [--confirm BOX]
 
 Root only. Without --key-file the key is asked for on a terminal, or read from stdin.
 Every box is deleted when its lifetime ends. Ports are private unless --public is given.
---confirm is needed only for a box that was not created by this control plane, and to delete a snapshot.
+--confirm is needed only for a box that was not created by this control plane, to delete a snapshot, and
+to create from a snapshot whose source box is gone or was not created here.
+exec and run exit with the command's own exit code, 124 when it timed out.
+run creates a box, runs the command in it and deletes the box unless --keep is given.
 A snapshot and a fork copy the disks, not memory or running programs.
 Sandboxes of your own apps are the separate "sandboxes" command.
 ```
@@ -43,7 +48,7 @@ Usage (Beta):
   levelrail-cli sandbox account remove ID                              delete the stored key
   levelrail-cli sandbox template list ACCOUNT                          what the plan can create from
   levelrail-cli sandbox box list ACCOUNT
-  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS]
+  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS] [--confirm SNAPSHOT]
   levelrail-cli sandbox box fork ACCOUNT BOX [--name NAME] [--ttl SECONDS] [--confirm BOX]
   levelrail-cli sandbox snapshot save ACCOUNT BOX NAME [--confirm BOX]
   levelrail-cli sandbox snapshot list ACCOUNT
@@ -52,19 +57,24 @@ Usage (Beta):
   levelrail-cli sandbox box resume ACCOUNT BOX [--confirm BOX]
   levelrail-cli sandbox box logs ACCOUNT BOX [--tail LINES] [--confirm BOX]
   levelrail-cli sandbox box exec ACCOUNT BOX COMMAND [--timeout SECONDS] [--confirm BOX]
+  levelrail-cli sandbox box run ACCOUNT COMMAND [--template ID[@VERSION]] [--ttl SECONDS] [--timeout SECONDS] [--keep]
   levelrail-cli sandbox box expose ACCOUNT BOX PORT [--public] [--confirm BOX]
+  levelrail-cli sandbox box unexpose ACCOUNT BOX PORT [--confirm BOX]
   levelrail-cli sandbox box delete ACCOUNT BOX [--confirm BOX]
 
 Root only. Without --key-file the key is asked for on a terminal, or read from stdin.
 Every box is deleted when its lifetime ends. Ports are private unless --public is given.
---confirm is needed only for a box that was not created by this control plane, and to delete a snapshot.
+--confirm is needed only for a box that was not created by this control plane, to delete a snapshot, and
+to create from a snapshot whose source box is gone or was not created here.
+exec and run exit with the command's own exit code, 124 when it timed out.
+run creates a box, runs the command in it and deletes the box unless --keep is given.
 A snapshot and a fork copy the disks, not memory or running programs.
 Sandboxes of your own apps are the separate "sandboxes" command.
 ```
 
 ## levelrail-cli sandbox box
 
-Subcommands: create, delete, exec, expose, fork, list, logs, pause, resume
+Subcommands: create, delete, exec, expose, fork, list, logs, pause, resume, run, unexpose
 
 ```
 Usage (Beta):
@@ -73,7 +83,7 @@ Usage (Beta):
   levelrail-cli sandbox account remove ID                              delete the stored key
   levelrail-cli sandbox template list ACCOUNT                          what the plan can create from
   levelrail-cli sandbox box list ACCOUNT
-  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS]
+  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS] [--confirm SNAPSHOT]
   levelrail-cli sandbox box fork ACCOUNT BOX [--name NAME] [--ttl SECONDS] [--confirm BOX]
   levelrail-cli sandbox snapshot save ACCOUNT BOX NAME [--confirm BOX]
   levelrail-cli sandbox snapshot list ACCOUNT
@@ -82,12 +92,17 @@ Usage (Beta):
   levelrail-cli sandbox box resume ACCOUNT BOX [--confirm BOX]
   levelrail-cli sandbox box logs ACCOUNT BOX [--tail LINES] [--confirm BOX]
   levelrail-cli sandbox box exec ACCOUNT BOX COMMAND [--timeout SECONDS] [--confirm BOX]
+  levelrail-cli sandbox box run ACCOUNT COMMAND [--template ID[@VERSION]] [--ttl SECONDS] [--timeout SECONDS] [--keep]
   levelrail-cli sandbox box expose ACCOUNT BOX PORT [--public] [--confirm BOX]
+  levelrail-cli sandbox box unexpose ACCOUNT BOX PORT [--confirm BOX]
   levelrail-cli sandbox box delete ACCOUNT BOX [--confirm BOX]
 
 Root only. Without --key-file the key is asked for on a terminal, or read from stdin.
 Every box is deleted when its lifetime ends. Ports are private unless --public is given.
---confirm is needed only for a box that was not created by this control plane, and to delete a snapshot.
+--confirm is needed only for a box that was not created by this control plane, to delete a snapshot, and
+to create from a snapshot whose source box is gone or was not created here.
+exec and run exit with the command's own exit code, 124 when it timed out.
+run creates a box, runs the command in it and deletes the box unless --keep is given.
 A snapshot and a fork copy the disks, not memory or running programs.
 Sandboxes of your own apps are the separate "sandboxes" command.
 ```
@@ -103,7 +118,7 @@ Usage (Beta):
   levelrail-cli sandbox account remove ID                              delete the stored key
   levelrail-cli sandbox template list ACCOUNT                          what the plan can create from
   levelrail-cli sandbox box list ACCOUNT
-  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS]
+  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS] [--confirm SNAPSHOT]
   levelrail-cli sandbox box fork ACCOUNT BOX [--name NAME] [--ttl SECONDS] [--confirm BOX]
   levelrail-cli sandbox snapshot save ACCOUNT BOX NAME [--confirm BOX]
   levelrail-cli sandbox snapshot list ACCOUNT
@@ -112,12 +127,17 @@ Usage (Beta):
   levelrail-cli sandbox box resume ACCOUNT BOX [--confirm BOX]
   levelrail-cli sandbox box logs ACCOUNT BOX [--tail LINES] [--confirm BOX]
   levelrail-cli sandbox box exec ACCOUNT BOX COMMAND [--timeout SECONDS] [--confirm BOX]
+  levelrail-cli sandbox box run ACCOUNT COMMAND [--template ID[@VERSION]] [--ttl SECONDS] [--timeout SECONDS] [--keep]
   levelrail-cli sandbox box expose ACCOUNT BOX PORT [--public] [--confirm BOX]
+  levelrail-cli sandbox box unexpose ACCOUNT BOX PORT [--confirm BOX]
   levelrail-cli sandbox box delete ACCOUNT BOX [--confirm BOX]
 
 Root only. Without --key-file the key is asked for on a terminal, or read from stdin.
 Every box is deleted when its lifetime ends. Ports are private unless --public is given.
---confirm is needed only for a box that was not created by this control plane, and to delete a snapshot.
+--confirm is needed only for a box that was not created by this control plane, to delete a snapshot, and
+to create from a snapshot whose source box is gone or was not created here.
+exec and run exit with the command's own exit code, 124 when it timed out.
+run creates a box, runs the command in it and deletes the box unless --keep is given.
 A snapshot and a fork copy the disks, not memory or running programs.
 Sandboxes of your own apps are the separate "sandboxes" command.
 ```
@@ -133,7 +153,7 @@ Usage (Beta):
   levelrail-cli sandbox account remove ID                              delete the stored key
   levelrail-cli sandbox template list ACCOUNT                          what the plan can create from
   levelrail-cli sandbox box list ACCOUNT
-  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS]
+  levelrail-cli sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS] [--confirm SNAPSHOT]
   levelrail-cli sandbox box fork ACCOUNT BOX [--name NAME] [--ttl SECONDS] [--confirm BOX]
   levelrail-cli sandbox snapshot save ACCOUNT BOX NAME [--confirm BOX]
   levelrail-cli sandbox snapshot list ACCOUNT
@@ -142,12 +162,17 @@ Usage (Beta):
   levelrail-cli sandbox box resume ACCOUNT BOX [--confirm BOX]
   levelrail-cli sandbox box logs ACCOUNT BOX [--tail LINES] [--confirm BOX]
   levelrail-cli sandbox box exec ACCOUNT BOX COMMAND [--timeout SECONDS] [--confirm BOX]
+  levelrail-cli sandbox box run ACCOUNT COMMAND [--template ID[@VERSION]] [--ttl SECONDS] [--timeout SECONDS] [--keep]
   levelrail-cli sandbox box expose ACCOUNT BOX PORT [--public] [--confirm BOX]
+  levelrail-cli sandbox box unexpose ACCOUNT BOX PORT [--confirm BOX]
   levelrail-cli sandbox box delete ACCOUNT BOX [--confirm BOX]
 
 Root only. Without --key-file the key is asked for on a terminal, or read from stdin.
 Every box is deleted when its lifetime ends. Ports are private unless --public is given.
---confirm is needed only for a box that was not created by this control plane, and to delete a snapshot.
+--confirm is needed only for a box that was not created by this control plane, to delete a snapshot, and
+to create from a snapshot whose source box is gone or was not created here.
+exec and run exit with the command's own exit code, 124 when it timed out.
+run creates a box, runs the command in it and deletes the box unless --keep is given.
 A snapshot and a fork copy the disks, not memory or running programs.
 Sandboxes of your own apps are the separate "sandboxes" command.
 ```

@@ -81,7 +81,20 @@
     "healthcheck": "ヘルスチェック: {{command}}",
     "build": "ソースからビルド(ここでは非対応です。Gitデプロイを使ってください)",
     "loadFailed": "ファイルを確認できませんでした: {{message}}",
-    "sourceLine": "ファイルの{{line}}行目:"
+    "sourceLine": "ファイルの{{line}}行目:",
+    "doctor": {
+      "title": "Compose 診断",
+      "blocking": "デプロイできません",
+      "fixes": "対処方法",
+      "fix": {
+        "use_image": "ビルド済みイメージを使う",
+        "deploy_from_git": "git リポジトリからデプロイしてイメージをビルドする",
+        "add_image": "イメージを追加する",
+        "use_named_volume": "名前付きボリュームを使う",
+        "remove_mount": "マウントを削除する",
+        "remove_key": "設定を削除する"
+      }
+    }
   },
   "install": {
     "title": "インストール",

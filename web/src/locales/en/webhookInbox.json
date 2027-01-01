@@ -1,0 +1,67 @@
+{
+  "title": "Webhook inbox",
+  "description": "Accept signed webhooks for this app, keep them and send them again.",
+  "empty": {
+    "title": "No inbox hooks yet",
+    "turnOn": "The inbox is off by default. An instance admin must turn on the webhook_inbox.enabled setting first.",
+    "url": "Senders must use the inbox URL you get when you create a hook, not the app’s own address."
+  },
+  "mode": {
+    "github": "GitHub signature",
+    "timestamped": "Timestamped signature",
+    "stripe": "Stripe signature",
+    "slack": "Slack signature",
+    "gitlab": "GitLab signing token",
+    "standard-webhooks": "Standard Webhooks"
+  },
+  "disabled": "Disabled",
+  "disable": "Disable",
+  "enable": "Enable",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "failed": "Inbox change failed",
+  "deleteTitle": "Delete {{name}}?",
+  "deleteDescription": "Its URL stops working and its stored webhooks are removed.",
+  "replayTitle": "Send this webhook again?",
+  "replayDescription": "{{app}} receives it again and may repeat what it did the first time.",
+  "create": {
+    "open": "New inbox hook",
+    "title": "New inbox hook",
+    "subtitle": "Each hook gets its own URL and signing secret.",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits and dashes",
+    "mode": "Signature type",
+    "targetPath": "Path on the app",
+    "secret": "Signing secret",
+    "secretHint": "Keep the generated value or paste the one your sender gave you. Stripe, Slack and GitLab issue their own. Stripe shows it after you add the URL, so enter a placeholder and change it then.",
+    "submit": "Create hook"
+  },
+  "created": {
+    "title": "Copy these now",
+    "subtitle": "They are shown once. Senders must use this inbox URL.",
+    "url": "Inbox URL",
+    "secret": "Signing secret",
+    "copy": "Copy {{what}}",
+    "done": "Done"
+  },
+  "deliveries": {
+    "show": "Deliveries",
+    "empty": "No webhooks received yet.",
+    "attempts": "Attempts: {{count}}",
+    "view": "View",
+    "replay": "Replay",
+    "sent": "Webhook sent to the app",
+    "replayFailed": "Replay failed"
+  },
+  "payload": {
+    "title": "Stored webhook",
+    "subtitle": "Sensitive values are masked.",
+    "binary": "Binary body, not shown."
+  },
+  "secret": {
+    "change": "Change secret",
+    "title": "New secret for {{name}}",
+    "subtitle": "The old secret stops working right away.",
+    "submit": "Save secret"
+  }
+}

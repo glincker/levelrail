@@ -22,6 +22,8 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, composeUsage(prog))
 		return exitOK
+	case "doctor":
+		return runComposeDoctor(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy", "up":
 		return runComposeDeploy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "ls":
@@ -70,6 +72,7 @@ func composeUsage(prog string) string {
   %[1]s compose list                                               every stack with its phase (alias: ls)
   %[1]s compose preview -f compose.yaml [--port ANSWER]            validate, show the verdict and what would deploy
   %[1]s compose choices <app> [--port ANSWER] [--choices FILE]     show or change how ports are exposed
+  %[1]s compose doctor FILE [--profile-name P]                     findings and fixes for a compose file, exits non-zero when blocked
   %[1]s compose status <app>                                       per-service status and the stack phase
   %[1]s compose revisions <app>                                    deploy history, newest first
   %[1]s compose logs <app> [--service S] [--since 1h] [-f]         logs for one or every service

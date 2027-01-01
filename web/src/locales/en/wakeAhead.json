@@ -1,0 +1,19 @@
+{
+  "title": "Wake-ahead report",
+  "readOnly": "This page only reports. Early waking is off unless the wake_ahead.enabled setting is on.",
+  "loadError": "Could not load the wake-ahead report.",
+  "notEnough": "Not enough history yet: {{recorded}} of {{needed}} days recorded.",
+  "noPattern": "No repeating visit times in the recorded history.",
+  "pattern": "Visits repeat at these times.",
+  "zone": "Times are shown in {{zone}}.",
+  "daily": "Daily: visits from {{start}} to {{end}}, wake-ahead time {{wake}}",
+  "weekly": "Weekly on {{day}}: visits from {{start}} to {{end}}, wake-ahead time {{wake}}",
+  "days": "Days with a visit: {{hits}} of {{periods}}",
+  "weeks": "Weeks with a visit: {{hits}} of {{periods}}",
+  "proofApp": "Early wakes for this app",
+  "proofFleet": "Early wakes for all apps",
+  "proofNoData": "Not enough data yet: no finished early wake.",
+  "proofCounts": "Used: {{hits}}, missed: {{misses}}. Cold starts avoided: {{avoided}}.",
+  "saved": "Measured wait saved: {{time}} (timed wakes: {{measured}}).",
+  "savedNoData": "Wait saved: not enough data."
+}

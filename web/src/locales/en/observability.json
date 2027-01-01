@@ -140,6 +140,8 @@
     "hint": "Select a chart to investigate that moment. Select a marker for the deploy details."
   },
   "range": {
+    "invalidTime": "Enter a valid local date and time.",
+    "invalidOrder": "The end must be later than the start.",
     "from": "From",
     "to": "To",
     "apply": "Apply range"

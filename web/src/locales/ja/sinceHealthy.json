@@ -1,0 +1,24 @@
+{
+  "title": "最後に正常に動いてから変わったこと",
+  "basis": {
+    "health_record": "最後に正常だった {{at}} 以降の変更です。",
+    "last_successful_deploy": "正常性は記録されていないため、最後に成功したデプロイ {{at}} から表示しています。",
+    "not_recorded": "正常だった時刻も成功したデプロイも記録されていないため、記録されたすべての変更を表示しています。"
+  },
+  "empty": "記録された変更はありません。",
+  "times_other": "{{count}} 回",
+  "note": {
+    "not_recorded": "{{source}}: 記録されていません。",
+    "trimmed": "{{source}}: 履歴はそこまで遡れません。",
+    "not_permitted": "{{source}}: 権限により一部またはすべてが非表示です。"
+  },
+  "source": {
+    "deploys": "デプロイ",
+    "app_events": "アプリのイベント",
+    "env_changes": "環境変数の変更",
+    "restarts": "再起動",
+    "database_changes": "データベースの変更",
+    "domain_audit": "ドメインの変更",
+    "entries": "項目"
+  }
+}

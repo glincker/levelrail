@@ -290,6 +290,8 @@
     "hint": "Selecciona un gráfico para investigar ese momento. Selecciona un marcador para ver los detalles del despliegue."
   },
   "range": {
+    "invalidTime": "Introduce una fecha y hora locales válidas.",
+    "invalidOrder": "El final debe ser posterior al inicio.",
     "from": "Desde",
     "to": "Hasta",
     "apply": "Aplicar rango"

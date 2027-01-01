@@ -8,6 +8,7 @@ import { OverviewPage } from '../../overview/OverviewPage'
 import { SleepOverviewRow } from '../../sleep/SleepOverviewRow'
 import { AppEdgeCard } from '../../apps/AppEdgeCard'
 import { RestoreProofCard } from '../../apps/RestoreProofCard'
+import { SinceHealthyCard } from '../../apps/SinceHealthyCard'
 import { ManagedByStackPanel } from '../../apps/ManagedByStackPanel'
 import { AppHelpersCard } from '../../apps/AppHelpersCard'
 import { OomHintCard } from '../../apps/OomHintCard'
@@ -84,6 +85,7 @@ export function OverviewTab({ name }: { name: string }) {
       <AppDriftBadge appName={name} />
       <AppEdgeCard appName={name} />
       <RestoreProofCard appName={name} />
+      <SinceHealthyCard appName={name} />
       <SleepOverviewRow appName={name} />
       <Suspense fallback={null}>
         <NextStatusCard app={app} />

@@ -1,0 +1,30 @@
+{
+  "title": "Ensayo de actualización",
+  "description": "Restaura la última copia de seguridad en una copia temporal, actualiza esa copia y después la elimina. Esta base de datos no se toca.",
+  "versionLabel": "Versión de destino",
+  "start": "Iniciar ensayo",
+  "starting": "Iniciando...",
+  "cancel": "Cancelar ensayo",
+  "rootOnly": "Solo un usuario root puede iniciar o cancelar un ensayo.",
+  "empty": "No se ha ejecutado ningún ensayo desde que arrancó el servidor.",
+  "status": {
+    "running": "En curso",
+    "passed": "Superado",
+    "failed": "Fallido",
+    "refused": "No iniciado"
+  },
+  "failedStep": "Falló en: {{step}}",
+  "step": {
+    "create_copy": "creación de la copia",
+    "restore_backup": "restauración de la copia de seguridad",
+    "upgrade": "actualización de la copia",
+    "verify": "comprobación de la copia",
+    "cleanup": "eliminación de la copia"
+  },
+  "duration": {
+    "restore": "La restauración tardó {{value}}",
+    "upgrade": "La actualización tardó {{value}}",
+    "total": "Tiempo total {{value}}"
+  },
+  "leftBehind": "Es posible que la copia {{copy}} siga existiendo: {{error}}"
+}

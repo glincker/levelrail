@@ -6,10 +6,13 @@ import (
 	"html"
 	"log/slog"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/platformreceipt"
+	"github.com/glincker/levelrail/internal/sincehealthy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -54,6 +57,9 @@ type WeeklyFacts struct {
 	WarningsOpen                     []string
 	// DashboardURL is the public base URL, empty when none is configured.
 	DashboardURL string
+	// Receipt is nil when it was not read; Changed lists troubled apps with recorded changes.
+	Receipt *platformreceipt.Receipt
+	Changed []AppChanges
 }
 
 // WarningSource reads server warning history.
@@ -115,6 +121,9 @@ type WeeklySources struct {
 	Previews PreviewScopeSource
 	// DashboardURL returns the public base URL; nil or empty leaves the link out.
 	DashboardURL func(ctx context.Context) string
+	// Receipt and SinceHealthy read what the platform did and what changed on one app; nil leaves the section out.
+	Receipt      func(ctx context.Context, from, to time.Time) (platformreceipt.Receipt, error)
+	SinceHealthy func(ctx context.Context, app string) (sincehealthy.Result, error)
 }
 
 // CollectWeeklyFacts reads one week ending at now. A failing section is logged and skipped so one bad source never blocks the mail.
@@ -139,6 +148,7 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		}
 	}
 	previews := loadPreviewScope(ctx, src.Previews, logger)
+	var troubled []string
 	if src.Services != nil {
 		svcs, err := src.Services.ListDesiredServices(ctx)
 		if err != nil {
@@ -157,10 +167,16 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 				}
 				f.Deploys += total
 				f.DeploysFailed += failed
+				if failed > 0 {
+					troubled = append(troubled, s.Name)
+				}
 			}
 			if src.Tracker != nil {
 				if n := src.Tracker.CountSince(s.Name, f.Since); n > 0 {
 					f.Restarts = append(f.Restarts, NamedCount{Name: s.Name, Count: n})
+					if !slices.Contains(troubled, s.Name) {
+						troubled = append(troubled, s.Name)
+					}
 				}
 			}
 		}
@@ -231,6 +247,7 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 			logger.Warn("weekly digest: read drift failed", slog.String("error", err.Error()))
 		}
 	}
+	addDigestChanges(ctx, &f, src, troubled, logger)
 	return f
 }
 
@@ -474,6 +491,10 @@ func RenderWeeklyDigest(f WeeklyFacts) (subject, text, htmlBody string) {
 	if f.CostLabel != "" && f.CostApps+f.CostUnpriced > 0 {
 		lines = append(lines, fmt.Sprintf("Estimated monthly cost (%s reference rates, not a bill): %.2f USD for %d apps, %d without limits not priced", f.CostLabel, f.CostUSD, f.CostApps, f.CostUnpriced))
 	}
+	if line := receiptLine(f.Receipt); line != "" {
+		lines = append(lines, line)
+	}
+	lines = append(lines, changeLines(f.Changed)...)
 	if f.DashboardURL != "" {
 		lines = append(lines, "Open: "+f.DashboardURL+"/status")
 	}

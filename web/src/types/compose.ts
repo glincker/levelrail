@@ -91,6 +91,15 @@ export interface ComposePreview {
   verdict?: ComposeVerdict
   items?: ComposeVerdictItem[]
   next_steps?: ComposeNextStep[]
+  findings?: ComposeFinding[]
+}
+
+export interface ComposeFinding {
+  code: string
+  service?: string
+  message: string
+  blocking: boolean
+  fixes?: { id: string; label: string }[]
 }
 
 export interface ComposeDownResult {

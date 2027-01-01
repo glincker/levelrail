@@ -101,7 +101,8 @@
     "checkedJustNow": "刚刚检查过",
     "recheck": "重新检查",
     "checking": "检查中...",
-    "empty": "还没有解析器应答。"
+    "empty": "还没有解析器应答。",
+    "emptyHint": "选择“重新检查”即可立即查询解析器。"
   },
   "cert": {
     "label": "证书",

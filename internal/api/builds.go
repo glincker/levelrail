@@ -790,6 +790,7 @@ func specHealthFromStore(h store.ServiceHealth) *spec.Health {
 // specProbeFromStore reverses internal/deploy's toServiceProbe.
 func specProbeFromStore(p store.ServiceProbe) spec.Probe {
 	out := spec.Probe{
+		Port:            p.Port,
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,

@@ -87,15 +87,37 @@ describe('TemporaryBoxesStrip', () => {
       [`${ACCOUNTS}/b/boxes`]: { boxes: [box('3', 'running', 2)] },
     })
     show()
-    expect(await screen.findByText('2 sandbox boxes running')).toBeTruthy()
+    expect(await screen.findByText('2 running')).toBeTruthy()
     expect(screen.getByText('Nearest expiry in 2 hours')).toBeTruthy()
     expect(screen.getByRole('link').getAttribute('href')).toBe('/hubs/instabox')
+  })
+
+  it('keeps paused boxes in view with the nearest expiry of both', async () => {
+    serve({
+      [ACCOUNTS]: two,
+      [`${ACCOUNTS}/a/boxes`]: { boxes: [box('1', 'running', 5)] },
+      [`${ACCOUNTS}/b/boxes`]: { boxes: [box('2', 'paused', 2)] },
+    })
+    show()
+    expect(await screen.findByText('1 running')).toBeTruthy()
+    expect(screen.getByText('1 paused')).toBeTruthy()
+    expect(screen.getByText('Nearest expiry in 2 hours')).toBeTruthy()
+  })
+
+  it('shows when every box is paused', async () => {
+    serve({
+      [ACCOUNTS]: { accounts: [{ id: 'a' }] },
+      [`${ACCOUNTS}/a/boxes`]: { boxes: [box('1', 'paused', 3)] },
+    })
+    show()
+    expect(await screen.findByText('1 paused')).toBeTruthy()
+    expect(screen.queryByText(/running/)).toBeNull()
   })
 
   it.each([
     ['no account', { [ACCOUNTS]: { accounts: [] } }],
     [
-      'no running box',
+      'no running or paused box',
       {
         [ACCOUNTS]: { accounts: [{ id: 'a' }] },
         [`${ACCOUNTS}/a/boxes`]: { boxes: [box('1', 'stopped', 1)] },

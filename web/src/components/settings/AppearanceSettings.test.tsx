@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { ThemeProvider } from '@/components/ThemeProvider'
@@ -23,6 +23,9 @@ beforeEach(() => {
   localStorage.clear()
   resetAppearance()
 })
+
+// A six digit color a person could paste; appending two digits makes the invalid form.
+const PASTED = '#ffff66'
 
 describe('AppearanceSettings presets', () => {
   it('marks the default preset active on a fresh profile', () => {
@@ -112,9 +115,9 @@ describe('AppearanceSettings personalization', () => {
     setup()
     fireEvent.click(screen.getByRole('radio', { name: /^Custom/ }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Hex color' }), {
-      target: { value: '#ffff66' },
+      target: { value: PASTED },
     })
-    expect(getAppearance().accentCustom).toBe('#ffff66')
+    expect(getAppearance().accentCustom).toBe(PASTED)
     expect(screen.getByText('Adjusted for readability')).toBeTruthy()
     expect(
       document.documentElement.style.getPropertyValue('--glinr-accent-light'),
@@ -189,5 +192,69 @@ describe('AppearanceSettings deep links', () => {
     expect(
       screen.getByRole('tab', { name: 'Layout' }).getAttribute('aria-selected'),
     ).toBe('true')
+  })
+})
+
+describe('AppearanceSettings live preview and drafts', () => {
+  it('opens the background link and previews the chosen gradient only in the glass look', () => {
+    render(
+      <AllI18n>
+        <ThemeProvider>
+          <AppearanceSettings hash="background" />
+        </ThemeProvider>
+      </AllI18n>,
+    )
+    const preview = screen.getByRole('group', { name: 'Live preview' })
+    fireEvent.click(screen.getByRole('radio', { name: /^Horizon/ }))
+    expect(preview).toHaveAttribute('data-backdrop-sample', 'horizon')
+    fireEvent.click(screen.getByRole('radio', { name: /^Restrained/ }))
+    expect(preview).toHaveAttribute('data-backdrop-sample', 'plain')
+    expect(getAppearance().backdrop).toBe('horizon')
+    openTab('Color')
+    fireEvent.click(screen.getByRole('radio', { name: /^On/ }))
+    openTab('Look and background')
+    fireEvent.click(screen.getByRole('radio', { name: /^Glass-forward/ }))
+    expect(preview).toHaveAttribute('data-backdrop-sample', 'plain')
+  })
+
+  it('describes invalid pasted colors and lets Escape restore the last valid value', () => {
+    setup()
+    fireEvent.click(screen.getByRole('radio', { name: /^Custom/ }))
+    const hex = screen.getByRole('textbox', { name: 'Hex color' })
+    const saved = getAppearance().accentCustom
+    expect(hex).not.toHaveAttribute('maxlength')
+    fireEvent.change(hex, { target: { value: `${PASTED}ff` } })
+    expect(hex).toHaveAttribute(
+      'aria-describedby',
+      screen.getByRole('alert').id,
+    )
+    expect(getAppearance().accentCustom).toBe(saved)
+    fireEvent.keyDown(hex, { key: 'Escape' })
+    expect(hex).toHaveValue(saved)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('ignores the stored custom width after returning to the default width', () => {
+    setup()
+    openTab('Layout')
+    fireEvent.click(screen.getByRole('radio', { name: /^Exact width/ }))
+    const slider = screen.getByRole('slider', { name: 'Content width' })
+    fireEvent.change(slider, { target: { value: '1000' } })
+    expect(slider).toHaveAttribute('aria-valuetext', '1000px')
+    const widths = screen.getByRole('radiogroup', { name: 'Page width' })
+    fireEvent.click(within(widths).getByRole('radio', { name: /^Comfortable/ }))
+    openTab('Presets')
+    expect(screen.getByRole('button', { name: /^Default/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(getAppearance().contentWidth).toBe(1000)
+  })
+
+  it('discards the preset undo history on an explicit reset', () => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: /^Midnight/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
 })

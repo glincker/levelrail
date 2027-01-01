@@ -77,7 +77,12 @@
     "copy": "Copiar enlace",
     "tokenNote": "Este enlace contiene un token de acceso. Compártelo solo con personas de confianza.",
     "opened": "Puertos abiertos en esta pestaña",
-    "linkShownOnce": "El enlace se mostró una vez. Abre el puerto de nuevo para obtener otro."
+    "linkShownOnce": "El enlace se mostró una vez. Abre el puerto de nuevo para obtener otro.",
+    "closeAction": "Cerrar",
+    "closeLabel": "Cerrar el puerto {{port}}",
+    "closeTitle": "Cerrar puerto",
+    "closeBody": "El enlace al puerto {{port}} dejará de funcionar.",
+    "closeConfirm": "Cerrar puerto"
   },
   "delete": {
     "label": "Eliminar {{name}}",
@@ -206,7 +211,9 @@
     "deleteTitle": "¿Eliminar esta instantánea?",
     "which": "Instantánea {{name}}",
     "kept": "Las cajas creadas a partir de ella se conservan.",
-    "deleteConfirm": "Eliminar instantánea"
+    "deleteConfirm": "Eliminar instantánea",
+    "elsewhereTitle": "¿Iniciar una box desde este snapshot?",
+    "elsewhere": "Levelrail no puede confirmar que este snapshot provenga de una box que haya creado. Sus discos pueden contener datos de otra persona."
   },
   "copy": {
     "saveTitle": "Guardar una instantánea de {{name}}",

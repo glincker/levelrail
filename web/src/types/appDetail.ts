@@ -39,8 +39,10 @@ export interface ServiceProbe {
   follow_redirects?: boolean
   expected_status?: string
   exec?: string[]
-  // Healthy when a TCP connection to the service port opens.
+  // Healthy when a TCP connection to the probed port opens.
   tcp?: boolean
+  // Container port HTTP and TCP probes use; unset means the app port.
+  port?: number
   interval?: number
   timeout?: number
   failures?: number

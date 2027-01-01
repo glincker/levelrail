@@ -17,6 +17,9 @@ Usage:
   levelrail-cli apps addresses [<app>] [--check] [--fix] [--yes]   find and fix wrong addresses between apps
   levelrail-cli apps listening-ports <app> [flags]   show which ports the running container listens on
   levelrail-cli apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
+  levelrail-cli apps restore-proof <app> [flags]   when each volume and database backup was last proven to restore
+  levelrail-cli apps change-guard <app> [flags]   whether the last config change broke the app
+  levelrail-cli apps since-healthy <app> [flags]   what changed since the app was last healthy
   levelrail-cli apps skew <name> [flags]      show skew protection and the held previous release
   levelrail-cli apps expiry <name> [--at TIME|--in DUR|--clear]   stop an app at a date, delete it after a grace period
   levelrail-cli apps instances restart <name> <id> [flags]   restart one instance of an app, leaving the others running
@@ -25,6 +28,7 @@ Usage:
   levelrail-cli apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   levelrail-cli apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
   levelrail-cli apps helpers <name> [--add|--remove init|sidecar --name N]   init steps and sidecars
+  levelrail-cli apps inbox list|create|delete|deliveries|show|replay <name> ...   receive signed webhooks and replay them
   levelrail-cli apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   levelrail-cli apps restart-history <name>     when the container restarted, exit code, out of memory
   levelrail-cli apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
@@ -68,7 +72,8 @@ Usage:
   levelrail-cli apps smoke get|set|off|run|result <name> [flags]   paths every new release must answer, with an alert or a rollback when one does not
   levelrail-cli apps deploy-safety show|set|targets <name> [flags]   readiness gate, drain and post-deploy watch thresholds, and pinned rollback targets
   levelrail-cli apps rollback-targets <name> [flags]                 pinned releases and whether each rollback image is protected, unprotected or gone
-  levelrail-cli apps sleep enable|disable|status|wake|now|history <name> [flags]   stop an idle app and wake it on the next request
+  levelrail-cli apps sleep enable|disable|status|wake|now|history|wake-ahead <name> [flags]   stop an idle app and wake it on the next request
+  levelrail-cli apps reclaim-limit apply|revert <name> [flags]   lower an idle app's memory limit from the reclaimable report, or restore it
   levelrail-cli apps sleep list [flags]       apps with sleep on, which are asleep, and the memory freed
   levelrail-cli apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
   levelrail-cli apps game-status <name> [flags]   game server online state, players, latency and the address players join
@@ -1637,6 +1642,41 @@ same settings can be declared in app.yaml's health: block.
 Run "levelrail-cli apps health <subcommand> -h" for a subcommand's own flags.
 ```
 
+## levelrail-cli apps inbox
+
+Subcommands: create, delete, deliveries, disable, enable, list, replay, show, update
+
+```
+Usage:
+  levelrail-cli apps inbox list <app-name> [flags]
+  levelrail-cli apps inbox create <app-name> <hook-name> [--mode github|timestamped|stripe|slack|gitlab|standard-webhooks]
+      [--target-path /path] [--secret-file FILE|-]
+  levelrail-cli apps inbox update <app-name> <hook-id> [--target-path /path] [--secret-file FILE|-]
+  levelrail-cli apps inbox enable|disable <app-name> <hook-id> [flags]
+  levelrail-cli apps inbox delete <app-name> <hook-id> [--yes]
+  levelrail-cli apps inbox deliveries <app-name> <hook-id> [flags]
+  levelrail-cli apps inbox show <app-name> <hook-id> <delivery-id> [flags]
+  levelrail-cli apps inbox replay <app-name> <hook-id> <delivery-id> [--yes]
+
+Accepts signed webhooks for an app and keeps them until they are replayed.
+Off by default: turn on the webhook_inbox.enabled runtime setting first.
+Senders must use the inbox URL that create prints, not the app's own address.
+The URL and a generated secret are shown once. Stripe, Slack and GitLab issue
+their own secret, so create needs --secret-file for them. Stripe shows it only
+after you add the URL: create with a placeholder, then use update.
+
+Flags:
+  --mode string           signature scheme for create: github (default), timestamped, stripe, slack, gitlab or standard-webhooks
+  --target-path string    path on the app a replay is sent to (default /)
+  --secret-file string    read the signing secret from a file, or - for stdin (create: generate one)
+  --yes                   do not ask before delete or replay
+  --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
+  --api-url string        control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
+  --profile string        named credentials profile to read
+  --json                  print the result as JSON to stdout, nothing else
+  -h, --help              show this help
+```
+
 ## levelrail-cli apps inspect
 
 Subcommands: effective-config, failure-context, image-status, pending-changes, rollback-targets
@@ -2200,6 +2240,19 @@ The undo window is the runtime setting retention.recently_deleted_days.
 Secret values come back. The deploy source, deploy token, log drain, integrations and build hooks do not; restore prints the command to recreate each.
 ```
 
+## levelrail-cli apps reclaim-limit
+
+Subcommands: apply, revert
+
+```
+Usage:
+  levelrail-cli apps reclaim-limit apply <app-name> [--margin-percent N] [flags]
+  levelrail-cli apps reclaim-limit revert <app-name> [flags]
+
+Apply lowers an idle app's memory limit to its measured memory plus a margin.
+Revert restores the limit it replaced.
+```
+
 ## levelrail-cli apps requests
 
 Subcommands: list, replay, show, start, stop
@@ -2448,7 +2501,7 @@ A change applies at the next deploy or restart.
 
 ## levelrail-cli apps sleep
 
-Subcommands: disable, enable, history, list, now, overview, status, suggest, wake
+Subcommands: disable, enable, history, list, now, overview, status, suggest, wake, wake-ahead
 
 ```
 Usage:
@@ -2459,6 +2512,7 @@ Usage:
   levelrail-cli apps sleep status <app-name>                 show the setting, awake or asleep since when, last slept and woke, sleeps per day, wake p50 and p95, and measured savings over 7 and 30 days
   levelrail-cli apps sleep suggest <app-name>                whether the app sat idle long enough to be worth sleeping, and the command to turn it on
   levelrail-cli apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
+  levelrail-cli apps sleep wake-ahead <app-name>             repeating visit times a wake could run ahead of
   levelrail-cli apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   levelrail-cli apps sleep wake <app-name>                   start a sleeping app now
 

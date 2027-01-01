@@ -10,11 +10,11 @@ import (
 )
 
 type suggestTestGateInput struct {
-	App string `json:"app" jsonschema:"app name"`
+	App string `json:"app"`
 }
 
 type applyTestGateInput struct {
-	App     string `json:"app" jsonschema:"app name"`
+	App     string `json:"app"`
 	Mode    string `json:"mode" jsonschema:"store, pull_request or gate"`
 	Gate    bool   `json:"gate,omitempty" jsonschema:"with mode store, make deploys wait for the test"`
 	Digest  string `json:"digest,omitempty" jsonschema:"digest from suggest_test_gate, to store or PR"`

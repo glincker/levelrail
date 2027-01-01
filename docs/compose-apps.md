@@ -269,6 +269,19 @@ The service gets `<KEY>_BASE_URL`, `<KEY>_NAME` and `<KEY>_API_KEY` (see [Attach
 
 The compose preview says what would be attached, or why not, before anything is deployed. A key that is not declared with a `model:` reference is not attached, and `context_size` and `runtime_flags` are reported as not applied. A git push deploy keeps existing attachments but adds none, since it has no signed-in user.
 
+## Compose doctor
+
+The preview also lists findings: the problems in a file, each with a code, the service, and the fixes you can choose from. The codes are `no_services`, `build`, `missing_image`, `bind_mount`, `unnamed_volume`, `unsupported_deploy` and `host_access`. A finding marked as blocking stops the deploy. Messages never quote environment values, and services skipped by profiles are left out.
+
+The dashboard shows findings in the preview. From the CLI:
+
+```bash
+levelrail-cli compose doctor compose.yaml
+levelrail-cli compose doctor compose.yaml --profile-name debug --json
+```
+
+The command exits with the validation error code when the file is invalid or a finding blocks the deploy. It changes nothing and does not apply a fix. The API returns the same list as `findings` from `POST /api/v1/compose/preview`.
+
 ## Who can change an app with bind mounts
 
 Only the `root` ability can choose what an app with host mounts runs: its image, command, hooks, exec probes, and variables such as `NODE_OPTIONS`, `PATH` or `LD_PRELOAD`, whether set on the app or on a shared environment, project or organization it reads. This also covers moving the app into a project or environment that already holds such a variable, and existing scheduled deploys and auto-promotes set up without that ability.

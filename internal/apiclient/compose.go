@@ -120,6 +120,22 @@ type ComposePreview struct {
 	Verdict   string               `json:"verdict,omitempty"`
 	Items     []ComposeVerdictItem `json:"items,omitempty"`
 	NextSteps []ComposeNextStep    `json:"next_steps,omitempty"`
+	Findings  []ComposeFinding     `json:"findings,omitempty"`
+}
+
+// ComposeFinding mirrors one compose doctor finding.
+type ComposeFinding struct {
+	Code     string             `json:"code"`
+	Service  string             `json:"service,omitempty"`
+	Message  string             `json:"message"`
+	Blocking bool               `json:"blocking"`
+	Fixes    []ComposeDoctorFix `json:"fixes,omitempty"`
+}
+
+// ComposeDoctorFix is one change a person can choose for a finding.
+type ComposeDoctorFix struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
 }
 
 // TemplateInstallRequest is POST /api/v1/service-templates/{id}/install's body.

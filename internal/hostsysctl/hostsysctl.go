@@ -1,4 +1,4 @@
-// Package hostsysctl raises three named kernel limits and persists each in its own sysctl.d file.
+// Package hostsysctl raises a few named kernel settings and persists each in its own sysctl.d file.
 // It runs no host command and only ever raises a value.
 package hostsysctl
 
@@ -19,7 +19,11 @@ import (
 // marker is the first line of every file this package writes; a file without it is never touched.
 const marker = "# Written by Levelrail. Delete this file to undo.\n"
 
+// OvercommitMemory is the setting Redis warns about when it is 0.
+const OvercommitMemory = "vm.overcommit_memory"
+
 var allowed = map[string]bool{
+	OvercommitMemory:              true,
 	hostdiag.CheckMaxMapCount:     true,
 	hostdiag.CheckInotifyWatches:  true,
 	hostdiag.CheckInotifyInstance: true,
@@ -66,7 +70,7 @@ func (h Host) filePath(name string) string {
 }
 
 func (h Host) read(name string) (int64, error) {
-	b, err := os.ReadFile(h.livePath(name)) // #nosec G304 -- name is one of the three allowed settings
+	b, err := os.ReadFile(h.livePath(name)) // #nosec G304 -- name is an allowed setting
 	if err != nil {
 		return 0, err
 	}
@@ -74,7 +78,7 @@ func (h Host) read(name string) (int64, error) {
 }
 
 func (h Host) write(name string, v int64) error {
-	// #nosec G304 G306 -- name is one of the three allowed settings
+	// #nosec G304 G306 -- name is an allowed setting
 	return os.WriteFile(h.livePath(name), []byte(strconv.FormatInt(v, 10)+"\n"), 0o644)
 }
 

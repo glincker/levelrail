@@ -597,6 +597,10 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	if err := rt.apps.UpdateServiceSuspended(ctx, e.Name, true); err != nil {
 		return err
 	}
+	// Last fallible step: a rolled back restore must leave the hooks on the deleted life for the retry.
+	if err := rt.bindWebhookInbox(ctx, e.Name, snap.Incarnation); err != nil {
+		return err
+	}
 	rt.restoreAppFirewallRules(ctx, e.Name, snap.Undo.FirewallRules)
 	rt.restoreAppFunctionRoutes(ctx, e.Name, snap.Undo.FunctionRoutes)
 	rt.restoreAppSleep(ctx, e.Name, snap.Undo.Sleep)

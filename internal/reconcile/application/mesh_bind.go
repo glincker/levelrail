@@ -31,6 +31,14 @@ func (c *Controller) meshBindIP(ctx context.Context, desired *store.DesiredServi
 	if err != nil || !isLoopbackIP(hostIP) {
 		return "", false
 	}
+	return c.meshAddress(ctx, desired)
+}
+
+// meshAddress is the usable mesh address of the remote node desired runs on.
+func (c *Controller) meshAddress(ctx context.Context, desired *store.DesiredService) (string, bool) {
+	if c.meshPaths == nil || desired.NodeID == "" {
+		return "", false
+	}
 	path, err := c.meshPaths.Path(ctx, desired.NodeID)
 	if err != nil {
 		slog.Warn("reconcile: mesh path lookup failed, keeping the normal bind", slog.String("service", c.serviceName), slog.String("node", desired.NodeID), slog.String("error", err.Error()))
@@ -46,13 +54,12 @@ func (c *Controller) meshBindIP(ctx context.Context, desired *store.DesiredServi
 	return path.Address, true
 }
 
-// applyMeshBind rewrites the main port binding in spec to the mesh address.
+// applyMeshBind rewrites the main and health port bindings in spec to the mesh address.
 func (c *Controller) applyMeshBind(ctx context.Context, desired *store.DesiredService, spec *docker.ContainerSpec) {
-	ip, ok := c.meshBindIP(ctx, desired)
-	if !ok || len(spec.Ports) == 0 {
-		return
+	if ip, ok := c.meshBindIP(ctx, desired); ok && len(spec.Ports) > 0 {
+		spec.Ports[0].HostIP = ip
 	}
-	spec.Ports[0].HostIP = ip
+	c.applyHealthMeshBind(ctx, desired, spec)
 }
 
 // meshBindStale reports a container whose main port is not published on the
@@ -62,6 +69,9 @@ func (c *Controller) applyMeshBind(ctx context.Context, desired *store.DesiredSe
 func (c *Controller) meshBindStale(ctx context.Context, state *docker.ContainerState, desired *store.DesiredService) bool {
 	if state == nil {
 		return false
+	}
+	if c.healthMeshBindStale(ctx, state, desired) {
+		return true
 	}
 	ip, ok := c.meshBindIP(ctx, desired)
 	if !ok {

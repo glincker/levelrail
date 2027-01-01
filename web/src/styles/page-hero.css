@@ -46,3 +46,32 @@
     oklch(0.6 0.2 295)
   );
 }
+
+/* Move the existing masked artwork as one layer. Overscan keeps the outer
+   edges covered throughout the swell without resizing the content. */
+@keyframes hero-tide {
+  0%,
+  100% {
+    transform: translate(0, 2%) scale(1.06, 1.12);
+    opacity: 0.8;
+  }
+  35% {
+    transform: translate(-3%, -3%) scale(1.1, 1.16);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(1%, -1%) scale(1.04, 1.1);
+    opacity: 0.72;
+  }
+}
+
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:not([data-look='restrained']):not([data-contrast='on']):not(
+      [data-motion='on']
+    )
+    .page-hero-bands {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-tide 18s ease-in-out infinite;
+    }
+  }
+}

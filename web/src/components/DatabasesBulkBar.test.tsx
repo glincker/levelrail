@@ -7,6 +7,7 @@ import type { DatabaseListEntry } from '../types/databaseDetail'
 import { planBulk } from '../lib/databasesFilter'
 import { toItemResult } from '../queries/databasesBulk'
 import { DatabasesBulkBar } from './DatabasesBulkBar'
+import { BulkResultList } from './databases/BulkResultList'
 
 vi.mock('../hooks/useAbilities', () => ({
   useAbilities: () => ({ can: (a: string) => a === 'write' }),
@@ -80,6 +81,24 @@ describe('DatabasesBulkBar', () => {
     await screen.findByRole('dialog')
     view.rerender(bar([]))
     expect(screen.getByRole('dialog')).toHaveTextContent('a')
+  })
+
+  it('lists failed results before successful ones', () => {
+    render(
+      <DatabasesI18n>
+        <BulkResultList
+          results={[
+            { name: 'good', status: 'ok' },
+            { name: 'passed-over', status: 'skipped' },
+            { name: 'broken', status: 'error' },
+          ]}
+        />
+      </DatabasesI18n>,
+    )
+    const rows = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(rows[0]).toContain('broken')
+    expect(rows[1]).toContain('passed-over')
+    expect(rows[2]).toContain('good')
   })
 
   it('plans skips before any call', () => {

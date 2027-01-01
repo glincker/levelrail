@@ -43,6 +43,7 @@ func wireWeeklyDigest(ctx context.Context, logger *slog.Logger, router *api.Rout
 		Metrics: metrics, Tracker: tracker, Advisor: router.AdvisorDigestTotals, Logger: logger,
 		Drift: db, Moves: db, Drills: db, Warnings: db,
 		Previews: previewAlertScope(db, rs), DashboardURL: previewURL(db),
+		Receipt: router.DigestReceipt, SinceHealthy: router.DigestSinceHealthy,
 	}
 	if rates := costestimate.RateTableFromEnv(); len(rates.Providers) > 0 {
 		src.CostLabel = rates.Providers[0].Label

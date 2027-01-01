@@ -44,6 +44,7 @@ type ServiceGPU struct {
 // ServiceProbe mirrors one of AppResource.Health's two probes (readiness
 // or liveness).
 type ServiceProbe struct {
+	Port            int               `json:"port,omitempty"`
 	Path            string            `json:"path"`
 	Scheme          string            `json:"scheme,omitempty"`
 	Host            string            `json:"host,omitempty"`

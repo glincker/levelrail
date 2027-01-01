@@ -40,7 +40,7 @@ func publishedPortDrifted(state *docker.ContainerState, desired *store.DesiredSe
 			continue
 		}
 		if meshFlapBind(p.HostIP, want) || p.HostIP == "" || p.HostIP == want || (want == "0.0.0.0" && p.HostIP == "::") {
-			return false
+			return healthPortUnpublished(ports, desired)
 		}
 	}
 	return true

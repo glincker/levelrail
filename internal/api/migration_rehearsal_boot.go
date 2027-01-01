@@ -602,6 +602,9 @@ func (b *bootRehearsal) probeOnce(ctx context.Context, copyID string) (bool, str
 		}
 	}
 	port := strconv.Itoa(b.service.Port)
+	if b.check.Port > 0 {
+		port = strconv.Itoa(b.check.Port)
+	}
 	seconds := strconv.Itoa(max(int(timeout.Seconds()), 1))
 	out, err := b.execRead(ctx, copyID, []string{"timeout", seconds, "sh", "-c", bootProbeScript, "probe", b.containerName, port, mode, path, b.hostHeader()})
 	if err != nil {

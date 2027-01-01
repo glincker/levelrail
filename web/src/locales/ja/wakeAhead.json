@@ -1,0 +1,19 @@
+{
+  "title": "事前起動レポート",
+  "readOnly": "このページはレポート表示のみです。wake_ahead.enabled 設定を有効にしない限り、事前起動は行われません。",
+  "loadError": "事前起動レポートを読み込めませんでした。",
+  "notEnough": "履歴がまだ足りません: {{needed}} 日中 {{recorded}} 日を記録済み。",
+  "noPattern": "記録された履歴に、繰り返し訪問される時間帯はありません。",
+  "pattern": "次の時間帯に訪問が繰り返されています。",
+  "zone": "時刻は {{zone}} で表示しています。",
+  "daily": "毎日: {{start}} から {{end}} に訪問、事前起動時刻 {{wake}}",
+  "weekly": "毎週{{day}}: {{start}} から {{end}} に訪問、事前起動時刻 {{wake}}",
+  "days": "訪問があった日: {{periods}} 日中 {{hits}} 日",
+  "weeks": "訪問があった週: {{periods}} 週中 {{hits}} 週",
+  "proofApp": "このアプリの事前起動",
+  "proofFleet": "全アプリの事前起動",
+  "proofNoData": "データがまだ足りません。完了した事前起動はありません。",
+  "proofCounts": "利用あり: {{hits}}、空振り: {{misses}}。回避したコールドスタート: {{avoided}}。",
+  "saved": "短縮できた待ち時間 (実測): {{time}} (計測した起動: {{measured}})。",
+  "savedNoData": "短縮できた待ち時間: データ不足です。"
+}

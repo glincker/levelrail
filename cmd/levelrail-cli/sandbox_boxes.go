@@ -5,13 +5,11 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"strconv"
 	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"golang.org/x/term"
 )
 
 func sandboxHubUsage(prog string) string {
@@ -22,7 +20,7 @@ func sandboxHubUsage(prog string) string {
   %[1]s sandbox account remove ID                              delete the stored key
   %[1]s sandbox template list ACCOUNT                          what the plan can create from
   %[1]s sandbox box list ACCOUNT
-  %[1]s sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS]
+  %[1]s sandbox box create ACCOUNT [--name NAME] [--template ID[@VERSION] | --snapshot ID] [--ttl SECONDS] [--confirm SNAPSHOT]
   %[1]s sandbox box fork ACCOUNT BOX [--name NAME] [--ttl SECONDS] [--confirm BOX]
   %[1]s sandbox snapshot save ACCOUNT BOX NAME [--confirm BOX]
   %[1]s sandbox snapshot list ACCOUNT
@@ -31,12 +29,17 @@ func sandboxHubUsage(prog string) string {
   %[1]s sandbox box resume ACCOUNT BOX [--confirm BOX]
   %[1]s sandbox box logs ACCOUNT BOX [--tail LINES] [--confirm BOX]
   %[1]s sandbox box exec ACCOUNT BOX COMMAND [--timeout SECONDS] [--confirm BOX]
+  %[1]s sandbox box run ACCOUNT COMMAND [--template ID[@VERSION]] [--ttl SECONDS] [--timeout SECONDS] [--keep]
   %[1]s sandbox box expose ACCOUNT BOX PORT [--public] [--confirm BOX]
+  %[1]s sandbox box unexpose ACCOUNT BOX PORT [--confirm BOX]
   %[1]s sandbox box delete ACCOUNT BOX [--confirm BOX]
 
 Root only. Without --key-file the key is asked for on a terminal, or read from stdin.
 Every box is deleted when its lifetime ends. Ports are private unless --public is given.
---confirm is needed only for a box that was not created by this control plane, and to delete a snapshot.
+--confirm is needed only for a box that was not created by this control plane, to delete a snapshot, and
+to create from a snapshot whose source box is gone or was not created here.
+exec and run exit with the command's own exit code, 124 when it timed out.
+run creates a box, runs the command in it and deletes the box unless --keep is given.
 A snapshot and a fork copy the disks, not memory or running programs.
 Sandboxes of your own apps are the separate "sandboxes" command.
 `, prog)
@@ -52,7 +55,12 @@ func runSandboxHub(prog string, args []string, stdout, stderr io.Writer, lookupE
 		case "snapshot":
 			return dispatchSub(prog, "sandbox snapshot", sandboxHubUsage, sandboxSnapshotCommands(), args[1:], stdout, stderr, lookupEnv)
 		case "box":
-			return dispatchSub(prog, "sandbox box", sandboxHubUsage, sandboxBoxCommands(), args[1:], stdout, stderr, lookupEnv)
+			remote := exitOK
+			code := dispatchSub(prog, "sandbox box", sandboxHubUsage, sandboxBoxCommands(prog, stderr, &remote), args[1:], stdout, stderr, lookupEnv)
+			if code == exitOK {
+				return remote
+			}
+			return code
 		case "-h", "--help", "help":
 			_, _ = fmt.Fprint(stdout, sandboxHubUsage(prog))
 			return exitOK
@@ -66,11 +74,10 @@ func runSandboxHub(prog string, args []string, stdout, stderr io.Writer, lookupE
 func readSandboxKey(keyFile string, stderr io.Writer) (string, error) {
 	var raw string
 	var err error
-	f, isFile := stdinSource.(*os.File)
 	switch {
 	case keyFile != "" && keyFile != "-":
 		raw, err = readSecretFileOrStdin(keyFile)
-	case keyFile == "" && isFile && term.IsTerminal(int(f.Fd())): //nolint:gosec // a terminal file descriptor always fits an int
+	case lockStdinIsTTY(stdinSource):
 		raw, err = promptHidden(stderr, "InstaBox API key: ")
 	default:
 		var data []byte
@@ -167,7 +174,28 @@ func sandboxAccountCommands(stderr io.Writer) map[string]apiCmd {
 	}
 }
 
-func sandboxBoxCommands() map[string]apiCmd {
+// remoteExit maps a box command's result to this process's exit code.
+func remoteExit(res apiclient.SandboxExecResult) int {
+	switch {
+	case res.ExitCode < 0 || res.ExitCode > 255:
+		return 1
+	case res.TimedOut && res.ExitCode == 0:
+		return 124
+	}
+	return res.ExitCode
+}
+
+func writeSandboxExec(w io.Writer, res apiclient.SandboxExecResult) {
+	out := res.Stdout + res.Stderr
+	if stdoutIsTerminal(w) {
+		out = safeLogText(out)
+	}
+	_, _ = fmt.Fprint(w, out)
+	_, _ = fmt.Fprintf(w, "exit code %d (timed out: %t, output cut: %t)\n", res.ExitCode, res.TimedOut, res.Truncated)
+}
+
+// sandboxBoxCommands stores the exit code of a command run in a box in remote.
+func sandboxBoxCommands(prog string, stderr io.Writer, remote *int) map[string]apiCmd {
 	var name, confirm, template, snapshot string
 	var ttl, timeout, tail int
 	var public bool
@@ -194,6 +222,7 @@ func sandboxBoxCommands() map[string]apiCmd {
 				fs.StringVar(&template, "template", "", "template as ID or ID@VERSION; the provider default when empty")
 				fs.StringVar(&snapshot, "snapshot", "", "snapshot id to start from, instead of a template")
 				fs.IntVar(&ttl, "ttl", 0, "seconds until the box is deleted, 60 to 86400; the server default when 0")
+				fs.StringVar(&confirm, "confirm", "", "the snapshot id, to start from a snapshot not known to come from a box created here")
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 				if template != "" && snapshot != "" {
@@ -202,10 +231,11 @@ func sandboxBoxCommands() map[string]apiCmd {
 				var b apiclient.SandboxBox
 				var err error
 				if snapshot != "" {
-					b, err = c.CreateSandboxBoxFromSnapshot(ctx, pos[0], name, snapshot, ttl)
+					b, err = c.CreateSandboxBoxFromConfirmedSnapshot(ctx, pos[0], name, snapshot, ttl, confirm)
 				} else {
 					b, err = c.CreateSandboxBox(ctx, pos[0], name, template, ttl)
 				}
+				noteSandboxBoxMaybeCreated(stderr, prog, pos[0], err)
 				return b, func(w io.Writer) {
 					_, _ = fmt.Fprintf(termWriter(w), "created %s (%s), deletes at %s\n", b.ID, b.State, orDash(b.DeleteAt))
 				}, err
@@ -218,6 +248,7 @@ func sandboxBoxCommands() map[string]apiCmd {
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 				b, err := c.ForkSandboxBox(ctx, pos[0], pos[1], name, ttl, confirm)
+				noteSandboxBoxMaybeCreated(stderr, prog, pos[0], err)
 				return b, func(w io.Writer) {
 					_, _ = fmt.Fprintf(termWriter(w), "forked %s into %s (%s), deletes at %s\n", pos[1], b.ID, b.State, orDash(b.DeleteAt))
 				}, err
@@ -229,15 +260,12 @@ func sandboxBoxCommands() map[string]apiCmd {
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 				res, err := c.ExecSandboxBox(ctx, pos[0], pos[1], pos[2], timeout, confirm)
-				return res, func(w io.Writer) {
-					out := res.Stdout + res.Stderr
-					if stdoutIsTerminal(w) {
-						out = safeLogText(out)
-					}
-					_, _ = fmt.Fprint(w, out)
-					_, _ = fmt.Fprintf(w, "exit code %d (timed out: %t, output cut: %t)\n", res.ExitCode, res.TimedOut, res.Truncated)
-				}, err
+				if err == nil {
+					*remote = remoteExit(res)
+				}
+				return res, func(w io.Writer) { writeSandboxExec(w, res) }, err
 			}},
+		"run": sandboxBoxRunCommand(prog, stderr, remote),
 		"expose": {label: "sandbox box expose", usage: sandboxHubUsage, args: 3,
 			setup: func(fs *flag.FlagSet) {
 				fs.BoolVar(&public, "public", false, "anyone with the URL can reach the port")
@@ -259,6 +287,15 @@ func sandboxBoxCommands() map[string]apiCmd {
 						_, _ = fmt.Fprintf(termWriter(w), "open with access: %s\n", p.TokenURL)
 					}
 				}, err
+			}},
+		"unexpose": {label: "sandbox box unexpose", usage: sandboxHubUsage, args: 3, setup: confirmFlag,
+			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+				port, err := strconv.Atoi(pos[2])
+				if err != nil {
+					return nil, nil, newValidationError("PORT must be a number, got %q", pos[2])
+				}
+				err = c.CloseSandboxPort(ctx, pos[0], pos[1], port, confirm)
+				return map[string]string{"closed": pos[2]}, func(w io.Writer) { _, _ = fmt.Fprintf(termWriter(w), "closed port %d on %s\n", port, pos[1]) }, err
 			}},
 		"pause": {label: "sandbox box pause", usage: sandboxHubUsage, args: 2, setup: confirmFlag,
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {

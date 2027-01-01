@@ -56,7 +56,7 @@ type createBucketInput struct {
 }
 
 type bindBucketInput struct {
-	App       string `json:"app" jsonschema:"app name"`
+	App       string `json:"app"`
 	BucketID  string `json:"bucket_id" jsonschema:"bucket id"`
 	EnvPrefix string `json:"env_prefix,omitempty" jsonschema:"env var prefix injected into the app"`
 }
@@ -93,7 +93,7 @@ type listZonesOutput struct {
 }
 
 type testAppConnectionInput struct {
-	App    string `json:"app" jsonschema:"app name"`
+	App    string `json:"app"`
 	EnvVar string `json:"env_var" jsonschema:"the connection's environment variable"`
 }
 

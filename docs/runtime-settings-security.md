@@ -643,3 +643,20 @@ description: The 331 runtime settings in the Security area, with defaults, range
 | --- | --- | --- | --- |
 | `vault.allow_private_address` | `true` | Allow the Vault address, which an admin sets, to resolve to a loopback or private network address, for a Vault or OpenBao on the same host or LAN. On by default; turn it off to refuse private addresses. Link-local, metadata, unspecified and multicast addresses are always blocked, and redirects to another host are never followed. | bool; any valid bool; seed `APP_VAULT_ALLOW_PRIVATE_ADDRESS` |
 | `vault.legacy_allowed_prefixes` | empty | Vault path prefixes an app env var may read with the platform credential through the legacy vault path and key form. Empty means only root may add one; paths an app already stored keep working. A prefix an owner adds lets writers use paths under it. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_VAULT_LEGACY_ALLOWED_PREFIXES` |
+
+## webhook_inbox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `webhook_inbox.app_max_pending` | `1000` | Undelivered webhooks kept for one app. More are refused, none are evicted. | int; value must be between 1 and 100000; seed `APP_WEBHOOK_INBOX_APP_MAX_PENDING` |
+| `webhook_inbox.app_max_pending_bytes` | `67108864` | Bytes of undelivered webhooks kept for one app. More are refused. | int; value must be between 1048576 and 1073741824; seed `APP_WEBHOOK_INBOX_APP_MAX_PENDING_BYTES` |
+| `webhook_inbox.delivered_retention` | `72h` | How long a delivered webhook is kept. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_DELIVERED_RETENTION` |
+| `webhook_inbox.delivery_timeout` | `30s` | How long one replay may take, waking the app included. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_DELIVERY_TIMEOUT` |
+| `webhook_inbox.enabled` | `false` | Accept signed webhooks at a public address per app and keep them until they are sent to the app. Off answers 404. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_WEBHOOK_INBOX_ENABLED` |
+| `webhook_inbox.global_max_bytes` | `536870912` | Bytes of stored webhooks across all apps. More are refused. | int; value must be between 1048576 and 2147483647; seed `APP_WEBHOOK_INBOX_GLOBAL_MAX_BYTES` |
+| `webhook_inbox.max_body_bytes` | `1048576` | Largest webhook body accepted, in bytes. | int; value must be between 1024 and 16777216; seed `APP_WEBHOOK_INBOX_MAX_BODY_BYTES` |
+| `webhook_inbox.max_header_bytes` | `32768` | Largest total request header size accepted, in bytes. | int; value must be between 1024 and 1048576; seed `APP_WEBHOOK_INBOX_MAX_HEADER_BYTES` |
+| `webhook_inbox.pending_retention` | `336h` | How long a webhook that was never delivered is kept. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_PENDING_RETENTION` |
+| `webhook_inbox.rate_per_hook_per_minute` | `60` | Requests per minute accepted by one hook. | int; value must be between 1 and 100000; seed `APP_WEBHOOK_INBOX_RATE_PER_HOOK` |
+| `webhook_inbox.rate_per_ip_per_minute` | `120` | Requests per minute accepted from one client address. | int; value must be between 1 and 100000; seed `APP_WEBHOOK_INBOX_RATE_PER_IP` |
+| `webhook_inbox.signature_tolerance` | `5m` | How far a signed timestamp may differ from the server clock. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_SIGNATURE_TOLERANCE` |

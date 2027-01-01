@@ -81,7 +81,20 @@
     "healthcheck": "健康检查：{{command}}",
     "build": "从源码构建（此处不支持，请使用 git 部署）",
     "loadFailed": "无法检查文件：{{message}}",
-    "sourceLine": "您文件的第 {{line}} 行："
+    "sourceLine": "您文件的第 {{line}} 行：",
+    "doctor": {
+      "title": "Compose 诊断",
+      "blocking": "阻止部署",
+      "fixes": "修复方式",
+      "fix": {
+        "use_image": "使用预构建镜像",
+        "deploy_from_git": "从 git 仓库部署以便构建镜像",
+        "add_image": "添加镜像",
+        "use_named_volume": "使用命名卷",
+        "remove_mount": "移除挂载",
+        "remove_key": "移除该设置"
+      }
+    }
   },
   "install": {
     "title": "安装",

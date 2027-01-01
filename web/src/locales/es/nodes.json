@@ -1678,9 +1678,12 @@
   },
   "temporaryBoxes": {
     "title": "Cajas temporales",
-    "count_one": "{{count}} caja sandbox en ejecución",
-    "count_many": "{{count}} cajas sandbox en ejecución",
-    "count_other": "{{count}} cajas sandbox en ejecución",
+    "count_one": "{{count}} en ejecución",
+    "count_many": "{{count}} en ejecución",
+    "count_other": "{{count}} en ejecución",
+    "paused_one": "{{count}} en pausa",
+    "paused_many": "{{count}} en pausa",
+    "paused_other": "{{count}} en pausa",
     "expiry": "Próxima expiración {{when}}",
     "open": "Abrir sandboxes"
   }

@@ -6,6 +6,7 @@ import { useAppExpiry } from '../../queries/appExpiry'
 import { useAppRestartSchedule } from '../../queries/appRestartSchedule'
 import { useAppWorkloadIdentity } from '../../queries/appWorkloadIdentity'
 import { useAppStartAfter } from '../../queries/appStartAfter'
+import { webhookInboxQueryOptions } from '../../queries/webhookInbox'
 import { appRolloutQueryOptions } from '../../queries/appRollout'
 import { appScheduleQueryOptions } from '../../queries/appSchedule'
 import { autoRollbackQueryOptions } from '../../queries/autoRollback'
@@ -79,6 +80,7 @@ export function useSettingSummaries(
   const restart = useAppRestartSchedule(appName)
   const startAfter = useAppStartAfter(appName)
   const devices = useAppDevices(appName)
+  const inbox = useQuery({ ...webhookInboxQueryOptions(appName), ...quiet })
   const identity = useAppWorkloadIdentity(appName)
   const scheduled = useQuery(appScheduleQueryOptions(appName))
   const superseded = useQuery({
@@ -311,6 +313,11 @@ export function useSettingSummaries(
         true,
       )
     }),
+    webhookInbox: read(inbox, (list) =>
+      list.some((h) => h.enabled)
+        ? summary('info', list.map((h) => h.name).join(', '), true)
+        : off(),
+    ),
     devices: read(devices, (d) =>
       d.devices.length > 0
         ? summary('info', d.devices.map((e) => e.path).join(', '), true)

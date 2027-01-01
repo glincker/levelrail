@@ -50,6 +50,8 @@ var (
 	ErrQuota = errors.New("sandbox: the InstaBox plan limit was reached")
 	// ErrForkUnavailable means the provider cannot fork the box as it is.
 	ErrForkUnavailable = errors.New("sandbox: InstaBox cannot fork this box now, resume it if paused, or save a snapshot and create from that")
+	// ErrSnapshotNotOurs means the snapshot's source box is not known to be ours and the caller did not confirm it.
+	ErrSnapshotNotOurs = errors.New("sandbox: this snapshot may not come from a box created by Levelrail, confirm with its id to start a box from it")
 	// ErrConfirmSnapshot means a snapshot delete did not repeat its id.
 	ErrConfirmSnapshot = errors.New("sandbox: confirm with the snapshot id to delete it")
 	// ErrNotPrivate means a private port was asked for and the provider answered otherwise.

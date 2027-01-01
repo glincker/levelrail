@@ -77,7 +77,12 @@
     "copy": "Link kopieren",
     "tokenNote": "Dieser Link enthält ein Zugriffstoken. Teile ihn nur mit Personen, denen du vertraust.",
     "opened": "In diesem Tab geöffnete Ports",
-    "linkShownOnce": "Der Link wurde einmal angezeigt. Für einen neuen Link den Port erneut öffnen."
+    "linkShownOnce": "Der Link wurde einmal angezeigt. Für einen neuen Link den Port erneut öffnen.",
+    "closeAction": "Schließen",
+    "closeLabel": "Port {{port}} schließen",
+    "closeTitle": "Port schließen",
+    "closeBody": "Der Link zu Port {{port}} funktioniert danach nicht mehr.",
+    "closeConfirm": "Port schließen"
   },
   "delete": {
     "label": "{{name}} löschen",
@@ -206,7 +211,9 @@
     "deleteTitle": "Diesen Snapshot löschen?",
     "which": "Snapshot {{name}}",
     "kept": "Daraus erstellte Boxen bleiben erhalten.",
-    "deleteConfirm": "Snapshot löschen"
+    "deleteConfirm": "Snapshot löschen",
+    "elsewhereTitle": "Box aus diesem Snapshot starten?",
+    "elsewhere": "Levelrail kann nicht bestätigen, dass dieser Snapshot von einer selbst erstellten Box stammt. Seine Datenträger können fremde Daten enthalten."
   },
   "copy": {
     "saveTitle": "Snapshot von {{name}} speichern",

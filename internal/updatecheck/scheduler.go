@@ -32,6 +32,12 @@ type Announcer interface {
 	Poll(ctx context.Context) error
 }
 
+// ReleaseNotifier tells channels about a new release, once per version.
+type ReleaseNotifier interface {
+	Wanted(ctx context.Context) bool
+	Notify(ctx context.Context, current, latest, url string) error
+}
+
 // Result is the outcome of the most recently completed check.
 type Result struct {
 	Channel         string
@@ -54,6 +60,8 @@ type Scheduler struct {
 	Logger   *slog.Logger
 	// Announcements, when set, is polled on every tick regardless of auto_update_enabled.
 	Announcements Announcer
+	// Releases, when it wants notices, also turns the check on.
+	Releases ReleaseNotifier
 
 	mu     sync.Mutex
 	result Result
@@ -100,7 +108,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("updatecheck: get update settings: %w", err)
 	}
-	if !settings.AutoUpdateEnabled {
+	if !settings.AutoUpdateEnabled && (s.Releases == nil || !s.Releases.Wanted(ctx)) {
 		return nil
 	}
 
@@ -128,6 +136,11 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 	if result.UpdateAvailable {
 		s.log().Info("updatecheck: update available",
 			slog.String("channel", channel), slog.String("current_version", version.Version), slog.String("latest_version", result.LatestVersion))
+		if s.Releases != nil {
+			if err := s.Releases.Notify(ctx, version.Version, result.LatestVersion, result.ReleaseURL); err != nil {
+				s.log().Warn("updatecheck: release notice failed", slog.String("error", err.Error()))
+			}
+		}
 	}
 	return nil
 }

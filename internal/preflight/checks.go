@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/bindmount"
+	"github.com/glincker/levelrail/internal/willitfit"
 	"github.com/glincker/levelrail/kit/diskspace"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -295,6 +296,48 @@ func checkMemory(ctx context.Context, req Request, env Env) []Check {
 			"Other apps are using the memory. Expect OOM kills unless you free memory or use a larger node.")}
 	}
 	return []Check{pass(id, name, diskspace.HumanBytes(req.MemoryBytes)+" limit fits on the node")}
+}
+
+// checkServerFit counts every replica against what other apps already hold. It only ever warns.
+func checkServerFit(ctx context.Context, req Request, env Env) []Check {
+	if env.ServerFit == nil || (req.MemoryBytes <= 0 && req.NanoCPUs <= 0) {
+		return nil
+	}
+	id, name := "server_fit", "Server capacity"
+	server, err := env.ServerFit(ctx, req.NodeID)
+	if err != nil {
+		return []Check{pass(id, name, "not checked, the server's committed limits could not be read")}
+	}
+	app := req.Name
+	if app == "" {
+		app = "this app"
+	}
+	res := willitfit.Check(server, []willitfit.Service{{
+		Name: app, Replicas: req.Replicas, MemoryLimitBytes: req.MemoryBytes, CPULimitMilli: req.NanoCPUs / 1_000_000,
+	}}, env.FitThresholds)
+	var details []string
+	over := false
+	for _, d := range []struct {
+		label string
+		dim   willitfit.Dimension
+	}{{"memory", res.Memory}, {"CPU", res.CPU}} {
+		if d.dim.Verdict == willitfit.Tight || d.dim.Verdict == willitfit.DoesNotFit {
+			over = over || d.dim.Verdict == willitfit.DoesNotFit
+			details = append(details, d.label+": "+d.dim.Message)
+		}
+	}
+	const fix = "Lower the limits or replicas, free capacity, or use a larger server."
+	if len(details) > 0 {
+		plain := "the server would be close to full with all replicas"
+		if over {
+			plain = "all replicas do not fit beside what the server already holds"
+		}
+		return []Check{warn(id, name, env.hostDetail(strings.Join(details, "; "), plain), fix)}
+	}
+	if res.Memory.Verdict == willitfit.Unknown {
+		return []Check{pass(id, name, env.hostDetail("memory fit not verified: "+res.Memory.Message, "memory fit could not be verified"))}
+	}
+	return []Check{pass(id, name, env.hostDetail("memory: "+res.Memory.Message, "all replicas fit on the server"))}
 }
 
 func checkGit(ctx context.Context, req Request, env Env) []Check {

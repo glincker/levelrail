@@ -111,3 +111,5 @@ Failed deploys have their own approval flow, see [Repair a failed deploy](/deplo
 See also [Troubleshooting](/troubleshooting).
 
 The fix `host.sysctl.raise` raises low kernel limits on the control plane host to the values the host readiness check expects, after showing the changes.
+
+The fix `host.overcommit.enable` sets `vm.overcommit_memory` to 1 when a Redis, Valkey or KeyDB database runs on the control plane host and the setting is still 0. It removes the memory overcommit warning those engines log.

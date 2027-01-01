@@ -81,7 +81,20 @@
     "healthcheck": "Health-Check: {{command}}",
     "build": "aus Quellcode bauen (hier nicht unterstützt, verwenden Sie ein Git-Deployment)",
     "loadFailed": "Die Datei konnte nicht geprüft werden: {{message}}",
-    "sourceLine": "Zeile {{line}} Ihrer Datei:"
+    "sourceLine": "Zeile {{line}} Ihrer Datei:",
+    "doctor": {
+      "title": "Compose-Diagnose",
+      "blocking": "blockiert das Deployment",
+      "fixes": "Lösungen",
+      "fix": {
+        "use_image": "Ein fertiges Image verwenden",
+        "deploy_from_git": "Aus einem Git-Repository deployen, damit das Image gebaut werden kann",
+        "add_image": "Ein Image hinzufügen",
+        "use_named_volume": "Ein benanntes Volume verwenden",
+        "remove_mount": "Den Mount entfernen",
+        "remove_key": "Die Einstellung entfernen"
+      }
+    }
   },
   "install": {
     "title": "Installieren",

@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SecretInput } from '@/components/ui/secret-input'
+import { TryInSandbox } from '@/components/sandboxEntry/TryInSandbox'
 import { useEnvironmentListOptional } from '@/queries/environments'
 import { useStartImageJob, type ImageJob } from '@/queries/imageJobs'
 import { useRegistryCredentialsOptional } from '@/queries/registryCredentials'
@@ -157,6 +158,7 @@ export function RunImageModal({
             spellCheck={false}
             required
           />
+          <TryInSandbox image={form.image.trim()} />
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-command`}>

@@ -5,5 +5,11 @@
   "about": "À propos des changements récents",
   "aboutBody": "Déploiements (avec digest et auteur), retours arrière, changements de configuration, de domaine, de mise à l’échelle et de répartiteur de charge, et noms de variables ou de secrets. Les valeurs ne sont jamais affichées.",
   "empty": "Rien n’a changé sur cette app pendant cette période.",
-  "more": "et {{count}} de plus"
+  "more": "et {{count}} de plus",
+  "guard": {
+    "ok": "La modification de configuration {{revision}} semble correcte.",
+    "suspect": "La modification de configuration {{revision}} a peut-être cassé cette application.",
+    "cannot_tell": "Impossible de dire si la modification de configuration {{revision}} a cassé cette application.",
+    "notFinal": "Pas encore définitif."
+  }
 }

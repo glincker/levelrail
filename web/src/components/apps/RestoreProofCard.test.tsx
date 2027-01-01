@@ -47,4 +47,31 @@ describe('RestoreProofCard', () => {
       '/backups',
     )
   })
+
+  it('shows a measured restore time and says when there is none', async () => {
+    proof = {
+      data: {
+        state: 'never',
+        proven: 1,
+        total: 2,
+        resources: [
+          {
+            kind: 'database',
+            name: 'db',
+            state: 'proven',
+            recovery_ms: 420,
+            recovery_at: '2026-12-01T00:00:00Z',
+            data_window_seconds: 3600,
+          },
+          { kind: 'volume', name: 'data', state: 'never' },
+        ],
+      },
+    }
+    render(<RestoreProofCard appName="web" />)
+    expect(await screen.findByText(/Restored in 420 ms/)).toBeInTheDocument()
+    expect(screen.getByText('Restore time: not measured')).toBeInTheDocument()
+    expect(
+      screen.getByText(/App restore time: not measured/),
+    ).toBeInTheDocument()
+  })
 })

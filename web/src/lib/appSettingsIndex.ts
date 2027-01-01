@@ -71,6 +71,11 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('automation', 'badge', 'readme status shield'),
   entry('automation', 'githubActions', 'workflow checks deployment'),
   entry('automation', 'ciDeploy', 'oidc trust token pipeline'),
+  entry(
+    'automation',
+    'webhookInbox',
+    'webhook inbox signed replay delivery github',
+  ),
   entry('automation', 'ciTemplates', 'gitlab circleci jenkins buildkite'),
 ]
 

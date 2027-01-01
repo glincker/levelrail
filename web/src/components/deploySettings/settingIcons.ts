@@ -62,6 +62,7 @@ export const SETTING_ICONS: Record<
   startAfter: ListOrderedGlassIcon,
   identity: ServiceUserGlassIcon,
   devices: UsbGlassIcon,
+  webhookInbox: WebhookGlassIcon,
   restartSchedule: AlarmClockGlassIcon,
   scheduled: CalendarClockGlassIcon,
   cancelSuperseded: ActivityGlassIcon,

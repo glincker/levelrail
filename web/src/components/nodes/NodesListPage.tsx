@@ -61,6 +61,11 @@ import { LoadMore } from '../../components/ui/load-more'
 const PatchServersDialog = lazy(() => import('./PatchServersDialog'))
 const TemporaryBoxesStrip = lazy(() => import('./TemporaryBoxesStrip'))
 const NodesBulkDialog = lazy(() => import('./NodesBulkDialog'))
+const ReclaimableMemoryCard = lazy(() =>
+  import('./ReclaimableMemoryCard').then((m) => ({
+    default: m.ReclaimableMemoryCard,
+  })),
+)
 
 // Column labels match NODE_LIST_GRID so the header never drifts from the rows.
 function ListHeader() {
@@ -442,6 +447,11 @@ export function NodeListView({
       <ZoneSpreadCard />
       <LazyNodeDomainsCard />
       <ResilienceCard />
+      {nodes.length > 0 ? (
+        <Suspense fallback={null}>
+          <ReclaimableMemoryCard />
+        </Suspense>
+      ) : null}
       {patching ? (
         <Suspense fallback={null}>
           <PatchServersDialog

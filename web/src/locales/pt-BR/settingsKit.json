@@ -82,6 +82,7 @@
     "sleep": "Dormir quando ocioso",
     "startAfter": "Iniciar depois de",
     "identity": "Identidade de carga de trabalho",
+    "webhookInbox": "Caixa de entrada de webhooks",
     "devices": "Dispositivos",
     "startCommand": "Comando de inicialização",
     "publishedPorts": "Portas publicadas",

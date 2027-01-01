@@ -5,5 +5,11 @@
   "about": "Sobre as alterações recentes",
   "aboutBody": "Implantações (com digest e autor), reversões, mudanças de configuração, domínio, escala e balanceador de carga, e nomes de variáveis ou segredos. Os valores nunca são exibidos.",
   "empty": "Nada mudou neste app nesse período.",
-  "more": "e mais {{count}}"
+  "more": "e mais {{count}}",
+  "guard": {
+    "ok": "A alteração de configuração {{revision}} parece correta.",
+    "suspect": "A alteração de configuração {{revision}} pode ter quebrado este aplicativo.",
+    "cannot_tell": "Não é possível saber se a alteração de configuração {{revision}} quebrou este aplicativo.",
+    "notFinal": "Ainda não é definitivo."
+  }
 }

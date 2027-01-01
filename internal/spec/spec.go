@@ -405,6 +405,8 @@ type Health struct {
 // inside the container when Exec is set, or a TCP connect to the service
 // port when TCP is true.
 type Probe struct {
+	// Port is the container port an HTTP or TCP check dials instead of the service port; 0 keeps the service port.
+	Port   int    `yaml:"port,omitempty" json:"port,omitempty"`
 	Path   string `yaml:"path,omitempty"`
 	Scheme string `yaml:"scheme,omitempty" json:"scheme,omitempty"`
 	Host   string `yaml:"host,omitempty" json:"host,omitempty"`

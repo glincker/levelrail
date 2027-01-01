@@ -176,7 +176,9 @@ Config changes show risk but have no undo.
 
 ## Agent sessions and reversal
 
-`agents session <id> [--limit N] [--json]` lists what one agent changed, grouped into sittings, newest first, and says what reversing each change would take: `exact` (an earlier successful deploy), `restore point` (a recently deleted resource) or `none`. Where there is a way back it prints the command. It runs nothing. Grouping is a guess: changes less than `APP_AGENT_SESSION_GAP` (default 30m) apart count as one sitting.
+`agents session <id> [--limit N] [--json]` lists what one agent changed, grouped into sittings, newest first, and says what reversing each change would take: `exact` (an earlier successful deploy), `restore point` (a recently deleted resource) or `none`. It runs nothing. Grouping is a guess: changes less than `APP_AGENT_SESSION_GAP` (default 30m) apart count as one sitting.
+
+Each sitting also has an undo order: the commands to run, newest first. Several deploys of one app become one rollback to the state before the sitting, and a deleted resource is restored once. A change is left out, with the reason, when the resource was changed again afterwards (by someone else, a later sitting or a push deploy), when a later change cannot be matched to an app or database, when too much history has passed to check, or when nothing recorded can reverse it. Apps and databases you cannot read are not listed.
 
 The API is `GET /api/v1/agents/{id}/session-plan` with the timeline's `since`, `until`, `limit` and `before` filters. A dashboard session or a token with the `root` ability can read it. `truncated: true` means older entries were not read, so raise the limit.
 

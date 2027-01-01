@@ -18,5 +18,10 @@
   },
   "restart": "Restart",
   "restartApp": "Restart {{name}}",
-  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back."
+  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back.",
+  "notify": {
+    "title": "Notify after a reboot or restart",
+    "description": "Send one message with the downtime and any apps that did not come back.",
+    "noChannels": "No server wide notification channels yet."
+  }
 }

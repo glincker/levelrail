@@ -322,6 +322,7 @@ func (c *Controller) retireOld(ctx context.Context, targets []string, desired *s
 	if err != nil || n <= 0 {
 		return 0
 	}
+	stale = c.withoutParked(stale)
 	live := c.liveRunning(ctx)
 	safety := c.safetyFor(ctx, desired)
 	if safety.DrainTimeout > 0 {
@@ -364,7 +365,7 @@ func (c *Controller) staleCount(ctx context.Context, targets []string) int {
 	if err != nil {
 		return 0
 	}
-	return len(stale)
+	return len(c.withoutParked(stale))
 }
 
 // liveRunning counts this app's containers that are running right now, so a

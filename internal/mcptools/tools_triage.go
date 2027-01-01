@@ -19,7 +19,7 @@ type quietAppsInput struct {
 }
 
 type searchDeployLogsInput struct {
-	App   string `json:"app" jsonschema:"app name"`
+	App   string `json:"app"`
 	Query string `json:"query" jsonschema:"2 to 200 characters, any case"`
 }
 

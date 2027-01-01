@@ -118,6 +118,38 @@ When the server disconnects in the middle of a run, the run waits. The page and 
 
 A database cannot be deleted or moved while its run waits. The guarded major upgrade still needs the database on the control plane's own server.
 
+## Rehearse first
+
+A rehearsal restores the newest successful backup into a throwaway server, upgrades that copy by dump and reload, checks the version and contents, then destroys it. The database itself is not touched: it stays online and is never connected to.
+
+It works for Postgres, MySQL and MariaDB.
+
+```bash
+levelrail-cli databases upgrade-rehearsal <name> --version 17   # start
+levelrail-cli databases upgrade-rehearsal <name>                # status and result
+levelrail-cli databases upgrade-rehearsal <name> --cancel
+```
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `POST` | `/api/v1/databases/{name}/upgrade-rehearsal` | `root` |
+| `GET` | `/api/v1/databases/{name}/upgrade-rehearsal` | `read` |
+| `DELETE` | `/api/v1/databases/{name}/upgrade-rehearsal` | `root` |
+
+Start and cancel are recorded in the audit log.
+
+### When it refuses to start
+
+- The target is not a major upgrade of the current version.
+- There is no successful backup, or the newest one is older than `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` (default 24).
+- There is not enough free disk space. The data size is estimated as the backup size times `APP_UPGRADE_REHEARSAL_DATA_EXPANSION` (default 5).
+
+### The copy
+
+The copy has no network and uses the restore drill limits (`APP_BACKUP_DRILL_MEMORY_MB`, `APP_BACKUP_DRILL_CPU_MILLI`). It counts against the drill concurrency cap and may run for twice the drill timeout. It is destroyed on success, failure and cancel. After a crash, the next start of the control plane removes it.
+
+Results are kept in memory, so a restart of the control plane clears them.
+
 ## Reference
 
 ### API

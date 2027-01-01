@@ -57,6 +57,10 @@ const patchApply = (setting: string) => () => [
 ]
 
 export const SETTING_COMMANDS: Record<SettingId, Entry> = {
+  webhookInbox: set(
+    (a) => [`apps inbox list ${a}`],
+    (a, v) => [`apps inbox create ${a} ${val(v, 'name', 'NAME')}`],
+  ),
   startCommand: { missing: true },
   publishedPorts: { missing: true },
   dnsNames: { missing: true },

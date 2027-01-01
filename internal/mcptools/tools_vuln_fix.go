@@ -15,7 +15,7 @@ type listVulnFixesInput struct {
 }
 
 type openVulnFixInput struct {
-	App          string `json:"app" jsonschema:"app name"`
+	App          string `json:"app"`
 	DeploymentID string `json:"deployment_id" jsonschema:"from list_vulnerability_fixes"`
 	Package      string `json:"package" jsonschema:"package to raise"`
 	Digest       string `json:"digest" jsonschema:"digest of that fix from list_vulnerability_fixes"`

@@ -49,6 +49,8 @@ type attentionFixFlags struct {
 	// ask allows a y/N prompt in place of the --yes refusal.
 	ask    bool
 	target string
+	// tokenFile holds a new log drain credential; empty prompts on a terminal.
+	tokenFile string
 	// noDelete is set by --all: a fix that deletes data needs its own id.
 	noDelete bool
 	// expect is what the shown plan said for this item; a run that differs is refused.
@@ -82,6 +84,7 @@ func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 			fs.BoolVar(&f.dryRun, "dry-run", false, "show what would happen and change nothing")
 			fs.BoolVar(&f.yes, "yes", false, "confirm a fix that deletes, restarts or replaces something")
 			fs.StringVar(&f.target, "target", "", "backup target id (default: the only configured target)")
+			fs.StringVar(&f.tokenFile, "token-file", "", "file with the new log drain credential, - for stdin (default: hidden prompt)")
 		},
 		run: func(ctx context.Context, c *Client, args []string) (any, func(io.Writer), error) {
 			f.ask = humanOutput(flags)
@@ -121,6 +124,8 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionRaiseLogBudget(ctx, c, prog, stderr, it, f)
 	case attention.KindLogDrainMissed:
 		return attentionResendLogs(ctx, c, prog, stderr, it, f)
+	case kindLogDrainFailing:
+		return attentionReplaceDrainToken(ctx, c, prog, stderr, it, f)
 	case attention.KindMaintenanceLong:
 		return attentionEndMaintenance(ctx, c, prog, stderr, it, f)
 	case attention.KindBaseImageRebuild:

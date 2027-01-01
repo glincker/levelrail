@@ -136,3 +136,30 @@ func TestScheduler_Run_StopsOnContextCancel(t *testing.T) {
 		t.Fatal("Run() did not return after context cancellation")
 	}
 }
+
+type fakeReleases struct{ latest []string }
+
+func (*fakeReleases) Wanted(context.Context) bool { return true }
+
+func (f *fakeReleases) Notify(_ context.Context, _, latest, _ string) error {
+	f.latest = append(f.latest, latest)
+	return nil
+}
+
+func TestScheduler_Tick_ReleaseNoticeTurnsCheckOn(t *testing.T) {
+	orig := version.Version
+	version.Version = "v1.0.0"
+	t.Cleanup(func() { version.Version = orig })
+
+	releases := &fakeReleases{}
+	sched := NewScheduler(&fakeStore{settings: store.UpdateSettings{Channel: "stable"}}, slog.New(slog.DiscardHandler), "acme/widget")
+	sched.Fetchers = fakeFetchers(&upgrade.Release{Tag: "v1.1.0"}, nil)
+	sched.Releases = releases
+
+	if err := sched.Tick(context.Background()); err != nil {
+		t.Fatalf("Tick() error = %v, want nil", err)
+	}
+	if len(releases.latest) != 1 || releases.latest[0] != "v1.1.0" {
+		t.Errorf("notified = %v, want [v1.1.0]", releases.latest)
+	}
+}

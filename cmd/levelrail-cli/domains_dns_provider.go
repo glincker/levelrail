@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"slices"
 	"strings"
 
@@ -25,7 +24,7 @@ func runDomainsDNSProvider(prog string, args []string, stdout, stderr io.Writer,
 	verb := args[0]
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains dns-connect "+verb, "print the result as JSON to stdout and nothing else", stderr)
 	provider := fs.String("provider", "", "digitalocean, hetzner or azure")
-	credFile := fs.String("credential-file", "", "file holding the API token, or the credential JSON for azure (set only)")
+	credFile := fs.String("credential-file", "", "file holding the API token, or the credential JSON for azure; - reads stdin (set only)")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -52,11 +51,11 @@ func runDomainsDNSProvider(prog string, args []string, stdout, stderr io.Writer,
 			if *credFile == "" {
 				return usageError(stderr, prog, "domains dns-connect set requires --credential-file")
 			}
-			raw, rerr := os.ReadFile(*credFile) //nolint:gosec // operator-chosen path to their own credential file
+			raw, rerr := readSecretBlockOrStdin(*credFile)
 			if rerr != nil {
 				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read credential file: %w", rerr))
 			}
-			s, err = client.SetDNSToken(ctx, *provider, apiclient.UpdateDNSTokenRequest{Enabled: true, Credential: strings.TrimSpace(string(raw))})
+			s, err = client.SetDNSToken(ctx, *provider, apiclient.UpdateDNSTokenRequest{Enabled: true, Credential: strings.TrimSpace(raw)})
 		}
 		result = s
 		render = func() {
@@ -100,6 +99,7 @@ func domainsDNSProviderUsage(prog string) string {
 NAME is digitalocean, hetzner or azure. DigitalOcean and Hetzner take an API
 token. Azure takes a JSON file with tenant_id, client_id, client_secret,
 subscription_id and resource_group (the DNS Zone Contributor role is enough).
+Use --credential-file - to read it from stdin.
 Connects records, automatic records on domain add and ACME DNS-01 wildcards.
 Cloudflare, Route53 and Google Cloud DNS take precedence if enabled.
 `, prog)

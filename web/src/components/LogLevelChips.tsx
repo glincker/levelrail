@@ -69,31 +69,31 @@ export function LogLevelChips({
       aria-label={t('levelChips.filter')}
       className="flex flex-wrap items-center gap-1.5"
     >
-      {LEVEL_BUCKETS.filter((b) => b !== 'none' || counts.none > 0).map(
-        (bucket) => {
-          const { label, Icon } = LEVEL_META[bucket]
-          const active = selected.has(bucket)
-          return (
-            <Button
-              key={bucket}
-              type="button"
-              size="sm"
-              variant={active ? 'default' : 'outline'}
-              aria-pressed={active}
-              disabled={counts[bucket] === 0 && !active}
-              onClick={() => {
-                onToggle(bucket)
-              }}
-            >
-              {Icon ? <Icon className="size-4.5" aria-hidden="true" /> : null}
-              {bucket === 'none' ? t('levelChips.noLevel') : label}
-              <span className="tabular-nums opacity-80">
-                {formatCount(counts[bucket])}
-              </span>
-            </Button>
-          )
-        },
-      )}
+      {LEVEL_BUCKETS.filter(
+        (b) => b !== 'none' || counts.none > 0 || selected.has(b),
+      ).map((bucket) => {
+        const { label, Icon } = LEVEL_META[bucket]
+        const active = selected.has(bucket)
+        return (
+          <Button
+            key={bucket}
+            type="button"
+            size="sm"
+            variant={active ? 'default' : 'outline'}
+            aria-pressed={active}
+            disabled={counts[bucket] === 0 && !active}
+            onClick={() => {
+              onToggle(bucket)
+            }}
+          >
+            {Icon ? <Icon className="size-4.5" aria-hidden="true" /> : null}
+            {bucket === 'none' ? t('levelChips.noLevel') : label}
+            <span className="tabular-nums opacity-80">
+              {formatCount(counts[bucket])}
+            </span>
+          </Button>
+        )
+      })}
     </div>
   )
 }

@@ -1,0 +1,26 @@
+{
+  "title": "Ce qui a changé depuis qu'elle fonctionnait",
+  "basis": {
+    "health_record": "Changements depuis le dernier état sain, {{at}}.",
+    "last_successful_deploy": "La santé n'est pas enregistrée : la liste commence au dernier déploiement réussi, {{at}}.",
+    "not_recorded": "Aucun état sain ni déploiement réussi n'est enregistré : tous les changements enregistrés sont affichés."
+  },
+  "empty": "Aucun changement enregistré.",
+  "times_one": "{{count}} fois",
+  "times_many": "{{count}} fois",
+  "times_other": "{{count}} fois",
+  "note": {
+    "not_recorded": "{{source}} : non enregistré.",
+    "trimmed": "{{source}} : l'historique ne remonte pas aussi loin.",
+    "not_permitted": "{{source}} : masqué en tout ou partie par vos autorisations."
+  },
+  "source": {
+    "deploys": "Déploiements",
+    "app_events": "Événements de l'application",
+    "env_changes": "Changements de variables",
+    "restarts": "Redémarrages",
+    "database_changes": "Changements de bases de données",
+    "domain_audit": "Changements de domaines",
+    "entries": "Entrées"
+  }
+}

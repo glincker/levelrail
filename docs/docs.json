@@ -85,6 +85,9 @@
               "features",
               "whats-new",
               "sleep-when-idle",
+              "reclaimable-memory",
+              "wake-ahead",
+              "platform-receipt",
               "cloudflare-tunnel",
               "tailscale",
               "faq",
@@ -291,6 +294,7 @@
               "pages",
               "static-routing",
               "deploy-safety",
+              "since-healthy",
               "protected-apps",
               "publish-lock",
               "deploy-failures",
@@ -493,6 +497,7 @@
               "pipelines-quickstart",
               "pipelines-import",
               "git-integrations",
+              "webhook-inbox",
               "azure-devops",
               "git-reliability",
               "ci-gate",
@@ -780,6 +785,7 @@
               "mcp-tool-surface",
               "agent-tooling-audit",
               "agent-plan-before-apply",
+              "agent-undo",
               "git-writeback",
               "kit",
               "terraform-provider"
@@ -1800,7 +1806,8 @@
               "get-involved",
               "developers",
               "contact",
-              "privacy"
+              "privacy",
+              "install-ping"
             ]
           },
           {

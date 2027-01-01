@@ -251,3 +251,29 @@ describe('LogSearchPanel level filter', () => {
     ).toContain(`from=${from}`)
   })
 })
+
+it('updates search drafts on history navigation and does not commit the old query', async () => {
+  const onSearchChange = vi.fn()
+  const client = createTestQueryClient()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify({ entries: [], items: [] }))),
+    ),
+  )
+  const view = (q: string) => (
+    <QueryClientProvider client={client}>
+      <LogSearchPanel
+        appName="web"
+        search={{ q }}
+        onSearchChange={onSearchChange}
+      />
+    </QueryClientProvider>
+  )
+  const { rerender } = render(view('older'))
+  const input = screen.getByRole('textbox', { name: 'explorer.searchLabel' })
+  await userEvent.type(input, '-draft')
+  rerender(view('newer'))
+  expect(input).toHaveValue('newer')
+  expect(onSearchChange).not.toHaveBeenCalled()
+})

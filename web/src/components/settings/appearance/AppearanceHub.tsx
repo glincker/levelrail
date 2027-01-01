@@ -18,7 +18,7 @@ export function AppearanceHub({
 }) {
   const { t } = useTranslation('settings')
   const { theme, setTheme } = useTheme()
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<'saved' | 'resetDone' | null>(null)
 
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
@@ -26,13 +26,13 @@ export function AppearanceHub({
         <CardHeader>
           <CardTitle>{t('appearancePage.hub.theme.title')}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="@container/themes flex flex-col gap-4">
           <ThemeCards
             label={t('appearancePage.hub.theme.title')}
             value={theme}
             onChange={(next) => {
               setTheme(next)
-              setNotice(t('appearancePage.hub.saved'))
+              setNotice('saved')
             }}
           />
           {quickSlot}
@@ -42,7 +42,9 @@ export function AppearanceHub({
               aria-live="polite"
               className="text-xs text-muted-foreground"
             >
-              {notice || t('appearancePage.savedHere')}
+              {notice
+                ? t(`appearancePage.hub.${notice}`)
+                : t('appearancePage.savedHere')}
             </p>
             <Button
               type="button"
@@ -50,7 +52,7 @@ export function AppearanceHub({
               variant="outline"
               onClick={() => {
                 onReset()
-                setNotice(t('appearancePage.hub.resetDone'))
+                setNotice('resetDone')
               }}
             >
               <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />

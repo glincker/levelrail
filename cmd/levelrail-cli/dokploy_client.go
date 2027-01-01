@@ -64,6 +64,15 @@ type dokployApplication struct {
 	Ports             []platformimport.DokployPort     `json:"ports"`
 	PreDeployCommand  string                           `json:"preDeployCommand"`
 	PostDeployCommand string                           `json:"postDeployCommand"`
+	Mounts            []dokployAppMount                `json:"mounts"`
+}
+
+type dokployAppMount struct {
+	Type       string `json:"type"`
+	HostPath   string `json:"hostPath"`
+	VolumeName string `json:"volumeName"`
+	MountPath  string `json:"mountPath"`
+	Content    string `json:"content"`
 }
 
 // dokployDomain mirrors Dokploy's Domain model

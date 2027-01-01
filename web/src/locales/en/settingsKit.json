@@ -71,6 +71,7 @@
     "restartSchedule": "Restart schedule",
     "startAfter": "Start after",
     "identity": "Workload identity",
+    "webhookInbox": "Webhook inbox",
     "devices": "Devices",
     "scheduled": "Scheduled deploys",
     "cancelSuperseded": "Cancel superseded deploys",

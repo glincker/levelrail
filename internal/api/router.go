@@ -874,6 +874,7 @@ type Router struct {
 	functionKick                 func()
 	functionQueue                FunctionQueueControl // nil: queue status and actions return 501
 	functionWebhookLimit         *apiRateLimiter
+	hookInbox                    webhookInboxState
 	appSleep                     AppSleepStore           // always set, sleep-when-idle settings
 	dataImports                  DataImportStore         // always set, live data copy status
 	migrationHub                 MigrationHubStore       // always set, server migration hub sessions
@@ -952,6 +953,7 @@ type Router struct {
 	repoCache                    *repolist.Cache          // always set: per-connection repository list cache behind every git repo picker
 	backupProtection             BackupProtection         // nil is valid: backup health, drill, policy and restore-to routes return 501
 	backupProtectionStore        BackupProtectionStore    // nil is valid, same as backupProtection above
+	upgradeRehearsals            UpgradeRehearser         // nil is valid: upgrade rehearsal routes return 501
 	runCancels                   RunCanceler              // nil is valid: the backup, restore and drill cancel routes return 501
 	cutover                      cutoverService           // in-memory cutover workers, zero value is ready
 	takeover                     takeoverService          // port takeover test seams, zero value is ready

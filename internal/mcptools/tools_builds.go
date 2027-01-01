@@ -25,7 +25,7 @@ type buildCacheInput struct {
 }
 
 type buildSpeedInput struct {
-	App string `json:"app" jsonschema:"app name"`
+	App string `json:"app"`
 }
 
 type pruneBuildCacheInput struct {

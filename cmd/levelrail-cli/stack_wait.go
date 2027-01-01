@@ -180,7 +180,7 @@ func printStackNextSteps(w io.Writer, prog string, waited []appWaitResult) {
 }
 
 // renderStackWait waits on the deployed services, then prints the result with their outcomes.
-func renderStackWait(client *apiclient.Client, wf *stackWaitFlags, services []apiclient.AppResource, result any, of outputFlags, jsonOut bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), human func()) int {
+func renderStackWait(client *apiclient.Client, wf *stackWaitFlags, services []apiclient.AppResource, result any, of outputFlags, jsonOut bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), human func(), after ...func([]appWaitResult)) int {
 	names := make([]string, len(services))
 	for i, s := range services {
 		names[i] = s.Name
@@ -190,6 +190,9 @@ func renderStackWait(client *apiclient.Client, wf *stackWaitFlags, services []ap
 		_, _ = fmt.Fprintf(stderr, "waiting for %d service(s)\n", len(names))
 	}
 	waited := waitForStack(client, wf, names, lookupEnv)
+	for _, f := range after {
+		f(waited)
+	}
 	out := struct {
 		Result any             `json:"result"`
 		Wait   []appWaitResult `json:"wait"`

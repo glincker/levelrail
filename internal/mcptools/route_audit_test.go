@@ -136,6 +136,9 @@ var realArgs = map[string]map[string]any{
 	"set_compose_choices": {"name": "x", "confirm": true, "choices": []any{
 		map[string]any{"service": "web", "container_port": 80, "protocol": "tcp", "mode": "skip"},
 	}},
+	"set_database_sleep": {"name": "x", "action": "now"},
+	"get_sandbox":        {"view": "logs", "account": "x", "box": "x"},
+	"manage_sandbox":     {"action": "delete", "account": "x", "box": "x"},
 }
 
 // uploadArgs plans a real folder, since deploy_directory needs the plan digest.

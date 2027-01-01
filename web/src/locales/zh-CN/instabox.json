@@ -77,7 +77,12 @@
     "copy": "复制链接",
     "tokenNote": "此链接包含访问令牌,只分享给你信任的人。",
     "opened": "在此标签页中打开的端口",
-    "linkShownOnce": "链接仅显示一次。重新打开端口可获取新链接。"
+    "linkShownOnce": "链接仅显示一次。重新打开端口可获取新链接。",
+    "closeAction": "关闭",
+    "closeLabel": "关闭端口 {{port}}",
+    "closeTitle": "关闭端口",
+    "closeBody": "端口 {{port}} 的链接将失效。",
+    "closeConfirm": "关闭端口"
   },
   "delete": {
     "label": "删除 {{name}}",
@@ -206,7 +211,9 @@
     "deleteTitle": "删除此快照？",
     "which": "快照 {{name}}",
     "kept": "由它创建的沙盒会保留。",
-    "deleteConfirm": "删除快照"
+    "deleteConfirm": "删除快照",
+    "elsewhereTitle": "要从此快照启动 box 吗?",
+    "elsewhere": "Levelrail 无法确认此快照来自它创建的 box。其磁盘可能包含他人的数据。"
   },
   "copy": {
     "saveTitle": "保存 {{name}} 的快照",

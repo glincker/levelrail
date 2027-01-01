@@ -658,6 +658,7 @@ func toServiceProbe(p spec.Probe) (serviceProbe, error) {
 		return serviceProbe{}, fmt.Errorf("timeout: %w", err)
 	}
 	return serviceProbe{
+		Port:            p.Port,
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,
@@ -1421,13 +1422,14 @@ func registerCreateHealthFlags(fs *flag.FlagSet, f *createFlags) {
 		fs.StringVar(&pf.interval, p.which+"-interval", "", p.which+" probe interval, e.g. 5s")
 		fs.StringVar(&pf.timeout, p.which+"-timeout", "", p.which+" probe per-attempt timeout, e.g. 2s")
 		fs.StringVar(&pf.expectedStatus, p.which+"-expected-status", "", p.which+" probe accepted status codes, e.g. 200-399")
+		fs.IntVar(&pf.port, p.which+"-port", 0, "container port the "+p.which+" probe dials (default the app port)")
 	}
 	fs.IntVar(&f.liveness.failures, "liveness-failures", 0, "consecutive liveness failures before a restart")
 	fs.StringVar(&f.readyTimeout, "ready-timeout", "", "how long a deploy waits for readiness, e.g. 90s")
 }
 
 func (p probeFlags) isSet() bool {
-	return p.path != "" || p.exec != "" || p.preset != "" || p.interval != "" || p.timeout != "" || p.expectedStatus != "" || p.failures != 0
+	return p.path != "" || p.exec != "" || p.preset != "" || p.interval != "" || p.timeout != "" || p.expectedStatus != "" || p.failures != 0 || p.port != 0
 }
 
 // applyCreateHealth overlays the health flags on the planned body; a flag probe replaces the same probe from --file.

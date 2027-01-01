@@ -87,6 +87,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("dockerd_cpu", doctorGroupRuntime, rt.doctorCheckDockerdCPU),
 		one("fd_headroom", doctorGroupRuntime, rt.doctorCheckFDHeadroom),
 		many("host_readiness", doctorGroupHost, rt.doctorCheckHostReadiness),
+		many(overcommitCheckID, doctorGroupHost, rt.doctorCheckOvercommit),
 
 		one("disk_space", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckDiskSpace() }),
 		one("inodes", doctorGroupHost, rt.doctorCheckInodes),

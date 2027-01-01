@@ -9,6 +9,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/placement"
+	"github.com/glincker/levelrail/internal/willitfit"
 )
 
 type fakeImage struct {
@@ -204,6 +207,34 @@ func TestMemory(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rep := Run(context.Background(), Request{MemoryBytes: tc.mem}, env)
 			if got := find(t, rep, "memory").Status; got != tc.want {
+				t.Fatalf("got %s want %s", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestServerFit(t *testing.T) {
+	gib := int64(1 << 30)
+	env := Env{FitThresholds: willitfit.DefaultThresholds(), ServerFit: func(context.Context, string) (willitfit.Server, error) {
+		return willitfit.Server{
+			CPUMilli: placement.Measured(4000), UsedCPUMilli: placement.Measured(0),
+			MemoryBytes: placement.Measured(10 * gib), UsedMemoryBytes: placement.Measured(2 * gib),
+			CommittedMemoryBytes: 4 * gib,
+		}, nil
+	}}
+	tests := []struct {
+		name     string
+		replicas int
+		want     Status
+	}{
+		{"fits", 1, StatusPass},
+		{"tight with replicas", 5, StatusWarn},
+		{"replicas do not fit", 7, StatusWarn},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			rep := Run(context.Background(), Request{MemoryBytes: gib, Replicas: tc.replicas}, env)
+			if got := find(t, rep, "server_fit").Status; got != tc.want {
 				t.Fatalf("got %s want %s", got, tc.want)
 			}
 		})

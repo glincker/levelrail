@@ -6,7 +6,7 @@ description: What the Levelrail website keeps in your browser, including display
 
 Last updated: 2026-11-20.
 
-This notice covers the website only, not the Levelrail software. The product sends no usage telemetry.
+This notice covers the website only, not the Levelrail software. The product's only report is the optional [anonymous install ping](/install-ping).
 
 ## Display choices
 

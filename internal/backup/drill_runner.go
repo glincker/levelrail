@@ -13,6 +13,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"filippo.io/age"
@@ -79,6 +80,8 @@ type DrillRunner struct {
 	TimeoutFn func() time.Duration
 	// PidsLimit caps processes in drill helper containers; zero uses DefaultDrillPidsLimit.
 	PidsLimit int64
+	// tickHook is extra cleanup the drill scheduler runs each tick.
+	tickHook atomic.Pointer[func(context.Context)]
 
 	// Cancels lets a person stop a drill; nil means drills cannot be canceled.
 	Cancels *RunCancels

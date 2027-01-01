@@ -280,7 +280,7 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	var err error
 	if kubeconfig != "" {
-		req.Kubeconfig, err = readSecretFileOrStdin(kubeconfig)
+		req.Kubeconfig, err = readSecretBlockOrStdin(kubeconfig)
 	} else {
 		if tokenFile == "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--server needs --token-file"))

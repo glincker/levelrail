@@ -15,7 +15,7 @@ var serverSubcommands = map[string]bool{
 	"self-upgrade": true, "restore-point": true, "migrate-check": true, "recover-admin": true,
 	"emergency-token": true, "approve-signin": true, "login-link": true, "restore-db": true, "restore-snapshot": true,
 	"restore": true, "rebuild": true, "setup-token": true, "healthcheck": true, "demo": true, "access-policy-reset": true, "emergency-unlock": true,
-	"plugin-egress": true, "credential-broker": true, "wrap-master-key": true, "enable-https": true, "security": true,
+	"plugin-egress": true, "credential-broker": true, "wrap-master-key": true, "enable-https": true, "security": true, "telemetry": true,
 	containerUpgradeCommand: true, localRelayCommand: true,
 }
 
@@ -35,6 +35,7 @@ Commands:
   enable-https       turn on HTTPS for a domain (--domain HOST --email ADDRESS [--staging])
   access-policy-reset  remove every session policy (IP allowlist lockout recovery)
   emergency-unlock     lift the emergency lock from the host (deploys run again)
+  telemetry          the anonymous install ping (status, show, off)
   security           host security recovery (reset-approval-policy: allow sign-ins without a live session again)
   restore-db         restore the database from a backup file
   restore-snapshot   restore a full snapshot

@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"strings"
 	"time"
@@ -189,22 +190,68 @@ func runMasterKeyDryRun(client *apiclient.Client, newKey string, stdout, stderr 
 	return exitOK
 }
 
-// readSecretFileOrStdin reads path's contents, or stdin when path is
-// "-": the file-or-stdin input shape --new-key-file needs so the new
-// master key is never typed as a bare argument.
+// readSecretFileOrStdin reads path's contents, or stdin when path is "-".
+// Typed input is hidden and read as one line.
 func readSecretFileOrStdin(path string) (string, error) {
+	return readSecretPath(path, stdinInput(), false)
+}
+
+// readSecretBlockOrStdin is readSecretFileOrStdin for values spanning lines.
+func readSecretBlockOrStdin(path string) (string, error) {
+	return readSecretPath(path, stdinInput(), true)
+}
+
+// stdinInput is the process stdin, unless a test put another reader in stdinSource.
+func stdinInput() io.Reader {
+	if _, isFile := stdinSource.(*os.File); !isFile {
+		return stdinSource
+	}
+	return os.Stdin
+}
+
+func readSecretPath(path string, stdin io.Reader, block bool) (string, error) {
 	if path == "-" {
-		data, err := io.ReadAll(os.Stdin)
+		data, err := readStdinSecret(stdin, block)
 		if err != nil {
 			return "", fmt.Errorf("read stdin: %w", err)
 		}
-		return string(data), nil
+		return data, nil
 	}
 	data, err := os.ReadFile(path) //nolint:gosec // path is an operator-supplied flag value, this CLI's entire job is reading operator-specified files
 	if err != nil {
-		return "", fmt.Errorf("read file %q: %w", path, err)
+		// The path is not echoed: a credential passed here by mistake must not be printed.
+		var pe *fs.PathError
+		if errors.As(err, &pe) {
+			err = pe.Err
+		}
+		return "", fmt.Errorf("read the file: %w", err)
 	}
 	return string(data), nil
+}
+
+// readStdinSecret reads a pipe whole. On a terminal nothing typed is echoed:
+// one line, or with block every line up to Ctrl-D.
+func readStdinSecret(stdin io.Reader, block bool) (string, error) {
+	if !lockStdinIsTTY(stdin) {
+		data, err := io.ReadAll(stdin)
+		return string(data), err
+	}
+	if !block {
+		return promptHidden(os.Stderr, "Secret (input hidden): ")
+	}
+	label := "Paste the value (input hidden), then press Ctrl-D: "
+	var b strings.Builder
+	for {
+		line, err := promptHidden(os.Stderr, label)
+		if errors.Is(err, io.EOF) {
+			return b.String(), nil
+		}
+		if err != nil {
+			return "", err
+		}
+		b.WriteString(line + "\n")
+		label = ""
+	}
 }
 
 func printRotateMasterKeyResultHuman(out io.Writer, r rotateMasterKeyResult) {

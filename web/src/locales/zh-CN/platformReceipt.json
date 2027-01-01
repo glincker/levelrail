@@ -1,0 +1,16 @@
+{
+  "title": "平台完成的工作（最近 7 天）",
+  "notMeasured": "未测量",
+  "atLeast": "至少 {{value}}",
+  "gibHours": "{{value}} GiB 小时",
+  "idleSleeps": "空闲休眠次数",
+  "asleep": "休眠时长",
+  "memory": "休眠期间未占用的内存",
+  "wakes": "按需唤醒次数",
+  "wakeTime": "唤醒耗时（p95）",
+  "unhealthyRestarts": "健康检查失败后的重启",
+  "stoppedRestarts": "已停止容器的重启",
+  "rollbacks": "自动回滚",
+  "proven": "经恢复验证的备份",
+  "requests": "唤醒时处理的请求"
+}

@@ -76,6 +76,12 @@ levelrail-cli templates deploy node-postgres-starter --name my-app
 
 Once deployed, check the app's **Access details** card for the address and the generated credentials.
 
+## First answer
+
+After an install in the dashboard, the install form stays open and asks the app's login page every few seconds, or `/` when the template records none. When the app answers, it shows the path and how long it took since you pressed **Deploy**. A redirect, `401` or `403` counts as an answer, a gateway error does not. The check stops after five minutes and shows the reason. It returns no response body and no login value.
+
+The same check is `GET /api/v1/apps/{name}/first-answer?since=<time>`, one attempt per call. In the terminal, `levelrail-cli templates deploy <id> --wait` polls it after the services are running and prints the first answer. `levelrail-cli templates install` reports whether each address is answering.
+
 ## Access details
 
 An app deployed from a template records its template id and returns it as `template_id` on `GET /api/v1/apps/{name}`. Its app page then shows an **Access details** card on the overview, and the app header menu has **Open access details**, which opens the same content in a dialog. Apps without a recorded id show it too when they carry generated `SERVICE_PASSWORD_*`, `SERVICE_USER_*` or `SERVICE_FQDN_*` keys or are trials.

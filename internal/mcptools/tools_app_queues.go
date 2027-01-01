@@ -9,13 +9,13 @@ import (
 )
 
 type appQueuesInput struct {
-	App      string `json:"app" jsonschema:"app name"`
+	App      string `json:"app"`
 	Database string `json:"database,omitempty" jsonschema:"one linked Redis family database; default is all"`
 	Cursor   string `json:"cursor,omitempty" jsonschema:"next_cursor, with database"`
 }
 
 type appQueueFailuresInput struct {
-	App      string `json:"app" jsonschema:"app name"`
+	App      string `json:"app"`
 	Database string `json:"database" jsonschema:"from list_app_queues"`
 	Queue    string `json:"queue" jsonschema:"from list_app_queues"`
 	Prefix   string `json:"prefix,omitempty" jsonschema:"from list_app_queues"`

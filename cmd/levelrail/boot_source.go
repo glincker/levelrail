@@ -391,6 +391,14 @@ func stopFirstDefaultOption(settings func() *runtimesettings.Service) applicatio
 	})
 }
 
+// instantUndoOption wires deploy.instant_undo, which APP_INSTANT_UNDO_ENABLED only seeds.
+func instantUndoOption(settings func() *runtimesettings.Service) application.Option {
+	return application.WithInstantUndoSwitch(func(ctx context.Context) bool {
+		s := settings()
+		return s != nil && s.Bool(ctx, runtimesettings.KeyDeployInstantUndo)
+	})
+}
+
 // napWakeRetryOption keeps a napped wake retrying for appsleep.nap_wake_env_retry.
 func napWakeRetryOption(deps dynamicSourceDeps) application.Option {
 	return application.WithNapEnvRetry(func(ctx context.Context) time.Duration {
@@ -485,6 +493,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
 		removeAnonVolumesOption(deps.settingsService),
 		stopFirstDefaultOption(deps.settingsService),
+		instantUndoOption(deps.settingsService),
 		requestHolderOption(deps.settingsService),
 		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),

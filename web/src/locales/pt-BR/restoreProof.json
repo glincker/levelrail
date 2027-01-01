@@ -19,5 +19,12 @@
   "summaryNone": "Ainda sem prova completa, {{proven}} de {{total}} recursos comprovados.",
   "localOnly": "Os testes de restauração precisam de um destino de backup remoto. Conecte um aqui e escolha-o para os backups deste app.",
   "noBackup": "O teste de restauração precisa de pelo menos um backup. Faça um agora na página de backups.",
-  "openBackups": "Abrir backups"
+  "openBackups": "Abrir backups",
+  "notMeasured": "não medido",
+  "recovery": "Restaurado em {{value}}, medido {{age}}",
+  "recoveryNone": "Tempo de restauração: não medido",
+  "dataWindow": "Janela de dados: {{value}}",
+  "appRecovery": "Tempo de restauração do app: {{value}}.",
+  "appRecoverySum": "Tempo de restauração do app: {{value}} (soma de restaurações separadas).",
+  "appDataWindow": "Janela de dados do app: {{value}}."
 }

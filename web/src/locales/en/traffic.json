@@ -102,7 +102,8 @@
     "checkedJustNow": "Checked just now",
     "recheck": "Check again",
     "checking": "Checking...",
-    "empty": "No resolver has answered yet."
+    "empty": "No resolver has answered yet.",
+    "emptyHint": "Select \"Check again\" to ask the resolvers now."
   },
   "cert": {
     "label": "Certificate",

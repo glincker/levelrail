@@ -1657,7 +1657,8 @@
   },
   "temporaryBoxes": {
     "title": "临时盒子",
-    "count_other": "{{count}} 个沙盒盒子运行中",
+    "count_other": "{{count}} 个运行中",
+    "paused_other": "{{count}} 个已暂停",
     "expiry": "最近到期时间：{{when}}",
     "open": "打开沙盒"
   }

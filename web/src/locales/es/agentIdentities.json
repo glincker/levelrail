@@ -153,6 +153,19 @@
       "exact": "Exacto",
       "restorePoint": "Punto de restauración",
       "none": "Sin vuelta atrás"
+    },
+    "order": "Ejecuta en este orden",
+    "covered": "Incluido en el paso {{position}} de arriba",
+    "blocked": {
+      "incomplete_history": "No se revierte: la lista de cambios posteriores está incompleta",
+      "unknown_resource": "No se revierte: se desconoce qué cambió este paso",
+      "unknown_time": "No se revierte: se desconoce el orden de los cambios",
+      "later_change": "No se revierte: el recurso se volvió a cambiar después, por otra persona o en una sesión posterior",
+      "unmatched_change": "No se revierte: un cambio posterior no se pudo asociar a ningún recurso",
+      "irreversible": "No se revierte: no hay nada registrado que lo deshaga",
+      "no_start_state": "No se revierte: el estado anterior a la sesión no tiene punto de restauración",
+      "reused": "No se revierte: el recurso se volvió a cambiar después de eliminarse",
+      "deleted": "No se revierte: el recurso se eliminó y no se puede recuperar"
     }
   },
   "timeline": {

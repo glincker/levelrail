@@ -103,9 +103,35 @@ describe('snapshots and fork', () => {
     })
   })
 
-  it('makes a new box from a snapshot', async () => {
+  it('asks before starting a snapshot of a box made elsewhere', async () => {
+    const path = `POST ${BASE}/a1/boxes?confirm=sn_1`
+    const calls = stub({ [path]: [409, { error: 'refused' }] })
+    renderWithQueryI18n(<SandboxRunner />)
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'New box from this' }),
+    )
+    const ask = await screen
+      .findByRole('alertdialog')
+      .catch(() => screen.getByRole('dialog'))
+    expect(calls.some((c) => c.key.startsWith('POST'))).toBe(false)
+    await userEvent.click(
+      within(ask).getByRole('button', { name: 'New box from this' }),
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Create box' }),
+    )
+    await waitFor(() => expect(calls.some((c) => c.key === path)).toBe(true))
+  })
+
+  it('makes a new box from a snapshot of our own box', async () => {
     const made = { ...box, id: 'b2', name: 'copy', managed: true }
-    const calls = stub({ [`POST ${BASE}/a1/boxes`]: [201, made] })
+    const calls = stub({
+      [`GET ${BASE}/a1/boxes`]: [
+        200,
+        { boxes: [{ ...box, managed: true }], limit: 3 },
+      ],
+      [`POST ${BASE}/a1/boxes`]: [201, made],
+    })
     renderWithQueryI18n(<SandboxRunner />)
     await userEvent.click(
       await screen.findByRole('button', { name: 'New box from this' }),

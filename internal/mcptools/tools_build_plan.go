@@ -9,7 +9,7 @@ import (
 )
 
 type buildPlanInput struct {
-	App string `json:"app" jsonschema:"app name"`
+	App string `json:"app"`
 }
 
 func registerBuildPlanTools(server *mcp.Server, client *apiclient.Client) {

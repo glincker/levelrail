@@ -442,6 +442,7 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.inline_source_keep` | `10` | How many distinct pasted Dockerfiles each app keeps for redeploys; the hourly sweep deletes older ones unless a queued, held or running deploy still needs them. Between 1 and 1000. A change applies to the next sweep. | int; value must be between 1 and 1000; seed `APP_INLINE_SOURCE_KEEP` |
 | `deploy.inline_source_max_bytes` | `262144` | Largest pasted Dockerfile plus extra context files, in bytes, accepted by a deploy without a git repository; a bigger one is refused with HTTP 413. Between 1 KiB and 8 MiB, and never more than the API request body limit. A change applies to the next deploy. Weakening it asks for confirmation. | int; value must be between 1024 and 8388608; seed `APP_INLINE_SOURCE_MAX_BYTES` |
 | `deploy.inline_source_max_files` | `20` | How many extra context files may be sent next to a pasted Dockerfile; more are refused with HTTP 413. 0 allows the Dockerfile alone. A change applies to the next deploy. Weakening it asks for confirmation. | int; value must be between 0 and 200; seed `APP_INLINE_SOURCE_MAX_FILES` |
+| `deploy.instant_undo` | `false` | Keeps the previous release container stopped instead of removing it, so rolling back to it only has to start it. Apps with writable volumes, fixed host ports, sidecars, a database or a pre-deploy hook are left out, and a changed config or secret recreates the container. Off by default. | bool; any valid bool; seed `APP_INSTANT_UNDO_ENABLED` |
 | `deploy.log_search_attempts` | `50` | How many of the newest deploys of an app one log search reads, from 1 to 500. | int; value must be between 1 and 500; seed `APP_DEPLOY_LOG_SEARCH_ATTEMPTS` |
 | `deploy.log_search_matches` | `100` | Most matching lines one log search returns, from 1 to 1000. | int; value must be between 1 and 1000; seed `APP_DEPLOY_LOG_SEARCH_MATCHES` |
 | `deploy.log_search_timeout` | `5s` | How long one log search may run before it returns what it has, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_DEPLOY_LOG_SEARCH_TIMEOUT` |
@@ -464,6 +465,9 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.procfile_default_port` | `8080` | The port given to the web process of an app deployed from a Procfile, since a Procfile cannot declare one, from 1 to 65535. The next deploy uses a changed value; apps already deployed keep their port. | int; value must be between 1 and 65535; seed `APP_DEPLOY_PROCFILE_DEFAULT_PORT` |
 | `deploy.publish_lock_notice_hours` | `0` | Hours a held build waits before Status mentions it. 0 shows it at once. | int; value must be between 0 and 720; seed `APP_PUBLISH_LOCK_NOTICE_HOURS` |
 | `deploy.receipt_approval_window` | `15m` | How long before a deploy started an approval may have been decided for the receipt to name it as the approval that released that deploy, from 1m to 24h. A longer window can name an approval meant for an earlier deploy. The next receipt uses a changed value. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DEPLOY_RECEIPT_APPROVAL_WINDOW` |
+| `deploy.rehearsal_ignore_keys` | empty | JSON key names, or paths starting with $, left out when a rehearsal compares response shapes. | string_list; colon separated list; seed `APP_DEPLOY_REHEARSAL_IGNORE_KEYS` |
+| `deploy.rehearsal_slow_floor_ms` | `100` | Extra milliseconds a response must also take before a rehearsal calls it slower. | int; value must be between 0 and 60000; seed `APP_DEPLOY_REHEARSAL_SLOW_FLOOR_MS` |
+| `deploy.rehearsal_slow_percent` | `200` | A new release is slower when it takes this percent of the old response time or more. | int; value must be between 101 and 10000; seed `APP_DEPLOY_REHEARSAL_SLOW_PERCENT` |
 | `deploy.remove_anonymous_volumes` | `true` | When a container is replaced by a redeploy or removed with its app, also delete the unnamed volumes Docker created for the image's VOLUME lines (docker rm -v). Named volumes, including every volume you attach to an app, are never removed. Turn off to keep them. | bool; any valid bool; seed `APP_DEPLOY_REMOVE_ANONYMOUS_VOLUMES` |
 | `deploy.restart_schedule_failure_backoff` | `15m0s` | Wait before retrying a scheduled restart that failed, doubled per consecutive failure up to 24h, and never later than the next regular run. Between 1m and 24h. | duration; value must be between 1m0s and 24h0m0s; seed `APP_RESTART_SCHEDULE_FAILURE_BACKOFF` |
 | `deploy.restart_schedule_max_per_sweep` | `5` | Most apps one control plane restarts in one scheduled restart sweep. The rest wait for the next sweep. | int; value must be between 1 and 100; seed `APP_RESTART_SCHEDULE_MAX_PER_SWEEP` |
@@ -1138,3 +1142,17 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | `volumes.transfer_max_concurrent` | `1` | How many volume imports this control plane stages at once, from 1 to 16. A further import is refused with HTTP 429 until one finishes. A change applies to the next import. | int; value must be between 1 and 16; seed `APP_VOLUMES_TRANSFER_MAX_CONCURRENT` |
 | `volumes.transfer_spool_dir` | `volume-transfer` | Folder name under the data directory where an import archive is staged while it is checked. A plain name, no slashes. Leftover files in it are removed when the control plane starts. A change applies to the next import. | string; any valid string; seed `APP_VOLUMES_TRANSFER_SPOOL_DIR` |
 | `volumes.transfer_timeout` | `30m` | How long one volume export or import may run before it is cancelled, from 1m to 24h. A change applies to the next transfer. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_VOLUMES_TRANSFER_TIMEOUT` |
+
+## wake_ahead
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `wake_ahead.enabled` | `false` | On, an app that went to sleep because it was idle is woken shortly before a time it has been visited repeatedly. Apps stopped, suspended or put to sleep by a person or a schedule stay down. Early wakes nobody uses pause it for that app. | bool; any valid bool; seed `APP_WAKE_AHEAD` |
+| `wake_ahead.lead` | `2m` | How long before the expected visit time the app is woken, from 1m to 1h. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_WAKE_AHEAD_LEAD` |
+| `wake_ahead.min_share` | `0.8` | Share of recorded days or weeks that must have had a visit at that time, above 0.5 and at most 1. | string; "-1" is not a number above 0.5 and at most 1; seed `APP_WAKE_AHEAD_MIN_SHARE` |
+
+## webhook_inbox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `webhook_inbox.wake_enabled` | `false` | Let a replay wake a sleeping app. Off refuses the replay while the app sleeps. | bool; any valid bool; seed `APP_WEBHOOK_INBOX_WAKE_ENABLED` |

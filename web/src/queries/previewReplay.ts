@@ -7,8 +7,24 @@ interface ReplaySide {
   error?: string
 }
 
+export type ReplayVerdict = 'same' | 'different' | 'inconclusive'
+
+export type ReplayReason =
+  'status' | 'shape' | 'content_type' | 'new_release_no_answer'
+
 export interface PreviewReplay {
   differs: number
+  verdict: ReplayVerdict
+  counts: {
+    captured: number
+    eligible: number
+    selected: number
+    replayed: number
+    compared: number
+    refused: number
+    differs: number
+    slower: number
+  }
   items: {
     method: string
     path: string
@@ -17,6 +33,10 @@ export interface PreviewReplay {
     shape_added?: string[]
     shape_removed?: string[]
     differs: boolean
+    reasons?: ReplayReason[]
+    compared: boolean
+    refused?: boolean
+    slower?: boolean
   }[]
 }
 

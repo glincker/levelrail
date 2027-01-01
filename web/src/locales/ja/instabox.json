@@ -77,7 +77,12 @@
     "copy": "リンクをコピー",
     "tokenNote": "このリンクにはアクセストークンが含まれます。信頼できる人にだけ共有してください。",
     "opened": "このタブで開いたポート",
-    "linkShownOnce": "リンクは一度だけ表示されました。新しいリンクはポートを開き直すと表示されます。"
+    "linkShownOnce": "リンクは一度だけ表示されました。新しいリンクはポートを開き直すと表示されます。",
+    "closeAction": "閉じる",
+    "closeLabel": "ポート {{port}} を閉じる",
+    "closeTitle": "ポートを閉じる",
+    "closeBody": "ポート {{port}} へのリンクは使えなくなります。",
+    "closeConfirm": "ポートを閉じる"
   },
   "delete": {
     "label": "{{name}} を削除",
@@ -206,7 +211,9 @@
     "deleteTitle": "このスナップショットを削除しますか？",
     "which": "スナップショット {{name}}",
     "kept": "ここから作成したボックスは残ります。",
-    "deleteConfirm": "スナップショットを削除"
+    "deleteConfirm": "スナップショットを削除",
+    "elsewhereTitle": "このスナップショットから box を起動しますか?",
+    "elsewhere": "このスナップショットが Levelrail で作成した box のものか確認できません。ディスクに他人のデータが含まれている可能性があります。"
   },
   "copy": {
     "saveTitle": "{{name}} のスナップショットを保存",

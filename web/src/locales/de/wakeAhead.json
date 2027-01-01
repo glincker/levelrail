@@ -1,0 +1,19 @@
+{
+  "title": "Bericht zum vorzeitigen Aufwecken",
+  "readOnly": "Diese Seite berichtet nur. Das vorzeitige Aufwecken ist aus, solange die Einstellung wake_ahead.enabled nicht aktiviert ist.",
+  "loadError": "Der Bericht konnte nicht geladen werden.",
+  "notEnough": "Noch nicht genug Verlauf: {{recorded}} von {{needed}} Tagen erfasst.",
+  "noPattern": "Keine wiederkehrenden Besuchszeiten im erfassten Verlauf.",
+  "pattern": "Besuche wiederholen sich zu diesen Zeiten.",
+  "zone": "Zeiten werden in {{zone}} angezeigt.",
+  "daily": "Täglich: Besuche von {{start}} bis {{end}}, Vorweckzeit {{wake}}",
+  "weekly": "Wöchentlich am {{day}}: Besuche von {{start}} bis {{end}}, Vorweckzeit {{wake}}",
+  "days": "Tage mit Besuch: {{hits}} von {{periods}}",
+  "weeks": "Wochen mit Besuch: {{hits}} von {{periods}}",
+  "proofApp": "Vorzeitiges Aufwecken dieser App",
+  "proofFleet": "Vorzeitiges Aufwecken aller Apps",
+  "proofNoData": "Noch nicht genug Daten: kein abgeschlossenes vorzeitiges Aufwecken.",
+  "proofCounts": "Genutzt: {{hits}}, verfehlt: {{misses}}. Vermiedene Kaltstarts: {{avoided}}.",
+  "saved": "Gemessene eingesparte Wartezeit: {{time}} (gemessene Aufwachvorgänge: {{measured}}).",
+  "savedNoData": "Eingesparte Wartezeit: nicht genug Daten."
+}

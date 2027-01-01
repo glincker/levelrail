@@ -81,7 +81,20 @@
     "healthcheck": "Health check: {{command}}",
     "build": "build a partir do código-fonte (sem suporte aqui, use um deploy via git)",
     "loadFailed": "Não foi possível verificar o arquivo: {{message}}",
-    "sourceLine": "Linha {{line}} do seu arquivo:"
+    "sourceLine": "Linha {{line}} do seu arquivo:",
+    "doctor": {
+      "title": "Diagnóstico do Compose",
+      "blocking": "impede o deploy",
+      "fixes": "Opções de correção",
+      "fix": {
+        "use_image": "Usar uma imagem pronta",
+        "deploy_from_git": "Fazer deploy de um repositório git para construir a imagem",
+        "add_image": "Adicionar uma imagem",
+        "use_named_volume": "Usar um volume nomeado",
+        "remove_mount": "Remover a montagem",
+        "remove_key": "Remover a configuração"
+      }
+    }
   },
   "install": {
     "title": "Instalar",

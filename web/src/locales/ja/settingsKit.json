@@ -81,6 +81,7 @@
     "sleep": "アイドル時にスリープ",
     "startAfter": "起動順序",
     "identity": "ワークロードID",
+    "webhookInbox": "Webhook 受信箱",
     "devices": "デバイス",
     "startCommand": "起動コマンド",
     "publishedPorts": "公開ポート",

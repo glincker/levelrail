@@ -275,7 +275,8 @@ func (rt *Router) sandboxError(w http.ResponseWriter, msg string, err error) {
 		status = http.StatusNotFound
 	case errors.Is(err, sandbox.ErrAccountExists):
 		status, text = http.StatusConflict, "a sandbox account with this name already exists"
-	case errors.Is(err, sandbox.ErrLimit), errors.Is(err, sandbox.ErrQuota), errors.Is(err, sandbox.ErrNotOurs), errors.Is(err, sandbox.ErrConfirmSnapshot):
+	case errors.Is(err, sandbox.ErrLimit), errors.Is(err, sandbox.ErrQuota), errors.Is(err, sandbox.ErrNotOurs), errors.Is(err, sandbox.ErrConfirmSnapshot),
+		errors.Is(err, sandbox.ErrSnapshotNotOurs):
 		status = http.StatusConflict
 	case errors.Is(err, sandbox.ErrRateLimited):
 		status = http.StatusTooManyRequests
@@ -471,13 +472,15 @@ func (rt *Router) handleCreateSandboxBox(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "give template_id or snapshot_id, not both")
 		return
 	}
-	create, source := svc.CreateBox, req.TemplateID
+	defaultTTL := rt.sandboxSetting(ctx, runtimesettings.KeyInstaBoxDefaultTTLSecs, 3600)
+	maxBoxes := rt.sandboxSetting(ctx, runtimesettings.KeyInstaBoxMaxBoxes, 3)
+	var b sandbox.Box
+	var err error
 	if req.SnapshotID != "" {
-		create, source = svc.CreateBoxFromSnapshot, req.SnapshotID
+		b, err = svc.CreateBoxFromSnapshot(ctx, account, req.Name, req.SnapshotID, req.TTLSeconds, defaultTTL, maxBoxes, r.URL.Query().Get("confirm"))
+	} else {
+		b, err = svc.CreateBox(ctx, account, req.Name, req.TemplateID, req.TTLSeconds, defaultTTL, maxBoxes)
 	}
-	b, err := create(ctx, account, req.Name, source, req.TTLSeconds,
-		rt.sandboxSetting(ctx, runtimesettings.KeyInstaBoxDefaultTTLSecs, 3600),
-		rt.sandboxSetting(ctx, runtimesettings.KeyInstaBoxMaxBoxes, 3))
 	if err != nil {
 		rt.sandboxError(w, "api: create sandbox box", err)
 		return
@@ -554,11 +557,15 @@ func (rt *Router) handleDeleteSandboxSnapshot(w http.ResponseWriter, r *http.Req
 		return
 	}
 	account, snapshot := r.PathValue("id"), r.PathValue("snapshot")
-	if err := svc.DeleteSnapshot(r.Context(), account, snapshot, r.URL.Query().Get("confirm")); err != nil {
+	err := svc.DeleteSnapshot(r.Context(), account, snapshot, r.URL.Query().Get("confirm"))
+	// A lost reply can follow a delete that happened, so it is recorded as unconfirmed.
+	if unconfirmed := sandbox.Unconfirmed(err); err == nil || unconfirmed {
+		rt.auditCloud(r.WithContext(context.WithoutCancel(r.Context())), "sandbox.snapshot.delete", map[string]any{"account": account, "snapshot": snapshot, "unconfirmed": unconfirmed})
+	}
+	if err != nil {
 		rt.sandboxError(w, "api: delete sandbox snapshot", err)
 		return
 	}
-	rt.auditCloud(r.WithContext(context.WithoutCancel(r.Context())), "sandbox.snapshot.delete", map[string]any{"account": account, "snapshot": snapshot})
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -611,17 +618,44 @@ func (rt *Router) handleExposeSandboxPort(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, sandboxPortResponse{URL: p.URL, Access: p.Access, TokenURL: p.TokenURL})
 }
 
+func (rt *Router) handleCloseSandboxPort(w http.ResponseWriter, r *http.Request) {
+	svc, ok := rt.sandboxHubOr501(w, r, true)
+	if !ok {
+		return
+	}
+	account, box := r.PathValue("id"), r.PathValue("box")
+	port, err := strconv.Atoi(r.PathValue("port"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "port must be a number")
+		return
+	}
+	err = svc.ClosePort(r.Context(), account, box, port, r.URL.Query().Get("confirm"))
+	// A lost reply can follow a close that happened, so it is recorded as unconfirmed.
+	if unconfirmed := sandbox.Unconfirmed(err); err == nil || unconfirmed {
+		rt.auditCloud(r.WithContext(context.WithoutCancel(r.Context())), "sandbox.box.unexpose", map[string]any{"account": account, "box": box, "port": port, "unconfirmed": unconfirmed})
+	}
+	if err != nil {
+		rt.sandboxError(w, "api: close sandbox port", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (rt *Router) handleDeleteSandboxBox(w http.ResponseWriter, r *http.Request) {
 	svc, ok := rt.sandboxHubOr501(w, r, true)
 	if !ok {
 		return
 	}
 	account, box := r.PathValue("id"), r.PathValue("box")
-	if err := svc.DeleteBox(r.Context(), account, box, r.URL.Query().Get("confirm")); err != nil {
+	err := svc.DeleteBox(r.Context(), account, box, r.URL.Query().Get("confirm"))
+	// A lost reply can follow a delete that happened, so it is recorded as unconfirmed.
+	if unconfirmed := sandbox.Unconfirmed(err); err == nil || unconfirmed {
+		rt.auditCloud(r.WithContext(context.WithoutCancel(r.Context())), "sandbox.box.delete", map[string]any{"account": account, "box": box, "unconfirmed": unconfirmed})
+	}
+	if err != nil {
 		rt.sandboxError(w, "api: delete sandbox box", err)
 		return
 	}
-	rt.auditCloud(r, "sandbox.box.delete", map[string]any{"account": account, "box": box})
 	w.WriteHeader(http.StatusNoContent)
 }
 

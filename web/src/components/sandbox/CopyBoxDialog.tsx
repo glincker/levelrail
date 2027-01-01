@@ -29,7 +29,7 @@ import {
 
 export type CopySource =
   | { mode: 'fork' | 'snapshot'; box: InstaboxBox }
-  | { mode: 'restore'; snapshot: InstaboxSnapshot }
+  | { mode: 'restore'; snapshot: InstaboxSnapshot; confirm: boolean }
 
 const TEXT = {
   fork: {
@@ -89,7 +89,11 @@ export default function CopyBoxDialog({
     const box = { name: value, ttl_seconds: TTL_SECONDS[ttl] }
     if (source.mode === 'restore') {
       create.mutate(
-        { ...box, snapshot_id: source.snapshot.id },
+        {
+          ...box,
+          snapshot_id: source.snapshot.id,
+          confirm: source.confirm,
+        },
         { onSuccess: made },
       )
       return

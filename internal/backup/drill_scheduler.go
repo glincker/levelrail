@@ -148,6 +148,9 @@ func (s *DrillScheduler) Tick(ctx context.Context) error {
 		errs = append(errs, err)
 	}
 	if s.Runner != nil {
+		if hook := s.Runner.tickHook.Load(); hook != nil {
+			(*hook)(ctx)
+		}
 		if err := s.drillDue(ctx); err != nil {
 			errs = append(errs, err)
 		}

@@ -51,6 +51,7 @@ type DeploySpecServiceEnv struct {
 // DeploySpecServiceProbe mirrors internal/spec.Probe: human-readable
 // duration strings ("5s"), not ServiceProbe's nanosecond encoding.
 type DeploySpecServiceProbe struct {
+	Port            int               `json:"port,omitempty"`
 	Path            string            `json:"path,omitempty"`
 	Scheme          string            `json:"scheme,omitempty"`
 	Host            string            `json:"host,omitempty"`

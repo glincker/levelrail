@@ -140,9 +140,16 @@ func (c *CoolifyClient) ListEnvs(ctx context.Context, uuid string) ([]coolifyEnv
 	return out, err
 }
 
-// coolifyStorageList is an application's storages; only file storages are read here.
+// coolifyStorageList is an application's volumes and file mounts.
 type coolifyStorageList struct {
-	Files []coolifyFileStorage `json:"file_storages"`
+	Persistent []coolifyPersistentStorage `json:"persistent_storages"`
+	Files      []coolifyFileStorage       `json:"file_storages"`
+}
+
+type coolifyPersistentStorage struct {
+	Name      string `json:"name"`
+	MountPath string `json:"mount_path"`
+	HostPath  string `json:"host_path"`
 }
 
 type coolifyFileStorage struct {

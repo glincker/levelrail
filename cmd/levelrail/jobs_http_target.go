@@ -57,7 +57,7 @@ func (t jobHTTPTarget) Prepare(ctx context.Context, svc *store.DesiredService) (
 	defer tick.Stop()
 	var last error
 	for {
-		addr, err := publishedAddr(ctx, rt, name, host)
+		addr, err := publishedAddr(ctx, rt, svc, name, host)
 		if err == nil {
 			d := net.Dialer{Timeout: time.Second}
 			conn, derr := d.DialContext(ctx, "tcp", addr)
@@ -76,7 +76,7 @@ func (t jobHTTPTarget) Prepare(ctx context.Context, svc *store.DesiredService) (
 	}
 }
 
-func publishedAddr(ctx context.Context, rt docker.Runtime, container, host string) (string, error) {
+func publishedAddr(ctx context.Context, rt docker.Runtime, svc *store.DesiredService, container, host string) (string, error) {
 	state, err := rt.InspectByName(ctx, container)
 	if err != nil {
 		return "", fmt.Errorf("inspect %q: %w", container, err)
@@ -84,8 +84,9 @@ func publishedAddr(ctx context.Context, rt docker.Runtime, container, host strin
 	if state == nil || !state.Running {
 		return "", errors.New("container not running")
 	}
-	if len(state.Ports) == 0 {
+	b, ok := application.AppBinding(state.Ports, svc)
+	if !ok {
 		return "", errors.New("container publishes no port")
 	}
-	return net.JoinHostPort(host, strconv.Itoa(state.Ports[0].HostPort)), nil
+	return net.JoinHostPort(host, strconv.Itoa(b.HostPort)), nil
 }

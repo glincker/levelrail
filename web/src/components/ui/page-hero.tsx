@@ -26,7 +26,7 @@ export function PageHero({
       {bands ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-1/2 bg-linear-to-l from-tone-accent-solid/20 to-transparent mask-[url('@/brand-assets/login-bands.svg')] mask-cover mask-center mask-no-repeat @3xl/hero:block forced-colors:hidden"
+          className="page-hero-bands pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-1/2 bg-linear-to-l from-tone-accent-solid/20 to-transparent mask-[url('@/brand-assets/login-bands.svg')] mask-cover mask-center mask-no-repeat @3xl/hero:block forced-colors:hidden"
         />
       ) : null}
       <div className="flex flex-col gap-4 p-4 @4xl/hero:flex-row @4xl/hero:items-center @4xl/hero:gap-5 @4xl/hero:px-5">

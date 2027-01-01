@@ -1657,7 +1657,8 @@
   },
   "temporaryBoxes": {
     "title": "一時ボックス",
-    "count_other": "実行中のサンドボックス {{count}} 件",
+    "count_other": "実行中 {{count}} 件",
+    "paused_other": "一時停止中 {{count}} 件",
     "expiry": "次の期限: {{when}}",
     "open": "サンドボックスを開く"
   }

@@ -139,7 +139,7 @@ const accountPath = (account: string) =>
 const boxPath = (account: string, box: string) =>
   `${accountPath(account)}/boxes/${encodeURIComponent(box)}`
 
-/** The server acts on a box made elsewhere only when its id is repeated. */
+/** The server acts on a box or snapshot made elsewhere only when its id is repeated. */
 const confirmed = (box: string, confirm: boolean) =>
   confirm ? `confirm=${encodeURIComponent(box)}` : ''
 
@@ -298,17 +298,22 @@ export function useDisconnectInstabox() {
 
 export function useCreateBox(account: string) {
   return useApiMutation({
-    fn: (vars: {
+    fn: ({
+      confirm = false,
+      ...body
+    }: {
       name: string
       ttl_seconds: number
       template_id?: string
       snapshot_id?: string
-    }) =>
-      apiRequest<InstaboxBox>(`${accountPath(account)}/boxes`, {
-        method: 'POST',
-        body: vars,
-        fallbackMessage: 'failed to create box',
-      }),
+      confirm?: boolean
+    }) => {
+      const query = confirmed(body.snapshot_id ?? '', confirm)
+      return apiRequest<InstaboxBox>(
+        `${accountPath(account)}/boxes${query && `?${query}`}`,
+        { method: 'POST', body, fallbackMessage: 'failed to create box' },
+      )
+    },
     invalidate: [keys.boxes(account), keys.plan(account)],
     meta: { errorToast: false },
   })
@@ -491,6 +496,25 @@ export function useOpenPort(account: string, box: string) {
           ...old.filter((p) => p.port !== port),
           { port, url, access },
         ],
+      )
+    },
+    meta: { errorToast: false },
+  })
+}
+
+export function useClosePort(account: string, box: string) {
+  const queryClient = useQueryClient()
+  return useApiMutation({
+    fn: (port: number) =>
+      apiRequest<null>(`${boxPath(account, box)}/ports/${String(port)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'failed to close the port',
+      }),
+    invalidate: [],
+    onSuccess: (_, port) => {
+      queryClient.setQueryData<OpenedPort[]>(
+        keys.ports(account, box),
+        (old = []) => old.filter((p) => p.port !== port),
       )
     },
     meta: { errorToast: false },

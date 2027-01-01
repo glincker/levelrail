@@ -39,7 +39,7 @@ type gitPROpenInput struct {
 }
 
 type gitExportInput struct {
-	App       string `json:"app" jsonschema:"app name"`
+	App       string `json:"app"`
 	Repo      string `json:"repo" jsonschema:"owner/name"`
 	Path      string `json:"path,omitempty" jsonschema:"file, default levelrail.yaml"`
 	DriftOnly bool   `json:"drift_only,omitempty" jsonschema:"compare only"`

@@ -9,7 +9,7 @@ import (
 )
 
 type diffSBOMInput struct {
-	App     string `json:"app" jsonschema:"app name"`
+	App     string `json:"app"`
 	From    string `json:"from,omitempty" jsonschema:"older deploy id, with to"`
 	To      string `json:"to,omitempty" jsonschema:"newer deploy id, with from"`
 	Against string `json:"against,omitempty" jsonschema:"app this one would be promoted onto"`

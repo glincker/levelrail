@@ -1,0 +1,67 @@
+{
+  "title": "Bandeja de webhooks",
+  "description": "Acepta webhooks firmados para esta app, guárdalos y reenvíalos.",
+  "empty": {
+    "title": "Aún no hay hooks de entrada",
+    "turnOn": "La bandeja está desactivada por defecto. Un administrador de la instancia debe activar antes el ajuste webhook_inbox.enabled.",
+    "url": "Los remitentes deben usar la URL de la bandeja que recibes al crear un hook, no la dirección de la app."
+  },
+  "mode": {
+    "github": "Firma de GitHub",
+    "timestamped": "Firma con marca de tiempo",
+    "stripe": "Firma de Stripe",
+    "slack": "Firma de Slack",
+    "gitlab": "Token de firma de GitLab",
+    "standard-webhooks": "Standard Webhooks"
+  },
+  "disabled": "Desactivado",
+  "disable": "Desactivar",
+  "enable": "Activar",
+  "delete": "Eliminar",
+  "cancel": "Cancelar",
+  "failed": "Error al cambiar la bandeja",
+  "deleteTitle": "¿Eliminar {{name}}?",
+  "deleteDescription": "Su URL deja de funcionar y se borran los webhooks guardados.",
+  "replayTitle": "¿Reenviar este webhook?",
+  "replayDescription": "{{app}} lo recibirá otra vez y puede repetir lo que hizo la primera.",
+  "create": {
+    "open": "Nuevo hook de entrada",
+    "title": "Nuevo hook de entrada",
+    "subtitle": "Cada hook tiene su propia URL y secreto de firma.",
+    "name": "Nombre",
+    "nameHint": "Minúsculas, dígitos y guiones",
+    "mode": "Tipo de firma",
+    "targetPath": "Ruta en la app",
+    "secret": "Secreto de firma",
+    "secretHint": "Conserva el valor generado o pega el del remitente. Stripe, Slack y GitLab emiten el suyo. Stripe lo muestra después de añadir la URL: escribe un valor provisional y cámbialo luego.",
+    "submit": "Crear hook"
+  },
+  "created": {
+    "title": "Cópialos ahora",
+    "subtitle": "Solo se muestran una vez. Los remitentes deben usar esta URL.",
+    "url": "URL de la bandeja",
+    "secret": "Secreto de firma",
+    "copy": "Copiar {{what}}",
+    "done": "Listo"
+  },
+  "deliveries": {
+    "show": "Entregas",
+    "empty": "Aún no se han recibido webhooks.",
+    "attempts": "Intentos: {{count}}",
+    "view": "Ver",
+    "replay": "Reenviar",
+    "sent": "Webhook enviado a la app",
+    "replayFailed": "Error al reenviar"
+  },
+  "payload": {
+    "title": "Webhook guardado",
+    "subtitle": "Los valores sensibles están ocultos.",
+    "binary": "Contenido binario, no se muestra."
+  },
+  "secret": {
+    "change": "Cambiar secreto",
+    "title": "Nuevo secreto para {{name}}",
+    "subtitle": "El secreto anterior deja de funcionar de inmediato.",
+    "submit": "Guardar secreto"
+  }
+}

@@ -37,6 +37,8 @@ func (rt *Router) registerSandboxBoxRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/sandbox/accounts/{id}/boxes/{box}/exec", rt.requireAbility(AbilityRoot, rt.handleExecSandboxBox))
 	// Publishes an HTTP port of a box, private unless asked otherwise.
 	mux.HandleFunc("POST /api/v1/sandbox/accounts/{id}/boxes/{box}/ports", rt.requireAbility(AbilityRoot, rt.handleExposeSandboxPort))
+	// Closes a published port of a box; one not created here needs confirm=<box id>.
+	mux.HandleFunc("DELETE /api/v1/sandbox/accounts/{id}/boxes/{box}/ports/{port}", rt.requireAbility(AbilityRoot, rt.handleCloseSandboxPort))
 	// Deletes a box; one not created here needs confirm=<box id>.
 	mux.HandleFunc("DELETE /api/v1/sandbox/accounts/{id}/boxes/{box}", rt.requireAbility(AbilityRoot, rt.handleDeleteSandboxBox))
 }

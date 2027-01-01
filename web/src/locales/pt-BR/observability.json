@@ -129,6 +129,8 @@
     "hint": "Selecione um gráfico para investigar aquele momento. Selecione um marcador para ver os detalhes do deploy."
   },
   "range": {
+    "invalidTime": "Insira uma data e hora locais válidas.",
+    "invalidOrder": "O fim deve ser posterior ao início.",
     "from": "De",
     "to": "Até",
     "apply": "Aplicar intervalo"

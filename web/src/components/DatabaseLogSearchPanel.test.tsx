@@ -122,3 +122,51 @@ describe('DatabaseLogSearchPanel', () => {
     ).toContain(`from=${from}`)
   })
 })
+
+it('exports the text on screen before the search debounce finishes', async () => {
+  const user = userEvent.setup()
+  render(<Harness />)
+  const input = screen.getByRole('textbox')
+  await user.type(input, 'timeout')
+  expect(
+    screen.getByRole('link', { name: 'Download logs' }).getAttribute('href'),
+  ).toContain('q=timeout')
+  await user.click(screen.getByRole('button', { name: 'Clear search' }))
+  expect(input).toHaveFocus()
+  expect(input).toHaveValue('')
+  await user.type(input, 'cancel{Escape}')
+  expect(input).toHaveValue('')
+})
+
+it('clears an empty search in one URL update without narrowing a 30 day range', async () => {
+  const onSearchChange = vi.fn()
+  render(
+    <DatabaseLogSearchPanel
+      databaseName="orders-db"
+      search={{ range: '30d', q: 'missing' }}
+      onSearchChange={onSearchChange}
+    />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(onSearchChange).toHaveBeenCalledTimes(1)
+  expect(onSearchChange).toHaveBeenCalledWith({ q: undefined, range: '30d' })
+})
+
+it('wraps long lines and removes terminal escape sequences', async () => {
+  result.data = [
+    {
+      timestamp: '2026-01-01T00:00:00Z',
+      stream: 'stdout',
+      message: '\u001b[31mimportant\u001b[0m',
+    },
+  ]
+  try {
+    render(<Harness />)
+    const wrap = screen.getByRole('button', { name: 'Wrap' })
+    await userEvent.click(wrap)
+    expect(wrap).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('important')).toHaveClass('whitespace-pre-wrap')
+  } finally {
+    result.data = []
+  }
+})

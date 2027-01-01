@@ -82,6 +82,7 @@
     "sleep": "Veille en cas d'inactivité",
     "startAfter": "Démarrer après",
     "identity": "Identité de charge de travail",
+    "webhookInbox": "Boîte de réception des webhooks",
     "devices": "Périphériques",
     "startCommand": "Commande de démarrage",
     "publishedPorts": "Ports publiés",

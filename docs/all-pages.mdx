@@ -15,6 +15,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [All features](/features): Every Levelrail feature by area, with where to use it, a docs link and a stable, beta or experimental label.
 - [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 2.1.4, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines.
 - [Sleep when idle](/sleep-when-idle): Idle apps stop using CPU and, by default, memory, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent.
+- [Reclaimable memory report (beta)](/reclaimable-memory): A dry run that shows which idle apps could give memory back on this server, and at most how much.
+- [Wake ahead report](/wake-ahead): Whether visits to a sleeping app repeat, when it would wake early, and the opt-in early wake setting.
+- [Platform receipt](/platform-receipt): A measured summary of what the platform did on its own over the last days.
 - [Cloudflare Tunnel](/cloudflare-tunnel): Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector.
 - [Tailscale](/tailscale): Reach the dashboard and your apps privately over your Tailscale network, with HTTPS and no open inbound port.
 - [Frequently asked questions](/faq): Short answers to the most common questions about Levelrail, a self-hosted deployment platform, with a docs link and a stable, beta or experimental label where one applies.
@@ -197,6 +200,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Static pages](/pages): Deploy static HTML sites directly from git with no container, served by the embedded ingress with full TLS and domain routing.
 - [Static site routing rules](/static-routing): Redirects, rewrites, response headers, single page app fallback, a custom 404 page and clean URLs for a static site, published with each deploy.
 - [Deploy safety](/deploy-safety): What stands between a deploy trigger and serving: readiness gate, drain, pinned rollback targets, post-deploy watch with auto rollback, and freeze windows.
+- [What changed since it last worked](/since-healthy): A plain timeline of what was recorded as changing since the app last worked.
 - [Protected apps](/protected-apps): What protecting an app stops, what stays allowed, and how to unprotect it.
 - [Publish lock](/publish-lock): Lock publishing on an app so what is live stays exactly as it is. New builds still run and finish, but wait as held builds until you publish them.
 - [Deploy failures](/deploy-failures): The structured failure object every failed or blocked deploy carries, and what each failure code means.
@@ -390,6 +394,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Pipelines quickstart](/pipelines-quickstart): Pick a starter template, lint it on your laptop, keep it at project level, apply it to an app and watch the run.
 - [Pipelines: import from other CI](/pipelines-import): Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI and declarative Jenkins files into pipeline files, with a report that accounts for every construct.
 - [Git integrations](/git-integrations): Connect GitHub, GitLab, Bitbucket or Gitea for automatic git-triggered deploys, per-pull-request preview environments, and webhook history with replay.
+- [Webhook inbox](/webhook-inbox): Accept signed webhooks for an app, keep them on the server, read them with secrets masked and replay them after a fix or an outage.
 - [Azure DevOps](/azure-devops): Deploy from Azure Repos with a personal access token, with a preview and a link comment for each pull request.
 - [Git reliability](/git-reliability): What the control plane caches and polls, what connection and webhook statuses mean, the variables behind them, and how to recover a push that did not deploy.
 - [Wait for CI before deploying](/ci-gate): Hold an automatic git deploy until the commit's CI checks conclude. Works with GitHub and GitLab, and the push is answered at once while the wait runs in the background.
@@ -637,6 +642,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [MCP tool surface](/mcp-tool-surface): Estimated model context cost of the Levelrail MCP tool list, by toolset, so you can choose which toolsets to enable.
 - [Agent tooling audit](/agent-tooling-audit): Size, overlap and annotation audit of the levelrail-mcp tool surface, with the token budget test that keeps it from regressing.
 - [Plan before apply](/agent-plan-before-apply): How an AI agent or script asks what an apply would do, reads a machine readable plan, and branches on stable error codes before anything changes.
+- [Undo for agent actions](/agent-undo): Which destructive MCP tools can be undone, and which cannot.
 - [Git write-back](/git-writeback): Read files from a connected repository and commit changes to a branch or pull request under a bot identity, with a secret scan and an audit entry on every write.
 - [Shared Go kit](/kit): Standard-library-only Go module with networking, scheduling, parsing and system helper packages.
 - [Terraform and OpenTofu provider](/terraform-provider): Manage projects, environments, apps, domains, databases and shared env variables from Terraform or OpenTofu, with import support and what is not covered.
@@ -729,7 +735,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Contribute to Levelrail: open source deployment platform](/get-involved): Help build Levelrail: try it and report what breaks, pick a good first issue, improve docs, add templates or test multi-node. Apache 2.0, active development.
 - [Developers: API, CLI and MCP server for your Levelrail instance](/developers): Build on Levelrail: the REST API at /api/v1 on your own instance, the levelrail-cli command line, the self-hosted MCP server, and scoped API tokens.
 - [Contact Levelrail: support, community and security reports](/contact): How to reach the Levelrail team: support email, GitHub issues and discussions, the Discord community, and the private security reporting process.
-- [Privacy and data handling: what Levelrail stores and sends](/privacy): Where your data lives with Levelrail: secrets, metrics and logs stay on your own servers and the product sends no usage telemetry.
+- [Privacy and data handling: what Levelrail stores and sends](/privacy): Where your data lives with Levelrail: secrets, metrics and logs stay on your own servers and the only usage report is an opt-out anonymous install ping with no endpoint built in.
+- [Anonymous install ping: every field and how to turn it off](/install-ping): The optional anonymous install ping: the six fields it sends, when it sends nothing, and how to turn it off.
 
 ### Legal
 

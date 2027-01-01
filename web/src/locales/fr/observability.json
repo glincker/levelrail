@@ -129,6 +129,8 @@
     "hint": "Sélectionnez un graphique pour examiner ce moment. Sélectionnez un marqueur pour les détails du deploy."
   },
   "range": {
+    "invalidTime": "Saisissez une date et une heure locales valides.",
+    "invalidOrder": "La fin doit être postérieure au début.",
     "from": "Du",
     "to": "Au",
     "apply": "Appliquer la plage"

@@ -1718,10 +1718,14 @@
   },
   "temporaryBoxes": {
     "title": "Временные боксы",
-    "count_one": "Работает {{count}} бокс песочницы",
-    "count_few": "Работают {{count}} бокса песочницы",
-    "count_many": "Работают {{count}} боксов песочницы",
-    "count_other": "Работают {{count}} бокса песочницы",
+    "count_one": "Работает: {{count}}",
+    "count_few": "Работает: {{count}}",
+    "count_many": "Работает: {{count}}",
+    "count_other": "Работает: {{count}}",
+    "paused_one": "На паузе: {{count}}",
+    "paused_few": "На паузе: {{count}}",
+    "paused_many": "На паузе: {{count}}",
+    "paused_other": "На паузе: {{count}}",
     "expiry": "Ближайшее истечение: {{when}}",
     "open": "Открыть песочницы"
   }

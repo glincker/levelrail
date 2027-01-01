@@ -405,6 +405,7 @@ func toServiceProbe(p spec.Probe) (store.ServiceProbe, error) {
 		return store.ServiceProbe{}, fmt.Errorf("timeout: %w", err)
 	}
 	return store.ServiceProbe{
+		Port:            p.Port,
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,

@@ -72,4 +72,42 @@ describe('ComposePreviewPanel', () => {
       'services: {}\nnetworks:\n  lan: {}\n',
     )
   })
+
+  it('shows each finding with its code, service and fix labels', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              valid: false,
+              services: [],
+              findings: [
+                {
+                  code: 'build',
+                  service: 'web',
+                  message: 'build: is not supported',
+                  blocking: true,
+                  fixes: [{ id: 'use_image', label: 'Use a prebuilt image' }],
+                },
+              ],
+            }),
+            { status: 200 },
+          ),
+        ),
+      ),
+    )
+    renderWithQueryI18n(
+      <ComposePreviewPanel
+        composeYaml={'services:\n  web:\n    build: .'}
+        choices={[]}
+        onChoicesChange={vi.fn()}
+        onComposeChange={vi.fn()}
+      />,
+    )
+
+    expect(await screen.findByText('Use a prebuilt image')).toBeInTheDocument()
+    expect(screen.getByText('build')).toBeInTheDocument()
+    expect(screen.getByText('web')).toBeInTheDocument()
+  })
 })

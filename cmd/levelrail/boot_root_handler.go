@@ -377,6 +377,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		}
 		pitrRunner.RecoverInterruptedClones(bootCtx, logger, func(name string) string { return "db-" + name })
 		pitrRunner.RecoverHeldRestores(bootCtx, logger, func(name string) string { return "db-" + name })
+		prot := newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger)
 		opts = append(opts,
 			api.WithBackupSecrets(secretsManager),
 			// Registry credentials (build.type: image's optional
@@ -429,7 +430,8 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Volumes:        client,
 				Identities:     backupIdentities(backupRunner),
 			}),
-			api.WithBackupProtection(newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), db),
+			api.WithBackupProtection(prot, db),
+			api.WithUpgradeRehearser(newUpgradeRehearsals(db, prot, logger)),
 			// Streams the object straight back rather than into a container's stdin.
 			api.WithBackupDownloader(&backup.DownloadRunner{
 				Store:      db,

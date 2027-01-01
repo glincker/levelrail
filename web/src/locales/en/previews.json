@@ -4,8 +4,21 @@
     "title": "Replay against PR #{{number}}",
     "description": "Sends recently captured GET requests to the live app and to the preview, without visitor sign-in. Start a request capture on the app first.",
     "run": "Run comparison",
-    "summary": "{{differs}} of {{total}} requests differ",
-    "row": "Live {{live}} in {{liveMs}} ms, preview {{preview}} in {{previewMs}} ms"
+    "summary": "{{replayed}} replayed, {{differs}} differ, of {{eligible}} eligible",
+    "row": "Live {{live}} in {{liveMs}} ms, preview {{preview}} in {{previewMs}} ms",
+    "coverage": "{{captured}} captured, {{compared}} compared, {{refused}} refused by both, {{slower}} slower",
+    "verdict": {
+      "same": "Same behaviour on the compared requests",
+      "different": "The preview behaves differently",
+      "inconclusive": "Inconclusive: nothing proved them alike"
+    },
+    "reason": {
+      "status": "Status differs",
+      "shape": "JSON shape differs",
+      "content_type": "Content type differs",
+      "new_release_no_answer": "The preview gave no answer"
+    },
+    "notCompared": "Not compared"
   },
   "reset": {
     "button": "Reset data",
