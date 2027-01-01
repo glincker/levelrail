@@ -975,6 +975,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IMAGES_ROLLBACK_HOLDERS` | [`images.rollback_holders`](/runtime-settings-deploys#images) | `true` |
 | `APP_IMAGE_UPLOAD_MAX_BYTES` | [`images.upload_max_bytes`](/runtime-settings-deploys#images) | `4294967296` |
 | `APP_IMAGE_UPLOAD_TIMEOUT` | [`images.upload_timeout`](/runtime-settings-deploys#images) | `30m` |
+| `APP_INSTABOX_CALLS_PER_MINUTE` | [`instabox.calls_per_minute`](/runtime-settings-deploys#instabox) | `60` |
+| `APP_INSTABOX_DEFAULT_TTL_SECS` | [`instabox.default_ttl_secs`](/runtime-settings-deploys#instabox) | `3600` |
+| `APP_INSTABOX_MAX_BOXES` | [`instabox.max_boxes`](/runtime-settings-deploys#instabox) | `3` |
+| `APP_INSTABOX_MAX_CONCURRENT_EXECS` | [`instabox.max_concurrent_execs`](/runtime-settings-deploys#instabox) | `4` |
 | `APP_JOBS_FAILURE_ALERT_BATCH` | [`jobs.failure_alert_batch`](/runtime-settings-deploys#jobs) | `50` |
 | `APP_JOBS_FAILURE_ALERT_WINDOW_SECONDS` | [`jobs.failure_alert_window_seconds`](/runtime-settings-deploys#jobs) | `3600` |
 | `APP_JOBS_HTTP_TIMEOUT_SECONDS` | [`jobs.http_timeout_seconds`](/runtime-settings-deploys#jobs) | `30` |

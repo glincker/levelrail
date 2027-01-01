@@ -1195,6 +1195,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'hubs-instabox',
+    path: '/hubs/instabox',
+    area: 'hubs',
+    titleKey: 'shell.nav.hubs-instabox',
+    icon: 'Server',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'settings-cloudflare-tunnel',
     path: '/settings/cloudflare-tunnel',
     area: 'settings-domains',

@@ -12,6 +12,7 @@ export const BRAND_ICON_LOADERS: Record<
   truenas: () => import('@thesvg/react/truenas'),
   unraid: () => import('@thesvg/react/unraid'),
   qnap: () => import('@thesvg/react/qnap'),
+  instabox: () => import('@thesvg/react/instabox'),
   coolify: () => import('@thesvg/react/coolify'),
   dokploy: () => import('@thesvg/react/dokploy'),
   caprover: () => import('@thesvg/react/caprover'),

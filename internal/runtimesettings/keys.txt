@@ -1232,6 +1232,10 @@ ingress.trusted_proxy_preset
 ingress.unmatched_mode
 ingress.unmatched_redirect_url
 ingress.wellknown_max_bytes
+instabox.calls_per_minute
+instabox.default_ttl_secs
+instabox.max_boxes
+instabox.max_concurrent_execs
 janitor.node_images_budget_gb
 janitor.node_images_budget_overrides
 janitor.remote_execute

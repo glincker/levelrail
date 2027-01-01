@@ -305,6 +305,7 @@
               "deployment-hub",
               "hubs/inventory",
               "hubs/cloudflare-accounts",
+              "hubs/instabox-sandboxes",
               "hubs/hetzner",
               "scheduled-deploys",
               "pr-comment-commands",

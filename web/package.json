@@ -37,7 +37,7 @@
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-virtual": "3.15.4",
     "@thesvg/flags": "0.1.0",
-    "@thesvg/react": "^4.1.9",
+    "@thesvg/react": "^4.1.12",
     "@thesvg/ui-react": "^5.1.0",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/addon-webgl": "0.19.0",

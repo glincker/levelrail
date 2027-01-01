@@ -130,6 +130,7 @@ describe('hub registry', () => {
       'hetzner',
       'digitalocean',
       'aws',
+      'instabox',
     ])
     for (const hub of HUBS) expect(hub.to).toBe(`/hubs/${hub.id}`)
   })

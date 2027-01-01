@@ -797,6 +797,7 @@
       "service-map": "サービスマップ",
       "hubs": "すべてのハブ",
       "hubs-cloudflare": "Cloudflare",
+      "hubs-instabox": "InstaBox",
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "インベントリ",
@@ -2121,7 +2122,8 @@
       "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。",
       "aws": "EC2インスタンス、セキュリティグループ、VPC、Route 53ゾーン(読み取り専用)。",
       "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。",
-      "digitalocean": "Droplet、ドメインとDNSレコード、ボリューム、ファイアウォール、ロードバランサー、Kubernetes。変更は事前プラン付き。"
+      "digitalocean": "Droplet、ドメインとDNSレコード、ボリューム、ファイアウォール、ロードバランサー、Kubernetes。変更は事前プラン付き。",
+      "instabox": "コマンドとプレビュー用の短時間ボックス(ベータ)"
     },
     "degraded": "一部障害",
     "connect": "接続",

@@ -797,6 +797,7 @@
       "service-map": "Service map",
       "hubs": "All hubs",
       "hubs-cloudflare": "Cloudflare",
+      "hubs-instabox": "InstaBox",
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventory",
@@ -2122,7 +2123,8 @@
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access.",
       "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Cloud servers, firewalls, volumes and IPs, with planned power actions.",
-      "digitalocean": "Droplets, domains and DNS records, volumes, firewalls, load balancers and Kubernetes, with planned changes."
+      "digitalocean": "Droplets, domains and DNS records, volumes, firewalls, load balancers and Kubernetes, with planned changes.",
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "Degraded",
     "connect": "Connect",

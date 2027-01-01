@@ -1,0 +1,5 @@
+{
+  "try": "Testar em um sandbox",
+  "title": "Testar a imagem em um sandbox",
+  "note": "Só o nome da imagem é enviado ao InstaBox, sem variáveis de ambiente, segredos ou volumes. Se a máquina não tiver Docker, edite o comando."
+}

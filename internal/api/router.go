@@ -105,6 +105,7 @@ import (
 	"github.com/glincker/levelrail/internal/repolist"
 	"github.com/glincker/levelrail/internal/rollbackref"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/sandbox"
 	"github.com/glincker/levelrail/internal/schedulescan"
 	"github.com/glincker/levelrail/internal/search"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -991,6 +992,7 @@ type Router struct {
 	route53DNSSecrets            Route53DNSSecrets                                          // nil is valid: PUT/DELETE /api/v1/settings/route53-dns return 501, same shape as cloudflareDNSSecrets above
 	cloudflareInventory          cloudflarehub.InventoryStore                               // nil is valid: the inventory routes return 501
 	cloudflareHub                CloudflareHubService                                       // nil is valid: /api/v1/cloudflare returns 501 and the DNS fallback is off
+	sandboxHub                   *sandbox.Service                                           // nil is valid: /api/v1/sandbox returns 501
 	hetznerHub                   HetznerHubService                                          // nil is valid: /api/v1/hetzner returns 501
 	awsHub                       AWSHubService                                              // nil is valid: /api/v1/aws returns 501
 	digitalOceanHub              DigitalOceanHubService                                     // nil is valid: /api/v1/digitalocean returns 501

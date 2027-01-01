@@ -15,6 +15,7 @@ import { useResourceRecommendation } from '../queries/resourceRecommendation'
 import { useGitSource } from '../queries/gitSources'
 import { useRebuildApp } from '../queries/rebuildApp'
 import { HealthCheckFix } from './HealthCheckFix'
+import { TryInSandbox } from './sandboxEntry/TryInSandbox'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 
@@ -189,6 +190,9 @@ export function DeployFailureActions({
           image={image}
           deployId={failure.deploy_id}
         />
+      ) : null}
+      {image && !BUILD_STEPS.has(failure.failing_step ?? '') ? (
+        <TryInSandbox image={image} />
       ) : null}
       <HealthCheckFix
         code={failure.code}

@@ -467,6 +467,8 @@ export const NAMESPACES = [
   'domainDetail',
   'buildPatches',
   'sandboxes',
+  'instabox',
+  'sandboxEntry',
   'cloudStorageForms',
   'brandSettings',
   'sshKeys',

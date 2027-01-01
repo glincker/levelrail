@@ -613,6 +613,11 @@ const EXTRA_PAGES: readonly {
     to: '/hubs/digitalocean',
     icon: <ServerGlassIcon size="1.4em" />,
   },
+  {
+    id: 'hubs-instabox',
+    to: '/hubs/instabox',
+    icon: <ServerGlassIcon size="1.4em" />,
+  },
 ]
 
 // Sidebar destinations the hand-kept list lacks, derived from the nav model so

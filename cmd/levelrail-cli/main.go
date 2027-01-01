@@ -401,6 +401,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSecurity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "flags":
 		return runFlags(prog, args[1:], stdout, stderr, lookupEnv)
+	case "sandbox":
+		return runSandboxHub(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sandboxes":
 		return runSandboxes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "tags":
@@ -838,6 +840,7 @@ Usage:
   %[1]s otel destinations list|add|test|remove                 OTLP/HTTP metric and log export to your own collector
   %[1]s event-webhooks list|create|test|deliveries|replay|enable|disable|rotate-secret|delete   signed outbound event webhooks with a delivery log
   %[1]s cloudflare connect|status|scopes|test|disconnect   one Cloudflare API token with a feature matrix of what it can do
+  %[1]s sandbox account|box|snapshot [flags]                  Beta: InstaBox boxes that delete themselves
   %[1]s webhooks deliveries list|show|redeliver   attempt log (status, duration, error) for outbound webhooks, with redelivery
   %[1]s signers list|add|remove|test [flags]                      trusted image signers for the signature policy rule
   %[1]s policy list|set|check [flags]                           deploy guardrails: registries, probes, limits, mounts, labels, replicas

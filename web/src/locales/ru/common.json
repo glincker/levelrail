@@ -815,6 +815,7 @@
       "service-map": "Карта сервисов",
       "hubs": "Все хабы",
       "hubs-cloudflare": "Cloudflare",
+      "hubs-instabox": "InstaBox",
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Инвентарь",
@@ -2157,7 +2158,8 @@
       "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access.",
       "aws": "Экземпляры EC2, группы безопасности, VPC и зоны Route 53, только чтение.",
       "hetzner": "Облачные серверы, брандмауэры, тома и IP с планом перед действием.",
-      "digitalocean": "Droplet, домены и записи DNS, тома, брандмауэры, балансировщики и Kubernetes, с планом изменений."
+      "digitalocean": "Droplet, домены и записи DNS, тома, брандмауэры, балансировщики и Kubernetes, с планом изменений.",
+      "instabox": "Временные машины для команд и предпросмотра (бета)"
     },
     "degraded": "Работает с ошибками",
     "connect": "Подключить",

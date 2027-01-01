@@ -58,6 +58,7 @@ vi.mock('./deployDetail/FreeDiskFix', () => ({
   ),
 }))
 vi.mock('./HealthCheckFix', () => ({ HealthCheckFix: () => null }))
+vi.mock('./sandboxEntry/TryInSandbox', () => ({ TryInSandbox: () => null }))
 
 function show(code: string, image?: string, failingStep?: string) {
   const failure = {

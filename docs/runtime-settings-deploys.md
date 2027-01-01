@@ -669,6 +669,15 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | `images.upstream_check_gap` | `10m` | Check now skips images checked more recently than this, so registry rate limits are not used up. | duration; any valid duration |
 | `images.upstream_check_interval` | `24h` | How often each registry is asked whether the exact image an app runs still exists. 0 turns the check off. | duration; any valid duration |
 
+## instabox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `instabox.calls_per_minute` | `60` | Sandbox requests sent on to InstaBox per minute for one account, from 1 to 600. More are refused until the minute passes. | int; value must be between 1 and 600; seed `APP_INSTABOX_CALLS_PER_MINUTE` |
+| `instabox.default_ttl_secs` | `3600` | Seconds after which InstaBox deletes a box created here when no lifetime is given, from 60 to 86400. Every box gets a lifetime. | int; value must be between 60 and 86400; seed `APP_INSTABOX_DEFAULT_TTL_SECS` |
+| `instabox.max_boxes` | `3` | Most boxes created here that may exist at once on one InstaBox account, from 1 to 50. Guards spend. | int; value must be between 1 and 50; seed `APP_INSTABOX_MAX_BOXES` |
+| `instabox.max_concurrent_execs` | `4` | Most commands that may run at the same time on one InstaBox account, from 1 to 32. More are refused. | int; value must be between 1 and 32; seed `APP_INSTABOX_MAX_CONCURRENT_EXECS` |
+
 ## jobs
 
 | Key | Default | Description | Type, range, seed |

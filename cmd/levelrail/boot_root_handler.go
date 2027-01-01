@@ -41,6 +41,7 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/sandbox"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/selfupgrade"
@@ -291,6 +292,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			opts = append(opts, api.WithCloudflareHub(d.cloudflareHub))
 		}
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
+		opts = append(opts, api.WithSandboxHub(sandbox.NewService(api.SandboxHubStore(db), secretsManager, "")))
 		opts = append(opts, api.WithAWSHub(awshub.New(secretsManager, cloudconn.NewAWSProvider(cloudconn.AWSOptions{}))))
 		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))
 		// Route53 DNS-01's access key pair (a second, independent ACME

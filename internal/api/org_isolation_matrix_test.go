@@ -211,7 +211,7 @@ instance integrations invites jobs loadbalancers local-mode log-archive log-drai
 mobile model-cache model-catalog model-endpoints models monitors nas network network-devices network-register network-shares node-drains node-moves node-pools
 node-providers node-provisions nodes notification-channels connection-profiles pairings peer-backups pending-changes provider-pool secrets observability onboarding openapi.json organizations package-registries pages
 pipeline-runs pipelines plugin-keys plugin-marketplace plugin-panels plugins preview-groups previews private-networks
-project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles sandboxes scheduled-maintenance scim
+project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles sandbox sandboxes scheduled-maintenance scim
 schedules search secret-rotation security server-links service-templates settings setup silences spend-budgets ssh-node-provisions slo sso stack-templates stacks
 service-map static-sites status-page status-reasons stops storage storage-env-keys supply-chain system tags teams templates tls tokens topology unused-report updates usage users
 proxmox release-groups wallboards device-configs

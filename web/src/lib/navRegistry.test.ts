@@ -167,6 +167,7 @@ describe('nav registry', () => {
       'hubs-aws',
       'hubs-digitalocean',
       'hubs-hetzner',
+      'hubs-instabox',
       'hubs-inventory',
       'integrations-aws-link',
       'log-search',
