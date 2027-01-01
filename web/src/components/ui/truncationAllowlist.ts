@@ -1112,4 +1112,28 @@ export const TRUNCATION_ALLOWLIST: Record<
   'dev/design/DesignGallery.tsx': { max: 3, reason: 'pending-wrap' },
   'lib/destructiveSql.ts': { max: 3, reason: 'pending-wrap' },
   'routes/settings/containers.tsx': { max: 3, reason: 'revealable' },
+  'components/backups/DestinationsTab.tsx': { max: 2, reason: 'revealable' },
+  'components/backups/today/DestinationMap.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
+  'components/dashboard/SinceLastVisitCard.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
+  'components/fleetHealth/FleetHealthSwimlane.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
+  'components/proxy/ProxyPageView.tsx': { max: 1, reason: 'revealable' },
+  'components/proxy/RecentRequests.tsx': { max: 1, reason: 'revealable' },
+  'components/proxy/TraceRequest.tsx': { max: 1, reason: 'revealable' },
+  'components/proxy/scene/ProxyStage.tsx': { max: 2, reason: 'revealable' },
+  'components/reliability/ReliabilityOverview.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
+  'components/serverUsage/DiskMap.tsx': { max: 1, reason: 'revealable' },
+  'components/shell/DeployingNowButton.tsx': { max: 2, reason: 'revealable' },
+  'components/storage/StoragePlacesPanel.tsx': { max: 2, reason: 'revealable' },
 }

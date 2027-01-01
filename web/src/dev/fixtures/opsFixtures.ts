@@ -1,3 +1,4 @@
+import type { FleetHealth } from '../../queries/fleetHealth'
 // DEV only: firewall edge, costs, pipelines overview and single sign-on reads.
 import type { CostMonthly } from '../../queries/costMonthly'
 import type {
@@ -342,6 +343,17 @@ export function opsRead(data: ScenarioData, url: URL): unknown {
   const path = url.pathname.replace(/^\/api\/v1/, '')
   const empty = data.apps.length === 0
   switch (path) {
+    case '/fleet/health': {
+      const health: FleetHealth = {
+        window: url.searchParams.get('window') === '7d' ? '7d' : '24h',
+        since: ago(minutes(24 * 60)),
+        until: ago(minutes(0)),
+        bucket_seconds: 3600,
+        apps: [],
+        truncated: false,
+      }
+      return health
+    }
     case '/firewall/edge/status':
       return fwStatus(empty)
     case '/firewall/edge/breakdown':

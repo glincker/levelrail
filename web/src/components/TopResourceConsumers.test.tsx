@@ -44,8 +44,15 @@ describe('TopResourceConsumers', () => {
   })
 
   it('marks the chosen ranking as pressed', async () => {
-    stubStatus(500)
-    renderPanel()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          Response.json([{ name: 'main', kind: 'database', cpu_percent: 12 }]),
+        ),
+      ),
+    )
+    await renderInRouter(<TopResourceConsumers apps={[]} />)
 
     await screen.findByText('Top resource consumers')
     const group = screen.getByRole('group', { name: 'Top resource consumers' })

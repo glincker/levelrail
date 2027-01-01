@@ -11,6 +11,7 @@ import { TestButton } from '../StorageDestinationTable'
 import { useStorageDestinationsOptional } from '../../queries/storage'
 import { formatSize } from '../../lib/format'
 import { STORAGE_PRESET_LABEL } from '../../lib/storageProviders'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SHOWN = 4
 
@@ -69,8 +70,14 @@ export default function StoragePlacesPanel() {
                 />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{d.name}</p>
+                <p className="truncate text-sm font-medium">
+                  <ClipReveal text={d.name} />
+                  {d.name}
+                </p>
                 <p className="truncate text-xs text-muted-foreground">
+                  <ClipReveal
+                    text={d.kind === 'agent' ? d.directory : d.bucket}
+                  />
                   {d.kind === 'agent' ? d.directory : d.bucket}
                   {d.used_bytes > 0 ? ` · ${formatSize(d.used_bytes)}` : ''}
                 </p>

@@ -13,6 +13,7 @@ import {
   type DiskReclaim,
 } from '../../queries/serverUsage'
 import { SWATCH } from './swatch'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Block width steps by share of the total, so the biggest user reads first.
 function basisFor(share: number): string {
@@ -90,6 +91,7 @@ export function DiskMap() {
                       params={{ name: a.app }}
                       className="min-w-0 truncate text-sm font-medium hover:underline"
                     >
+                      <ClipReveal text={a.app} />
                       {a.app}
                     </Link>
                     <span className="shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums">

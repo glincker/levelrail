@@ -15,7 +15,9 @@ describe('SuppressionCard search', () => {
       email: `user${i}@example.com`,
       reason: 'unsubscribed',
     }))
-    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(list)))
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ suppressions: list })),
+    )
     render(
       <QueryClientProvider client={createTestQueryClient()}>
         <AllI18n>

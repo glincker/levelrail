@@ -1,4 +1,3 @@
-import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithQueryI18n } from '@/test/renderWithQuery'
 import { BrandContext } from '@/lib/brandContext'
@@ -32,12 +31,12 @@ function show(ui: React.ReactNode) {
 describe('offline node help', () => {
   it('renders for an offline node only', () => {
     show(<NodeOfflineHelp node={node} />)
-    expect(screen.getByText(/journalctl -u lr-agent/)).toBeTruthy()
+    expect(document.body.textContent).toContain('journalctl -u lr-agent')
   })
 
   it('stays away from a ready node', () => {
     show(<NodeOfflineHelp node={{ ...node, status: 'online' }} />)
-    expect(screen.queryByText(/journalctl/)).toBeNull()
+    expect(document.body.textContent).not.toContain('journalctl')
   })
 
   it('puts the log command in the app banner', () => {
@@ -59,7 +58,7 @@ describe('offline node help', () => {
         ]}
       />,
     )
-    expect(screen.getByText(/journalctl -u lr-agent/)).toBeTruthy()
+    expect(document.body.textContent).toContain('journalctl -u lr-agent')
     vi.unstubAllGlobals()
   })
 })

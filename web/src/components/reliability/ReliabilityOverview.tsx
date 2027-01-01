@@ -6,6 +6,7 @@ import type {
   RestoreProofState,
 } from '../../queries/reliabilityReport'
 import { DailyBars } from './DailyBars'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PROOF_STATES: readonly RestoreProofState[] = [
   'proven',
@@ -145,7 +146,10 @@ export function ReliabilityOverview({ report }: { report: ReliabilityReport }) {
             {apps.map((a) => (
               <li key={a.name} className="text-xs">
                 <div className="flex justify-between gap-2">
-                  <span className="truncate">{a.name}</span>
+                  <span className="truncate">
+                    <ClipReveal text={a.name} />
+                    {a.name}
+                  </span>
                   <span className="text-muted-foreground tabular-nums">
                     {a.uptime_percent === null
                       ? t('notMonitored')

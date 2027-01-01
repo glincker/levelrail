@@ -17,6 +17,7 @@ import { SameDiskBanner } from './SameDiskBanner'
 import { TargetForecast } from './TargetForecast'
 import { TargetHealthBadge } from './TargetHealthBadge'
 import { resourcesOn } from './today/todayModel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function DestinationsTab({ data }: { data: BackupCoverage }) {
   const { t } = useTranslation('backupsToday')
@@ -50,9 +51,11 @@ export function DestinationsTab({ data }: { data: BackupCoverage }) {
                 />
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-semibold">
+                    <ClipReveal text={target.name} />
                     {target.name}
                   </h2>
                   <p className="truncate text-xs text-muted-foreground">
+                    <ClipReveal text={detail?.local_root ?? detail?.bucket} />
                     {detail?.local_root ?? detail?.bucket}
                   </p>
                 </div>

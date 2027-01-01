@@ -48,7 +48,7 @@ describe('ComposeEditDialog', () => {
             ),
           )
         }
-        return Promise.resolve(json({ errors: [] }))
+        return Promise.resolve(json({ errors: [], notices: [], services: [] }))
       }),
     )
     const user = userEvent.setup()

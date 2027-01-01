@@ -18,6 +18,7 @@ import {
 } from '../../queries/deployments'
 import type { Deployment } from '../../types/deployment'
 import { FLOATING_CARD } from './cardStyle'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const FETCH_LIMIT = 50
 const ROWS_SHOWN = 6
@@ -66,6 +67,9 @@ function EventRow({ event }: { event: Event }) {
         {ICON[event.kind]}
       </span>
       <span className="min-w-0 flex-1 truncate text-sm">
+        <ClipReveal
+          text={t(`sinceVisit.row.${event.kind}`, { name: event.name })}
+        />
         {t(`sinceVisit.row.${event.kind}`, { name: event.name })}
       </span>
       <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground max-sm:hidden">

@@ -123,7 +123,9 @@ it('asks for older deliveries with the before cursor', async () => {
   const rows = Array.from({ length: 50 }, (_, i) => delivery(`whd_${i}`, true))
   const fetch = vi.fn((url: string) =>
     Promise.resolve(
-      new Response(JSON.stringify(url.includes('before=') ? [] : rows)),
+      url.includes('/webhook-deliveries')
+        ? new Response(JSON.stringify(url.includes('before=') ? [] : rows))
+        : new Response('{}', { status: 404 }),
     ),
   )
   vi.stubGlobal('fetch', fetch)

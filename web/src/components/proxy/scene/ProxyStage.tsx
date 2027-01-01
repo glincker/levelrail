@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import type { MapTarget, RouteHealth } from '../proxyModel'
 import { createEngine, type Engine } from './engine'
 import { buildLayout } from './layout'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ProxyActionDialogs = lazy(() => import('../ProxyActionDialogs'))
 
@@ -303,7 +304,10 @@ export default function ProxyStage({
                         DOT[target.health],
                       )}
                     />
-                    <span className="truncate">{target.label}</span>
+                    <span className="truncate">
+                      <ClipReveal text={target.label} />
+                      {target.label}
+                    </span>
                   </span>
                   <span
                     className={cn(
@@ -311,6 +315,15 @@ export default function ProxyStage({
                       narrow && 'sr-only',
                     )}
                   >
+                    <ClipReveal
+                      text={
+                        target.health === 'problem'
+                          ? t('map.problem')
+                          : target.external
+                            ? t('map.external')
+                            : t('map.domains', { count: target.domains })
+                      }
+                    />
                     {target.health === 'problem'
                       ? t('map.problem')
                       : target.external

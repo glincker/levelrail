@@ -98,34 +98,36 @@ export function DeployImpactCard({
           ? ` ${data.reasons.map((r) => t(`impact.reason.${r}`)).join(', ')}`
           : ''}
       </p>
-      <table className="w-full text-left text-sm tabular-nums">
-        <thead className="text-xs text-muted-foreground">
-          <tr>
-            <th className="font-normal">{t('impact.measure')}</th>
-            <th className="font-normal">{t('impact.before')}</th>
-            <th className="font-normal">{t('impact.after')}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/60">
-          {ROWS.map((row) => (
-            <tr key={row.key}>
-              <th scope="row" className="py-1 font-normal">
-                {t(`impact.metric.${row.key}`)}
-              </th>
-              <td>{show(row.value(before), row.format)}</td>
-              <td
-                className={
-                  row.reason && data.reasons.includes(row.reason)
-                    ? 'font-medium text-tone-warning'
-                    : undefined
-                }
-              >
-                {show(row.value(after), row.format)}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm tabular-nums">
+          <thead className="text-xs text-muted-foreground">
+            <tr>
+              <th className="font-normal">{t('impact.measure')}</th>
+              <th className="font-normal">{t('impact.before')}</th>
+              <th className="font-normal">{t('impact.after')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-border/60">
+            {ROWS.map((row) => (
+              <tr key={row.key}>
+                <th scope="row" className="py-1 font-normal">
+                  {t(`impact.metric.${row.key}`)}
+                </th>
+                <td>{show(row.value(before), row.format)}</td>
+                <td
+                  className={
+                    row.reason && data.reasons.includes(row.reason)
+                      ? 'font-medium text-tone-warning'
+                      : undefined
+                  }
+                >
+                  {show(row.value(after), row.format)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="text-xs text-muted-foreground">
         {data.complete
           ? t('impact.window', {

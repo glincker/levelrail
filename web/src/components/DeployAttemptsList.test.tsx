@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderInRouter } from '../test/renderInRouter'
+import { createTestQueryClient } from '@/test/testQueryClient'
+import { appDetailQueryOptions } from '../queries/apps'
 import { DeployAttemptsList } from './DeployAttemptsList'
 
 vi.mock('../queries/deployAttempts', () => ({
@@ -24,6 +26,11 @@ describe('DeployAttemptsList', () => {
       'fetch',
       vi.fn(() => new Promise<Response>(() => undefined)),
     )
+    const client = createTestQueryClient()
+    // The route preloads the app; without it the list suspends.
+    client.setQueryData(appDetailQueryOptions('web').queryKey, {
+      name: 'web',
+    } as never)
     await renderInRouter(
       <DeployAttemptsList
         appName="web"
@@ -36,6 +43,7 @@ describe('DeployAttemptsList', () => {
           } as never,
         ]}
       />,
+      client,
     )
     await userEvent
       .setup()

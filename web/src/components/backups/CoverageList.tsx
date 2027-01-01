@@ -16,6 +16,7 @@ import { ResourceLogo } from './today/ResourceLogo'
 import { RowPrimaryAction } from './today/RowPrimaryAction'
 import { STATUS_VARIANT } from './today/statusLook'
 import { resourceStatus, worstFirst } from './today/todayModel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ResourcePanel = lazy(() => import('./today/ResourcePanel'))
 
@@ -50,9 +51,10 @@ function Row({
             onOpen(rowKey(row))
           }}
         >
+          <ClipReveal text={rowLabel(row)} />
           {rowLabel(row)}
         </button>
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {row.scratch
             ? t('backups:row.scratch')
             : row.last_backup_at

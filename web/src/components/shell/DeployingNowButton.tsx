@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LoaderCircleGlassIcon } from '@thesvg/ui-react'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -101,10 +102,10 @@ export function DeployingNowButton() {
           />
         }
       >
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           aria-hidden="true"
-          size="1.2em"
-          className="animate-spin motion-reduce:animate-none"
+          className="size-4 lr-spin"
         />
         <span className="tabular-nums">{rows.length}</span>
       </PopoverTrigger>

@@ -35,6 +35,7 @@ import { RoutesSection } from './RoutesSection'
 import { ProxyScene } from './scene/ProxyScene'
 import { TraceBar, TraceResult } from './TraceRequest'
 import { useTrace } from './useTrace'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RouteDialogs = lazy(() => import('./RouteDialogs'))
 const AddRouteModal = lazy(() => import('./AddRouteModal'))
@@ -119,6 +120,7 @@ export function ProxyPageView() {
               <div className="flex w-fit max-w-full items-center gap-2 rounded-lg bg-background/70 py-1 pr-1 pl-1.5">
                 <ProviderMark kind={provider} className="size-7" />
                 <span className="truncate text-sm font-medium">
+                  <ClipReveal text={proxyName} />
                   {proxyName}
                 </span>
                 {data ? (

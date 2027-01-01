@@ -1,6 +1,7 @@
 // The last requests the proxy served, for one hostname or all of them.
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatTime } from '@/lib/formatDate'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { apiRequest } from '../../lib/apiRequest'
 import type { AccessSearchPage } from '../../queries/accessLogSearch'
 import type { RouteRow } from './proxyModel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const LIMIT = 20
 // Not a legal hostname, so it cannot collide with a route.
@@ -29,7 +31,7 @@ export function RecentRequests({
   host: string
   onHost: (host: string) => void
 }) {
-  const { t, i18n } = useTranslation('proxyPage')
+  const { t } = useTranslation('proxyPage')
   const titleId = useId()
   const log = useQuery({
     queryKey: ['access-search', 'proxy-page', host],
@@ -105,7 +107,7 @@ export function RecentRequests({
                 className="flex items-center gap-3 py-1.5 font-mono text-xs"
               >
                 <time dateTime={r.time} className="text-muted-foreground">
-                  {new Date(r.time).toLocaleTimeString(i18n.language)}
+                  {formatTime(r.time)}
                 </time>
                 <span
                   className={cn(
@@ -120,6 +122,9 @@ export function RecentRequests({
                   {r.status}
                 </span>
                 <span className="min-w-0 flex-1 truncate">
+                  <ClipReveal
+                    text={`${r.method} ${host ? '' : r.host}${r.path}`}
+                  />
                   {r.method} {host ? '' : r.host}
                   {r.path}
                 </span>

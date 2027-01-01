@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { parseTraceInput } from './proxyModel'
 import { traceCommand } from './routeCommands'
 import type { useTrace } from './useTrace'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS']
 
@@ -148,6 +149,7 @@ export function TraceBar({
               }}
               className="max-w-full truncate rounded-full bg-muted px-2.5 py-1 font-mono outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
+              <ClipReveal text={domain} />
               {domain}
             </button>
           ))}

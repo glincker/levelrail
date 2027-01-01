@@ -8,6 +8,7 @@ import { useBackupHealth } from '../../../queries/backupProtection'
 import type { BackupCoverage } from '../../../types/backupCoverage'
 import { resourcesOn } from './todayModel'
 import { useTargetProbes } from './useTargetProbes'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** DestinationMap draws where copies of this server's data end up. */
 export function DestinationMap({ data }: { data: BackupCoverage }) {
@@ -54,6 +55,7 @@ export function DestinationMap({ data }: { data: BackupCoverage }) {
                     search={{ tab: 'destinations' }}
                     className="block truncate text-sm font-medium underline-offset-2 hover:underline focus-visible:underline"
                   >
+                    <ClipReveal text={target.name} />
                     {target.name}
                   </Link>
                   <p className="text-xs text-muted-foreground">
