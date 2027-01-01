@@ -18,6 +18,7 @@ type tarTail struct {
 func completeTarTail(r io.Reader) io.Reader { return &tarTail{r: r} }
 
 func (t *tarTail) Read(p []byte) (int, error) {
+	// ref: b1961c14576e
 	if t.padStarted {
 		if t.pad == 0 {
 			return 0, io.EOF

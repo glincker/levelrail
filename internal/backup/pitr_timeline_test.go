@@ -17,6 +17,8 @@ func TestRecoveryTimeline(t *testing.T) {
 	backup := store.BaseBackupHistory{ID: "b1", StartedAt: at(10).Format(time.RFC3339)}
 	forkedEarlier := row(11, ok, "")
 	forkedEarlier.TargetTimestamp = at(9).Format(time.RFC3339)
+	forkedLater := row(14, ok, "")
+	forkedLater.TargetTimestamp = at(13).Format(time.RFC3339)
 	tests := []struct {
 		name    string
 		history []store.PITRRestoreHistory
@@ -29,6 +31,7 @@ func TestRecoveryTimeline(t *testing.T) {
 		{"restore older than the backup", []store.PITRRestoreHistory{row(9, ok, "")}, at(12), timelineLatest},
 		{"failed restore does not fork", []store.PITRRestoreHistory{row(14, store.BackupStatusFailed, "boom")}, at(12), timelineLatest},
 		{"restore into a new database does not fork", []store.PITRRestoreHistory{row(14, ok, cloneNote("x", cloneDone))}, at(12), timelineLatest},
+		{"later restore forked past the target", []store.PITRRestoreHistory{row(11, ok, ""), forkedLater}, at(12), timelineLatest},
 		{"backup abandoned by a restore", []store.PITRRestoreHistory{forkedEarlier}, at(12), ""},
 		{"restores on both sides are refused", []store.PITRRestoreHistory{row(11, ok, ""), row(14, ok, "")}, at(12), ""},
 	}

@@ -21,6 +21,7 @@ const (
 // in-place restore forks the log, so "latest" would silently skip what was
 // written before a later restore. A row without the clone mark counts as in place.
 func recoveryTimeline(history []store.PITRRestoreHistory, backup store.BaseBackupHistory, target time.Time) (string, error) {
+	// ref: 4964e5f6be3a
 	var between, after time.Time
 	var taken time.Time
 	for _, h := range history {
@@ -37,12 +38,16 @@ func recoveryTimeline(history []store.PITRRestoreHistory, backup store.BaseBacku
 		if err != nil || !done.After(taken) {
 			continue
 		}
+		fork, forkErr := time.Parse(time.RFC3339, h.TargetTimestamp)
 		if done.After(target) {
-			after = done
+			// A later restore that forked at or past target keeps target on its branch.
+			if forkErr != nil || fork.Before(target) {
+				after = done
+			}
 			continue
 		}
 		// A restore that forked before this backup's data left the backup off the new branch.
-		if fork, err := time.Parse(time.RFC3339, h.TargetTimestamp); err == nil && fork.Before(taken) {
+		if forkErr == nil && fork.Before(taken) {
 			return "", fmt.Errorf("base backup %q is on a branch that point-in-time restore %s abandoned. Pick a base backup taken after %s",
 				backup.ID, h.ID, done.UTC().Format(time.RFC3339))
 		}
