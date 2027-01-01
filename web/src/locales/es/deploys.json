@@ -627,6 +627,16 @@
       "copyFailed": "No se pudo copiar al portapapeles.",
       "allowSaved": "Lista de permitidos guardada."
     },
+    "history": {
+      "button": "Historial",
+      "title": "Solicitudes recientes",
+      "empty": "Aún no hay solicitudes registradas.",
+      "accepted": "Aceptada",
+      "refused": "Rechazada",
+      "runAgain": "Ejecutar de nuevo",
+      "running": "Ejecutando de nuevo.",
+      "loadError": "No se pudieron cargar las solicitudes."
+    },
     "suggestLabel": "Nombres sugeridos",
     "suggest": {
       "cms": "publicar-cms",

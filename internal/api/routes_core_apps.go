@@ -210,6 +210,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/build-hooks/{id}/rotate", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateBuildHook))
 	mux.HandleFunc("PATCH /api/v1/apps/{name}/build-hooks/{id}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleUpdateBuildHook))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/build-hooks/{id}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRevokeBuildHook))
+	mux.HandleFunc("GET /api/v1/apps/{name}/build-hooks/{id}/requests", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListBuildHookRequests))
+	mux.HandleFunc("POST /api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRunBuildHookRequest))
 	mux.HandleFunc("POST /api/v1/hooks/deploy/{id}/{token}", rt.handleBuildHookTrigger)
 	mux.HandleFunc("POST /api/v1/hooks/image-update/{name}/{token}", rt.handleImageUpdateWebhook)
 	mux.HandleFunc("GET /api/v1/vitals/snippet.js", rt.handleVitalsSnippet)

@@ -458,11 +458,11 @@ func (rt *Router) pinBranchSHA(ctx context.Context, name, branch string) (string
 	}
 	token, err := rt.resolveGitSourceDeployToken(ctx, name)
 	if err != nil {
-		return "", fmt.Errorf("resolve deploy token: %w", err)
+		return "", errors.New(gitErrorText(fmt.Errorf("resolve deploy token: %w", err), gs.RepoURL, ""))
 	}
 	sha, err := rt.resolveBranchSHA(rt.gitAuthCtx(ctx, name, gs.RepoURL), gs.RepoURL, branch, token)
 	if err != nil {
-		return "", fmt.Errorf("resolve latest commit: %w", err)
+		return "", errors.New(gitErrorText(fmt.Errorf("resolve latest commit: %w", err), gs.RepoURL, token))
 	}
 	return sha, nil
 }

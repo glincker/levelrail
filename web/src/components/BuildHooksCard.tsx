@@ -2,6 +2,7 @@ import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ClockGlassIcon,
   CopyGlassIcon,
   LinkGlassIcon,
   RefreshCwGlassIcon,
@@ -23,6 +24,7 @@ import {
   splitCidrs,
   type BuildHook,
 } from '../queries/buildHooks'
+import { BuildHookRequests } from './BuildHookRequests'
 import { formatDateTime } from '@/lib/formatDate'
 import { serverUrl, useServerBase } from '../lib/serverAddress'
 
@@ -44,6 +46,7 @@ export function BuildHooksCard({ appName }: { appName: string }) {
   const [editAllowAny, setEditAllowAny] = useState(false)
   const [revealed, setRevealed] = useState<BuildHook | null>(null)
   const [confirming, setConfirming] = useState('')
+  const [history, setHistory] = useState('')
 
   function fail(error: Error) {
     toast.add({
@@ -196,6 +199,18 @@ export function BuildHooksCard({ appName }: { appName: string }) {
                     type="button"
                     size="sm"
                     variant="outline"
+                    aria-expanded={history === hook.id}
+                    onClick={() =>
+                      setHistory(history === hook.id ? '' : hook.id)
+                    }
+                  >
+                    <ClockGlassIcon className="size-5" />
+                    {t('buildHooks.history.button')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
                     aria-expanded={editing === hook.id}
                     onClick={() =>
                       editing === hook.id ? setEditing('') : startEdit(hook)
@@ -286,6 +301,9 @@ export function BuildHooksCard({ appName }: { appName: string }) {
                       {t('buildHooks.cancel')}
                     </Button>
                   </form>
+                ) : null}
+                {history === hook.id ? (
+                  <BuildHookRequests appName={appName} hookId={hook.id} />
                 ) : null}
               </li>
             ))}

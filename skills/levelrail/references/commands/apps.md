@@ -705,6 +705,8 @@ Usage:
   levelrail-cli apps build-hooks allow <app-name> <hook-id> --allow-cidrs LIST|--allow-any [flags]   set which source addresses may call the hook
   levelrail-cli apps build-hooks rotate <app-name> <hook-id> [flags]      replace a hook's secret, the old URL stops working
   levelrail-cli apps build-hooks revoke <app-name> <hook-id> [flags]      delete a hook
+  levelrail-cli apps build-hooks requests <app-name> <hook-id> [flags]    list the hook's recent calls and why any were refused
+  levelrail-cli apps build-hooks run-again <app-name> <hook-id> <request-id> [flags]   run an accepted call again
 
 POST to the hook URL (no auth header) to build and deploy the app's git source.
 An optional JSON body {"title": "...", "body": "..."} reaches the build as the

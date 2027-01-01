@@ -626,6 +626,16 @@
       "copyFailed": "クリップボードにコピーできませんでした。",
       "allowSaved": "許可リストを保存しました。"
     },
+    "history": {
+      "button": "履歴",
+      "title": "最近のリクエスト",
+      "empty": "記録されたリクエストはまだありません。",
+      "accepted": "受付",
+      "refused": "拒否",
+      "runAgain": "再実行",
+      "running": "再実行しています。",
+      "loadError": "リクエストを読み込めませんでした。"
+    },
     "suggestLabel": "名前の候補",
     "suggest": {
       "cms": "cms-publish",

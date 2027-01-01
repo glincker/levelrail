@@ -633,6 +633,16 @@
       "copyFailed": "Impossible de copier dans le presse-papiers.",
       "allowSaved": "Liste d'autorisation enregistrée."
     },
+    "history": {
+      "button": "Historique",
+      "title": "Requêtes récentes",
+      "empty": "Aucune requête enregistrée.",
+      "accepted": "Acceptée",
+      "refused": "Refusée",
+      "runAgain": "Relancer",
+      "running": "Relance en cours.",
+      "loadError": "Impossible de charger les requêtes."
+    },
     "suggestLabel": "Noms suggérés",
     "suggest": {
       "cms": "publication-cms",

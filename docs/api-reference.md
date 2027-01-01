@@ -1232,6 +1232,8 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/compose/choices` | AbilityRead | handleGetComposeChoices |
 | PUT | `/api/v1/apps/{name}/compose/choices` | AbilityDeploy | handleSetComposeChoices |
 | GET | `/api/v1/apps/{name}/deploys/{deployId}/impact` | AbilityRead | handleGetDeployImpact |
+| GET | `/api/v1/apps/{name}/build-hooks/{id}/requests` | AbilityRead | handleListBuildHookRequests |
+| POST | `/api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run` | AbilityDeploy | handleRunBuildHookRequest |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3890 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3892 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -208,6 +208,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/build-hooks", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateBuildHook", Description: "Mints a hook; the secret URL is returned once and only its hash is kept."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/build-hooks/{id}", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevokeBuildHook", Description: ""},
 	{Method: "PATCH", Path: "/api/v1/apps/{name}/build-hooks/{id}", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleUpdateBuildHook", Description: "Replaces a hook's source allowlist; the secret is untouched."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/build-hooks/{id}/requests", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListBuildHookRequests", Description: "Lists the recent calls to one deploy hook, newest first, with the outcome of each."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunBuildHookRequest", Description: "Runs an accepted request again on the same branch and commit, filed under the caller."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/build-hooks/{id}/rotate", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRotateBuildHook", Description: "Swaps the secret; the old URL stops working at once."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/build-limits", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleResetAppBuildLimits", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/build-limits", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppBuildLimits", Description: ""},

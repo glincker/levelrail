@@ -1131,6 +1131,7 @@ var DispatchedVerbs = []string{
 	"rules",
 	"rules-set",
 	"run",
+	"run-again",
 	"run-failed",
 	"run-get",
 	"run-here",

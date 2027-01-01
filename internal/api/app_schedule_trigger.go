@@ -53,12 +53,18 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 
 	token, err := rt.resolveGitSourceDeployToken(ctx, serviceName)
 	if err != nil {
-		err = fmt.Errorf("resolve deploy token for %q: %w", serviceName, err)
-		rt.recordUnstartedDeploy(ctx, serviceName, source, gitErrorText(err, gs.RepoURL, ""))
-		return "", err
+		text := gitErrorText(fmt.Errorf("resolve deploy token for %q: %w", serviceName, err), gs.RepoURL, "")
+		rt.recordUnstartedDeploy(ctx, serviceName, source, text)
+		return "", errors.New(text)
 	}
 
-	sha, err := rt.resolveBranchSHA(rt.gitAuthCtx(ctx, serviceName, gs.RepoURL), gs.RepoURL, branch, token)
+	commit := gitCommitFrom(ctx)
+	var sha string
+	if commit != nil && commit.pin != "" {
+		sha = commit.pin
+	} else {
+		sha, err = rt.resolveBranchSHA(rt.gitAuthCtx(ctx, serviceName, gs.RepoURL), gs.RepoURL, branch, token)
+	}
 	if err != nil {
 		missing := errors.Is(err, errRemoteBranchNotFound)
 		err = fmt.Errorf("resolve latest commit for %q@%q: %w", serviceName, branch, err)
@@ -71,6 +77,9 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 		return "", errors.New(text)
 	}
 
+	if commit != nil {
+		commit.sha = sha
+	}
 	ctx = withRefBranch(ctx, branch)
 	targeted := *gs
 	targeted.Branch = branch

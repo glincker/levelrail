@@ -346,6 +346,7 @@ type (
 	httpsStatusResource                = apiclient.HTTPSStatusResource
 	imageAutoUpdateResource            = apiclient.ImageAutoUpdateResource
 	buildHookResource                  = apiclient.BuildHookResource
+	buildHookRequestResource           = apiclient.BuildHookRequestResource
 	appSleepResource                   = apiclient.AppSleepResource
 	canaryResource                     = apiclient.CanaryResource
 	enableHTTPSRequest                 = apiclient.EnableHTTPSRequest

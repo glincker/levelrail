@@ -3,6 +3,7 @@
 import {
   queryOptions,
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
@@ -47,9 +48,22 @@ export function splitCidrs(raw: string): string[] {
     .filter(Boolean)
 }
 
+export interface BuildHookRequest {
+  id: string
+  received_at: string
+  outcome: 'accepted' | 'refused'
+  reason?: string
+  result?: string
+  ref?: string
+  sha?: string
+  replay_of?: string
+}
+
 export const buildHookKeys = {
   list: (appName: string) =>
     [...appKeys.detail(appName), 'build-hooks'] as const,
+  requests: (appName: string, id: string) =>
+    [...appKeys.detail(appName), 'build-hooks', id, 'requests'] as const,
 }
 
 function base(appName: string) {
@@ -127,6 +141,29 @@ export function useRevokeBuildHook(appName: string) {
         fallbackMessage: 'revoke build hook failed',
       })
     },
+    onSuccess: () => void invalidate(),
+  })
+}
+
+export function useBuildHookRequests(appName: string, id: string) {
+  return useQuery({
+    queryKey: buildHookKeys.requests(appName, id),
+    queryFn: async ({ signal }) =>
+      await apiRequest<BuildHookRequest[]>(
+        `${base(appName)}/${encodeURIComponent(id)}/requests`,
+        { signal, fallbackMessage: 'fetch build hook requests failed' },
+      ),
+  })
+}
+
+export function useRunBuildHookRequest(appName: string, id: string) {
+  const invalidate = useInvalidateHooks(appName)
+  return useMutation<BuildHookRequest, ApiError, string>({
+    mutationFn: async (requestId) =>
+      await apiRequest<BuildHookRequest>(
+        `${base(appName)}/${encodeURIComponent(id)}/requests/${encodeURIComponent(requestId)}/run`,
+        { method: 'POST', fallbackMessage: 'run build hook request failed' },
+      ),
     onSuccess: () => void invalidate(),
   })
 }

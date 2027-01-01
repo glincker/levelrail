@@ -1221,6 +1221,8 @@ export function createResources(op: Bind) {
       listBoundEnv: op("handleListBoundEnv"),
       /** Branch deploys: a stable per-branch deployment (branch_deploys.go), separate from per pull request previews. Requires `read`. GET /api/v1/apps/{name}/branch-deploys */
       listBranchDeploys: op("handleListBranchDeploys"),
+      /** Lists the recent calls to one deploy hook, newest first, with the outcome of each. Requires `read`. GET /api/v1/apps/{name}/build-hooks/{id}/requests */
+      listBuildHookRequests: op("handleListBuildHookRequests"),
       /** List Build Hooks Requires `read`. GET /api/v1/apps/{name}/build-hooks */
       listBuildHooks: op("handleListBuildHooks"),
       /** List CI Trusts Requires `read`. GET /api/v1/apps/{name}/ci/trusts */
@@ -1659,6 +1661,8 @@ export function createResources(op: Bind) {
       runAnalysisReport: op("handleRunAnalysisReport"),
       /** Runs a saved command in the app container. Requires `deploy`. POST /api/v1/apps/{name}/commands/{command}/run */
       runAppCommand: op("handleRunAppCommand"),
+      /** Runs an accepted request again on the same branch and commit, filed under the caller. Requires `deploy`. POST /api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run */
+      runBuildHookRequest: op("handleRunBuildHookRequest"),
       /** Check the running app's start page now and file the result under its deploy. Requires `deploy`. POST /api/v1/apps/{name}/page-check/run */
       runPageCheck: op("handleRunPageCheck"),
       /** Run Pipeline Sync Requires `write`. POST /api/v1/apps/{name}/pipeline-sync */

@@ -197,6 +197,8 @@ export const operations = {
   handleCreateBuildHook: ["POST","/api/v1/apps/{name}/build-hooks",1,0],
   handleUpdateBuildHook: ["PATCH","/api/v1/apps/{name}/build-hooks/{id}",1,0],
   handleRevokeBuildHook: ["DELETE","/api/v1/apps/{name}/build-hooks/{id}",0,0],
+  handleListBuildHookRequests: ["GET","/api/v1/apps/{name}/build-hooks/{id}/requests",0,0],
+  handleRunBuildHookRequest: ["POST","/api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run",1,0],
   handleRotateBuildHook: ["POST","/api/v1/apps/{name}/build-hooks/{id}/rotate",1,0],
   handleGetAppBuildLimits: ["GET","/api/v1/apps/{name}/build-limits",0,0],
   handleSetAppBuildLimits: ["PUT","/api/v1/apps/{name}/build-limits",1,0],

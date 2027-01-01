@@ -125,10 +125,24 @@ func (db *DB) SetBuildHookAllowedCIDRs(ctx context.Context, serviceName, id stri
 	return buildHookAffected(res, err, "set allowlist", id)
 }
 
-// DeleteBuildHook revokes a hook.
+// DeleteBuildHook revokes a hook and drops its request history together.
 func (db *DB) DeleteBuildHook(ctx context.Context, serviceName, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM build_hooks WHERE id = ? AND service_name = ?`, id, serviceName)
-	return buildHookAffected(res, err, "delete", id)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete build hook %q: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM build_hooks WHERE id = ? AND service_name = ?`, id, serviceName)
+	if err := buildHookAffected(res, err, "delete", id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM build_hook_requests WHERE hook_id = ?`, id); err != nil {
+		return fmt.Errorf("store: delete build hook requests %q: %w", id, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete build hook %q: commit: %w", id, err)
+	}
+	return nil
 }
 
 // RecordBuildHookTrigger stamps the latest trigger time and outcome.
@@ -168,10 +182,21 @@ func buildHookAffected(res sql.Result, err error, op, id string) error {
 	return nil
 }
 
-// DeleteBuildHooksForService revokes every hook of an app.
+// DeleteBuildHooksForService revokes every hook of an app and drops their request history together.
 func (db *DB) DeleteBuildHooksForService(ctx context.Context, serviceName string) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM build_hooks WHERE service_name = ?`, serviceName); err != nil {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete build hooks for service: begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM build_hooks WHERE service_name = ?`, serviceName); err != nil {
 		return fmt.Errorf("store: delete build hooks for service: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM build_hook_requests WHERE service_name = ?`, serviceName); err != nil {
+		return fmt.Errorf("store: delete build hook requests for service: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete build hooks for service: commit: %w", err)
 	}
 	return nil
 }

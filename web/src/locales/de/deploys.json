@@ -627,6 +627,16 @@
       "copyFailed": "Kopieren in die Zwischenablage nicht möglich.",
       "allowSaved": "Allowlist gespeichert."
     },
+    "history": {
+      "button": "Verlauf",
+      "title": "Letzte Anfragen",
+      "empty": "Noch keine Anfragen erfasst.",
+      "accepted": "Angenommen",
+      "refused": "Abgelehnt",
+      "runAgain": "Erneut ausführen",
+      "running": "Wird erneut ausgeführt.",
+      "loadError": "Die Anfragen konnten nicht geladen werden."
+    },
     "suggestLabel": "Namensvorschläge",
     "suggest": {
       "cms": "cms-publish",

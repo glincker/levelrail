@@ -626,6 +626,16 @@
       "copyFailed": "无法复制到剪贴板。",
       "allowSaved": "允许列表已保存。"
     },
+    "history": {
+      "button": "历史",
+      "title": "最近的请求",
+      "empty": "尚无请求记录。",
+      "accepted": "已接受",
+      "refused": "已拒绝",
+      "runAgain": "再次运行",
+      "running": "正在再次运行。",
+      "loadError": "无法加载请求。"
+    },
     "suggestLabel": "建议名称",
     "suggest": {
       "cms": "cms-publish",

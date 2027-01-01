@@ -627,6 +627,16 @@
       "copyFailed": "Could not copy to the clipboard.",
       "allowSaved": "Allowlist saved."
     },
+    "history": {
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
+    },
     "suggestLabel": "Suggested names",
     "suggest": {
       "cms": "cms-publish",

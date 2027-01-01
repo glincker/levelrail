@@ -25,11 +25,13 @@ const (
 	envBuildHookFieldMax  = "APP_BUILD_HOOK_FIELD_MAX_BYTES"
 	envBuildHookBodyMax   = "APP_BUILD_HOOK_BODY_MAX_BYTES"
 	envBuildHookTimeout   = "APP_BUILD_HOOK_TIMEOUT_SECONDS"
+	envBuildHookSave      = "APP_BUILD_HOOK_SAVE_TIMEOUT_SECONDS"
 	defaultBuildHookRate  = 6
 	defaultBuildHookFails = 30
 	defaultBuildHookField = 1024
 	defaultBuildHookBody  = 64 * 1024
 	defaultBuildHookTO    = 30 * 60
+	defaultBuildHookSave  = 10
 )
 
 // Build args a hook trigger passes to the build; a Dockerfile reads them through ARG.
@@ -156,7 +158,8 @@ func (rt *Router) handleBuildHookTrigger(w http.ResponseWriter, r *http.Request)
 	if err := rt.buildHooks.RecordBuildHookTrigger(r.Context(), id, "triggered", time.Now()); err != nil {
 		rt.logger.Warn("api: build hook: record trigger failed", slog.String("hook_id", id), slog.String("error", err.Error()))
 	}
-	go rt.runBuildHook(context.WithoutCancel(r.Context()), hook, payload)
+	req := rt.saveBuildHookRequest(r.Context(), hook, store.BuildHookRequest{Outcome: store.BuildHookRequestAccepted, Result: "triggered", Ref: hook.Branch})
+	go rt.runBuildHook(context.WithoutCancel(r.Context()), hook, payload, req.ID, &gitCommit{ref: hook.Branch})
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "build triggered"})
 }
 
@@ -184,6 +187,7 @@ func (rt *Router) refuseBuildHook(r *http.Request, h store.BuildHook, status int
 		return
 	}
 	rt.auditBuildHookTrigger(r, h, status)
+	rt.saveBuildHookRequest(r.Context(), h, store.BuildHookRequest{Outcome: store.BuildHookRequestRefused, Reason: strings.TrimPrefix(result, "refused: "), Ref: h.Branch})
 	if err := rt.buildHooks.RecordBuildHookRefusal(r.Context(), h.ID, result, time.Now()); err != nil {
 		rt.logger.Warn("api: build hook: record refusal failed", slog.String("hook_id", h.ID), slog.String("error", err.Error()))
 	}
@@ -203,19 +207,27 @@ func (rt *Router) auditBuildHookTrigger(r *http.Request, h store.BuildHook, stat
 	rt.recordAudit(r.Context(), clone, AbilityDeploy, "webhook", h.ID, h.ServiceName+"/"+h.Name, status)
 }
 
-// runBuildHook deploys the app's git source and stores the outcome on the hook.
-func (rt *Router) runBuildHook(ctx context.Context, h store.BuildHook, p buildHookPayload) {
+// runBuildHook deploys the app's git source and stores the outcome on the hook and its request.
+func (rt *Router) runBuildHook(ctx context.Context, h store.BuildHook, p buildHookPayload, requestID string, commit *gitCommit) {
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(envInt(envBuildHookTimeout, defaultBuildHookTO))*time.Second)
 	defer cancel()
-	defer safego.RecoverThen("build hook", func() {
-		if err := rt.buildHooks.RecordBuildHookResult(context.Background(), h.ID, "failed: "+panicRunMessage); err != nil {
+	ctx = withGitCommit(ctx, commit)
+	finish := func(result string) {
+		// A deploy that used up its time limit leaves ctx dead; its outcome must still be stored.
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Duration(envInt(envBuildHookSave, defaultBuildHookSave))*time.Second)
+		defer cancel()
+		if err := rt.buildHooks.RecordBuildHookResult(ctx, h.ID, result); err != nil {
 			rt.logger.Warn("api: build hook: record result failed", slog.String("hook_id", h.ID), slog.String("error", err.Error()))
 		}
-	})
-	result := rt.executeBuildHook(ctx, h, p)
-	if err := rt.buildHooks.RecordBuildHookResult(ctx, h.ID, result); err != nil {
-		rt.logger.Warn("api: build hook: record result failed", slog.String("hook_id", h.ID), slog.String("error", err.Error()))
+		if requestID == "" {
+			return
+		}
+		if err := rt.buildHooks.SetBuildHookRequestOutcome(ctx, requestID, commit.ref, commit.sha, result); err != nil {
+			rt.logger.Warn("api: build hook: record request outcome failed", slog.String("hook_id", h.ID), slog.String("error", err.Error()))
+		}
 	}
+	defer safego.RecoverThen("build hook", func() { finish("failed: " + panicRunMessage) })
+	finish(rt.executeBuildHook(ctx, h, p))
 }
 
 func (rt *Router) executeBuildHook(ctx context.Context, h store.BuildHook, p buildHookPayload) string {
@@ -234,6 +246,15 @@ func (rt *Router) executeBuildHook(ctx context.Context, h store.BuildHook, p bui
 		}
 		branch = gs.Branch
 	}
+	commit := gitCommitFrom(ctx)
+	if commit != nil {
+		commit.ref = branch
+	}
+	// A person running a request again stays the requester; a hook call has none.
+	actor, byPerson := gitDeployActorFrom(ctx)
+	if !byPerson {
+		actor = ApprovalActor{Type: "build_hook", ID: h.ID, Name: h.ServiceName + "/" + h.Name}
+	}
 	args := map[string]string{buildHookArgBranch: branch, buildHookArgHook: h.Name}
 	if p.Title != "" {
 		args[buildHookArgTitle] = p.Title
@@ -244,20 +265,28 @@ func (rt *Router) executeBuildHook(ctx context.Context, h store.BuildHook, p bui
 	if rt.deploySafety != nil {
 		hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: branch, CommitLabel: branch, Branch: branch, BuildArgs: args}
 		if _, protected, _ := rt.protectedEnvironmentOf(ctx, h.ServiceName); protected {
-			sha, err := rt.pinBranchSHA(ctx, h.ServiceName, branch)
-			if err != nil {
-				return "failed: " + err.Error()
+			var sha string
+			if commit != nil {
+				sha = commit.pin
+			}
+			if sha == "" {
+				var err error
+				if sha, err = rt.pinBranchSHA(ctx, h.ServiceName, branch); err != nil {
+					return "failed: " + err.Error()
+				}
+			}
+			if commit != nil {
+				commit.sha = sha
 			}
 			hr.CheckoutRef, hr.CommitLabel, hr.CommitSHA = sha, sha, sha
 		}
-		actor := ApprovalActor{Type: "build_hook", ID: h.ID, Name: h.ServiceName + "/" + h.Name}
 		if handled, _, hmsg := rt.holdIfProtected(ctx, h.ServiceName, hr, h.ServiceName+":"+branch, store.DeployAttemptSourceWebhook, actor); handled {
 			return "held: " + strings.TrimSpace(hmsg)
 		}
 	}
 	if rt.deploySafety != nil {
 		// A freeze hold released later must stay filed under the hook, not system.
-		ctx = withGitDeployActor(ctx, ApprovalActor{Type: "build_hook", ID: h.ID, Name: h.ServiceName + "/" + h.Name})
+		ctx = withGitDeployActor(ctx, actor)
 	}
 	msg, err := rt.triggerGitDeploy(withExtraBuildArgs(ctx, args), h.ServiceName, branch, store.DeployAttemptSourceWebhook)
 	if err != nil {
