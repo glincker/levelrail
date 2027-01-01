@@ -435,8 +435,8 @@ services:
 	if env["FOO"] != "bar" {
 		t.Errorf("env[FOO] = %q, want bar", env["FOO"])
 	}
-	if v, ok := env["BARE_KEY"]; !ok || v != "" {
-		t.Errorf("env[BARE_KEY] = %q, ok=%v, want empty string, ok=true", v, ok)
+	if v, ok := env["BARE_KEY"]; ok {
+		t.Errorf("env[BARE_KEY] = %q, want it left out until a variable sets it", v)
 	}
 }
 

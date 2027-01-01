@@ -131,6 +131,10 @@ func resolveMagicVars(
 		}
 		unresolved = append(unresolved, fileUnresolved...)
 
+		if interpolate {
+			f.fillBareEnv(svcKey, &svc)
+		}
+
 		if len(svc.Environment) == 0 {
 			if changed {
 				f.Services[svcKey] = svc
@@ -260,9 +264,15 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 	return domain, true
 }
 
-// resolveServiceScalars interpolates image, labels, restart and scale in place.
+// resolveServiceScalars interpolates image, ports, labels, restart and scale in place.
 func resolveServiceScalars(f *File, svcKey string, svc *Service, interpolate bool) (bool, error) {
 	changed := false
+	if interpolate {
+		var err error
+		if changed, err = resolvePorts(f, svcKey, svc); err != nil {
+			return false, err
+		}
+	}
 	if svc.Image != "" {
 		image, err := resolveScalarField(f, FieldRef{Service: svcKey, Field: FieldImage}, FieldImage, svc.Image, interpolate)
 		if err != nil {

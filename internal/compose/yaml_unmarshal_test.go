@@ -70,8 +70,8 @@ func TestEnvironment_UnmarshalYAML(t *testing.T) {
 		},
 		{
 			name: "list form without equals",
-			yaml: "- KEY1\n- KEY2\n",
-			want: Environment{"KEY1": "", "KEY2": ""},
+			yaml: "- KEY1\n- SERVICE_PASSWORD_DB\n",
+			want: Environment{"SERVICE_PASSWORD_DB": ""},
 		},
 		{
 			name:    "invalid form scalar",

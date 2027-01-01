@@ -13,6 +13,7 @@ const (
 	FieldLabels     = "labels"
 	FieldRestart    = "restart"
 	FieldScale      = "scale"
+	FieldPorts      = "ports"
 )
 
 // FieldRef is one place variables fill. Key names the env or label entry, so an entry called

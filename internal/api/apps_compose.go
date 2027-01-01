@@ -433,6 +433,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			return composeDeployResponse{}, false
 		}
 	}
+	if err := file.ResolvePorts(); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return composeDeployResponse{}, false
+	}
 	// Before magic vars, so a chosen domain is the address SERVICE_URL resolves to.
 	exposures := composeExposures(file)
 	sent, ok := rt.prepareComposeChoices(w, r, name, file, opts)

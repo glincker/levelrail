@@ -100,6 +100,9 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
 		d.Replicas = replicas
+		if written, ok := unresolvedPort(svc.Ports); ok && svc.chosen == nil {
+			return nil, nil, fmt.Errorf("service %q: ports: %q needs a variable that is not set, add it or a default such as ${PORT:-8080}", key, written)
+		}
 		ports, err := servicePorts(svc)
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
@@ -186,6 +189,10 @@ func splitPorts(ports []Port, publishTCP []int) (int, []spec.PublishedPort, erro
 		listed[cp] = true
 	}
 	for _, p := range ports {
+		// Still waiting for its variable.
+		if p.ContainerPort == 0 {
+			continue
+		}
 		if p.Protocol != spec.PortProtocolUDP {
 			if listed[p.ContainerPort] {
 				if p.HostPort == 0 {

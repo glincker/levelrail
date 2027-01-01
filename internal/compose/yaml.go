@@ -35,19 +35,19 @@ type rawService struct {
 	Environment Environment `yaml:"environment"`
 	Ports       []Port      `yaml:"ports"`
 	chosen      *portPlan
-	Volumes     []Volume          `yaml:"volumes"`
-	Labels      map[string]string `yaml:"labels"`
-	Networks    Networks          `yaml:"networks"`
-	Restart     string            `yaml:"restart"`
-	Healthcheck *Healthcheck      `yaml:"healthcheck"`
-	DependsOn   DependsOn         `yaml:"depends_on"`
-	Command     Command           `yaml:"command"`
-	Entrypoint  Command           `yaml:"entrypoint"`
-	User        string            `yaml:"user"`
-	WorkingDir  string            `yaml:"working_dir"`
-	PullPolicy  string            `yaml:"pull_policy"`
-	Deploy      *Deploy           `yaml:"deploy"`
-	Scale       yamlScalarString  `yaml:"scale"`
+	Volumes     []Volume         `yaml:"volumes"`
+	Labels      Labels           `yaml:"labels"`
+	Networks    Networks         `yaml:"networks"`
+	Restart     string           `yaml:"restart"`
+	Healthcheck *Healthcheck     `yaml:"healthcheck"`
+	DependsOn   DependsOn        `yaml:"depends_on"`
+	Command     Command          `yaml:"command"`
+	Entrypoint  Command          `yaml:"entrypoint"`
+	User        string           `yaml:"user"`
+	WorkingDir  string           `yaml:"working_dir"`
+	PullPolicy  string           `yaml:"pull_policy"`
+	Deploy      *Deploy          `yaml:"deploy"`
+	Scale       yamlScalarString `yaml:"scale"`
 	// Set by resolving, never parsed. They mirror Service, which this converts to.
 	scaleWritten, restartWritten string
 	Secrets                      []any            `yaml:"secrets"`
@@ -144,9 +144,18 @@ type Environment map[string]string
 func (e *Environment) UnmarshalYAML(node *yaml.Node) error {
 	switch node.Kind {
 	case yaml.MappingNode:
-		var m map[string]string
-		if err := node.Decode(&m); err != nil {
+		var values map[string]*string
+		if err := node.Decode(&values); err != nil {
 			return fmt.Errorf("environment: %w", err)
+		}
+		m := make(map[string]string, len(values))
+		for key, value := range values {
+			switch {
+			case value != nil:
+				m[key] = *value
+			case !isBareEnvName(key):
+				m[key] = ""
+			}
 		}
 		*e = m
 		return nil
@@ -157,8 +166,10 @@ func (e *Environment) UnmarshalYAML(node *yaml.Node) error {
 		}
 		m := make(map[string]string, len(items))
 		for _, item := range items {
-			key, value, _ := strings.Cut(item, "=")
-			m[key] = value
+			key, value, hasValue := strings.Cut(item, "=")
+			if hasValue || !isBareEnvName(key) {
+				m[key] = value
+			}
 		}
 		*e = m
 		return nil
@@ -231,7 +242,7 @@ func (d *DependsOn) UnmarshalYAML(node *yaml.Node) error {
 func (p *Port) UnmarshalYAML(node *yaml.Node) error {
 	switch node.Kind {
 	case yaml.ScalarNode:
-		return p.parsePortShortForm(node.Value)
+		return p.parseOrDefer(node.Value)
 	case yaml.MappingNode:
 		return p.parsePortLongForm(node)
 	default:
@@ -291,6 +302,16 @@ func (p *Port) parsePortLongForm(node *yaml.Node) error {
 	}
 	if raw.Target == "" {
 		return fmt.Errorf("ports: target is required")
+	}
+	if strings.Contains(string(raw.Target)+string(raw.Published), "$") {
+		short := string(raw.Target)
+		if raw.Published != "" {
+			short = string(raw.Published) + ":" + short
+		}
+		if raw.Protocol != "" {
+			short += "/" + raw.Protocol
+		}
+		return p.parseOrDefer(short)
 	}
 	target, err := parsePort(string(raw.Target))
 	if err != nil {

@@ -103,7 +103,8 @@ func splitKV(s string) (string, string) {
 // memoryReservation turns a size spec cannot read, such as "100mb", into bytes.
 // Anything else is returned as written, so spec still reports a bad value.
 func memoryReservation(raw string) string {
-	if _, err := spec.ParseByteSize(raw, math.MaxInt64); err == nil {
+	// A kb, mb or gb suffix becomes bytes, which every reader takes.
+	if _, err := spec.ParseByteSize(raw, math.MaxInt64); err == nil && !strings.HasSuffix(strings.ToLower(strings.TrimSpace(raw)), "b") {
 		return raw
 	}
 	n, err := parseMemoryBytes(raw)

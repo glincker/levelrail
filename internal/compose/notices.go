@@ -61,6 +61,7 @@ func (f *File) Notices() []Notice {
 		if n, ok := droppedPortsNotice(name, svc); ok {
 			notices = append(notices, n)
 		}
+		notices = append(notices, f.bareEnvNotices(name)...)
 		if keys := appliedRuntimeKeys(svc); len(keys) > 0 {
 			notices = append(notices, Notice{Level: NoticeLevelNote, Service: name,
 				Message: strings.Join(keys, ", ") + ": applied when the app runs on the local server, not on other nodes"})

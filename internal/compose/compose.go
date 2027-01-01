@@ -80,6 +80,8 @@ type File struct {
 	// InterpWarnings collects names-only notes about unset variables.
 	InterpWarnings []string
 	filled         map[FieldRef]Filled
+	// bareEnv lists, per service, the environment names written with no value.
+	bareEnv map[string][]string
 }
 
 // Service is one entry under services:.
@@ -91,7 +93,7 @@ type Service struct {
 	// chosen replaces the ports the file implies, set by ApplyChoices.
 	chosen      *portPlan
 	Volumes     []Volume
-	Labels      map[string]string
+	Labels      Labels
 	Networks    Networks
 	Restart     string
 	Healthcheck *Healthcheck
@@ -233,6 +235,8 @@ type Port struct {
 	ContainerPort int
 	// Protocol is empty for tcp (the default) or "udp".
 	Protocol string
+	// written is the entry as typed while it still holds variables.
+	written string
 }
 
 // rawBuild exists so Parse can detect and reject build:; never
@@ -264,6 +268,7 @@ func Parse(data []byte) (*File, error) {
 		SharedVolumes: sharedFromRaw(raw.Volumes),
 		HasConfigs:    len(raw.Configs) > 0,
 		Unsupported:   findUnsupported(data),
+		bareEnv:       bareEnvNames(data),
 	}
 	if f.ModelUses, err = parseModelUses(data); err != nil {
 		return nil, err

@@ -115,6 +115,9 @@ func servicePorts(svc Service) (portPlan, error) {
 func declaredPorts(svc Service) map[portRef]int {
 	out := map[portRef]int{}
 	for _, p := range svc.Ports {
+		if p.ContainerPort == 0 {
+			continue
+		}
 		ref := refOf(p.ContainerPort, p.Protocol)
 		if out[ref] == 0 {
 			out[ref] = p.HostPort

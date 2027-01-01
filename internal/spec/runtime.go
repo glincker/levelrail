@@ -212,9 +212,13 @@ var knownCaps = func() map[string]bool {
 	return m
 }()
 
-// ParseByteSize reads 64m, 1g, 512k or a plain byte count, capped at max.
+// ParseByteSize reads 64m, 1g, 512kb or a plain byte count, capped at max.
 func ParseByteSize(s string, limit int64) (int64, error) {
 	s = strings.ToLower(strings.TrimSpace(s))
+	// Compose also writes kb, mb and gb.
+	if n := len(s); n > 1 && s[n-1] == 'b' && strings.IndexByte("kmg", s[n-2]) >= 0 {
+		s = s[:n-1]
+	}
 	mult := int64(1)
 	switch {
 	case strings.HasSuffix(s, "k"):
@@ -282,6 +286,10 @@ func (r *RuntimeOptions) validateTmpfs() error {
 				return fmt.Errorf("runtime.tmpfs[%d]: option not allowed; use size, mode, uid, gid, exec, noexec, nosuid or nodev", i)
 			}
 			if v, ok := strings.CutPrefix(o, "size="); ok {
+				// The kernel reads this option and refuses a trailing b.
+				if strings.HasSuffix(strings.ToLower(v), "b") {
+					return fmt.Errorf("runtime.tmpfs[%d]: size must end in k, m or g, such as 64m", i)
+				}
 				if _, err := ParseByteSize(v, maxBytes); err != nil {
 					return fmt.Errorf("runtime.tmpfs[%d]: size %w", i, err)
 				}
