@@ -424,6 +424,18 @@ jobs:
           retention-days: 7
           overwrite: true
 
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: test-results/${{ matrix.lane }}/junit.xml
+          disable_search: true
+          fail_ci_if_error: false
+
   # Races in the packages a PR affects, without waiting for the Sunday sweep.
   # Not in ci-required. A change that affects everything, or more than
   # CI_RACE_MAX_PACKAGES, is left to nightly.yml to keep PR checks short.
@@ -1034,11 +1046,24 @@ jobs:
           VITEST: ${{ needs.changes.outputs.vitest }}
           BASE: ${{ needs.changes.outputs.base }}
         run: |
+          report=(--reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=junit.xml)
           if [ "$VITEST" = changed ]; then
-            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/6 --passWithNoTests
+            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/6 --passWithNoTests "${report[@]}"
           else
-            npm exec --no -- vitest run --shard=${{ matrix.shard }}/6
+            npm exec --no -- vitest run --shard=${{ matrix.shard }}/6 "${report[@]}"
           fi
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: web/junit.xml
+          disable_search: true
+          fail_ci_if_error: false
 
   # Runs install.sh end to end (install, re-run, upgrade, uninstall) in
   # systemd containers against a binary built from this commit.
