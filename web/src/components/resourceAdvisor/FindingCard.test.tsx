@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInRouter } from '@/test/renderInRouter'
@@ -62,12 +62,24 @@ describe('FindingCard', () => {
 
   it('sleeps an idle database only after the confirm', async () => {
     const user = userEvent.setup()
-    const fetchMock = vi.fn(() => Promise.resolve(new Response('{}')))
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        new Response(
+          init?.method === 'POST' ? '{}' : '{"eligible":true,"blockers":[]}',
+        ),
+      ),
+    )
     vi.stubGlobal('fetch', fetchMock)
     renderWithQueryI18n(<FindingCard finding={idleDb} />)
     await user.click(screen.getByRole('button', { name: 'Sleep pg' }))
-    expect(fetchMock).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Sleep' }))
+    // Opening the confirm only reads eligibility, nothing sleeps yet.
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ method: 'POST' }),
+    )
+    const confirm = screen.getByRole('button', { name: 'Sleep' })
+    await waitFor(() => expect(confirm).toBeEnabled())
+    await user.click(confirm)
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/databases/pg/sleep/now',
       expect.objectContaining({ method: 'POST' }),

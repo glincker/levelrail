@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import '../i18n'
+import '@/test/allI18n'
 import { PreviewReplayDialog } from './PreviewReplayDialog'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
