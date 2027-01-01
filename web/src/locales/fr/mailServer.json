@@ -409,16 +409,12 @@
     "details": "Détails",
     "hideDetails": "Masquer les détails",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS : pas encore contrôlé",
       "backup": "Sauvegarde {{when}}",
       "backupNone": "Aucune sauvegarde",
       "queue": "{{count}} en file"
     },
     "statsLabel": "La messagerie en un coup d'œil",
-    "backupOpen": "Ouvrir les sauvegardes",
-    "checkDns": "Contrôler le DNS",
-    "checkFailed": "Échec du contrôle DNS"
+    "backupOpen": "Ouvrir les sauvegardes"
   },
   "mbx": {
     "search": "Rechercher des boîtes aux lettres",

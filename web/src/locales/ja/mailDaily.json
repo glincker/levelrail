@@ -1,0 +1,53 @@
+{
+  "title": "今日のメール",
+  "path": "メッセージの経路",
+  "domains": "ドメインごとの DNS",
+  "showWhy": "理由を表示",
+  "verdict": {
+    "down": "メールサーバーが動作していません",
+    "unknown": "キューの状態を取得できません",
+    "stuck": "キューで滞留中: {{total}}",
+    "blocked": "送信ポート 25 がブロックされています",
+    "clear": "キューに滞留中のメールはありません"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "送信ポート 25",
+    "certificate": "証明書",
+    "inbox": "受信トレイ"
+  },
+  "state": {
+    "ok": "正常",
+    "bad": "修正が必要",
+    "unknown": "未確認"
+  },
+  "fix": {
+    "dns": "DNS を修正",
+    "port25": "今すぐ確認",
+    "checking": "確認中",
+    "certificate": "証明書を修正",
+    "inbox": "メールボックスを追加"
+  },
+  "dns": {
+    "checking": "確認中",
+    "ok": "DNS 正常",
+    "problems": "問題: {{total}}",
+    "unknown": "未確認",
+    "open": "開く",
+    "openFor": "{{domain}} の DNS を開く",
+    "recheck": "再確認",
+    "recheckFor": "{{domain}} の DNS を再確認",
+    "more": "その他のドメイン: {{total}}"
+  },
+  "test": {
+    "to": "テスト送信先",
+    "placeholder": "you@example.com",
+    "send": "テスト送信",
+    "setUp": "テストを送るにはプラットフォームメールを設定してください",
+    "needsRoot": "テストを送信できるのは root ユーザーのみです",
+    "invalid": "完全なメールアドレスを入力してください",
+    "failed": "テストを送信できませんでした",
+    "lastOk": "前回のテストは {{to}} に届きました",
+    "lastFail": "前回の {{to}} へのテストは失敗しました: {{message}}"
+  }
+}

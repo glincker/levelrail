@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { MailSelect } from './mailPanelUi'
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -222,18 +222,13 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
             placeholder={t('mbx.add.hint')}
           />
           {choices.length > 1 ? (
-            <NativeSelect
+            <MailSelect
               aria-label={t('mbx.add.domainLabel')}
               className="min-w-40"
               value={chosen}
-              onChange={(e) => setDomain(e.target.value)}
-            >
-              {choices.map((d) => (
-                <option key={d} value={d}>
-                  @{d}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setDomain}
+              options={choices.map((d) => ({ value: d, label: `@${d}` }))}
+            />
           ) : (
             <Badge
               variant="muted"
@@ -245,19 +240,16 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
             </Badge>
           )}
           {manyUsers ? (
-            <NativeSelect
+            <MailSelect
               aria-label={t('mbx.add.user')}
               className="w-40"
               value={linked}
-              onChange={(e) => setLinked(e.target.value)}
-            >
-              <option value="">{t('mailboxes.form.noUser')}</option>
-              {users?.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.email}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setLinked}
+              options={[
+                { value: '', label: t('mailboxes.form.noUser') },
+                ...(users ?? []).map((u) => ({ value: u.id, label: u.email })),
+              ]}
+            />
           ) : null}
           <span className="ml-auto flex items-center gap-1" title={writeWhy}>
             <Button
@@ -330,16 +322,15 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                 onChange={(e) => setQ(e.target.value)}
               />
             </div>
-            <NativeSelect
+            <MailSelect
               aria-label={t('mbx.filter')}
-
               value={filter}
-              onChange={(e) => setFilter(e.target.value as Filter)}
-            >
-              <option value="all">{t('mbx.all')}</option>
-              <option value="active">{t('mbx.active')}</option>
-              <option value="suspended">{t('mbx.suspended')}</option>
-            </NativeSelect>
+              onChange={(v) => setFilter(v as Filter)}
+              options={(['all', 'active', 'suspended'] as const).map((v) => ({
+                value: v,
+                label: t(`mbx.${v}`),
+              }))}
+            />
           </div>
           {shown.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">

@@ -19,9 +19,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { cn } from '@/lib/utils'
-import type { MailCheckReport } from '@/queries/mailDns'
+import { mailDnsCheckOptions, type MailCheckReport } from '@/queries/mailDns'
 import { isMailUp, useMailStatus } from '@/queries/mailStatus'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
@@ -31,6 +31,7 @@ import {
 } from '../../queries/mailMailboxes'
 import { teamListQueryOptions } from '../../queries/teams'
 import { MailBackupLine } from './MailBackupLine'
+import { MailDailyPanel } from './MailDailyPanel'
 import { MailDemoBadge } from './MailDemoBadge'
 import { MailDnsPanel } from './MailDnsPanel'
 import { MailDomainClaim } from './MailDomainClaim'
@@ -77,6 +78,8 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
   const domainsQ = useMailDomains(up)
   const domains = domainsQ.data ?? []
   const teams = useQuery(teamListQueryOptions()).data
+  const queryClient = useQueryClient()
+  const [details, setDetails] = useState(false)
   const queueQ = useMailQueue(up)
   const queued =
     queueQ.isError && isHiddenQueueError(queueQ.error)
@@ -216,6 +219,24 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
             <Skeleton aria-label={t('shell.skeleton')} className="h-6 w-48" />
           )}
         </div>
+        {status?.installed ? (
+          <MailDailyPanel
+            status={status}
+            domains={domains}
+            onDomain={(r) => {
+              setDomain(r.domain)
+              setReport(r)
+              setTab('domains')
+            }}
+            onQueue={() => setQueueOpen(true)}
+            onCertificate={() => {
+              setDetails(true)
+              setTab('overview')
+            }}
+            onAddMailbox={startAdd}
+            onSettings={() => setSettings(true)}
+          />
+        ) : null}
         <Tabs
           value={active}
           onValueChange={(v) => setTab(parseMailTab(v) ?? 'overview')}
@@ -233,7 +254,8 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
             status={status}
             report={report}
             domain={domain}
-            onReport={setReport}
+            details={details}
+            onDetails={setDetails}
             onPreview={() => {
               setPreviewToken((n) => n + 1)
               setTab('domains')
@@ -282,7 +304,15 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
             ) : null}
             <MailDnsPanel
               report={report}
-              onReport={setReport}
+              onReport={(r) => {
+                setReport(r)
+                if (r) {
+                  queryClient.setQueryData(
+                    mailDnsCheckOptions(r.domain).queryKey,
+                    { ...r, items: r.items ?? [] },
+                  )
+                }
+              }}
               onDomain={setDomain}
               defaults={status}
               demo={!!status?.demo}

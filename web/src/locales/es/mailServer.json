@@ -408,16 +408,12 @@
     "details": "Detalles",
     "hideDetails": "Ocultar detalles",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: aún sin comprobar",
       "backup": "Respaldo {{when}}",
       "backupNone": "Aún no hay respaldo",
       "queue": "{{count}} en cola"
     },
     "statsLabel": "El correo de un vistazo",
-    "backupOpen": "Abrir respaldos",
-    "checkDns": "Comprobar DNS",
-    "checkFailed": "La comprobación de DNS falló"
+    "backupOpen": "Abrir respaldos"
   },
   "mbx": {
     "search": "Buscar buzones",

@@ -110,6 +110,7 @@ export const NAMESPACES = [
   'fleetMap',
   'projectWall',
   'mailServer',
+  'mailDaily',
   'mailDelivery',
   'mailCertRenewal',
   'dnsSetup',

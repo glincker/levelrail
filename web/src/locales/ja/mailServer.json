@@ -407,16 +407,12 @@
     "details": "詳細",
     "hideDetails": "詳細を隠す",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: まだチェックされていません",
       "backup": "バックアップ {{when}}",
       "backupNone": "バックアップはまだありません",
       "queue": "{{count}} 件が待機中"
     },
     "statsLabel": "メールの概要",
-    "backupOpen": "バックアップを開く",
-    "checkDns": "DNSをチェック",
-    "checkFailed": "DNSのチェックに失敗しました"
+    "backupOpen": "バックアップを開く"
   },
   "mbx": {
     "search": "メールボックスを検索",

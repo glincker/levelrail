@@ -113,7 +113,7 @@ export interface MailDropPlan {
 const FOLLOW_EVERY_MS = 10_000
 
 /** followed is the ids of the last retry; the queue is read again until each has an outcome. */
-export function useMailDelivery(followed: number[]) {
+export function useMailDelivery(followed: number[], enabled = true) {
   const ids = followed.join(',')
   return useQuery({
     queryKey: ['mail', 'delivery', ids],
@@ -124,6 +124,7 @@ export function useMailDelivery(followed: number[]) {
         undefined,
         signal,
       ),
+    enabled,
     placeholderData: keepPreviousData,
     refetchInterval: (query) => {
       const f = query.state.data?.follow

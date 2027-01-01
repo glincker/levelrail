@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/mailServer.json'
+import dailyEn from '../../locales/en/mailDaily.json'
 import dnsEn from '../../locales/en/dnsSetup.json'
 import { MailPage } from './MailPage'
 
@@ -35,7 +36,9 @@ vi.mock('@/components/shell/PageTemplate', () => ({
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  resources: { en: { mailServer: en, dnsSetup: dnsEn } },
+  resources: {
+    en: { mailServer: en, dnsSetup: dnsEn, mailDaily: dailyEn },
+  },
   defaultNS: 'mailServer',
   interpolation: { escapeValue: false },
 })

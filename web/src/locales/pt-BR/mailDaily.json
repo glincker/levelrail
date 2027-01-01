@@ -1,0 +1,53 @@
+{
+  "title": "E-mail hoje",
+  "path": "Caminho de uma mensagem",
+  "domains": "DNS por domínio",
+  "showWhy": "Ver o motivo",
+  "verdict": {
+    "down": "O servidor de e-mail não está em execução",
+    "unknown": "Estado da fila indisponível",
+    "stuck": "Presas na fila: {{total}}",
+    "blocked": "A porta 25 de saída está bloqueada",
+    "clear": "Nenhum e-mail preso na fila"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "Porta 25 de saída",
+    "certificate": "Certificado",
+    "inbox": "Caixa de entrada"
+  },
+  "state": {
+    "ok": "Funcionando",
+    "bad": "Precisa de correção",
+    "unknown": "Não verificado"
+  },
+  "fix": {
+    "dns": "Corrigir DNS",
+    "port25": "Verificar agora",
+    "checking": "Verificando",
+    "certificate": "Corrigir certificado",
+    "inbox": "Adicionar caixa postal"
+  },
+  "dns": {
+    "checking": "Verificando",
+    "ok": "DNS ok",
+    "problems": "Problemas: {{total}}",
+    "unknown": "Não verificado",
+    "open": "Abrir",
+    "openFor": "Abrir DNS de {{domain}}",
+    "recheck": "Verificar de novo",
+    "recheckFor": "Verificar de novo o DNS de {{domain}}",
+    "more": "Mais domínios: {{total}}"
+  },
+  "test": {
+    "to": "Enviar um teste para",
+    "placeholder": "you@example.com",
+    "send": "Enviar teste",
+    "setUp": "Configure o e-mail da plataforma para enviar um teste",
+    "needsRoot": "Somente um usuário root pode enviar um teste",
+    "invalid": "Informe um endereço de e-mail completo",
+    "failed": "Não foi possível enviar o teste",
+    "lastOk": "O último teste chegou a {{to}}",
+    "lastFail": "O último teste para {{to}} falhou: {{message}}"
+  }
+}

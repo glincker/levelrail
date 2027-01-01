@@ -410,16 +410,12 @@
     "details": "Подробности",
     "hideDetails": "Скрыть подробности",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: ещё не проверен",
       "backup": "Копия {{when}}",
       "backupNone": "Копий пока нет",
       "queue": "В очереди: {{count}}"
     },
     "statsLabel": "Почта вкратце",
-    "backupOpen": "Открыть резервные копии",
-    "checkDns": "Проверить DNS",
-    "checkFailed": "Проверка DNS не удалась"
+    "backupOpen": "Открыть резервные копии"
   },
   "mbx": {
     "search": "Поиск ящиков",

@@ -1,6 +1,41 @@
 import type { ReactNode } from 'react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-/** Native select styled like Input; keeps the compact forms keyboard friendly. */
+export function MailSelect({
+  value,
+  onChange,
+  options,
+  ...trigger
+}: {
+  value: string
+  onChange: (value: string) => void
+  options: readonly { value: string; label: string }[]
+  id?: string
+  className?: string
+  'aria-label'?: string
+}) {
+  return (
+    <Select value={value} onValueChange={(v) => onChange(String(v ?? ''))}>
+      <SelectTrigger {...trigger}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
 /** Wraps a control so a disabled state still explains itself on hover. */
 export function Reason({
   why,

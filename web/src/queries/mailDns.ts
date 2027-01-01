@@ -1,7 +1,7 @@
 // Mail DNS helper (internal/api/mail_dns.go): dry-run plan, hash-pinned apply
 // and a live check. Mirrors internal/mailrecords wire shapes.
 
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { readSignal } from '../lib/apiRequest'
 
@@ -112,6 +112,22 @@ export function checkMailDns(spec: MailDnsSpec): Promise<MailCheckReport> {
   if (!spec.preset && spec.mail_host) q.set('mail_host', spec.mail_host)
   return send<MailCheckReport>(`/api/v1/mail/dns/check?${q.toString()}`)
 }
+
+// One live check per domain, shared between the daily panel and the checklist.
+export const mailDnsCheckOptions = (domain: string) =>
+  queryOptions({
+    queryKey: ['mail', 'dns-check', domain] as const,
+    queryFn: async () => {
+      const r = await checkMailDns({ domain })
+      return { ...r, domain, items: r.items ?? [] }
+    },
+    enabled: domain !== '',
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
+
+export const useMailDnsChecks = (domains: string[]) =>
+  useQueries({ queries: domains.map(mailDnsCheckOptions) })
 
 export interface MailDnsApplied {
   domain: string

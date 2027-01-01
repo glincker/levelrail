@@ -408,16 +408,12 @@
     "details": "Details",
     "hideDetails": "Hide details",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: Not checked yet",
       "backup": "Backup {{when}}",
       "backupNone": "No backup yet",
       "queue": "{{count}} queued"
     },
     "statsLabel": "Mail at a glance",
-    "backupOpen": "Open backups",
-    "checkDns": "Check DNS",
-    "checkFailed": "DNS check failed"
+    "backupOpen": "Open backups"
   },
   "mbx": {
     "search": "Search mailboxes",

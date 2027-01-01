@@ -407,16 +407,12 @@
     "details": "详情",
     "hideDetails": "隐藏详情",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS:尚未检查",
       "backup": "备份 {{when}}",
       "backupNone": "尚无备份",
       "queue": "{{count}} 封排队中"
     },
     "statsLabel": "邮件概览",
-    "backupOpen": "打开备份",
-    "checkDns": "检查 DNS",
-    "checkFailed": "DNS 检查失败"
+    "backupOpen": "打开备份"
   },
   "mbx": {
     "search": "搜索邮箱",

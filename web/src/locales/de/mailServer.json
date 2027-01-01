@@ -408,16 +408,12 @@
     "details": "Details",
     "hideDetails": "Details ausblenden",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: Noch nicht geprüft",
       "backup": "Backup {{when}}",
       "backupNone": "Noch kein Backup",
       "queue": "{{count}} in der Warteschlange"
     },
     "statsLabel": "Mail im Überblick",
-    "backupOpen": "Backups öffnen",
-    "checkDns": "DNS prüfen",
-    "checkFailed": "DNS-Prüfung fehlgeschlagen"
+    "backupOpen": "Backups öffnen"
   },
   "mbx": {
     "search": "Postfächer suchen",

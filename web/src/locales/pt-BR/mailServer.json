@@ -409,16 +409,12 @@
     "details": "Detalhes",
     "hideDetails": "Ocultar detalhes",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: ainda não verificado",
       "backup": "Backup {{when}}",
       "backupNone": "Nenhum backup ainda",
       "queue": "{{count}} na fila"
     },
     "statsLabel": "E-mail em resumo",
-    "backupOpen": "Abrir backups",
-    "checkDns": "Verificar DNS",
-    "checkFailed": "A verificação de DNS falhou"
+    "backupOpen": "Abrir backups"
   },
   "mbx": {
     "search": "Buscar caixas de correio",

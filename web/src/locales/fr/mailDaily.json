@@ -1,0 +1,53 @@
+{
+  "title": "E-mail aujourd’hui",
+  "path": "Trajet d’un message",
+  "domains": "DNS par domaine",
+  "showWhy": "Voir pourquoi",
+  "verdict": {
+    "down": "Le serveur de messagerie ne fonctionne pas",
+    "unknown": "État de la file indisponible",
+    "stuck": "Bloqués dans la file : {{total}}",
+    "blocked": "Le port 25 sortant est bloqué",
+    "clear": "Aucun e-mail bloqué dans la file"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "Port 25 sortant",
+    "certificate": "Certificat",
+    "inbox": "Boîte de réception"
+  },
+  "state": {
+    "ok": "Fonctionne",
+    "bad": "À corriger",
+    "unknown": "Non vérifié"
+  },
+  "fix": {
+    "dns": "Corriger le DNS",
+    "port25": "Vérifier maintenant",
+    "checking": "Vérification",
+    "certificate": "Corriger le certificat",
+    "inbox": "Ajouter une boîte"
+  },
+  "dns": {
+    "checking": "Vérification",
+    "ok": "DNS correct",
+    "problems": "Problèmes : {{total}}",
+    "unknown": "Non vérifié",
+    "open": "Ouvrir",
+    "openFor": "Ouvrir le DNS de {{domain}}",
+    "recheck": "Revérifier",
+    "recheckFor": "Revérifier le DNS de {{domain}}",
+    "more": "Autres domaines : {{total}}"
+  },
+  "test": {
+    "to": "Envoyer un test à",
+    "placeholder": "you@example.com",
+    "send": "Envoyer le test",
+    "setUp": "Configurez l’e-mail de la plateforme pour envoyer un test",
+    "needsRoot": "Seul un utilisateur root peut envoyer un test",
+    "invalid": "Saisissez une adresse e-mail complète",
+    "failed": "Le test n’a pas pu être envoyé",
+    "lastOk": "Le dernier test a atteint {{to}}",
+    "lastFail": "Le dernier test vers {{to}} a échoué : {{message}}"
+  }
+}
