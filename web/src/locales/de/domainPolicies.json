@@ -143,7 +143,9 @@
   "forwarders": {
     "title": "Pfadweiterleitungen",
     "help": "Die erste passende Regel gewinnt. Anfragen, auf die keine Regel passt, gehen an {{app}}.",
+    "helpDirect": "Die erste passende Regel gewinnt. Anfragen, auf die keine Regel passt, gehen an das Ziel der Route.",
     "empty": "Keine Weiterleitungen. Jede Anfrage geht an die App dieser Domain.",
+    "emptyDirect": "Keine Pfadregeln. Jede Anfrage geht an das Ziel der Route.",
     "ruleLabel": "Weiterleitung {{n}}",
     "matchKind": "Übereinstimmung",
     "prefix": "Pfadpräfix",

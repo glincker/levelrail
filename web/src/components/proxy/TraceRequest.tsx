@@ -195,7 +195,7 @@ function TracePath({ state }: { state: ReturnType<typeof useTrace> }) {
   const { trace, preview, destination } = state
   if (!trace) return null
   const { row } = trace
-  const app = row?.type === 'app'
+  const app = state.previewed
 
   return (
     <div className="space-y-2">

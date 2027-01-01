@@ -143,7 +143,9 @@
   "forwarders": {
     "title": "Path forwarders",
     "help": "The first matching rule wins. Requests no rule matches go to {{app}}.",
+    "helpDirect": "The first matching rule wins. Requests no rule matches go to the route target.",
     "empty": "No forwarders. Every request goes to this domain's app.",
+    "emptyDirect": "No path rules. Every request goes to the route target.",
     "ruleLabel": "Forwarder {{n}}",
     "matchKind": "Match",
     "prefix": "Path prefix",

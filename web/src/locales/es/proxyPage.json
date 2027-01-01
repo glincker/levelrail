@@ -115,6 +115,7 @@
       "test": "Trazar una petición",
       "check": "Diagnosticar",
       "edit": "Editar",
+      "paths": "Reglas de ruta",
       "logs": "Ver peticiones",
       "retry": "Reintentar certificado",
       "renew": "Renovar certificado",

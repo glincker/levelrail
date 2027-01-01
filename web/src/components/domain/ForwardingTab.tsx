@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { useAppListOptional } from '../../queries/apps'
 import { ForwarderEditor } from './ForwarderEditor'
 import { PreviewControls } from './PreviewControls'
@@ -25,13 +26,16 @@ export function ForwardingTab({
   const ed = usePolicyEditor(app, domain, 'forwarders', saved)
   const { data: apps } = useAppListOptional()
   const appNames = (apps ?? []).map((a) => a.name)
+  const direct = app === STANDALONE_SCOPE
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="space-y-4">
         <Section
           title={t('forwarders.title')}
-          description={t('forwarders.help', { app })}
+          description={
+            direct ? t('forwarders.helpDirect') : t('forwarders.help', { app })
+          }
         >
           <ForwarderEditor
             rules={ed.draft.rules}
@@ -39,6 +43,7 @@ export function ForwardingTab({
             onChange={(rules) => ed.setDraft({ rules })}
             errors={ed.errors}
             apps={appNames}
+            direct={direct}
             max={policies.limits.max_forwarders}
             maxValueLen={policies.limits.max_regex_len}
           />

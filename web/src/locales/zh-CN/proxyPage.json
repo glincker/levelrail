@@ -115,6 +115,7 @@
       "test": "追踪请求",
       "check": "诊断",
       "edit": "编辑",
+      "paths": "路径规则",
       "logs": "查看请求",
       "retry": "重试证书",
       "renew": "续期证书",
@@ -287,7 +288,7 @@
       },
       "noUpstream": {
         "title": "暂无配置",
-        "body": "在 {{proxy}} 拥有可访问本服务器的地址之前，Levelrail 无法生成其配置。服务器返回："
+        "body": "在 {{proxy}} 拥有可访问本服务器的地址之前，Levelrail 无法生成 {{proxy}} 配置。服务器返回："
       },
       "proxyAddress": "你的 {{proxy}} 地址",
       "proxyAddressHint": "此服务器访问它所用的主机或主机:端口。默认端口为 443。",

@@ -1,5 +1,6 @@
 // State lives above the map so the picture and the step list stay in step.
 import { useState } from 'react'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { usePolicyPreview } from '../../queries/domainPolicies'
 import {
   matchRoute,
@@ -19,7 +20,13 @@ export interface Trace {
 export function useTrace(rows: RouteRow[]) {
   const [trace, setTrace] = useState<Trace | null>(null)
   const row = trace?.row ?? null
-  const app = row?.type === 'app' ? row.app : ''
+  // Direct routes have path rules too, under the standalone scope.
+  const app =
+    row?.type === 'standalone'
+      ? STANDALONE_SCOPE
+      : row?.type === 'app'
+        ? row.app
+        : ''
   const preview = usePolicyPreview(
     app,
     row?.domain ?? '',
@@ -28,7 +35,7 @@ export function useTrace(rows: RouteRow[]) {
       : null,
   )
   let destination: TraceDestination | null = null
-  if (row && row.type !== 'app') {
+  if (row && !app) {
     destination = { kind: 'target', id: targetId(row), label: row.target }
   } else if (row && preview.data && !preview.isPlaceholderData) {
     destination = traceDestination(preview.data.steps, row)
@@ -36,6 +43,7 @@ export function useTrace(rows: RouteRow[]) {
   return {
     trace,
     preview,
+    previewed: Boolean(app),
     destination,
     run: (host: string, path: string, method: string) =>
       setTrace({ row: matchRoute(rows, host), host, path, method }),

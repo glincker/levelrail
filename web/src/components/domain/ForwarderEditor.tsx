@@ -25,6 +25,7 @@ export function ForwarderEditor({
   max,
   maxValueLen = 0,
   target,
+  direct = false,
 }: {
   rules: Forwarder[]
   onChange: (rules: Forwarder[]) => void
@@ -34,6 +35,8 @@ export function ForwarderEditor({
   maxValueLen?: number
   // Set where a rule's external target can be tried before saving.
   target?: { app: string; domain: string }
+  // A direct route has no app behind it, only its target.
+  direct?: boolean
 }) {
   const { t } = useTranslation('domainPolicies')
   const update = (i: number, patch: Partial<Forwarder>) =>
@@ -42,7 +45,9 @@ export function ForwarderEditor({
   return (
     <div className="space-y-2">
       {rules.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('forwarders.empty')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(direct ? 'forwarders.emptyDirect' : 'forwarders.empty')}
+        </p>
       ) : null}
       <ol className="space-y-2">
         {rules.map((r, i) => (

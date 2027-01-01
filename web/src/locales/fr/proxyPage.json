@@ -51,7 +51,7 @@
     "try": "Essayer",
     "request": "Requête",
     "matched": "Domaine correspondant",
-    "copy": "La même trace en ligne de commande",
+    "copy": "La même trace avec la CLI",
     "state": {
       "pass": "Passe",
       "guard": "Peut bloquer",
@@ -115,6 +115,7 @@
       "test": "Tracer une requête",
       "check": "Diagnostiquer",
       "edit": "Modifier",
+      "paths": "Règles de chemin",
       "logs": "Voir les requêtes",
       "retry": "Réessayer le certificat",
       "renew": "Renouveler le certificat",

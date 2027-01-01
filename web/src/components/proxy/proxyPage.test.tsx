@@ -13,6 +13,12 @@ import { ProxyPageView } from './ProxyPageView'
 import type { RouteRow } from './proxyModel'
 import { traceCommand } from './routeCommands'
 
+const navigate = vi.hoisted(() => vi.fn())
+vi.mock('@tanstack/react-router', async (original) => ({
+  ...(await original<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => navigate,
+}))
+
 const net = {
   domain: 'app.example.com',
   app: 'web',
@@ -77,6 +83,72 @@ describe('ProxyPageView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Trace' }))
     expect(await screen.findByText('Lands on')).toBeTruthy()
     expect(screen.getByText('docs.test')).toBeTruthy()
+  })
+
+  it('traces a direct route through its path forwarders', async () => {
+    stub({
+      'GET /api/v1/network/proxy': () => jsonResponse({ domains: [] }),
+      'GET /api/v1/domains/standalone': () =>
+        jsonResponse([
+          {
+            domain: 'direct.example.com',
+            target: '127.0.0.1:19101',
+            target_kind: 'port',
+          },
+        ]),
+      'POST /api/v1/apps/_standalone/domains/direct.example.com/policies/preview':
+        () =>
+          jsonResponse({
+            steps: [
+              {
+                stage: 'forwarders',
+                outcome:
+                  'forwarder 1 (prefix /b): proxied to http://127.0.0.1:19102 as /b/',
+                final: true,
+              },
+            ],
+          }),
+    })
+    await mount()
+    fireEvent.change(await screen.findByLabelText('URL'), {
+      target: { value: 'https://direct.example.com/b/' },
+    })
+    await screen.findAllByText('direct.example.com')
+    fireEvent.click(screen.getByRole('button', { name: 'Trace' }))
+    expect(await screen.findByText('127.0.0.1:19102')).toBeVisible()
+    expect(screen.getByText(/forwarder 1 \(prefix \/b\)/)).toBeVisible()
+  })
+
+  it('offers path rules on a direct route and links to its route page', async () => {
+    stub({
+      'GET /api/v1/network/proxy': () => jsonResponse({ domains: [] }),
+      'GET /api/v1/domains/standalone': () =>
+        jsonResponse([
+          {
+            domain: 'direct.example.com',
+            target: '127.0.0.1:19101',
+            target_kind: 'port',
+          },
+        ]),
+    })
+    await mount()
+    const links = await screen.findAllByRole('link', {
+      name: 'direct.example.com',
+    })
+    expect(links[0]?.getAttribute('href')).toContain('app=_standalone')
+    fireEvent.click(
+      screen.getAllByRole('button', {
+        name: 'Actions for direct.example.com',
+      })[0] as HTMLElement,
+    )
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Path rules' }))
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/domains/$domain',
+        params: { domain: 'direct.example.com' },
+        search: { app: '_standalone', tab: 'forwarding' },
+      }),
+    )
   })
 
   it('traces a route from its example chip and offers the same trace as a command', async () => {
@@ -314,6 +386,30 @@ describe('ProxyPageView', () => {
         String(url).endsWith('/domains/standalone'),
       ),
     ).toHaveLength(0)
+  })
+
+  it('keeps Next off until the typed destination has been checked', async () => {
+    let answer: (r: Response) => void = () => {}
+    const fetch = withRecord()
+    const base = fetch.getMockImplementation()!
+    fetch.mockImplementation((...args) =>
+      String(args[0]).endsWith('/standalone/validate')
+        ? new Promise<Response>((resolve) => (answer = resolve))
+        : base(...args),
+    )
+    await mount()
+    const dialog = await fillAddRoute()
+    const next = within(dialog).getByRole('button', { name: 'Next' })
+    expect(next).toHaveProperty('disabled', true)
+    await within(dialog).findByText('Checking the destination...')
+    await waitFor(() =>
+      expect(
+        fetch.mock.calls.some(([u]) => String(u).endsWith('/validate')),
+      ).toBe(true),
+    )
+    answer(jsonResponse({ target_error: 'no such host', assessment: {} }))
+    await within(dialog).findByText('no such host')
+    expect(next).toHaveProperty('disabled', true)
   })
 
   it('holds a risky destination until it is confirmed', async () => {

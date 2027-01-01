@@ -143,7 +143,9 @@
   "forwarders": {
     "title": "Reenviadores de ruta",
     "help": "Gana la primera regla que coincida. Las solicitudes que ninguna regla captura van a {{app}}.",
+    "helpDirect": "Gana la primera regla que coincida. Las solicitudes que ninguna regla captura van al destino de la ruta.",
     "empty": "No hay reenviadores. Todas las solicitudes van a la aplicación de este dominio.",
+    "emptyDirect": "No hay reglas de ruta. Todas las solicitudes van al destino de la ruta.",
     "ruleLabel": "Reenviador {{n}}",
     "matchKind": "Coincidencia",
     "prefix": "Prefijo de ruta",

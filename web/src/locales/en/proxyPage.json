@@ -115,6 +115,7 @@
       "test": "Trace a request",
       "check": "Diagnose",
       "edit": "Edit",
+      "paths": "Path rules",
       "logs": "View requests",
       "retry": "Retry certificate",
       "renew": "Renew certificate",

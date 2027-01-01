@@ -1,7 +1,7 @@
 // The working area: every hostname with its target, certificate and health.
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { formatDate } from '@/lib/format'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import type { CertificateStatus } from '../../queries/certificates'
 import { needsAttention, type RouteRow } from './proxyModel'
 import type { RouteActionKind } from './routeActions'
@@ -21,6 +22,12 @@ const HEALTH_BADGE = {
   problem: 'destructive',
   unknown: 'muted',
 } as const
+
+// The domain page scope: direct routes live under the standalone pseudo app.
+function scopeOf(row: RouteRow): string {
+  if (row.type === 'app') return row.app
+  return row.type === 'standalone' ? STANDALONE_SCOPE : ''
+}
 
 const TLS_BADGE = {
   healthy: 'success',
@@ -48,6 +55,7 @@ export function RoutesSection({
   onAdd: () => void
 }) {
   const { t } = useTranslation('proxyPage')
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [onlyProblems, setOnlyProblems] = useState(false)
   const problems = rows.filter(needsAttention).length
@@ -68,7 +76,7 @@ export function RoutesSection({
           <Link
             to="/domains/$domain"
             params={{ domain: row.domain }}
-            search={{ app: row.type === 'app' ? row.app : '' }}
+            search={{ app: scopeOf(row) }}
             className="font-mono text-sm font-medium break-all hover:underline"
           >
             {row.domain}
@@ -149,6 +157,17 @@ export function RoutesSection({
       ...(row.type === 'dashboard'
         ? []
         : [item('edit', () => onAction('edit', row))]),
+      ...(row.type === 'standalone'
+        ? [
+            item('paths', () => {
+              void navigate({
+                to: '/domains/$domain',
+                params: { domain: row.domain },
+                search: { app: STANDALONE_SCOPE, tab: 'forwarding' },
+              })
+            }),
+          ]
+        : []),
       ...(row.type === 'app' ? [item('logs', () => onLogs(row))] : []),
       ...(fronted
         ? [item('retry', () => onAction('retry', row), { disabled: !isRoot })]

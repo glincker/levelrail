@@ -16,6 +16,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import {
   DEFAULT_ADVANCED,
   EMPTY_TARGET,
+  STANDALONE_SCOPE,
   buildStandaloneInput,
   targetString,
   type TargetDraft,
@@ -67,7 +68,10 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
   const canNext =
     step === 0
       ? Boolean(domain.trim()) && !domainError
-      : Boolean(target) && !result?.target_error
+      : // Wait for the check of what is typed, so a bad host is named here.
+        Boolean(target) &&
+        debouncedKey === key &&
+        (validation.isError || Boolean(result && !result.target_error))
 
   const save = () => {
     create.mutate(
@@ -128,7 +132,7 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
               <Link
                 to="/domains/$domain"
                 params={{ domain: saved.domain }}
-                search={{ app: '' }}
+                search={{ app: STANDALONE_SCOPE }}
               />
             }
           >
@@ -166,11 +170,13 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
           {step === 1 ? (
             <>
               <StandaloneTargetPicker draft={draft} onChange={setDraft} />
-              {result?.target_error ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {result.target_error}
-                </p>
-              ) : null}
+              <div aria-live="polite" className="text-sm">
+                {result?.target_error ? (
+                  <p className="text-destructive">{result.target_error}</p>
+                ) : target && !result && !validation.isError ? (
+                  <p className="text-muted-foreground">{t('add.checking')}</p>
+                ) : null}
+              </div>
             </>
           ) : null}
           {step === 2 ? (

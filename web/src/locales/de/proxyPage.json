@@ -115,6 +115,7 @@
       "test": "Anfrage verfolgen",
       "check": "Diagnose",
       "edit": "Bearbeiten",
+      "paths": "Pfadregeln",
       "logs": "Anfragen ansehen",
       "retry": "Zertifikat erneut anfordern",
       "renew": "Zertifikat erneuern",

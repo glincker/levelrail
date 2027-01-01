@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -13,6 +14,8 @@ import {
   DomainNotFoundError,
   domainDetailQueryOptions,
 } from '../../queries/domainDetail'
+import { useStandaloneDomains } from '../../queries/standaloneDomains'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import type { DomainDetail } from '../../types/domainDetail'
 import { DomainHeader } from './DomainHeader'
 import { HealthStrip, NeedsAttention } from './HealthStrip'
@@ -49,6 +52,43 @@ function TabBody({ tab, d }: Readonly<{ tab: DetailTab; d: DomainDetail }>) {
   )
 }
 
+// The aggregated read knows apps and zones only, so a direct route 404s here.
+function Missing({
+  hostname,
+  final,
+  onRetry,
+}: Readonly<{ hostname: string; final: boolean; onRetry?: () => void }>) {
+  const { t } = useTranslation(['domainDetail', 'common'])
+  const routes = useStandaloneDomains()
+  const host = hostname.toLowerCase()
+  if (routes.data?.some((r) => r.domain.toLowerCase() === host)) {
+    return (
+      <Navigate
+        to="/domains/$domain"
+        params={{ domain: hostname }}
+        search={{ app: STANDALONE_SCOPE }}
+        replace
+      />
+    )
+  }
+  if (!final) return <Pending label={t('loading')} />
+  return (
+    <div className="space-y-2 py-8 text-center">
+      <p className="text-sm font-medium">{t('notFound.title', { hostname })}</p>
+      {onRetry ? (
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          {t('common:actions.retry')}
+        </Button>
+      ) : null}
+      <div>
+        <Link to="/domains" className="text-sm text-muted-foreground underline">
+          {t('notFound.back')}
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 export default function DomainDetailPage({
   hostname,
   tab,
@@ -59,20 +99,22 @@ export default function DomainDetailPage({
   onTab?: (tab: DetailTab) => void
 }>) {
   const { t } = useTranslation('domainDetail')
-  const { data, error, isPending, refetch } = useQuery(
+  const { data, error, failureReason, isPending, refetch } = useQuery(
     domainDetailQueryOptions(hostname),
   )
 
-  if (error instanceof DomainNotFoundError && !error.pending) {
+  // A pending 404 that outlived its retries is final too, never a spinner.
+  const notFound =
+    error instanceof DomainNotFoundError && (!error.pending || !data)
+  const retrying = !data && failureReason instanceof DomainNotFoundError
+  if (notFound || retrying) {
+    const pending = error instanceof DomainNotFoundError && error.pending
     return (
-      <div className="space-y-2 py-8 text-center">
-        <p className="text-sm font-medium">
-          {t('notFound.title', { hostname })}
-        </p>
-        <Link to="/domains" className="text-sm text-muted-foreground underline">
-          {t('notFound.back')}
-        </Link>
-      </div>
+      <Missing
+        hostname={hostname}
+        final={notFound}
+        onRetry={pending ? () => void refetch() : undefined}
+      />
     )
   }
   if (error && !(error instanceof DomainNotFoundError)) {

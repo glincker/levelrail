@@ -100,6 +100,24 @@ describe('ForwarderEditor', () => {
   })
 })
 
+describe('ForwarderEditor on a direct route', () => {
+  it('says unmatched requests go to the route target, not an app', () => {
+    renderWithProviders(
+      <ForwarderEditor
+        rules={[]}
+        onChange={() => {}}
+        errors={{}}
+        apps={[]}
+        max={5}
+        direct
+      />,
+    )
+    expect(
+      screen.getByText(/Every request goes to the route target/),
+    ).toBeInTheDocument()
+  })
+})
+
 describe('ForwarderEditor header conditions', () => {
   it('adds a header condition and flags a bad name', async () => {
     const user = userEvent.setup()

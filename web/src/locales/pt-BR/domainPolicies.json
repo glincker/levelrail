@@ -144,7 +144,9 @@
   "forwarders": {
     "title": "Encaminhadores de caminho",
     "help": "A primeira regra que corresponder vence. As requisições que nenhuma regra captura vão para {{app}}.",
+    "helpDirect": "A primeira regra que corresponder vence. As requisições que nenhuma regra captura vão para o destino da rota.",
     "empty": "Nenhum encaminhador. Toda requisição vai para o app deste domínio.",
+    "emptyDirect": "Nenhuma regra de caminho. Toda requisição vai para o destino da rota.",
     "ruleLabel": "Encaminhador {{n}}",
     "matchKind": "Correspondência",
     "prefix": "Prefixo de caminho",
