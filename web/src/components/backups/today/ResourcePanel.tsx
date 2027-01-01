@@ -13,6 +13,7 @@ import type { CoverageRow, CoverageTarget } from '../../../types/backupCoverage'
 import { rowLabel } from '../coverageHelpers'
 import { CoverageRowActions } from '../CoverageRowActions'
 import { DayStrip } from './DayStrip'
+import { RecentRuns } from './RecentRuns'
 import { ResourceLogo } from './ResourceLogo'
 import { STATUS_VARIANT } from './statusLook'
 import { resourceStatus } from './todayModel'
@@ -108,6 +109,7 @@ export default function ResourcePanel({
               ))}
             </ul>
           ) : null}
+          <RecentRuns row={row} />
           <CoverageRowActions
             row={row}
             targets={targets}

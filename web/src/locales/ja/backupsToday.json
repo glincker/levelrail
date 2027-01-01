@@ -83,6 +83,43 @@
     "encrypted": "暗号化済み",
     "backups": "保持中のバックアップ",
     "places": "コピー先",
-    "openPage": "リソースのページを開く"
+    "openPage": "リソースのページを開く",
+    "recent": "最近の実行",
+    "run": {
+      "succeeded": "完了",
+      "failed": "失敗",
+      "running": "実行中",
+      "canceled": "キャンセル"
+    }
+  },
+  "restore": {
+    "open": "復元",
+    "title": "データを復元",
+    "what": "何を元に戻しますか？",
+    "search": "リソースを検索",
+    "nothing": "復元できる成功したバックアップはまだありません。",
+    "change": "変更",
+    "when": "復元する時点",
+    "goal": "どうしますか？",
+    "goals": {
+      "copy": "新しいコピー",
+      "table": "テーブル1つ",
+      "elsewhere": "別のアプリやサーバー",
+      "replace": "置き換える"
+    },
+    "goalHint": {
+      "copy": "安全: 元のデータはそのまま残ります",
+      "table": "テーブルを1つだけ戻します",
+      "elsewhere": "別の場所に復元します",
+      "replace": "現在のデータを上書きします"
+    },
+    "overwrites": "{{name}} の現在のデータは {{date}} のコピーで上書きされます。",
+    "keeps": "{{name}} はそのまま残ります。{{date}} のコピーは別に復元されます。",
+    "size": "バックアップのサイズ: {{size}}"
+  },
+  "bulk": {
+    "backUp": "{{count}} 件を今すぐバックアップ",
+    "started": "開始したバックアップ: {{count}}",
+    "failed": "開始できませんでした: {{names}}"
   }
 }

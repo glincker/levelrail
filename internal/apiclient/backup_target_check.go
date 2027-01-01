@@ -17,6 +17,8 @@ type BackupTargetCheck struct {
 	Steps     []BackupTargetCheckStep `json:"steps"`
 	Fields    map[string]string       `json:"fields,omitempty"`
 	Message   string                  `json:"message,omitempty"`
+	Code      string                  `json:"code,omitempty"`
+	Setting   string                  `json:"setting,omitempty"`
 	LatencyMs int64                   `json:"latency_ms"`
 }
 

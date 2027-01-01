@@ -117,4 +117,9 @@ export function nextActions(
   return out
 }
 
+/** canBackUpNow is true when a resource is scheduled somewhere and can run on demand. */
+export function canBackUpNow(row: CoverageRow): boolean {
+  return !row.scratch && row.primary_action !== 'protect' && !!row.target_id
+}
+
 // ref: feb41a29dadb

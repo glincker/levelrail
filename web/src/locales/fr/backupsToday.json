@@ -83,6 +83,43 @@
     "encrypted": "Chiffré",
     "backups": "Sauvegardes conservées",
     "places": "Emplacements",
-    "openPage": "Ouvrir la page de la ressource"
+    "openPage": "Ouvrir la page de la ressource",
+    "recent": "Exécutions récentes",
+    "run": {
+      "succeeded": "Terminée",
+      "failed": "Échec",
+      "running": "En cours",
+      "canceled": "Annulée"
+    }
+  },
+  "restore": {
+    "open": "Restaurer",
+    "title": "Restaurer des données",
+    "what": "Que voulez-vous récupérer ?",
+    "search": "Rechercher des ressources",
+    "nothing": "Aucune sauvegarde réussie à restaurer pour le moment.",
+    "change": "Modifier",
+    "when": "Restaurer à la date du",
+    "goal": "Que doit-il se passer ?",
+    "goals": {
+      "copy": "Nouvelle copie",
+      "table": "Une table",
+      "elsewhere": "Autre application ou serveur",
+      "replace": "Remplacer"
+    },
+    "goalHint": {
+      "copy": "Sûr : l'original reste intact",
+      "table": "Récupérer une seule table",
+      "elsewhere": "Restaurer ailleurs",
+      "replace": "Écraser les données actuelles"
+    },
+    "overwrites": "Les données actuelles de {{name}} seront écrasées par la copie du {{date}}.",
+    "keeps": "{{name}} reste intact. La copie du {{date}} est restaurée à côté.",
+    "size": "Taille de la sauvegarde : {{size}}"
+  },
+  "bulk": {
+    "backUp": "Sauvegarder {{count}} maintenant",
+    "started": "Sauvegardes lancées : {{count}}",
+    "failed": "Impossible de lancer : {{names}}"
   }
 }

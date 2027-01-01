@@ -14,6 +14,9 @@ export interface BackupTargetCheckReport {
   // Wire field name to a fixed server sentence about that field.
   fields?: Record<string, string>
   message?: string
+  // Stable name of the failure; setting is the one address_private asks to turn on.
+  code?: string
+  setting?: string
   latency_ms: number
 }
 

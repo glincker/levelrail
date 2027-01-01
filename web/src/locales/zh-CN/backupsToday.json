@@ -83,6 +83,43 @@
     "encrypted": "已加密",
     "backups": "保留的备份",
     "places": "副本位置",
-    "openPage": "打开资源页面"
+    "openPage": "打开资源页面",
+    "recent": "最近运行",
+    "run": {
+      "succeeded": "完成",
+      "failed": "失败",
+      "running": "运行中",
+      "canceled": "已取消"
+    }
+  },
+  "restore": {
+    "open": "恢复",
+    "title": "恢复数据",
+    "what": "要找回什么？",
+    "search": "搜索资源",
+    "nothing": "还没有可用于恢复的成功备份。",
+    "change": "更换",
+    "when": "恢复到时间点",
+    "goal": "要怎么处理？",
+    "goals": {
+      "copy": "新副本",
+      "table": "单个表",
+      "elsewhere": "其他应用或服务器",
+      "replace": "替换"
+    },
+    "goalHint": {
+      "copy": "安全：原数据保持不变",
+      "table": "只找回一个表",
+      "elsewhere": "恢复到其他位置",
+      "replace": "覆盖现有数据"
+    },
+    "overwrites": "此操作将用 {{date}} 的副本覆盖 {{name}} 的现有数据。",
+    "keeps": "{{name}} 保持不变。{{date}} 的副本会恢复到旁边。",
+    "size": "备份大小：{{size}}"
+  },
+  "bulk": {
+    "backUp": "立即备份 {{count}} 项",
+    "started": "已开始备份:{{count}}",
+    "failed": "无法开始:{{names}}"
   }
 }

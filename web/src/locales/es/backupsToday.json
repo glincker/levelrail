@@ -83,6 +83,43 @@
     "encrypted": "Cifrado",
     "backups": "Copias guardadas",
     "places": "Ubicaciones",
-    "openPage": "Abrir la página del recurso"
+    "openPage": "Abrir la página del recurso",
+    "recent": "Ejecuciones recientes",
+    "run": {
+      "succeeded": "Listo",
+      "failed": "Fallida",
+      "running": "En curso",
+      "canceled": "Cancelada"
+    }
+  },
+  "restore": {
+    "open": "Restaurar",
+    "title": "Restaurar datos",
+    "what": "¿Qué quieres recuperar?",
+    "search": "Buscar recursos",
+    "nothing": "Todavía no hay ninguna copia correcta para restaurar.",
+    "change": "Cambiar",
+    "when": "Restaurar a fecha de",
+    "goal": "¿Qué debe ocurrir?",
+    "goals": {
+      "copy": "Copia nueva",
+      "table": "Una tabla",
+      "elsewhere": "Otra app o servidor",
+      "replace": "Reemplazar"
+    },
+    "goalHint": {
+      "copy": "Seguro: el original no cambia",
+      "table": "Recuperar una sola tabla",
+      "elsewhere": "Restaurar en otro sitio",
+      "replace": "Sobrescribir lo que hay ahora"
+    },
+    "overwrites": "Esto sobrescribe los datos actuales de {{name}} con la copia del {{date}}.",
+    "keeps": "{{name}} no cambia. La copia del {{date}} se restaura a su lado.",
+    "size": "Tamaño de la copia: {{size}}"
+  },
+  "bulk": {
+    "backUp": "Respaldar {{count}} ahora",
+    "started": "Copias iniciadas: {{count}}",
+    "failed": "No se pudieron iniciar: {{names}}"
   }
 }

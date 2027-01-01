@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -206,19 +206,13 @@ function OplogForm({
         <div className="flex flex-wrap items-start gap-3">
           <div className="w-full space-y-1 sm:w-64">
             <Label htmlFor="oplog-target">{t('oplog.target')}</Label>
-            <NativeSelect
+            <OptionSelect
               id="oplog-target"
+              className="w-full"
               value={targetId}
-              onChange={(e) => {
-                setChosen(e.target.value)
-              }}
-            >
-              {targets.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setChosen}
+              options={targets.map((x) => ({ value: x.id, label: x.name }))}
+            />
           </div>
           <div className="w-full space-y-1 sm:w-44">
             <Label htmlFor="oplog-days">{t('oplog.retention')}</Label>

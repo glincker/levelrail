@@ -1409,12 +1409,11 @@
       "connect": "Connecter une destination"
     },
     "schedule": {
-      "label": "À quelle fréquence ?",
-      "daily": "Tous les jours à 03:00",
-      "weekly": "Tous les dimanches à 03:00",
       "custom": "Planification personnalisée",
       "cronLabel": "Expression cron",
-      "cronHint": "Cinq champs : minute, heure, jour du mois, mois, jour de la semaine."
+      "cronHint": "Cinq champs : minute, heure, jour du mois, mois, jour de la semaine.",
+      "size": "Environ {{size}} par sauvegarde, d'après la dernière.",
+      "sizeUnknown": "La taille sera connue après la première exécution."
     },
     "retention": {
       "label": "Nombre de sauvegardes à conserver",
@@ -1423,8 +1422,12 @@
     "run": {
       "progress": "Exécution de la première sauvegarde. Cela peut prendre quelques minutes pour les grandes bases de données.",
       "done": "Première sauvegarde terminée ({{size}}). Votre planification est active.",
-      "failed": "La première sauvegarde a échoué : {{error}}"
+      "failed": "La première sauvegarde a échoué : {{error}}",
+      "pointInTimePending": "La restauration à un instant donné s'activera à la fin de cette sauvegarde. Gardez cet onglet ouvert d'ici là.",
+      "backupMissing": "la première sauvegarde n'est plus répertoriée, son état est donc inconnu",
+      "pointInTimeFailed": "Les sauvegardes sont programmées, mais la restauration à un instant précis n'a pas été activée : {{error}}"
     },
+    "pointInTimeTitle": "Activer la restauration à un instant donné pour {{name}} ?",
     "drill": {
       "none": "Exercice de restauration : pas encore exécuté. Un exercice prouve qu'une sauvegarde peut vraiment être restaurée.",
       "running": "Exercice de restauration : en cours.",

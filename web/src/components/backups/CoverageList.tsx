@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { formatDate } from '../../lib/format'
 import type { CoverageRow, CoverageTarget } from '../../types/backupCoverage'
 import { rowKey, rowLabel, VIRTUALIZE_AFTER } from './coverageHelpers'
+import { BackUpShown } from './today/BackUpShown'
 import { DayStrip } from './today/DayStrip'
 import { ResourceLogo } from './today/ResourceLogo'
 import { RowPrimaryAction } from './today/RowPrimaryAction'
@@ -176,6 +177,7 @@ export function CoverageList({
               {f.label}
             </Button>
           ))}
+          <BackUpShown rows={shown} />
         </div>
       ) : null}
       {shown.length === 0 && !query ? (

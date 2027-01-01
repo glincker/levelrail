@@ -50,11 +50,14 @@ type CheckStep struct {
 // CheckReport is the answer of a draft check. Its texts are fixed: they never carry the
 // endpoint's own words, so no address or credential can ride along.
 type CheckReport struct {
-	OK        bool              `json:"ok"`
-	Steps     []CheckStep       `json:"steps"`
-	Fields    map[string]string `json:"fields,omitempty"`
-	Message   string            `json:"message,omitempty"`
-	LatencyMs int64             `json:"latency_ms"`
+	OK      bool              `json:"ok"`
+	Steps   []CheckStep       `json:"steps"`
+	Fields  map[string]string `json:"fields,omitempty"`
+	Message string            `json:"message,omitempty"`
+	// Code names the failure so a client can translate Message; Setting is the one it asks to change.
+	Code      string `json:"code,omitempty"`
+	Setting   string `json:"setting,omitempty"`
+	LatencyMs int64  `json:"latency_ms"`
 }
 
 // draftObjects is what a check needs from a non S3 destination.
@@ -92,8 +95,11 @@ func (t *TargetTester) CheckDraft(ctx context.Context, dest Destination, allowPr
 	rep := CheckReport{OK: err == nil, LatencyMs: time.Since(start).Milliseconds()}
 	var field, message string
 	if err != nil {
-		stage, field, message = classifyDraftError(dest, stage, err)
+		stage, rep.Code, field, message = classifyDraftError(dest, stage, err)
 		rep.Message = message
+		if rep.Code == codeAddressPrivate {
+			rep.Setting = privateNetworkSetting(dest)
+		}
 		if field != "" {
 			rep.Fields = map[string]string{field: message}
 		}
@@ -229,8 +235,10 @@ func privateNetworkSetting(dest Destination) string {
 	return "backup.s3_allow_private_networks"
 }
 
-// classifyDraftError turns a failure into the step it belongs to, the form field to mark and a fixed sentence.
-func classifyDraftError(dest Destination, stage string, err error) (string, string, string) {
+const codeAddressPrivate = "address_private"
+
+// classifyDraftError turns a failure into the step it belongs to, its code, the form field to mark and a fixed sentence.
+func classifyDraftError(dest Destination, stage string, err error) (string, string, string, string) {
 	text := err.Error()
 	var respErr *smithyhttp.ResponseError
 	var pathErr *fs.PathError
@@ -249,43 +257,45 @@ func classifyDraftError(dest Destination, stage string, err error) (string, stri
 		strings.Contains(text, "ssh: unable to authenticate")
 	switch {
 	case errors.Is(err, errNoDraftObjects):
-		return stage, "", "This destination type cannot be tested on this server."
+		return stage, "untestable", "", "This destination type cannot be tested on this server."
 	case errors.Is(err, netguard.ErrBlockedAddress):
-		return CheckStepReach, "endpoint", "That address is on a private or reserved network and is refused. Turn on " + privateNetworkSetting(dest) + " if it is yours; metadata and link-local addresses stay refused."
+		return CheckStepReach, codeAddressPrivate, "endpoint", "That address is on a private or reserved network and is refused. Turn on " + privateNetworkSetting(dest) + " if it is yours; metadata and link-local addresses stay refused."
 	case errors.Is(err, ErrSFTPHostKeyMismatch):
-		return CheckStepReach, "host_key", "The server presented a different host key than the pinned one. Scan it again and check the fingerprint."
+		return CheckStepReach, "host_key_mismatch", "host_key", "The server presented a different host key than the pinned one. Scan it again and check the fingerprint."
 	case errors.As(err, &certErr):
-		return CheckStepReach, "endpoint", "The server's TLS certificate is not trusted."
+		return CheckStepReach, "tls_untrusted", "endpoint", "The server's TLS certificate is not trusted."
 	case signedOut && (stage == CheckStepWrite || stage == CheckStepReadBack || stage == CheckStepDelete) && status != 0:
-		return stage, keyField, "The key is accepted but is not allowed to " + draftVerb(stage) + " files here."
+		return stage, "not_allowed_" + draftStage(stage), keyField, "The key is accepted but is not allowed to " + draftVerb(stage) + " files here."
 	case signedOut:
-		return CheckStepSignIn, keyField, "The sign in was refused: check the username or access key and the secret."
+		return CheckStepSignIn, "sign_in_refused", keyField, "The sign in was refused: check the username or access key and the secret."
 	case status == http.StatusMovedPermanently || (status == http.StatusBadRequest && isPlainS3(dest)):
-		return stage, "region", "The request was refused, usually because the bucket is in another region."
+		return stage, "region_wrong", "region", "The request was refused, usually because the bucket is in another region."
 	case status == http.StatusNotFound || strings.Contains(text, "the container does not exist"):
-		return CheckStepSignIn, "bucket", "That bucket or container does not exist here: check its name."
+		return CheckStepSignIn, "bucket_missing", "bucket", "That bucket or container does not exist here: check its name."
 	case errors.Is(err, ErrNotS3Endpoint) || errors.Is(err, errReadBackMismatch):
-		return stage, "endpoint", "The address did not return what was written: check it is the storage API, not a web console."
+		return stage, "not_storage_api", "endpoint", "The address did not return what was written: check it is the storage API, not a web console."
 	case errors.As(err, &dnsErr):
-		return CheckStepReach, "endpoint", "That host name could not be found."
+		return CheckStepReach, "host_not_found", "endpoint", "That host name could not be found."
 	case errors.As(err, &opErr) || errors.Is(err, context.DeadlineExceeded):
-		return CheckStepReach, "endpoint", "No answer from that address: check the host and port."
+		return CheckStepReach, "no_answer", "endpoint", "No answer from that address: check the host and port."
 	case errors.As(err, &pathErr) || errors.Is(err, fs.ErrPermission) || errors.Is(err, fs.ErrNotExist):
-		return stage, "bucket", "The folder is missing or the server cannot write to it."
+		return stage, "folder_unwritable", "bucket", "The folder is missing or the server cannot write to it."
 	case dest.IsShare() && strings.Contains(text, "mount"):
-		return CheckStepReach, "share_id", "The network share could not be mounted: check the share."
+		return CheckStepReach, "share_mount", "share_id", "The network share could not be mounted: check the share."
 	case dest.IsWebDAV() && (strings.Contains(text, " 404") || strings.Contains(text, " 409")):
-		return stage, "bucket", "That folder does not exist on the server."
+		return stage, "folder_missing", "bucket", "That folder does not exist on the server."
 	}
-	return stage, "", "The destination refused to " + draftVerb(stage) + " the test file."
+	return stage, "refused_" + draftStage(stage), "", "The destination refused to " + draftVerb(stage) + " the test file."
+}
+
+// draftStage folds the stages without a file operation into write.
+func draftStage(stage string) string {
+	if stage == CheckStepReadBack || stage == CheckStepDelete {
+		return stage
+	}
+	return CheckStepWrite
 }
 
 func draftVerb(stage string) string {
-	switch stage {
-	case CheckStepReadBack:
-		return "read back"
-	case CheckStepDelete:
-		return "delete"
-	}
-	return "write"
+	return strings.ReplaceAll(draftStage(stage), "_", " ")
 }

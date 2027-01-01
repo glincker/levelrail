@@ -73,14 +73,15 @@ func TestCheckDraftS3(t *testing.T) {
 		deny         bool
 		blockPrivate bool
 		step, field  string
+		code         string
 	}{
 		{name: "passes"},
-		{name: "wrong key", mutate: func(d *Destination) { d.AccessKeyID = "BAD" }, step: CheckStepSignIn, field: "secret_access_key"},
-		{name: "wrong bucket", mutate: func(d *Destination) { d.Bucket = "nope" }, step: CheckStepSignIn, field: "bucket"},
-		{name: "wrong region", mutate: func(d *Destination) { d.Region = "us-two" }, step: CheckStepSignIn, field: "region"},
-		{name: "unreachable", mutate: func(d *Destination) { d.Endpoint = dead }, step: CheckStepReach, field: "endpoint"},
-		{name: "read only key", deny: true, step: CheckStepWrite, field: "secret_access_key"},
-		{name: "private address refused", blockPrivate: true, step: CheckStepReach, field: "endpoint"},
+		{name: "wrong key", mutate: func(d *Destination) { d.AccessKeyID = "BAD" }, step: CheckStepSignIn, field: "secret_access_key", code: "sign_in_refused"},
+		{name: "wrong bucket", mutate: func(d *Destination) { d.Bucket = "nope" }, step: CheckStepSignIn, field: "bucket", code: "bucket_missing"},
+		{name: "wrong region", mutate: func(d *Destination) { d.Region = "us-two" }, step: CheckStepSignIn, field: "region", code: "region_wrong"},
+		{name: "unreachable", mutate: func(d *Destination) { d.Endpoint = dead }, step: CheckStepReach, field: "endpoint", code: "no_answer"},
+		{name: "read only key", deny: true, step: CheckStepWrite, field: "secret_access_key", code: "not_allowed_write"},
+		{name: "private address refused", blockPrivate: true, step: CheckStepReach, field: "endpoint", code: "address_private"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -104,6 +105,9 @@ func TestCheckDraftS3(t *testing.T) {
 			}
 			if failed != tc.step {
 				t.Fatalf("failed step = %q, want %q (%+v)", failed, tc.step, rep)
+			}
+			if rep.Code != tc.code {
+				t.Fatalf("code = %q, want %q", rep.Code, tc.code)
 			}
 			if tc.field != "" && rep.Fields[tc.field] == "" {
 				t.Fatalf("no message on %q: %+v", tc.field, rep.Fields)
@@ -145,5 +149,9 @@ func TestCheckDraftThroughRoutedStorage(t *testing.T) {
 	left, err := os.ReadDir(filepath.Join(root, "x"))
 	if err != nil || len(left) != 0 {
 		t.Fatalf("left %v, err %v", left, err)
+	}
+	probe, err := Routed{LocalRoot: root}.Probe(context.Background(), Destination{Endpoint: LocalEndpointScheme, Bucket: "x"})
+	if err != nil || probe.FreeBytes == nil || *probe.FreeBytes <= 0 {
+		t.Fatalf("probe = %+v, err %v", probe, err)
 	}
 }

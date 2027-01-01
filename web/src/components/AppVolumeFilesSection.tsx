@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Suspense, lazy, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -458,18 +458,12 @@ export function AppVolumeFilesSection({
       <CardHeader>
         <CardTitle>{t('volumeFiles.title')}</CardTitle>
         {list.length > 1 ? (
-          <NativeSelect
+          <OptionSelect
             aria-label={t('volumeFiles.volume')}
-            className="w-fit"
             value={current.name}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            {list.map((v) => (
-              <option key={v.name} value={v.name}>
-                {v.name}
-              </option>
-            ))}
-          </NativeSelect>
+            onChange={setPicked}
+            options={list.map((v) => ({ value: v.name, label: v.name }))}
+          />
         ) : null}
       </CardHeader>
       <CardContent>

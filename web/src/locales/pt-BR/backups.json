@@ -394,11 +394,6 @@
     "destination": "Destino",
     "addDestination": "Adicionar outro destino",
     "schedule": "Agendamento e retenção",
-    "choice": {
-      "daily": "Diariamente às 03:00",
-      "sixHours": "A cada 6 horas",
-      "weekly": "Semanalmente, domingo às 03:00"
-    },
     "cron": "Agendamento cron",
     "cronInvalid": "Isto não é um agendamento cron: use 5 campos, por exemplo 0 3 * * *.",
     "fixToContinue": "Corrija o agendamento ou o número de backups a manter para continuar.",
@@ -1364,6 +1359,53 @@
     "needTest": "Teste o destino antes de salvar.",
     "savedBroken": "{{name}} foi salvo e marcado como não funcionando.",
     "cloudDrive": "Usa Google Drive, Dropbox ou OneDrive?",
-    "otherTypes": "Outros tipos de destino"
+    "otherTypes": "Outros tipos de destino",
+    "reason": {
+      "untestable": "Este tipo de destino não pode ser testado neste servidor.",
+      "address_private": "Esse endereço está numa rede privada ou reservada e é recusado. Ative {{setting}} se for seu; endereços de metadados e de ligação local continuam recusados.",
+      "host_key_mismatch": "O servidor apresentou uma chave de host diferente da fixada. Leia-a de novo e confira a impressão digital.",
+      "tls_untrusted": "O certificado TLS do servidor não é confiável.",
+      "not_allowed_write": "A chave é aceita, mas não pode gravar arquivos aqui.",
+      "not_allowed_read_back": "A chave é aceita, mas não pode ler arquivos aqui.",
+      "not_allowed_delete": "A chave é aceita, mas não pode excluir arquivos aqui.",
+      "sign_in_refused": "O acesso foi recusado: confira o usuário ou a chave de acesso e o segredo.",
+      "region_wrong": "A solicitação foi recusada, em geral porque o bucket está em outra região.",
+      "bucket_missing": "Esse bucket ou contêiner não existe aqui: confira o nome.",
+      "not_storage_api": "O endereço não devolveu o que foi gravado: confira se é a API de armazenamento e não um console web.",
+      "host_not_found": "Não foi possível encontrar esse nome de host.",
+      "no_answer": "Sem resposta desse endereço: confira o host e a porta.",
+      "folder_unwritable": "A pasta não existe ou o servidor não consegue gravar nela.",
+      "share_mount": "Não foi possível montar o compartilhamento de rede: confira o compartilhamento.",
+      "folder_missing": "Essa pasta não existe no servidor.",
+      "refused_write": "O destino recusou gravar o arquivo de teste.",
+      "refused_read_back": "O destino recusou ler o arquivo de teste.",
+      "refused_delete": "O destino recusou excluir o arquivo de teste."
+    }
+  },
+  "loss": {
+    "question": "Quanto você pode perder?",
+    "day": {
+      "title": "Um dia",
+      "detail": "Um backup por noite"
+    },
+    "hour": {
+      "title": "Uma hora",
+      "detail": "Um backup por hora"
+    },
+    "minutes": {
+      "title": "Minutos",
+      "detail": "Base noturna mais o registro de mudanças"
+    },
+    "engine": {
+      "wal": "O Postgres pode enviar o log WAL, então minutos permite restaurar a um ponto no tempo. Começa após o primeiro backup base às 03:00 e pode reiniciar o banco.",
+      "binlog": "Este banco pode enviar o log binário (binlog), então minutos permite restaurar a um ponto no tempo. Começa após o primeiro backup base às 03:00 e pode reiniciar o banco.",
+      "oplog": "O MongoDB pode enviar o oplog, então minutos permite restaurar a um ponto no tempo. Ativar reinicia o banco.",
+      "snapshot": "Este mecanismo só faz snapshots: a restauração volta ao último backup. Não é possível perder só minutos.",
+      "mixed": "Isto só agenda backups. A recuperação por minuto é ativada em cada banco, e só para Postgres, MySQL, MariaDB e MongoDB."
+    },
+    "blocked": {
+      "remoteNode": "Minutos exige o banco no servidor do plano de controle.",
+      "needsS3": "Minutos exige um destino compatível com S3."
+    }
   }
 }

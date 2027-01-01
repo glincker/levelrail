@@ -393,11 +393,6 @@
     "destination": "Destination",
     "addDestination": "Add another destination",
     "schedule": "Schedule and retention",
-    "choice": {
-      "daily": "Daily at 03:00",
-      "sixHours": "Every 6 hours",
-      "weekly": "Weekly, Sunday 03:00"
-    },
     "cron": "Cron schedule",
     "cronInvalid": "This is not a cron schedule: use 5 fields, for example 0 3 * * *.",
     "fixToContinue": "Fix the schedule or the number of backups to keep to continue.",
@@ -1357,6 +1352,53 @@
     "needTest": "Test the destination before saving it.",
     "savedBroken": "{{name}} was saved, marked as not working.",
     "cloudDrive": "Using Google Drive, Dropbox or OneDrive?",
-    "otherTypes": "Other destination types"
+    "otherTypes": "Other destination types",
+    "reason": {
+      "untestable": "This destination type cannot be tested on this server.",
+      "address_private": "That address is on a private or reserved network and is refused. Turn on {{setting}} if it is yours; metadata and link-local addresses stay refused.",
+      "host_key_mismatch": "The server presented a different host key than the pinned one. Scan it again and check the fingerprint.",
+      "tls_untrusted": "The server's TLS certificate is not trusted.",
+      "not_allowed_write": "The key is accepted but is not allowed to write files here.",
+      "not_allowed_read_back": "The key is accepted but is not allowed to read files here.",
+      "not_allowed_delete": "The key is accepted but is not allowed to delete files here.",
+      "sign_in_refused": "The sign in was refused: check the username or access key and the secret.",
+      "region_wrong": "The request was refused, usually because the bucket is in another region.",
+      "bucket_missing": "That bucket or container does not exist here: check its name.",
+      "not_storage_api": "The address did not return what was written: check it is the storage API, not a web console.",
+      "host_not_found": "That host name could not be found.",
+      "no_answer": "No answer from that address: check the host and port.",
+      "folder_unwritable": "The folder is missing or the server cannot write to it.",
+      "share_mount": "The network share could not be mounted: check the share.",
+      "folder_missing": "That folder does not exist on the server.",
+      "refused_write": "The destination refused to write the test file.",
+      "refused_read_back": "The destination refused to read back the test file.",
+      "refused_delete": "The destination refused to delete the test file."
+    }
+  },
+  "loss": {
+    "question": "How much can you lose?",
+    "day": {
+      "title": "A day",
+      "detail": "One backup a night"
+    },
+    "hour": {
+      "title": "An hour",
+      "detail": "A backup every hour"
+    },
+    "minutes": {
+      "title": "Minutes",
+      "detail": "Nightly base plus the change log"
+    },
+    "engine": {
+      "wal": "Postgres can ship its write-ahead log (WAL), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "binlog": "This database can ship its binary log (binlog), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "oplog": "MongoDB can ship its oplog, so minutes restores to a point in time. Turning it on restarts the database.",
+      "snapshot": "This engine only takes snapshots: a restore goes back to the last backup. Minutes is not possible.",
+      "mixed": "This sets backups only. Recovery to the minute is turned on per database, and only for Postgres, MySQL, MariaDB and MongoDB."
+    },
+    "blocked": {
+      "remoteNode": "Minutes needs the database on the control plane's own server.",
+      "needsS3": "Minutes needs an S3 compatible destination."
+    }
   }
 }

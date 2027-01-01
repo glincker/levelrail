@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { formatBytes } from '../../lib/format'
 import { useBackupTargetsOptional } from '../../queries/backupTargets'
 import {
@@ -165,19 +165,15 @@ export function ExternalAppBackups({ name }: Readonly<{ name: string }>) {
         ) : (
           <div className="flex items-center gap-2">
             <Label htmlFor="external-backup-target">{t('target')}</Label>
-            <NativeSelect
+            <OptionSelect
               id="external-backup-target"
               value={targetId}
-              onChange={(e) => {
-                setPicked(e.target.value)
-              }}
-            >
-              {(targets ?? []).map((target) => (
-                <option key={target.id} value={target.id}>
-                  {target.name}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setPicked}
+              options={(targets ?? []).map((x) => ({
+                value: x.id,
+                label: x.name,
+              }))}
+            />
           </div>
         )}
       </div>

@@ -83,6 +83,43 @@
     "encrypted": "Verschlüsselt",
     "backups": "Aufbewahrte Backups",
     "places": "Speicherorte",
-    "openPage": "Ressourcenseite öffnen"
+    "openPage": "Ressourcenseite öffnen",
+    "recent": "Letzte Läufe",
+    "run": {
+      "succeeded": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "running": "Läuft",
+      "canceled": "Abgebrochen"
+    }
+  },
+  "restore": {
+    "open": "Wiederherstellen",
+    "title": "Daten wiederherstellen",
+    "what": "Was möchtest du zurückholen?",
+    "search": "Ressourcen suchen",
+    "nothing": "Noch keine erfolgreiche Sicherung zum Wiederherstellen.",
+    "change": "Ändern",
+    "when": "Stand vom",
+    "goal": "Was soll passieren?",
+    "goals": {
+      "copy": "Neue Kopie",
+      "table": "Eine Tabelle",
+      "elsewhere": "Andere App oder Server",
+      "replace": "Ersetzen"
+    },
+    "goalHint": {
+      "copy": "Sicher: das Original bleibt unverändert",
+      "table": "Eine einzelne Tabelle zurückholen",
+      "elsewhere": "An anderer Stelle wiederherstellen",
+      "replace": "Aktuelle Daten überschreiben"
+    },
+    "overwrites": "Dies überschreibt die aktuellen Daten in {{name}} mit der Kopie vom {{date}}.",
+    "keeps": "{{name}} bleibt unverändert. Die Kopie vom {{date}} wird daneben wiederhergestellt.",
+    "size": "Größe der Sicherung: {{size}}"
+  },
+  "bulk": {
+    "backUp": "{{count}} jetzt sichern",
+    "started": "Sicherungen gestartet: {{count}}",
+    "failed": "Konnte nicht gestartet werden: {{names}}"
   }
 }

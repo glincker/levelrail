@@ -52,8 +52,9 @@ function pitrURL(databaseName: string, suffix = ''): string {
 }
 
 // GET /api/v1/databases/{name}/pitr (handleGetPITRStatus).
-export function usePITRStatus(databaseName: string) {
+export function usePITRStatus(databaseName: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: pitrKeys.status(databaseName),
     queryFn: ({ signal }) =>
       fetchJSON<PITRStatus>(

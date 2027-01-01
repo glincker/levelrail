@@ -83,6 +83,43 @@
     "encrypted": "Criptografado",
     "backups": "Backups mantidos",
     "places": "Locais das cópias",
-    "openPage": "Abrir a página do recurso"
+    "openPage": "Abrir a página do recurso",
+    "recent": "Execuções recentes",
+    "run": {
+      "succeeded": "Concluído",
+      "failed": "Falhou",
+      "running": "Em andamento",
+      "canceled": "Cancelado"
+    }
+  },
+  "restore": {
+    "open": "Restaurar",
+    "title": "Restaurar dados",
+    "what": "O que você quer recuperar?",
+    "search": "Buscar recursos",
+    "nothing": "Ainda não há backup bem-sucedido para restaurar.",
+    "change": "Alterar",
+    "when": "Restaurar a partir de",
+    "goal": "O que deve acontecer?",
+    "goals": {
+      "copy": "Nova cópia",
+      "table": "Uma tabela",
+      "elsewhere": "Outro app ou servidor",
+      "replace": "Substituir"
+    },
+    "goalHint": {
+      "copy": "Seguro: o original permanece como está",
+      "table": "Recuperar uma única tabela",
+      "elsewhere": "Restaurar em outro lugar",
+      "replace": "Sobrescrever o que existe agora"
+    },
+    "overwrites": "Isso sobrescreve os dados atuais de {{name}} com a cópia de {{date}}.",
+    "keeps": "{{name}} permanece como está. A cópia de {{date}} é restaurada ao lado.",
+    "size": "Tamanho do backup: {{size}}"
+  },
+  "bulk": {
+    "backUp": "Fazer backup de {{count}} agora",
+    "started": "Backups iniciados: {{count}}",
+    "failed": "Não foi possível iniciar: {{names}}"
   }
 }

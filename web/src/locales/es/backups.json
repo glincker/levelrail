@@ -393,11 +393,6 @@
     "destination": "Destino",
     "addDestination": "Añadir otro destino",
     "schedule": "Programación y retención",
-    "choice": {
-      "daily": "Diario a las 03:00",
-      "sixHours": "Cada 6 horas",
-      "weekly": "Semanal, domingo a las 03:00"
-    },
     "cron": "Programación cron",
     "cronInvalid": "Esto no es una programación cron: usa 5 campos, por ejemplo 0 3 * * *.",
     "fixToContinue": "Corrige la programación o el número de copias que conservar para continuar.",
@@ -1358,6 +1353,53 @@
     "needTest": "Prueba el destino antes de guardarlo.",
     "savedBroken": "{{name}} se guardó marcado como no operativo.",
     "cloudDrive": "¿Usas Google Drive, Dropbox u OneDrive?",
-    "otherTypes": "Otros tipos de destino"
+    "otherTypes": "Otros tipos de destino",
+    "reason": {
+      "untestable": "Este tipo de destino no se puede probar en este servidor.",
+      "address_private": "Esa dirección está en una red privada o reservada y se rechaza. Activa {{setting}} si es tuya; las direcciones de metadatos y de enlace local siguen rechazadas.",
+      "host_key_mismatch": "El servidor presentó una clave de host distinta de la fijada. Escanéala de nuevo y comprueba la huella.",
+      "tls_untrusted": "El certificado TLS del servidor no es de confianza.",
+      "not_allowed_write": "La clave se acepta, pero no puede escribir archivos aquí.",
+      "not_allowed_read_back": "La clave se acepta, pero no puede leer archivos aquí.",
+      "not_allowed_delete": "La clave se acepta, pero no puede borrar archivos aquí.",
+      "sign_in_refused": "Se rechazó el inicio de sesión: revisa el usuario o la clave de acceso y el secreto.",
+      "region_wrong": "Se rechazó la solicitud, normalmente porque el bucket está en otra región.",
+      "bucket_missing": "Ese bucket o contenedor no existe aquí: revisa su nombre.",
+      "not_storage_api": "La dirección no devolvió lo que se escribió: comprueba que sea la API de almacenamiento y no una consola web.",
+      "host_not_found": "No se encontró ese nombre de host.",
+      "no_answer": "No hay respuesta de esa dirección: revisa el host y el puerto.",
+      "folder_unwritable": "La carpeta no existe o el servidor no puede escribir en ella.",
+      "share_mount": "No se pudo montar el recurso de red: revisa el recurso compartido.",
+      "folder_missing": "Esa carpeta no existe en el servidor.",
+      "refused_write": "El destino rechazó escribir el archivo de prueba.",
+      "refused_read_back": "El destino rechazó leer el archivo de prueba.",
+      "refused_delete": "El destino rechazó borrar el archivo de prueba."
+    }
+  },
+  "loss": {
+    "question": "¿Cuánto puedes perder?",
+    "day": {
+      "title": "Un día",
+      "detail": "Una copia cada noche"
+    },
+    "hour": {
+      "title": "Una hora",
+      "detail": "Una copia cada hora"
+    },
+    "minutes": {
+      "title": "Minutos",
+      "detail": "Base nocturna y registro de cambios"
+    },
+    "engine": {
+      "wal": "Postgres puede enviar su registro de escritura anticipada (WAL), así que con minutos se restaura a un momento concreto. Empieza tras la primera copia base de las 03:00 y puede reiniciar la base de datos.",
+      "binlog": "Esta base de datos puede enviar su registro binario (binlog), así que con minutos se restaura a un momento concreto. Empieza tras la primera copia base de las 03:00 y puede reiniciar la base de datos.",
+      "oplog": "MongoDB puede enviar su oplog, así que con minutos se restaura a un momento concreto. Activarlo reinicia la base de datos.",
+      "snapshot": "Este motor solo toma instantáneas: al restaurar se vuelve a la última copia. No es posible perder solo minutos.",
+      "mixed": "Esto solo programa copias. La recuperación al minuto se activa en cada base de datos, y solo en Postgres, MySQL, MariaDB y MongoDB."
+    },
+    "blocked": {
+      "remoteNode": "Los minutos requieren que la base de datos esté en el servidor del plano de control.",
+      "needsS3": "Los minutos requieren un destino compatible con S3."
+    }
   }
 }

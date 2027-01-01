@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -10,7 +9,8 @@ import { useTriggerBackup } from '../../queries/backupHistory'
 import { useTriggerVolumeBackup } from '../../queries/volumeBackupHistory'
 import type { CoverageRow, CoverageTarget } from '../../types/backupCoverage'
 import { useDrillRefusedTargetIds } from './drillRefusal'
-import { RestoreWizardDialog } from './RestoreWizardDialog'
+import { RestoreButton } from './restore/RestoreButton'
+import { hasBackup } from './restore/restoreModel'
 import { VolumePolicyDialog } from './VolumePolicyDialog'
 
 export function ProtectButton({
@@ -168,7 +168,6 @@ export function CoverageRowActions({
   onNeedTarget: () => void
 }) {
   const { t } = useTranslation('backups')
-  const [restoreOpen, setRestoreOpen] = useState(false)
   const [policyOpen, setPolicyOpen] = useState(false)
   const isVolume = row.kind === 'volume'
 
@@ -181,50 +180,14 @@ export function CoverageRowActions({
           onNeedTarget={onNeedTarget}
         />
       ) : null}
-      {row.primary_action === 'backup_now' ? (
+      {row.primary_action !== 'protect' && row.target_id ? (
         isVolume ? (
           <VolumeBackupNow row={row} />
         ) : (
           <DatabaseBackupNow row={row} />
         )
       ) : null}
-      {row.primary_action === 'restore' ? (
-        isVolume ? (
-          <>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setRestoreOpen(true)
-              }}
-            >
-              {t('health.restore')}
-            </Button>
-            <RestoreWizardDialog
-              app={row.app_name ?? ''}
-              volume={row.name}
-              open={restoreOpen}
-              onOpenChange={setRestoreOpen}
-            />
-          </>
-        ) : (
-          <Button
-            size="sm"
-            variant="outline"
-            render={
-              <Link
-                to="/databases/$name/overview"
-                params={{ name: row.name }}
-                hash="backups"
-              />
-            }
-            nativeButton={false}
-          >
-            {t('health.restoreDatabase')}
-          </Button>
-        )
-      ) : null}
+      {hasBackup(row) ? <RestoreButton row={row} /> : null}
       {row.state === 'unverified' ? <ProveRestoreButton row={row} /> : null}
       {isVolume ? (
         <>

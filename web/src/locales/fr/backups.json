@@ -411,11 +411,6 @@
     "destination": "Destination",
     "addDestination": "Ajouter une autre destination",
     "schedule": "Calendrier et rétention",
-    "choice": {
-      "daily": "Tous les jours à 03:00",
-      "sixHours": "Toutes les 6 heures",
-      "weekly": "Chaque semaine, le dimanche à 03:00"
-    },
     "cron": "Calendrier cron",
     "cronInvalid": "Ce n'est pas une planification cron : utilisez 5 champs, par exemple 0 3 * * *.",
     "fixToContinue": "Corrigez la planification ou le nombre de sauvegardes à conserver pour continuer.",
@@ -1364,6 +1359,53 @@
     "needTest": "Testez la destination avant de l'enregistrer.",
     "savedBroken": "{{name}} a été enregistrée comme non fonctionnelle.",
     "cloudDrive": "Vous utilisez Google Drive, Dropbox ou OneDrive ?",
-    "otherTypes": "Autres types de destination"
+    "otherTypes": "Autres types de destination",
+    "reason": {
+      "untestable": "Ce type de destination ne peut pas être testé sur ce serveur.",
+      "address_private": "Cette adresse se trouve sur un réseau privé ou réservé et est refusée. Activez {{setting}} si elle vous appartient ; les adresses de métadonnées et de liaison locale restent refusées.",
+      "host_key_mismatch": "Le serveur a présenté une clé d'hôte différente de celle épinglée. Analysez-la à nouveau et vérifiez l'empreinte.",
+      "tls_untrusted": "Le certificat TLS du serveur n'est pas approuvé.",
+      "not_allowed_write": "La clé est acceptée mais ne peut pas écrire de fichiers ici.",
+      "not_allowed_read_back": "La clé est acceptée mais ne peut pas lire de fichiers ici.",
+      "not_allowed_delete": "La clé est acceptée mais ne peut pas supprimer de fichiers ici.",
+      "sign_in_refused": "Connexion refusée : vérifiez le nom d'utilisateur ou la clé d'accès et le secret.",
+      "region_wrong": "La requête a été refusée, généralement parce que le bucket est dans une autre région.",
+      "bucket_missing": "Ce bucket ou conteneur n'existe pas ici : vérifiez son nom.",
+      "not_storage_api": "L'adresse n'a pas renvoyé ce qui a été écrit : vérifiez qu'il s'agit de l'API de stockage et non d'une console web.",
+      "host_not_found": "Ce nom d'hôte est introuvable.",
+      "no_answer": "Aucune réponse de cette adresse : vérifiez l'hôte et le port.",
+      "folder_unwritable": "Le dossier est absent ou le serveur ne peut pas y écrire.",
+      "share_mount": "Impossible de monter le partage réseau : vérifiez le partage.",
+      "folder_missing": "Ce dossier n'existe pas sur le serveur.",
+      "refused_write": "La destination a refusé d'écrire le fichier de test.",
+      "refused_read_back": "La destination a refusé de relire le fichier de test.",
+      "refused_delete": "La destination a refusé de supprimer le fichier de test."
+    }
+  },
+  "loss": {
+    "question": "Combien pouvez-vous perdre ?",
+    "day": {
+      "title": "Un jour",
+      "detail": "Une sauvegarde chaque nuit"
+    },
+    "hour": {
+      "title": "Une heure",
+      "detail": "Une sauvegarde chaque heure"
+    },
+    "minutes": {
+      "title": "Quelques minutes",
+      "detail": "Base nocturne et journal des changements"
+    },
+    "engine": {
+      "wal": "Postgres peut envoyer son journal WAL : avec quelques minutes, on restaure à un instant précis. Cela commence après la première sauvegarde de base à 03:00 et peut redémarrer la base.",
+      "binlog": "Cette base peut envoyer son journal binaire (binlog) : avec quelques minutes, on restaure à un instant précis. Cela commence après la première sauvegarde de base à 03:00 et peut redémarrer la base.",
+      "oplog": "MongoDB peut envoyer son oplog : avec quelques minutes, on restaure à un instant précis. L'activation redémarre la base.",
+      "snapshot": "Ce moteur ne fait que des instantanés : la restauration revient à la dernière sauvegarde. Quelques minutes ne sont pas possibles.",
+      "mixed": "Ceci ne programme que des sauvegardes. La restauration à la minute s'active base par base, et seulement pour Postgres, MySQL, MariaDB et MongoDB."
+    },
+    "blocked": {
+      "remoteNode": "Les minutes exigent que la base soit sur le serveur du plan de contrôle.",
+      "needsS3": "Les minutes exigent une destination compatible S3."
+    }
   }
 }
