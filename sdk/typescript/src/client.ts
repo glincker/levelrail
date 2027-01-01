@@ -49,7 +49,9 @@ export class Levelrail {
     const d = readDefaults();
     const base = options.baseUrl ?? d.baseUrl;
     if (!base) throw new Error("baseUrl is required (or set LEVELRAIL_API_URL)");
-    this.#baseUrl = base.replace(/\/+$/, "");
+    let end = base.length;
+    while (end > 0 && base[end - 1] === "/") end--;
+    this.#baseUrl = base.slice(0, end);
     this.#token = options.token ?? d.token;
     this.#fetch = options.fetch ?? ((...a) => globalThis.fetch(...a));
     this.#pageSize = d.pageSize;
