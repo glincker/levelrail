@@ -137,8 +137,12 @@ func currentWALFile(ctx context.Context, rt Runtime, containerName string) (time
 // number sidesteps locale/format-string quoting entirely inside an
 // already-quoted shell -c command, at the cost of nothing since Go parses
 // it straight into a time.Time.
+//
+// It names the segment of the last written byte (current LSN minus one):
+// right after a switch, PG 18 names the next, empty segment, which an idle
+// database never archives. Spelled without pg_lsn arithmetic for PG 13.
 var pgNowAndWALFileCmd = []string{"sh", "-c",
-	`exec psql --no-password -U "$POSTGRES_USER" -Atq -c "SELECT extract(epoch from now()) || ' ' || pg_walfile_name(pg_current_wal_lsn())"`,
+	`exec psql --no-password -U "$POSTGRES_USER" -Atq -c "SELECT extract(epoch from now()) || ' ' || pg_walfile_name((to_hex(div(b, 4294967296)::bigint) || '/' || to_hex(mod(b, 4294967296)::bigint))::pg_lsn) FROM (SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') - 1 AS b) p"`,
 }
 
 func switchWAL(ctx context.Context, rt Runtime, containerName string) error {
