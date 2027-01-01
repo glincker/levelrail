@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"crypto/subtle"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -203,9 +202,8 @@ func (rt *Router) handleListWebhookInboxHooks(w http.ResponseWriter, r *http.Req
 }
 
 func decodeWebhookInboxInput(w http.ResponseWriter, r *http.Request) (webhookInboxHookInput, bool) {
-	var in webhookInboxHookInput
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&in); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid JSON body")
+	in, ok := decodeJSON[webhookInboxHookInput](w, r, 16<<10)
+	if !ok {
 		return in, false
 	}
 	if in.TargetPath != nil {
