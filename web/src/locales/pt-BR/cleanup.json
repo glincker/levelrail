@@ -329,7 +329,8 @@
     "reclaimable": "Cerca de {{size}} de dados do Docker sem uso podem ser recuperados.",
     "risk": "Builds e deploys podem falhar se o espaço acabar.",
     "seeUsage": "Ver o que ocupa o disco",
-    "dismiss": "Dispensar por enquanto"
+    "dismiss": "Dispensar por enquanto",
+    "meter": "{{percent}}% do disco usado"
   },
   "diskBudget": {
     "title": "Liberar espaço até o orçamento",

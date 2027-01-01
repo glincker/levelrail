@@ -13,6 +13,7 @@ type ddnsStatusReader interface {
 
 // ddnsAttentionItems raises one item while the dynamic DNS alert is active.
 func (rt *Router) ddnsAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	// ref: 33783a52c56c
 	// A nil *ddns.Manager would pass the interface nil check.
 	if rt.ddnsMgr == nil {
 		return nil

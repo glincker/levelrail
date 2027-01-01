@@ -1,0 +1,42 @@
+{
+  "title": "信頼性",
+  "description": "アプリごとの稼働率、デプロイ、クラッシュによる再起動、アラート、復元の実証です。",
+  "days_one": "{{count}}日",
+  "days_other": "{{count}}日",
+  "print": "印刷",
+  "period": "{{from}} から {{to}} まで (UTC)",
+  "notMonitored": "ステータスページに未掲載",
+  "atLeast": "{{count}}回以上",
+  "oom": "うちメモリ不足 {{count}}回",
+  "empty": {
+    "title": "対象のアプリがありません",
+    "description": "アプリをデプロイすると、ここに数値が表示されます。"
+  },
+  "tiles": {
+    "uptime": "稼働率",
+    "deploySuccess": "デプロイ成功率",
+    "restarts": "クラッシュ再起動",
+    "alerts": "アラート",
+    "restores": "実証済みの復元"
+  },
+  "charts": {
+    "deploys": "1日ごとのデプロイ",
+    "succeeded": "成功",
+    "failed": "失敗",
+    "incidents": "1日ごとの再起動とアラート",
+    "uptimeByApp": "アプリ別の稼働率",
+    "restoreProofs": "復元の実証"
+  },
+  "state": {
+    "proven": "実証済み",
+    "stale": "期限切れ",
+    "never": "未テスト",
+    "failing": "失敗中",
+    "none": "復元するデータなし"
+  },
+  "columns": {
+    "app": "アプリ",
+    "deploys": "デプロイ",
+    "restore": "復元の実証"
+  }
+}

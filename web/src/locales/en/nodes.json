@@ -1639,5 +1639,41 @@
     "lastSeen": "Last seen {{time}}.",
     "lastSeenUnknown": "No last seen time is recorded.",
     "body": "Check that the server is on and can reach this control plane, then read the agent log. If the agent's identity is lost, get a new join command."
+  },
+  "serverUsage": {
+    "title": "Who is using this server",
+    "memory": "Memory",
+    "cpu": "CPU",
+    "other": "Other apps",
+    "empty": "No app usage recorded in the last 24 hours.",
+    "biggestUnlimited": "{{app}} uses the most memory: {{used}}, with no limit.",
+    "biggestLimited": "{{app}} uses the most memory: {{used}} of its {{limit}} limit.",
+    "setLimit": "Set a limit",
+    "changeLimit": "Change limit"
+  },
+  "diskMap": {
+    "title": "Disk by app",
+    "empty": "Nothing using disk yet.",
+    "split": "Images {{images}}, volumes {{volumes}}, logs {{logs}}",
+    "reclaimImages": "Remove old images ({{size}})",
+    "trimLogs": "Trim logs",
+    "buildCache": "Build cache",
+    "reclaim": "Reclaim",
+    "cancel": "Cancel",
+    "confirmTitle": "Reclaim space for {{name}}?",
+    "confirm": {
+      "images": "Removes unused images of this app and frees about {{size}}.",
+      "logs": "Deletes older log lines over the budget. They cannot be restored.",
+      "build_cache": "Clears about {{size}} of build cache and also removes unused images."
+    },
+    "done": "Space reclaimed for {{name}}",
+    "partial": "Could not measure: {{parts}}.",
+    "volumesLink": "Manage volumes",
+    "parts": {
+      "images": "images",
+      "volumes": "volumes",
+      "logs": "logs",
+      "build_cache": "build cache"
+    }
   }
 }

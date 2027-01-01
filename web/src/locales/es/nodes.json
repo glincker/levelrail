@@ -1641,5 +1641,41 @@
     "lastSeen": "Visto por última vez: {{time}}.",
     "lastSeenUnknown": "No hay registro de la última conexión.",
     "body": "Compruebe que el servidor está encendido y alcanza este plano de control, y después lea el registro del agente. Si se perdió la identidad del agente, obtenga un nuevo comando de unión."
+  },
+  "serverUsage": {
+    "title": "Quién usa este servidor",
+    "memory": "Memoria",
+    "cpu": "CPU",
+    "other": "Otras apps",
+    "empty": "No hay uso de apps en las últimas 24 horas.",
+    "biggestUnlimited": "{{app}} usa la mayor memoria: {{used}}, sin límite.",
+    "biggestLimited": "{{app}} usa la mayor memoria: {{used}} de su límite de {{limit}}.",
+    "setLimit": "Poner un límite",
+    "changeLimit": "Cambiar límite"
+  },
+  "diskMap": {
+    "title": "Disco por app",
+    "empty": "Nada usa disco todavía.",
+    "split": "Imágenes {{images}}, volúmenes {{volumes}}, registros {{logs}}",
+    "reclaimImages": "Eliminar imágenes antiguas ({{size}})",
+    "trimLogs": "Recortar registros",
+    "buildCache": "Caché de compilación",
+    "reclaim": "Liberar",
+    "cancel": "Cancelar",
+    "confirmTitle": "¿Liberar espacio de {{name}}?",
+    "confirm": {
+      "images": "Elimina las imágenes sin usar de esta app y libera unos {{size}}.",
+      "logs": "Borra las líneas de registro antiguas que superan el presupuesto. No se pueden recuperar.",
+      "build_cache": "Vacía unos {{size}} de caché de compilación y también elimina las imágenes sin usar."
+    },
+    "done": "Espacio liberado para {{name}}",
+    "partial": "No se pudo medir: {{parts}}.",
+    "volumesLink": "Gestionar volúmenes",
+    "parts": {
+      "images": "imágenes",
+      "volumes": "volúmenes",
+      "logs": "registros",
+      "build_cache": "caché de compilación"
+    }
   }
 }

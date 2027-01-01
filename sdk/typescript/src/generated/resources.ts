@@ -129,6 +129,8 @@ export function createResources(op: Bind) {
       getDeployFreeze: op("handleGetDeployFreeze"),
       /** Get Deploy Gate Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/gate */
       getDeployGate: op("handleGetDeployGate"),
+      /** Says whether errors, latency, CPU or memory got worse after one deploy. Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/impact */
+      getDeployImpact: op("handleGetDeployImpact"),
       /** Deploy phases (deploy_phases.go): stages with status, timing and ETA, derived from stored trace rows and th... Requires `read`. GET /api/v1/deployments/{id}/phases */
       getDeployPhases: op("handleGetDeployPhases"),
       /** Says which statements of the app's databases got new or slower since a deploy. Requires `read:sensitive`. GET /api/v1/apps/{name}/deploys/{deployId}/queries */
@@ -2255,6 +2257,8 @@ export function createResources(op: Bind) {
       nodeAgentUpdateControlPostapiv1nodesidagentupdateoverride: op("NodeAgentUpdateControlPostapiv1nodesidagentupdateoverride"),
       /** Node Allocations Requires `root`. GET /api/v1/nodes/allocations */
       nodeAllocations: op("handleNodeAllocations"),
+      /** Per-app usage is AbilityRead: the handler keeps only apps the caller may read. Requires `read`. GET /api/v1/nodes/{id}/app-usage */
+      nodeAppUsage: op("handleNodeAppUsage"),
       /** Powers on or power cycles the machine; confirm must equal the node name, step-up required. Requires `root`. POST /api/v1/nodes/{id}/bmc/power */
       nodeBMCPower: op("handleNodeBMCPower"),
       /** Rough disk/memory exhaustion projection (node_capacity_forecast.go), a read-and-suggest layer over the same... Requires `root`. GET /api/v1/nodes/{id}/capacity-forecast */

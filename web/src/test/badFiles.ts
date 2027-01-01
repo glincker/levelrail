@@ -14,3 +14,5 @@ export function unreadableFile(name: string): File {
   vi.spyOn(file, 'text').mockRejectedValue(new Error('read failed'))
   return file
 }
+
+// ref: 22a6a8105a85

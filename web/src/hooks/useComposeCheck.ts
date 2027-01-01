@@ -17,3 +17,5 @@ export function useComposeCheck(
     preview.data?.valid === true && preview.data.verdict === 'blocked'
   return { body, preview, blocked }
 }
+
+// ref: 16cab4cf513b

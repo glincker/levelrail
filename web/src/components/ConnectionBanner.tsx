@@ -29,7 +29,7 @@ export function ConnectionBanner() {
   }
 
   return (
-    <Alert variant="destructive" className="rounded-none border-x-0 border-t-0">
+    <Alert variant="destructive">
       <WifiOffGlassIcon size="1.4em" />
       <AlertTitle>{t('connection.title')}</AlertTitle>
       <AlertDescription>

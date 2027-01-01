@@ -1934,6 +1934,12 @@
     "baseBackups": "ベースバックアップ",
     "restoreHeading": "指定した時点に復元"
   },
+  "pitrTimeline": {
+    "title": "リカバリのタイムライン",
+    "legend": "塗られた期間は復元できます。破線の期間は復元できません。印はベースバックアップで、赤は失敗です。",
+    "pick": "復元先の時刻",
+    "restore": "この時刻に復元"
+  },
   "createForm": {
     "nameRequired": "名前は必須です",
     "engineRequired": "エンジンは必須です",

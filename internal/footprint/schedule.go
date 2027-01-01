@@ -7,8 +7,6 @@ import (
 	"runtime/debug"
 	"sync"
 	"time"
-
-	"github.com/glincker/levelrail/internal/safego"
 )
 
 // Schedule is Every without a parked goroutine: it returns at once and each tick runs from a runtime timer until ctx ends.
@@ -74,7 +72,11 @@ func AfterVar(ctx context.Context, first time.Duration, next func(context.Contex
 		}
 		func() {
 			// A panic must not stop the timer from being armed again.
-			defer safego.Recover("timer")
+			defer func() {
+				if r := recover(); r != nil {
+					slog.Default().Error("background worker panicked", slog.String("worker", "timer"), slog.Any("panic", r), slog.String("stack", string(debug.Stack())))
+				}
+			}()
 			fn(ctx)
 		}()
 		d := next(ctx)

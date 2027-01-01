@@ -3,12 +3,10 @@ package alerting
 import (
 	"context"
 	"fmt"
-	"math"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/humanfmt"
 	"github.com/glincker/levelrail/kit/forecast"
 )
 
@@ -297,5 +295,14 @@ func DatabaseAlertingNames(in []DatabaseAlertInput, p DatabaseAlertPolicy, now t
 }
 
 func humanBytes(v float64) string {
-	return humanfmt.Bytes(int64(math.Round(v)))
+	const unit = 1024.0
+	if v < unit {
+		return fmt.Sprintf("%.0f B", v)
+	}
+	div, exp := unit, 0
+	for n := v / unit; n >= unit && exp < 4; n /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", v/div, "KMGTP"[exp])
 }

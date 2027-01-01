@@ -25,6 +25,8 @@ func (rt *Router) registerDeployGateRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/smoke", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeploySmoke))
 	// Routes that answer slower after one deploy than before it.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/slow-routes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeploySlowRoutes))
+	// Says whether errors, latency, CPU or memory got worse after one deploy.
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/impact", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeployImpact))
 	// What the app's API document and start page showed after a deploy.
 	mux.HandleFunc("GET /api/v1/apps/{name}/api-changes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAPIChanges))
 	// Operations in the API document of the newest deploy, or of the deploy named.

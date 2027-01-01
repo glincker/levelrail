@@ -76,6 +76,7 @@ func TestRun_Compose(t *testing.T) {
 		{name: "down keeps volumes", args: []string{"compose", "down", "stack"}, wantReq: recordedReq{method: "DELETE", path: "/api/v1/apps/stack/compose"}, wantOut: "volumes kept"},
 		{name: "down with volumes", args: []string{"compose", "down", "stack", "--volumes"}, wantReq: recordedReq{method: "DELETE", path: "/api/v1/apps/stack/compose", query: "volumes=true"}},
 		{name: "invalid preview exits non-zero", args: []string{"compose", "preview", "-f", file}, wantExit: exitValidation, wantReq: recordedReq{method: "POST", path: "/api/v1/compose/preview"}, wantOut: "privileged"},
+		{name: "preview as a redeploy", args: []string{"compose", "preview", "-f", file, "--app", "stack", "--profile-name", "debug"}, wantExit: exitValidation, wantReq: recordedReq{method: "POST", path: "/api/v1/compose/preview", query: "app=stack&profiles=debug"}, wantOut: "privileged"},
 		{name: "template install", args: []string{"templates", "install", "wikijs", "--name", "wiki", "--domain", "wiki=wiki.example.com"}, wantReq: recordedReq{method: "POST", path: "/api/v1/service-templates/wikijs/install"}, wantOut: "installed from wikijs",
 			checkBody: func(t *testing.T, body string) {
 				if !strings.Contains(body, `"domains":{"wiki":"wiki.example.com"}`) || !strings.Contains(body, `"name":"wiki"`) {

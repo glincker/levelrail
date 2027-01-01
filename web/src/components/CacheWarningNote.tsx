@@ -16,7 +16,7 @@ export function CacheWarningNote({
     return null
   }
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-tone-warning-border bg-tone-warning-soft px-3 py-2 text-sm break-words text-foreground">
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2 text-sm break-words text-foreground">
       <LayersGlassIcon className="size-5" aria-hidden="true" />
       <span className="min-w-0">
         {t('warning', { message: attempt.cache_warning })}

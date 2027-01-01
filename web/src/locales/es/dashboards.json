@@ -216,7 +216,18 @@
       "empty_other": "No hay apps inactivas en los últimos {{count}} días.",
       "unknown": "Tráfico desconocido",
       "never": "Nunca desplegada",
-      "more": "{{count}} más"
+      "more": "{{count}} más",
+      "select": "Seleccionar {{name}}",
+      "selectAll": "Seleccionar todo",
+      "clear": "Borrar selección",
+      "frees": "Libera unos {{size}} de memoria",
+      "undo": "Deshacer",
+      "sleep_one": "Suspender {{count}} app",
+      "sleep_other": "Suspender {{count}} apps",
+      "slept_one": "Se suspendió {{count}} app.",
+      "slept_other": "Se suspendieron {{count}} apps.",
+      "woke_one": "Se reactivó {{count}} app.",
+      "woke_other": "Se reactivaron {{count}} apps."
     },
     "upNext": {
       "empty": "No hay nada programado."

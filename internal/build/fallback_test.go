@@ -16,7 +16,6 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/glincker/levelrail/internal/build/buildkitd"
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 type nopWC struct{ bytes.Buffer }
@@ -56,11 +55,11 @@ func TestStdioConnDemuxesAndWrites(t *testing.T) {
 
 func TestEnvDurationOverride(t *testing.T) {
 	t.Setenv(EnvBuildkitProbeTimeout, "3s")
-	if envread.Duration(EnvBuildkitProbeTimeout, time.Minute) != 3*time.Second {
+	if envDuration(EnvBuildkitProbeTimeout, time.Minute) != 3*time.Second {
 		t.Fatal("duration override ignored")
 	}
 	t.Setenv(EnvBuildkitProbeTimeout, "junk")
-	if envread.Duration(EnvBuildkitProbeTimeout, time.Minute) != time.Minute {
+	if envDuration(EnvBuildkitProbeTimeout, time.Minute) != time.Minute {
 		t.Fatal("bad value must fall back to default")
 	}
 }

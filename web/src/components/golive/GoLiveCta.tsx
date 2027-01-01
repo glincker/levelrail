@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 export function GoLiveCta({ app }: { app: string }) {
   const { t } = useTranslation('golive')
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tone-accent-border bg-tone-accent-soft p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-tone-accent-border bg-tone-accent-soft p-4">
       <div className="min-w-0 space-y-1">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <RocketGlassIcon className="size-5" aria-hidden="true" />

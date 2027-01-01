@@ -1962,6 +1962,12 @@
     "baseBackups": "Sauvegardes de base",
     "restoreHeading": "Restaurer à un instant donné"
   },
+  "pitrTimeline": {
+    "title": "Chronologie de récupération",
+    "legend": "La période colorée peut être restaurée, la période en pointillés non. Les repères sont des sauvegardes de base, les rouges ont échoué.",
+    "pick": "Instant à restaurer",
+    "restore": "Restaurer à cet instant"
+  },
   "createForm": {
     "nameRequired": "Le nom est obligatoire",
     "engineRequired": "Le moteur est obligatoire",

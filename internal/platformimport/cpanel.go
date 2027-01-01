@@ -16,12 +16,16 @@ import (
 	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
-
-	"github.com/glincker/levelrail/internal/sourceupload"
 )
 
 // ErrNotCPanelBackup is returned for an archive with none of the parts of an account backup.
 var ErrNotCPanelBackup = errors.New("platformimport: not a cPanel account backup")
+
+// ErrTooLarge is returned for a backup past the read limits.
+var ErrTooLarge = errors.New("platformimport: backup too large")
+
+// CleanEntryFunc returns the safe form of an archive entry name, or refuses it.
+type CleanEntryFunc func(name string) (string, error)
 
 const (
 	cpanelMaxEntries = 1_000_000
@@ -38,7 +42,7 @@ func admitEntry(entries *int, total *int64, name string, size int64) error {
 	// ref: 9cb204ba7406
 	size = max(size, 0)
 	if *entries >= cpanelMaxEntries || size > cpanelMaxBytes-*total || len(name) > cpanelMaxPath {
-		return fmt.Errorf("%w: backup is past the read limit", sourceupload.ErrTooLarge)
+		return fmt.Errorf("%w: backup is past the read limit", ErrTooLarge)
 	}
 	*entries++
 	*total += size
@@ -48,7 +52,7 @@ func admitEntry(entries *int, total *int64, name string, size int64) error {
 // room refuses a new name once a map already holds as many as one backup may have.
 func room[V any](m map[string]V, key string) error {
 	if _, ok := m[key]; !ok && len(m) >= cpanelMaxNames {
-		return fmt.Errorf("%w: backup holds too many names", sourceupload.ErrTooLarge)
+		return fmt.Errorf("%w: backup holds too many names", ErrTooLarge)
 	}
 	return nil
 }
@@ -92,6 +96,7 @@ type cpanelDirStat struct {
 }
 
 type cpanelRead struct {
+	clean   CleanEntryFunc
 	entries int
 	bytes   int64
 	kept    int64
@@ -107,13 +112,13 @@ type cpanelRead struct {
 }
 
 // ReadCPanelBackup reads a .tar.gz account backup without writing anything to disk.
-func ReadCPanelBackup(ctx context.Context, r io.Reader) (CPanelPlan, error) {
+func ReadCPanelBackup(ctx context.Context, r io.Reader, clean CleanEntryFunc) (CPanelPlan, error) {
 	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return CPanelPlan{}, fmt.Errorf("%w: not gzip: %w", ErrNotCPanelBackup, err)
 	}
 	defer func() { _ = gz.Close() }()
-	c := &cpanelRead{meta: map[string][]byte{}, dirs: map[string]cpanelDirStat{}, databases: map[string]CPanelDatabase{}, mail: map[string]int64{}}
+	c := &cpanelRead{clean: clean, meta: map[string][]byte{}, dirs: map[string]cpanelDirStat{}, databases: map[string]CPanelDatabase{}, mail: map[string]int64{}}
 	if err := c.walk(ctx, tar.NewReader(gz), ""); err != nil {
 		return CPanelPlan{}, err
 	}
@@ -141,7 +146,7 @@ func (c *cpanelRead) walk(ctx context.Context, tr *tar.Reader, prefix string) er
 		if path.Clean(hdr.Name) == "." {
 			continue
 		}
-		name, err := sourceupload.CleanEntry(hdr.Name)
+		name, err := c.clean(hdr.Name)
 		if err != nil {
 			return err
 		}
@@ -232,7 +237,7 @@ func (c *cpanelRead) file(tr io.Reader, name string, size int64) error {
 		return fmt.Errorf("platformimport: read %q: %w", name, err)
 	}
 	if c.kept += int64(len(body)); c.kept > cpanelMaxAllMeta {
-		return fmt.Errorf("%w: account settings are past the read limit", sourceupload.ErrTooLarge)
+		return fmt.Errorf("%w: account settings are past the read limit", ErrTooLarge)
 	}
 	if err := room(c.meta, name); err != nil {
 		return err

@@ -62,7 +62,7 @@ export function BannerStack({ children }: Readonly<{ children: ReactNode }>) {
           ref={region}
           tabIndex={-1}
           aria-label={t('shell.banner.region')}
-          className="flex shrink-0 flex-col outline-none"
+          className="flex shrink-0 flex-col gap-2 px-4 pt-2 outline-none max-sm:px-3 md:px-6"
         >
           {shown.map((s, i) => (
             <NoticeRow

@@ -31,10 +31,7 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROWS_SHOWN = 6
 
-const STATUS_VIEW: Record<
-  DeployRowStatus,
-  { tone: Tone; icon: ReactNode }
-> = {
+const STATUS_VIEW: Record<DeployRowStatus, { tone: Tone; icon: ReactNode }> = {
   succeeded: {
     tone: 'success',
     icon: <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />,
@@ -127,13 +124,21 @@ function Row({
   )
 }
 
-export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
+export function RecentActivity({
+  sample,
+  since,
+}: {
+  sample: AppListEntry[]
+  /** Previous visit read by the page, so another card writing the time first does not hide the marks. */
+  since?: number | null
+}) {
   const { t } = useTranslation('dashboard')
   const { data, isPending, error, refetch } = useQuery(
     deploymentsRecentOptions(ROWS_SHOWN),
   )
   // Read once so the marks stay put while this visit is recorded.
-  const [lastVisit] = useState(readLastHomeVisit)
+  const [stored] = useState(readLastHomeVisit)
+  const lastVisit = since === undefined ? stored : since
   useEffect(() => {
     writeLastHomeVisit()
   }, [])

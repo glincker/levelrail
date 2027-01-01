@@ -404,6 +404,9 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 			rt.internalError(w, "api: compose: redeploy service failed", err, slog.String("service", s.Name))
 			return
 		}
+		if !s.Suspended {
+			rt.recordRestartAttempt(r.Context(), s.Name)
+		}
 		restarted = append(restarted, s.Name)
 	}
 	if len(restarted) == 0 {

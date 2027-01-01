@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf8"
-
-	"github.com/glincker/levelrail/internal/sourceupload"
 )
 
 func TestAdmitEntryHugeSizeCannotWrapTheByteCap(t *testing.T) {
@@ -17,14 +15,14 @@ func TestAdmitEntryHugeSizeCannotWrapTheByteCap(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, size := range []int64{math.MaxInt64, cpanelMaxBytes} {
-		if err := admitEntry(&entries, &total, "b", size); !errors.Is(err, sourceupload.ErrTooLarge) {
+		if err := admitEntry(&entries, &total, "b", size); !errors.Is(err, ErrTooLarge) {
 			t.Fatalf("size %d: err = %v", size, err)
 		}
 	}
 	if total != 1 || entries != 1 {
 		t.Fatalf("refused entries were counted: %d %d", entries, total)
 	}
-	if err := admitEntry(&entries, &total, strings.Repeat("a", cpanelMaxPath+1), 0); !errors.Is(err, sourceupload.ErrTooLarge) {
+	if err := admitEntry(&entries, &total, strings.Repeat("a", cpanelMaxPath+1), 0); !errors.Is(err, ErrTooLarge) {
 		t.Fatalf("long name: err = %v", err)
 	}
 }
@@ -37,7 +35,7 @@ func TestRoomCapsDistinctNames(t *testing.T) {
 	if err := room(m, "0"); err != nil {
 		t.Fatalf("known name refused: %v", err)
 	}
-	if err := room(m, "new"); !errors.Is(err, sourceupload.ErrTooLarge) {
+	if err := room(m, "new"); !errors.Is(err, ErrTooLarge) {
 		t.Fatalf("err = %v", err)
 	}
 }

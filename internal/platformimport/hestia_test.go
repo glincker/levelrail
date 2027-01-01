@@ -17,7 +17,7 @@ func TestReadHestiaBackup(t *testing.T) {
 		"./db/acct_wp/acct_wp.pgsql.sql.zst":    "dump",
 		"./cron/cron.conf":                      "JOB='1' CMD='php x.php'\n",
 		"./mail/example.com/hestia/mail.conf":   "DOMAIN='example.com'\n",
-	}))
+	}), sourceupload.CleanEntry)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,11 +33,11 @@ func TestReadHestiaBackup(t *testing.T) {
 }
 
 func TestReadHestiaBackupRefuses(t *testing.T) {
-	_, err := ReadHestiaBackup(context.Background(), cpanelFixture(t, map[string]string{"web/../../etc/passwd": "x"}))
+	_, err := ReadHestiaBackup(context.Background(), cpanelFixture(t, map[string]string{"web/../../etc/passwd": "x"}), sourceupload.CleanEntry)
 	if !errors.Is(err, sourceupload.ErrUnsafeArchive) {
 		t.Errorf("traversal: %v", err)
 	}
-	_, err = ReadHestiaBackup(context.Background(), cpanelFixture(t, map[string]string{"site/index.html": "x"}))
+	_, err = ReadHestiaBackup(context.Background(), cpanelFixture(t, map[string]string{"site/index.html": "x"}), sourceupload.CleanEntry)
 	if !errors.Is(err, ErrNotHestiaBackup) {
 		t.Errorf("plain archive: %v", err)
 	}

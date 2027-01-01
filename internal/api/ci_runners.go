@@ -348,7 +348,7 @@ func (rt *Router) runCIRunner(ctx context.Context, job ghrunner.Job) (started bo
 
 	runCtx, cancel := context.WithTimeout(ctx, cfg.limits.Timeout+ciRunnerStartSlack)
 	defer cancel()
-	out, err := docker.RunToCompletionVia(runCtx, node, ghrunner.Spec(name, holder, jit.Encoded, cfg.limits), ciRunnerMaxLogOutput)
+	out, err := docker.RunToCompletionVia(runCtx, node, ciRunnerSpec(name, holder, jit.Encoded, cfg.limits), ciRunnerMaxLogOutput)
 	detail := map[string]any{"runner": name, "node": cfg.node, "exit_code": out.ExitCode, "oom_killed": out.OOMKilled}
 	if err != nil {
 		detail["error"] = secretmask.Mask(err.Error())
@@ -415,7 +415,7 @@ func isolateCIRunner(ctx context.Context, node docker.Runtime, name string, bloc
 	}
 	ctx, cancel := context.WithTimeout(ctx, ciRunnerStartSlack)
 	defer cancel()
-	holderID, err = node.Create(ctx, ghrunner.EgressHolder(ghrunner.HolderName(name), name, block, hold))
+	holderID, err = node.Create(ctx, ciEgressHolder(ghrunner.HolderName(name), name, block, hold))
 	if err != nil {
 		return holderID, closeNetwork, fmt.Errorf("create egress holder: %w", err)
 	}

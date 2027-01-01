@@ -52,6 +52,7 @@ export type GlobalTo =
   | '/resource-advisor'
   | '/usage'
   | '/costs'
+  | '/reliability'
   | '/resources'
   | '/network'
   | '/network/proxy'
@@ -225,7 +226,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Alerts',
         to: '/alerts',
         icon: glass('Bell'),
-        alsoActive: ['/incidents', '/recover', '/errors'],
+        alsoActive: ['/incidents', '/recover', '/errors', '/reliability'],
       },
       {
         id: 'query',
@@ -438,6 +439,7 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
   folded('incidents', 'Incidents', '/incidents', glass('Activity')),
   folded('recover', 'Outage recovery', '/recover', glass('Activity')),
+  folded('reliability', 'Reliability', '/reliability', glass('Activity')),
   folded('errors', 'Errors', '/errors', glass('Bug')),
   folded('status', 'Status', '/status', glass('Activity')),
   folded(

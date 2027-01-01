@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/lazyre"
-	"github.com/glincker/levelrail/internal/sourceupload"
 )
 
 // ErrNotHestiaBackup is returned for an archive with none of the parts of a Hestia user backup.
@@ -57,7 +56,7 @@ type hestiaRead struct {
 
 // ReadHestiaBackup reads a .tar (or .tar.gz) user backup without writing anything to disk.
 // Archives nested inside it are not opened.
-func ReadHestiaBackup(ctx context.Context, r io.Reader) (HestiaPlan, error) {
+func ReadHestiaBackup(ctx context.Context, r io.Reader, clean CleanEntryFunc) (HestiaPlan, error) {
 	// ref: 84fc8f8b1995
 	br := bufio.NewReader(r)
 	var src io.Reader = br
@@ -88,7 +87,7 @@ func ReadHestiaBackup(ctx context.Context, r io.Reader) (HestiaPlan, error) {
 		if path.Clean(hdr.Name) == "." {
 			continue
 		}
-		name, err := sourceupload.CleanEntry(hdr.Name)
+		name, err := clean(hdr.Name)
 		if err != nil {
 			return HestiaPlan{}, err
 		}
@@ -211,7 +210,7 @@ func (h *hestiaRead) lines(tr io.Reader, size int64, fn func(string)) error {
 		return fmt.Errorf("platformimport: read Hestia settings: %w", err)
 	}
 	if h.kept += int64(len(body)); h.kept > cpanelMaxAllMeta {
-		return fmt.Errorf("%w: account settings are past the read limit", sourceupload.ErrTooLarge)
+		return fmt.Errorf("%w: account settings are past the read limit", ErrTooLarge)
 	}
 	for _, line := range strings.Split(string(body), "\n") {
 		fn(strings.TrimSpace(line))

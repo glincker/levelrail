@@ -169,7 +169,7 @@ export function FirstAppStatus({
 
   if (phase === 'live') {
     return (
-      <div className="space-y-3 rounded-lg border border-tone-success-border bg-tone-success-soft p-4">
+      <div className="space-y-3 rounded-xl border border-tone-success-border bg-tone-success-soft p-4">
         <p className="flex items-center gap-2 text-sm text-foreground">
           <CircleCheckGlassIcon
             aria-hidden="true"

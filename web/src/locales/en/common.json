@@ -618,6 +618,7 @@
         "credentials": "Credentials",
         "usage": "Usage",
         "costs": "Costs",
+        "reliability": "Reliability",
         "advisor": "Resource advisor",
         "resources": "Resources",
         "security": "Security center",

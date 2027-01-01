@@ -10,6 +10,7 @@ import (
 // bucketExpiryAttentionItems names each bucket with an enabled expiry rule whose
 // last run failed, for callers who may read the bucket.
 func (rt *Router) bucketExpiryAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	// ref: 3c7bc9143d3a
 	d := rt.storage
 	if d == nil || d.Buckets == nil || !hasAbility(abilities, AbilityRead) {
 		return nil

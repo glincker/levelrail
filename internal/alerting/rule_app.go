@@ -33,3 +33,12 @@ func (r Rule) target() string {
 	}
 	return r.ResourceID
 }
+
+// scopedApp is the one app a rule is limited to, "" when it watches them all.
+func (r Rule) scopedApp() string {
+	app, ok := strings.CutPrefix(r.ResourceID, "service:")
+	if !ok {
+		return ""
+	}
+	return app
+}

@@ -1962,6 +1962,12 @@
     "baseBackups": "Backups base",
     "restoreHeading": "Restaurar para um momento específico"
   },
+  "pitrTimeline": {
+    "title": "Linha do tempo de recuperação",
+    "legend": "O trecho preenchido pode ser restaurado; o tracejado não. As marcas são backups base e as vermelhas falharam.",
+    "pick": "Momento a restaurar",
+    "restore": "Restaurar para este momento"
+  },
   "createForm": {
     "nameRequired": "O nome é obrigatório",
     "engineRequired": "O mecanismo é obrigatório",

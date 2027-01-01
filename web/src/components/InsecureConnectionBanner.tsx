@@ -12,7 +12,7 @@ export function InsecureConnectionBanner() {
     return null
   }
   return (
-    <Alert className="rounded-none border-x-0 border-t-0 border-tone-warning-border bg-tone-warning-soft text-tone-warning">
+    <Alert variant="warning" className="m-3 w-auto">
       <LockOpenGlassIcon size="1.4em" />
       <AlertTitle>{t('insecureBanner.title')}</AlertTitle>
       <AlertDescription>

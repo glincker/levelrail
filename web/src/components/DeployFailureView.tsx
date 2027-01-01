@@ -54,7 +54,7 @@ export function DeployFailureView({
   return (
     <section
       aria-label={t('failureView.title')}
-      className="mt-2 space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm"
+      className="mt-2 space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm"
     >
       <p className="text-destructive">
         <span className="font-medium">{failure.cause}</span>

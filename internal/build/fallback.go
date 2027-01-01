@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -19,7 +20,6 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/glincker/levelrail/internal/build/buildkitd"
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 const (
@@ -49,6 +49,13 @@ var ErrManagedBuilderUnavailable = errors.New("build: this engine has no embedde
 // upgrade with a plain HTTP error instead of switching protocols.
 var noGRPCUpgrade = regexp.MustCompile(`unable to upgrade to h2c, received (404|400)\b`)
 
+func envDuration(name string, def time.Duration) time.Duration {
+	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d > 0 {
+		return d
+	}
+	return def
+}
+
 // FallbackTimeouts are the timings of the managed builder fallback.
 type FallbackTimeouts struct{ Probe, Ready, Info, Retry time.Duration }
 
@@ -60,10 +67,10 @@ func WithFallbackTimeouts(get func(context.Context) FallbackTimeouts) Option {
 
 func resolveTimeouts(ctx context.Context, get func(context.Context) FallbackTimeouts) FallbackTimeouts {
 	t := FallbackTimeouts{
-		Probe: envread.Duration(EnvBuildkitProbeTimeout, defaultBuildkitProbeTimeout),
-		Ready: envread.Duration(EnvBuildkitReadyTimeout, defaultBuildkitReadyTimeout),
-		Info:  envread.Duration(EnvBuildkitInfoTimeout, defaultBuildkitInfoTimeout),
-		Retry: envread.Duration(EnvBuildkitRetryInterval, defaultBuildkitRetryInterval),
+		Probe: envDuration(EnvBuildkitProbeTimeout, defaultBuildkitProbeTimeout),
+		Ready: envDuration(EnvBuildkitReadyTimeout, defaultBuildkitReadyTimeout),
+		Info:  envDuration(EnvBuildkitInfoTimeout, defaultBuildkitInfoTimeout),
+		Retry: envDuration(EnvBuildkitRetryInterval, defaultBuildkitRetryInterval),
 	}
 	if get == nil {
 		return t

@@ -1620,5 +1620,41 @@
     "lastSeen": "最終確認: {{time}}。",
     "lastSeenUnknown": "最終確認時刻の記録はありません。",
     "body": "サーバーが起動していてこのコントロールプレーンに接続できることを確認してから、エージェントのログを読んでください。エージェントの ID が失われた場合は、新しい参加コマンドを取得してください。"
+  },
+  "serverUsage": {
+    "title": "このサーバーの利用状況",
+    "memory": "メモリ",
+    "cpu": "CPU",
+    "other": "その他のアプリ",
+    "empty": "過去24時間のアプリ使用データはありません。",
+    "biggestUnlimited": "{{app}} が最も多くメモリを使っています: {{used}}（上限なし）。",
+    "biggestLimited": "{{app}} が最も多くメモリを使っています: 上限 {{limit}} のうち {{used}}。",
+    "setLimit": "上限を設定",
+    "changeLimit": "上限を変更"
+  },
+  "diskMap": {
+    "title": "アプリ別ディスク使用量",
+    "empty": "ディスクを使っているものはまだありません。",
+    "split": "イメージ {{images}}、ボリューム {{volumes}}、ログ {{logs}}",
+    "reclaimImages": "古いイメージを削除（{{size}}）",
+    "trimLogs": "ログを削減",
+    "buildCache": "ビルドキャッシュ",
+    "reclaim": "解放",
+    "cancel": "キャンセル",
+    "confirmTitle": "{{name}} の容量を解放しますか？",
+    "confirm": {
+      "images": "このアプリの未使用イメージを削除し、約 {{size}} を解放します。",
+      "logs": "予算を超えた古いログ行を削除します。元に戻せません。",
+      "build_cache": "約 {{size}} のビルドキャッシュを消去し、未使用のイメージも削除します。"
+    },
+    "done": "{{name}} の容量を解放しました",
+    "partial": "測定できませんでした: {{parts}}。",
+    "volumesLink": "ボリュームを管理",
+    "parts": {
+      "images": "イメージ",
+      "volumes": "ボリューム",
+      "logs": "ログ",
+      "build_cache": "ビルドキャッシュ"
+    }
   }
 }

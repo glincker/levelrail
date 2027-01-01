@@ -9,7 +9,7 @@ export function MailDemoBadge() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/60 bg-amber-500/10 px-3 py-2"
+      className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/60 bg-amber-500/10 px-3 py-2"
     >
       <span className="rounded bg-amber-500 px-2 py-0.5 text-xs font-bold tracking-wider text-black">
         {t('demo.badge')}

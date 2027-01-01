@@ -30,6 +30,7 @@ type ProxyLabels struct {
 
 // ParseProxyLabels reads labels in key order. Nothing it returns claims a domain by itself.
 func ParseProxyLabels(labels map[string]string) ProxyLabels {
+	// ref: 1890bb971a21
 	keys := make([]string, 0, len(labels))
 	for k := range labels {
 		keys = append(keys, k)

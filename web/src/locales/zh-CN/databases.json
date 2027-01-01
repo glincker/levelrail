@@ -1934,6 +1934,12 @@
     "baseBackups": "基础备份",
     "restoreHeading": "恢复到指定时间点"
   },
+  "pitrTimeline": {
+    "title": "恢复时间线",
+    "legend": "着色时段可以恢复,虚线时段不可恢复。标记为基础备份,红色表示失败。",
+    "pick": "要恢复到的时间",
+    "restore": "恢复到此时间"
+  },
   "createForm": {
     "nameRequired": "名称为必填项",
     "engineRequired": "引擎为必填项",

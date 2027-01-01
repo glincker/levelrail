@@ -185,6 +185,7 @@ System endpoints for:
 | GET | `/api/v1/system/prune/plan` | AbilityRoot | handleSystemPrunePlan |
 | GET | `/api/v1/system/host-facts` | AbilityRoot | handleGetHostFacts |
 | GET | `/api/v1/system/disk/folders` | AbilityRoot | handleGetDiskFolders |
+| GET | `/api/v1/system/disk/map` | AbilityRead | handleDiskMap |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -1230,6 +1231,7 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/networks` | AbilityRead | handleListAppNetworks |
 | GET | `/api/v1/apps/{name}/compose/choices` | AbilityRead | handleGetComposeChoices |
 | PUT | `/api/v1/apps/{name}/compose/choices` | AbilityDeploy | handleSetComposeChoices |
+| GET | `/api/v1/apps/{name}/deploys/{deployId}/impact` | AbilityRead | handleGetDeployImpact |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1889,6 +1891,7 @@ Endpoints for:
 | PUT | `/api/v1/nodes/{id}/transfer` | AbilityRoot | handleSetNodeTransfer |
 | GET | `/api/v1/nodes/{id}/baseline` | AbilityRoot | handleGetNodeBaseline |
 | POST | `/api/v1/nodes/{id}/baseline/accept` | AbilityRoot | handleAcceptNodeBaseline |
+| GET | `/api/v1/nodes/{id}/app-usage` | AbilityRead | handleNodeAppUsage |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -4106,6 +4109,9 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/apps-autoscale` | AbilityRead | handleFleetAutoscale |
 | GET | `/api/v1/apps-form-submissions` | AbilityRead | handleFleetFormSubmissions |
 | GET | `/api/v1/apps-feature-flags` | AbilityRead | handleFleetFeatureFlags |
+| GET | `/api/v1/alert-coverage` | AbilityRead | handleAlertCoverage |
+| GET | `/api/v1/reliability-report` | AbilityRead | handleReliabilityReport |
+| GET | `/api/v1/fleet/health` | AbilityRead | handleFleetHealth |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

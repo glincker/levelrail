@@ -1029,6 +1029,7 @@ var DispatchedVerbs = []string{
 	"release-groups",
 	"release-notes",
 	"releases",
+	"reliability",
 	"remote",
 	"remove",
 	"rename",

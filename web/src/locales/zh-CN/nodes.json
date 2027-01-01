@@ -1620,5 +1620,41 @@
     "lastSeen": "上次在线时间：{{time}}。",
     "lastSeenUnknown": "没有上次在线时间的记录。",
     "body": "请确认服务器已开机并能连接到此控制平面，然后查看代理日志。如果代理身份已丢失，请获取新的加入命令。"
+  },
+  "serverUsage": {
+    "title": "谁在使用这台服务器",
+    "memory": "内存",
+    "cpu": "CPU",
+    "other": "其他应用",
+    "empty": "过去 24 小时没有应用使用数据。",
+    "biggestUnlimited": "{{app}} 占用内存最多：{{used}}，未设上限。",
+    "biggestLimited": "{{app}} 占用内存最多：{{used}}，上限 {{limit}}。",
+    "setLimit": "设置上限",
+    "changeLimit": "修改上限"
+  },
+  "diskMap": {
+    "title": "按应用划分的磁盘",
+    "empty": "暂无占用磁盘的内容。",
+    "split": "镜像 {{images}}，存储卷 {{volumes}}，日志 {{logs}}",
+    "reclaimImages": "删除旧镜像（{{size}}）",
+    "trimLogs": "裁剪日志",
+    "buildCache": "构建缓存",
+    "reclaim": "回收",
+    "cancel": "取消",
+    "confirmTitle": "要回收 {{name}} 的空间吗？",
+    "confirm": {
+      "images": "删除该应用未使用的镜像，约释放 {{size}}。",
+      "logs": "删除超出预算的旧日志行，无法恢复。",
+      "build_cache": "清除约 {{size}} 的构建缓存，同时删除未使用的镜像。"
+    },
+    "done": "已为 {{name}} 回收空间",
+    "partial": "无法测量：{{parts}}。",
+    "volumesLink": "管理存储卷",
+    "parts": {
+      "images": "镜像",
+      "volumes": "存储卷",
+      "logs": "日志",
+      "build_cache": "构建缓存"
+    }
   }
 }

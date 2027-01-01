@@ -667,5 +667,71 @@
     "following": "Suivi",
     "title": "Applications suivies",
     "enablePush": "Activez les notifications push du navigateur dans Paramètres, Canaux de notification, pour recevoir les avis de déploiement."
+  },
+  "sinceVisit": {
+    "title": "Depuis votre dernière visite",
+    "deploys": "Déploiements",
+    "failures": "Échecs",
+    "restarts": "Redémarrages",
+    "rollbacks": "Retours arrière",
+    "alerts": "Alertes",
+    "action": {
+      "logs": "Voir ce qui a échoué",
+      "deploys": "Ouvrir les déploiements",
+      "alerts": "Ouvrir les alertes"
+    },
+    "row": {
+      "failed": "Le déploiement de {{name}} a échoué",
+      "deployed": "{{name}} a été déployé",
+      "restarted": "{{name}} a été redémarré",
+      "rolledBack": "{{name}} a été rétabli",
+      "alert": "Alerte : {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "Corriger tout ce qui est sûr ({{count}})",
+    "title": "Corriger tous les problèmes sûrs",
+    "description": "Elles s'exécutent une par une. Rien n'est redémarré ni redéployé.",
+    "confirm": "Lancer {{count}} actions",
+    "pending": "En cours",
+    "close": "Fermer",
+    "change": {
+      "backup-now": "Sauvegarder {{name}} maintenant",
+      "drill-now": "Restaurer la dernière sauvegarde de {{name}} dans une copie de test",
+      "run-task": "Exécuter une fois la tâche planifiée en échec de {{name}}"
+    },
+    "state": {
+      "waiting": "En attente",
+      "running": "En cours",
+      "done": "Terminé",
+      "failed": "Échec",
+      "slow": "Toujours en cours",
+      "busy": "Déjà en cours"
+    },
+    "copyNote": "Les nouvelles tentatives de copie demandent un mot de passe, lancez-les depuis leur ligne."
+  },
+  "swimlane": {
+    "title": "Santé de la flotte",
+    "windowLabel": "Période",
+    "window": {
+      "day": "24 heures",
+      "week": "7 jours"
+    },
+    "status": {
+      "up": "Active",
+      "degraded": "Dégradée",
+      "down": "En panne",
+      "stopped": "Arrêtée",
+      "unknown": "Aucune donnée"
+    },
+    "segment": "{{name}} : {{status}}, de {{from}} à {{to}}",
+    "marker": {
+      "deploy": "Déploiement de {{name}}, {{at}}",
+      "deploy_failed": "Échec du déploiement de {{name}}, {{at}}",
+      "alert": "Alerte {{label}} sur {{name}}, {{at}}"
+    },
+    "note": "Active signifie qu’aucune alerte ni redémarrage n’a été enregistré.",
+    "truncated_one": "Affichage de la première {{count}} application.",
+    "truncated_other": "Affichage des {{count}} premières applications."
   }
 }

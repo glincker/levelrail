@@ -200,7 +200,7 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
         {imageStatus.data?.source === 'registry' &&
         (imageStatus.data.update_available ||
           imageStatus.data.arch_mismatch) ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-tone-warning-border bg-tone-warning-soft px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2">
             <div className="space-y-1 text-sm text-tone-warning">
               {imageStatus.data.update_available ? (
                 <p>{t('imageAutoUpdate.status.updateAvailable')}</p>

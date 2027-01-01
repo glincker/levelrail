@@ -39,7 +39,7 @@ export function ContainerExitBanner({
   return (
     <div
       role="status"
-      className="flex items-start gap-2.5 rounded-lg border border-tone-danger-border bg-tone-danger-soft p-3 text-tone-danger"
+      className="flex items-start gap-2.5 rounded-xl border border-tone-danger-border bg-tone-danger-soft p-3 text-tone-danger"
     >
       <CircleStopGlassIcon
         className="mt-0.5 size-5 shrink-0"

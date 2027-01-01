@@ -162,6 +162,35 @@ levelrail-cli alerts history --changes
 
 Alert history can be searched by rule, app or server and exported with **Export CSV**. The search covers loaded entries, so load older ones to search further back. The alert defaults panel has **Preview the weekly digest**, which sends nothing.
 
+## Will I hear about it?
+
+**Alerts > Coverage** shows every app and database against the ways it can fail: down, crash loop, failed deploy, failed backup and a filling disk. Each cell is one of:
+
+| State | Meaning |
+| --- | --- |
+| Covered | A rule watches it and the alert reaches a channel. |
+| Silent | A rule watches it, but the alert reaches no channel. |
+| Off | No rule watches it. |
+| Not applicable | The resource has no volume or no backup schedule, or this failure does not apply to it. |
+
+Pick a channel and select **Enable** on a gap. For an app this creates a rule for that app, and needs the same permission as creating a rule. Database alerts are built in and shared, so enabling one switches on that default alert, adds an alert route to the channel and covers every database. Only a root account can do that.
+
+Silences and maintenance windows are not counted. Preview environments are left out unless default alerts include them. You only see the apps and databases you can read.
+
+The same grid is available from the command line with `levelrail alerts coverage` and from `GET /api/v1/alert-coverage`.
+
+## How reliable have my apps been?
+
+**Alerts > Reliability** reports the last 30 days (7 and 90 are also available) for each app: uptime, deploy success, crash restarts, alerts fired and restore proofs, with charts per day. Use **Print** to keep a copy or save it as a PDF.
+
+- Uptime comes from status page probes, so it is empty for apps that are not on the status page. Degraded probes count as up.
+- Deploy success counts finished deploys only. Running and cancelled deploys are left out.
+- Only a limited restart history is kept for each app. A marked restart count is a lower bound.
+- An alert sent to several channels counts once.
+- Days are UTC. Preview environments are left out, and you only see the apps you can read.
+
+The same numbers are available from `levelrail alerts reliability --days 30` and from `GET /api/v1/reliability-report`.
+
 ## How do I route alerts to the right people?
 
 A route sends matching alerts to one extra notification channel. The rule's own destination (a channel, a URL or browser push) is still used, so a route never takes an alert away from anyone.

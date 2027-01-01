@@ -260,7 +260,7 @@ function PublishForm({
         </div>
       ) : null}
       {needs.length > 0 && !result ? (
-        <Label className="flex items-start gap-3 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm font-normal">
+        <Label className="flex items-start gap-3 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-sm font-normal">
           <Checkbox
             checked={confirmed}
             onCheckedChange={(on) => setConfirmed(on === true)}

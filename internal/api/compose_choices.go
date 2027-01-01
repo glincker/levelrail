@@ -22,6 +22,7 @@ const (
 )
 
 func portChoiceKey(c compose.PortChoice) string {
+	// ref: 2e180f2af5ad
 	return fmt.Sprintf("%s/%d/%s", c.Service, c.ContainerPort, c.Protocol)
 }
 

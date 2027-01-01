@@ -42,12 +42,12 @@ pb="$(mktemp -d)"
 mkdir -p "$pb/scripts" "$pb/web/dist" && cp scripts/check-perf-budget.sh "$pb/scripts/" && git -C "$pb" init -q
 printf 'web_dist_mb 0.1\n' >"$pb/scripts/perf-budget.txt"
 for i in $(seq 300); do head -c 100 /dev/zero >"$pb/web/dist/$i.js"; done
-(cd "$pb" && bash scripts/check-perf-budget.sh >/dev/null) || { echo "FAIL: perfbudget measures disk blocks, not bytes"; fail=1; }
+(cd "$pb" && BUDGET_MODE=fail bash scripts/check-perf-budget.sh >/dev/null) || { echo "FAIL: perfbudget measures disk blocks, not bytes"; fail=1; }
 # It measures the packed embed on a copy: 200 kB of zeros packs to almost nothing, and dist stays raw.
 if command -v node >/dev/null 2>&1; then
 	mkdir -p "$pb/web/scripts" && cp web/scripts/pack-embed.mjs "$pb/web/scripts/"
 	echo '<html></html>' >"$pb/web/dist/index.html" && head -c 200000 /dev/zero >"$pb/web/dist/big.js"
-	(cd "$pb" && bash scripts/check-perf-budget.sh >/dev/null) || { echo "FAIL: perfbudget measures raw dist, not the packed embed"; fail=1; }
+	(cd "$pb" && BUDGET_MODE=fail bash scripts/check-perf-budget.sh >/dev/null) || { echo "FAIL: perfbudget measures raw dist, not the packed embed"; fail=1; }
 	[ -f "$pb/web/dist/big.js" ] || { echo "FAIL: perfbudget packed web/dist in place"; fail=1; }
 fi
 rm -rf "$pb"

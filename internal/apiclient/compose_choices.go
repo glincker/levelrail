@@ -57,6 +57,7 @@ type composeChoicesBody struct {
 }
 
 func composeChoicesPath(name string) string {
+	// ref: b1d4cf8a9ce8
 	return "/api/v1/apps/" + PathEscape(name) + "/compose/choices"
 }
 

@@ -3,12 +3,9 @@ package hostdiag
 import (
 	"bufio"
 	"fmt"
-	"math"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/glincker/levelrail/internal/humanfmt"
 )
 
 // Meminfo holds the /proc/meminfo fields the free report uses, in bytes.
@@ -208,5 +205,14 @@ func HumanDuration(d time.Duration) string {
 }
 
 func humanBytes(n uint64) string {
-	return humanfmt.Bytes(int64(min(n, math.MaxInt64)))
+	const unit = 1024
+	if n < unit {
+		return fmt.Sprintf("%d B", n)
+	}
+	div, exp := uint64(unit), 0
+	for v := n / unit; v >= unit; v /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", float64(n)/float64(div), "KMGTPE"[exp])
 }

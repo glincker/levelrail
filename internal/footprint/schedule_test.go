@@ -55,3 +55,24 @@ func TestScheduleSurvivesPanickingTick(t *testing.T) {
 		t.Fatal("loop stopped after a panic")
 	}
 }
+
+func TestAfterSurvivesPanickingRun(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ran := make(chan struct{}, 2)
+	var runs atomic.Int32
+	After(ctx, time.Millisecond, time.Millisecond, func(context.Context) {
+		if runs.Add(1) == 1 {
+			panic("boom")
+		}
+		select {
+		case ran <- struct{}{}:
+		default:
+		}
+	})
+	select {
+	case <-ran:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the timer was not armed again after a panic")
+	}
+}

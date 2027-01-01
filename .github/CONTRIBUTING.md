@@ -110,8 +110,13 @@ Dependents, `test/e2e`, and the coverage gate run in CI, and the full
 `.github/workflows/branch-cleanup.yml` deletes a pull request's branch
 when the PR merges, and a weekly sweep removes branches whose PR merged
 or was closed unmerged more than 30 days ago. Branches with an open PR
-are never touched, and branches with no PR are only listed in the job
-summary.
+are never touched. A branch with no PR is deleted only when all its
+commits are in `main` and its tip is older than the grace period
+(`BRANCH_GRACE_DAYS`, default the stale limit); if it is idle past the limit but not in `main`
+(squash merges included) it is only listed in the job summary. Keep
+prefixes (`keep/`, `release/`), protected branches and `archive/` are
+never deleted. Repository variables `BRANCH_STALE_DAYS` and
+`BRANCH_KEEP_PREFIXES` override the defaults.
 
 ## Secret scanning
 

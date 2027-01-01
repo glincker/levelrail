@@ -667,5 +667,71 @@
     "following": "Seguindo",
     "title": "Apps seguidos",
     "enablePush": "Ative o push do navegador em Configurações, Canais de notificação, para receber avisos de deploy."
+  },
+  "sinceVisit": {
+    "title": "Desde sua última visita",
+    "deploys": "Deploys",
+    "failures": "Falhas",
+    "restarts": "Reinícios",
+    "rollbacks": "Reversões",
+    "alerts": "Alertas",
+    "action": {
+      "logs": "Ver o que falhou",
+      "deploys": "Abrir deploys",
+      "alerts": "Abrir alertas"
+    },
+    "row": {
+      "failed": "O deploy de {{name}} falhou",
+      "deployed": "{{name}} foi implantado",
+      "restarted": "{{name}} foi reiniciado",
+      "rolledBack": "{{name}} foi revertido",
+      "alert": "Alerta: {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "Corrigir tudo que é seguro ({{count}})",
+    "title": "Corrigir todos os problemas seguros",
+    "description": "Elas rodam uma por vez. Nada é reiniciado nem reimplantado.",
+    "confirm": "Executar {{count}} ações",
+    "pending": "Executando",
+    "close": "Fechar",
+    "change": {
+      "backup-now": "Fazer backup de {{name}} agora",
+      "drill-now": "Restaurar o último backup de {{name}} em uma cópia de teste",
+      "run-task": "Executar uma vez a tarefa agendada com falha de {{name}}"
+    },
+    "state": {
+      "waiting": "Aguardando",
+      "running": "Executando",
+      "done": "Concluído",
+      "failed": "Falhou",
+      "slow": "Ainda em execução",
+      "busy": "Já em execução"
+    },
+    "copyNote": "Novas tentativas de cópia precisam de senha, então execute-as na própria linha."
+  },
+  "swimlane": {
+    "title": "Saúde da frota",
+    "windowLabel": "Período",
+    "window": {
+      "day": "24 horas",
+      "week": "7 dias"
+    },
+    "status": {
+      "up": "No ar",
+      "degraded": "Degradado",
+      "down": "Fora do ar",
+      "stopped": "Parado",
+      "unknown": "Sem dados"
+    },
+    "segment": "{{name}}: {{status}}, de {{from}} até {{to}}",
+    "marker": {
+      "deploy": "Deploy de {{name}}, {{at}}",
+      "deploy_failed": "Deploy de {{name}} com falha, {{at}}",
+      "alert": "Alerta {{label}} em {{name}}, {{at}}"
+    },
+    "note": "No ar significa que nenhum alerta ou reinício foi registrado.",
+    "truncated_one": "Mostrando o primeiro {{count}} app.",
+    "truncated_other": "Mostrando os primeiros {{count}} apps."
   }
 }

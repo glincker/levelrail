@@ -70,7 +70,7 @@ export function LatestFailureNotice({
   if (!failure) return null
   return (
     <section
-      className="space-y-1.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2"
+      className="space-y-1.5 rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2"
       aria-label={t('failure.title', { number: revision })}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

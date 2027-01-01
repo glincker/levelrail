@@ -413,6 +413,8 @@ var Tree = map[string]*Node{
 		"silence":     nil,
 		"maintenance": {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil}},
 		"history":     nil,
+		"coverage":    nil,
+		"reliability": nil,
 		"inbox":       {Subs: map[string]*Node{"list": nil, "count": nil, "read": nil, "prefs": nil}},
 		"defaults":    {Subs: map[string]*Node{"show": nil, "list": nil, "enable": nil, "disable": nil, "reset": nil}},
 		"digest":      {Subs: map[string]*Node{"preview": nil, "schedule": nil}},

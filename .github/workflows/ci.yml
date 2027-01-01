@@ -40,6 +40,8 @@ permissions:
 # Set the repo variable CI_PR_CACHE_SAVE=false to fall back to push-only saves.
 env:
   CI_SAVE_CACHE: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && vars.CI_PR_CACHE_SAVE != 'false' && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.repo.full_name == github.repository) }}
+  # Size and count budgets: warn annotates, fail blocks. Set the repo variable to change it.
+  BUDGET_MODE: ${{ vars.BUDGET_MODE || 'warn' }}
 
 jobs:
   changes:
@@ -562,6 +564,10 @@ jobs:
           QUARANTINE: only
           RERUNS: '0'
         run: scripts/ci-go-test.sh quarantined ./...
+
+      - name: Flag quarantined failures
+        if: failure()
+        run: echo "::warning::quarantined tests failed (not blocking), see .github/flaky-tests.txt"
 
   # Informational: never runs on a PR, never a need of ci-required, and a
   # low number on main reports but does not fail the run.

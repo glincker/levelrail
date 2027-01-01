@@ -1,0 +1,39 @@
+{
+  "tab": "Cobertura",
+  "title": "Vou ficar sabendo?",
+  "description": "Quem é avisado quando um app ou banco de dados falha.",
+  "loading": "Carregando a cobertura de alertas",
+  "loadFailed": "Não foi possível carregar a cobertura de alertas",
+  "empty": "Ainda não há apps nem bancos de dados.",
+  "resource": "Recurso",
+  "enable": "Ativar",
+  "enableFor": "Ativar alertas de {{failure}} para {{name}}",
+  "allCovered": "Toda falha chega a alguém.",
+  "gaps": "Ninguém é avisado: {{silent}} sem destino, {{off}} desativados.",
+  "onlyGaps": "Somente lacunas",
+  "sendTo": "Enviar para",
+  "addChannel": "Adicione um canal de notificação para ativar alertas",
+  "note": "Silenciamentos e janelas de manutenção não são considerados. Ativar um alerta de banco de dados cobre todos os bancos.",
+  "state": {
+    "covered": "Coberto",
+    "silent": "Sem destino",
+    "off": "Desativado"
+  },
+  "type": {
+    "app": "App",
+    "database": "Banco de dados"
+  },
+  "failure": {
+    "down": "Fora do ar",
+    "crash_loop": "Loop de falhas",
+    "deploy_failed": "Falha no deploy",
+    "backup_failed": "Falha no backup",
+    "disk": "Disco"
+  },
+  "reason": {
+    "unsupported": "Não se aplica",
+    "no_volume": "Sem volume",
+    "no_schedule": "Sem agendamento de backup",
+    "defaults_off": "Os alertas padrão estão desativados"
+  }
+}

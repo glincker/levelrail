@@ -216,7 +216,18 @@
       "empty_other": "No quiet apps in the last {{count}} days.",
       "unknown": "Traffic unknown",
       "never": "Never deployed",
-      "more": "{{count}} more"
+      "more": "{{count}} more",
+      "select": "Select {{name}}",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "frees": "Frees about {{size}} of memory",
+      "undo": "Undo",
+      "sleep_one": "Sleep {{count}} app",
+      "sleep_other": "Sleep {{count}} apps",
+      "slept_one": "Put {{count}} app to sleep.",
+      "slept_other": "Put {{count}} apps to sleep.",
+      "woke_one": "Woke {{count}} app.",
+      "woke_other": "Woke {{count}} apps."
     },
     "upNext": {
       "empty": "Nothing is scheduled."

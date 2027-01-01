@@ -1438,6 +1438,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DELIVERY_MIN_SAMPLES` | [`delivery_metrics.min_samples`](/runtime-settings-observability#delivery_metrics) | `3` |
 | `APP_DELIVERY_SCAN_LIMIT` | [`delivery_metrics.scan_limit`](/runtime-settings-observability#delivery_metrics) | `20000` |
 | `APP_DEPLOY_EXPLAIN_LOG_LINES` | [`deploy.explain_log_lines`](/runtime-settings-observability#deploy) | `8` |
+| `APP_DEPLOY_IMPACT_MIN_CPU_POINT_INCREASE` | [`deploy_impact.min_cpu_point_increase`](/runtime-settings-observability#deploy_impact) | `10` |
+| `APP_DEPLOY_IMPACT_MIN_MEMORY_INCREASE_MIB` | [`deploy_impact.min_memory_increase_mib`](/runtime-settings-observability#deploy_impact) | `64` |
+| `APP_DEPLOY_IMPACT_RESOURCE_RATIO_PERCENT` | [`deploy_impact.resource_ratio_percent`](/runtime-settings-observability#deploy_impact) | `150` |
+| `APP_DEPLOY_IMPACT_WINDOW` | [`deploy_impact.window`](/runtime-settings-observability#deploy_impact) | `15m` |
 | `APP_DEPLOY_SUMMARY_CACHE_SECONDS` | [`deployments.summary_cache_seconds`](/runtime-settings-observability#deployments) | `3` |
 | `APP_DISK_CRITICAL_FREE_MB` | [`disk.critical_free_mb`](/runtime-settings-observability#disk) | `512` |
 | `APP_DISK_FORECAST_MIN_DAYS` | [`disk.forecast_min_days`](/runtime-settings-observability#disk) | `7` |

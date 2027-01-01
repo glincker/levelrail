@@ -9,8 +9,6 @@ import (
 	cerrdefs "github.com/containerd/errdefs"
 
 	dockerclient "github.com/moby/moby/client"
-
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 const (
@@ -60,7 +58,7 @@ func (c *Client) isPodman(ctx context.Context) bool {
 // removePodman stops the container before removing it: the compat API's
 // force-remove can leave a running container published after a restart.
 func (c *Client) removePodman(ctx context.Context, id string) error {
-	seconds := int(envread.Duration(envPodmanStopTimeout, defaultPodmanStopTimeout).Seconds())
+	seconds := int(envDuration(envPodmanStopTimeout, defaultPodmanStopTimeout).Seconds())
 	_, err := c.cli.ContainerStop(ctx, id, dockerclient.ContainerStopOptions{Timeout: &seconds})
 	if err != nil && !cerrdefs.IsNotFound(err) && !cerrdefs.IsNotModified(err) && !strings.Contains(err.Error(), "not running") {
 		return fmt.Errorf("docker: stop container %s before removal: %w", id, err)

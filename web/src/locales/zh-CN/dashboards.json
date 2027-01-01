@@ -216,7 +216,18 @@
       "empty_other": "过去 {{count}} 天没有静默应用。",
       "unknown": "流量未知",
       "never": "从未部署",
-      "more": "另有 {{count}} 个"
+      "more": "另有 {{count}} 个",
+      "select": "选择 {{name}}",
+      "selectAll": "全选",
+      "clear": "清除选择",
+      "frees": "约释放 {{size}} 内存",
+      "undo": "撤销",
+      "sleep_one": "让 {{count}} 个应用休眠",
+      "sleep_other": "让 {{count}} 个应用休眠",
+      "slept_one": "已让 {{count}} 个应用休眠。",
+      "slept_other": "已让 {{count}} 个应用休眠。",
+      "woke_one": "已唤醒 {{count}} 个应用。",
+      "woke_other": "已唤醒 {{count}} 个应用。"
     },
     "upNext": {
       "empty": "没有任何计划任务。"

@@ -90196,7 +90196,7 @@
     {
      "service": "clickhouse",
      "image": "clickhouse",
-     "tag": "26.3.62.3",
+     "tag": "26.3.77.6",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -90304,7 +90304,7 @@
     },
     {
      "name": "clickhouse",
-     "image": "clickhouse:26.3.62.3",
+     "image": "clickhouse:26.3.77.6",
      "ports": [],
      "volumes": [
       "clickhouse-data -> /var/lib/clickhouse"
@@ -99816,7 +99816,7 @@
     {
      "service": "clickhouse",
      "image": "clickhouse",
-     "tag": "26.8.36.3",
+     "tag": "26.8.61.11",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -99900,7 +99900,7 @@
    "services": [
     {
      "name": "clickhouse",
-     "image": "clickhouse:26.8.36.3",
+     "image": "clickhouse:26.8.61.11",
      "ports": [],
      "volumes": [
       "clickhouse-data -> /var/lib/clickhouse"

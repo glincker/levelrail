@@ -119,7 +119,7 @@ export function BuildHooksCard({ appName }: { appName: string }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {revealed && revealedUrl ? (
-          <div className="space-y-1 rounded-md border border-tone-warning-border bg-tone-warning-soft px-3 py-2">
+          <div className="space-y-1 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2">
             <p className="text-xs font-medium text-tone-warning">
               {t('buildHooks.shownOnce', { name: revealed.name })}
             </p>

@@ -1639,5 +1639,41 @@
     "lastSeen": "Zuletzt gesehen: {{time}}.",
     "lastSeenUnknown": "Es ist kein letzter Kontakt erfasst.",
     "body": "Prüfen Sie, ob der Server läuft und diese Steuerungsebene erreicht, und lesen Sie dann das Agent-Protokoll. Ist die Identität des Agents verloren, holen Sie sich einen neuen Beitrittsbefehl."
+  },
+  "serverUsage": {
+    "title": "Wer nutzt diesen Server",
+    "memory": "Arbeitsspeicher",
+    "cpu": "CPU",
+    "other": "Andere Apps",
+    "empty": "Keine App-Nutzung in den letzten 24 Stunden.",
+    "biggestUnlimited": "{{app}} belegt am meisten Speicher: {{used}}, ohne Limit.",
+    "biggestLimited": "{{app}} belegt am meisten Speicher: {{used}} von {{limit}} Limit.",
+    "setLimit": "Limit setzen",
+    "changeLimit": "Limit ändern"
+  },
+  "diskMap": {
+    "title": "Speicherplatz je App",
+    "empty": "Noch belegt nichts Speicherplatz.",
+    "split": "Images {{images}}, Volumes {{volumes}}, Logs {{logs}}",
+    "reclaimImages": "Alte Images entfernen ({{size}})",
+    "trimLogs": "Logs kürzen",
+    "buildCache": "Build-Cache",
+    "reclaim": "Freigeben",
+    "cancel": "Abbrechen",
+    "confirmTitle": "Speicherplatz für {{name}} freigeben?",
+    "confirm": {
+      "images": "Entfernt ungenutzte Images dieser App und gibt etwa {{size}} frei.",
+      "logs": "Löscht ältere Logzeilen über dem Budget. Sie lassen sich nicht wiederherstellen.",
+      "build_cache": "Leert etwa {{size}} Build-Cache und entfernt auch ungenutzte Images."
+    },
+    "done": "Speicherplatz für {{name}} freigegeben",
+    "partial": "Nicht messbar: {{parts}}.",
+    "volumesLink": "Volumes verwalten",
+    "parts": {
+      "images": "Images",
+      "volumes": "Volumes",
+      "logs": "Logs",
+      "build_cache": "Build-Cache"
+    }
   }
 }

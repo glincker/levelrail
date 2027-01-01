@@ -51,5 +51,33 @@
     "partial": "Tous les fichiers n’ont pas été mesurés. Externes : {{external}}, ignorés : {{skipped}}.",
     "files": "Fichiers chargés : {{value}}",
     "notMeasured": "non mesuré"
+  },
+  "impact": {
+    "title": "Impact du déploiement",
+    "rollback": "Revenir en arrière",
+    "verdict": {
+      "worse": "Dégradé depuis ce déploiement :",
+      "ok": "Aucune dégradation nette.",
+      "not_enough_data": "Données insuffisantes pour juger ce déploiement."
+    },
+    "reason": {
+      "errors": "erreurs",
+      "latency": "latence",
+      "cpu": "CPU",
+      "memory": "mémoire"
+    },
+    "measure": "Mesure",
+    "before": "Avant",
+    "after": "Après",
+    "metric": {
+      "requests": "Requêtes",
+      "errors": "Taux de 5xx",
+      "p95": "Latence p95",
+      "cpu": "CPU",
+      "memory": "Mémoire"
+    },
+    "window": "Compare {{value}} minutes avant et après le déploiement.",
+    "filling": "La collecte après le déploiement est en cours.",
+    "notMeasured": "non mesuré"
   }
 }

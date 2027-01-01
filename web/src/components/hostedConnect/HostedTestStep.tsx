@@ -122,7 +122,7 @@ export function HostedTestStep({
       ) : null}
 
       {failed ? (
-        <div className="space-y-1.5 rounded-lg border border-border bg-tone-warning-soft p-3">
+        <div className="space-y-1.5 rounded-xl border border-border bg-tone-warning-soft p-3">
           <label className="flex items-center gap-2 text-sm font-medium">
             <Checkbox
               checked={saveAnyway}

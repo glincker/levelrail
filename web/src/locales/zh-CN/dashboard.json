@@ -596,5 +596,71 @@
     "following": "已关注",
     "title": "已关注的应用",
     "enablePush": "在设置的通知渠道中开启浏览器推送，即可收到部署通知。"
+  },
+  "sinceVisit": {
+    "title": "自上次访问以来",
+    "deploys": "部署",
+    "failures": "失败",
+    "restarts": "重启",
+    "rollbacks": "回滚",
+    "alerts": "告警",
+    "action": {
+      "logs": "查看失败原因",
+      "deploys": "打开部署",
+      "alerts": "打开告警"
+    },
+    "row": {
+      "failed": "{{name}} 部署失败",
+      "deployed": "{{name}} 已部署",
+      "restarted": "{{name}} 已重启",
+      "rolledBack": "{{name}} 已回滚",
+      "alert": "告警:{{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "修复所有安全项 ({{count}})",
+    "title": "修复所有安全问题",
+    "description": "逐个执行,不会重启或重新部署任何内容。",
+    "confirm": "执行 {{count}} 项操作",
+    "pending": "执行中",
+    "close": "关闭",
+    "change": {
+      "backup-now": "立即备份 {{name}}",
+      "drill-now": "将 {{name}} 的最新备份恢复到临时副本",
+      "run-task": "运行一次 {{name}} 失败的计划任务"
+    },
+    "state": {
+      "waiting": "等待中",
+      "running": "执行中",
+      "done": "完成",
+      "failed": "失败",
+      "slow": "仍在运行",
+      "busy": "已在运行"
+    },
+    "copyNote": "复制重试需要密码,请在对应行中单独执行。"
+  },
+  "swimlane": {
+    "title": "应用健康状况",
+    "windowLabel": "时间范围",
+    "window": {
+      "day": "24 小时",
+      "week": "7 天"
+    },
+    "status": {
+      "up": "正常",
+      "degraded": "性能下降",
+      "down": "故障",
+      "stopped": "已停止",
+      "unknown": "无数据"
+    },
+    "segment": "{{name}}:{{status}},{{from}} 至 {{to}}",
+    "marker": {
+      "deploy": "{{name}} 的部署,{{at}}",
+      "deploy_failed": "{{name}} 的部署失败,{{at}}",
+      "alert": "{{name}} 的告警 {{label}},{{at}}"
+    },
+    "note": "“正常”表示没有记录到告警或重启。",
+    "truncated_one": "仅显示前 {{count}} 个应用。",
+    "truncated_other": "仅显示前 {{count}} 个应用。"
   }
 }

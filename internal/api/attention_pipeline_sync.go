@@ -16,6 +16,7 @@ type failedPipelineSyncLister interface {
 // pipelineSyncAttentionItems names each app whose last pipeline file sync failed,
 // so a broken file does not leave the old pipelines running unnoticed.
 func (rt *Router) pipelineSyncAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	// ref: f66ced4db266
 	if rt.pipelineSync == nil || !hasAbility(abilities, AbilityRead) {
 		return nil
 	}

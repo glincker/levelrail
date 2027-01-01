@@ -12,10 +12,9 @@ import (
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
-
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 // Env knobs for public DNS checks and the result cache.
@@ -49,9 +48,16 @@ type Options struct {
 	Concurrency     int
 }
 
+func envDuration(key string, def time.Duration) time.Duration {
+	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(key))); err == nil && d > 0 {
+		return d
+	}
+	return def
+}
+
 // OptionsFromEnv reads the lookup timeouts and concurrency from env.
 func OptionsFromEnv() Options {
-	o := Options{Timeout: envread.Duration(EnvLookupTimeout, defaultLookupTimeout), ProviderTimeout: envread.Duration(EnvProviderTimeout, defaultProviderTimeout), Concurrency: defaultConcurrency}
+	o := Options{Timeout: envDuration(EnvLookupTimeout, defaultLookupTimeout), ProviderTimeout: envDuration(EnvProviderTimeout, defaultProviderTimeout), Concurrency: defaultConcurrency}
 	if n, err := strconv.Atoi(os.Getenv(EnvConcurrency)); err == nil && n > 0 {
 		o.Concurrency = n
 	}

@@ -38,6 +38,7 @@ type composeChoiceFlags struct {
 }
 
 func (f *composeChoiceFlags) register(fs *flag.FlagSet) {
+	// ref: 44291cca1cd6
 	fs.Var(&f.ports, "port", composePortFlagHelp)
 	fs.StringVar(&f.file, "choices", "", `JSON file with port answers: {"choices":[{"service":"web","container_port":80,"protocol":"tcp","mode":"skip"}]}`)
 }

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -42,6 +43,13 @@ const (
 	envIdleConnTimeout     = "APP_DOCKER_IDLE_CONN_TIMEOUT"
 	defaultIdleConnTimeout = 10 * time.Second
 )
+
+func envDuration(key string, def time.Duration) time.Duration {
+	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(key))); err == nil && d > 0 {
+		return d
+	}
+	return def
+}
 
 // guardTransport bounds the wait for response headers on non-streaming calls
 // and fails fast while the daemon has recently stopped answering, so a hung

@@ -390,7 +390,12 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
       <Table
         aria-label={ariaLabel}
         aria-rowcount={virtual ? rows.length + 1 : undefined}
-        containerClassName="overflow-visible"
+        containerClassName={cn(
+          'overflow-visible',
+          // The shared header fill is square and page coloured; follow the card.
+          !flush &&
+            '[&_thead_th]:bg-card [&_thead_th:first-child]:rounded-tl-(--glinr-radius-card) [&_thead_th:last-child]:rounded-tr-(--glinr-radius-card)',
+        )}
         className={horizontalScroll ? 'min-w-max' : 'table-fixed'}
       >
         <TableHeader className="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--glinr-border)]">

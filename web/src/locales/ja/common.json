@@ -618,6 +618,7 @@
         "credentials": "認証情報",
         "usage": "使用量",
         "costs": "コスト",
+        "reliability": "信頼性",
         "advisor": "リソースアドバイザー",
         "resources": "リソース",
         "security": "セキュリティセンター",

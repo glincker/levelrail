@@ -2,14 +2,15 @@ package dnszones
 
 import (
 	"context"
+	"os"
 	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/miekg/dns"
 	"golang.org/x/sync/singleflight"
-
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 // Delegated values: whether public DNS sends the domain to the zone's assigned name servers.
@@ -83,10 +84,17 @@ type NSCheckerOptions struct {
 func NSCheckerOptionsFromEnv(servers []string) NSCheckerOptions {
 	return NSCheckerOptions{
 		Servers:     servers,
-		Timeout:     time.Duration(envread.Int("APP_DNS_DELEGATION_TIMEOUT_MS", 2000)) * time.Millisecond,
-		CacheTTL:    time.Duration(envread.Int("APP_DNS_DELEGATION_CACHE_SECONDS", 60)) * time.Second,
-		Concurrency: envread.Int("APP_DNS_DELEGATION_CONCURRENCY", 4),
+		Timeout:     time.Duration(envInt("APP_DNS_DELEGATION_TIMEOUT_MS", 2000)) * time.Millisecond,
+		CacheTTL:    time.Duration(envInt("APP_DNS_DELEGATION_CACHE_SECONDS", 60)) * time.Second,
+		Concurrency: envInt("APP_DNS_DELEGATION_CONCURRENCY", 4),
 	}
+}
+
+func envInt(key string, def int) int {
+	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key))); err == nil && v > 0 {
+		return v
+	}
+	return def
 }
 
 type nsCacheItem struct {

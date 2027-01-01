@@ -42,6 +42,7 @@ type PortChoice struct {
 
 // Exposes reports a port opened beyond this server, which callers must authorize.
 func (c PortChoice) Exposes() bool {
+	// ref: ee4f71c13063
 	return c.Mode == PortModeKeep && c.Bind != "" && c.Bind != spec.PortBindPrivate
 }
 

@@ -66,7 +66,7 @@ services:
       start_period: 30s
 
   clickhouse:
-    image: clickhouse:26.3.62.3
+    image: clickhouse:26.3.77.6
     environment:
       CLICKHOUSE_DB: analytics
       CLICKHOUSE_USER: default

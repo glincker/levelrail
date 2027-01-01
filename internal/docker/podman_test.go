@@ -9,8 +9,6 @@ import (
 	"time"
 
 	"github.com/moby/moby/api/types/system"
-
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 func TestRuntimeKindLabel(t *testing.T) {
@@ -124,7 +122,7 @@ func TestClient_RemoveDockerSkipsStop(t *testing.T) {
 
 func TestClient_StopTimeoutFromEnv(t *testing.T) {
 	t.Setenv(envPodmanStopTimeout, "3s")
-	if got := envread.Duration(envPodmanStopTimeout, defaultPodmanStopTimeout); got != 3*time.Second {
+	if got := envDuration(envPodmanStopTimeout, defaultPodmanStopTimeout); got != 3*time.Second {
 		t.Fatalf("timeout = %v", got)
 	}
 }

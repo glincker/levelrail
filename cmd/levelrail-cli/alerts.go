@@ -37,6 +37,10 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runAlertsInbox(prog, args[1:], stdout, stderr, lookupEnv)
 		case "routes":
 			return runAlertsRoutes(prog, args[1:], stdout, stderr, lookupEnv)
+		case "coverage":
+			return runAPICmd(prog, alertsCoverageCommand(), args[1:], stdout, stderr, lookupEnv)
+		case "reliability":
+			return runAPICmd(prog, alertsReliabilityCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "defaults":
 			return runAlertsDefaults(prog, args[1:], stdout, stderr, lookupEnv)
 		case "tune":
@@ -65,6 +69,8 @@ func alertsUsage(prog string) string {
 
   %[1]s alerts routes list|create|delete|preview        send matching alerts to extra channels
   %[1]s alerts defaults show|list|enable|disable|reset   the alerts seeded on first boot, and their master switch
+  %[1]s alerts coverage                                  who is told when each app or database fails
+  %[1]s alerts reliability [--days N]                    uptime, deploys, restarts, alerts and restores per app
   %[1]s alerts digest preview|schedule                   the weekly summary mail
   %[1]s alerts log-rules list|create|preview|delete      log rules over apps, servers, hub and syslog (root)
   %[1]s alerts tune [--days N] [--app NAME] [--apply]    rules that are noisy, muted, silent or without a channel, and a better limit

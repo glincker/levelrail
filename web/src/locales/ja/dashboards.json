@@ -216,7 +216,18 @@
       "empty_other": "過去 {{count}} 日間に静かなアプリはありません。",
       "unknown": "トラフィック不明",
       "never": "未デプロイ",
-      "more": "他 {{count}} 件"
+      "more": "他 {{count}} 件",
+      "select": "{{name}}を選択",
+      "selectAll": "すべて選択",
+      "clear": "選択解除",
+      "frees": "約{{size}}のメモリを解放",
+      "undo": "元に戻す",
+      "sleep_one": "{{count}}件のアプリをスリープ",
+      "sleep_other": "{{count}}件のアプリをスリープ",
+      "slept_one": "{{count}}件のアプリをスリープしました。",
+      "slept_other": "{{count}}件のアプリをスリープしました。",
+      "woke_one": "{{count}}件のアプリを起動しました。",
+      "woke_other": "{{count}}件のアプリを起動しました。"
     },
     "upNext": {
       "empty": "予定はありません。"

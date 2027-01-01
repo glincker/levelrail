@@ -44,7 +44,7 @@ func TestReadCPanelBackup(t *testing.T) {
 		top + "homedir/mail/example.com/info/cur/1.mail": "hello",
 		top + "mysql/acct_wp.sql":                        "-- dump",
 		top + "cron/acct":                                "MAILTO=a@example.com\n# note\n* * * * * php x.php\n",
-	}))
+	}), sourceupload.CleanEntry)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,11 +67,11 @@ func TestReadCPanelBackup(t *testing.T) {
 }
 
 func TestReadCPanelBackupRefuses(t *testing.T) {
-	_, err := ReadCPanelBackup(context.Background(), cpanelFixture(t, map[string]string{"x/../../etc/passwd": "x"}))
+	_, err := ReadCPanelBackup(context.Background(), cpanelFixture(t, map[string]string{"x/../../etc/passwd": "x"}), sourceupload.CleanEntry)
 	if !errors.Is(err, sourceupload.ErrUnsafeArchive) {
 		t.Errorf("traversal: %v", err)
 	}
-	_, err = ReadCPanelBackup(context.Background(), cpanelFixture(t, map[string]string{"site/index.html": "x"}))
+	_, err = ReadCPanelBackup(context.Background(), cpanelFixture(t, map[string]string{"site/index.html": "x"}), sourceupload.CleanEntry)
 	if !errors.Is(err, ErrNotCPanelBackup) {
 		t.Errorf("plain archive: %v", err)
 	}

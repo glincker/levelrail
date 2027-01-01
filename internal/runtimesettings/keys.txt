@@ -848,6 +848,10 @@ deploy.watch_window
 deploy_candidate.default_ttl_seconds
 deploy_candidate.max_ttl_seconds
 deploy_candidate.sweep_interval_seconds
+deploy_impact.min_cpu_point_increase
+deploy_impact.min_memory_increase_mib
+deploy_impact.resource_ratio_percent
+deploy_impact.window
 deployments.summary_cache_seconds
 deploys.auto_retry
 deploys.auto_retry_backoff_seconds

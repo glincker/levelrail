@@ -61,6 +61,7 @@ type composePreviewTarget struct {
 
 // judgeComposePreview adds the ports, verdict items and next steps. It saves nothing.
 func (rt *Router) judgeComposePreview(r *http.Request, body []byte, target composePreviewTarget, out *composePreviewResponse) error {
+	// ref: 6655623f5f75
 	for _, msg := range out.Errors {
 		out.Items = append(out.Items, composeVerdictItem{ID: fmt.Sprintf("file:%d", len(out.Items)), Code: "invalid_compose", Status: verdictBlocked, Message: msg})
 	}

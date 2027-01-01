@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 628 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 632 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -378,6 +378,15 @@ description: The 628 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `deploy.explain_log_lines` | `8` | How many trailing log lines the failed-deploy explanation quotes, from 1 to 200. The next explanation uses a changed value. | int; value must be between 1 and 200; seed `APP_DEPLOY_EXPLAIN_LOG_LINES` |
+
+## deploy_impact
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `deploy_impact.min_cpu_point_increase` | `10` | Average CPU must rise by at least this many percentage points to count. | int; value must be between 0 and 10000; seed `APP_DEPLOY_IMPACT_MIN_CPU_POINT_INCREASE` |
+| `deploy_impact.min_memory_increase_mib` | `64` | Average memory must rise by at least this many MiB to count. | int; value must be between 0 and 1048576; seed `APP_DEPLOY_IMPACT_MIN_MEMORY_INCREASE_MIB` |
+| `deploy_impact.resource_ratio_percent` | `150` | CPU or memory must reach this percent of its earlier average to count as worse. 150 means half as much again. | int; value must be between 101 and 10000; seed `APP_DEPLOY_IMPACT_RESOURCE_RATIO_PERCENT` |
+| `deploy_impact.window` | `15m` | How long before and after a deploy are compared. It should be longer than bad_release.settle. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DEPLOY_IMPACT_WINDOW` |
 
 ## deployments
 

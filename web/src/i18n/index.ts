@@ -367,6 +367,8 @@ export const NAMESPACES = [
   'languageVersions',
   'sidebarCustomize',
   'inbox',
+  'alertCoverage',
+  'reliability',
   'alertRouting',
   'alertTuning',
   'controlPlaneReplica',

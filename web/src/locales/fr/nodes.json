@@ -1655,5 +1655,41 @@
     "lastSeen": "Vu pour la dernière fois : {{time}}.",
     "lastSeenUnknown": "Aucune dernière connexion n'est enregistrée.",
     "body": "Vérifiez que le serveur est allumé et peut joindre ce plan de contrôle, puis lisez le journal de l'agent. Si l'identité de l'agent est perdue, obtenez une nouvelle commande d'adhésion."
+  },
+  "serverUsage": {
+    "title": "Qui utilise ce serveur",
+    "memory": "Mémoire",
+    "cpu": "CPU",
+    "other": "Autres apps",
+    "empty": "Aucune utilisation d’app sur les 24 dernières heures.",
+    "biggestUnlimited": "{{app}} utilise le plus de mémoire : {{used}}, sans limite.",
+    "biggestLimited": "{{app}} utilise le plus de mémoire : {{used}} sur sa limite de {{limit}}.",
+    "setLimit": "Définir une limite",
+    "changeLimit": "Modifier la limite"
+  },
+  "diskMap": {
+    "title": "Disque par app",
+    "empty": "Rien n’occupe encore le disque.",
+    "split": "Images {{images}}, volumes {{volumes}}, journaux {{logs}}",
+    "reclaimImages": "Supprimer les anciennes images ({{size}})",
+    "trimLogs": "Réduire les journaux",
+    "buildCache": "Cache de build",
+    "reclaim": "Libérer",
+    "cancel": "Annuler",
+    "confirmTitle": "Libérer de l’espace pour {{name}} ?",
+    "confirm": {
+      "images": "Supprime les images inutilisées de cette app et libère environ {{size}}.",
+      "logs": "Supprime les anciennes lignes de journal au-delà du budget. Elles sont irrécupérables.",
+      "build_cache": "Vide environ {{size}} de cache de build et supprime aussi les images inutilisées."
+    },
+    "done": "Espace libéré pour {{name}}",
+    "partial": "Mesure impossible : {{parts}}.",
+    "volumesLink": "Gérer les volumes",
+    "parts": {
+      "images": "images",
+      "volumes": "volumes",
+      "logs": "journaux",
+      "build_cache": "cache de build"
+    }
   }
 }

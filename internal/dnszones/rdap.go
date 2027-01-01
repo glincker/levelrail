@@ -13,8 +13,6 @@ import (
 	"time"
 
 	"golang.org/x/sync/singleflight"
-
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 // IANABootstrapURL lists the RDAP base URLs of every TLD registry.
@@ -36,9 +34,9 @@ type RDAPOptions struct {
 // RDAPOptionsFromEnv reads APP_DNS_RDAP_TIMEOUT_MS, APP_DNS_RDAP_CACHE_SECONDS and APP_DNS_RDAP_MAX_BYTES.
 func RDAPOptionsFromEnv() RDAPOptions {
 	return RDAPOptions{
-		Timeout:  time.Duration(envread.Int("APP_DNS_RDAP_TIMEOUT_MS", 3000)) * time.Millisecond,
-		CacheTTL: time.Duration(envread.Int("APP_DNS_RDAP_CACHE_SECONDS", 3600)) * time.Second,
-		MaxBytes: int64(envread.Int("APP_DNS_RDAP_MAX_BYTES", 1<<20)),
+		Timeout:  time.Duration(envInt("APP_DNS_RDAP_TIMEOUT_MS", 3000)) * time.Millisecond,
+		CacheTTL: time.Duration(envInt("APP_DNS_RDAP_CACHE_SECONDS", 3600)) * time.Second,
+		MaxBytes: int64(envInt("APP_DNS_RDAP_MAX_BYTES", 1<<20)),
 	}
 }
 

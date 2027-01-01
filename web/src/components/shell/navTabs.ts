@@ -36,6 +36,7 @@ export type NavTabId =
   | 'imageScanning'
   | 'incidents'
   | 'recover'
+  | 'reliability'
   | 'keys'
   | 'loadBalancers'
   | 'mail'
@@ -145,6 +146,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'alerts', to: at('alerts') },
       { id: 'incidents', to: at('incidents') },
       { id: 'recover', to: at('recover') },
+      { id: 'reliability', to: '/reliability' },
       { id: 'status', to: at('status') },
       { id: 'channels', to: at('settings-notification-channels') },
     ],

@@ -257,9 +257,8 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 }
 
 func runComposePreview(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var file string
+	var file, app string
 	var profiles stringList
-	var app string
 	var answers composeChoiceFlags
 	cmd, code, ok := parseComposeCmd(prog, "compose preview", "compose preview -f compose.yaml [--app NAME] [--port ANSWER]... [--choices FILE]", args, 0, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		answers.register(fs)

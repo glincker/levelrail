@@ -1,0 +1,42 @@
+{
+  "title": "Zuverlässigkeit",
+  "description": "Verfügbarkeit, Deployments, Absturzneustarts, Alarme und Wiederherstellungsnachweise je App.",
+  "days_one": "{{count}} Tag",
+  "days_other": "{{count}} Tage",
+  "print": "Drucken",
+  "period": "{{from}} bis {{to}} (UTC)",
+  "notMonitored": "Nicht auf der Statusseite",
+  "atLeast": "Mindestens {{count}}",
+  "oom": "{{count}} ohne Speicher",
+  "empty": {
+    "title": "Keine Apps für den Bericht",
+    "description": "Stelle eine App bereit, dann erscheinen ihre Zahlen hier."
+  },
+  "tiles": {
+    "uptime": "Verfügbarkeit",
+    "deploySuccess": "Erfolgreiche Deployments",
+    "restarts": "Absturzneustarts",
+    "alerts": "Alarme",
+    "restores": "Nachgewiesene Wiederherstellungen"
+  },
+  "charts": {
+    "deploys": "Deployments pro Tag",
+    "succeeded": "Erfolgreich",
+    "failed": "Fehlgeschlagen",
+    "incidents": "Neustarts und Alarme pro Tag",
+    "uptimeByApp": "Verfügbarkeit je App",
+    "restoreProofs": "Wiederherstellungsnachweise"
+  },
+  "state": {
+    "proven": "Nachgewiesen",
+    "stale": "Veraltet",
+    "never": "Nie getestet",
+    "failing": "Schlägt fehl",
+    "none": "Keine Daten zum Wiederherstellen"
+  },
+  "columns": {
+    "app": "App",
+    "deploys": "Deployments",
+    "restore": "Wiederherstellungsnachweis"
+  }
+}

@@ -35,6 +35,18 @@ interface Outcome {
 const MISSING = 'missing'
 type Poll = Outcome | typeof MISSING | undefined
 
+/** How one run ended. 'busy' means it was already running, 'slow' that it had not finished in time. */
+export interface RunResult {
+  state: 'done' | 'failed' | 'slow' | 'busy'
+  error?: string
+}
+
+function resultOf(outcome: Outcome): RunResult {
+  return outcome.ok
+    ? { state: 'done' }
+    : { state: 'failed', error: outcome.error }
+}
+
 const running = new Set<string>()
 
 // Reads only the record this run created, never the previous run's status.
@@ -89,9 +101,9 @@ export async function runRowAction(
   name: string,
   queryClient: QueryClient,
   t: TFunction<'dashboard'>,
-): Promise<void> {
+): Promise<RunResult> {
   const key = `${kind}:${name}`
-  if (running.has(key)) return
+  if (running.has(key)) return { state: 'busy' }
   running.add(key)
   const prefix = kind === 'backup-now' ? 'backup' : 'drill'
   const progress = toast.add({
@@ -107,7 +119,7 @@ export async function runRowAction(
     )
     if (!outcome) {
       toast.add({ title: t('problems.run.slow', { name }), type: 'info' })
-      return
+      return { state: 'slow' }
     }
     toast.add(
       outcome.ok
@@ -123,11 +135,11 @@ export async function runRowAction(
             type: 'error',
           },
     )
+    return resultOf(outcome)
   } catch (error) {
-    toast.add({
-      title: error instanceof Error ? error.message : String(error),
-      type: 'error',
-    })
+    const message = error instanceof Error ? error.message : String(error)
+    toast.add({ title: message, type: 'error' })
+    return { state: 'failed', error: message }
   } finally {
     running.delete(key)
     toast.close(progress)
@@ -147,9 +159,9 @@ export async function runTaskAction(
   taskId: string,
   queryClient: QueryClient,
   t: TFunction<'dashboard'>,
-): Promise<void> {
+): Promise<RunResult> {
   const key = `run-task:${taskId}`
-  if (running.has(key)) return
+  if (running.has(key)) return { state: 'busy' }
   running.add(key)
   const name = app
   const progress = toast.add({
@@ -161,7 +173,7 @@ export async function runTaskAction(
     const { run_id: runId } = await runScheduledTaskNow(app, taskId)
     if (!runId) {
       toast.add({ title: t('problems.run.slow', { name }), type: 'info' })
-      return
+      return { state: 'slow' }
     }
     const outcome = await follow(async () => {
       const run = await fetchJobRun(app, taskId, runId)
@@ -173,7 +185,7 @@ export async function runTaskAction(
     }, t('problems.run.notRecorded'))
     if (!outcome) {
       toast.add({ title: t('problems.run.slow', { name }), type: 'info' })
-      return
+      return { state: 'slow' }
     }
     toast.add(
       outcome.ok
@@ -186,11 +198,11 @@ export async function runTaskAction(
             type: 'error',
           },
     )
+    return resultOf(outcome)
   } catch (error) {
-    toast.add({
-      title: error instanceof Error ? error.message : String(error),
-      type: 'error',
-    })
+    const message = error instanceof Error ? error.message : String(error)
+    toast.add({ title: message, type: 'error' })
+    return { state: 'failed', error: message }
   } finally {
     running.delete(key)
     toast.close(progress)

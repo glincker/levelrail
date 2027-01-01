@@ -216,7 +216,18 @@
       "empty_other": "Keine ruhigen Apps in den letzten {{count}} Tagen.",
       "unknown": "Traffic unbekannt",
       "never": "Nie bereitgestellt",
-      "more": "{{count}} weitere"
+      "more": "{{count}} weitere",
+      "select": "{{name}} auswählen",
+      "selectAll": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "frees": "Gibt etwa {{size}} Arbeitsspeicher frei",
+      "undo": "Rückgängig",
+      "sleep_one": "{{count}} App schlafen legen",
+      "sleep_other": "{{count}} Apps schlafen legen",
+      "slept_one": "{{count}} App schlafen gelegt.",
+      "slept_other": "{{count}} Apps schlafen gelegt.",
+      "woke_one": "{{count}} App aufgeweckt.",
+      "woke_other": "{{count}} Apps aufgeweckt."
     },
     "upNext": {
       "empty": "Nichts ist geplant."

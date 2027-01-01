@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/glincker/levelrail/internal/platformimport"
+	"github.com/glincker/levelrail/internal/sourceupload"
 )
 
 // runMigrateCpanel implements "migrate cpanel <backup.tar.gz>": a local preview that changes nothing.
@@ -44,7 +45,7 @@ func runMigrateCpanel(prog string, args []string, stdout, stderr io.Writer) int 
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", err.Error()))
 	}
 	defer func() { _ = f.Close() }()
-	plan, err := platformimport.ReadCPanelBackup(context.Background(), f)
+	plan, err := platformimport.ReadCPanelBackup(context.Background(), f, sourceupload.CleanEntry)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}

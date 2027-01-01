@@ -16,7 +16,7 @@ export function MailSecretReveal({ address, password, onDismiss }: Props) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center gap-2 rounded-md border border-tone-success-border bg-tone-success-soft px-3 py-2 text-xs"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-tone-success-border bg-tone-success-soft px-3 py-2 text-xs"
     >
       <span className="font-medium">
         {t('mailboxes.reveal.title', { address })}

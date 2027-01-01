@@ -31,6 +31,7 @@ type setComposeChoicesInput struct {
 // withBareChoices lists choices as a plain array: their fields are described once,
 // on preview_compose, instead of repeating the item schema in every tool.
 func withBareChoices[In any](t *mcp.Tool) *mcp.Tool {
+	// ref: bd132863536c
 	schema, err := jsonschema.For[In](&jsonschema.ForOptions{
 		TypeSchemas: map[reflect.Type]*jsonschema.Schema{reflect.TypeFor[[]apiclient.ComposePortChoice](): {Type: "array"}},
 	})

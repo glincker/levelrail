@@ -77,6 +77,7 @@ const ALLOWLIST: Record<string, string> = {
   '/wallboard': 'kiosk',
   '/start-developer': 'wizard',
   '/costs': 'tab',
+  '/reliability': 'tab',
   '/cdn/caches': 'tab',
   '/cdn/redirects': 'tab',
   '/cdn/routing': 'tab',

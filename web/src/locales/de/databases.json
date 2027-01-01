@@ -1948,6 +1948,12 @@
     "baseBackups": "Basis-Backups",
     "restoreHeading": "Auf einen Zeitpunkt wiederherstellen"
   },
+  "pitrTimeline": {
+    "title": "Zeitleiste der Wiederherstellung",
+    "legend": "Farbige Zeiträume lassen sich wiederherstellen, gestrichelte nicht. Striche sind Basis-Backups, rote sind fehlgeschlagen.",
+    "pick": "Zeitpunkt der Wiederherstellung",
+    "restore": "Auf diesen Zeitpunkt wiederherstellen"
+  },
   "createForm": {
     "nameRequired": "Name ist erforderlich",
     "engineRequired": "Engine ist erforderlich",

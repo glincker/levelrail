@@ -148,7 +148,7 @@ export function LoginLinkPanel({
       </dl>
 
       {isInsecureRemoteConnection(window.location) ? (
-        <Alert className="border-tone-warning-border bg-tone-warning-soft text-tone-warning">
+        <Alert variant="warning">
           <LockOpenGlassIcon size="1.4em" />
           <AlertDescription>{t('redeem.insecure')}</AlertDescription>
         </Alert>

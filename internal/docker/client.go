@@ -32,8 +32,6 @@ import (
 	"github.com/moby/moby/api/types/volume"
 	dockerclient "github.com/moby/moby/client"
 	"github.com/moby/moby/client/pkg/versions"
-
-	"github.com/glincker/levelrail/internal/envread"
 )
 
 // Client is the real Runtime implementation, talking to the Docker Engine
@@ -134,7 +132,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("docker: new client: %w", err)
 	}
-	guard := &guardTransport{base: base, timeout: envread.Duration(envCallTimeout, defaultCallTimeout)}
+	guard := &guardTransport{base: base, timeout: envDuration(envCallTimeout, defaultCallTimeout)}
 	hc := &http.Client{Transport: guard, CheckRedirect: dockerclient.CheckRedirect}
 	cli, err := dockerclient.New(append(dockerOpts, dockerclient.WithHTTPClient(hc))...)
 	if err != nil {
@@ -143,7 +141,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	c.cli = cli
 	c.guard = guard
 	c.stop = make(chan struct{})
-	negotiateUpFront(cli, envread.Duration(envBootTimeout, defaultBootTimeout), c.stop)
+	negotiateUpFront(cli, envDuration(envBootTimeout, defaultBootTimeout), c.stop)
 	return c, nil
 }
 
@@ -154,7 +152,7 @@ func engineTransport(host string) (*http.Transport, error) {
 		return nil, err
 	}
 	// An idle socket costs goroutines here and in the guard, and redialing a local socket is cheap.
-	t := &http.Transport{MaxIdleConns: 6, IdleConnTimeout: envread.Duration(envIdleConnTimeout, defaultIdleConnTimeout)}
+	t := &http.Transport{MaxIdleConns: 6, IdleConnTimeout: envDuration(envIdleConnTimeout, defaultIdleConnTimeout)}
 	if err := sockets.ConfigureTransport(t, u.Scheme, u.Host); err != nil {
 		return nil, err
 	}

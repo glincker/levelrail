@@ -1948,6 +1948,12 @@
     "baseBackups": "Base backups",
     "restoreHeading": "Restore to a point in time"
   },
+  "pitrTimeline": {
+    "title": "Recovery timeline",
+    "legend": "Shaded time can be restored. Dashed time cannot. Marks are base backups, red ones failed.",
+    "pick": "Time to restore to",
+    "restore": "Restore to this time"
+  },
   "createForm": {
     "nameRequired": "Name is required",
     "engineRequired": "Engine is required",

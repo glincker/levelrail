@@ -271,7 +271,7 @@ function FilesBrowser({
       {replacing ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
         >
           <span className="min-w-0 flex-1 break-all">
             {replacing.clashes.length === 1

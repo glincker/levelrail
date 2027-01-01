@@ -1948,6 +1948,12 @@
     "baseBackups": "Copias base",
     "restoreHeading": "Restaurar a un momento dado"
   },
+  "pitrTimeline": {
+    "title": "Cronología de recuperación",
+    "legend": "El tramo sombreado se puede restaurar; el discontinuo no. Las marcas son copias base y las rojas fallaron.",
+    "pick": "Momento a restaurar",
+    "restore": "Restaurar a este momento"
+  },
   "createForm": {
     "nameRequired": "El nombre es obligatorio",
     "engineRequired": "El motor es obligatorio",

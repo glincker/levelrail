@@ -25,7 +25,7 @@ export function RestartNeeded() {
     )
   }
   return (
-    <div className="space-y-2 rounded-md border border-warning/40 bg-warning/10 p-3">
+    <div className="space-y-2 rounded-xl border border-warning/40 bg-warning/10 p-3">
       <p className="text-sm font-medium">{t('restart.needed')}</p>
       {info?.supported ? (
         <RestartControlPlaneButton variant="default" label={t('restart.now')} />

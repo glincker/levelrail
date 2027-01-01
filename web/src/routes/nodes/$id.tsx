@@ -19,6 +19,8 @@ import {
   useNodeHealth,
   useSetNodeWorkloads,
 } from '../../queries/nodes'
+import { AppUsageCard } from '../../components/serverUsage/AppUsageCard'
+import { DiskMap } from '../../components/serverUsage/DiskMap'
 import { ConditionsPanel } from '../../components/ConditionsPanel'
 import { NodeDetailHeader } from '../../components/nodes/NodeDetailHeader'
 import { NodeStatusCard } from '../../components/nodes/NodeStatusCard'
@@ -176,6 +178,8 @@ function RecordedNodePage() {
       <NodeMaintenanceNotice nodeId={id} />
       <NodeStatusCard node={node} />
       <ServerSectionLinks />
+      <AppUsageCard nodeId={id} />
+      {node.is_local ? <DiskMap /> : null}
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">

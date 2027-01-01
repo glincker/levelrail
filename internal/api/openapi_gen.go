@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3884 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3890 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -362,6 +362,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/build-report", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleNextBuildReport", Description: "Next.js route table and warnings parsed from one deploy attempt's stored build log."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/cancel", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelDeploy", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/gate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeployGate", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/impact", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeployImpact", Description: "Says whether errors, latency, CPU or memory got worse after one deploy."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/logs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployLogStream", Description: "Deploy-attempt build/log stream (deploy_attempts.go): SSE, serving either a live tail (attempt still running) or a full persisted replay (attempt already finished), the exact contract web/src/hooks/useDeployLogStream.ts was built against. AbilityRead: this is a read of one attempt's own output, the same sensitivity as the deploy-attempts list above."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/logs/download", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDownloadDeployLog", Description: "Deploy-attempt log download (deploy_log_download.go): the same attempt's full log as a plain-text attachment instead of an SSE stream, mirroring /apps/{name}/logs/download for runtime logs."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/deploys/{deployId}/note", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutDeployNote", Description: ""},
@@ -1655,6 +1656,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/nodes/{id}/agent-update/hold", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeAgentUpdateControl", Description: "Serves hold, unhold and override for one node."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/agent-update/hold", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeAgentUpdateControl", Description: "Serves hold, unhold and override for one node."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/agent-update/override", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeAgentUpdateControl", Description: "Serves hold, unhold and override for one node."},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/app-usage", Ability: "AbilityRead", Group: "Nodes", Handler: "handleNodeAppUsage", Description: "Per-app usage is AbilityRead: the handler keeps only apps the caller may read."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/baseline", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeBaseline", Description: "Returns a server's latest configuration snapshot compared with the accepted baseline."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/baseline/accept", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleAcceptNodeBaseline", Description: "Accepts exactly the snapshot that was shown as the new baseline."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/bmc", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeBMC", Description: "Reports the management controller of a node with power state, sensors and events. Never the password."},
@@ -1800,6 +1802,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/ai/sessions/{id}/confirmations/{confirmation_id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleResolveAIChatConfirmation", Description: "Streams the continuation of the turn over a fresh SSE response, using the same framing."},
 	{Method: "POST", Path: "/api/v1/ai/sessions/{id}/messages", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateAIChatMessage", Description: "Streams the assistant turn as unnamed SSE data events whose JSON type field discriminates them."},
 	{Method: "GET", Path: "/api/v1/ai/usage", Ability: "AbilityRead", Group: "Other", Handler: "handleAIUsage", Description: ""},
+	{Method: "GET", Path: "/api/v1/alert-coverage", Ability: "AbilityRead", Group: "Other", Handler: "handleAlertCoverage", Description: "Which failures of each readable app and database reach someone."},
 	{Method: "GET", Path: "/api/v1/alert-defaults", Ability: "AbilityRead", Group: "Other", Handler: "handleListDefaultAlerts", Description: ""},
 	{Method: "GET", Path: "/api/v1/alert-defaults/cert-expiry/email", Ability: "AbilityRead", Group: "Other", Handler: "handleGetCertExpiryEmail", Description: ""},
 	{Method: "PUT", Path: "/api/v1/alert-defaults/cert-expiry/email", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetCertExpiryEmail", Description: ""},
@@ -2387,6 +2390,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/fleet-audit", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetAudit", Description: "Host port map and apps missing limits, probes or a pinned image tag."},
 	{Method: "POST", Path: "/api/v1/fleet-audit/memory-limits", Ability: "AbilityWrite", Group: "Other", Handler: "handleSetFleetMemoryLimits", Description: "Sets a first memory limit on each named app and answers per app."},
 	{Method: "GET", Path: "/api/v1/fleet-audit/memory-plan", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetMemoryPlan", Description: "Suggested memory limits for apps without one, and the per app write that sets them."},
+	{Method: "GET", Path: "/api/v1/fleet/health", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetHealth", Description: "Per app status over 24h or 7d with deploy and alert markers, only for readable apps."},
 	{Method: "GET", Path: "/api/v1/fleet/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetSummary", Description: "One view of servers, clouds, health, open risks, monthly cost and recent changes, filtered to the caller."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/callback", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitConnectCallback", Description: "Returns the handler of GET /api/v1/{provider}-app/callback."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartGitConnect", Description: "Returns the handler of GET /api/v1/{provider}-app/connect: the redirect into the provider's OAuth2 authorization page for one connection."},
@@ -3004,6 +3008,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/release-groups/{name}/runs/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetReleaseGroupRun", Description: "Returns one release group run and the state of each app in it."},
 	{Method: "POST", Path: "/api/v1/release-groups/{name}/runs/{id}/cancel", Ability: "AbilityDeploy", Group: "Other", Handler: "handleCancelReleaseGroupRun", Description: "Stops a run that has not started rolling out."},
 	{Method: "POST", Path: "/api/v1/release-groups/{name}/runs/{id}/rollback", Ability: "AbilityDeploy", Group: "Other", Handler: "handleRollbackReleaseGroupRun", Description: "Restores every app a run changed to what it ran before it."},
+	{Method: "GET", Path: "/api/v1/reliability-report", Ability: "AbilityRead", Group: "Other", Handler: "handleReliabilityReport", Description: "Uptime, deploys, restarts, alerts and restore proofs of each readable app."},
 	{Method: "GET", Path: "/api/v1/resilience", Ability: "AbilityRead", Group: "Other", Handler: "handleChaosReport", Description: ""},
 	{Method: "GET", Path: "/api/v1/resilience/disk", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDiskResilience", Description: ""},
 	{Method: "POST", Path: "/api/v1/resilience/disk/free-space", Ability: "AbilityRoot", Group: "Other", Handler: "handleFreeDiskSpace", Description: ""},
@@ -3778,6 +3783,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/disk/folders", Ability: "AbilityRoot", Group: "System", Handler: "handleGetDiskFolders", Description: "Walks the host disk and returns folder names, so AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/system/disk/gc", Ability: "AbilityRoot", Group: "System", Handler: "handleDiskGC", Description: "Frees disk space by removing unused images, containers and build cache."},
 	{Method: "GET", Path: "/api/v1/system/disk/history", Ability: "AbilityRead", Group: "System", Handler: "handleDiskHistory", Description: ""},
+	{Method: "GET", Path: "/api/v1/system/disk/map", Ability: "AbilityRead", Group: "System", Handler: "handleDiskMap", Description: "Disk use per app (images, volumes, logs) and build cache; apps the caller cannot read are left out."},
 	{Method: "GET", Path: "/api/v1/system/docker-guard", Ability: "AbilityRead", Group: "System", Handler: "handleGetDockerGuard", Description: "Docker API guard status (Security settings page): AbilityRead like system/doctor."},
 	{Method: "PUT", Path: "/api/v1/system/docker-guard", Ability: "AbilityRoot", Group: "System", Handler: "handleUpdateDockerGuard", Description: "Switching modes changes the host-protection boundary, so AbilityRoot."},
 	{Method: "GET", Path: "/api/v1/system/docker/events", Ability: "AbilityRoot", Group: "System", Handler: "handleDockerEvents", Description: "Whitelisted docker daemon events as SSE, AbilityRoot because daemon activity is fleet wide."},
