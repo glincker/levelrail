@@ -16,7 +16,7 @@ func registerAppRefTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: be56b29a9693
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_refs",
-		Description: "Addresses for env values ${apps.NAME.url} or ${apps.NAME.internal_url}, and refs set.",
+		Description: "${apps.NAME.url} and internal_url env addresses, and refs set.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appRefsInput) (*mcp.CallToolResult, apiclient.AppRefs, error) {
 		out, err := client.ListAppRefs(ctx, in.Name)
 		if err != nil {

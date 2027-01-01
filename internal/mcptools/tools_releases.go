@@ -50,7 +50,7 @@ func registerReleaseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_rollback_plan",
-		Description: "Preview a control plane rollback: schema verdict, checks, downtime, data loss. Applies nothing.",
+		Description: "Preview a control plane rollback: schema verdict, checks, downtime, data loss.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in rollbackPlanInput) (*mcp.CallToolResult, map[string]any, error) {
 		res, err := client.GetRollbackPlan(ctx, in.Version)
 		if err != nil {

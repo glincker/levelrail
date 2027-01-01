@@ -30,7 +30,7 @@ type buildSpeedInput struct {
 
 type pruneBuildCacheInput struct {
 	Node           string `json:"node,omitempty" jsonschema:"node id, default local"`
-	OlderThanHours *int   `json:"older_than_hours,omitempty" jsonschema:"only cache idle at least this many hours, default 168"`
+	OlderThanHours *int   `json:"older_than_hours,omitempty" jsonschema:"minimum idle hours, default 168"`
 }
 
 func registerBuildTools(server *mcp.Server, client *apiclient.Client) {
@@ -54,7 +54,7 @@ func registerBuildTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_build_speed",
-		Description: "Build speed of one app: time saved by cache (cold vs cached median) and typed speed-up suggestions.",
+		Description: "An app's build time saved by cache (cold vs cached median) and speed-up tips.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in buildSpeedInput) (*mcp.CallToolResult, apiclient.BuildSpeed, error) {
 		out, err := client.GetBuildSpeed(ctx, in.App)
 		if err != nil {
@@ -65,7 +65,7 @@ func registerBuildTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_buildkit_cache",
-		Description: "BuildKit cache usage of a node: total, in use and reclaimable bytes and the largest records.",
+		Description: "A node's BuildKit cache: total, in use, reclaimable, largest records.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in buildCacheInput) (*mcp.CallToolResult, apiclient.BuildCacheResource, error) {
 		out, err := client.GetBuildCache(ctx, in.Node)
 		if err != nil {
@@ -76,7 +76,7 @@ func registerBuildTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "preview_build_cache_prune",
-		Description: "Dry run of a build cache prune: the idle cache records that would be removed and the bytes freed.",
+		Description: "Dry run of a build cache prune: idle records and bytes freed.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pruneBuildCacheInput) (*mcp.CallToolResult, apiclient.BuildCachePruneResource, error) {
 		out, err := client.PruneBuildCache(ctx, apiclient.BuildCachePruneRequest{Node: in.Node, OlderThanHours: in.OlderThanHours})
 		if err != nil {

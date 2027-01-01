@@ -46,7 +46,7 @@ type databaseAccessOutput struct {
 func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_database_users",
-		Description: "List a managed database's logins: preset, limit, expiry, live connections. No passwords.",
+		Description: "A database's logins: preset, limit, expiry, connections. No passwords.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, databaseUsersOutput, error) {
 		users, err := client.ListDatabaseUsers(ctx, in.Name)
 		if err != nil {
@@ -61,7 +61,7 @@ func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_access",
-		Description: "Who can reach a managed database: users, tokens, abilities, IAM policies, temporary logins.",
+		Description: "A database's users, tokens, abilities, IAM policies and temporary logins.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, databaseAccessOutput, error) {
 		who, err := client.GetDatabaseWho(ctx, in.Name)
 		if err != nil {
@@ -86,7 +86,7 @@ func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_reachability",
-		Description: "How a managed database can be reached: networks, apps, published port, allowed sources, TLS.",
+		Description: "A database's networks, apps, published port, allowed sources and TLS.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, reachabilityOutput, error) {
 		n, err := client.GetDatabaseNetwork(ctx, in.Name)
 		if err != nil {

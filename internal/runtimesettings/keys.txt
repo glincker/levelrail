@@ -102,6 +102,7 @@ alerts.default_5xx_min_requests
 alerts.default_5xx_percent
 alerts.default_crashloop_restarts
 alerts.defaults_enabled
+alerts.delivery_retry_cooldown
 alerts.deploy_outcome_timeout_seconds
 alerts.digest_schedule
 alerts.duration_regression_baseline

@@ -13,8 +13,8 @@ type logVolumeInput struct {
 	Text  string   `json:"text,omitempty" jsonschema:"only lines matching this search phrase"`
 	Level string   `json:"level,omitempty" jsonschema:"minimum level: trace to fatal"`
 	Apps  []string `json:"apps,omitempty" jsonschema:"limit to these apps; default all"`
-	Since string   `json:"since,omitempty" jsonschema:"window start: 30m or RFC3339; default 1h"`
-	Until string   `json:"until,omitempty" jsonschema:"window end: duration ago or RFC3339; default now"`
+	Since string   `json:"since,omitempty" jsonschema:"start: ago or RFC3339; default 1h"`
+	Until string   `json:"until,omitempty" jsonschema:"end: ago or RFC3339; default now"`
 }
 
 func registerLogVolumeTool(server *mcp.Server, client *apiclient.Client) {

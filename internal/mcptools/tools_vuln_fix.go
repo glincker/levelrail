@@ -11,7 +11,7 @@ import (
 
 type listVulnFixesInput struct {
 	App          string `json:"app" jsonschema:"app name"`
-	DeploymentID string `json:"deployment_id,omitempty" jsonschema:"scanned deployment; default is the last good one"`
+	DeploymentID string `json:"deployment_id,omitempty" jsonschema:"deployment; default last good"`
 }
 
 type openVulnFixInput struct {
@@ -19,7 +19,7 @@ type openVulnFixInput struct {
 	DeploymentID string `json:"deployment_id" jsonschema:"from list_vulnerability_fixes"`
 	Package      string `json:"package" jsonschema:"package to raise"`
 	Digest       string `json:"digest" jsonschema:"digest of that fix from list_vulnerability_fixes"`
-	Confirm      bool   `json:"confirm" jsonschema:"must be true after the user reviewed the change"`
+	Confirm      bool   `json:"confirm" jsonschema:"true after user review"`
 }
 
 func registerVulnFixTools(server *mcp.Server, client *apiclient.Client) {

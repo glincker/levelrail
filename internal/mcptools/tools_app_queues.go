@@ -24,7 +24,7 @@ type appQueueFailuresInput struct {
 func registerAppQueueTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_queues",
-		Description: "Job queue depths and workers for an app's linked Redis family databases. A null count is unknown.",
+		Description: "Queue depths and workers of an app's linked Redis databases. Null is unknown.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appQueuesInput) (*mcp.CallToolResult, apiclient.AppQueues, error) {
 		out, err := client.AppQueues(ctx, in.App, in.Database, in.Cursor)
 		if err != nil {

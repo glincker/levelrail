@@ -34,6 +34,7 @@ var deployTierTools = map[string]struct{}{
 	"set_app_sleep": {}, "apply_compose_updates": {}, "reconfigure_template": {}, "clone_compose_stack": {},
 	"redeploy_preview": {}, "create_preview": {}, "wake_preview": {}, "stop_preview": {}, "teardown_preview": {},
 	"set_domain_maintenance": {}, "set_domain_redirect": {}, "set_domain_error_page": {},
+	"run_smoke_checks": {},
 }
 
 // writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
@@ -57,6 +58,7 @@ var rootTierTools = map[string]struct{}{
 	"restart_plugin": {}, "replay_event_webhook_delivery": {},
 	"run_go_live": {}, "renew_domain_certificate": {}, "add_scheduled_task": {}, "update_scheduled_task": {},
 	"get_data_recovery_report": {}, "get_migration_rehearsal": {},
+	"set_default_alert": {},
 }
 
 // writeReadTools change nothing but their API route needs the write ability.

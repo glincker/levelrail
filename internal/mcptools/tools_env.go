@@ -19,7 +19,7 @@ type setAppEnvInput struct {
 	Secret bool   `json:"secret,omitempty" jsonschema:"store as write-only secret"`
 	Force  bool   `json:"force,omitempty" jsonschema:"secret only: overwrite even if the key is locked"`
 	// ExpectedVersion is the env_version from get_app_env; a newer env is a conflict, nothing is changed.
-	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"env_version from get_app_env; fails if stale"`
+	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"from get_app_env; stale fails"`
 }
 
 type unsetAppEnvInput struct {
@@ -28,7 +28,7 @@ type unsetAppEnvInput struct {
 	Secret bool   `json:"secret,omitempty" jsonschema:"remove a secret, not a plain var"`
 	Force  bool   `json:"force,omitempty" jsonschema:"secret only: remove even if the key is locked"`
 	// ExpectedVersion is the env_version from get_app_env; a newer env is a conflict, nothing is changed.
-	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"env_version from get_app_env; fails if stale"`
+	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"from get_app_env; stale fails"`
 }
 
 // EnvChangeResult reports which key changed, never any value.
@@ -43,7 +43,7 @@ type EnvChangeResult struct {
 func registerEnvTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "set_app_env",
-		Description: "Set one app env var; secret=true is encrypted and write-only. Applies on next deploy or restart.",
+		Description: "Set an env var; secret=true is encrypted, write-only. Applies on deploy or restart.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setAppEnvInput) (*mcp.CallToolResult, EnvChangeResult, error) {
 		res, err := setAppEnv(ctx, client, in)
 		if err != nil {
@@ -54,7 +54,7 @@ func registerEnvTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "unset_app_env",
-		Description: "Remove one env var from an app. The container keeps it until deploy_app or restart_app.",
+		Description: "Remove an env var; the container keeps it until deploy_app or restart_app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in unsetAppEnvInput) (*mcp.CallToolResult, EnvChangeResult, error) {
 		res, err := unsetAppEnv(ctx, client, in)
 		if err != nil {

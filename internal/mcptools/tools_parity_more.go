@@ -12,7 +12,7 @@ import (
 
 type imageHistoryInput struct {
 	Name  string `json:"name" jsonschema:"app name"`
-	Limit int    `json:"limit,omitempty" jsonschema:"deploys to include; default is the server's"`
+	Limit int    `json:"limit,omitempty" jsonschema:"deploys to include"`
 }
 
 type domainAPIKeysInput struct {
@@ -104,7 +104,7 @@ func registerParityReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_schema",
-		Description: "Tables, columns and foreign keys of one database as markdown or mermaid. No row data.",
+		Description: "A database's tables and foreign keys as markdown or mermaid. No row data.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseSchemaInput) (*mcp.CallToolResult, databaseSchemaOutput, error) {
 		format := in.Format
 		if format == "" {

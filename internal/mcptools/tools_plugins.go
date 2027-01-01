@@ -40,7 +40,7 @@ func registerPluginTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_plugin",
-		Description: "One installed plugin: manifest, abilities, outbound hosts, health, verification, last error, panels.",
+		Description: "A plugin's manifest, abilities, hosts, health, error, panels.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pluginNameInput) (*mcp.CallToolResult, apiclient.Plugin, error) {
 		p, err := client.GetPlugin(ctx, in.Name)
 		if err != nil {

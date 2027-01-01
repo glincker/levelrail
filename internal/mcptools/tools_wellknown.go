@@ -10,14 +10,14 @@ import (
 
 type wellKnownSetInput struct {
 	Name    string `json:"name" jsonschema:"app name"`
-	Domain  string `json:"domain" jsonschema:"one of the app's domains"`
+	Domain  string `json:"domain" jsonschema:"an app domain"`
 	File    string `json:"file" jsonschema:"security.txt, apple-app-site-association, assetlinks.json"`
 	Content string `json:"content" jsonschema:"the whole file text; it becomes public"`
 }
 
 type wellKnownDeleteInput struct {
 	Name   string `json:"name" jsonschema:"app name"`
-	Domain string `json:"domain" jsonschema:"one of the app's domains"`
+	Domain string `json:"domain" jsonschema:"an app domain"`
 	File   string `json:"file" jsonschema:"security.txt, apple-app-site-association, assetlinks.json"`
 }
 
@@ -25,7 +25,7 @@ func registerWellKnownTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 8b1b1a79ddd5
 	addTool(server, &mcp.Tool{
 		Name:        "get_domain_wellknown_files",
-		Description: "The security.txt and app link files served on one app domain, with content and expiry.",
+		Description: "A domain's security.txt and app link files with content and expiry.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appDomainInput) (*mcp.CallToolResult, apiclient.DomainWellKnownResource, error) {
 		res, err := client.GetDomainWellKnown(ctx, in.Name, in.Domain)
 		if err != nil {
@@ -36,7 +36,7 @@ func registerWellKnownTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_domain_wellknown_file",
-		Description: "Serve security.txt or an app link file publicly on an app domain, without changing the app.",
+		Description: "Publicly serve security.txt or an app link file on an app domain.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in wellKnownSetInput) (*mcp.CallToolResult, apiclient.DomainWellKnownResource, error) {
 		res, err := client.SetDomainWellKnown(ctx, in.Name, in.Domain, in.File, in.Content)
 		if err != nil {

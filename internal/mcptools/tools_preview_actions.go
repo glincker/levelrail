@@ -12,15 +12,15 @@ import (
 
 type previewActionInput struct {
 	Name    string `json:"name" jsonschema:"app name"`
-	PR      int    `json:"pr_number" jsonschema:"pull request number"`
+	PR      int    `json:"pr_number" jsonschema:"PR number"`
 	Confirm string `json:"confirm" jsonschema:"must equal name"`
 }
 
 type approvePreviewInput struct {
 	Name    string `json:"name" jsonschema:"app name"`
-	PR      int    `json:"pr_number" jsonschema:"pull request number"`
+	PR      int    `json:"pr_number" jsonschema:"PR number"`
 	HeadSHA string `json:"head_sha" jsonschema:"the reviewed commit; empty with dry_run"`
-	Confirm string `json:"confirm" jsonschema:"must equal name; empty with dry_run"`
+	Confirm string `json:"confirm" jsonschema:"equals name; empty with dry_run"`
 	DryRun  bool   `json:"dry_run,omitempty" jsonschema:"show the held preview, change nothing"`
 }
 
@@ -50,7 +50,7 @@ func checkPreviewAction(tool string, in previewActionInput) error {
 }
 
 func addPreviewAction(server *mcp.Server, name, desc string, do func(context.Context, string, int) (apiclient.PreviewEnvironmentResource, error)) {
-	addTool(server, &mcp.Tool{Name: name, Description: desc + " Needs confirm equal to the app name."},
+	addTool(server, &mcp.Tool{Name: name, Description: desc + " Confirm equals the app name."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in previewActionInput) (*mcp.CallToolResult, apiclient.PreviewEnvironmentResource, error) {
 			if err := checkPreviewAction(name, in); err != nil {
 				return nil, apiclient.PreviewEnvironmentResource{}, err
@@ -64,16 +64,16 @@ func addPreviewAction(server *mcp.Server, name, desc string, do func(context.Con
 }
 
 func registerPreviewActionTools(server *mcp.Server, client *apiclient.Client) {
-	addPreviewAction(server, "redeploy_preview", "Rebuild a preview at its recorded commit; a fork preview awaiting approval is refused.",
+	addPreviewAction(server, "redeploy_preview", "Rebuild a preview at its recorded commit; unapproved forks are refused.",
 		func(ctx context.Context, app string, pr int) (apiclient.PreviewEnvironmentResource, error) {
 			return client.RedeployPreviewEnvironment(ctx, app, pr, "")
 		})
 	addPreviewAction(server, "wake_preview", "Start a stopped or sleeping preview.", client.WakePreviewEnvironment)
-	addPreviewAction(server, "stop_preview", "Stop a preview's containers and keep it; wake_preview starts it again.", client.StopPreviewEnvironment)
+	addPreviewAction(server, "stop_preview", "Stop a preview's containers, keeping it; wake_preview restarts.", client.StopPreviewEnvironment)
 
 	addTool(server, &mcp.Tool{
 		Name:        "teardown_preview",
-		Description: "Remove one preview and its preview databases. Needs confirm equal to the app name.",
+		Description: "Remove one preview and its preview databases. Confirm equals the app name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in previewActionInput) (*mcp.CallToolResult, previewActionOutput, error) {
 		if err := checkPreviewAction("teardown_preview", in); err != nil {
 			return nil, previewActionOutput{}, err
@@ -86,7 +86,7 @@ func registerPreviewActionTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "run_held_preview",
-		Description: "Approve a held fork preview: RUNS THE PULL REQUEST'S CODE on your server, without secrets. dry_run first, user reviews head_sha, then confirm=name.",
+		Description: "Approve a held fork preview: RUNS THE PULL REQUEST'S CODE without secrets. dry_run first, user checks head_sha, then confirm=name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in approvePreviewInput) (*mcp.CallToolResult, previewActionOutput, error) {
 		out := previewActionOutput{App: in.Name, PR: in.PR, DryRun: in.DryRun, Warning: approveWarning}
 		if in.DryRun {

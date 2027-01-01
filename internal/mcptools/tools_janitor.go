@@ -9,7 +9,7 @@ import (
 )
 
 type getJanitorInput struct {
-	Preview bool `json:"preview,omitempty" jsonschema:"also dry-run a pass and list what would be removed"`
+	Preview bool `json:"preview,omitempty" jsonschema:"also list what would be removed"`
 }
 
 type janitorPreviewItem struct {
@@ -42,7 +42,7 @@ func janitorMode(p apiclient.JanitorPolicy) string {
 func registerJanitorTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_janitor",
-		Description: "Automatic cleanup mode, free disk, reclaimed bytes, quarantined volumes. preview dry-runs.",
+		Description: "Auto cleanup mode, free disk, reclaimed and quarantined. preview dry-runs.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getJanitorInput) (*mcp.CallToolResult, getJanitorOutput, error) {
 		st, err := client.GetJanitor(ctx)
 		if err != nil {

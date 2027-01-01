@@ -11,7 +11,7 @@ import (
 func registerPreviewTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_preview_environments",
-		Description: "An app's pull-request previews: PR, branch, commit, domain, status, stale flag, preview databases.",
+		Description: "An app's PR previews: PR, branch, commit, domain, status, stale, databases.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.PreviewEnvironmentResource, error) {
 		previews, err := client.ListPreviewEnvironments(ctx, in.Name)
 		if err != nil {

@@ -22,7 +22,7 @@ type imageInventoryOutput struct {
 type imageGCInput struct {
 	Node       string `json:"node,omitempty" jsonschema:"node id, default local"`
 	KeepPerApp *int   `json:"keep_per_app,omitempty" jsonschema:"images kept per app"`
-	MinAgeHrs  *int   `json:"min_age_hours,omitempty" jsonschema:"minimum image age in hours before removal"`
+	MinAgeHrs  *int   `json:"min_age_hours,omitempty" jsonschema:"minimum image age, hours"`
 }
 
 type listFunctionsInput struct {
@@ -37,7 +37,7 @@ type listFunctionsOutput struct {
 
 type listBucketsInput struct {
 	App   string `json:"app,omitempty" jsonschema:"only buckets bound to this app"`
-	Usage bool   `json:"usage,omitempty" jsonschema:"also fetch stored bytes and object count per bucket"`
+	Usage bool   `json:"usage,omitempty" jsonschema:"also fetch bytes and objects per bucket"`
 }
 
 type bucketWithUsage struct {
@@ -72,7 +72,7 @@ type linkDatabaseInput struct {
 	Database string `json:"database"`
 	App      string `json:"app" jsonschema:"app that receives the connection env var"`
 	EnvVar   string `json:"env_var,omitempty" jsonschema:"env var name, default derived from the database"`
-	Field    string `json:"field,omitempty" jsonschema:"connection field to inject, default the full URL"`
+	Field    string `json:"field,omitempty" jsonschema:"connection field, default full URL"`
 }
 
 type unbindResult struct {
@@ -100,7 +100,7 @@ type testAppConnectionInput struct {
 func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_image_inventory",
-		Description: "List images on a node with owners, size and retention protection; layers_of gives one image's layers.",
+		Description: "A node's images with owners, size and retention protection; layers_of lists layers.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in imageInventoryInput) (*mcp.CallToolResult, imageInventoryOutput, error) {
 		if in.LayersOf != "" {
 			l, err := client.GetImageLayers(ctx, in.Node, in.LayersOf)
@@ -133,7 +133,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "apply_image_gc",
-		Description: "Remove image GC candidates (preview_image_gc first). Root token; rollback targets stay protected.",
+		Description: "Remove preview_image_gc candidates. Root token; rollback targets stay.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in imageGCInput) (*mcp.CallToolResult, apiclient.ImageGCResource, error) {
 		out, err := client.RunImageGC(ctx, apiclient.ImageGCRequest{Node: in.Node, KeepPerApp: in.KeepPerApp, MinAgeHrs: in.MinAgeHrs})
 		if err != nil {
@@ -144,7 +144,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_functions",
-		Description: "Scale-to-zero functions with invocations, 5xx rate and p95, or the starter runtimes.",
+		Description: "Functions with invocations, 5xx rate, p95; or starter runtimes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listFunctionsInput) (*mcp.CallToolResult, listFunctionsOutput, error) {
 		if in.Runtimes {
 			rt, err := client.ListFunctionRuntimes(ctx)
@@ -162,7 +162,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_zones",
-		Description: "List failure domains with nodes and workloads; capacity and preflight optional. Root token.",
+		Description: "Failure domains with nodes and workloads; optional capacity. Root token.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listZonesInput) (*mcp.CallToolResult, listZonesOutput, error) {
 		if in.NodeID != "" {
 			ob, err := client.GetNodeOnboarding(ctx, in.NodeID)
@@ -211,7 +211,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_storage_bucket",
-		Description: "Create a storage bucket, optionally bound to an app's S3 env vars. Returns key names, never values.",
+		Description: "Create a bucket, optionally bound to an app's S3 env vars. Returns key names only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createBucketInput) (*mcp.CallToolResult, apiclient.StorageBucket, error) {
 		b, err := client.CreateStorageBucket(ctx, apiclient.CreateStorageBucketRequest{Name: in.Name, TargetID: in.TargetID, AppName: in.AppName, EnvPrefix: in.EnvPrefix, Public: in.Public, QuotaBytes: in.QuotaBytes, LifecycleDays: in.LifecycleDays})
 		if err != nil {
@@ -254,7 +254,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_database_links",
-		Description: "List the apps a database injects a connection env var into, with the env var and field.",
+		Description: "Apps a database injects a connection env var into.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, []apiclient.DatabaseLink, error) {
 		links, err := client.ListDatabaseLinks(ctx, in.Name)
 		if err != nil {
@@ -265,7 +265,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "test_app_database_connection",
-		Description: "Test an app's database login from its network; result is ok, dns, network, password, tls or unknown.",
+		Description: "Test an app's database login: ok, dns, network, password, tls or unknown.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in testAppConnectionInput) (*mcp.CallToolResult, apiclient.AppConnectionCheck, error) {
 		out, err := client.CheckAppConnection(ctx, in.App, in.EnvVar)
 		if err != nil {

@@ -28,7 +28,7 @@ func registerShippedCommentTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "set_shipped_comments",
-		Description: "Turn on or off the public 'it is live' and rollback comments on merged pull requests.",
+		Description: "Toggle public 'it is live' and rollback comments on merged PRs.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setShippedCommentsInput) (*mcp.CallToolResult, apiclient.ShippedComments, error) {
 		res, err := client.SetShippedComments(ctx, in.Name, in.Enabled)
 		if err != nil {

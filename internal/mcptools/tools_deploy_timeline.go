@@ -58,7 +58,7 @@ func trafficSummary(im *apiclient.DeployEventImpact) string {
 func registerDeployTimelineTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_timeline",
-		Description: "Deploy events: trigger to cutover, watch signals, rollback, traffic impact, work against waiting time.",
+		Description: "Deploy events to cutover, watch signals, rollback, traffic impact, wait time.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployTimelineInput) (*mcp.CallToolResult, deployTimelineOutput, error) {
 		tl, err := client.DeployEventTimeline(ctx, in.DeployID)
 		if err != nil {

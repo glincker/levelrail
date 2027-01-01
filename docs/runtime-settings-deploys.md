@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 720 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 721 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -385,6 +385,7 @@ description: The 720 runtime settings in the Deploys area, with defaults, ranges
 | `databases.migration_lint_max_bytes` | `262144` | Largest SQL text in bytes the lint endpoint accepts, from 1024 to 1048576. | int; value must be between 1024 and 1048576; seed `APP_MIGRATION_LINT_MAX_BYTES` |
 | `databases.migration_lint_max_findings` | `200` | Most findings one check returns or writes to a hook run, from 1 to 1000. | int; value must be between 1 and 1000; seed `APP_MIGRATION_LINT_MAX_FINDINGS` |
 | `databases.migration_lint_mode` | `warn` | What happens when SQL written inline in a pre-deploy command (psql -c, mysql -e) can destroy data or lock a table. off skips the check, warn notes it on the deploy and runs it anyway, block refuses to run it. A release that served before is never blocked: its recorded command runs again and a different one is skipped. If the saved value cannot be read, risky commands are refused. SQL in files or migration tools is not visible. Weakening it asks for confirmation. | string; one of off, warn, block; seed `APP_MIGRATION_LINT_MODE` |
+| `databases.oom_score_adj` | `-400` | How strongly the kernel avoids killing database containers when memory runs out, from -899 to 0. Lower is safer for the database and 0 turns it off. Applies when a database container is next created. | int; value must be between -899 and 0; seed `APP_DATABASE_OOM_SCORE_ADJ` |
 | `databases.params_max_connections` | `5000` | Highest max_connections, maxclients or maxConns a managed database may be tuned to, from 10 to 1000000. Applies to the next staged change. | int; value must be between 10 and 1000000; seed `APP_DB_PARAMS_MAX_CONNECTIONS` |
 | `databases.params_max_memory_mb` | `4096` | Highest memory size parameter, in MB, for a managed database with no memory limit, from 64 to 1048576. A database with a memory limit is capped at 75 percent of it instead. Applies when the database next restarts or a change is applied. | int; value must be between 64 and 1048576; seed `APP_DB_PARAMS_MAX_MEMORY_MB` |
 | `databases.pooler_default` | `off` | When on, new Postgres databases get the connection pooler enabled at creation. Existing databases never change. Apps that rely on session features through the pooled url (prepared statements, SET, temp tables) should use direct_url. | string; one of off, on; seed `APP_DATABASES_POOLER_DEFAULT` |

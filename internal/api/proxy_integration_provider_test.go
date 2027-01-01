@@ -65,7 +65,9 @@ func TestProxyIntegrationNginxSetup(t *testing.T) {
 	if res.Provider != proxyroutes.KindNginx || res.Settings.Integration != store.ProxyIntegrationNginxFile || res.Settings.Container != "coolify-proxy" {
 		t.Errorf("provider = %q settings = %+v", res.Provider, res.Settings)
 	}
-	if !reflect.DeepEqual(ex.calls, []string{"nginx -t", "nginx -s reload"}) {
+	// Workers are listed before the reload, so a reload that starts none is caught.
+	listWorkers := `sh -c for f in /proc/[0-9]*/cmdline; do case "$(tr '\0' ' ' < "$f")" in "nginx: worker process"*) p=${f#/proc/}; echo "${p%/cmdline}";; esac; done 2>/dev/null; true`
+	if !reflect.DeepEqual(ex.calls, []string{"nginx -t", listWorkers, "nginx -s reload"}) {
 		t.Errorf("exec calls = %v", ex.calls)
 	}
 	if got, err := os.ReadFile(file); err != nil || !strings.Contains(string(got), "proxy_pass http://host.docker.internal:8088;") { //nolint:gosec // test temp dir

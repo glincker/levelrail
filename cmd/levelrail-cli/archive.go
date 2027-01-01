@@ -158,18 +158,22 @@ func runArchiveCreate(prog string, args []string, stdout, stderr io.Writer, look
 	})
 }
 
-func runArchiveByID(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenP, urlP, profileP, jsonP, outP, queryP := apiFlagSet(prog, "archive "+verb, "print the result as JSON to stdout and nothing else", stderr)
-	tails := map[string]string{
+// archiveByIDTail is the -h description of one by-id verb.
+func archiveByIDTail(verb string) string {
+	return map[string]string{
 		"restore": "Puts a bundle's rows back into the live tables. Rows already present are\nleft alone. Restored rows age out again on the next archive run.",
 		"verify":  "Checks the bundle's sha256 and row counts, then restores it into a scratch\ndatabase. Nothing in the live database changes. Exits 1 when a check fails.",
 		"delete":  "Deletes one bundle. The rows it holds are gone for good.\n\n  --yes                  delete without asking for confirmation",
-	}
+	}[verb]
+}
+
+func runArchiveByID(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenP, urlP, profileP, jsonP, outP, queryP := apiFlagSet(prog, "archive "+verb, "print the result as JSON to stdout and nothing else", stderr)
 	var yes bool
 	if verb == "delete" {
 		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
 	}
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, archiveFlagsUsage(prog, verb+" <id>", tails[verb])) }
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, archiveFlagsUsage(prog, verb+" <id>", archiveByIDTail(verb))) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, urlP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode

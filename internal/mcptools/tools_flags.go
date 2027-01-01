@@ -31,7 +31,7 @@ func registerFeatureFlagTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_feature_flag",
-		Description: "Get one feature flag's full metadata: key, name, description, enabled state, rollout percentage.",
+		Description: "A feature flag's key, name, description, enabled state and rollout percentage.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in featureFlagInput) (*mcp.CallToolResult, apiclient.FeatureFlagResource, error) {
 		flag, err := client.GetFeatureFlag(ctx, in.Name, in.ID)
 		if err != nil {

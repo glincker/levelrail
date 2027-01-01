@@ -20,7 +20,7 @@ func registerDataRecoveryTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 843707c403d2
 	addTool(server, &mcp.Tool{
 		Name:        "get_data_recovery_report",
-		Description: "Last data recovery run: recovered, not_recovered, no_backup or unknown (not recovered).",
+		Description: "Last data recovery: recovered, not_recovered, no_backup or unknown (lost).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, dataRecoveryReportOutput, error) {
 		rep, err := client.GetRehydrateReport(ctx)
 		var apiErr *apiclient.APIError

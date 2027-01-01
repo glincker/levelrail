@@ -12,7 +12,7 @@ type bulkAppsInput struct {
 	Action       string   `json:"action" jsonschema:"redeploy, restart, stop, start, add-tag, remove-tag, set-environment, move-to-project, scale, rollback, set-memory, set-cpu or set-env"`
 	Names        []string `json:"names,omitempty" jsonschema:"app names; or use tag or environment"`
 	Tag          string   `json:"tag,omitempty" jsonschema:"select every app carrying this tag"`
-	Environment  string   `json:"environment,omitempty" jsonschema:"select every app in this environment (name or ID)"`
+	Environment  string   `json:"environment,omitempty" jsonschema:"all apps in this environment"`
 	Project      string   `json:"project,omitempty" jsonschema:"select every app in this project ID"`
 	Value        string   `json:"value,omitempty" jsonschema:"tag, environment or project id for the action"`
 	DryRun       bool     `json:"dry_run,omitempty" jsonschema:"list what would be applied and change nothing"`
@@ -29,7 +29,7 @@ type bulkAppsInput struct {
 type bulkDeleteAppsInput struct {
 	Names        []string `json:"names,omitempty" jsonschema:"app names to delete"`
 	Tag          string   `json:"tag,omitempty" jsonschema:"select every app carrying this tag"`
-	Environment  string   `json:"environment,omitempty" jsonschema:"select every app in this environment (name or ID)"`
+	Environment  string   `json:"environment,omitempty" jsonschema:"all apps in this environment"`
 	ConfirmNames []string `json:"confirm_names,omitempty" jsonschema:"exactly the apps to delete; see dry_run"`
 	DryRun       bool     `json:"dry_run,omitempty" jsonschema:"list what would be deleted and change nothing"`
 }
@@ -37,7 +37,7 @@ type bulkDeleteAppsInput struct {
 func registerBulkAppTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "bulk_apps",
-		Description: "Apply one action to many apps, each authorized separately. dry_run first. Deleting: bulk_delete_apps.",
+		Description: "Act on many apps, each authorized. dry_run first. To delete: bulk_delete_apps.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in bulkAppsInput) (*mcp.CallToolResult, apiclient.BulkAppsResponse, error) {
 		if in.Action == "delete" {
 			return nil, apiclient.BulkAppsResponse{}, fmt.Errorf("bulk apps: use bulk_delete_apps to delete")

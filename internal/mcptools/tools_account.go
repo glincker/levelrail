@@ -13,7 +13,7 @@ import (
 func registerAccountTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "whoami",
-		Description: "Show which identity this connection authenticates as: kind, name, abilities and expiry.",
+		Description: "This connection's identity: kind, name, abilities, expiry.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.WhoamiResource, error) {
 		who, err := client.Whoami(ctx)
 		if err != nil {
@@ -46,7 +46,7 @@ func registerAccountTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_my_tokens",
-		Description: "Active API tokens: name, abilities, expiry, last use. Needs a user token with read:sensitive.",
+		Description: "Active API tokens: abilities, expiry, last use. Needs user token, read:sensitive.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.SessionToken, error) {
 		creds, err := client.MyCredentials(ctx)
 		if err != nil {
@@ -57,7 +57,7 @@ func registerAccountTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_my_activity",
-		Description: "This account's sign-ins, token use, security changes, newest first. kind=all adds other rows.",
+		Description: "Your sign-ins, token use and security changes, newest first. kind=all adds more.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in myActivityInput) (*mcp.CallToolResult, apiclient.MyActivity, error) {
 		kind := in.Kind
 		if in.All && kind == "" {

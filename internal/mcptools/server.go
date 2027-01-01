@@ -72,6 +72,8 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerAlertTools(server, client)
 	registerMonitorCreateTools(server, client)
 	registerAlertNoiseTools(server, client)
+	registerAlertDefaultTools(server, client)
+	registerSmokeRunTools(server, client)
 	registerReadConfigTools(server, client)
 	registerDashboardTools(server, client)
 	registerResilienceTools(server, client)

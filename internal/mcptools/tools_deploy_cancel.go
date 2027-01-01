@@ -17,7 +17,7 @@ type cancelDeployInput struct {
 func registerDeployCancelTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "cancel_deploy",
-		Description: "Cancel a queued or running deploy; the live release stays. Fails after cutover (use rollback_app).",
+		Description: "Cancel a queued or running deploy. Fails after cutover (use rollback_app).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cancelDeployInput) (*mcp.CallToolResult, apiclient.DeployAttemptResource, error) {
 		attempt, err := client.CancelDeploy(ctx, in.Name, in.DeployID)
 		if err != nil {

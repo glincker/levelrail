@@ -79,7 +79,7 @@ func appStatus(ctx context.Context, client *apiclient.Client, name string) (appS
 func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_apps",
-		Description: "List apps (name, image, port, domains, limits), 50 per page. Pass next_offset as offset for more.",
+		Description: "List apps, 50 per page. Pass next_offset as offset for more.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listAppsInput) (*mcp.CallToolResult, listAppsOutput, error) {
 		limit := in.Limit
 		if limit <= 0 {
@@ -95,7 +95,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app",
-		Description: "App desired state: image, port, domains, env, resources, health checks, command, volumes, mounts.",
+		Description: "App desired state: image, domains, env, resources, checks, mounts.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.AppResource, error) {
 		app, err := client.GetApp(ctx, in.Name)
 		if err != nil {
@@ -106,7 +106,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_app",
-		Description: "Deploy a new image tag. Async; wait=true returns outcome and diagnosis. Protected environments need confirm and another human's approval.",
+		Description: "Deploy a new image tag. Async; wait=true returns the outcome. Protected environments need confirm and human approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployAppWaitInput) (*mcp.CallToolResult, deployAppOutput, error) {
 		result, err := client.DeployAppWith(ctx, in.Name, apiclient.DeployTriggerRequest{Image: in.Image, Confirm: in.Confirm, Message: in.Message})
 		if err != nil {
@@ -130,7 +130,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, withBareChoices[deployComposeInput](&mcp.Tool{
 		Name:        "deploy_compose",
-		Description: "Deploy Compose YAML as an app, one service per compose service. Run preview_compose first.",
+		Description: "Deploy Compose YAML as an app. Run preview_compose first.",
 	}), func(ctx context.Context, _ *mcp.CallToolRequest, in deployComposeInput) (*mcp.CallToolResult, apiclient.ComposeDeployResult, error) {
 		if err := refuseOpenPorts(in.Choices); err != nil {
 			return nil, apiclient.ComposeDeployResult{}, err
@@ -149,7 +149,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_app",
-		Description: "Point an app back at an older image tag, async, same approval gate as deploy_app. Prefer rollback_app_to_deploy.",
+		Description: "Redeploy an older tag, gated like deploy_app. Prefer rollback_app_to_deploy.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployAppInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.DeployAppWith(ctx, in.Name, apiclient.DeployTriggerRequest{Image: in.Image, Confirm: in.Confirm, Rollback: true})
 		if err != nil {
@@ -160,7 +160,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_app_to_deploy",
-		Description: "Roll back to a past succeeded attempt, pinned by digest. Same freeze and approval gate as deploy_app. Async.",
+		Description: "Roll back to a succeeded attempt, pinned by digest. Async, gated like deploy_app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in rollbackToDeployInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.RollbackToDeploy(ctx, in.Name, in.DeployID, apiclient.RollbackToRequest{
 			Confirm:        in.Confirm,
@@ -175,7 +175,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "clone_app",
-		Description: "Copy an app, never volumes. Domains need domain_suffix; secrets need copy_secrets and read:sensitive.",
+		Description: "Copy an app, not volumes. Domains need domain_suffix; secrets copy_secrets and read:sensitive.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneAppInput) (*mcp.CallToolResult, apiclient.AppResource, error) {
 		app, err := client.CloneAppWith(ctx, in.Name, apiclient.CloneAppRequest{NewName: in.NewName, CopySecrets: in.CopySecrets, DomainSuffix: in.DomainSuffix, EnvironmentID: in.EnvironmentID, Domains: cloneDomainMode(in.DomainSuffix)})
 		if err != nil {
@@ -186,7 +186,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_images",
-		Description: "Local image tags under an app's image repo, newest first, for deploy_app or rollback_app.",
+		Description: "An app's local image tags, newest first, for deploy_app or rollback_app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.ImageResource, error) {
 		images, err := client.ListAppImages(ctx, in.Name)
 		if err != nil {
@@ -259,7 +259,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy",
-		Description: "One deploy attempt (or \"latest\"): status, image, commit and, on failure, cause, log excerpt and fix.",
+		Description: "One deploy attempt (or \"latest\"): status, image, commit; failures add cause, logs, fix.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getDeployInput) (*mcp.CallToolResult, apiclient.DeployAttemptResource, error) {
 		id := in.DeployID
 		if id == "" {
@@ -316,7 +316,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 type deployRefInput struct {
 	Name     string `json:"name" jsonschema:"app name"`
-	DeployID string `json:"deploy_id,omitempty" jsonschema:"deploy attempt id; omit for the newest deploy with data"`
+	DeployID string `json:"deploy_id,omitempty" jsonschema:"deploy id; default newest with data"`
 }
 
 func supplyChainDeploy(ctx context.Context, client *apiclient.Client, in deployRefInput, needSBOM bool) (string, error) {
@@ -386,8 +386,8 @@ type cloneAppInput struct {
 
 type deployAppInput struct {
 	Name    string `json:"name" jsonschema:"app name"`
-	Image   string `json:"image" jsonschema:"image ref, e.g. registry.example.com/app:tag"`
-	Confirm bool   `json:"confirm,omitempty" jsonschema:"true to confirm a protected environment, else 409"`
+	Image   string `json:"image" jsonschema:"e.g. registry.example.com/app:tag"`
+	Confirm bool   `json:"confirm,omitempty" jsonschema:"true confirms a protected environment"`
 }
 
 type deployAppWaitInput struct {
@@ -416,7 +416,7 @@ func deployWebURL(ctx context.Context, client *apiclient.Client, app, deployID s
 type rollbackToDeployInput struct {
 	Name           string `json:"name" jsonschema:"app name"`
 	DeployID       string `json:"deploy_id" jsonschema:"id from list_deploy_attempts"`
-	Confirm        bool   `json:"confirm,omitempty" jsonschema:"true to confirm a protected environment, else 409"`
+	Confirm        bool   `json:"confirm,omitempty" jsonschema:"true confirms a protected environment"`
 	OverrideFreeze bool   `json:"override_freeze,omitempty" jsonschema:"override a freeze; needs override_reason"`
 	OverrideReason string `json:"override_reason,omitempty" jsonschema:"reason for the freeze override"`
 }
@@ -432,7 +432,7 @@ type deployComposeInput struct {
 
 type appLogsInput struct {
 	Name  string `json:"name" jsonschema:"app name"`
-	Since string `json:"since,omitempty" jsonschema:"how far back to search, e.g. '1h', '30m'; default 1h"`
+	Since string `json:"since,omitempty" jsonschema:"lookback, e.g. 30m; default 1h"`
 	Query string `json:"query,omitempty" jsonschema:"search phrase; empty matches all"`
 	Tail  int    `json:"tail,omitempty" jsonschema:"newest entries, max 200 (default)"`
 }

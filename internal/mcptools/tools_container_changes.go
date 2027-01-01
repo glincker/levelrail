@@ -13,7 +13,7 @@ func registerContainerChangesTools(server *mcp.Server, client *apiclient.Client)
 	// ref: b94dbadd692b
 	addTool(server, &mcp.Tool{
 		Name:        "get_container_changes",
-		Description: "Files changed in an app's containers, plus a lock-down suggestion (not applied). Untrusted paths.",
+		Description: "Changed files in an app's containers and a lock-down suggestion. Untrusted paths.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.AppContainerChanges, error) {
 		res, err := client.GetAppContainerChanges(ctx, in.Name)
 		if err != nil {

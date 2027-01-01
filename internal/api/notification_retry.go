@@ -6,15 +6,61 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 // The original payload is not stored, so a retry tells the channel what it missed.
 const retryNoticeFormat = "A %s notification from %s did not reach this channel. Check the dashboard for what happened."
 
+const deliveryRetryDefaultCooldown = 30 * time.Second
+
 type notificationNoticeSender interface {
 	SendSystemNotice(ctx context.Context, c alerting.NotificationChannel, text string) error
+}
+
+// retryCooldown remembers when each delivery was last retried.
+type retryCooldown struct {
+	mu   sync.Mutex
+	last map[string]time.Time
+}
+
+var deliveryRetryCooldown = &retryCooldown{last: map[string]time.Time{}}
+
+// reserve takes the slot for key, or returns how long to wait. recorded is the newest retry in
+// the delivery history, which still counts after a restart.
+func (c *retryCooldown) reserve(key string, recorded time.Time, cooldown time.Duration, now time.Time) time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for k, at := range c.last {
+		if now.Sub(at) >= cooldown {
+			delete(c.last, k)
+		}
+	}
+	for _, at := range []time.Time{c.last[key], recorded} {
+		if since := now.Sub(at); since >= 0 && since < cooldown {
+			return cooldown - since
+		}
+	}
+	c.last[key] = now
+	return 0
+}
+
+// lastRecordedRetry is the newest retry of origin in the listed deliveries, zero when none.
+func lastRecordedRetry(recent []alerting.NotificationDelivery, origin string) time.Time {
+	var last time.Time
+	for _, d := range recent {
+		if alerting.RetryOrigin(d.ID) != origin {
+			continue
+		}
+		if at, err := time.Parse(time.RFC3339Nano, d.CreatedAt); err == nil && at.After(last) {
+			last = at
+		}
+	}
+	return last
 }
 
 // handleRetryNotificationDelivery retries one failed notification delivery
@@ -57,6 +103,19 @@ func (rt *Router) handleRetryNotificationDelivery(w http.ResponseWriter, r *http
 	// A held alert was never sent, so there is nothing to retry.
 	if found.Success || found.Trigger == "alert-held" {
 		writeError(w, http.StatusConflict, "only a failed delivery can be retried")
+		return
+	}
+
+	origin := alerting.RetryOrigin(found.ID)
+	if origin == "" {
+		origin = found.ID
+	}
+	cooldown := deliveryRetryDefaultCooldown
+	if rs := rt.RuntimeSettings(); rs != nil {
+		cooldown = rs.Duration(r.Context(), runtimesettings.KeyAlertsDeliveryRetryCooldown)
+	}
+	if wait := deliveryRetryCooldown.reserve(id+"/"+origin, lastRecordedRetry(recent, origin), cooldown, time.Now()); wait > 0 {
+		writeRateLimited(w, wait)
 		return
 	}
 

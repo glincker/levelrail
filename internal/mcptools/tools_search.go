@@ -28,7 +28,7 @@ type searchOutput struct {
 func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "search",
-		Description: "Search apps, databases, nodes, domains, templates, deployments, settings and docs the token may see.",
+		Description: "Search apps, databases, nodes, domains, templates, deploys, settings and docs.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchInput) (*mcp.CallToolResult, searchOutput, error) {
 		resp, err := client.Search(ctx, in.Query, in.Kind, in.Limit, "")
 		if err != nil {
@@ -39,7 +39,7 @@ func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "search_actions",
-		Description: "Find actions on an app or database. Hits name mcp_tool and mcp_args, else use href. Runs nothing.",
+		Description: "Find app or database actions (mcp_tool, mcp_args or href). Runs nothing.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchActionsInput) (*mcp.CallToolResult, searchOutput, error) {
 		resp, err := client.Search(ctx, in.Query, "action", in.Limit, "")
 		if err != nil {

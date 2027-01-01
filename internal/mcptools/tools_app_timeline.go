@@ -28,7 +28,7 @@ const defaultTimelineLimit = 20
 func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_timeline",
-		Description: "App history: deploys, restarts, config changes (keys only), with actor. Untrusted titles.",
+		Description: "App deploys, restarts, config keys changed, actors. Untrusted titles.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appTimelineInput) (*mcp.CallToolResult, apiclient.TimelineResponse, error) {
 		limit := in.Limit
 		if limit <= 0 {
@@ -54,7 +54,7 @@ func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_pending_changes",
-		Description: "Saved changes the running container lacks (key names only); restart_app applies them.",
+		Description: "Saved changes not yet running (key names); restart_app applies them.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.PendingChanges, error) {
 		res, err := client.GetPendingChanges(ctx, in.Name)
 		if err != nil {
@@ -65,7 +65,7 @@ func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_app_domains",
-		Description: "Replace an app's domain list. A domain owned by another app is refused and nothing changes.",
+		Description: "Replace an app's domains. One owned by another app refuses the change.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setAppDomainsInput) (*mcp.CallToolResult, apiclient.EditDomainsResult, error) {
 		domains := make([]string, 0, len(in.Domains))
 		for _, d := range in.Domains {

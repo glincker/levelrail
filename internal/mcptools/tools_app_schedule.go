@@ -17,7 +17,7 @@ import (
 func registerAppScheduleTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_schedule",
-		Description: "An app's redeploy schedule (cron or one-time run_at, branch, timezone, enabled, next run).",
+		Description: "An app's redeploy schedule: cron or run_at, branch, timezone, next run.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.AppScheduleResource, error) {
 		res, err := client.GetAppSchedule(ctx, in.Name)
 		if err != nil {
@@ -28,7 +28,7 @@ func registerAppScheduleTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_schedule_history",
-		Description: "Recent scheduled-deploy evaluations: fired, skipped (freeze) or failed, with reason.",
+		Description: "Recent scheduled deploys: fired, skipped (freeze) or failed, and why.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.AppScheduleHistoryEntry, error) {
 		res, err := client.ListAppScheduleHistory(ctx, in.Name, 0)
 		if err != nil {

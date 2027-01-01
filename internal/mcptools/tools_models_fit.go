@@ -10,11 +10,11 @@ import (
 )
 
 type checkModelFitInput struct {
-	Engine        string   `json:"engine,omitempty" jsonschema:"ollama, vllm or llamacpp; required unless name is set"`
+	Engine        string   `json:"engine,omitempty" jsonschema:"ollama, vllm or llamacpp; or set name"`
 	Model         string   `json:"model,omitempty" jsonschema:"model ref; required without name"`
-	Name          string   `json:"name,omitempty" jsonschema:"rate an already deployed model instead of a candidate"`
+	Name          string   `json:"name,omitempty" jsonschema:"rate a deployed model"`
 	Quantization  string   `json:"quantization,omitempty" jsonschema:"vLLM quantization method such as awq"`
-	ContextLength int      `json:"context_length,omitempty" jsonschema:"context length in tokens; 0 assumes the default"`
+	ContextLength int      `json:"context_length,omitempty" jsonschema:"context tokens; 0 is default"`
 	GPUCount      int      `json:"gpu_count,omitempty" jsonschema:"number of GPUs; 0 or negative means all"`
 	GPUDeviceIDs  []string `json:"gpu_device_ids,omitempty" jsonschema:"GPU indexes or UUIDs"`
 	WeightsBytes  int64    `json:"weights_bytes,omitempty" jsonschema:"download size, else estimated"`
@@ -24,7 +24,7 @@ type checkModelFitInput struct {
 func registerModelFitTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "check_model_fit",
-		Description: "Whether a model fits each GPU node's free VRAM, best first. Give engine and model, or name.",
+		Description: "Does a model fit each GPU node's free VRAM? Give engine and model, or name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in checkModelFitInput) (*mcp.CallToolResult, apiclient.ModelFitReport, error) {
 		if in.Name != "" {
 			out, err := client.GetModelFit(ctx, in.Name)

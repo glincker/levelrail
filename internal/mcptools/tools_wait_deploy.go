@@ -37,13 +37,13 @@ func envSeconds(key string, def time.Duration) time.Duration {
 
 type waitForDeployInput struct {
 	Name           string `json:"name" jsonschema:"app name"`
-	DeployID       string `json:"deploy_id,omitempty" jsonschema:"deploy attempt id, or latest (default), resolved once"`
+	DeployID       string `json:"deploy_id,omitempty" jsonschema:"deploy id or latest (default)"`
 	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds (default 55)"`
 }
 
 type waitForDeployOutput struct {
 	Status    string                          `json:"status" jsonschema:"in_progress, still_running (server unreachable), healthy, failed, canceled, superseded or blocked"`
-	PollAgain bool                            `json:"poll_again" jsonschema:"true when the deploy is still running: call again with the same deploy_id"`
+	PollAgain bool                            `json:"poll_again" jsonschema:"still running: call again with deploy_id"`
 	DeployID  string                          `json:"deploy_id"`
 	App       string                          `json:"app"`
 	WebURL    string                          `json:"web_url,omitempty" jsonschema:"dashboard page"`
@@ -113,7 +113,7 @@ func transientWaitError(err error) bool {
 func registerWaitDeployTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "wait_for_deploy",
-		Description: "Wait about 55s for a deploy to finish and report the outcome; in_progress means call again.",
+		Description: "Wait about 55s for a deploy's outcome; in_progress means call again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitForDeployInput) (*mcp.CallToolResult, waitForDeployOutput, error) {
 		out, err := waitDeploy(ctx, client, in.Name, in.DeployID, in.MaxWaitSeconds)
 		if err != nil {

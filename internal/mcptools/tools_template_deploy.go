@@ -13,7 +13,7 @@ const templateRevealHint = "Secret values are never returned. Reveal one in the 
 
 type deployTemplateInput struct {
 	ID             string            `json:"id" jsonschema:"template id, from list_service_templates"`
-	Name           string            `json:"name,omitempty" jsonschema:"app name; default is the id plus a random suffix"`
+	Name           string            `json:"name,omitempty" jsonschema:"app name; default id plus random suffix"`
 	Env            map[string]string `json:"env,omitempty" jsonschema:"KEY to value, see get_service_template"`
 	Wait           bool              `json:"wait,omitempty" jsonschema:"block for the outcome"`
 	MaxWaitSeconds int               `json:"max_wait_seconds,omitempty" jsonschema:"wait cap in seconds"`
@@ -70,7 +70,7 @@ func newDeployTemplateOutput(res apiclient.ComposeStackDeploy, ingress apiclient
 func registerDeployTemplateTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_template",
-		Description: "Install a catalog template as a new app. Returns names and URLs, never secret values.",
+		Description: "Install a catalog template as an app. Never returns secrets.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployTemplateInput) (*mcp.CallToolResult, deployTemplateOutput, error) {
 		ingress, _ := client.GetIngressSettings(ctx) // unreadable settings give plain https links
 		res, err := client.InstallTemplate(ctx, in.ID, apiclient.TemplateInstallRequest{Name: in.Name, Env: in.Env})

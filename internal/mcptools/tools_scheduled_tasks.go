@@ -14,7 +14,7 @@ import (
 func registerScheduledTaskTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_scheduled_tasks",
-		Description: "Scheduled tasks: command, cron, enabled, last run (status, exit code, consecutive failures).",
+		Description: "Scheduled tasks: command, cron, enabled, last run and failures.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.ScheduledTaskResource, error) {
 		tasks, err := client.ListScheduledTasks(ctx, in.Name)
 		if err != nil {

@@ -25,7 +25,7 @@ type volumeScheduleInput struct {
 	Name     string `json:"name" jsonschema:"app name"`
 	Volume   string `json:"volume" jsonschema:"volume name"`
 	Schedule string `json:"schedule" jsonschema:"cron"`
-	TargetID string `json:"target_id,omitempty" jsonschema:"optional when only one exists"`
+	TargetID string `json:"target_id,omitempty" jsonschema:"optional if only one"`
 }
 
 func registerAgentActionTools(server *mcp.Server, client *apiclient.Client) {

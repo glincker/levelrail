@@ -36,7 +36,7 @@ func registerTestGateTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "apply_test_gate",
-		Description: "Store the suggested test pipeline, open a pull request with it, or make deploys wait for it.",
+		Description: "Store the suggested test pipeline, PR it, or gate deploys on it.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in applyTestGateInput) (*mcp.CallToolResult, apiclient.TestGate, error) {
 		if !in.Confirm {
 			return nil, apiclient.TestGate{}, errors.New("set confirm to true after the user has reviewed the pipeline")

@@ -25,7 +25,7 @@ type gitFilePutInput struct {
 	Path    string `json:"path" jsonschema:"file path"`
 	Content string `json:"content" jsonschema:"full new text"`
 	Message string `json:"message" jsonschema:"commit message"`
-	Branch  string `json:"branch,omitempty" jsonschema:"branch to write, created if missing, never the default"`
+	Branch  string `json:"branch,omitempty" jsonschema:"new or existing non-default branch"`
 	Base    string `json:"base,omitempty" jsonschema:"fork point, default branch if empty"`
 	OpenPR  bool   `json:"open_pr,omitempty" jsonschema:"open a pull request"`
 }
@@ -61,7 +61,7 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "git_file_put",
-		Description: "Commit one file to a branch as the bot, optionally with a PR. Refuses secrets and the default branch; may need approval.",
+		Description: "Commit one file to a branch, optionally with a PR. Refuses secrets and default branch; may need approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitFilePutInput) (*mcp.CallToolResult, apiclient.GitCommitResult, error) {
 		res, err := client.CommitGitChanges(ctx, apiclient.GitForge{}, in.Owner, in.Repo, apiclient.GitCommitRequest{
 			Base: in.Base, Branch: in.Branch, Message: in.Message, OpenPR: in.OpenPR,
@@ -86,7 +86,7 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "git_export_app",
-		Description: "Bot-export app as levelrail.yaml to a branch. Env values stay placeholders; may be held for approval.",
+		Description: "Export app as levelrail.yaml to a branch. Env values are placeholders; may need approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitExportInput) (*mcp.CallToolResult, apiclient.IaCExportResult, error) {
 		res, err := client.ExportAppToGit(ctx, in.App, apiclient.IaCExportRequest{Repo: in.Repo, Path: in.Path, DriftOnly: in.DriftOnly, OpenPR: in.OpenPR})
 		if err != nil {

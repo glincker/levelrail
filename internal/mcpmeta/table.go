@@ -317,6 +317,7 @@ var Tools = map[string]Meta{
 	"get_domain_api_keys":                   {clsR, "domains", 0},
 	"get_domain_error_pages":                {clsR, "domains", unt},
 	"get_domain_wellknown_files":            {clsR, "domains", unt},
+	"explain_route":                         {clsR, "domains", 0},
 	"set_domain_maintenance":                {clsM, "domains", 0},
 	"set_domain_redirect":                   {clsM, "domains", 0},
 	"set_domain_error_page":                 {clsM, "domains", unt},
@@ -447,4 +448,9 @@ var Tools = map[string]Meta{
 	"list_recently_deleted":                 {clsR, "apps", 0},
 	"restore_recently_deleted":              {clsM, "apps", 0},
 	"set_volume_backup_schedule":            {clsM, "backups", 0},
+	"run_smoke_checks":                      {clsM, "deploys", outb | unt},
+	"test_notification_channel":             {clsM, "notifications", outb},
+	"retry_notification_delivery":           {clsM, "notifications", outb},
+	"list_default_alerts":                   {clsR, "alerts", 0},
+	"set_default_alert":                     {clsM, "alerts", 0},
 }

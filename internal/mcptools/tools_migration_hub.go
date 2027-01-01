@@ -10,7 +10,7 @@ import (
 
 type migrationPlanInput struct {
 	ID  string `json:"id,omitempty" jsonschema:"session id, empty lists sessions"`
-	App string `json:"app,omitempty" jsonschema:"migrated app, returns its cutover checklist instead"`
+	App string `json:"app,omitempty" jsonschema:"migrated app: return cutover checklist"`
 }
 
 type migrationItemBrief struct {

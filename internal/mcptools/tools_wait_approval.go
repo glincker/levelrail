@@ -16,7 +16,7 @@ type waitForApprovalInput struct {
 
 type waitForApprovalOutput struct {
 	Status    string                           `json:"status" jsonschema:"pending, approving, approved, rejected or expired"`
-	PollAgain bool                             `json:"poll_again" jsonschema:"true while undecided: call again with the same id"`
+	PollAgain bool                             `json:"poll_again" jsonschema:"undecided: call again"`
 	Approval  apiclient.DeployApprovalResource `json:"approval"`
 }
 
@@ -24,7 +24,7 @@ func registerWaitApprovalTool(server *mcp.Server, client *apiclient.Client) {
 	// ref: dede1ca81377
 	addTool(server, &mcp.Tool{
 		Name:        "wait_for_deploy_approval",
-		Description: "Wait for a held deploy or action to be decided. Blocks ~55s; poll_again means call again.",
+		Description: "Wait about 55s for a held action's decision; poll_again means call again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitForApprovalInput) (*mcp.CallToolResult, waitForApprovalOutput, error) {
 		limit := envSeconds(EnvWaitWindow, defaultWaitWindow)
 		if m := time.Duration(in.MaxWaitSeconds) * time.Second; m > 0 && m < limit {

@@ -829,6 +829,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_MIGRATION_LINT_MAX_BYTES` | [`databases.migration_lint_max_bytes`](/runtime-settings-deploys#databases) | `262144` |
 | `APP_MIGRATION_LINT_MAX_FINDINGS` | [`databases.migration_lint_max_findings`](/runtime-settings-deploys#databases) | `200` |
 | `APP_MIGRATION_LINT_MODE` | [`databases.migration_lint_mode`](/runtime-settings-deploys#databases) | `warn` |
+| `APP_DATABASE_OOM_SCORE_ADJ` | [`databases.oom_score_adj`](/runtime-settings-deploys#databases) | `-400` |
 | `APP_DB_PARAMS_MAX_CONNECTIONS` | [`databases.params_max_connections`](/runtime-settings-deploys#databases) | `5000` |
 | `APP_DB_PARAMS_MAX_MEMORY_MB` | [`databases.params_max_memory_mb`](/runtime-settings-deploys#databases) | `4096` |
 | `APP_DATABASES_POOLER_DEFAULT` | [`databases.pooler_default`](/runtime-settings-deploys#databases) | `off` |
@@ -1246,6 +1247,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ALERTS_DEFAULT_5XX_PERCENT` | [`alerts.default_5xx_percent`](/runtime-settings-observability#alerts) | `5` |
 | `APP_ALERTS_DEFAULT_CRASHLOOP_RESTARTS` | [`alerts.default_crashloop_restarts`](/runtime-settings-observability#alerts) | `3` |
 | `APP_ALERTS_DEFAULTS_ENABLED` | [`alerts.defaults_enabled`](/runtime-settings-observability#alerts) | `true` |
+| `APP_ALERTS_DELIVERY_RETRY_COOLDOWN` | [`alerts.delivery_retry_cooldown`](/runtime-settings-observability#alerts) | `30s` |
 | `APP_ALERTS_DIGEST_SCHEDULE` | [`alerts.digest_schedule`](/runtime-settings-observability#alerts) | `off` |
 | `APP_ALERT_GROUP_WINDOW` | [`alerts.group_window_seconds`](/runtime-settings-observability#alerts) | `0` |
 | `APP_ALERTS_INCLUDE_PREVIEWS` | [`alerts.include_previews`](/runtime-settings-observability#alerts) | `false` |

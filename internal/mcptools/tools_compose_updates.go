@@ -10,11 +10,11 @@ import (
 )
 
 type composeAppInput struct {
-	Name string `json:"name" jsonschema:"compose app name"`
+	Name string `json:"name" jsonschema:"compose app"`
 }
 
 type applyComposeUpdatesInput struct {
-	Name     string   `json:"name" jsonschema:"compose app name"`
+	Name     string   `json:"name" jsonschema:"compose app"`
 	Services []string `json:"services" jsonschema:"service keys to update"`
 	Revision int      `json:"revision,omitempty" jsonschema:"from list_compose_updates"`
 	Confirm  bool     `json:"confirm" jsonschema:"must be true; list_compose_updates first"`

@@ -15,11 +15,11 @@ type listSilencesInput struct {
 type createSilenceInput struct {
 	RuleIDs    []string          `json:"rule_ids,omitempty" jsonschema:"only alerts from these rule IDs"`
 	Apps       []string          `json:"apps,omitempty" jsonschema:"only alerts of these apps"`
-	Nodes      []string          `json:"nodes,omitempty" jsonschema:"only alerts of apps placed on these nodes (name or ID)"`
+	Nodes      []string          `json:"nodes,omitempty" jsonschema:"only apps on these nodes"`
 	Kinds      []string          `json:"kinds,omitempty" jsonschema:"only these rule kinds, e.g. threshold, crashloop"`
 	Severities []string          `json:"severities,omitempty" jsonschema:"only info, warning or critical alerts"`
 	Labels     map[string]string `json:"labels,omitempty" jsonschema:"only rules carrying all of these labels"`
-	Duration   string            `json:"duration" jsonschema:"how long to silence, e.g. 1h, 4h, 24h (at most 90 days)"`
+	Duration   string            `json:"duration" jsonschema:"e.g. 1h or 24h, max 90 days"`
 	Reason     string            `json:"reason,omitempty" jsonschema:"why the alerts are silenced"`
 }
 
@@ -40,7 +40,7 @@ type alertHistoryInput struct {
 	Outcome string `json:"outcome,omitempty" jsonschema:"sent, silenced, grouped, inhibited, failed, ratelimited, flapping, skipped"`
 	Event   string `json:"event,omitempty" jsonschema:"fired, resolved, flapping or flap_ended"`
 	Since   string `json:"since,omitempty" jsonschema:"RFC 3339 lower bound"`
-	Limit   int    `json:"limit,omitempty" jsonschema:"maximum entries, newest first (default 50)"`
+	Limit   int    `json:"limit,omitempty" jsonschema:"max entries, newest first (default 50)"`
 
 	IncludeChanges bool `json:"include_changes,omitempty" jsonschema:"attach likely causing app changes"`
 }
@@ -59,7 +59,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_alert_silence",
-		Description: "Silence alerts matching all given filters (one or more) for a duration. Undo: expire_alert_silence.",
+		Description: "Silence alerts matching all given filters for a while. Undo: expire_alert_silence.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createSilenceInput) (*mcp.CallToolResult, apiclient.SilenceResource, error) {
 		m := apiclient.SilenceMatchers{RuleIDs: in.RuleIDs, Apps: in.Apps, Nodes: in.Nodes, Kinds: in.Kinds, Severities: in.Severities, Labels: in.Labels}
 		out, err := client.CreateAlertSilence(ctx, apiclient.CreateSilenceRequest{Matchers: m, Duration: in.Duration, Reason: in.Reason})
@@ -150,7 +150,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_status_incidents",
-		Description: "List operator-authored status page incidents and maintenance announcements with their updates.",
+		Description: "Status page incidents and maintenance announcements with updates.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.StatusIncident, error) {
 		out, err := client.ListStatusIncidents(ctx)
 		if err != nil {

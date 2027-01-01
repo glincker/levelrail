@@ -29,7 +29,7 @@ type ContractViolationView struct {
 func registerGetEnvTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_env",
-		Description: "An app's plain env vars and the names (never values) of secrets. Use before changing env.",
+		Description: "An app's env vars and secret names (never values). Check before changing env.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, AppEnvView, error) {
 		app, err := client.GetApp(ctx, in.Name)
 		if err != nil {

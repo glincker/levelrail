@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 632 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 633 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -68,6 +68,7 @@ description: The 632 runtime settings in the Observability area, with defaults, 
 | `alerts.default_5xx_percent` | `5` | Percent of 5xx responses over the request window that fires the default error rate alert for any app, from 1 to 100. | int; value must be between 1 and 100; seed `APP_ALERTS_DEFAULT_5XX_PERCENT` |
 | `alerts.default_crashloop_restarts` | `3` | Restarts of one app inside ten minutes that fire the default crash loop alert, from 2 to 50. | int; value must be between 2 and 50; seed `APP_ALERTS_DEFAULT_CRASHLOOP_RESTARTS` |
 | `alerts.defaults_enabled` | `true` | Master switch for the built-in alert rules (crash loop, disk, certificate expiry, 5xx rate, failed backups). Turning it off disables them; rules you deleted are never re-added. | bool; any valid bool; seed `APP_ALERTS_DEFAULTS_ENABLED` |
+| `alerts.delivery_retry_cooldown` | `30s` | Shortest time before one failed delivery can be retried again, so a stuck button or script cannot flood a channel. An earlier retry gets 429 with Retry-After. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_ALERTS_DELIVERY_RETRY_COOLDOWN` |
 | `alerts.deploy_outcome_timeout_seconds` | `60` | How many seconds sending one deploy result to its notification channels may take, from 5 to 600. | int; value must be between 5 and 600 |
 | `alerts.digest_schedule` | `off` | Send one weekly summary mail to the admin (apps, deploys, restarts, certificates, backups, disk). Off, or a day and UTC hour such as mon@08. Needs email configured. | string; use off or &lt;day>@&lt;hour>, for example mon@08; seed `APP_ALERTS_DIGEST_SCHEDULE` |
 | `alerts.duration_regression_baseline` | `10` | How many succeeded builds or deploys before the newest ones set an app's usual p50 for the duration regression alert. An app needs recent plus this many runs before it is checked. | int; value must be between 1 and 100 |

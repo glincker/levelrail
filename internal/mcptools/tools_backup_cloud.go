@@ -26,7 +26,7 @@ func registerCloudBackupTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 27bc59fa1239
 	addTool(server, &mcp.Tool{
 		Name:        "connect_cloud_backup_target",
-		Description: "Start a cloud drive backup sign-in, or finish one by session. Show the user the URL and code.",
+		Description: "Start or finish a cloud drive backup sign-in. Show the user URL and code.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in connectCloudBackupInput) (*mcp.CallToolResult, connectCloudBackupOutput, error) {
 		if in.Session != "" {
 			st, err := client.FinishCloudConnect(ctx, in.Session, "")

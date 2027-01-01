@@ -24,7 +24,7 @@ func registerTemplateBindTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 57dcdab78cf3
 	addTool(server, &mcp.Tool{
 		Name:        "install_template_on_database",
-		Description: "Install a template with its own new login and database on a running managed database.",
+		Description: "Install a template with a new login and database on a running database.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in bindTemplateInput) (*mcp.CallToolResult, bindTemplateOutput, error) {
 		res, err := client.InstallTemplate(ctx, in.ID, apiclient.TemplateInstallRequest{Name: in.Name, Env: in.Env, ExistingDatabase: in.Database})
 		if err != nil {

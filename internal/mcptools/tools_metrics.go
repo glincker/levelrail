@@ -49,6 +49,6 @@ func registerAppMetricsTools(server *mcp.Server, client *apiclient.Client) {
 type appMetricsInput struct {
 	Name   string `json:"name" jsonschema:"app name"`
 	Metric string `json:"metric" jsonschema:"e.g. cpu_percent, memory_usage_bytes"`
-	Since  string `json:"since,omitempty" jsonschema:"how far back to query, e.g. '1h', '30m'; default 1h"`
+	Since  string `json:"since,omitempty" jsonschema:"lookback, e.g. 30m; default 1h"`
 	Step   string `json:"step,omitempty" jsonschema:"bucket width, e.g. 60s; omit for raw"`
 }

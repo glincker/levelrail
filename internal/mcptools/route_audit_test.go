@@ -133,6 +133,9 @@ type recordedCall struct{ method, path string }
 var realArgs = map[string]map[string]any{
 	"connect_cloud_backup_target": {"provider": "onedrive"},
 	"reconfigure_template":        {"name": "x", "env": map[string]any{"A": "b"}},
+	"set_compose_choices": {"name": "x", "confirm": true, "choices": []any{
+		map[string]any{"service": "web", "container_port": 80, "protocol": "tcp", "mode": "skip"},
+	}},
 }
 
 // uploadArgs plans a real folder, since deploy_directory needs the plan digest.

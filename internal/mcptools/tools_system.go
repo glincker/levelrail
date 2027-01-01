@@ -17,7 +17,7 @@ type pruneSystemInput struct {
 func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_system_doctor",
-		Description: "Local preflight of Docker, disk, ingress ports and database, like 'levelrail-cli doctor'.",
+		Description: "Check Docker, disk, ingress ports and database, like 'levelrail-cli doctor'.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.SystemDoctorResource, error) {
 		report, err := client.GetSystemDoctor(ctx)
 		if err != nil {
@@ -28,7 +28,7 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_system_status",
-		Description: "Secrets, telemetry, alerts, Docker and data disk signals. Lighter than get_system_doctor.",
+		Description: "Secrets, telemetry, alerts, Docker, data disk. Lighter than get_system_doctor.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.SystemStatusResource, error) {
 		status, err := client.GetSystemStatus(ctx)
 		if err != nil {
@@ -55,7 +55,7 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_firewall_exposure",
-		Description: "Externally reachable container ports per node, with severity (Docker bypasses ufw).",
+		Description: "Exposed container ports per node, with severity (Docker bypasses ufw).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, exposureSummary, error) {
 		report, err := client.GetExposure(ctx, "", false)
 		if err != nil {
@@ -66,7 +66,7 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "prune_system",
-		Description: "Remove stopped containers, dangling images, unused volumes and build cache fleet-wide, never anything still desired. confirm=true.",
+		Description: "Remove unused containers, images, volumes and build cache fleet-wide, never desired ones. confirm=true.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pruneSystemInput) (*mcp.CallToolResult, apiclient.SystemPruneResult, error) {
 		if !in.Confirm {
 			return nil, apiclient.SystemPruneResult{}, errors.New("prune_system needs confirm=true: it also removes anonymous volumes no app owns")

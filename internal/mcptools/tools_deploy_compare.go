@@ -12,7 +12,7 @@ import (
 func registerDeployCompareTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "compare_deploys",
-		Description: "Diff two deploy attempts, or one against live: image, status, commits (not env or ports).",
+		Description: "Diff two deploys, or one against live: image, status, commits (not env).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in compareDeploysInput) (*mcp.CallToolResult, apiclient.DeployCompareResource, error) {
 		cmp, err := client.CompareDeploys(ctx, in.Name, in.From, in.To)
 		if err != nil {

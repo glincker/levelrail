@@ -10,14 +10,14 @@ import (
 
 type replayPreviewInput struct {
 	Name string `json:"name" jsonschema:"app name"`
-	PR   int    `json:"pr" jsonschema:"pull request number"`
+	PR   int    `json:"pr" jsonschema:"PR number"`
 }
 
 func registerPreviewReplayTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: c35e918ea76f
 	addTool(server, &mcp.Tool{
 		Name:        "replay_requests_against_preview",
-		Description: "Replay GET requests, without visitor credentials, on the live app and a preview and compare the responses.",
+		Description: "Replay GETs without visitor credentials on live and preview, compare responses.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in replayPreviewInput) (*mcp.CallToolResult, apiclient.PreviewReplay, error) {
 		out, err := client.ReplayAgainstPreview(ctx, in.Name, in.PR)
 		if err != nil {

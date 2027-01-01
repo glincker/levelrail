@@ -24,7 +24,7 @@ func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_approval",
-		Description: "Get one deploy approval by ID: who requested it, what it would deploy, and its current status.",
+		Description: "One deploy approval: requester, what it deploys, status.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployApprovalIDInput) (*mcp.CallToolResult, apiclient.DeployApprovalResource, error) {
 		a, err := client.GetDeployApproval(ctx, in.ID)
 		if err != nil {
@@ -35,7 +35,7 @@ func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "approve_deploy_approval",
-		Description: "Approve a pending deploy approval; the gated action runs. Fails for the requester or if not pending.",
+		Description: "Approve and run a pending deploy. Fails for the requester.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployApprovalIDInput) (*mcp.CallToolResult, apiclient.DeployApprovalDecisionResult, error) {
 		result, err := client.ApproveDeployApproval(ctx, in.ID)
 		if err != nil {

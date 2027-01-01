@@ -21,7 +21,7 @@ type databaseBackupDaysInput struct {
 func registerDatabaseInsightTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_report",
-		Description: "One database's size, growth, last backup, restore drill and slow queries. available=false means no data.",
+		Description: "Database size, growth, backup, restore drill, slow queries. available=false: no data.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseInsightInput) (*mcp.CallToolResult, apiclient.DatabaseReport, error) {
 		out, err := client.GetDatabaseReport(ctx, in.Name)
 		if err != nil {

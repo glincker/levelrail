@@ -438,7 +438,7 @@ Both run synchronously with a 10-second timeout. Only the existing-channel varia
 
 **Delivery history.** `GET /api/v1/notification-channels/{id}/deliveries` lists every recorded send for a channel, newest first: test sends plus real deploy-outcome and alert-rule dispatches. Cursor pagination via `?before` (RFC3339 timestamp), default 50 rows, capped at 200.
 
-**Retry a failed delivery.** Each failed row in the delivery history has a **Retry** button, also available as `POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry`. A retried test sends the test again. The original message of any other delivery is not stored, so the channel instead gets a short notice saying which kind of notification did not reach it, and to check the dashboard. Alerts held by quiet hours or the rate limit were never sent and cannot be retried.
+**Retry a failed delivery.** Each failed row in the delivery history has a **Retry** button, also available as `POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry`. A retried test sends the test again. The original message of any other delivery is not stored, so the channel instead gets a short notice saying which kind of notification did not reach it, and to check the dashboard. Alerts held by quiet hours or the rate limit were never sent and cannot be retried. The same delivery can be retried once every 30 seconds (`alerts.delivery_retry_cooldown`); an earlier retry answers 429 with `Retry-After`.
 
 From the CLI, list a channel's deliveries, then retry a failed one by its ID (needs the `write` ability):
 

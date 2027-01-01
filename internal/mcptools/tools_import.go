@@ -19,7 +19,7 @@ type planImportInput struct {
 func registerImportTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "plan_import",
-		Description: "Plan an import from a repo URL, docker run, image, compose or Dockerfile. Untrusted text.",
+		Description: "Plan an import from repo URL, docker run, image or compose. Untrusted text.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in planImportInput) (*mcp.CallToolResult, apiclient.ImportPlan, error) {
 		plan, err := client.PlanImport(ctx, apiclient.ImportPlanRequest{Text: in.Input, Ref: in.Ref, Name: in.Name, Port: in.Port, Env: in.Env})
 		if err != nil {

@@ -60,3 +60,22 @@ func TestSetDomainErrorPageTool(t *testing.T) {
 		t.Errorf("calls = %v, want %v", got, want)
 	}
 }
+
+func TestExplainRouteTool(t *testing.T) {
+	var got string
+	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		got = r.Method + " " + r.URL.RequestURI()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"steps":[],"warnings":["forwarder 2 never matches"]}`))
+	})
+	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "explain_route", Arguments: map[string]any{"name": "web", "domain": "a.example.com", "path": "/x"}})
+	if err != nil || res.IsError {
+		t.Fatalf("explain_route: %v %+v", err, res)
+	}
+	if want := "POST " + domainPath + "policies/preview"; got != want {
+		t.Errorf("call = %q, want %q", got, want)
+	}
+	if m := toolTable["explain_route"]; m.Class != ClassRead || m.Group != "domains" {
+		t.Errorf("meta = %+v, want a domains read tool", m)
+	}
+}

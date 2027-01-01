@@ -59,7 +59,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_load_balancer_status",
-		Description: "Load balancer upstreams: replica state, weight, active requests, failures, last check.",
+		Description: "Upstream replica state, weight, active requests, failures, last check.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.LoadBalancerStatus, error) {
 		st, err := client.GetLoadBalancerStatus(ctx, in.Name)
 		if err != nil {
@@ -92,7 +92,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_load_balancer_upstream_state",
-		Description: "Set a load balancer upstream to active, draining or disabled. Upstream id from get_app_load_balancer_status.",
+		Description: "Set an upstream active, draining or disabled. Id from get_app_load_balancer_status.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setLoadBalancerUpstreamStateInput) (*mcp.CallToolResult, apiclient.LoadBalancerUpstreamStatus, error) {
 		res, err := client.SetLoadBalancerUpstreamState(ctx, in.Name, in.UpstreamID, in.State)
 		if err != nil {
@@ -103,7 +103,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_app_load_balancer",
-		Description: "Create or replace an app's load balancer config. Invalid configs return a problem list.",
+		Description: "Create or replace an app's load balancer; invalid configs list problems.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setLoadBalancerInput) (*mcp.CallToolResult, apiclient.LoadBalancerResource, error) {
 		res, err := client.SetLoadBalancer(ctx, in.Name, in.Config)
 		if err != nil {
@@ -124,7 +124,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "export_app_load_balancer",
-		Description: "Export an app load balancer as IaC or Caddy text. No cloud calls; warnings list unmapped settings.",
+		Description: "Export a load balancer as IaC or Caddy text, listing unmapped settings.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in exportLoadBalancerInput) (*mcp.CallToolResult, apiclient.LoadBalancerArtifact, error) {
 		art, err := client.ExportLoadBalancer(ctx, in.Name, in.Format)
 		if err != nil {

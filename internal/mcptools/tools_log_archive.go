@@ -15,7 +15,7 @@ type storageDestinationIDInput struct {
 type logArchivePolicyInput struct {
 	AppName       string `json:"app_name,omitempty" jsonschema:"app to archive; omit for every app"`
 	TargetID      string `json:"target_id" jsonschema:"storage destination id"`
-	Interval      string `json:"interval,omitempty" jsonschema:"how often to ship new logs, 5m to 24h (default 1h)"`
+	Interval      string `json:"interval,omitempty" jsonschema:"ship interval, 5m to 24h (default 1h)"`
 	RetentionDays int    `json:"retention_days,omitempty" jsonschema:"delete after this many days; 0 never"`
 	Enabled       *bool  `json:"enabled,omitempty" jsonschema:"false pauses the policy (default true)"`
 }
@@ -73,7 +73,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_log_archive_policy",
-		Description: "Set the policy that ships new logs to storage on a schedule, for one app or all. History: start_log_archive_dump.",
+		Description: "Schedule shipping new logs to storage, per app or all. History: start_log_archive_dump.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in logArchivePolicyInput) (*mcp.CallToolResult, apiclient.LogArchivePolicy, error) {
 		out, err := client.SetLogArchivePolicy(ctx, apiclient.LogArchivePolicyRequest{
 			AppName: in.AppName, TargetID: in.TargetID, Interval: in.Interval, RetentionDays: in.RetentionDays, Enabled: in.Enabled,
@@ -108,7 +108,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_archived_logs",
-		Description: "List archived log objects in a storage destination, oldest first, optionally for one app.",
+		Description: "Archived logs in a storage destination, oldest first, optionally per app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in archivedLogsInput) (*mcp.CallToolResult, apiclient.LogArchiveObjects, error) {
 		out, err := client.ListLogArchiveObjects(ctx, in.TargetID, in.AppName, in.Cursor)
 		if err != nil {

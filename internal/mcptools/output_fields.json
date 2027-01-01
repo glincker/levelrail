@@ -1598,6 +1598,12 @@
   "keys",
   "usage"
  ],
+ "explain_route": [
+  "errors",
+  "hops",
+  "steps",
+  "warnings"
+ ],
  "get_domain_error_pages": [
   "domain",
   "pages"
@@ -2663,6 +2669,15 @@
   "tls",
   "tls_enabled",
   "version"
+ ],
+ "list_default_alerts": [
+  "enabled",
+  "firing",
+  "id",
+  "kind",
+  "lead_time",
+  "name",
+  "severity"
  ],
  "list_deploy_approvals": [
   "action",
@@ -4046,6 +4061,11 @@
  "retry_database_provision": [
   "started"
  ],
+ "retry_notification_delivery": [
+  "channel_id",
+  "delivery_id",
+  "status"
+ ],
  "reverse_dns_check": [
   "addresses",
   "name"
@@ -4297,6 +4317,10 @@
   "updated_at",
   "warn_after_seconds"
  ],
+ "run_smoke_checks": [
+  "deploy_id",
+  "run"
+ ],
  "run_sqlite_move": [
   "database",
   "detail",
@@ -4505,6 +4529,15 @@
   "paused",
   "schedule",
   "target_id"
+ ],
+ "set_default_alert": [
+  "enabled",
+  "firing",
+  "id",
+  "kind",
+  "lead_time",
+  "name",
+  "severity"
  ],
  "set_domain_error_page": [
   "domain",
@@ -4798,6 +4831,11 @@
  "test_event_webhook": [
   "error",
   "ok",
+  "status"
+ ],
+ "test_notification_channel": [
+  "channel_id",
+  "delivery_id",
   "status"
  ],
  "test_storage_destination": [

@@ -42,7 +42,7 @@ func registerAppRequestsTool(server *mcp.Server, client *apiclient.Client) {
 func registerAppTrafficTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_traffic",
-		Description: "App traffic: rates, latency, routes, 5xx by deploy, referrers, countries, SLO burn.",
+		Description: "Traffic: rates, latency, routes, 5xx by deploy, referrers, countries, SLO burn.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appTrafficInput) (*mcp.CallToolResult, apiclient.AppTrafficResource, error) {
 		window := in.Window
 		if window == "" {
@@ -63,6 +63,6 @@ type appTrafficInput struct {
 
 type appRequestsInput struct {
 	Name  string `json:"name" jsonschema:"app name"`
-	Since string `json:"since,omitempty" jsonschema:"how far back to query, e.g. '1h', '30m'; default 1h"`
-	Step  string `json:"step,omitempty" jsonschema:"bucket width, e.g. '1m'; omitted lets the server choose"`
+	Since string `json:"since,omitempty" jsonschema:"lookback, e.g. 30m; default 1h"`
+	Step  string `json:"step,omitempty" jsonschema:"bucket width, e.g. 1m"`
 }

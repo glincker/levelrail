@@ -75,7 +75,7 @@ func registerDatabasePITRTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type backupVerificationsInput struct {
-	Name     string `json:"name" jsonschema:"database name, or app name with volume"`
+	Name     string `json:"name" jsonschema:"database, or app with volume"`
 	Volume   string `json:"volume,omitempty" jsonschema:"app volume, for a volume backup"`
 	BackupID string `json:"backup_id" jsonschema:"backup id"`
 }
@@ -87,7 +87,7 @@ type databaseBackupsInput struct {
 
 type createDatabaseBackupInput struct {
 	Name     string `json:"name" jsonschema:"database name"`
-	TargetID string `json:"target_id,omitempty" jsonschema:"optional when only one exists"`
+	TargetID string `json:"target_id,omitempty" jsonschema:"optional if only one"`
 }
 
 // databaseBackupOutput is a slim view of a backup so the tools stay cheap to list.

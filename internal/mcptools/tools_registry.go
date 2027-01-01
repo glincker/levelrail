@@ -11,7 +11,7 @@ import (
 func registerRegistryCredentialTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_registry_credentials",
-		Description: "Registry credentials: host, username, expiry_status (healthy, expiring_soon, expired). No password.",
+		Description: "Registry credentials: host, username, expiry_status (healthy, expiring_soon, expired).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.RegistryCredentialResource, error) {
 		creds, err := client.ListRegistryCredentials(ctx)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerRegistryCredentialTools(server *mcp.Server, client *apiclient.Clien
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_registry_credential_repositories",
-		Description: "List repositories in the external registry a stored credential authenticates against.",
+		Description: "Repositories a stored registry credential can access.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in registryCredentialIDInput) (*mcp.CallToolResult, apiclient.RegistryRepositoriesResource, error) {
 		repos, err := client.ListRegistryCredentialRepositories(ctx, in.ID)
 		if err != nil {

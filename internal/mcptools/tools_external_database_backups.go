@@ -33,7 +33,7 @@ func registerExternalDatabaseBackupTools(server *mcp.Server, client *apiclient.C
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_external_database_backup",
-		Description: "Back up an external database, or restore-test one backup. Poll list_external_database_backups.",
+		Description: "Back up or restore-test an external database. Poll list_external_database_backups.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createExternalBackupInput) (*mcp.CallToolResult, apiclient.ExternalBackupRun, error) {
 		if in.RestoreTestID != "" {
 			out, err := client.TestExternalDatabaseBackup(ctx, in.Name, in.RestoreTestID)

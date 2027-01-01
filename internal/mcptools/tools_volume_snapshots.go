@@ -15,8 +15,8 @@ type volumeSnapshotInput struct {
 type volumeRollbackInput struct {
 	Volume   string   `json:"volume" jsonschema:"docker volume name"`
 	Snapshot string   `json:"snapshot" jsonschema:"snapshot name"`
-	Confirm  string   `json:"confirm,omitempty" jsonschema:"the volume name typed by the user, needed to roll back"`
-	Destroys []string `json:"destroys,omitempty" jsonschema:"newer snapshots from the preview to lose"`
+	Confirm  string   `json:"confirm,omitempty" jsonschema:"user-typed volume name"`
+	Destroys []string `json:"destroys,omitempty" jsonschema:"newer snapshots to lose, from preview"`
 }
 
 func registerVolumeSnapshotTools(server *mcp.Server, client *apiclient.Client) {
@@ -43,7 +43,7 @@ func registerVolumeSnapshotTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_volume_snapshot",
-		Description: "Preview a volume rollback, or apply it with the user-typed volume name as confirm and the previewed destroys.",
+		Description: "Preview a volume rollback, or apply it with the user-typed volume name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in volumeRollbackInput) (*mcp.CallToolResult, apiclient.VolumeRollbackPreview, error) {
 		r, err := client.PreviewVolumeRollback(ctx, in.Volume, in.Snapshot)
 		if err == nil && in.Confirm != "" {

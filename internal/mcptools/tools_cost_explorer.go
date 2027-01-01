@@ -26,7 +26,7 @@ type costBudgetsInput struct{}
 func registerCostExplorerTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        costExplorerTool,
-		Description: "Cost trend grouped by app, project, tag, node or kind, with month end forecast range and top movers.",
+		Description: "Cost trend by app, project, tag, node or kind, month end forecast and top movers.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in costExplorerInput) (*mcp.CallToolResult, map[string]any, error) {
 		res, err := client.ExploreCosts(ctx, apiclient.CostExploreQuery{GroupBy: in.GroupBy, Granularity: in.Granularity, Period: in.Period, Months: in.Months})
 		if err != nil {

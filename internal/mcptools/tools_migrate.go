@@ -97,7 +97,7 @@ func registerMigrateTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_import_cutover_plan",
-		Description: "Cutover readiness of one staged import app: verdict, checks, per-domain DNS method.",
+		Description: "Cutover readiness of one import app: verdict, checks, DNS method.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cutoverItemInput) (*mcp.CallToolResult, cutoverPlanOutput, error) {
 		p, err := client.AppImportCutoverPlan(ctx, in.Session, in.Item)
 		if err != nil {

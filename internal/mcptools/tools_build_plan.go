@@ -16,7 +16,7 @@ func registerBuildPlanTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 86849a43a8f6
 	addTool(server, &mcp.Tool{
 		Name:        "get_local_build_plan",
-		Description: "Whether an app can be built on another computer (CLI: deploy --build-local), with platform and size limit.",
+		Description: "Can an app build locally (CLI deploy --build-local)? Platform, size limit.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in buildPlanInput) (*mcp.CallToolResult, apiclient.BuildPlan, error) {
 		out, err := client.GetBuildPlan(ctx, in.App)
 		if err != nil {

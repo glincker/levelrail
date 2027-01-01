@@ -22,7 +22,7 @@ func registerPromoteTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "promote_app",
-		Description: "Redeploy a sibling app with this app's image. Async. Protected destinations need confirm and approve_deploy_approval.",
+		Description: "Redeploy a sibling app with this app's image. Async. Protected targets need confirm and approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in promoteAppInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.PromoteApp(ctx, in.Name, apiclient.PromoteAppRequest{To: in.To, Target: in.Target, Confirm: in.Confirm, IncludeEnv: in.IncludeEnv, Force: in.Force})
 		if err != nil {
@@ -36,7 +36,7 @@ type promoteAppInput struct {
 	Name       string `json:"name" jsonschema:"the source app's name"`
 	To         string `json:"to" jsonschema:"destination environment id"`
 	Target     string `json:"target,omitempty" jsonschema:"target app; omit when only one fits"`
-	Confirm    bool   `json:"confirm,omitempty" jsonschema:"true to confirm a protected environment, else 409"`
+	Confirm    bool   `json:"confirm,omitempty" jsonschema:"true confirms a protected environment"`
 	IncludeEnv bool   `json:"include_env,omitempty" jsonschema:"also sync added and removed plain env keys"`
 	Force      bool   `json:"force,omitempty" jsonschema:"promote despite an unhealthy source"`
 }

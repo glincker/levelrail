@@ -22,7 +22,7 @@ func registerIAMTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_iam_policy",
-		Description: "Get one IAM policy's full document (name, description, the Allow/Deny statements themselves).",
+		Description: "One IAM policy's name, description and Allow/Deny statements.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in policyIDInput) (*mcp.CallToolResult, apiclient.PolicyResource, error) {
 		policy, err := client.GetPolicy(ctx, in.ID)
 		if err != nil {
@@ -44,7 +44,7 @@ func registerIAMTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "simulate_iam_access",
-		Description: "Can a user or token do an ability on a resource (write on app:web)? Shows the deciding statements.",
+		Description: "Can a user or token do an ability on a resource (write on app:web), and why?",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in simulateIAMInput) (*mcp.CallToolResult, apiclient.IAMSimulation, error) {
 		sim, err := client.SimulateIAM(ctx, in.PrincipalType, in.PrincipalID, in.Action, in.Resource)
 		if err != nil {
@@ -55,7 +55,7 @@ func registerIAMTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_iam_effective_permissions",
-		Description: "What a user or token can do on every app and database, grouped by ability, with the policy share.",
+		Description: "A user or token's abilities on every app and database, with policy share.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in principalInput) (*mcp.CallToolResult, apiclient.IAMEffective, error) {
 		eff, err := client.IAMEffectivePermissions(ctx, in.PrincipalType, in.PrincipalID)
 		if err != nil {

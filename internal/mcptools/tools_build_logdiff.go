@@ -9,7 +9,7 @@ import (
 )
 
 type diffBuildLogInput struct {
-	ID      string `json:"id" jsonschema:"the build id to explain, usually a failed one"`
+	ID      string `json:"id" jsonschema:"build id, usually a failed one"`
 	Against string `json:"against,omitempty" jsonschema:"base build; default last good"`
 }
 
@@ -17,7 +17,7 @@ func registerBuildLogDiffTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 0e4de625add7
 	addTool(server, &mcp.Tool{
 		Name:        "diff_build_log",
-		Description: "Compare a build log with the last good build: first divergence, new errors, changed packages.",
+		Description: "Diff a build log against the last good one: divergence, new errors, packages.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diffBuildLogInput) (*mcp.CallToolResult, apiclient.BuildLogDiff, error) {
 		b, err := client.GetBuild(ctx, in.ID)
 		if err != nil {

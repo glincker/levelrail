@@ -11,7 +11,7 @@ import (
 )
 
 type modelEngineMetricsInput struct {
-	Name  string `json:"name" jsonschema:"the model's name"`
+	Name  string `json:"name" jsonschema:"model name"`
 	Since string `json:"since,omitempty" jsonschema:"read window, e.g. 24h; default 1h"`
 }
 

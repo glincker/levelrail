@@ -23,7 +23,7 @@ type composeChoicesOutput struct {
 }
 
 type setComposeChoicesInput struct {
-	Name    string                        `json:"name" jsonschema:"compose app name"`
+	Name    string                        `json:"name" jsonschema:"compose app"`
 	Choices []apiclient.ComposePortChoice `json:"choices" jsonschema:"as in preview_compose"`
 	Confirm bool                          `json:"confirm" jsonschema:"must be true; redeploys"`
 }
@@ -97,7 +97,7 @@ func registerComposeChoiceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, withBareChoices[setComposeChoicesInput](&mcp.Tool{
 		Name:        "set_compose_choices",
-		Description: "Save a compose app's port choices and redeploy. Private ports only. Needs confirm=true.",
+		Description: "Save compose port choices and redeploy. Private ports only. Needs confirm=true.",
 	}), func(ctx context.Context, _ *mcp.CallToolRequest, in setComposeChoicesInput) (*mcp.CallToolResult, apiclient.ComposeStackDeploy, error) {
 		if !in.Confirm {
 			return nil, apiclient.ComposeStackDeploy{}, errors.New("set_compose_choices needs confirm=true")
