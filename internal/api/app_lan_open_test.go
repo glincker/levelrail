@@ -276,7 +276,7 @@ func TestClone_DropsSpecificBind(t *testing.T) {
 			t.Errorf("clone of %q: %q", in, got)
 		}
 		plan := &projectClonePlan{}
-		_, got := cloneService(src, map[string]string{"web": "copy"}, projectCloneInclude{Settings: true}, "x", plan)
+		_, got := cloneService(src, nil, map[string]string{"web": "copy"}, projectCloneInclude{Settings: true}, "x", plan)
 		if got.BindAddress != want {
 			t.Errorf("project clone of %q: %q", in, got.BindAddress)
 		}

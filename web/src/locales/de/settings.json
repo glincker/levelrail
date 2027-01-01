@@ -1099,7 +1099,9 @@
       "confirmTitle": "{{name}} wiederherstellen?",
       "confirmDescription": "Der Snapshot wird vor der Vorbereitung erneut verifiziert und beim nächsten Start angewendet, bevor die Datenbank geöffnet wird.",
       "consequenceKept": "Die aktuelle Datenbankdatei wird daneben aufbewahrt, nicht gelöscht.",
-      "consequenceRestart": "Änderungen, die nach dem Snapshot vorgenommen wurden, sind darin nicht enthalten."
+      "consequenceRestart": "Änderungen, die nach dem Snapshot vorgenommen wurden, sind darin nicht enthalten.",
+      "restartTitle": "Neu starten und {{name}} anwenden?",
+      "restartBody": "Die Steuerungsebene startet jetzt neu und ersetzt die Datenbank durch diesen Snapshot."
     },
     "guard": {
       "title": "Schutz der Abgleichung",
@@ -1903,7 +1905,9 @@
         "network_and_browser_changed": "Netzwerk und Browser haben sich seit der Anmeldung dieser Sitzung geändert."
       },
       "showAll": "Alle {{total}} Sitzungen anzeigen",
-      "showFewer": "Weniger anzeigen"
+      "showFewer": "Weniger anzeigen",
+      "kept": "Angemeldet bleibend",
+      "until": "Angemeldet bis {{date}}"
     },
     "tokens": {
       "title": "Meine API-Tokens",
@@ -3810,7 +3814,12 @@
     "tenantId": "Mandanten-ID",
     "errVaultName": "Geben Sie einen Key-Vault-Namen mit 3 bis 24 Buchstaben, Ziffern oder Bindestrichen ein.",
     "errAzureCreds": "Geben Sie Mandanten-ID, Client-ID und Client-Geheimnis ein (IDs dürfen keine Doppelpunkte oder Leerzeichen enthalten).",
-    "azureHint": "Zugangsdaten sind nur schreibbar. Lassen Sie alle drei leer, um die gespeicherten zu behalten. Referenzformat:"
+    "azureHint": "Zugangsdaten sind nur schreibbar. Lassen Sie alle drei leer, um die gespeicherten zu behalten. Referenzformat:",
+    "projectId": "Projekt-ID",
+    "appId": "App-ID",
+    "gcpKey": "Dienstkontoschlüssel (JSON)",
+    "errProjectId": "Geben Sie die Projekt-ID ein.",
+    "errScalewayRegion": "Geben Sie eine Region ein, z. B. fr-par."
   },
   "secretBackend": {
     "warningsTitle": "Verbindungswarnungen"
@@ -3997,6 +4006,7 @@
     "imported": "Importiert. Das ist jetzt dein Foto.",
     "paste": "Einfügen",
     "useGravatar": "Meinen Gravatar verwenden",
+    "gravatarNeedsHttps": "Gravatar benötigt HTTPS. Öffne dieses Dashboard über https, um es zu nutzen.",
     "gravatarShort": "Verwende das Bild, das mit deiner E-Mail verknüpft ist.",
     "gravatarStop": "Gravatar ausschalten",
     "gravatarTip": "So funktioniert Gravatar",

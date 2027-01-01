@@ -23,6 +23,8 @@ type StatusPageSettings struct {
 	Website      string
 	NoIndex      bool
 	PoweredBy    bool
+	// PasswordHash is a bcrypt hash, empty when the public page is open. Never return it.
+	PasswordHash string `json:"-"`
 	UpdatedAt    time.Time
 }
 
@@ -125,8 +127,8 @@ func (db *DB) GetStatusPageSettings(ctx context.Context) (StatusPageSettings, er
 		updated                   string
 	)
 	err := db.QueryRowContext(ctx, `SELECT enabled, title, description, custom_domain, accent, logo_url, about, website,
-		noindex, show_powered_by, updated_at FROM status_page_settings WHERE id = 1`).
-		Scan(&enabled, &s.Title, &s.Description, &s.CustomDomain, &s.Accent, &s.LogoURL, &s.About, &s.Website, &noindex, &powered, &updated)
+		noindex, show_powered_by, password_hash, updated_at FROM status_page_settings WHERE id = 1`).
+		Scan(&enabled, &s.Title, &s.Description, &s.CustomDomain, &s.Accent, &s.LogoURL, &s.About, &s.Website, &noindex, &powered, &s.PasswordHash, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return StatusPageSettings{PoweredBy: true}, nil
 	}
@@ -155,13 +157,13 @@ func (db *DB) SaveStatusPageSettings(ctx context.Context, s StatusPageSettings) 
 	}
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO status_page_settings (id, enabled, title, description, custom_domain, accent, logo_url, about, website,
-			noindex, show_powered_by, updated_at)
-		VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			noindex, show_powered_by, password_hash, updated_at)
+		VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled, title = excluded.title,
 			description = excluded.description, custom_domain = excluded.custom_domain, accent = excluded.accent,
 			logo_url = excluded.logo_url, about = excluded.about, website = excluded.website, noindex = excluded.noindex,
-			show_powered_by = excluded.show_powered_by, updated_at = excluded.updated_at`,
-		enabled, s.Title, s.Description, s.CustomDomain, s.Accent, s.LogoURL, s.About, s.Website, noindex, powered, statusTime(time.Now()))
+			show_powered_by = excluded.show_powered_by, password_hash = excluded.password_hash, updated_at = excluded.updated_at`,
+		enabled, s.Title, s.Description, s.CustomDomain, s.Accent, s.LogoURL, s.About, s.Website, noindex, powered, s.PasswordHash, statusTime(time.Now()))
 	if err != nil {
 		return fmt.Errorf("store: save status page settings: %w", err)
 	}

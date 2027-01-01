@@ -36,9 +36,9 @@ func envSeconds(key string, def time.Duration) time.Duration {
 }
 
 type waitForDeployInput struct {
-	Name           string `json:"name" jsonschema:"the app's name"`
+	Name           string `json:"name" jsonschema:"app name"`
 	DeployID       string `json:"deploy_id,omitempty" jsonschema:"deploy attempt id, or latest (default), resolved once"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds (default 55)"`
 }
 
 type waitForDeployOutput struct {
@@ -111,7 +111,7 @@ func transientWaitError(err error) bool {
 func registerWaitDeployTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "wait_for_deploy",
-		Description: "Wait for a deploy to end (healthy, failed, canceled, superseded, blocked). Blocks ~55s; in_progress means call again.",
+		Description: "Wait about 55s for a deploy to finish and report the outcome; in_progress means call again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitForDeployInput) (*mcp.CallToolResult, waitForDeployOutput, error) {
 		out, err := waitDeploy(ctx, client, in.Name, in.DeployID, in.MaxWaitSeconds)
 		if err != nil {

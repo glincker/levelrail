@@ -114,7 +114,7 @@ func printMemoryPlan(out io.Writer, plan apiclient.FleetMemoryPlan) {
 			limit = formatMemoryMiGi(a.SuggestedBytes)
 		}
 		_, _ = fmt.Fprintf(tw, "%s\tno limit\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", sanitizeServerText(a.Name), usage(a.P95Bytes), usage(a.P99Bytes), usage(a.PeakBytes),
-			strings.TrimSuffix(history, "0m0s"), dashIfEmpty(sanitizeServerText(a.Confidence)), limit, dashIfEmpty(sanitizeServerText(a.Reason)))
+			strings.TrimSuffix(history, "0m0s"), orDash(sanitizeServerText(a.Confidence)), limit, orDash(sanitizeServerText(a.Reason)))
 	}
 	_ = tw.Flush()
 	for _, s := range plan.Servers {
@@ -132,7 +132,7 @@ func printMemoryPlan(out io.Writer, plan apiclient.FleetMemoryPlan) {
 func printMemoryFix(out io.Writer, prog string, res auditMemoryResult) {
 	if res.Result != nil {
 		for _, r := range res.Result.Results {
-			_, _ = fmt.Fprintf(out, "%s: %s %s: %s\n", sanitizeServerText(r.Name), sanitizeServerText(r.Status), formatMemoryMiGi(r.MemoryBytes), dashIfEmpty(sanitizeServerText(r.Message)))
+			_, _ = fmt.Fprintf(out, "%s: %s %s: %s\n", sanitizeServerText(r.Name), sanitizeServerText(r.Status), formatMemoryMiGi(r.MemoryBytes), orDash(sanitizeServerText(r.Message)))
 		}
 		return
 	}

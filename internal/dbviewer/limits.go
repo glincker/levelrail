@@ -2,8 +2,9 @@ package dbviewer
 
 import (
 	"os"
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune the console. Each has a default so an
@@ -69,25 +70,11 @@ func HistoryKeepFromEnv(lookup func(string) (string, bool)) int {
 }
 
 func envInt(lookup func(string) (string, bool), key string, def int) int {
-	raw, ok := lookup(key)
-	if !ok {
-		return def
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil || n <= 0 {
-		return def
-	}
-	return n
+	raw, _ := lookup(key)
+	return envnum.IntPos(raw, def)
 }
 
 func envDuration(lookup func(string) (string, bool), key string, def time.Duration) time.Duration {
-	raw, ok := lookup(key)
-	if !ok {
-		return def
-	}
-	d, err := time.ParseDuration(raw)
-	if err != nil || d <= 0 {
-		return def
-	}
-	return d
+	raw, _ := lookup(key)
+	return envnum.DurationPos(raw, def)
 }

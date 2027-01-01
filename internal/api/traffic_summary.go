@@ -211,7 +211,10 @@ func (rt *Router) certSignals(ctx context.Context, window time.Duration, now tim
 	}
 	var obs []alerting.CertExpiryObservation
 	if rt.certObservations != nil {
-		obs, _ = rt.certObservations.ListAllCertExpiryObservations(ctx)
+		// Without observations a stalled renewal would read as healthy.
+		if obs, err = rt.certObservations.ListAllCertExpiryObservations(ctx); err != nil {
+			return nil, fmt.Errorf("list certificate observations: %w", err)
+		}
 	}
 	renewal := alerting.CertRenewalStates(infos, obs, rt.certRenewalStalledThreshold, now)
 	custom, err := rt.customTLSCertDomains(ctx)

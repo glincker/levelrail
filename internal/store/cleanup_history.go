@@ -20,6 +20,9 @@ const (
 	RetentionLoginLinks       RetentionTable = "login_links"
 	RetentionSessionLinks     RetentionTable = "session_link_tokens" //nolint:gosec // table name, not a credential
 	RetentionSessionActivity  RetentionTable = "session_activity"
+	RetentionRehydrateRuns    RetentionTable = "rehydrate_runs"
+	RetentionTeamEvents       RetentionTable = "team_events"
+	RetentionSilences         RetentionTable = "silences"
 )
 
 // fixitAttemptsKept covers the attempts the fix engine reads back for backoff and loop guards.
@@ -72,6 +75,15 @@ const sessionLinkOld = `(used_at < ?1 OR expires_at < ?1)`
 
 const sessionActivityOld = `last_seen_at < ?1 AND session_id NOT IN (SELECT id FROM theauth_sessions)`
 
+// Unfinished recovery runs stay, and so does the newest run: the recovery page and a resume read it.
+const rehydrateRunOld = `finished_at != '' AND started_at < ?1
+	AND id NOT IN (SELECT id FROM rehydrate_runs ORDER BY started_at DESC, id DESC LIMIT 1)`
+
+const teamEventOld = `created_at < ?1`
+
+// Only a silence that ended goes: one with no end, or still in force, is never old.
+const silenceOld = `until IS NOT NULL AND until != '' AND until < ?1`
+
 func historySpec(table RetentionTable, column, statsWhere, old string) retentionSpec {
 	// ref: 7d5eea5dfe5b
 	t := string(table)
@@ -86,6 +98,10 @@ func historySpec(table RetentionTable, column, statsWhere, old string) retention
 func init() {
 	activity := historySpec(RetentionSessionActivity, "last_seen_at", "", sessionActivityOld)
 	activity.arg, activity.parse = argUnix, parseUnix
+	rehydrate := historySpec(RetentionRehydrateRuns, "started_at", "", rehydrateRunOld)
+	rehydrate.arg = argRFC3339
+	silences := historySpec(RetentionSilences, "created_at", "", silenceOld)
+	silences.arg = argRFC3339
 	for t, spec := range map[RetentionTable]retentionSpec{
 		RetentionFailedCalls:      historySpec(RetentionFailedCalls, "updated_at", ` WHERE status = 'dead'`, failedCallOld),
 		RetentionBuildQueueEvents: historySpec(RetentionBuildQueueEvents, "created_at", "", buildQueueEventOld),
@@ -98,6 +114,9 @@ func init() {
 		RetentionLoginLinks:       historySpec(RetentionLoginLinks, "created_at", "", loginLinkOld),
 		RetentionSessionLinks:     historySpec(RetentionSessionLinks, "created_at", "", sessionLinkOld),
 		RetentionSessionActivity:  activity,
+		RetentionRehydrateRuns:    rehydrate,
+		RetentionTeamEvents:       historySpec(RetentionTeamEvents, "created_at", "", teamEventOld),
+		RetentionSilences:         silences,
 	} {
 		retentionTables[t] = spec
 	}

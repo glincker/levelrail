@@ -868,7 +868,8 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if plan.Build != nil && isSSHRepoURL(plan.Build.RepoURL) && strings.Contains(buildErr.Error(), "deploy key") {
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created and its repository connected, but no build started: %w", created.Name, errors.New(sshKeyHint(prog, created.Name))))
 		}
-		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but the build failed: %w", created.Name, buildErr))
+		return reportWithNext(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but the build failed: %w", created.Name, buildErr),
+			createBuildCommand(prog, created.Name, plan.Build))
 	}
 
 	if f.attachDatabase != "" {
@@ -877,7 +878,8 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 		attachReq := setAppDatabaseRequest{DatabaseName: f.attachDatabase, EnvVar: f.attachDatabaseEnvVar, Field: f.attachDatabaseField}
 		if _, attachErr := client.SetAppDatabaseAttachment(ctx, created.Name, attachReq); attachErr != nil {
-			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching database %q failed: %w", created.Name, f.attachDatabase, attachErr))
+			return reportWithNext(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching database %q failed: %w", created.Name, f.attachDatabase, attachErr),
+				createDatabaseCommand(prog, created.Name, attachReq))
 		}
 	}
 
@@ -890,7 +892,8 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	// Only a server that ignores volumes on create needs the follow-up PUT.
 	if len(plan.Volumes) > len(created.Volumes) {
 		if volErr := attachPlanVolumes(ctx, client, created.Name, plan.Volumes, stderr, f.jsonOut); volErr != nil {
-			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching its volumes failed: %w", created.Name, volErr))
+			return reportWithNext(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching its volumes failed: %w", created.Name, volErr),
+				createVolumeCommands(prog, created.Name, plan.Volumes)...)
 		}
 	}
 
@@ -903,7 +906,11 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 			MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable,
 			ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady, DrainDelay: r.DrainDelay,
 		}); rolloutErr != nil {
-			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but saving its rollout policy failed: %w", created.Name, rolloutErr))
+			return reportWithNext(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but saving its rollout policy failed: %w", created.Name, rolloutErr),
+				createRolloutCommand(prog, created.Name, apiclient.PutRolloutRequest{
+					MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable,
+					ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady, DrainDelay: r.DrainDelay,
+				}))
 		}
 	}
 
@@ -961,6 +968,61 @@ func attachPlanVolumes(ctx context.Context, client *Client, name string, volumes
 	}
 	_, err := client.SetAppVolumes(ctx, name, setAppVolumesRequest{Volumes: resources})
 	return err
+}
+
+// reportWithNext reports err and, for people, the commands that finish the job.
+func reportWithNext(stdout, stderr io.Writer, jsonOut bool, err error, next ...string) int {
+	code := reportError(stdout, stderr, jsonOut, err)
+	if !jsonOut {
+		for _, n := range next {
+			_, _ = fmt.Fprintf(stderr, "finish with: %s\n", n)
+		}
+	}
+	return code
+}
+
+func createBuildCommand(prog, app string, b *buildTriggerRequest) string {
+	if b == nil {
+		return fmt.Sprintf("%s apps builds trigger %s --repo URL --ref REF", prog, app)
+	}
+	repo := b.RepoURL
+	// A URL with credentials in it is not repeated.
+	if u, err := url.Parse(repo); err == nil && u.User != nil && u.Scheme != "ssh" {
+		repo = "URL"
+	}
+	return fmt.Sprintf("%s apps builds trigger %s --repo %s --ref %s", prog, app, quoteArgv([]string{repo}), quoteArgv([]string{b.Ref}))
+}
+
+func createDatabaseCommand(prog, app string, req setAppDatabaseRequest) string {
+	cmd := fmt.Sprintf("%s apps database set %s --database-name %s", prog, app, req.DatabaseName)
+	if req.EnvVar != "" {
+		cmd += " --env-var " + req.EnvVar
+	}
+	if req.Field != "" {
+		cmd += " --field " + req.Field
+	}
+	return cmd
+}
+
+func createVolumeCommands(prog, app string, volumes []spec.Volume) []string {
+	cmds := make([]string, 0, len(volumes))
+	for _, v := range volumes {
+		cmds = append(cmds, fmt.Sprintf("%s apps volumes attach %s --name %s --path %s", prog, app, v.Name, quoteArgv([]string{v.Path})))
+	}
+	return cmds
+}
+
+func createRolloutCommand(prog, app string, r apiclient.PutRolloutRequest) string {
+	cmd := fmt.Sprintf("%s rollout set %s", prog, app)
+	for _, f := range [][2]string{
+		{"max-surge", r.MaxSurge}, {"max-unavailable", r.MaxUnavailable}, {"min-available", r.MinAvailable},
+		{"progress-deadline", r.ProgressDeadline}, {"min-ready", r.MinReady}, {"drain-delay", r.DrainDelay},
+	} {
+		if f[1] != "" {
+			cmd += " --" + f[0] + " " + f[1]
+		}
+	}
+	return cmd
 }
 
 // triggerCreatePlanBuild starts plan's build, a no-op for existing images. Framework detection is best effort and never blocks the create.

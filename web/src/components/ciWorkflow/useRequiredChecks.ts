@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 
 // Matches requiredChecksResponse in internal/api/pipeline_required_checks.go.
 export interface RequiredCheck {
@@ -22,19 +22,10 @@ export function useRequiredChecks(app: string) {
     queryKey: requiredChecksKeys.app(app),
     retry: false,
     queryFn: async (): Promise<RequiredChecks> => {
-      const res = await fetch(
+      const body = await apiRequest<Partial<RequiredChecks>>(
         `/api/v1/apps/${encodeURIComponent(app)}/pipeline-checks`,
+        { fallbackMessage: 'fetch required checks failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch required checks failed: ${String(res.status)}`,
-          ),
-        )
-      }
-      const body = (await res.json()) as Partial<RequiredChecks>
       return { checks: body.checks ?? [], warnings: body.warnings ?? [] }
     },
   })

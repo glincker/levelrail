@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Button } from '@/components/ui/button'
@@ -35,7 +36,7 @@ export function OfflineDriveCard() {
           {data.last_seen ? (
             <p className="text-muted-foreground">
               {t('lastSeen', {
-                when: new Date(data.last_seen).toLocaleString(),
+                when: formatDateTime(data.last_seen),
               })}
             </p>
           ) : null}

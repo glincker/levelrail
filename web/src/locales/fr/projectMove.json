@@ -56,7 +56,10 @@
     "title": "Ou déplacez un élément existant",
     "move": "Déplacer ici",
     "moveLabel": "Déplacer {{name}} ici",
-    "kind": { "app": "Application", "database": "Base de données" }
+    "kind": {
+      "app": "Application",
+      "database": "Base de données"
+    }
   },
   "deleteImpact": {
     "description": "Les applications et bases de données continuent de fonctionner sans projet. Les réglages ci-dessous sont supprimés avec le projet. Cette action est irréversible ici.",

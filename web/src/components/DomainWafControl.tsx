@@ -8,6 +8,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { HelpLink } from '@/components/HelpLink'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -44,6 +45,7 @@ export function DomainWafControl({
   const { t } = useTranslation('domains')
   const { data: waf, isLoading, error, refetch } = useDomainWaf(appName, domain)
   const [open, setOpen] = useState(false)
+  const [confirmOff, setConfirmOff] = useState(false)
   const [wafEnabled, setWafEnabled] = useState<boolean | null>(null)
   const [wafMode, setWafMode] = useState<'detect' | 'block' | null>(null)
   const [rps, setRps] = useState<string | null>(null)
@@ -232,22 +234,35 @@ export function DomainWafControl({
               size="sm"
               variant="outline"
               disabled={pending}
-              onClick={() => {
-                clearWaf.mutate(undefined, {
-                  onSuccess: () => {
-                    setWafEnabled(null)
-                    setWafMode(null)
-                    setRps(null)
-                    setBurst(null)
-                  },
-                })
-              }}
+              onClick={() => setConfirmOff(true)}
             >
               {clearWaf.isPending ? t('waf.removing') : t('waf.turnOff')}
             </Button>
           ) : null}
         </div>
       </form>
+      <ConfirmDialog
+        open={confirmOff}
+        onOpenChange={setConfirmOff}
+        title={t('waf.turnOffTitle', { domain })}
+        description={t('waf.turnOffBody')}
+        confirmLabel={t('waf.turnOff')}
+        pendingLabel={t('waf.removing')}
+        tone="destructive"
+        pending={clearWaf.isPending}
+        error={clearWaf.error?.message ?? null}
+        onConfirm={() => {
+          clearWaf.mutate(undefined, {
+            onSuccess: () => {
+              setConfirmOff(false)
+              setWafEnabled(null)
+              setWafMode(null)
+              setRps(null)
+              setBurst(null)
+            },
+          })
+        }}
+      />
     </SettingSummary>
   )
 }

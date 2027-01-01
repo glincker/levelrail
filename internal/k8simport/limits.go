@@ -2,8 +2,9 @@ package k8simport
 
 import (
 	"os"
-	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Caps read from the environment so an operator can tune them without a rebuild.
@@ -65,10 +66,7 @@ func (l Limits) withDefaults() Limits {
 }
 
 func envInt(key string, def int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key))); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(key)), def)
 }
 
 // DefaultPortFromEnv is the port given to a workload that names none, since

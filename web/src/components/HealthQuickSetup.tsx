@@ -124,7 +124,11 @@ export function HealthQuickSetup({
             {t('healthQuick.failed', { message: discover.error.message })}
           </p>
         ) : answered.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            role="group"
+            aria-label={t('healthQuick.several')}
+            className="flex flex-wrap items-center gap-1.5"
+          >
             <span className="text-muted-foreground">
               {t('healthQuick.several')}
             </span>
@@ -133,6 +137,7 @@ export function HealthQuickSetup({
                 key={a.path}
                 type="button"
                 size="xs"
+                aria-pressed={readiness.path === a.path}
                 variant={readiness.path === a.path ? 'secondary' : 'outline'}
                 className="font-mono"
                 onClick={() => {

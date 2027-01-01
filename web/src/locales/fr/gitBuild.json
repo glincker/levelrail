@@ -132,6 +132,7 @@
     "source": "Vérifier les réglages de la source",
     "freeSpace": "Libérer de l'espace disque",
     "snapshotSettings": "Ouvrir les réglages d'instantané",
+    "imageSigning": "Vérifier la politique de signature des images",
     "retry": "Relancer le deploy"
   },
   "fromCache": {

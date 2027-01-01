@@ -124,7 +124,8 @@
     "submit": "Adicionar widget",
     "linkTitle": "Título",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Endereço"
+    "linkUrl": "Endereço",
+    "noTargets": "Ainda não existe nada deste tipo."
   },
   "template": {
     "label": "Painéis iniciais",
@@ -190,7 +191,9 @@
       "description": "Folga de CPU, memória e disco e os apps que mais consomem."
     },
     "contents": "Widgets em {{name}}",
-    "copyView": "Cópia desta visão"
+    "copyView": "Cópia desta visão",
+    "noApps": "Você ainda não tem apps.",
+    "goToApps": "Ir para os apps"
   },
   "empty": {
     "widgetsTitle": "Este painel está vazio",

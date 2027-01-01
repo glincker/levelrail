@@ -1,0 +1,23 @@
+{
+  "title": "Commande de démarrage",
+  "tip": "Chaque ligne est un argument, transmis tel quel sans shell.",
+  "imageDefault": "La valeur par défaut de l’image est utilisée.",
+  "programRequired": "Le nom du programme ne peut pas être vide.",
+  "save": "Enregistrer",
+  "saving": "Enregistrement",
+  "saved": "Commande de démarrage enregistrée.",
+  "entrypoint": {
+    "title": "Point d’entrée",
+    "help": "Le programme qui démarre le conteneur.",
+    "argument": "Argument du point d’entrée {{n}}",
+    "remove": "Retirer l’argument {{n}} du point d’entrée",
+    "add": "Ajouter un argument au point d’entrée"
+  },
+  "command": {
+    "title": "Commande",
+    "help": "Arguments passés au point d’entrée, ou le programme lui-même.",
+    "argument": "Argument de commande {{n}}",
+    "remove": "Retirer l’argument de commande {{n}}",
+    "add": "Ajouter un argument de commande"
+  }
+}

@@ -118,7 +118,9 @@
     "source": "Déclenché par",
     "duration": "Durée",
     "error": "Erreur",
-    "openLogs": "Ouvrir les logs du deploy"
+    "openLogs": "Ouvrir les logs du deploy",
+    "copyImage": "Copier l’image",
+    "copyCommit": "Copier le SHA du commit"
   },
   "dashboard": {
     "title": "Métriques",
@@ -632,7 +634,8 @@
     "tooltip": "Note : {{text}} ({{author}}, {{time}})",
     "byline": "{{author}}, {{time}}",
     "delete": "Supprimer",
-    "deleteNote": "Supprimer la note : {{text}}"
+    "deleteNote": "Supprimer la note : {{text}}",
+    "deleted": "Note supprimée"
   },
   "levelChips": {
     "filter": "Filtrer par niveau de journal",

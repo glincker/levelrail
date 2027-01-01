@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -14,7 +15,7 @@ import {
 
 // Read-only board links for a screen on the wall.
 export function WallboardCard() {
-  const { t, i18n } = useTranslation('wallboard')
+  const { t } = useTranslation('wallboard')
   const links = useWallboardLinks()
   const create = useCreateWallboard()
   const revoke = useRevokeWallboard()
@@ -73,9 +74,7 @@ export function WallboardCard() {
                 {l.name}{' '}
                 <span className="text-muted-foreground">
                   {t('expires', {
-                    date: new Date(l.expires_at).toLocaleDateString(
-                      i18n.language,
-                    ),
+                    date: formatDate(l.expires_at),
                   })}
                 </span>
               </span>

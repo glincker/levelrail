@@ -32,7 +32,7 @@ func runAuthWhoami(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("whoami: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, info, func() {
+	return renderOrFail(stdout, stderr, of, info, func() {
 		_, _ = fmt.Fprintf(stdout, "kind:        %s\n", info.Kind)
 		_, _ = fmt.Fprintf(stdout, "name:        %s\n", info.Name)
 		_, _ = fmt.Fprintf(stdout, "source:      %s\n", credentialSource(tokenFlag, prog, resolveProfile(profileFlag, lookupEnv)))
@@ -41,11 +41,7 @@ func runAuthWhoami(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if c, cerr := readCredentialsFile(prog, resolveProfile(profileFlag, lookupEnv)); cerr == nil && c.InstanceID != "" {
 			_, _ = fmt.Fprintf(stdout, "server:      %s (%s), fingerprint %s, %s\n", c.ServerName, apiclient.ShortInstanceID(c.InstanceID), c.Fingerprint, c.APIURL)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func authWhoamiUsage(prog string) string {

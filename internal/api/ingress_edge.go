@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -95,6 +97,9 @@ type appIngressLimitsResource struct {
 	MaxBodyBytes *int64 `json:"max_body_bytes"`
 	// InstanceMaxBodyBytes is what applies when the app has no override.
 	InstanceMaxBodyBytes int64 `json:"instance_max_body_bytes"`
+	// UpstreamProtocol is "http" or "h2c"; MaxInFlight is the per replica cap, 0 for none.
+	UpstreamProtocol string `json:"upstream_protocol"`
+	MaxInFlight      int    `json:"max_in_flight"`
 }
 
 func (rt *Router) edgeStore() IngressEdgeStore {
@@ -369,6 +374,17 @@ func (rt *Router) appLimitsResource(ctx context.Context, st IngressEdgeStore, r 
 		return res, err
 	}
 	res.InstanceMaxBodyBytes = edge.Effective.MaxBodyBytes.Value
+	res.UpstreamProtocol = "http"
+	if us, ok := rt.apps.(appUpstreamStore); ok {
+		o, err := us.GetAppUpstreamOptions(ctx, app)
+		if err != nil {
+			return res, err
+		}
+		if o.Protocol != "" {
+			res.UpstreamProtocol = o.Protocol
+		}
+		res.MaxInFlight = o.MaxInFlight
+	}
 	return res, nil
 }
 
@@ -394,8 +410,27 @@ func (rt *Router) handleGetAppIngressLimits(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, res)
 }
 
+type appUpstreamStore interface {
+	GetAppUpstreamOptions(ctx context.Context, app string) (store.AppUpstreamOptions, error)
+	SetAppUpstreamOptions(ctx context.Context, o store.AppUpstreamOptions) error
+}
+
+// An omitted field is left as saved. max_body_bytes null clears the cap; so does a
+// request with no field at all, which older clients send as their clear.
 type appIngressLimitsRequest struct {
-	MaxBodyBytes *int64 `json:"max_body_bytes"`
+	MaxBodyBytes     optionalInt64 `json:"max_body_bytes"`
+	UpstreamProtocol *string       `json:"upstream_protocol"`
+	MaxInFlight      *int          `json:"max_in_flight"`
+}
+
+type optionalInt64 struct {
+	Set   bool
+	Value *int64
+}
+
+func (o *optionalInt64) UnmarshalJSON(b []byte) error {
+	o.Set = true
+	return json.Unmarshal(b, &o.Value)
 }
 
 func (rt *Router) handlePutAppIngressLimits(w http.ResponseWriter, r *http.Request) {
@@ -409,7 +444,17 @@ func (rt *Router) handlePutAppIngressLimits(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	if req.MaxBodyBytes != nil && (*req.MaxBodyBytes <= 0 || *req.MaxBodyBytes > maxEdgeBodyBytes) {
+	limit := req.MaxBodyBytes.Value
+	setBody := req.MaxBodyBytes.Set || (req.UpstreamProtocol == nil && req.MaxInFlight == nil)
+	if p := req.UpstreamProtocol; p != nil && *p != "http" && *p != "h2c" {
+		writeError(w, http.StatusBadRequest, "upstream_protocol must be http or h2c")
+		return
+	}
+	if n := req.MaxInFlight; n != nil && (*n < 0 || *n > spec.MaxInFlightCeiling) {
+		writeError(w, http.StatusBadRequest, "max_in_flight must be 0 for no cap, or a positive count")
+		return
+	}
+	if limit != nil && (*limit <= 0 || *limit > maxEdgeBodyBytes) {
 		writeError(w, http.StatusBadRequest, "max_body_bytes must be a positive size, or null to use the instance value")
 		return
 	}
@@ -421,13 +466,23 @@ func (rt *Router) handlePutAppIngressLimits(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	var err error
-	if req.MaxBodyBytes == nil {
+	switch {
+	case !setBody:
+	case limit == nil:
 		err = st.DeleteAppIngressLimit(r.Context(), name)
 		if errors.Is(err, store.ErrAppIngressLimitNotFound) {
 			err = nil
 		}
-	} else {
-		err = st.SetAppIngressLimit(r.Context(), store.AppIngressLimit{App: name, MaxBodyBytes: *req.MaxBodyBytes})
+	default:
+		err = st.SetAppIngressLimit(r.Context(), store.AppIngressLimit{App: name, MaxBodyBytes: *limit})
+	}
+	if err == nil && (req.UpstreamProtocol != nil || req.MaxInFlight != nil) {
+		us, ok := rt.apps.(appUpstreamStore)
+		if !ok {
+			writeError(w, http.StatusNotImplemented, "upstream options are not available")
+			return
+		}
+		err = saveUpstreamOptions(r.Context(), us, name, req)
 	}
 	if err != nil {
 		rt.internalError(w, "api: set app ingress limits", err, slog.String("name", name))
@@ -440,6 +495,21 @@ func (rt *Router) handlePutAppIngressLimits(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+func saveUpstreamOptions(ctx context.Context, us appUpstreamStore, app string, req appIngressLimitsRequest) error {
+	o, err := us.GetAppUpstreamOptions(ctx, app)
+	if err != nil {
+		return err
+	}
+	o.App = app
+	if p := req.UpstreamProtocol; p != nil {
+		o.Protocol = strings.TrimPrefix(*p, "http")
+	}
+	if req.MaxInFlight != nil {
+		o.MaxInFlight = *req.MaxInFlight
+	}
+	return us.SetAppUpstreamOptions(ctx, o)
 }
 
 // edgeTrustedProxiesSet reports whether the dashboard setting holds a trusted

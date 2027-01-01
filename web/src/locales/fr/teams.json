@@ -103,7 +103,15 @@
   },
   "events": {
     "title": "Piste d'audit de l'équipe",
-    "empty": "Aucun changement d'appartenance enregistré pour l'instant."
+    "empty": "Aucun changement d'appartenance enregistré pour l'instant.",
+    "loadMore": "Charger plus",
+    "csv": {
+      "time": "Heure",
+      "actor": "Auteur",
+      "action": "Action",
+      "subject": "Objet",
+      "detail": "Détail"
+    }
   },
   "switcher": {
     "allTeams": "Toutes les équipes",
@@ -222,7 +230,9 @@
     "save": "Enregistrer les valeurs",
     "clear": "Effacer les valeurs",
     "saved": "Valeurs par défaut de l'environnement enregistrées",
-    "cleared": "Valeurs par défaut de l'environnement effacées"
+    "cleared": "Valeurs par défaut de l'environnement effacées",
+    "clearTitle": "Effacer les valeurs par défaut ?",
+    "clearConsequence": "Les nouvelles applications de cet environnement n'héritent plus de ces limites et demandes."
   },
   "editAbilities": {
     "saved": "Droits de {{email}} mis à jour.",

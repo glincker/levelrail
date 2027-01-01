@@ -138,7 +138,9 @@
     "starting": "Iniciando...",
     "dumpNow": "Volcar ahora",
     "recent": "Ejecuciones de archivado recientes",
-    "none": "Aún no hay ejecuciones de archivado."
+    "none": "Aún no hay ejecuciones de archivado.",
+    "showAll": "Mostrar todo ({{n}})",
+    "showFewer": "Mostrar menos"
   },
   "archivePolicy": {
     "saved": "Política de archivado de registros guardada.",

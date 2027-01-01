@@ -7,13 +7,11 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"os"
 	"regexp"
 	"strings"
 	"sync"
 	"time"
 
-	cerrdefs "github.com/containerd/errdefs"
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/moby/api/pkg/stdcopy"
 	dockerclient "github.com/moby/moby/client"
@@ -21,6 +19,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/glincker/levelrail/internal/build/buildkitd"
+	"github.com/glincker/levelrail/internal/envread"
 )
 
 const (
@@ -50,13 +49,6 @@ var ErrManagedBuilderUnavailable = errors.New("build: this engine has no embedde
 // upgrade with a plain HTTP error instead of switching protocols.
 var noGRPCUpgrade = regexp.MustCompile(`unable to upgrade to h2c, received (404|400)\b`)
 
-func envDuration(name string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d > 0 {
-		return d
-	}
-	return def
-}
-
 // FallbackTimeouts are the timings of the managed builder fallback.
 type FallbackTimeouts struct{ Probe, Ready, Info, Retry time.Duration }
 
@@ -68,10 +60,10 @@ func WithFallbackTimeouts(get func(context.Context) FallbackTimeouts) Option {
 
 func resolveTimeouts(ctx context.Context, get func(context.Context) FallbackTimeouts) FallbackTimeouts {
 	t := FallbackTimeouts{
-		Probe: envDuration(EnvBuildkitProbeTimeout, defaultBuildkitProbeTimeout),
-		Ready: envDuration(EnvBuildkitReadyTimeout, defaultBuildkitReadyTimeout),
-		Info:  envDuration(EnvBuildkitInfoTimeout, defaultBuildkitInfoTimeout),
-		Retry: envDuration(EnvBuildkitRetryInterval, defaultBuildkitRetryInterval),
+		Probe: envread.Duration(EnvBuildkitProbeTimeout, defaultBuildkitProbeTimeout),
+		Ready: envread.Duration(EnvBuildkitReadyTimeout, defaultBuildkitReadyTimeout),
+		Info:  envread.Duration(EnvBuildkitInfoTimeout, defaultBuildkitInfoTimeout),
+		Retry: envread.Duration(EnvBuildkitRetryInterval, defaultBuildkitRetryInterval),
 	}
 	if get == nil {
 		return t
@@ -278,18 +270,3 @@ func (c *stdioConn) RemoteAddr() net.Addr             { return stdioAddr{} }
 func (c *stdioConn) SetDeadline(time.Time) error      { return nil }
 func (c *stdioConn) SetReadDeadline(time.Time) error  { return nil }
 func (c *stdioConn) SetWriteDeadline(time.Time) error { return nil }
-
-// RemoveManagedBuilder deletes the managed builder container and its cache
-// volume, for tests and operator cleanup.
-func RemoveManagedBuilder(ctx context.Context, docker *dockerclient.Client) error {
-	_, err := docker.ContainerRemove(ctx, buildkitd.ContainerName, dockerclient.ContainerRemoveOptions{Force: true})
-	if err != nil && !isNotFound(err) {
-		return err
-	}
-	if _, err := docker.VolumeRemove(ctx, buildkitd.VolumeName, dockerclient.VolumeRemoveOptions{Force: true}); err != nil && !isNotFound(err) {
-		return err
-	}
-	return nil
-}
-
-func isNotFound(err error) bool { return cerrdefs.IsNotFound(err) }

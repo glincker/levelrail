@@ -407,7 +407,9 @@
       "deleteSnapshotBody": "¿Eliminar la instantánea {{id}}? Esta acción no se puede deshacer.",
       "useInLevelrail": "Usar en Levelrail",
       "connected": "Abrir la base de datos {{name}}",
-      "connectedNote": "La contraseña se queda en AWS, así que añádela a la base de datos antes de conectar."
+      "connectedNote": "La contraseña se queda en AWS, así que añádela a la base de datos antes de conectar.",
+      "stopTitle": "¿Detener {{name}}?",
+      "stopBody": "La base de datos queda fuera de línea hasta que se inicie de nuevo."
     },
     "elasticache": {
       "title": "Cachés (ElastiCache)",
@@ -419,7 +421,9 @@
       "delete": "Eliminar",
       "deleteTitle": "Eliminar esta caché",
       "deleteBody": "Esto elimina la caché y sus datos. Escribe el nombre para confirmar. Una instantánea final conserva una copia.",
-      "finalSnapshot": "Nombre de la instantánea final (opcional)"
+      "finalSnapshot": "Nombre de la instantánea final (opcional)",
+      "rebootTitle": "¿Reiniciar {{name}}?",
+      "rebootBody": "Se pierden los datos guardados en memoria en este nodo."
     },
     "lightsail": {
       "title": "Servidores simples (Lightsail)",
@@ -434,7 +438,11 @@
       "staticIps": "IP estáticas",
       "noStaticIps": "No hay IP estáticas en esta región.",
       "heldBy": "Asignada a {{name}}",
-      "unattached": "Sin asignar"
+      "unattached": "Sin asignar",
+      "stopTitle": "¿Detener {{name}}?",
+      "stopBody": "El servidor queda fuera de línea hasta que vuelva a iniciarlo.",
+      "rebootTitle": "¿Reiniciar {{name}}?",
+      "rebootBody": "El servidor no está disponible mientras se reinicia."
     },
     "ebs": {
       "title": "Volúmenes e instantáneas (EBS)",

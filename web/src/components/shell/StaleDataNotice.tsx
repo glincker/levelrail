@@ -1,20 +1,12 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WifiOffGlassIcon } from '@thesvg/ui-react'
 import { ShellNotice } from './banners/ShellNotice'
+import { useNow } from '../../hooks/useNow'
 
 /** Says how old the lists are while the live stream is silent. */
 export function StaleDataNotice({ since }: Readonly<{ since: number }>) {
   const { t } = useTranslation('common', { useSuspense: false })
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      clearInterval(timer)
-    }
-  }, [])
+  const now = useNow()
   return (
     <ShellNotice
       kind="staleData"

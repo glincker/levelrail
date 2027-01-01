@@ -68,11 +68,16 @@ func (rt *Router) handleCatchUpStatusWebhook(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	if req.Action != statuswebhook.CatchUpSkip && !rt.statusEventsOn(r.Context()) {
+	hook, err := rt.statusHooksStore.GetStatusWebhook(r.Context(), r.PathValue("id"))
+	if err != nil {
+		rt.webhookError(w, "catch up", err)
+		return
+	}
+	if req.Action != statuswebhook.CatchUpSkip && !rt.statusEventsOn(r.Context(), hook.PageID) {
 		writeError(w, http.StatusConflict, "the status page is switched off, so no events are sent")
 		return
 	}
-	res, err := rt.statusHooks.CatchUp(r.Context(), r.PathValue("id"), req.Action, req.IDs, rt.statusEventStillPublic(r.Context()))
+	res, err := rt.statusHooks.CatchUp(r.Context(), r.PathValue("id"), req.Action, req.IDs, rt.statusEventStillPublic(r.Context(), hook.PageID))
 	if errors.Is(err, statuswebhook.ErrPaused) {
 		writeError(w, http.StatusConflict, "resume the webhook first")
 		return
@@ -85,11 +90,14 @@ func (rt *Router) handleCatchUpStatusWebhook(w http.ResponseWriter, r *http.Requ
 }
 
 // statusEventStillPublic reports whether a stored event may still leave: its incident or component is still shown.
-func (rt *Router) statusEventStillPublic(ctx context.Context) func(statuswebhook.Envelope) bool {
+func (rt *Router) statusEventStillPublic(ctx context.Context, pageID string) func(statuswebhook.Envelope) bool {
 	return func(env statuswebhook.Envelope) bool {
 		if env.Incident != nil {
-			_, err := rt.statusPage.GetPublicStatusIncident(ctx, env.Incident.ID)
-			return err == nil
+			inc, err := rt.statusPage.GetPublicStatusIncident(ctx, env.Incident.ID)
+			return err == nil && rt.onStatusPage(ctx, pageID, inc.ComponentIDs)
+		}
+		if env.Component != nil && !rt.onStatusPage(ctx, pageID, []string{env.Component.ID}) {
+			return false
 		}
 		if env.Component == nil || env.Component.Change == "deleted" {
 			return true

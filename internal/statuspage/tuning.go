@@ -2,7 +2,8 @@ package statuspage
 
 import (
 	"os"
-	"strconv"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Tuning holds every operator-adjustable limit and weight of the page.
@@ -34,14 +35,11 @@ func TuningFromEnv() Tuning {
 }
 
 func envInt(name string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(name)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(os.Getenv(name), def)
 }
 
 func envFloat(name string, def, lo, hi float64) float64 {
-	if f, err := strconv.ParseFloat(os.Getenv(name), 64); err == nil && f >= lo && f <= hi {
+	if f := envnum.Float(os.Getenv(name), def); f >= lo && f <= hi {
 		return f
 	}
 	return def

@@ -194,6 +194,8 @@ func (rt *Router) handleCreateForm(w http.ResponseWriter, r *http.Request) {
 	}
 	f.CreatedAt = time.Now().UTC()
 	switch err := rt.forms.CreateForm(r.Context(), f); {
+	case errors.Is(err, store.ErrServiceNotFound):
+		writeError(w, http.StatusNotFound, "app not found")
 	case errors.Is(err, store.ErrFormExists):
 		writeError(w, http.StatusConflict, "a form with that name already exists")
 	case err != nil:

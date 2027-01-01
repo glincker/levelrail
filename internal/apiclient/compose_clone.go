@@ -74,6 +74,6 @@ func (c *Client) PreviewComposeClone(ctx context.Context, name string, req Compo
 // CloneComposeStack deploys a copy of the stack under req.NewName.
 func (c *Client) CloneComposeStack(ctx context.Context, name string, req ComposeCloneRequest) (ComposeCloned, error) {
 	var out ComposeCloned
-	err := c.do(ctx, http.MethodPost, composeClonePath(name), req, &out)
+	err := c.do(ctx, http.MethodPost, policyOverridePath(ctx, composeClonePath(name)), req, &out)
 	return out, err
 }

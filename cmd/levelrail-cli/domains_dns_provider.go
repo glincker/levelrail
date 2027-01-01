@@ -83,11 +83,11 @@ func runDomainsDNSProvider(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s dns provider %s: %w", verb, *provider, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, render); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	code := renderOrFail(stdout, stderr, of, result, render)
+	if r, ok := result.(apiclient.DNSTokenTestResult); ok && code == exitOK && !r.OK {
+		return exitCheckFailed
 	}
-	return exitOK
+	return code
 }
 
 func domainsDNSProviderUsage(prog string) string {

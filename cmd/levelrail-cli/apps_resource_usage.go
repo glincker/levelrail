@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"text/tabwriter"
 
@@ -15,6 +16,8 @@ func runAppsResourceUsage(prog string, args []string, stdout, stderr io.Writer, 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps resource-usage", "print resource usage as a JSON array to stdout and nothing else", stderr)
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps resource-usage [flags]\n\nLists every app's latest known CPU, memory, and network usage, ranked by\nCPU descending, the same ranking the dashboard shows.\n\nFlags:\n", prog))
 
+	includeDatabases := fs.Bool("include-databases", false, "also list databases, with a KIND column")
+
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -22,7 +25,11 @@ func runAppsResourceUsage(prog string, args []string, stdout, stderr io.Writer, 
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	usage, err := client.ListAppResourceUsage(context.Background())
+	list := client.ListAppResourceUsage
+	if *includeDatabases {
+		list = client.ListResourceUsageWithDatabases
+	}
+	usage, err := list(context.Background())
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list app resource usage: %w", err))
 	}
@@ -42,8 +49,15 @@ func printAppResourceUsageTable(out io.Writer, usage []appResourceUsageResource)
 	})
 
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
+	withKind := slices.ContainsFunc(ranked, func(u appResourceUsageResource) bool { return u.Kind != "" })
+	if withKind {
+		_, _ = fmt.Fprint(tw, "KIND\t")
+	}
 	_, _ = fmt.Fprintln(tw, "NAME\tCPU\tMEMORY\tNET RX\tNET TX\tDISK R\tDISK W")
 	for _, u := range ranked {
+		if withKind {
+			_, _ = fmt.Fprintf(tw, "%s\t", u.Kind)
+		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
 			u.Name, formatCPUPercent(u.CPUPercent), formatMemoryUsage(u.MemoryUsageBytes, u.MemoryLimitBytes),
 			formatByteRate(u.NetworkRxBytes), formatByteRate(u.NetworkTxBytes),

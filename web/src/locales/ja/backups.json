@@ -856,7 +856,8 @@
     "checkDomain": "ドメインを確認",
     "restoring": "{{count}} 件を復元中",
     "failedCount": "{{count}} 件が失敗",
-    "allDone": "すべて完了"
+    "allDone": "すべて完了",
+    "runAgain": "もう一度実行（すべての項目を新しいコピーとして復元）"
   },
   "readiness": {
     "title": "今日、復旧できますか",

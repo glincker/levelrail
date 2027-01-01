@@ -112,6 +112,8 @@ export function AddVariableRow({
     >
       <div className="grid gap-2 @xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] @xl:items-start">
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
           aria-label={t('add.keyLabel')}
           placeholder="API_KEY"
           className="font-mono"
@@ -127,6 +129,9 @@ export function AddVariableRow({
         {type === 'vault' ? (
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2">
             <Input
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
               aria-label={t('value.vaultPath')}
               placeholder="secret/data/app"
               className="font-mono"
@@ -136,6 +141,9 @@ export function AddVariableRow({
               }}
             />
             <Input
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
               aria-label={t('value.vaultKey')}
               placeholder="api_key"
               className="font-mono"
@@ -147,6 +155,8 @@ export function AddVariableRow({
           </div>
         ) : (
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
             aria-label={t('add.valueLabel')}
             type={type === 'secret' ? 'password' : 'text'}
             autoComplete="off"

@@ -191,9 +191,9 @@
       "teamRelaxed": "Sign in about once a month.",
       "teamBalanced": "Sign in once a week, up to 5 devices.",
       "teamStrict": "Sign in every workday, with a second factor.",
-      "instanceRelaxed": "Sign in once a week, or once a month on a remembered device.",
-      "instanceBalanced": "Sign in once a day.",
-      "instanceStrict": "Sign in every workday, and again after a break."
+      "instanceRelaxed": "A week at a time, or 90 days when kept signed in.",
+      "instanceBalanced": "A day at a time, or 30 days when kept signed in.",
+      "instanceStrict": "One workday, ends after 30 minutes idle, 3 devices at most."
     },
     "sentence": {
       "you": {
@@ -211,7 +211,8 @@
       "sessions": "Sessions per person: {{max}}.",
       "mfa": "A second factor is required.",
       "networks": "Only from {{list}}.",
-      "remember": "Keep me signed in lasts {{days}}."
+      "remember": "Keep me signed in lasts {{days}}.",
+      "rememberIdle": "A kept session ends after {{idle}} without use."
     },
     "instance": {
       "title": "Limits for everyone",
@@ -219,7 +220,7 @@
       "lifetimeInfo": "The longest a session lasts after sign-in, however active. A shorter value also ends sessions that are already older. Team policies can only make it shorter.",
       "idleInfo": "Signs someone out when they stop using the dashboard for this long. Team policies can only make it shorter.",
       "remember": "Remember this device",
-      "rememberInfo": "Adds a Keep me signed in checkbox to the sign-in page. A session signed in with it lasts this long and skips the idle timeout above.",
+      "rememberInfo": "Adds a Keep me signed in checkbox to the sign-in page. A session signed in with it lasts this long and uses its own idle limit.",
       "rememberShort": "This must be longer than Stay signed in for.",
       "notice": "Warn before sign-out",
       "noticeInfo": "How early the dashboard shows a warning, so people can stay signed in or save their work.",
@@ -230,7 +231,11 @@
       "confirm": "Save anyway",
       "reasonWeakens": "Sessions can last longer than now, so a lost device stays signed in for longer.",
       "reasonEnds": "Live sessions that end right away: {{sessions}}.",
-      "reasonOwn": "Your own session is one of them: you will have to sign in again."
+      "reasonOwn": "Your own session is one of them: you will have to sign in again.",
+      "question": "How long should people stay signed in?",
+      "details": "Details",
+      "rememberIdle": "Idle limit when kept signed in",
+      "rememberIdleInfo": "Signs a kept session out after this long without use. Team policies can only make it shorter."
     },
     "signOut": {
       "title": "Sign out now",
@@ -278,6 +283,8 @@
     "save": "Save policy",
     "saved": "Session policy saved",
     "clear": "Remove policy",
+    "clearTitle": "Remove this team’s session policy?",
+    "clearBody": "Its members fall back to the limits for everyone.",
     "cleared": "Session policy removed",
     "sheetTitle": "Session policy for {{team}}",
     "summaryIdle": "idle {{value}}",

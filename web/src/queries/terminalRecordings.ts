@@ -2,9 +2,8 @@
 // (internal/api/terminal_recordings.go).
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
 import { useInvalidatingMutation } from '../lib/useInvalidatingMutation'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface TerminalRecording {
   id: string
@@ -44,14 +43,6 @@ const keys = {
     ['terminalRecordings', name, id] as const,
 }
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(url, { signal: readSignal(signal) })
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, 'recording'))
-  }
-  return (await res.json()) as T
-}
-
 async function fetchReplay(
   name: string,
   id: string,
@@ -62,9 +53,9 @@ async function fetchReplay(
   let damaged = false
   let after: number | undefined = -1
   while (after !== undefined) {
-    const page: ReplayPage = await getJson<ReplayPage>(
+    const page: ReplayPage = await apiRequest<ReplayPage>(
       `${base}?after=${after}`,
-      signal,
+      { signal, fallbackMessage: 'recording' },
     )
     for (const chunk of page.chunks) parts.push(chunk.data)
     damaged = damaged || page.damaged
@@ -77,7 +68,10 @@ export function useTerminalRecordings(name: string) {
   return useQuery({
     queryKey: keys.list(name),
     queryFn: ({ signal }) =>
-      getJson<TerminalRecordingList>(appUrl(name), signal),
+      apiRequest<TerminalRecordingList>(appUrl(name), {
+        signal,
+        fallbackMessage: 'recording',
+      }),
     retry: false,
   })
 }
@@ -94,13 +88,10 @@ export function useTerminalReplay(name: string, id: string) {
 export function useDeleteTerminalRecording(name: string) {
   return useInvalidatingMutation<void, string>({
     mutationFn: async (id) => {
-      const res = await fetch(
+      await apiRequest(
         `/api/v1/terminal-recordings/${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
+        { method: 'DELETE', fallbackMessage: 'recording' },
       )
-      if (!res.ok) {
-        throw new ApiError(res.status, await readErrorMessage(res, 'recording'))
-      }
     },
     invalidate: () => [keys.list(name)],
   })

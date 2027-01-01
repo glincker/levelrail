@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '@/components/LoadError'
 import { costMonthlyUrl, useCostMonthly } from '../../queries/costMonthly'
 import { formatMoney } from '../../lib/usageFormat'
 
@@ -15,7 +17,7 @@ function lastFullMonth(): string {
 export function CostMonthlyTable() {
   const { t } = useTranslation('costs')
   const [month, setMonth] = useState(lastFullMonth)
-  const { data, isPending, isError } = useCostMonthly(month)
+  const { data, isPending, isError, error, refetch } = useCostMonthly(month)
 
   return (
     <Card>
@@ -38,10 +40,14 @@ export function CostMonthlyTable() {
             {t('monthly.csv')}
           </Button>
         </div>
-        {isPending ? null : isError || !data ? (
-          <p className="text-sm text-destructive" role="alert">
-            {t('monthly.error')}
-          </p>
+        {isPending ? (
+          <Skeleton className="h-24 w-full" />
+        ) : isError || !data ? (
+          <LoadError
+            title={t('monthly.error')}
+            error={error}
+            onRetry={() => void refetch()}
+          />
         ) : data.projects.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('monthly.empty')}</p>
         ) : (

@@ -88,3 +88,48 @@ func TestStackSyncWebhookOnlyNotPolled(t *testing.T) {
 		t.Fatalf("webhook trigger fetched %d times, want 1", fetched.Load())
 	}
 }
+
+func TestStackSyncTriggerPendingSurvivesPanic(t *testing.T) {
+	rec := store.StackSyncRecord{StackID: "s3", StackName: "infra", Config: store.StackSyncConfig{RepoURL: "https://git.example.invalid/o/r.git", Path: "stacks", Branch: "main", Enabled: true}}
+	rec.Status = store.StackSyncStatus{LastSHA: "aaa", AppliedSHA: "bbb"}
+	ms, ev := &memStore{recs: []store.StackSyncRecord{rec}}, &events{}
+	release := make(chan struct{})
+	var runs atomic.Int32
+	s := &Syncer{Store: ms, Emit: ev.emit, Fetch: func(context.Context, store.StackSyncRecord) (string, string, func(), error) {
+		if runs.Add(1) == 1 {
+			<-release
+		}
+		panic("boom")
+	}}
+	s.Trigger(rec, false)
+	if got := s.Trigger(rec, false); got != TriggerCoalesced {
+		t.Fatalf("second trigger = %s, want coalesced", got)
+	}
+	close(release)
+	waitIdle(t, s, rec.StackID)
+	if n := runs.Load(); n != 2 {
+		t.Fatalf("runs = %d, want 2", n)
+	}
+	st := ms.status[rec.StackID]
+	if st.Code == "" || st.LastSHA != "aaa" || st.AppliedSHA != "bbb" || len(ev.got) == 0 || ev.got[0] != EventFailed {
+		t.Fatalf("status = %+v events %v, want a failed status keeping the SHAs", st, ev.got)
+	}
+}
+
+func TestStackSyncPollSurvivesPanic(t *testing.T) {
+	bad, good := syncRec(""), syncRec("")
+	good.StackID = "s2"
+	ms := &memStore{recs: []store.StackSyncRecord{bad, good}}
+	s := &Syncer{Store: ms, Fetch: func(_ context.Context, r store.StackSyncRecord) (string, string, func(), error) {
+		if r.StackID == bad.StackID {
+			panic("boom")
+		}
+		return "", "", nil, errors.New("offline")
+	}}
+	if !s.pass(t.Context()) {
+		t.Fatal("pass stopped the loop")
+	}
+	if ms.status[bad.StackID].Code == "" || ms.status[good.StackID].Code == "" {
+		t.Fatalf("status = %+v, want both stacks recorded", ms.status)
+	}
+}

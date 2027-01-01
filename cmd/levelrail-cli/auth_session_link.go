@@ -27,13 +27,9 @@ func runAuthSessionLink(prog string, args []string, stdout, stderr io.Writer, lo
 
 	created.URL = sessionLinkForClient(created.URL, client.PublicURL(context.Background()))
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return renderOrFail(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintln(stdout, created.URL)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // sessionLinkForClient makes the link point at the host the CLI talks to.

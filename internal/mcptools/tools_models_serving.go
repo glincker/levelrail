@@ -12,7 +12,7 @@ import (
 
 type modelEngineMetricsInput struct {
 	Name  string `json:"name" jsonschema:"the model's name"`
-	Since string `json:"since,omitempty" jsonschema:"how far back to read as a Go duration, e.g. 1h or 24h; defaults to 1h"`
+	Since string `json:"since,omitempty" jsonschema:"read window, e.g. 24h; default 1h"`
 }
 
 type modelEndpointHealthOutput struct {
@@ -45,7 +45,7 @@ func registerModelServingTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "get_model_engine_metrics",
-		Description: "Inference metrics for a model (KV cache, queue, tokens per second, TTFT, or Ollama VRAM) with a health summary.",
+		Description: "Model inference metrics with a health summary.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelEngineMetricsInput) (*mcp.CallToolResult, apiclient.EngineMetricsReport, error) {
 		var since time.Duration
 		if in.Since != "" {

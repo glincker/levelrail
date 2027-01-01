@@ -40,7 +40,7 @@ type auditLogInput struct {
 	Before string `json:"before,omitempty" jsonschema:"RFC3339"`
 	Path   string `json:"path,omitempty" jsonschema:"only this request path"`
 	Method string `json:"method,omitempty" jsonschema:"only this HTTP method, e.g. POST"`
-	Query  string `json:"q,omitempty" jsonschema:"case-insensitive substring of actor, ability, method, path or address"`
+	Query  string `json:"q,omitempty" jsonschema:"substring of actor, ability, method or path"`
 	Status string `json:"status,omitempty" jsonschema:"failed: only status 400 and up"`
 	Agent  string `json:"agent,omitempty" jsonschema:"only tokens labeled with this agent name"`
 	Since  string `json:"since,omitempty"`

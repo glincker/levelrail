@@ -541,7 +541,7 @@ func printDeployAttemptsShort(out io.Writer, attempts []deployAttemptResource) {
 			trigger = a.Source
 		}
 		status := deployStatusWord(a)
-		table.add(deployStatusMark(status), a.ID, status, dashIfEmpty(trigger), dashIfEmpty(a.Branch), humanAge(time.Since(a.StartedAt)), shortError(attemptErrorText(a)))
+		table.add(deployStatusMark(status), a.ID, status, orDash(trigger), orDash(a.Branch), humanAge(time.Since(a.StartedAt)), shortError(attemptErrorText(a)))
 	}
 	table.write(out)
 }
@@ -569,7 +569,7 @@ func printDeployAttemptsHuman(out io.Writer, attempts []deployAttemptResource) {
 		}
 		status := deployStatusWord(a)
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
-			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, status, dashIfEmpty(a.RolloutState), dashIfEmpty(reason), framework, a.StartedAt.Format(time.RFC3339), finished, dashIfEmpty(a.Trigger), dashIfEmpty(a.Branch), dashIfEmpty(a.Author), attemptErrorText(a))
+			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, status, orDash(a.RolloutState), orDash(reason), framework, a.StartedAt.Format(time.RFC3339), finished, orDash(a.Trigger), orDash(a.Branch), orDash(a.Author), attemptErrorText(a))
 	}
 	_ = tw.Flush()
 }

@@ -10,9 +10,9 @@ import (
 
 type listBuildsInput struct {
 	App    string `json:"app,omitempty" jsonschema:"only builds of this app"`
-	Status string `json:"status,omitempty" jsonschema:"only this status: queued, running, succeeded, failed or canceled"`
+	Status string `json:"status,omitempty" jsonschema:"queued, running, succeeded, failed, canceled"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"most recent builds to load, default 100"`
-	ID     string `json:"id,omitempty" jsonschema:"a build id; returns that one build with its failure hint instead of the list"`
+	ID     string `json:"id,omitempty" jsonschema:"return only this build"`
 }
 
 type listBuildsOutput struct {
@@ -21,7 +21,7 @@ type listBuildsOutput struct {
 }
 
 type buildCacheInput struct {
-	Node string `json:"node,omitempty" jsonschema:"node id; omit for the local node"`
+	Node string `json:"node,omitempty" jsonschema:"node id, default local"`
 }
 
 type buildSpeedInput struct {
@@ -29,14 +29,14 @@ type buildSpeedInput struct {
 }
 
 type pruneBuildCacheInput struct {
-	Node           string `json:"node,omitempty" jsonschema:"node id; omit for the local node"`
+	Node           string `json:"node,omitempty" jsonschema:"node id, default local"`
 	OlderThanHours *int   `json:"older_than_hours,omitempty" jsonschema:"only cache idle at least this many hours, default 168"`
 }
 
 func registerBuildTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_builds",
-		Description: "Build queue and history (duration, cache hit ratio, image size change, node, platform), or one build by id with its failure hint.",
+		Description: "Build queue and history, or one build by id with its failure hint.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listBuildsInput) (*mcp.CallToolResult, listBuildsOutput, error) {
 		if in.ID != "" {
 			b, err := client.GetBuild(ctx, in.ID)
@@ -87,7 +87,7 @@ func registerBuildTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "apply_build_cache_prune",
-		Description: "Remove idle BuildKit cache (run preview_build_cache_prune first). Cache an in-flight build holds is never removed.",
+		Description: "Remove idle BuildKit cache (preview_build_cache_prune first); in-use cache stays.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pruneBuildCacheInput) (*mcp.CallToolResult, apiclient.BuildCachePruneResource, error) {
 		out, err := client.PruneBuildCache(ctx, apiclient.BuildCachePruneRequest{Node: in.Node, OlderThanHours: in.OlderThanHours, Apply: true})
 		if err != nil {

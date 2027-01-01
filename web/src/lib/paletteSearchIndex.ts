@@ -15,6 +15,10 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-launch': 'launcher launch open apps home phone tiles',
   'nav-sandboxes':
     'sandbox sandboxes preview branch temporary try ref commit ephemeral expire',
+  'nav-queues': 'queue queues worker jobs backlog failed bull redis stuck',
+  'nav-forms': 'forms form submissions inbox contact entries messages',
+  'nav-feature-flags': 'feature flags toggle rollout release switch',
+  'nav-autoscaling': 'autoscaling autoscale replicas scale scaling load',
   'nav-homelab':
     'homelab home lab hub nas servers network devices router switch backups iot health',
   'nav-server-links':

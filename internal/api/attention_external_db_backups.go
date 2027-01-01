@@ -19,6 +19,10 @@ type externalBackupScheduleLister interface {
 	ListExternalDatabaseBackups(ctx context.Context) ([]store.ExternalDatabaseBackup, error)
 }
 
+type recentExternalBackupLister interface {
+	RecentExternalBackupRuns(ctx context.Context, names []string, limit int) (map[string][]store.ExternalDatabaseBackupRun, error)
+}
+
 // externalBackupAttentionItems lists external databases whose newest finished backup failed or whose schedule was missed.
 // The run error is driver output and stays in the backup history.
 func (rt *Router) externalBackupAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
@@ -38,14 +42,18 @@ func (rt *Router) externalBackupAttentionItems(r *http.Request, abilities []stri
 		return nil
 	}
 	grace := envDuration(envAttentionBackupGrace, alerting.DefaultBackupMissingGracePeriod)
-	var items []attention.Item
+	var visible []store.ExternalDatabaseBackup
+	var names []string
 	for _, s := range schedules {
-		if !canSee(s.Name) {
-			continue
+		if canSee(s.Name) {
+			visible, names = append(visible, s), append(names, s.Name)
 		}
-		runs, err := rt.externalDBBackups.ListExternalDatabaseBackupRuns(ctx, s.Name, externalBackupAttentionLookback)
-		if err != nil {
-			rt.logger.Warn("api: attention feed: list external backup runs failed", slog.String("database", s.Name), slog.String("error", err.Error()))
+	}
+	runsByName := rt.externalBackupRuns(ctx, names)
+	var items []attention.Item
+	for _, s := range visible {
+		runs, ok := runsByName[s.Name]
+		if !ok {
 			continue
 		}
 		if it, ok := externalBackupItem(s, runs, grace, now); ok {
@@ -53,6 +61,33 @@ func (rt *Router) externalBackupAttentionItems(r *http.Request, abilities []stri
 		}
 	}
 	return items
+}
+
+func (rt *Router) externalBackupRuns(ctx context.Context, names []string) map[string][]store.ExternalDatabaseBackupRun {
+	out := make(map[string][]store.ExternalDatabaseBackupRun, len(names))
+	if len(names) == 0 {
+		return out
+	}
+	if batch, ok := rt.externalDBBackups.(recentExternalBackupLister); ok {
+		got, err := batch.RecentExternalBackupRuns(ctx, names, externalBackupAttentionLookback)
+		if err != nil {
+			rt.logger.Warn("api: attention feed: list external backup runs failed", slog.String("error", err.Error()))
+			return out
+		}
+		for _, name := range names {
+			out[name] = got[name]
+		}
+		return out
+	}
+	for _, name := range names {
+		runs, err := rt.externalDBBackups.ListExternalDatabaseBackupRuns(ctx, name, externalBackupAttentionLookback)
+		if err != nil {
+			rt.logger.Warn("api: attention feed: list external backup runs failed", slog.String("database", name), slog.String("error", err.Error()))
+			continue
+		}
+		out[name] = runs
+	}
+	return out
 }
 
 func externalBackupItem(s store.ExternalDatabaseBackup, runs []store.ExternalDatabaseBackupRun, grace time.Duration, now time.Time) (attention.Item, bool) {

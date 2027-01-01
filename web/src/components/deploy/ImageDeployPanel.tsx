@@ -171,10 +171,13 @@ export function ImageDeployPanel({
         </div>
       ) : null}
 
-      <PendingChangesCard
-        appName={app.name}
-        image={image.trim() === current ? '' : image}
-      />
+      {/* Long image refs in the diff must wrap, not widen the sheet. */}
+      <div className="wrap-anywhere empty:hidden">
+        <PendingChangesCard
+          appName={app.name}
+          image={image.trim() === current ? '' : image}
+        />
+      </div>
 
       <Collapsible
         open={advancedOpen || frozenWithoutReason}

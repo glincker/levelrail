@@ -32,7 +32,7 @@ func registerAppSleepTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 1bb4e2144b0b
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_sleep",
-		Description: "Sleep when idle for an app: setting, asleep or not, blockers and a suggested idle time; history lists sleeps and wakes.",
+		Description: "An app's sleep-when-idle setting, state, blockers and suggested idle time.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getAppSleepInput) (*mcp.CallToolResult, getAppSleepOutput, error) {
 		if in.History {
 			h, err := client.GetSleepHistory(ctx, in.Name, in.Since, 0)

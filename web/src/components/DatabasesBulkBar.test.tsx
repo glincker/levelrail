@@ -8,6 +8,10 @@ import { planBulk } from '../lib/databasesFilter'
 import { toItemResult } from '../queries/databasesBulk'
 import { DatabasesBulkBar } from './DatabasesBulkBar'
 
+vi.mock('../hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: (a: string) => a === 'write' }),
+}))
+
 function db(over: Partial<DatabaseListEntry>): DatabaseListEntry {
   return {
     name: 'db',
@@ -52,6 +56,22 @@ describe('DatabasesBulkBar', () => {
   it('renders no bar when nothing is selected', () => {
     renderBar([])
     expect(screen.queryByRole('region')).toBeNull()
+  })
+
+  it('keeps the move dialog when the selection empties under it', async () => {
+    const client = new QueryClient()
+    const bar = (selected: DatabaseListEntry[]) => (
+      <QueryClientProvider client={client}>
+        <DatabasesI18n>
+          <DatabasesBulkBar selected={selected} onClear={vi.fn()} />
+        </DatabasesI18n>
+      </QueryClientProvider>
+    )
+    const view = render(bar([db({ name: 'a' })]))
+    fireEvent.click(screen.getByRole('button', { name: 'Move to project' }))
+    await screen.findByRole('dialog')
+    view.rerender(bar([]))
+    expect(screen.getByRole('dialog')).toHaveTextContent('a')
   })
 
   it('plans skips before any call', () => {

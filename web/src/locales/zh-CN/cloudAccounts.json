@@ -407,7 +407,9 @@
       "deleteSnapshotBody": "删除快照 {{id}}？此操作无法撤销。",
       "useInLevelrail": "在 Levelrail 中使用",
       "connected": "打开数据库 {{name}}",
-      "connectedNote": "密码保留在 AWS，连接前请在数据库中填写。"
+      "connectedNote": "密码保留在 AWS，连接前请在数据库中填写。",
+      "stopTitle": "停止 {{name}}?",
+      "stopBody": "在重新启动之前,数据库将处于离线状态。"
     },
     "elasticache": {
       "title": "缓存 (ElastiCache)",
@@ -419,7 +421,9 @@
       "delete": "删除",
       "deleteTitle": "删除此缓存",
       "deleteBody": "这会删除缓存及其数据。请输入名称确认。最终快照可保留一份副本。",
-      "finalSnapshot": "最终快照名称（可选）"
+      "finalSnapshot": "最终快照名称（可选）",
+      "rebootTitle": "重启 {{name}}?",
+      "rebootBody": "此节点内存中的数据将丢失。"
     },
     "lightsail": {
       "title": "简易服务器 (Lightsail)",
@@ -434,7 +438,11 @@
       "staticIps": "静态 IP",
       "noStaticIps": "此区域没有静态 IP。",
       "heldBy": "由 {{name}} 占用",
-      "unattached": "未绑定"
+      "unattached": "未绑定",
+      "stopTitle": "停止 {{name}}?",
+      "stopBody": "在您重新启动之前,服务器将处于离线状态。",
+      "rebootTitle": "重启 {{name}}?",
+      "rebootBody": "重启期间服务器不可用。"
     },
     "ebs": {
       "title": "卷和快照 (EBS)",

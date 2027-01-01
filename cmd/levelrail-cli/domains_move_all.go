@@ -144,16 +144,25 @@ func runDomainsMoveAll(prog string, args []string, stdout, stderr io.Writer, loo
 func watchMove(ctx context.Context, c *Client, m domainmove.Move, poll, timeout time.Duration) (domainmove.Move, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	guard := newPollGuard()
+	stillRunning := func() error { return fmt.Errorf("still %s after %s", m.Status, timeout) }
 	for m.Status == domainmove.StatusRunning || m.Status == domainmove.StatusUndoing {
 		select {
 		case <-ctx.Done():
-			return m, fmt.Errorf("still %s after %s", m.Status, timeout)
+			return m, stillRunning()
 		case <-time.After(poll):
 		}
 		next, err := c.GetDomainMove(ctx, m.ID)
 		if err != nil {
-			return m, err
+			if ctx.Err() != nil {
+				return m, stillRunning()
+			}
+			if err = guard.failed(err); err != nil {
+				return m, err
+			}
+			continue
 		}
+		guard.ok()
 		m = next
 	}
 	return m, nil

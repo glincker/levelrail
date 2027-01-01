@@ -32,6 +32,8 @@ import {
 } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { ListFilterInput } from './ListFilterInput'
+import { useListFilter } from './useListFilter'
 
 const TestChannelsDialog = lazy(
   () => import('./notifications/TestChannelsDialog'),
@@ -195,6 +197,10 @@ export function NotificationChannelTable({
   const { t } = useTranslation('settings')
   const [testingAll, setTestingAll] = useState(false)
   const canRoute = useAbilities().can('write')
+  const filter = useListFilter(
+    channels,
+    (channel) => `${channel.name} ${channelKindLabel(channel.kind)}`,
+  )
   // Outside the table branches, so an emptied list cannot unmount a run.
   const testAllDialog = testingAll ? (
     <Suspense fallback={null}>
@@ -292,7 +298,16 @@ export function NotificationChannelTable({
 
   return (
     <div className="space-y-2">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-start justify-end gap-2">
+        {filter.filterable ? (
+          <div className="mr-auto">
+            <ListFilterInput
+              value={filter.query}
+              onChange={filter.setQuery}
+              matched={filter.shown.length}
+            />
+          </div>
+        ) : null}
         <Button
           type="button"
           variant="outline"
@@ -308,7 +323,7 @@ export function NotificationChannelTable({
       </div>
       {testAllDialog}
       <ResponsiveTable
-        rows={channels}
+        rows={filter.shown}
         columns={columns}
         getRowId={(channel) => channel.id}
         ariaLabel={t('channelsPage.table.label')}

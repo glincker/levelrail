@@ -21,6 +21,7 @@ import {
 } from '../lib/timeRange'
 import type { DatabaseLogsSearch } from '../lib/observabilitySearch'
 import { TimeRangeControls } from './TimeRangeControls'
+import { CustomRangePicker } from './CustomRangePicker'
 import { formatNumber, formatTime } from '@/lib/formatDate'
 
 // Historical log search over GET /api/v1/databases/{name}/logs
@@ -75,14 +76,18 @@ export function DatabaseLogSearchPanel({
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS)
   const rangeKey = urlSearch.range ?? DEFAULT_TIME_RANGE_KEY
   const setRangeKey = (range: TimeRangeKey) => {
-    onSearchChange({ range })
+    onSearchChange({ range, from: undefined, to: undefined })
   }
+  const { from: fixedFrom, to: fixedTo } = urlSearch
   const [refreshNonce, setRefreshNonce] = useState(0)
 
   const range = useMemo(
-    () => resolveTimeRange(rangeKey),
+    () =>
+      fixedFrom && fixedTo
+        ? { from: new Date(fixedFrom), to: new Date(fixedTo) }
+        : resolveTimeRange(rangeKey),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rangeKey, refreshNonce],
+    [rangeKey, refreshNonce, fixedFrom, fixedTo],
   )
 
   const { data, isLoading, error, refetch } = useDatabaseLogSearch(
@@ -123,7 +128,7 @@ export function DatabaseLogSearchPanel({
           </p>
         </div>
         <TimeRangeControls
-          rangeKey={rangeKey}
+          rangeKey={fixedFrom && fixedTo ? 'custom' : rangeKey}
           onRangeChange={setRangeKey}
           onRefresh={() => {
             setRefreshNonce((n) => n + 1)
@@ -142,6 +147,20 @@ export function DatabaseLogSearchPanel({
             {t('databaseLogs.download')}
           </a>
         </TimeRangeControls>
+      </div>
+
+      <div className="mt-3">
+        <CustomRangePicker
+          key={`${range.from.getTime()}-${range.to.getTime()}`}
+          from={range.from}
+          to={range.to}
+          onApply={(from, to) => {
+            onSearchChange({
+              from: from.toISOString(),
+              to: to.toISOString(),
+            })
+          }}
+        />
       </div>
 
       <div className="relative mt-3">

@@ -20,6 +20,8 @@ import envEditorEn from '../../locales/en/envEditor.json'
 import { MASKED_VALUE } from '../../lib/envRows'
 import type { AppDetail } from '../../types/appDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { unreadableFile } from '../../test/badFiles'
+import { toast } from '@/components/ui/toast'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -269,6 +271,23 @@ describe('EnvironmentEditor', () => {
     })
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('NEW_FLAG')).toBeInTheDocument()
+  })
+
+  it('toasts when a dropped env file cannot be read', async () => {
+    mockServer()
+    const add = vi.spyOn(toast, 'add')
+    renderEditor()
+    await screen.findByText('REGION')
+    fireEvent.drop(screen.getByText(/Drag an env file/), {
+      dataTransfer: { types: ['Files'], files: [unreadableFile('prod.env')] },
+    })
+    await waitFor(() => {
+      expect(add).toHaveBeenCalledWith({
+        title: 'prod.env could not be read.',
+        type: 'error',
+      })
+    })
+    add.mockRestore()
   })
 
   it('marks build time variables with a badge', async () => {

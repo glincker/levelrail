@@ -178,10 +178,10 @@ func parseProxiedFlag(v string) (*bool, error) {
 func printAppCDN(w io.Writer, c apiclient.AppCDN) {
 	setting := "inherit (follows the global setting)"
 	if c.Proxied != nil {
-		setting = cdnOnOff(*c.Proxied)
+		setting = onOffWord(*c.Proxied)
 	}
-	_, _ = fmt.Fprintf(w, "app: %s\nproxy override: %s\nglobal: %s\neffective: %s\n", c.App, setting, cdnOnOff(c.GlobalProxied), cdnOnOff(c.Effective))
-	_, _ = fmt.Fprintf(w, "purge on deploy: %s\n", cdnOnOff(c.PurgeOnDeploy))
+	_, _ = fmt.Fprintf(w, "app: %s\nproxy override: %s\nglobal: %s\neffective: %s\n", c.App, setting, onOffWord(c.GlobalProxied), onOffWord(c.Effective))
+	_, _ = fmt.Fprintf(w, "purge on deploy: %s\n", onOffWord(c.PurgeOnDeploy))
 	if c.SSLMode != "" {
 		_, _ = fmt.Fprintf(w, "ssl mode: %s\n", c.SSLMode)
 	}
@@ -190,19 +190,12 @@ func printAppCDN(w io.Writer, c apiclient.AppCDN) {
 	}
 }
 
-func cdnOnOff(b bool) string {
-	if b {
-		return "on"
-	}
-	return "off"
-}
-
 func printAppCDNResync(w io.Writer, r apiclient.AppCDNResync) {
 	mode := ""
 	if r.DryRun {
 		mode = " (dry run, nothing changed)"
 	}
-	_, _ = fmt.Fprintf(w, "proxy is %s for %s%s\n", cdnOnOff(r.Effective), r.App, mode)
+	_, _ = fmt.Fprintf(w, "proxy is %s for %s%s\n", onOffWord(r.Effective), r.App, mode)
 	if len(r.Records) == 0 {
 		_, _ = fmt.Fprintln(w, "no DNS records created by Levelrail for this app")
 		return

@@ -61,7 +61,7 @@ func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_access",
-		Description: "Who can reach a managed database: users and tokens with effective abilities, IAM policies, temporary logins (no secrets).",
+		Description: "Who can reach a managed database: users, tokens, abilities, IAM policies, temporary logins.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, databaseAccessOutput, error) {
 		who, err := client.GetDatabaseWho(ctx, in.Name)
 		if err != nil {
@@ -97,7 +97,7 @@ func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_password_rotation",
-		Description: "A managed database's password age, rotation schedule and the apps a rotation would restart. No password.",
+		Description: "A database's password age, rotation schedule and the apps a rotation restarts.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, passwordRotationOutput, error) {
 		r, err := client.GetDatabasePasswordRotation(ctx, in.Name)
 		if err != nil {

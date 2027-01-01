@@ -170,7 +170,9 @@
     "appFilter": "App: {{name}}",
     "clearAppFilter": "Clear the filter for {{name}}",
     "filteredLoadMore": "Load more",
-    "filteredMoreBody": "Nothing from this app in the alerts loaded so far. Older alerts may match."
+    "filteredMoreBody": "Nothing from this app in the alerts loaded so far. Older alerts may match.",
+    "loadFailed": "Could not load the inbox",
+    "partlyFailed": "Some sources failed to load, events may be missing"
   },
   "certCard": {
     "domain": "Domain",

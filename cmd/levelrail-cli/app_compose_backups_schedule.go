@@ -38,7 +38,7 @@ func runAppsBackupsServices(prog string, args []string, stdout, stderr io.Writer
 			if s.Scheduled {
 				sched, zone = s.Schedule, scheduleZoneLabel(s.Timezone)
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%t\n", s.Service, s.Engine, sched, zone, dashIfEmpty(s.TargetID), s.Retain, s.Enabled)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%t\n", s.Service, s.Engine, sched, zone, orDash(s.TargetID), s.Retain, s.Enabled)
 		}
 		_ = tw.Flush()
 		for _, s := range items {
@@ -133,7 +133,7 @@ func runAppsBackupsScheduleSet(prog string, args []string, stdout, stderr io.Wri
 				continue
 			}
 			if !flagWasSet(fs, "retain") {
-				req.Retain = s.Retain
+				req.Retain, req.KeepRetention = s.Retain, true
 			}
 			if !flagWasSet(fs, "retain-days") {
 				req.RetainDays = s.RetainDays
@@ -222,7 +222,7 @@ func runAppsBackupsRuns(prog string, args []string, stdout, stderr io.Writer, lo
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "RUN\tSTATUS\tSIZE\tSTARTED\tFINISHED\tERROR")
 		for _, r := range runs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", r.ID, r.Status, r.SizeBytes, r.StartedAt, dashIfEmpty(r.FinishedAt), dashIfEmpty(errorCell(r.Error)))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", r.ID, r.Status, r.SizeBytes, r.StartedAt, orDash(r.FinishedAt), orDash(errorCell(r.Error)))
 		}
 		_ = tw.Flush()
 	})

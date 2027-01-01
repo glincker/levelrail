@@ -12,6 +12,7 @@ import {
   type LevelBucket,
   type LevelCounts,
 } from '../lib/logLevels'
+import { formatCount } from '@/lib/format'
 
 interface LevelMeta {
   label: string
@@ -87,7 +88,7 @@ export function LogLevelChips({
               {Icon ? <Icon className="size-4.5" aria-hidden="true" /> : null}
               {bucket === 'none' ? t('levelChips.noLevel') : label}
               <span className="tabular-nums opacity-80">
-                {counts[bucket].toLocaleString()}
+                {formatCount(counts[bucket])}
               </span>
             </Button>
           )

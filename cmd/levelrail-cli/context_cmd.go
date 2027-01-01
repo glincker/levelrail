@@ -55,15 +55,6 @@ func buildContextInfo(prog, name, current string, lookupEnv func(string) (string
 	return info
 }
 
-// activeContextLabel is the name a prompt or error can show, with "!" appended when the context is protected.
-func activeContextLabel(prog string, lookupEnv func(string) (string, bool)) string {
-	name := resolveProfile("", lookupEnv)
-	if sc, _ := apiclient.ReadContext(prog, name); sc.Protected {
-		return name + "!"
-	}
-	return name
-}
-
 func runContext(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, contextUsage(prog))
@@ -110,11 +101,7 @@ func parseContextFlags(prog, label string, args []string, stderr io.Writer, extr
 }
 
 func renderContext(stdout, stderr io.Writer, of outputFlags, data any, text func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, data, text); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, text)
 }
 
 func runContextList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

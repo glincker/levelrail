@@ -18,7 +18,7 @@ import (
 func registerSettingsTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_oauth_providers",
-		Description: "List OAuth sign-in providers (google, github, oidc) and settings, with a has_client_secret boolean; never the secret.",
+		Description: "OAuth providers (google, github, oidc) and settings; never the secret.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.OAuthProviderSettingsResource, error) {
 		settings, err := client.ListOAuthProviderSettings(ctx)
 		if err != nil {
@@ -29,7 +29,7 @@ func registerSettingsTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_email_settings",
-		Description: "Outbound email settings: backend, non-secret fields, providers (primary, optional backup). Secrets only as *_set booleans.",
+		Description: "Outbound email settings: backend, providers (primary, backup). Secrets only as *_set booleans.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, emailSettingsWithProviders, error) {
 		settings, err := client.GetEmailSettings(ctx)
 		if err != nil {

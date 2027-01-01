@@ -30,6 +30,8 @@ type SetComposeDBBackupScheduleRequest struct {
 	Enabled    *bool  `json:"enabled,omitempty"`
 	// Timezone left out keeps the current zone; empty is UTC.
 	Timezone *string `json:"timezone,omitempty"`
+	// KeepRetention stops a zero Retain being replaced by the server default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 // ComposeDBBackupRunResource is one backup run of a compose database service.

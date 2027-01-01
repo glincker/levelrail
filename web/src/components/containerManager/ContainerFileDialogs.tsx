@@ -37,11 +37,13 @@ function EditorForm({
   path,
   initial,
   onClose,
+  onDirtyChange,
 }: {
   app: string
   path: string
   initial: string
   onClose: () => void
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const t = useUntypedNamespaceT('containerManager')
   const [text, setText] = useState(initial)
@@ -55,7 +57,10 @@ function EditorForm({
         className="h-96 max-h-[60vh] field-sizing-fixed font-mono text-sm md:text-sm"
         spellCheck={false}
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setText(event.target.value)
+          onDirtyChange(event.target.value !== initial.replace(/\r\n/g, '\n'))
+        }}
       />
       {save.isError ? <ErrorNote message={save.error.message} /> : null}
       <ModalFooter>
@@ -90,6 +95,7 @@ export function EditFileDialog({
   path: string
   onClose: () => void
 }) {
+  const [dirty, setDirty] = useState(false)
   const t = useUntypedNamespaceT('containerManager')
   const file = useQuery({
     queryKey: ['container-file-text', app, path],
@@ -104,6 +110,7 @@ export function EditFileDialog({
       onOpenChange={(open) => (open ? undefined : onClose())}
       size="lg"
       focusBody
+      keepOpenOnOutsidePress={dirty}
     >
       <div className="grid gap-4">
         <ModalHeader>
@@ -119,6 +126,7 @@ export function EditFileDialog({
             app={app}
             path={path}
             initial={file.data}
+            onDirtyChange={setDirty}
             onClose={onClose}
           />
         ) : null}

@@ -2,7 +2,8 @@ package main
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -66,7 +67,7 @@ func jpWalk(nodes []any, steps []jpStep) []any {
 				if arr, ok := n.([]any); ok {
 					next = append(next, arr...)
 				} else if m, ok := n.(map[string]any); ok {
-					for _, k := range jpSortedKeys(m) {
+					for _, k := range slices.Sorted(maps.Keys(m)) {
 						next = append(next, m[k])
 					}
 				}
@@ -93,15 +94,6 @@ func jpWalk(nodes []any, steps []jpStep) []any {
 		nodes = next
 	}
 	return nodes
-}
-
-func jpSortedKeys(m map[string]any) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }
 
 func jpJoinResults(vals []any) string {

@@ -217,7 +217,7 @@ func printStatusApp(w io.Writer, st clistyle.Styler, prog string, r statusAppRow
 	p("Health", health)
 	running := shortSHA(r.Commit)
 	if r.Commit == "" {
-		running = "no commit recorded, image " + asciiName(dashIfEmpty(r.Image), 2*statusWidth)
+		running = "no commit recorded, image " + asciiName(orDash(r.Image), 2*statusWidth)
 	} else if r.Branch != "" {
 		running += " on " + asciiName(r.Branch, statusWidth)
 	}
@@ -262,7 +262,7 @@ func printStatusApps(w io.Writer, st clistyle.Styler, prog string, rows []status
 		if r.Error != "" {
 			last = r.Error
 		}
-		table.add(appStateMark(r.State), asciiName(r.App, statusWidth), asciiName(r.Health, statusNameWidth), shortSHA(r.Commit), last, dashIfEmpty(r.URL))
+		table.add(appStateMark(r.State), asciiName(r.App, statusWidth), asciiName(r.Health, statusNameWidth), shortSHA(r.Commit), last, orDash(r.URL))
 	}
 	table.render(w, st, clistyle.UnicodeOK(clistyle.Lookup(rawLookupEnv)))
 	for _, r := range rows {

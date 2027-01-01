@@ -454,6 +454,7 @@ Endpoints for:
 | DELETE | `/api/v1/settings/push-subscriptions` | Session | handleDeletePushSubscriptionByEndpoint |
 | POST | `/api/v1/auth/oauth/{provider}/link/start` | Session | handleOAuthLinkBegin |
 | GET | `/api/v1/auth/linked-accounts` | Public | handleListLinkedAccounts |
+| POST | `/api/v1/auth/session/remember` | Session | handleRememberSession |
 | GET | `/api/v1/auth/2fa` | Session |  |
 | POST | `/api/v1/auth/2fa/setup` | Session |  |
 | POST | `/api/v1/auth/2fa/confirm` | Session |  |
@@ -1227,6 +1228,8 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/terminal-recordings` | AbilityRoot | handleListAppTerminalRecordings |
 | GET | `/api/v1/apps/{name}/terminal-recordings/{id}` | AbilityRoot | handleGetTerminalRecording |
 | GET | `/api/v1/apps/{name}/networks` | AbilityRead | handleListAppNetworks |
+| GET | `/api/v1/apps/{name}/compose/choices` | AbilityRead | handleGetComposeChoices |
+| PUT | `/api/v1/apps/{name}/compose/choices` | AbilityDeploy | handleSetComposeChoices |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -4094,9 +4097,25 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/inventory/export` | AbilityRead | handleExportInventory |
 | GET | `/api/v1/terminal-recordings` | AbilityRoot | handleListTerminalRecordings |
 | DELETE | `/api/v1/terminal-recordings/{id}` | AbilityRoot | handleDeleteTerminalRecording |
+| GET | `/api/v1/logs/volume` | AbilityRead | handleLogVolume |
+| GET | `/api/v1/status-page/pages` | AbilityRead | handleListStatusPages |
+| POST | `/api/v1/status-page/pages` | AbilityWrite | handleCreateStatusPage |
+| PUT | `/api/v1/status-page/pages/{id}` | AbilityWrite | handleUpdateStatusPage |
+| DELETE | `/api/v1/status-page/pages/{id}` | AbilityWrite | handleDeleteStatusPage |
+| PUT | `/api/v1/status-page/pages/{id}/components` | AbilityWrite | handleSetStatusPageComponents |
+| GET | `/api/v1/apps-autoscale` | AbilityRead | handleFleetAutoscale |
+| GET | `/api/v1/apps-form-submissions` | AbilityRead | handleFleetFormSubmissions |
+| GET | `/api/v1/apps-feature-flags` | AbilityRead | handleFleetFeatureFlags |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |
+| GET | `/public/status/p/{slug}` | Public |  |
+| GET | `/public/status/p/{slug}/status.json` | Public |  |
+| GET | `/public/status/p/{slug}/status.rss` | Public |  |
+| GET | `/public/status/p/{slug}/status.atom` | Public |  |
+| GET | `/public/status/p/{slug}/history` | Public |  |
+| GET | `/public/status/p/{slug}/incidents/{id}` | Public |  |
+| GET | `/public/status/p/{slug}/badge.svg` | Public |  |
 
 ## See also
 

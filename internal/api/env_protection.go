@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"strings"
@@ -50,7 +52,7 @@ func (rt *Router) attachEnvProtection(s Store) {
 	rt.envProtect.settings, _ = s.(appEnvSettingsStore)
 	rt.envProtect.changes, _ = s.(envChangeStore)
 	rt.envProtect.revisions, _ = s.(envRevisionStore)
-	rt.envProtect.grants = newStepUpGrants()
+	rt.envProtect.grants = newStepUpGrants(rt.sessionIDOf)
 	rt.envProtect.limiter = newLoginLimiter()
 }
 
@@ -226,22 +228,72 @@ func (rt *Router) mergeEnvPlaceholders(w http.ResponseWriter, req *appResource, 
 }
 
 // copyEnvSettings carries a source app's protection state onto a clone, so
-// a variable the operator flagged sensitive stays flagged.
-func (rt *Router) copyEnvSettings(ctx context.Context, from, to string) {
-	if rt.envProtect.settings == nil {
-		return
-	}
-	src, err := rt.envProtect.settings.GetAppEnvSettings(ctx, from)
-	if err == nil && len(src.SensitiveOverrides) == 0 && !src.SecretsWriteOnly {
-		return
-	}
-	if err == nil {
-		src.AppName = to
-		err = rt.envProtect.settings.SaveAppEnvSettings(ctx, src)
-	}
+// a variable the operator flagged sensitive stays flagged. On an error the
+// caller must remove the clone: without the row its values are revealable.
+func (rt *Router) copyEnvSettings(ctx context.Context, from, to string) error {
+	src, err := rt.carriedEnvSettings(ctx, from)
 	if err != nil {
-		rt.logger.Error("api: copy app env settings failed", slog.String("error", err.Error()), slog.String("name", from), slog.String("clone", to))
+		return err
 	}
+	return rt.saveCarriedEnvSettings(ctx, to, src)
+}
+
+// carriedEnvSettings loads the protection state a copy of the app must keep, nil when it has none.
+func (rt *Router) carriedEnvSettings(ctx context.Context, app string) (*store.AppEnvSettings, error) {
+	if rt.envProtect.settings == nil {
+		return nil, nil
+	}
+	src, err := rt.envProtect.settings.GetAppEnvSettings(ctx, app)
+	if err != nil {
+		return nil, fmt.Errorf("load env settings of %q: %w", app, err)
+	}
+	if len(src.SensitiveOverrides) == 0 && !src.SecretsWriteOnly {
+		return nil, nil
+	}
+	return &src, nil
+}
+
+// saveCarriedEnvSettings writes settings from carriedEnvSettings onto an app that already exists.
+func (rt *Router) saveCarriedEnvSettings(ctx context.Context, app string, src *store.AppEnvSettings) error {
+	if src == nil {
+		return nil
+	}
+	if rt.envProtect.settings == nil {
+		return fmt.Errorf("save env settings of %q: settings store unavailable", app)
+	}
+	next := *src
+	next.AppName = app
+	if err := rt.envProtect.settings.SaveAppEnvSettings(ctx, next); err != nil {
+		return fmt.Errorf("save env settings of %q: %w", app, err)
+	}
+	return nil
+}
+
+// lockEnvSettings guards a read then save of one app's protection settings. It is a leaf lock, apart from
+// the app name lock, because a preview deploy already holds that one when it merges.
+func lockEnvSettings(app string) func() {
+	return lockAppName("env-settings/" + app)
+}
+
+// mergeEnvSettings adds src's protection to an app that may have its own: a choice made on the app stays.
+func (rt *Router) mergeEnvSettings(ctx context.Context, app string, src *store.AppEnvSettings) error {
+	if src == nil {
+		return nil
+	}
+	defer lockEnvSettings(app)()
+	own, err := rt.carriedEnvSettings(ctx, app)
+	if err != nil {
+		return err
+	}
+	if own == nil {
+		return rt.saveCarriedEnvSettings(ctx, app, src)
+	}
+	next := store.AppEnvSettings{SensitiveOverrides: maps.Clone(src.SensitiveOverrides), SecretsWriteOnly: own.SecretsWriteOnly || src.SecretsWriteOnly}
+	if next.SensitiveOverrides == nil {
+		next.SensitiveOverrides = make(map[string]bool, len(own.SensitiveOverrides))
+	}
+	maps.Copy(next.SensitiveOverrides, own.SensitiveOverrides)
+	return rt.saveCarriedEnvSettings(ctx, app, &next)
 }
 
 // redactedEnvMap masks a shared env layer (organization, project,

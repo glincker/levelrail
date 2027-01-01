@@ -28,6 +28,8 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runComposeList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "preview":
 		return runComposePreview(prog, args[1:], stdout, stderr, lookupEnv)
+	case "choices":
+		return runComposeChoices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
 		return runComposeStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "revisions":
@@ -66,7 +68,8 @@ func composeUsage(prog string) string {
   %[1]s compose deploy <app> -f compose.yaml [--env-file F] [--profile-name P] [--node N] [--wait]   deploy or update a stack (alias: up)
   %[1]s compose deploy <app> --dir . [-f FILE] [--env-file F] [--dry-run]   upload a project folder, build its build: services and deploy it
   %[1]s compose list                                               every stack with its phase (alias: ls)
-  %[1]s compose preview -f compose.yaml                            validate and show what would deploy
+  %[1]s compose preview -f compose.yaml [--port ANSWER]            validate, show the verdict and what would deploy
+  %[1]s compose choices <app> [--port ANSWER] [--choices FILE]     show or change how ports are exposed
   %[1]s compose status <app>                                       per-service status and the stack phase
   %[1]s compose revisions <app>                                    deploy history, newest first
   %[1]s compose logs <app> [--service S] [--since 1h] [-f]         logs for one or every service
@@ -167,12 +170,16 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 	var profiles stringList
 	var folder composeFolder
 	var wf *stackWaitFlags
-	cmd, code, ok := parseComposeCmd(prog, "compose deploy", "compose deploy <app> -f compose.yaml | --dir DIR [-f FILE] [--dry-run] [--yes] [--env-file FILE] [--profile-name P]... [--node NAME|KEY=VALUE] "+stackWaitUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var policy composePolicyFlags
+	var answers composeChoiceFlags
+	cmd, code, ok := parseComposeCmd(prog, "compose deploy", "compose deploy <app> -f compose.yaml | --dir DIR [-f FILE] [--dry-run] [--yes] [--env-file FILE] [--profile-name P]... [--node NAME|KEY=VALUE] "+composePolicyUsage+" "+stackWaitUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		wf = bindStackWaitFlags(fs)
+		policy.register(fs)
+		answers.register(fs)
 		fs.StringVar(&file, "file", "", "compose file to deploy (- reads stdin); with --dir, its path inside the folder")
 		fs.StringVar(&folder.dir, "dir", "", "upload this project folder, build its build: services on the server and deploy it; env and key files are never sent")
-		fs.BoolVar(&folder.dryRun, "dry-run", false, "with --dir: list the files that would be uploaded and change nothing")
-		fs.BoolVar(&folder.yes, "yes", false, "with --dir: do not ask for confirmation on a terminal")
+		fs.BoolVar(&folder.dryRun, "dry-run", false, "preview and change nothing; with --dir also list the files that would be uploaded")
+		fs.BoolVar(&folder.yes, "yes", false, "do not ask questions or for confirmation on a terminal")
 		fs.StringVar(&file, "f", "", "shorthand for --file")
 		fs.StringVar(&envFile, "env-file", "", composeEnvFileHelp)
 		fs.Var(&profiles, "profile-name", "compose profile to enable (repeatable)")
@@ -181,12 +188,21 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return code
 	}
-	folder.file, folder.envFile = file, envFile
+	folder.file, folder.envFile, folder.policy = file, envFile, policy
+	if err := policy.validate(); err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
+	}
 	if err := folder.validate(profiles, node); err != nil {
 		return reportError(stdout, stderr, cmd.json, err)
 	}
+	if folder.dir != "" && answers.set() {
+		return reportError(stdout, stderr, cmd.json, newValidationError("--port and --choices do not work with --dir, deploy first, then use \"compose choices %s\"", cmd.args[0]))
+	}
+	choices, err := answers.read()
+	if err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
+	}
 	var data []byte
-	var err error
 	if folder.dir == "" {
 		if data, err = readComposeFile(file); err != nil {
 			return reportError(stdout, stderr, cmd.json, err)
@@ -203,10 +219,18 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 			return code
 		}
 	} else {
+		if folder.dryRun {
+			return previewComposeData(cmd, data, profiles, cmd.args[0], choices, stdout, stderr)
+		}
+		check := composeDeployCheck{app: cmd.args[0], data: data, profiles: profiles, choices: choices,
+			ask: !cmd.json && !folder.yes && file != "-" && composePrompts(stdinSource)}
+		if choices, err = check.run(cmd, stderr); err != nil {
+			return reportError(stdout, stderr, cmd.json, err)
+		}
 		if err := wf.snapshot(cmd.client, cmd.args[0]); err != nil {
 			return reportError(stdout, stderr, cmd.json, err)
 		}
-		res, err = cmd.client.DeployComposeStackWithVariables(context.Background(), cmd.args[0], data, profiles, node, variables)
+		res, err = cmd.client.DeployComposeStackWithVariables(policy.context(context.Background()), cmd.args[0], data, profiles, node, variables, choices)
 		if err != nil {
 			printMissingVariables(stderr, prog+" compose deploy "+cmd.args[0]+" -f "+file, err)
 			return reportError(stdout, stderr, cmd.json, fmt.Errorf("deploy compose stack %q: %w", cmd.args[0], err))
@@ -235,7 +259,11 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 func runComposePreview(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var file string
 	var profiles stringList
-	cmd, code, ok := parseComposeCmd(prog, "compose preview", "compose preview -f compose.yaml", args, 0, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var app string
+	var answers composeChoiceFlags
+	cmd, code, ok := parseComposeCmd(prog, "compose preview", "compose preview -f compose.yaml [--app NAME] [--port ANSWER]... [--choices FILE]", args, 0, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		answers.register(fs)
+		fs.StringVar(&app, "app", "", "preview a redeploy of this stack, with its current port choices")
 		fs.StringVar(&file, "file", "", "compose file to check (- reads stdin)")
 		fs.StringVar(&file, "f", "", "shorthand for --file")
 		fs.Var(&profiles, "profile-name", "compose profile to enable (repeatable)")
@@ -247,12 +275,26 @@ func runComposePreview(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, err)
 	}
-	res, err := cmd.client.PreviewCompose(context.Background(), data, profiles)
+	choices, err := answers.read()
+	if err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
+	}
+	return previewComposeData(cmd, data, profiles, app, choices, stdout, stderr)
+}
+
+func previewComposeData(cmd composeCmd, data []byte, profiles []string, app string, choices []apiclient.ComposePortChoice, stdout, stderr io.Writer) int {
+	res, err := cmd.client.PreviewCompose(context.Background(), data, profiles, app, choices)
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("preview compose: %w", err))
 	}
-	code = renderCompose(stdout, stderr, cmd, res, func() { printComposePreview(stdout, res) })
-	if code == exitOK && !res.Valid {
+	if len(choices) > 0 && res.Verdict == "" {
+		return reportError(stdout, stderr, cmd.json, errNoPortChoices())
+	}
+	code := renderCompose(stdout, stderr, cmd, res, func() {
+		printComposePreview(stdout, res)
+		printComposeVerdict(stdout, res)
+	})
+	if code == exitOK && (!res.Valid || res.Verdict == "blocked") {
 		return exitValidation
 	}
 	return code
@@ -311,7 +353,7 @@ func runComposeStatus(prog string, args []string, stdout, stderr io.Writer, look
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "SERVICE\tREADY\tREASON\tIMAGE\tDEPENDS ON\tMESSAGE")
 		for _, s := range st.Services {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, s.Ready, dashIfEmpty(s.Reason), s.Image, dashJoin(s.DependsOn), flattenCell(s.Message))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, s.Ready, orDash(s.Reason), s.Image, dashJoin(s.DependsOn), flattenCell(s.Message))
 		}
 		_ = tw.Flush()
 		for _, s := range st.Services {
@@ -335,18 +377,14 @@ func runComposeRevisions(prog string, args []string, stdout, stderr io.Writer, l
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "REVISION\tSOURCE\tCREATED\tBY\tPROFILES")
 		for _, r := range revs {
-			_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\n", r.Revision, r.Source, r.CreatedAt, dashIfEmpty(r.CreatedBy), dashJoin(r.Profiles))
+			_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\n", r.Revision, r.Source, r.CreatedAt, orDash(r.CreatedBy), dashJoin(r.Profiles))
 		}
 		_ = tw.Flush()
 	})
 }
 
 func renderCompose(stdout, stderr io.Writer, cmd composeCmd, data any, table func()) int {
-	if err := renderResult(stdout, cmd.of.Format, cmd.of.Query, data, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, cmd.of, data, table)
 }
 
 func dashJoin(v []string) string {

@@ -47,7 +47,7 @@ func requireConfirm(tool, field, want, got string) error {
 func registerExpansionWriteTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "extend_preview",
-		Description: "Extend a pull-request preview's lifetime. Needs confirm equal to the app name; only exists with --allow-write.",
+		Description: "Extend a pull-request preview's lifetime. confirm = app name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in extendPreviewInput) (*mcp.CallToolResult, apiclient.PreviewEnvironmentResource, error) {
 		if err := requireConfirm("extend_preview", "name", in.Name, in.Confirm); err != nil {
 			return nil, apiclient.PreviewEnvironmentResource{}, err
@@ -65,7 +65,7 @@ func registerExpansionWriteTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "run_restore_drill",
-		Description: "Restore a backup into a scratch target and verify it. Needs confirm equal to backup_id; only with --allow-write.",
+		Description: "Restore a backup to a scratch target and verify it. confirm = backup_id.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in runRestoreDrillInput) (*mcp.CallToolResult, restoreDrillStarted, error) {
 		if err := requireConfirm("run_restore_drill", "backup_id", in.BackupID, in.Confirm); err != nil {
 			return nil, restoreDrillStarted{}, err

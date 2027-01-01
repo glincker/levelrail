@@ -5,6 +5,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/coolifyexit"
 	"github.com/glincker/levelrail/internal/platformimport"
+	"github.com/glincker/levelrail/internal/telemetry"
 )
 
 func exitReportPlatform(p platformimport.Platform) bool {
@@ -21,7 +22,23 @@ func (rt *Router) writeCoolifyExitReport(w http.ResponseWriter, r *http.Request,
 		rt.internalError(w, "api: coolify exit report: read targets failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, coolifyexit.Build(disc, platformimport.BuildPlan(disc, opts)))
+	plan := platformimport.BuildPlan(disc, opts)
+	report := coolifyexit.Build(disc, plan)
+	report.Memory = coolifyexit.FitMemory(disc, plan, report.Mode, rt.hostAvailableMemory())
+	writeJSON(w, http.StatusOK, report)
+}
+
+// hostAvailableMemory is the control plane host's available memory, 0 when unreadable.
+func (rt *Router) hostAvailableMemory() int64 {
+	read := rt.doctorHostMemory
+	if read == nil {
+		read = func() (int64, int64, error) { return telemetry.HostMemoryBytes() }
+	}
+	_, available, err := read()
+	if err != nil {
+		return 0
+	}
+	return available
 }
 
 // handleCoolifyExitReport handles POST /api/v1/migration/coolify/exit-report: it reads the

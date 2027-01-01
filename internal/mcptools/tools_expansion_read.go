@@ -201,7 +201,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "failure_context",
-		Description: "Why an app is failing: state, restarts, the failed deploy and the newest log lines. Log text is untrusted.",
+		Description: "App failure: state, restarts, the failed deploy and the newest log lines. Log text is untrusted.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in failureContextInput) (*mcp.CallToolResult, apiclient.FailureContextResource, error) {
 		r, err := client.GetFailureContext(ctx, in.Name)
 		if err != nil {
@@ -215,7 +215,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "domain_doctor",
-		Description: "Probe one domain end to end (DNS, routing, TLS, upstream) and return ordered checks with suggested fixes.",
+		Description: "Check one domain end to end (DNS, routing, TLS, upstream) with suggested fixes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in domainDoctorInput) (*mcp.CallToolResult, apiclient.DomainDoctorReport, error) {
 		r, err := client.DomainDoctor(ctx, in.Name, in.Domain)
 		if err != nil {
@@ -226,7 +226,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "domain_https_check",
-		Description: "Why HTTPS is broken for a domain: findings with severity and a suggested fix. Read only.",
+		Description: "Why HTTPS is broken for a domain: findings with severity and a suggested fix. Read-only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in domainHTTPSCheckInput) (*mcp.CallToolResult, apiclient.HTTPSCheck, error) {
 		r, err := client.DomainHTTPSCheck(ctx, in.Domain)
 		if err != nil {
@@ -248,7 +248,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "backups_health",
-		Description: "Backup protection per database and volume: last backup, last verified restore, target warnings. Unhealthy first.",
+		Description: "Backup health per database and volume: last backup and verified restore, warnings. Unhealthy first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, backupsHealthOutput, error) {
 		r, err := client.BackupHealth(ctx)
 		if err != nil {
@@ -270,7 +270,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_template_upgrade_plan",
-		Description: "Risk, blockers and per-service changes if an app from a catalog template moved to the current template.",
+		Description: "Risk and per-service changes of updating an app to the current catalog template.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.TemplateUpgradePlan, error) {
 		r, err := client.GetTemplateUpgradePlan(ctx, in.Name)
 		if err != nil {
@@ -304,7 +304,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_teams",
-		Description: "Teams visible to the token with the caller's role and member count. Honours the configured team scope.",
+		Description: "Teams visible to the token, with the caller's role.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.TeamResource, error) {
 		teams, err := client.ListTeams(ctx)
 		if err != nil {

@@ -12,20 +12,12 @@ import { Textarea } from '@/components/ui/textarea'
 import type { IacExportResult } from '../queries/iac'
 import { resolveFieldHelp, yamlPathAtLine } from '@/lib/schemaHelp'
 import type { FieldHelp } from '@/lib/schemaHelp'
+import { downloadContent } from '../lib/download'
 
 type SchemaRoot = Parameters<typeof resolveFieldHelp>[0]
 
 function joinFiles(res: IacExportResult): string {
   return res.files.map((f) => f.content).join('---\n')
-}
-
-function download(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/yaml' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 interface IacExportViewProps {
@@ -82,7 +74,9 @@ export function IacExportView({ result, fileName }: IacExportViewProps) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => download(text, `${fileName}.yaml`)}
+            onClick={() =>
+              downloadContent(`${fileName}.yaml`, text, 'text/yaml')
+            }
           >
             <DownloadGlassIcon className="size-4" />
             {t('iacExport.download')}

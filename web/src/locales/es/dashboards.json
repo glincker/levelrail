@@ -124,7 +124,8 @@
     "submit": "Añadir widget",
     "linkTitle": "Título",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Dirección"
+    "linkUrl": "Dirección",
+    "noTargets": "Todavía no existe nada de este tipo."
   },
   "template": {
     "label": "Paneles iniciales",
@@ -190,7 +191,9 @@
       "description": "Margen de CPU, memoria y disco y las apps que más consumen."
     },
     "contents": "Widgets en {{name}}",
-    "copyView": "Copia de esta vista"
+    "copyView": "Copia de esta vista",
+    "noApps": "Aún no tienes aplicaciones.",
+    "goToApps": "Ir a las aplicaciones"
   },
   "empty": {
     "widgetsTitle": "Este panel está vacío",

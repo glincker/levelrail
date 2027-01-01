@@ -8,6 +8,7 @@ import type { Monitor } from '../../types/monitor'
 import { MonitorAlertNotice } from '../monitors/MonitorAlertNotice'
 import { ProtectedMonitorFix } from '../monitors/ProtectedMonitorFix'
 import { DetailCard } from './DomainDetailParts'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 // Same values the monitor form starts with.
 export const INTERVAL_SECONDS = 60
@@ -57,6 +58,7 @@ export function DomainUptimeCard({ domain }: { domain: string }) {
 function WatchButton({ domain }: { domain: string }) {
   const { t } = useTranslation('monitors')
   const create = useCreateMonitor()
+  const toUrl = useDomainUrl()
   return (
     <>
       <Button
@@ -68,7 +70,7 @@ function WatchButton({ domain }: { domain: string }) {
           create.mutate({
             name: domain,
             kind: 'http',
-            url: `https://${domain}`,
+            url: toUrl(domain),
             interval_seconds: INTERVAL_SECONDS,
             timeout_ms: TIMEOUT_MS,
           })

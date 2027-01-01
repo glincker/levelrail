@@ -2,6 +2,7 @@ import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '@/hooks/useTextFilePick'
 import {
   CircleCheckGlassIcon,
   CircleXGlassIcon,
@@ -89,18 +90,27 @@ function FileField({
   label: string
   onText: (text: string) => void
 }) {
+  const picker = useTextFilePick()
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
-      {label}
-      <input
-        type="file"
-        className="w-full min-w-0 text-xs file:mr-2 file:rounded file:border file:border-border file:bg-card file:px-2 file:py-1"
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) void file.text().then(onText)
-        }}
-      />
-    </label>
+    <div className="min-w-0">
+      <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
+        {label}
+        <input
+          type="file"
+          className="w-full min-w-0 text-xs file:mr-2 file:rounded file:border file:border-border file:bg-card file:px-2 file:py-1"
+          onChange={(e) => {
+            void picker.read(e.target.files?.[0]).then((text) => {
+              if (text !== null) onText(text)
+            })
+          }}
+        />
+      </label>
+      {picker.error ? (
+        <p role="alert" className="mt-1 text-xs text-tone-danger">
+          {picker.error}
+        </p>
+      ) : null}
+    </div>
   )
 }
 

@@ -1,8 +1,9 @@
 package functions
 
 import (
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // TriggerConfig bounds the webhook trigger and the async queue. Every value is an env var.
@@ -38,21 +39,13 @@ func TriggerConfigFromEnv(lookup func(string) (string, bool)) TriggerConfig {
 }
 
 func envInt(lookup func(string) (string, bool), key string, def int) int {
-	if v, ok := lookup(key); ok {
-		if n, err := strconv.Atoi(v); err == nil && n > 0 {
-			return n
-		}
-	}
-	return def
+	v, _ := lookup(key)
+	return envnum.IntPos(v, def)
 }
 
 func envDuration(lookup func(string) (string, bool), key string, def time.Duration) time.Duration {
-	if v, ok := lookup(key); ok {
-		if d, err := time.ParseDuration(v); err == nil && d > 0 {
-			return d
-		}
-	}
-	return def
+	v, _ := lookup(key)
+	return envnum.DurationPos(v, def)
 }
 
 // Backoff is the delay before the next try after attempt (1 based): base doubled per attempt, capped.

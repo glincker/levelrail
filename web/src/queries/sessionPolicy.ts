@@ -52,6 +52,8 @@ export interface InstanceSessionPolicy {
   /** Empty means no idle limit. */
   idle_timeout: string
   remember_days: number
+  /** Idle limit of a kept session; empty means none. */
+  remember_idle: string
   max_concurrent_sessions: number
   expiry_notice: string
   sources: Record<string, string>
@@ -63,6 +65,7 @@ export interface InstanceSessionPolicyInput {
   max_lifetime: string
   idle_timeout: string
   remember_days: number
+  remember_idle?: string
   max_concurrent_sessions: number
   expiry_notice: string
   confirm?: boolean

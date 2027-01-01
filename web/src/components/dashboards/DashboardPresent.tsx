@@ -29,6 +29,7 @@ import { DEFAULT_TIME_RANGE_KEY, resolveTimeRange } from '@/lib/timeRange'
 import type { DashboardDoc } from '@/types/dashboards'
 import { DashboardGrid } from './DashboardGrid'
 import { WidgetBody } from './WidgetBody'
+import { useNow } from '../../hooks/useNow'
 
 // A wall screen has no one pressing Refresh, so manual boards still update.
 const REFRESH_SECONDS = Number(
@@ -47,12 +48,9 @@ const noop = () => undefined
 
 function BoardPanel({ doc }: { doc: DashboardDoc }) {
   const { t } = useTranslation('present')
-  const [now, setNow] = useState(() => new Date())
   const refresh = doc.refresh_seconds || REFRESH_SECONDS
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), refresh * 1000)
-    return () => window.clearInterval(id)
-  }, [refresh])
+  const nowMs = useNow(refresh * 1000)
+  const now = useMemo(() => new Date(nowMs), [nowMs])
   const range = useMemo(
     () => resolveTimeRange(doc.time_range ?? DEFAULT_TIME_RANGE_KEY, now),
     [doc.time_range, now],

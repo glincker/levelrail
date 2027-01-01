@@ -1,6 +1,6 @@
 ---
 title: "Experimental runtime settings"
-description: The 95 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+description: The 105 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-experimental"
 ---
 
@@ -20,6 +20,21 @@ description: The 95 runtime settings in the Experimental area, with defaults, ra
 | `addons.max_pack_mb` | `32` | Most megabytes one add-on pack may carry. From 1 to 64. The next install or read uses a changed value. | int; value must be between 1 and 64; seed `APP_ADDONS_MAX_PACK_MB` |
 | `addons.trusted_roots` | empty | Base64 ed25519 public keys you trust to sign the add-on index, on top of the keys built into this release. No key is built in yet, so the index is refused until you add one here. The next index check uses a changed list. | string_list; colon separated list; seed `APP_ADDONS_TRUSTED_ROOTS` |
 | `addons.update_interval_hours` | `24` | Hours between automatic data pack update checks, used only while automatic updates are on. From 1 to 720. The next wait uses a changed value. | int; value must be between 1 and 720; seed `APP_ADDONS_UPDATE_INTERVAL_HOURS` |
+
+## ci_runners
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `ci_runners.cpus` | `2` | CPUs for each runner, from 1 to 64. | int; value must be between 1 and 64; seed `APP_CI_RUNNERS_CPUS` |
+| `ci_runners.enabled` | `false` | Starts a single use GitHub Actions runner container for each queued job that asks for the runner label. Private repositories on the list only. The GitHub App needs repository Administration write and Actions read. Runners are blocked from private networks and the node's recorded addresses. Keep fork pull request workflows off in the listed repositories. Docker builds, service containers and container jobs do not work on these runners. | bool; any valid bool; seed `APP_CI_RUNNERS_ENABLED` |
+| `ci_runners.image` | `ghcr.io/actions/actions-runner:2.339.1` | Runner image. It must hold the GitHub runner at /home/runner. GitHub refuses runners that fall too far behind, so update the version from time to time. | string; enter a container image reference; seed `APP_CI_RUNNERS_IMAGE` |
+| `ci_runners.label` | `ci-runner` | A job runs here only when its runs-on list contains this label. | string; any valid string; seed `APP_CI_RUNNERS_LABEL` |
+| `ci_runners.max` | `1` | Runners that may run at the same time, from 1 to 10. Further jobs wait. | int; value must be between 1 and 10; seed `APP_CI_RUNNERS_MAX` |
+| `ci_runners.memory_mb` | `4096` | Megabytes of memory for each runner, without extra swap, from 512 to 131072. | int; value must be between 512 and 131072; seed `APP_CI_RUNNERS_MEMORY_MB` |
+| `ci_runners.node` | empty | Id of the build node runner containers start on. It must take builds and no apps, and must not be a personal builder. The control plane and cluster agents are refused. Empty means no runner starts. | string; any valid string; seed `APP_CI_RUNNERS_NODE` |
+| `ci_runners.pids` | `1024` | Most processes in each runner, from 64 to 32768. | int; value must be between 64 and 32768; seed `APP_CI_RUNNERS_PIDS` |
+| `ci_runners.repositories` | empty | Private repositories, as owner/name, whose jobs may run here. Empty means none. Anyone who can change a workflow in these repositories can run code on the build node. | string_list; colon separated list; seed `APP_CI_RUNNERS_REPOSITORIES` |
+| `ci_runners.timeout` | `30m` | A runner is killed after this long, whether or not its job finished, from 1m to 6h. | duration; value must be a duration between 1m0s and 6h0m0s; seed `APP_CI_RUNNERS_TIMEOUT` |
 
 ## cloud
 

@@ -2,8 +2,9 @@ package ai
 
 import (
 	"os"
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune the assistant harness.
@@ -90,19 +91,12 @@ func RetryPolicyFromEnv() RetryPolicy {
 }
 
 func envInt(name string, def int) int {
-	if v, ok := os.LookupEnv(name); ok {
-		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
-			return n
-		}
+	if n := envnum.Int(os.Getenv(name), def); n >= 0 {
+		return n
 	}
 	return def
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	if v, ok := os.LookupEnv(name); ok {
-		if d, err := time.ParseDuration(v); err == nil && d > 0 {
-			return d
-		}
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(name), def)
 }

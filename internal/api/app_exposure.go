@@ -606,34 +606,39 @@ func (rt *Router) takeOverLANOpen(ctx context.Context, st lanOpenStore, app stri
 	return rt.releaseLANRestrictions(ctx, st)
 }
 
-// syncExposureRule makes the tagged firewall rule match the plan: exactly
-// one allow rule for the pinned port in direct mode, none otherwise.
+// syncExposureRule is applyExposureRule for a request that fails when the rule cannot be written.
 func (rt *Router) syncExposureRule(w http.ResponseWriter, r *http.Request, app string, plan exposurePlan) bool {
-	ctx := r.Context()
+	if err := rt.applyExposureRule(r.Context(), app, plan); err != nil {
+		rt.internalError(w, "api: exposure: sync firewall rule failed", err, slog.String("name", app))
+		return false
+	}
+	return true
+}
+
+// applyExposureRule makes the tagged firewall rule match the plan: exactly
+// one allow rule for the pinned port in direct mode, none otherwise.
+func (rt *Router) applyExposureRule(ctx context.Context, app string, plan exposurePlan) error {
 	cur, has := rt.exposureRule(ctx, app)
 	widened := cur.SourceCIDR != "" && !specificBind(plan.BindAddress)
 	if has && (plan.Mode != exposureModeDirect || cur.Port != plan.HostPort || widened) {
 		if err := rt.firewallRules.DeleteFirewallRule(ctx, cur.ID); err != nil && !errors.Is(err, store.ErrFirewallRuleNotFound) {
-			rt.internalError(w, "api: exposure: remove firewall rule failed", err, slog.String("name", app))
-			return false
+			return fmt.Errorf("remove firewall rule: %w", err)
 		}
 		has = false
 	}
 	if plan.Mode != exposureModeDirect || has {
-		return true
+		return nil
 	}
 	id, err := randomFirewallRuleID()
 	if err != nil {
-		rt.internalError(w, "api: exposure: firewall rule id failed", err, slog.String("name", app))
-		return false
+		return fmt.Errorf("firewall rule id: %w", err)
 	}
 	rule := store.FirewallRule{ID: id, Port: plan.HostPort, Protocol: "tcp", Action: store.FirewallRuleActionAllow,
 		Label: exposureRuleLabelPrefix + app, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
 	if err := rt.firewallRules.SaveFirewallRule(ctx, rule); err != nil {
-		rt.internalError(w, "api: exposure: save firewall rule failed", err, slog.String("name", app))
-		return false
+		return fmt.Errorf("save firewall rule: %w", err)
 	}
-	return true
+	return nil
 }
 
 func exposureHostPort(host string, port int) string {

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { CertRotateDialog } from './CertRotateDialog'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 
 const item = (id: string, action: string) => ({
   kind: 'library',
@@ -19,6 +20,53 @@ afterEach(() => {
 })
 
 describe('CertRotateDialog', () => {
+  it('explains a bad certificate file and keeps the start blocked', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              items: [item('a', 'company_ca_request')],
+              summary: {
+                total: 1,
+                by_action: {},
+                hosts_at_risk: [],
+                pending_tasks: 0,
+              },
+            }),
+          ),
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <CertRotateDialog
+            selection={{ library: ['a'] }}
+            onClose={() => undefined}
+          />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'I have new files' }),
+    )
+    fireEvent.change(await screen.findByLabelText('New certificate'), {
+      target: { files: [oversizedFile('big.pem')] },
+    })
+    fireEvent.change(screen.getByLabelText('New private key'), {
+      target: { files: [unreadableFile('gone.key')] },
+    })
+    expect(
+      await screen.findByText('big.pem is too large to read here.'),
+    ).toBeTruthy()
+    expect(await screen.findByText('gone.key could not be read.')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Add the files first' }),
+    ).toBeDisabled()
+  })
+
   it('groups the plan by action and starts the job after the preview', async () => {
     const calls: string[] = []
     vi.stubGlobal(

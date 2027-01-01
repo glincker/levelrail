@@ -12,12 +12,12 @@ import (
 )
 
 type appTimelineInput struct {
-	Name  string `json:"name" jsonschema:"the app's name"`
-	Limit int    `json:"limit,omitempty" jsonschema:"how many entries to return, newest first (default 20, max 200)"`
+	Name  string `json:"name" jsonschema:"app name"`
+	Limit int    `json:"limit,omitempty" jsonschema:"newest N, default 20, max 200"`
 }
 
 type setAppDomainsInput struct {
-	Name    string   `json:"name" jsonschema:"the app's name"`
+	Name    string   `json:"name" jsonschema:"app name"`
 	Domains []string `json:"domains" jsonschema:"complete domain list; replaces the current one"`
 }
 
@@ -43,7 +43,7 @@ func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_egress_log",
-		Description: "Outbound lookups an app made and destinations its egress allowlist dropped (verdict deny, count, last seen).",
+		Description: "App outbound lookups and egress drops (verdict deny, count, last seen).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.EgressLog, error) {
 		res, err := client.AppEgressLog(ctx, in.Name, 0)
 		if err != nil {

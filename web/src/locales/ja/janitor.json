@@ -95,7 +95,9 @@
     "empty": "隔離中のボリュームはありません。",
     "ready": "削除可能",
     "until": "{{date}} に削除可能",
-    "deleteOff": "自動削除はオフです"
+    "deleteOff": "自動削除はオフです",
+    "showAll": "すべて表示 ({{n}})",
+    "showFewer": "一部のみ表示"
   },
   "policy": {
     "title": "ポリシー",

@@ -13,9 +13,9 @@ type appCommandsResult struct {
 }
 
 type runAppCommandInput struct {
-	Name    string `json:"name" jsonschema:"the app's name"`
+	Name    string `json:"name" jsonschema:"app name"`
 	Command string `json:"command" jsonschema:"the saved command's name from list_app_commands"`
-	Confirm string `json:"confirm,omitempty" jsonschema:"repeat the command name when the command requires confirmation, after the user agrees"`
+	Confirm string `json:"confirm,omitempty" jsonschema:"command name, after the user agrees"`
 }
 
 func registerAppCommandTools(server *mcp.Server, client *apiclient.Client) {

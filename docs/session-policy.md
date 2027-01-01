@@ -12,17 +12,18 @@ There are two layers. **Instance limits** apply to everyone and answer "how long
 | --- | --- | --- | --- |
 | Session lifetime | 24 hours | 15 minutes to 90 days | `sessions.max_lifetime` |
 | Idle timeout | 8 hours | 5 minutes to 90 days, or off | `sessions.idle_timeout` |
-| Keep me signed in | off | 1 to 90 days | `sessions.remember_days` |
+| Keep me signed in | 30 days | 1 to 90 days, 0 turns it off | `sessions.remember_days` |
+| Idle timeout when kept signed in | 7 days | 5 minutes to 90 days, or off | `sessions.remember_idle` |
 | Sessions per person | no limit | 1 to 1000, oldest signed out first | `sessions.max_per_user` |
 | Sign-out warning | 5 minutes | 1 minute to 1 hour | `sessions.expiry_notice` |
 
 They are live settings: a saved value applies to the next request, without a restart. Environment variables only seed the defaults. A shorter lifetime also applies to sessions that are already signed in. A longer one applies to new sign-ins.
 
-With **Keep me signed in** turned on, the sign-in page shows a checkbox. A session signed in with it lasts the longer time and skips the instance idle timeout. Team policies still apply to it.
+With **Keep me signed in** turned on, the sign-in page shows a checkbox. A session signed in with it lasts the longer time and uses the kept idle timeout instead of the normal one. Team policies still apply to it. Saved and environment values win over these defaults. An instance that already saved `sessions.remember_days` also gets the 7 day idle timeout on kept sessions.
 
 ```bash
 levelrail-cli session-policy instance
-levelrail-cli session-policy instance-set --max-age 24h --idle 8h --remember-days 30 --max-sessions 5
+levelrail-cli session-policy instance-set --max-age 24h --idle 8h --remember-days 30 --remember-idle 168h --max-sessions 5
 levelrail-cli session-policy sign-out-everyone --yes
 ```
 

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3865 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3884 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -58,7 +58,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploy-notify-targets", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleCreateDeployNotifyTarget", Description: "Deploy-outcome notifications (wave-2 roadmap item #5): a Slack/ Discord/Telegram/generic-webhook/email ping fired once per deploy attempt reaching a terminal state, distinct from the threshold/ crashloop alert rules just above (see internal/alerting/deploy_notify.go's own doc comment). Also fanned through *alerting.DB when configured (see WithDeployNotifyTargets)."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/deploy-notify-targets/{id}", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleDeleteDeployNotifyTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/flags", Ability: "AbilityRead", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleListFeatureFlags", Description: ""},
-	{Method: "POST", Path: "/api/v1/apps/{name}/flags", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleCreateFeatureFlag", Description: "Feature flags: CRUD at AbilityWrite/AbilityRead. Evaluate is a flat AbilityRead route an app calls at runtime with a read-only token."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/flags", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleCreateFeatureFlag", Description: "Creates a feature flag for one app."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/flags/{id}", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleDeleteFeatureFlag", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/flags/{id}", Ability: "AbilityRead", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleGetFeatureFlag", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/flags/{id}", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleUpdateFeatureFlag", Description: ""},
@@ -282,6 +282,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/compose-source", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetComposeSource", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/compose-source", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetComposeSource", Description: "Same tier as PUT git-source: it stores a deploy token and mints a webhook secret."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/compose-source/deploy", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployComposeSource", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/compose/choices", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetComposeChoices", Description: "Returns the saved port choices of a compose stack."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/compose/choices", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetComposeChoices", Description: "Deploy tier at the door; a choice that opens a port is authorized again inside."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/compose/clone", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCloneComposeStack", Description: "Clones a stack under a new name through the normal deploy gates."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/compose/clone/preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePreviewComposeClone", Description: "Previews cloning a stack without writing anything."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/compose/move", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelComposeMove", Description: "Stops a running stack move and reverts it."},
@@ -953,6 +955,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/auth/session-links/preview", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewSessionLink", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/session-links/{token}/consume", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleConsumeSessionLinkGET", Description: "Answers the retired GET form, which put the bearer-equivalent token in the URL path."},
 	{Method: "POST", Path: "/api/v1/auth/session/extend", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleExtendSession", Description: "Restarts the idle clock of the caller's own session."},
+	{Method: "POST", Path: "/api/v1/auth/session/remember", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRememberSession", Description: "Turn keep me signed in on or off for the current session."},
 	{Method: "GET", Path: "/api/v1/auth/session/status", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSessionStatus", Description: "Session only: a token or CI has no idle clock to read or extend."},
 	{Method: "POST", Path: "/api/v1/auth/sessions/revoke-others", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeOtherSessions", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/setup-status", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetupStatus", Description: ""},
@@ -1832,7 +1835,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/app-types", Ability: "AbilityRoot", Group: "Other", Handler: "handleSaveAppType", Description: ""},
 	{Method: "POST", Path: "/api/v1/app-types/{name}/check", Ability: "AbilityRead", Group: "Other", Handler: "handleCheckAppType", Description: ""},
 	{Method: "POST", Path: "/api/v1/app-types/{name}/publish", Ability: "AbilityRoot", Group: "Other", Handler: "handlePublishAppType", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps-autoscale", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetAutoscale", Description: "Returns the status of every autoscale policy the caller could read through GET /apps/{name}/autoscale."},
 	{Method: "GET", Path: "/api/v1/apps-deploy-attempts", Ability: "AbilityRead", Group: "Other", Handler: "handleBatchDeployAttempts", Description: "The newest page of the same history for several named apps in one call, filtered name by name like the route above."},
+	{Method: "GET", Path: "/api/v1/apps-feature-flags", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetFeatureFlags", Description: "Feature flags: CRUD at AbilityWrite/AbilityRead. Evaluate is a flat AbilityRead route an app calls at runtime with a read-only token."},
+	{Method: "GET", Path: "/api/v1/apps-form-submissions", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetFormSubmissions", Description: "Returns the newest form entries (?limit=n, spam left out) across every app whose per app inbox the caller could read."},
 	{Method: "GET", Path: "/api/v1/apps-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleBatchAppMetrics", Description: "Cross-app resource usage ranking (app_resource_usage.go): a literal segment, so Go's ServeMux resolves it ahead of the {name} wildcard on GET /api/v1/apps/{name} in routes.go."},
 	{Method: "GET", Path: "/api/v1/apps-quiet", Ability: "AbilityRead", Group: "Other", Handler: "handleQuietApps", Description: "Lists readable apps not deployed in N days that also took no web traffic."},
 	{Method: "GET", Path: "/api/v1/apps-summary", Ability: "AbilityRead", Group: "Other", Handler: "handleAppsSummary", Description: ""},
@@ -2600,6 +2606,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/logs/search", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchAllLogs", Description: "Searches the log lines of every app the caller can read over one time range and returns the newest matches across apps, each tagged with its app."},
 	{Method: "GET", Path: "/api/v1/logs/search/export", Ability: "AbilityRead", Group: "Other", Handler: "handleExportAllLogs", Description: "Writes the cross-app search as a file, newest lines first, cut at the row and byte caps."},
 	{Method: "GET", Path: "/api/v1/logs/usage", Ability: "AbilityRead", Group: "Other", Handler: "handleLogUsage", Description: ""},
+	{Method: "GET", Path: "/api/v1/logs/volume", Ability: "AbilityRead", Group: "Other", Handler: "handleLogVolume", Description: "Counts matching log lines per time bucket and level, with the same filters and app scope as the cross-app search."},
 	{Method: "GET", Path: "/api/v1/mail/aliases", Ability: "AbilityRead", Group: "Other", Handler: "handleListMailAliases", Description: ""},
 	{Method: "POST", Path: "/api/v1/mail/aliases", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleAddMailAlias", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/mail/aliases/{address}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRemoveMailAlias", Description: ""},
@@ -3162,6 +3169,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/status-page/incidents", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateStatusIncident", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/status-page/incidents/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteStatusIncident", Description: ""},
 	{Method: "POST", Path: "/api/v1/status-page/incidents/{id}/updates", Ability: "AbilityWrite", Group: "Other", Handler: "handlePostStatusIncidentUpdate", Description: "Appends a timeline entry and moves the incident to its status."},
+	{Method: "GET", Path: "/api/v1/status-page/pages", Ability: "AbilityRead", Group: "Other", Handler: "handleListStatusPages", Description: "List status sub-pages."},
+	{Method: "POST", Path: "/api/v1/status-page/pages", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateStatusPage", Description: "Create a status sub-page."},
+	{Method: "DELETE", Path: "/api/v1/status-page/pages/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteStatusPage", Description: "Delete a status sub-page."},
+	{Method: "PUT", Path: "/api/v1/status-page/pages/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateStatusPage", Description: "Update a status sub-page."},
+	{Method: "PUT", Path: "/api/v1/status-page/pages/{id}/components", Ability: "AbilityWrite", Group: "Other", Handler: "handleSetStatusPageComponents", Description: "Replace the components shown on a status sub-page."},
 	{Method: "GET", Path: "/api/v1/status-page/preview", Ability: "AbilityRead", Group: "Other", Handler: "handleStatusPagePreview", Description: ""},
 	{Method: "GET", Path: "/api/v1/status-page/subscribers", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListStatusSubscribers", Description: ""},
 	{Method: "GET", Path: "/api/v1/status-page/subscribers/export", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleExportStatusSubscribers", Description: ""},
@@ -3359,6 +3371,13 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/public/status/badge.svg", Ability: "Public", Group: "Other", Handler: "handlePublicStatusBadge", Description: ""},
 	{Method: "GET", Path: "/public/status/history", Ability: "Public", Group: "Other", Handler: "handlePublicStatusHistory", Description: ""},
 	{Method: "GET", Path: "/public/status/incidents/{id}", Ability: "Public", Group: "Other", Handler: "handlePublicStatusIncident", Description: ""},
+	{Method: "GET", Path: "/public/status/p/{slug}", Ability: "Public", Group: "Other", Handler: "", Description: "The public HTML view of one status sub-page."},
+	{Method: "GET", Path: "/public/status/p/{slug}/badge.svg", Ability: "Public", Group: "Other", Handler: "", Description: "The status badge of one status sub-page."},
+	{Method: "GET", Path: "/public/status/p/{slug}/history", Ability: "Public", Group: "Other", Handler: "", Description: "The incident history of one status sub-page."},
+	{Method: "GET", Path: "/public/status/p/{slug}/incidents/{id}", Ability: "Public", Group: "Other", Handler: "", Description: "One incident on a status sub-page."},
+	{Method: "GET", Path: "/public/status/p/{slug}/status.atom", Ability: "Public", Group: "Other", Handler: "", Description: "The status sub-page incidents as an Atom feed."},
+	{Method: "GET", Path: "/public/status/p/{slug}/status.json", Ability: "Public", Group: "Other", Handler: "", Description: "The status sub-page as JSON."},
+	{Method: "GET", Path: "/public/status/p/{slug}/status.rss", Ability: "Public", Group: "Other", Handler: "", Description: "The status sub-page incidents as an RSS feed."},
 	{Method: "POST", Path: "/public/status/subscribe", Ability: "Public", Group: "Other", Handler: "handlePublicStatusSubscribe", Description: "Answers the same page for new, pending, confirmed and rejected addresses so the form cannot be used to probe the list."},
 	{Method: "GET", Path: "/public/status/subscribe/confirm", Ability: "Public", Group: "Other", Handler: "handlePublicStatusConfirm", Description: "Shows a button on GET so a mail scanner that opens the link cannot confirm for the reader."},
 	{Method: "POST", Path: "/public/status/subscribe/confirm", Ability: "Public", Group: "Other", Handler: "handlePublicStatusConfirm", Description: "Shows a button on GET so a mail scanner that opens the link cannot confirm for the reader."},

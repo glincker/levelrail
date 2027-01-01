@@ -11,6 +11,8 @@
     "description": "Eine Prüfung listet jeden Benutzer, jede Team-Mitgliedschaft, jedes API-Token und jede Umgebungsfreigabe mit dem Zeitpunkt der letzten Aktivität auf. Markieren Sie jede Zeile mit Behalten oder Widerrufen. Widerrufe werden beim Abschluss der Prüfung angewendet und im Audit-Log festgehalten.",
     "name": "Name (optional)",
     "dueDays": "Fällig in Tagen",
+    "dueDaysError": "Geben Sie eine ganze Anzahl von Tagen ein, mindestens 1.",
+    "repeatDaysError": "Geben Sie eine ganze Anzahl von Tagen ein, oder 0 für nach Bedarf.",
     "repeatDays": "Wiederholen alle Tage (0 für nach Bedarf)",
     "start": "Prüfung starten",
     "empty": "Noch keine Zugriffsprüfungen. Starten Sie eine, um festzuhalten, wer weiterhin Zugriff benötigt.",

@@ -13,8 +13,9 @@ import (
 
 // saveComposeService writes one compose member from the file, but with a revision check against
 // the previous row so an env edit made while the deploy ran is merged in, not overwritten. admit judges every
-// row right before it is written.
-func (rt *Router) saveComposeService(ctx context.Context, save func(context.Context, store.DesiredService) error, suspended bool, svc store.DesiredService, previous []store.DesiredService, admit func(context.Context, store.DesiredService) error) error {
+// row right before it is written; remerge redoes the exposure against a row changed meanwhile.
+// It returns the row as written.
+func (rt *Router) saveComposeService(ctx context.Context, save func(context.Context, store.DesiredService) error, suspended bool, svc store.DesiredService, previous []store.DesiredService, admit func(context.Context, store.DesiredService) error, remerge func(*store.DesiredService, store.DesiredService)) (store.DesiredService, error) {
 	admitted := func(write func(context.Context, store.DesiredService) error) func(context.Context, store.DesiredService) error {
 		return func(ctx context.Context, row store.DesiredService) error {
 			if err := admit(ctx, row); err != nil {
@@ -28,12 +29,15 @@ func (rt *Router) saveComposeService(ctx context.Context, save func(context.Cont
 			continue
 		}
 		svc.Rev = p.Rev
-		_, err := store.SaveRebased(ctx, svc, rt.apps.GetDesiredService, admitted(save), func(fresh store.DesiredService) store.DesiredService {
-			return store.RebaseEnvColumns(p, svc, fresh)
+		return store.SaveRebased(ctx, svc, rt.apps.GetDesiredService, admitted(save), func(fresh store.DesiredService) store.DesiredService {
+			out := store.RebaseEnvColumns(p, svc, fresh)
+			if remerge != nil {
+				remerge(&out, fresh)
+			}
+			return out
 		})
-		return err
 	}
-	return admitted(insertedSaver(rt.appCompose, suspended, save))(ctx, svc)
+	return svc, admitted(insertedSaver(rt.appCompose, suspended, save))(ctx, svc)
 }
 
 // composeMountCheck is checkGainedMounts for the services of a compose file, a no-op for a live root caller. Only a

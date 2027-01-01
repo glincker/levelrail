@@ -65,7 +65,7 @@ func (rt *Router) rebuildMaskedCopy(ctx context.Context, b store.DatabaseBranch,
 	if err := rt.dumpMasked(ctx, c, f, b.DatabaseName, engine); err != nil {
 		return refuse("could not dump the masked data", err)
 	}
-	if err := rt.CleanupFailedBranchDatabase(ctx, b.DatabaseName); err != nil {
+	if err := rt.cleanupBranchInstance(ctx, b.DatabaseName, d.InstanceID); err != nil {
 		return refuse("could not destroy the staging cluster", err)
 	}
 	if err := rt.rotateBranchPassword(ctx, b.DatabaseName, engine); err != nil {
@@ -82,6 +82,9 @@ func (rt *Router) rebuildMaskedCopy(ctx context.Context, b store.DatabaseBranch,
 		if cur, err := bs.GetDatabaseBranch(ctx, b.DatabaseName); err != nil || cur.ID != b.ID {
 			return refuse("the copy changed while it was being moved", err)
 		}
+	}
+	if now, err := rt.databases.GetDesiredDatabase(ctx, b.DatabaseName); err != nil || now.InstanceID != d.InstanceID {
+		return refuse("the copy changed while it was being moved", err)
 	}
 	if err := c.restorer.Restore(ctx, engine, databaseContainerName(b.DatabaseName), f); err != nil {
 		return refuse("could not restore into the fresh cluster", err)

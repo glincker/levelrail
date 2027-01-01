@@ -7,9 +7,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type ExportSignalName = 'logs' | 'metrics'
 export type ExportFix =
@@ -95,40 +95,15 @@ export const observabilityExportKeys = {
   list: () => [...observabilityExportKeys.all, 'list'] as const,
 }
 
-async function request<T>(
-  path: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
-}
-
-function jsonInit(method: string, body?: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  }
-}
-
 export function useExportPresets() {
   return useQuery(
     queryOptions({
       queryKey: observabilityExportKeys.presets(),
       queryFn: async ({ signal }) =>
         (
-          await request<{ presets: ExportPreset[] }>(
+          await apiRequest<{ presets: ExportPreset[] }>(
             '/api/v1/observability/presets',
-            { signal: readSignal(signal) },
-            'fetch export presets',
+            { signal, fallbackMessage: 'fetch export presets failed' },
           )
         ).presets,
       staleTime: 300_000,
@@ -142,11 +117,10 @@ export function useObservabilityExports() {
     queryOptions({
       queryKey: observabilityExportKeys.list(),
       queryFn: ({ signal }) =>
-        request<ObservabilityExport[]>(
-          '/api/v1/observability/exports',
-          { signal: readSignal(signal) },
-          'fetch exports',
-        ),
+        apiRequest<ObservabilityExport[]>('/api/v1/observability/exports', {
+          signal,
+          fallbackMessage: 'fetch exports failed',
+        }),
       refetchInterval: pollMs('active'),
       retry: false,
     }),
@@ -157,11 +131,11 @@ export function useCreateObservabilityExport() {
   const qc = useQueryClient()
   return useMutation<ObservabilityExport, ApiError, CreateExportRequest>({
     mutationFn: (body) =>
-      request<ObservabilityExport>(
-        '/api/v1/observability/exports',
-        jsonInit('POST', body),
-        'create export',
-      ),
+      apiRequest<ObservabilityExport>('/api/v1/observability/exports', {
+        method: 'POST',
+        body: body,
+        fallbackMessage: 'create export failed',
+      }),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: observabilityExportKeys.list() }),
   })
@@ -171,10 +145,9 @@ export function useTestObservabilityExport() {
   const qc = useQueryClient()
   return useMutation<ExportTestResult, ApiError, string>({
     mutationFn: (id) =>
-      request<ExportTestResult>(
+      apiRequest<ExportTestResult>(
         `/api/v1/observability/exports/${encodeURIComponent(id)}/test`,
-        jsonInit('POST'),
-        'test export',
+        { method: 'POST', fallbackMessage: 'test export failed' },
       ),
     onSettled: () =>
       qc.invalidateQueries({ queryKey: observabilityExportKeys.list() }),
@@ -185,10 +158,9 @@ export function useDeleteObservabilityExport() {
   const qc = useQueryClient()
   return useMutation<void, ApiError, string>({
     mutationFn: (id) =>
-      request<void>(
+      apiRequest<void>(
         `/api/v1/observability/exports/${encodeURIComponent(id)}`,
-        jsonInit('DELETE'),
-        'delete export',
+        { method: 'DELETE', fallbackMessage: 'delete export failed' },
       ),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: observabilityExportKeys.list() }),

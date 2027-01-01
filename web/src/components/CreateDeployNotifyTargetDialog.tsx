@@ -26,6 +26,8 @@ import {
   type ApplyFailure,
 } from '../queries/deployNotify'
 import { NoChannelsLink } from './NoChannelsLink'
+import { LoadError } from './LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const ChannelTestButton = lazy(() => import('./ChannelTestButton'))
 
@@ -140,9 +142,18 @@ export function CreateDeployNotifyTargetDialog({
               title={t('deployTarget.addTitle')}
               description={t('deployTarget.addDescription')}
             />
-            <p className="text-sm text-muted-foreground">
-              {t('deployTarget.noChannels')} <NoChannelsLink />
-            </p>
+            {channelsQuery.isLoadingError ? (
+              <LoadError
+                error={channelsQuery.error}
+                onRetry={() => void channelsQuery.refetch()}
+              />
+            ) : channelsQuery.isPending ? (
+              <Skeleton className="h-9 w-full" />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t('deployTarget.noChannels')} <NoChannelsLink />
+              </p>
+            )}
             <ModalFooter>
               <Button
                 type="button"

@@ -39,8 +39,8 @@ func runDomainsWWWPlan(prog string, args []string, stdout, stderr io.Writer, loo
 		if plan.Redirect != nil {
 			_, _ = fmt.Fprintf(stdout, "redirect: %s -> %s (308)\n", plan.Redirect.From, plan.Redirect.To)
 		}
-		_, _ = fmt.Fprintf(stdout, "www attached to app: %s\n", wwwYesNo(plan.WWWAttached))
-		_, _ = fmt.Fprintf(stdout, "www DNS points here: %s\n", wwwYesNo(plan.WWWPointsHere))
+		_, _ = fmt.Fprintf(stdout, "www attached to app: %s\n", yesNoWord(plan.WWWAttached))
+		_, _ = fmt.Fprintf(stdout, "www DNS points here: %s\n", yesNoWord(plan.WWWPointsHere))
 		if !plan.WWWAttached {
 			_, _ = fmt.Fprintf(stdout, "next: %s domains www-apply %s %s --attach --yes\n", prog, rest[0], rest[1])
 		}
@@ -48,13 +48,6 @@ func runDomainsWWWPlan(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintf(stdout, "note: %s\n", plan.Message)
 		}
 	})
-}
-
-func wwwYesNo(b bool) string {
-	if b {
-		return "yes"
-	}
-	return "no"
 }
 
 func domainsWWWPlanUsage(prog string) string {

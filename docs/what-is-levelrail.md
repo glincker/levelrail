@@ -32,7 +32,7 @@ On your own servers or cloud accounts this usually means gluing together ten too
     740+ catalog entries you install with one command or one click.
   </Card>
   <Card title="Databases" icon="/assets/icons/shield-check.svg" href="/managed-databases">
-    15 engines with scheduled backups and restore checks.
+    16 engines with scheduled backups and restore checks.
   </Card>
   <Card title="Preview environments" icon="/assets/icons/cloud-arrow-up.svg" href="/preview-environments">
     A copy of an app per pull request, with its own URL and automatic teardown.

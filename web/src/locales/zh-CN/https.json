@@ -585,5 +585,16 @@
     "noServer": "已连接的云账户中没有使用此地址的服务器。",
     "noFirewall": "此服务器没有云防火墙。请检查服务器自身的防火墙。",
     "unread": "无法读取：{{providers}}"
+  },
+  "upstream": {
+    "title": "与应用的连接",
+    "h2c": "使用无 TLS 的 HTTP/2 (h2c)",
+    "h2cHelp": "适用于应用内的 gRPC 及其他 HTTP/2 服务器。此模式下不支持 WebSocket 升级。",
+    "maxInFlight": "每个副本的并发请求数",
+    "noCap": "不限制",
+    "maxHelp": "当所有副本都达到上限时，访问者会收到 503。",
+    "invalid": "请输入整数，0 或留空表示不限制。",
+    "save": "保存",
+    "saved": "已保存"
   }
 }

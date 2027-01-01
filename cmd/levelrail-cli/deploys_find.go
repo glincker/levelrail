@@ -58,7 +58,7 @@ func printDeployFind(out io.Writer, res apiclient.DeployFindResult) {
 		for _, p := range e.PromoteTo {
 			targets = append(targets, p.Environment+" ("+p.App+")")
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.App, dashIfEmpty(e.Environment), e.State, liveSHA, dashIfEmpty(strings.Join(targets, ", ")))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.App, orDash(e.Environment), e.State, liveSHA, orDash(strings.Join(targets, ", ")))
 	}
 	_ = tw.Flush()
 }

@@ -56,7 +56,10 @@
     "title": "O mueve algo que ya tienes",
     "move": "Mover aquí",
     "moveLabel": "Mover {{name}} aquí",
-    "kind": { "app": "App", "database": "Base de datos" }
+    "kind": {
+      "app": "App",
+      "database": "Base de datos"
+    }
   },
   "deleteImpact": {
     "description": "Las apps y bases de datos siguen funcionando sin proyecto. Los ajustes siguientes se eliminan con el proyecto. No se puede deshacer desde aquí.",

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -60,10 +61,7 @@ func runStreamed(session *ssh.Session, cmd string, onLine func(string)) (string,
 	var wg sync.WaitGroup
 	scan := func(r io.Reader) {
 		defer wg.Done()
-		sc := bufio.NewScanner(r)
-		sc.Buffer(make([]byte, 64*1024), 1024*1024)
-		for sc.Scan() {
-			line := sc.Text()
+		readLines(r, maxOutputLine, func(line string) {
 			mu.Lock()
 			out.WriteString(line)
 			out.WriteByte('\n')
@@ -71,7 +69,7 @@ func runStreamed(session *ssh.Session, cmd string, onLine func(string)) (string,
 			if onLine != nil {
 				onLine(line)
 			}
-		}
+		})
 	}
 	wg.Add(2)
 	go scan(stdout)
@@ -89,6 +87,33 @@ func runStreamed(session *ssh.Session, cmd string, onLine func(string)) (string,
 		return full, fmt.Errorf("%w (output: %s)", waitErr, lastLines(full, 10))
 	}
 	return full, nil
+}
+
+const maxOutputLine = 1024 * 1024
+
+// readLines calls fn per line, cutting a line at limit bytes. It reads to the
+// end so an over-long line never leaves the remote command blocked on a full pipe.
+func readLines(r io.Reader, limit int, fn func(string)) {
+	br := bufio.NewReaderSize(r, 64*1024)
+	var line []byte
+	for {
+		chunk, err := br.ReadSlice('\n')
+		full := errors.Is(err, bufio.ErrBufferFull)
+		if err == nil {
+			chunk = chunk[:len(chunk)-1]
+		}
+		line = append(line, chunk[:min(len(chunk), limit-len(line))]...)
+		if full {
+			continue
+		}
+		if err == nil || len(line) > 0 {
+			fn(strings.TrimSuffix(string(line), "\r"))
+			line = line[:0]
+		}
+		if err != nil {
+			return
+		}
+	}
 }
 
 // writeRemoteFile writes content to path on the remote host with mode,

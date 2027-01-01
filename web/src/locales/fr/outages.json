@@ -15,5 +15,8 @@
     "reboot": "Le serveur a redémarré",
     "restart": "Levelrail était arrêté",
     "uplink": "La connexion internet était coupée"
-  }
+  },
+  "restart": "Redémarrer",
+  "restartApp": "Redémarrer {{name}}",
+  "appsUnknown": "La liste des applications est illisible, on ignore donc si toutes sont revenues."
 }

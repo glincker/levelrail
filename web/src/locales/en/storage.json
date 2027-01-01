@@ -137,7 +137,9 @@
     "starting": "Starting...",
     "dumpNow": "Dump now",
     "recent": "Recent archive runs",
-    "none": "No archive runs yet."
+    "none": "No archive runs yet.",
+    "showAll": "Show all ({{n}})",
+    "showFewer": "Show fewer"
   },
   "archivePolicy": {
     "saved": "Log archive policy saved.",

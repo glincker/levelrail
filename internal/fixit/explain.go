@@ -129,6 +129,8 @@ func buildExplainTable() map[string]Explanation {
 			nextFixButton+"It shows the size and undo steps, then creates the swapfile.", "host.swap.create", KindAuto),
 		ex("low_memory_host", "This host has little memory and the low memory profile is not on.", "Idle apps and builds can crowd out the control plane.",
 			"Set the profile to minimal and keep builds at one at a time, add swap if the host has none, then press Re-check.", "", KindManual),
+		ex("old_platform", "A Coolify left over from a migration is still running on this server.", "It holds memory your apps could use.",
+			"After every app has moved and is verified, follow the Retire Coolify step of the exit report, then press Re-check.", "", KindManual),
 		ex("build_memory", "The host has less memory than a typical web build needs.", "Builds may fail with out-of-memory errors.",
 			"Add swap or memory, or build on a bigger node. Open Settings, then Builds, to pick the build node.", "", KindGuided),
 		ex("build_runners_leftover", "The elastic runner module is off but runner servers are still recorded.", "A leftover runner server keeps billing until it is removed.",

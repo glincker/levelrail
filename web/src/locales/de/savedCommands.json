@@ -19,5 +19,9 @@
   "role": {
     "root": "Benötigt Vollzugriff",
     "deploy": "Benötigt Deploy-Recht"
-  }
+  },
+  "copy": "Befehl {{name}} kopieren",
+  "duplicate": "Duplizieren",
+  "duplicateName": "{{name}} duplizieren",
+  "removed": "{{name}} entfernt"
 }

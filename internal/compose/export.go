@@ -69,7 +69,7 @@ func exportNetworks(services []store.DesiredService) map[string]map[string]any {
 }
 
 func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[string]any {
-	body := map[string]any{"image": d.Image}
+	body := map[string]any{"image": strings.ReplaceAll(d.Image, "$", "$$")}
 	if d.Port > 0 {
 		body["ports"] = []string{strconv.Itoa(d.Port)}
 	}
@@ -77,7 +77,7 @@ func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[s
 		body["environment"] = env
 	}
 	if len(d.Labels) > 0 {
-		body["labels"] = d.Labels
+		body["labels"] = escapeValues(d.Labels)
 	}
 	if len(d.Command) > 0 {
 		body["command"] = escapeEntries(d.Command)
@@ -200,6 +200,15 @@ func exportGPUDevice(g store.ServiceGPU) map[string]any {
 		dev["count"] = "all"
 	}
 	return dev
+}
+
+// escapeValues re-applies the "$$" escape so exported labels import unchanged.
+func escapeValues(in map[string]string) map[string]string {
+	out := make(map[string]string, len(in))
+	for k, v := range in {
+		out[k] = strings.ReplaceAll(v, "$", "$$")
+	}
+	return out
 }
 
 // escapeEntries re-applies Compose's "$$" escape so an exported argv resolves

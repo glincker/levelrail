@@ -166,6 +166,8 @@ refused once this is on.
 levelrail-cli databases users list <database>
 levelrail-cli databases users create <database> <name> --preset read_only --expires-in-days 30
 levelrail-cli databases users rotate|disable|enable|delete <database> <name>
+levelrail-cli databases users app-login-create <database> <name>   # new database and owner, password shown once
+levelrail-cli databases users app-login-delete <database> <name> --confirm <name>   # drops its data
 levelrail-cli databases rotate-password <database> --dry-run
 levelrail-cli databases rotate-password <database>
 levelrail-cli databases rotate-password <database> --link-copies

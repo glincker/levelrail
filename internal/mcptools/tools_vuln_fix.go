@@ -26,7 +26,7 @@ func registerVulnFixTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 7a74bce32422
 	addTool(server, &mcp.Tool{
 		Name:        "list_vulnerability_fixes",
-		Description: "Vulnerable direct dependencies (npm, pip, Go) of an app and the one line manifest change that fixes each.",
+		Description: "An app's vulnerable direct npm, pip or Go dependencies and the manifest fix.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listVulnFixesInput) (*mcp.CallToolResult, apiclient.VulnFixes, error) {
 		out, err := client.GetVulnFixes(ctx, in.App, in.DeploymentID)
 		if err != nil {

@@ -270,16 +270,16 @@ func wrapDeploy(name string, d apiclient.DeployAttemptResource) (string, string,
 // readDeployByID scans a bounded number of apps because the API has no
 // deploy lookup that does not name the app.
 func readDeployByID(ctx context.Context, client *apiclient.Client, id string) (string, string, error) {
+	// "latest" is an alias on the by-app route, not a deploy id.
+	if id == "latest" {
+		return "", "", errResourceNotFound
+	}
 	apps, err := client.ListApps(ctx)
 	if err != nil {
 		return "", "", fmt.Errorf("list apps: %w", err)
 	}
 	if len(apps) > maxDeployLookupApps {
 		apps = apps[:maxDeployLookupApps]
-	}
-	// "latest" is an alias on the by-app route, not a deploy id.
-	if id == "latest" {
-		return "", "", errResourceNotFound
 	}
 	for _, a := range apps {
 		// A 404 or an unreadable app just means try the next one.

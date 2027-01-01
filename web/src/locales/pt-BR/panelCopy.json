@@ -6,7 +6,8 @@
     "network": "Rede",
     "disk": "Disco",
     "inOut": "{{rx}} entrada / {{tx}} saída",
-    "readWritten": "{{read}} lido / {{written}} gravado"
+    "readWritten": "{{read}} lido / {{written}} gravado",
+    "database": "Banco de dados"
   },
   "stage": {
     "title": "Navegação rápida",
@@ -57,7 +58,9 @@
     "delete": "Excluir esta sessão",
     "newChat": "Nova conversa",
     "emptyTitle": "Pergunte sobre sua plataforma",
-    "emptyDescription": "Logs, métricas, histórico de deploys e diagnóstico de reinícios em loop são lidos automaticamente. Tudo que altera o estado (deploy, rollback, reinício) sempre espera sua aprovação."
+    "emptyDescription": "Logs, métricas, histórico de deploys e diagnóstico de reinícios em loop são lidos automaticamente. Tudo que altera o estado (deploy, rollback, reinício) sempre espera sua aprovação.",
+    "deleteTitle": "Excluir esta conversa?",
+    "deleteBody": "A conversa inteira é removida. Isso não pode ser desfeito."
   },
   "env": {
     "notFound": "Ambiente não encontrado no projeto “{{name}}”.",

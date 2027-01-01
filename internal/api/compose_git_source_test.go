@@ -617,7 +617,7 @@ func (failingGroups) ListServicesByApp(context.Context, string) ([]store.Desired
 	return nil, errors.New("list unavailable")
 }
 
-func TestComposeMemberFreezeFailsClosedOnlyForCompose(t *testing.T) {
+func TestComposeMemberFreezeFailsClosed(t *testing.T) {
 	rt, db, cookie, _, _ := newComposeGitRouter(t)
 	ctx := context.Background()
 	connectStack(t, rt, db, cookie)
@@ -635,8 +635,8 @@ func TestComposeMemberFreezeFailsClosedOnlyForCompose(t *testing.T) {
 	if st := rt.composeMemberFreeze(ctx, "stack", deploy.FreezeStatus{}); !st.Frozen {
 		t.Fatal("unreadable members of a compose app did not hold")
 	}
-	if st := rt.composeMemberFreeze(ctx, "web", deploy.FreezeStatus{}); st.Frozen {
-		t.Fatal("a single-service app was held by a members list error")
+	if st := rt.composeMemberFreeze(ctx, "web", deploy.FreezeStatus{}); !st.Frozen {
+		t.Fatal("unreadable members of a single-service app did not hold")
 	}
 }
 

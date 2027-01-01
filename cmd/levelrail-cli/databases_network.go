@@ -80,12 +80,12 @@ func printDatabaseNetwork(out io.Writer, n apiclient.DatabaseNetwork) {
 	if n.Published != nil {
 		_, _ = fmt.Fprintf(out, "published: host port %d, bind %s, %s\n", n.Published.HostPort, strings.Join(n.Published.Bind, ","), n.Published.Class)
 	}
-	_, _ = fmt.Fprintf(out, "scope: %s    tls required: %v (server: %s)\n", n.Scope.Current, n.TLS.Required, dashIfEmpty(n.TLS.State))
+	_, _ = fmt.Fprintf(out, "scope: %s    tls required: %v (server: %s)\n", n.Scope.Current, n.TLS.Required, orDash(n.TLS.State))
 	if len(n.Clients) > 0 {
 		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "\nAPP\tVIA\tPROJECT\tENVIRONMENT\tIN SCOPE")
 		for _, cl := range n.Clients {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%v\n", cl.App, cl.Via, dashIfEmpty(cl.ProjectName), dashIfEmpty(cl.Environment), cl.InScope)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%v\n", cl.App, cl.Via, orDash(cl.ProjectName), orDash(cl.Environment), cl.InScope)
 		}
 		_ = tw.Flush()
 	}

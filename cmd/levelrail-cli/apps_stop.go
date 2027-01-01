@@ -3,8 +3,9 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/glincker/levelrail/internal/apiclient"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Stop only sets a suspended flag; the reconciler stops the container on its next pass.

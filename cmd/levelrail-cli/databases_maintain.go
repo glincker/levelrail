@@ -12,6 +12,9 @@ import (
 
 const maintainPollInterval = 2 * time.Second
 
+// maintainWaitTimeout is how long databases maintain follows a run.
+const maintainWaitTimeout = time.Hour
+
 func splitTableName(s string) (schema, table string) {
 	// ref: e029a61cff2d
 	if schema, table, ok := strings.Cut(s, "."); ok {
@@ -21,7 +24,8 @@ func splitTableName(s string) (schema, table string) {
 }
 
 // waitMaintenance polls until the run leaves the running state.
-func waitMaintenance(ctx context.Context, client *apiclient.Client, db, id string, progress io.Writer) (apiclient.MaintenanceRun, error) {
+func waitMaintenance(ctx context.Context, client *apiclient.Client, db, id string, progress io.Writer, timeout time.Duration) (apiclient.MaintenanceRun, error) {
+	deadline := time.Now().Add(timeout)
 	for {
 		list, err := client.ListDatabaseMaintenance(ctx, db)
 		if err != nil {
@@ -43,6 +47,9 @@ func waitMaintenance(ctx context.Context, client *apiclient.Client, db, id strin
 		if !found {
 			return apiclient.MaintenanceRun{}, fmt.Errorf("maintenance run %q is no longer listed", id)
 		}
+		if time.Now().After(deadline) {
+			return apiclient.MaintenanceRun{}, fmt.Errorf("maintenance run %q is still running after %s; it keeps running, check it with: %s databases maintain %s", id, timeout, cliProg, shellWord(db))
+		}
 		time.Sleep(maintainPollInterval)
 	}
 }
@@ -54,6 +61,7 @@ func runDatabasesMaintain(prog string, args []string, stdout, stderr io.Writer, 
 	confirm := fs.String("confirm", "", "the table name, required for vacuum_full")
 	cancel := fs.String("cancel", "", "cancel the run with this id")
 	noWait := fs.Bool("no-wait", false, "start and return without waiting")
+	timeout := fs.Duration("timeout", maintainWaitTimeout, "stop waiting after this long; the run keeps going")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -101,7 +109,7 @@ func runDatabasesMaintain(prog string, args []string, stdout, stderr io.Writer, 
 		return fail(fmt.Errorf("start maintenance on %q: %w", db, err))
 	}
 	if !*noWait {
-		if run, err = waitMaintenance(ctx, client, db, run.ID, stderr); err != nil {
+		if run, err = waitMaintenance(ctx, client, db, run.ID, stderr, *timeout); err != nil {
 			return fail(err)
 		}
 	}

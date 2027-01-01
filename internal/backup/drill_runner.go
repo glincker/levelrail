@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"database/sql"
@@ -98,12 +99,7 @@ func (r *DrillRunner) now() time.Time {
 	return time.Now()
 }
 
-func (r *DrillRunner) log() *slog.Logger {
-	if r.Logger != nil {
-		return r.Logger
-	}
-	return slog.Default()
-}
+func (r *DrillRunner) log() *slog.Logger { return cmp.Or(r.Logger, slog.Default()) }
 
 // Drill admission errors.
 var (
@@ -215,14 +211,20 @@ func (r *DrillRunner) runReserved(ctx context.Context, drillID, backupHistoryID,
 
 	runCtx, cancel := context.WithTimeout(drillCtx, r.timeout())
 	// A restore command keeps running after its context ends, so take its container away to end it.
-	stopSweep := context.AfterFunc(runCtx, func() { r.sweepDrill(context.WithoutCancel(ctx), drillID) })
+	stopSweep := context.AfterFunc(runCtx, func() {
+		sweepCtx, cancel := docker.DetachedContext(ctx)
+		defer cancel()
+		r.sweepDrill(sweepCtx, drillID)
+	})
 	runErr := r.execute(runCtx, &d, bh)
 	stopSweep()
 	if runErr != nil && runCtx.Err() != nil {
 		if errors.Is(runCtx.Err(), context.DeadlineExceeded) {
 			runErr = fmt.Errorf("drill stopped after %s: %w", r.timeout(), runCtx.Err())
 		}
-		r.sweepDrill(context.WithoutCancel(ctx), drillID)
+		sweepCtx, cancelSweep := docker.DetachedContext(ctx)
+		defer cancelSweep()
+		r.sweepDrill(sweepCtx, drillID)
 	}
 	cancel()
 	runErr = canceler.settle(ctx, r.Store, r.now(), runErr)
@@ -370,7 +372,9 @@ func (r *DrillRunner) drillVolume(ctx context.Context, d *store.BackupDrill, des
 		return fmt.Errorf("create scratch volume: %w", err)
 	}
 	defer func() {
-		if rerr := r.Remover.RemoveVolume(context.WithoutCancel(ctx), scratch); rerr != nil {
+		rmCtx, cancel := docker.DetachedContext(ctx)
+		defer cancel()
+		if rerr := r.Remover.RemoveVolume(rmCtx, scratch); rerr != nil {
 			r.log().Error("backup: remove drill scratch volume failed", slog.String("volume", scratch), slog.String("error", rerr.Error()))
 			if err == nil {
 				err = fmt.Errorf("drill passed but scratch volume %q could not be removed: %w", scratch, rerr)
@@ -557,7 +561,9 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 		return fmt.Errorf("create scratch %s container: %w", engine, err)
 	}
 	defer func() {
-		if rerr := removeScratch(context.WithoutCancel(ctx), r.Runtime, id); rerr != nil && err == nil {
+		rmCtx, cancel := docker.DetachedContext(ctx)
+		defer cancel()
+		if rerr := removeScratch(rmCtx, r.Runtime, id); rerr != nil && err == nil {
 			err = fmt.Errorf("drill passed but scratch container %q could not be removed: %w", name, rerr)
 		}
 	}()

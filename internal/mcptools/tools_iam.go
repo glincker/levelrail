@@ -11,7 +11,7 @@ import (
 func registerIAMTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_iam_policies",
-		Description: "List IAM policies: resource-scoped Allow/Deny documents attachable to a user or token, on top of its flat abilities.",
+		Description: "IAM policies: scoped Allow/Deny documents for users or tokens.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.PolicyResource, error) {
 		policies, err := client.ListPolicies(ctx)
 		if err != nil {
@@ -44,7 +44,7 @@ func registerIAMTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "simulate_iam_access",
-		Description: "Can a user or token do an ability on a resource (write on app:web)? Allow or deny with the deciding and matching statements.",
+		Description: "Can a user or token do an ability on a resource (write on app:web)? Shows the deciding statements.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in simulateIAMInput) (*mcp.CallToolResult, apiclient.IAMSimulation, error) {
 		sim, err := client.SimulateIAM(ctx, in.PrincipalType, in.PrincipalID, in.Action, in.Resource)
 		if err != nil {
@@ -66,7 +66,7 @@ func registerIAMTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "analyze_iam_policies",
-		Description: "Run static checks over IAM policies, attachments and tokens: a score and findings with severity and a one line fix.",
+		Description: "Lint IAM policies, attachments and tokens: score, findings and fixes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.IAMAnalysis, error) {
 		res, err := client.AnalyzeIAM(ctx)
 		if err != nil {
@@ -103,6 +103,6 @@ type principalInput struct {
 type simulateIAMInput struct {
 	PrincipalType string `json:"principal_type" jsonschema:"user or token"`
 	PrincipalID   string `json:"principal_id" jsonschema:"the user or token id"`
-	Action        string `json:"action" jsonschema:"ability to test: read, read:sensitive, write, write:sensitive, deploy or root"`
+	Action        string `json:"action" jsonschema:"read, read:sensitive, write, write:sensitive, deploy or root"`
 	Resource      string `json:"resource" jsonschema:"resource identifier such as app:web or database:main"`
 }

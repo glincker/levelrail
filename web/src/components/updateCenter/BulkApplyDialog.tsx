@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { ApiError } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 import {
   fetchUpdateCenter,
   updateCenterKey,
@@ -39,25 +40,12 @@ interface Row {
 
 type Outcome = Pick<Row, 'status' | 'message'>
 
-async function call<T>(url: string, body?: unknown): Promise<T> {
-  const res = await fetch(
-    url,
-    body === undefined
-      ? undefined
-      : {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
-  )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
+const call = <T,>(url: string, body?: unknown) =>
+  apiRequest<T>(url, {
+    method: body === undefined ? undefined : 'POST',
+    body,
+    fallbackMessage: 'request failed',
+  })
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, POLL_MS))
 

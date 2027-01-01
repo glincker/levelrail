@@ -1,5 +1,6 @@
 {
   "connect": {
+    "planFailed": "No se pudo comprobar qué cambia",
     "title": "Conectar origen Git",
     "intro": "Vincula un repositorio a esta app sin recrearla. Elige un repositorio de un proveedor o pega una URL pública, revisa el build y vincúlalo o despliega al momento.",
     "planTitle": "Qué cambia",
@@ -62,7 +63,8 @@
     "rowsMissingName_other": "A las filas {{rows}} les falta el nombre del servicio.",
     "disconnectTitle": "¿Desconectar el origen Git?",
     "disconnectBody": "Se eliminan el token guardado, el secreto del webhook y los ajustes del origen de {{app}}, y los push dejan de desplegar.",
-    "disconnectConfirm": "Desconectar origen"
+    "disconnectConfirm": "Desconectar origen",
+    "disconnectRemoveWebhook": "Quitar también el webhook en el proveedor Git"
   },
   "triggers": {
     "push": {
@@ -385,7 +387,6 @@
     "payloadEmpty": "(vacío)",
     "rejectedHint": "La firma no coincide, así que no se ejecutó nada. Rota el secreto del webhook arriba y pega el nuevo en tu servidor Git.",
     "fixAtProvider": "Abrir allí",
-    "showMore": "Mostrar anteriores",
     "testHint": "Para probar o reenviar, abra los ajustes de webhooks del proveedor. Con una conexión de GitHub App, las entregas están en GitHub, en los ajustes Advanced de la GitHub App.",
     "outcome": {
       "started": "Despliegue iniciado",
@@ -410,7 +411,8 @@
     "stripLabel": "Resultados recientes, del más antiguo al más nuevo",
     "stripSummary": "Fallidas: {{failed}} de {{total}}, de la más antigua a la más nueva",
     "stripOk": "Correcta, {{time}}",
-    "stripFailed": "Fallida, {{time}}"
+    "stripFailed": "Fallida, {{time}}",
+    "loadOlder": "Cargar anteriores"
   },
   "testGate": {
     "action": "Ejecutar pruebas antes de desplegar",

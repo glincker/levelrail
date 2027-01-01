@@ -71,7 +71,7 @@ func (c *Controller) provisionCerts(ctx context.Context, dbName, engine, version
 		return fmt.Errorf("database/%s: provision tls certs: %w", dbName, err)
 	}
 	defer func() {
-		_ = c.runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), c.runtime, id)
 	}()
 
 	archive, err := tlsTarArchive(material, tlsOwner(engine, version))
@@ -107,7 +107,7 @@ func createCertsHelper(ctx context.Context, rt docker.Runtime, volName string, c
 		return "", fmt.Errorf("create certs helper container: %w", err)
 	}
 	if err := rt.Start(ctx, id); err != nil {
-		_ = rt.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), rt, id)
 		return "", fmt.Errorf("start certs helper container: %w", err)
 	}
 	return id, nil

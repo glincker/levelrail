@@ -1,8 +1,6 @@
 # Levelrail
 
-Stable, powerful, lightweight, self-hosted deployment platform. Star it on GitHub: https://github.com/glincker/levelrail
-
-> Open source, self-hosted, lightweight deployment platform (the control plane idles at 348 MiB of RAM, v2.1.4 pre-release build measured 2026-12-28 on a 2 vCPU x86 VPS, starts from 1 vCPU and 1 GB RAM, one Go binary) and an alternative to Coolify, Dokku, Dokploy, CapRover, Kamal, Heroku, Vercel, Netlify and Railway. Push to git and get a running app with HTTPS, logs, traces, metrics, previews and one-click rollback on your own Linux servers. Single Go binary, Docker runtime, built-in observability, scale to zero. Apache 2.0.
+> Levelrail is an open source (Apache 2.0) self-hosted PaaS: a deployment platform for your own Linux servers, and an alternative to Vercel, Heroku, Netlify, Coolify, Dokploy, CapRover, Dokku, Kamal and Railway. The control plane idles at about 288 MiB of RAM (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on), starts from 1 vCPU and 1 GB RAM and is one Go binary. Push to git and get a running app with HTTPS, logs, traces, metrics, previews and one-click rollback on your own Linux servers. Single Go binary, Docker runtime, built-in observability, scale to zero. Apache 2.0.
 
 ## Start here
 

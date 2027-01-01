@@ -125,6 +125,8 @@
     "lastSwept": "上次运行 {{when}}"
   },
   "expiry": {
+    "lastRan": "上次运行 {{when}}",
+    "lastError": "上次运行失败：{{error}}",
     "title": "过期规则",
     "hint": "规则在下一次定时执行时生效。保存前请先预览。",
     "prefix": "文件夹前缀",

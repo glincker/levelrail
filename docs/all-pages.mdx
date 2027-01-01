@@ -610,12 +610,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
-- [Security runtime settings](/runtime-settings-security): The 326 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+- [Security runtime settings](/runtime-settings-security): The 330 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 - [Networking runtime settings](/runtime-settings-networking): The 303 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 719 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 625 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 170 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
-- [Experimental runtime settings](/runtime-settings-experimental): The 95 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 720 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 628 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 171 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Experimental runtime settings](/runtime-settings-experimental): The 105 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [Client compatibility](/client-compatibility): How a client learns what a Levelrail server supports, which client versions a server accepts, and what an app sees when it is too old.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
@@ -653,7 +653,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Install on an internal network](/internal-network-install): Run Levelrail on hosts with no public internet access: internal DNS, your own root CA, a registry mirror, git servers on your LAN, and what works today for Kubernetes.
 - [Docker access and the API guard](/docker-access): Every Docker Engine API call Levelrail makes, why it needs it, and the guard that refuses everything else, including privileged containers and host mounts.
 - [Levelrail vs other platforms: Coolify, Dokploy, Vercel, Heroku, Kubernetes and more](/compared-with-other-approaches): Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and where each one fits.
-- [vs Coolify, Dokploy, CapRover, Dokku, and Kamal](/comparison): Comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, design differences and what ships without a paywall.
+- [Levelrail vs Coolify, Dokploy, CapRover, Dokku and Kamal](/comparison): Comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, design differences and what ships without a paywall.
 - [Who Levelrail is for](/use-cases): Check whether Levelrail fits you: three audiences (solo developers, small agencies, teams moving platforms), the features that fit each and what to verify first.
 - [White-labeling](/white-labeling): How the brand layer works, which names and prefixes it drives, the brand.yaml fields and APP_BRAND_* overrides, and what a fork must still change by hand.
 - [glinr-bot](/glinr-bot): How the repo's GitHub App bot evaluates pull requests against a policy file, comments its reasoning and, in enforce mode, approves and arms auto-merge.
@@ -666,13 +666,13 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 ### Compare and choose
 
-- [Self-hosted PaaS guide: what to look for and how Levelrail fits](/self-hosted-paas): A practical guide to choosing a self-hosted PaaS: how it manages servers, deploys, rolls back, observes, secures and costs.
-- [Coolify alternative: a self-hosted deploy platform](/coolify-alternative): Levelrail is an open source Coolify alternative: Docker Engine API instead of SSH, built-in metrics and logs, one-click rollback, read-only importer.
+- [Open source self-hosted PaaS: how to choose one](/self-hosted-paas): A practical guide to choosing a self-hosted PaaS: how it manages servers, deploys, rolls back, observes, secures and costs.
+- [Open source Coolify alternative, self-hosted](/coolify-alternative): Levelrail is an open source Coolify alternative: Docker Engine API instead of SSH, built-in metrics and logs, one-click rollback, read-only importer.
 - [Dokploy alternative: self-hosted deploys without Docker Swarm](/dokploy-alternative): Levelrail is an open source Dokploy alternative that skips Docker Swarm: an agent on each node and a reconciler over the Docker Engine API.
 - [CapRover alternative: self-hosted deploys without Docker Swarm](/caprover-alternative): Levelrail is an open source CapRover alternative: plain Docker instead of Swarm, an agent per node, built-in metrics and logs, one-click rollback.
 - [Dokku alternative: a dashboard, deploy history and multi-server](/dokku-alternative): Levelrail is an open source Dokku alternative that adds a dashboard, deploy history with rollback, and built-in metrics and logs.
 - [Kamal alternative with a dashboard, history and built-in observability](/kamal-alternative): Levelrail is an open source Kamal alternative: readiness-gated rollouts plus a control plane, dashboard, deploy history and built-in metrics.
-- [Self-hosted Heroku alternative: push-to-deploy on your own servers](/heroku-alternative): Levelrail is an open source Heroku alternative for your own Linux servers: push to deploy from git, managed Postgres and Redis, TLS, logs and rollback.
+- [Open source Heroku alternative, self-hosted](/heroku-alternative): Levelrail is an open source Heroku alternative for your own Linux servers: push to deploy from git, managed Postgres and Redis, TLS, logs and rollback.
 - [Self-hosted Railway alternative with built-in observability](/railway-alternative): Levelrail is an open source Railway alternative you run on your own servers: push-to-deploy from your git host, managed databases, domains with TLS.
 - [Self-hosted Vercel alternative for Next.js and Docker apps](/vercel-alternative): Levelrail is an open source, self-hosted alternative to Vercel's Git deploys: webhook push-to-deploy, TLS and preview environments per pull request.
 - [Self-hosted Netlify alternative for static sites and Docker apps](/netlify-alternative): Levelrail is an open source, self-hosted Netlify alternative for static sites: build from git, _redirects and _headers, branch deploys and forms.

@@ -18,7 +18,7 @@ func registerPreviewResetTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 081056d305ec
 	addTool(server, &mcp.Tool{
 		Name:        "reset_preview_data",
-		Description: "Delete a preview's own databases and redeploy so they are seeded again. Never touches production data.",
+		Description: "Reset and reseed a preview's own databases. Never touches production.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in resetPreviewDataInput) (*mcp.CallToolResult, apiclient.PreviewEnvironmentResource, error) {
 		out, err := client.ResetPreviewData(ctx, in.Name, in.PR, in.Confirm)
 		if err != nil {

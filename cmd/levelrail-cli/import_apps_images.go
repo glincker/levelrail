@@ -127,11 +127,7 @@ func imageProgressLine(v apiclient.AppImportImages) string {
 
 func printAppImportImages(stdout, stderr io.Writer, jsonOut bool, v apiclient.AppImportImages, title string) int {
 	if jsonOut {
-		if err := writeJSONValue(stdout, v); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitNetwork
-		}
-		return exitOK
+		return printJSONOrFail(stdout, stderr, v)
 	}
 	src := v.Source
 	if src == "" {

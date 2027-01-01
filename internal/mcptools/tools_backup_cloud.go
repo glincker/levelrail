@@ -11,7 +11,7 @@ import (
 
 type connectCloudBackupInput struct {
 	Session  string `json:"session,omitempty" jsonschema:"finish a started sign-in; omit to start one"`
-	Provider string `json:"provider,omitempty" jsonschema:"onedrive; gdrive and dropbox need a client secret, use the dashboard or CLI"`
+	Provider string `json:"provider,omitempty" jsonschema:"onedrive; others via dashboard or CLI"`
 	Name     string `json:"name,omitempty" jsonschema:"target name"`
 	Folder   string `json:"folder,omitempty"`
 	ClientID string `json:"client_id,omitempty" jsonschema:"client id of your own OAuth app"`

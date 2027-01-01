@@ -299,7 +299,14 @@
     "cleared": "已解除",
     "lasted": "持续 {{time}}",
     "silencedBy": "由 {{who}} 静音",
-    "sendFailed": "消息未送达：{{error}}"
+    "sendFailed": "消息未送达：{{error}}",
+    "loadMore": "加载更多",
+    "csv": {
+      "title": "标题",
+      "opened": "开启时间",
+      "cleared": "解除时间",
+      "silencedBy": "静音人"
+    }
   },
   "delivery": {
     "title": "服务器警告",

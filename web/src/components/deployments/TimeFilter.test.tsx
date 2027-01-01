@@ -31,3 +31,28 @@ describe('time presets', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })
+
+describe('filter menu keyboard use', () => {
+  it('moves with arrows and keeps focus across drill in and back', async () => {
+    render(
+      <AddFilterMenu
+        filters={EMPTY_FILTERS}
+        facets={{ app: [], environment: [], branch: [], author: [] }}
+        open
+        onOpenChange={vi.fn()}
+        onToggle={vi.fn()}
+        onSince={vi.fn()}
+      />,
+      { wrapper: AllI18n },
+    )
+    const first = (await screen.findAllByRole('menuitem'))[0] as HTMLElement
+    first.focus()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    const status = screen.getAllByRole('menuitem')[2] as HTMLElement
+    expect(status).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).not.toBe(document.body)
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getAllByRole('menuitem')[2]).toHaveFocus()
+  })
+})

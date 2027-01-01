@@ -277,12 +277,8 @@ func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request
 		if !unchanged {
 			changed = append(changed, res.Key)
 		}
-		if err := rt.secrets.SetValueGuarded(ctx, store.EnvironmentEnvSecretsKey(targetID), res.Key, value, true); err != nil {
+		if err := rt.saveSharedSecret(ctx, scope, targetID, res.Key, value); err != nil {
 			rt.internalError(w, "api: copy environment env: write target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
-			return nil, changed, false
-		}
-		if err := rt.environments.SetEnvironmentSecretEnvVar(ctx, targetID, res.Key); err != nil {
-			rt.internalError(w, "api: copy environment env: mark target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
 			return nil, changed, false
 		}
 	}

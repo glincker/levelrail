@@ -90,6 +90,7 @@
     "unknown": "Impossible de vérifier qui recevra un e-mail."
   },
   "incidents": {
+    "spansPages": "Ces composants sont sur des pages de statut différentes. Le titre et les messages apparaîtront sur chacune de ces pages.",
     "past": "Annonces passées ({{total}})",
     "window": "Créneau : {{start}} au {{end}}",
     "affectedList": "Concernés : {{names}}",
@@ -189,9 +190,15 @@
     "confirmed": "Confirmé",
     "confirmTitle": "Retirer {{email}} ?",
     "confirmBody": "Cette adresse ne recevra plus d’e-mails d’incident.",
-    "confirmAction": "Retirer"
+    "confirmAction": "Retirer",
+    "exportShown": "Exporter la sélection affichée",
+    "email": "E-mail",
+    "status": "Statut"
   },
   "webhooks": {
+    "page": "Page de statut",
+    "mainPage": "Page principale",
+    "onPage": "Page : {{title}}",
     "active": "Actif",
     "add": "Ajouter un webhook",
     "allEvents": "Tous les événements",
@@ -419,5 +426,36 @@
     "deleteWarn": "Les annonces publiées restent inchangées.",
     "status": "Statut d'ouverture : {{status}}",
     "empty": "Remplissez le formulaire, nommez-le puis enregistrez-le pour le réutiliser."
+  },
+  "password": {
+    "label": "Mot de passe de la page",
+    "on": "Les visiteurs doivent saisir un mot de passe. Saisissez-en un nouveau pour le changer.",
+    "off": "Toute personne disposant du lien peut lire la page. De 8 à 72 caractères.",
+    "set": "Définir le mot de passe",
+    "remove": "Supprimer le mot de passe",
+    "saved": "Mot de passe enregistré.",
+    "removed": "Mot de passe supprimé.",
+    "tooLong": "Le mot de passe dépasse 72 octets. Les lettres accentuées et non latines comptent plus d’une fois.",
+    "plainHttp": "Cette page utilise HTTP en clair : le mot de passe peut être lu en route."
+  },
+  "subPages": {
+    "releaseTitle": "Déplacer {{name}} vers la page principale ?",
+    "releaseBody": "Le composant quitte {{title}}. Ses incidents passés deviennent visibles sur la page de statut principale.",
+    "releaseConfirm": "Déplacer vers la page principale",
+    "heading": "Pages de statut supplémentaires",
+    "intro": "Chaque page supplémentaire a sa propre adresse et n'affiche que les composants que vous y déplacez. Elle n'a ni abonnement par e-mail ni domaine personnalisé.",
+    "slug": "Nom dans l'adresse",
+    "slugHint": "Lettres minuscules, chiffres et tirets.",
+    "title": "Titre",
+    "add": "Ajouter la page",
+    "empty": "Aucune page supplémentaire pour le moment.",
+    "published": "Publiée",
+    "components": "Composants de {{title}}",
+    "elsewhere": "sur une autre page",
+    "noComponents": "Ajoutez d'abord des composants.",
+    "delete": "Supprimer {{title}}",
+    "deleteTitle": "Supprimer la page de statut",
+    "deleteBody": "Supprimer {{title}} ? Son adresse publique ne fonctionnera plus.",
+    "deleteBlocked": "Décochez d'abord ses composants pour que leur historique ne passe pas sur la page principale."
   }
 }

@@ -592,5 +592,16 @@
     "noServer": "Nenhuma conta de nuvem conectada tem um servidor com este endereço.",
     "noFirewall": "Este servidor não tem firewall de nuvem. Verifique o firewall do próprio servidor.",
     "unread": "Não foi possível ler: {{providers}}"
+  },
+  "upstream": {
+    "title": "Conexão com o app",
+    "h2c": "Usar HTTP/2 sem TLS (h2c)",
+    "h2cHelp": "Para gRPC e outros servidores HTTP/2 dentro do app. Upgrades de WebSocket não funcionam assim.",
+    "maxInFlight": "Requisições em andamento por réplica",
+    "noCap": "Sem limite",
+    "maxHelp": "Quando todas as réplicas estão no limite, os visitantes recebem um 503.",
+    "invalid": "Digite um número inteiro, 0 ou vazio para não limitar.",
+    "save": "Salvar",
+    "saved": "Salvo"
   }
 }

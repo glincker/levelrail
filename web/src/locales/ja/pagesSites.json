@@ -645,6 +645,7 @@
       "more": "ほか{{count}}件",
       "forms": "フォーム",
       "noForms": "フォームの送信はまだありません。",
+      "formsFailed": "フォームの送信を読み込めませんでした。",
       "addForm": "フォームを追加",
       "submissions": "送信数: {{count}}",
       "routes": "ルートとルール",

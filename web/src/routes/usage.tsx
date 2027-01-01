@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CoinsGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BudgetsPanel } from '../components/usage/BudgetsPanel'
-import { UsageChart } from '../components/usage/UsageChart'
 import { UsageSettingsDialog } from '../components/usage/UsageSettingsDialog'
 import { UsageMovers, UsageSummary } from '../components/usage/UsageSummary'
 import { UsageTable } from '../components/usage/UsageTable'
@@ -17,6 +16,12 @@ import { ApiError } from '../lib/apiError'
 import { parseUsageSearch, USAGE_PERIODS } from '../lib/usagePeriod'
 import { useUsageReport, useUsageSettings } from '../queries/usage'
 import type { UsagePeriod } from '../types/usage'
+
+const UsageChart = lazy(() =>
+  import('../components/usage/UsageChart').then((m) => ({
+    default: m.UsageChart,
+  })),
+)
 
 export const Route = createFileRoute('/usage')({
   validateSearch: parseUsageSearch,
@@ -144,10 +149,21 @@ function UsagePage() {
           {data.unpriced_nodes.length > 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('unpriced', { nodes: data.unpriced_nodes.join(', ') })}
+              {canPrice ? (
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => setPricesOpen(true)}
+                >
+                  {t('settings.open')}
+                </Button>
+              ) : null}
             </p>
           ) : null}
           <UsageSummary report={data} />
-          <UsageChart report={data} />
+          <Suspense fallback={<Skeleton className="h-56 w-full rounded-lg" />}>
+            <UsageChart report={data} />
+          </Suspense>
           <UsageTable report={data} />
           <UsageMovers report={data} />
         </>

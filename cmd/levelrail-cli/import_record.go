@@ -148,11 +148,7 @@ func runImportGap(prog string, args []string, stdout, stderr io.Writer) int {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("gap report: %w", err))
 	}
 	if jsonOut {
-		if err := writeJSONValue(stdout, rep); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitNetwork
-		}
-		return exitOK
+		return printJSONOrFail(stdout, stderr, rep)
 	}
 	_, _ = fmt.Fprint(stdout, rep.Text())
 	return exitOK

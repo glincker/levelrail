@@ -132,6 +132,7 @@
     "source": "Check the source settings",
     "freeSpace": "Free up disk space",
     "snapshotSettings": "Open snapshot settings",
+    "imageSigning": "Review image signing policy",
     "retry": "Retry deploy"
   },
   "fromCache": {

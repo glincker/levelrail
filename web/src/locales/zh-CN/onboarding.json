@@ -466,7 +466,8 @@
   "git": {
     "noDomain": "多数托管服务会在登录后跳转回此服务器，因此需要先设置公共域名。使用令牌则不需要。",
     "toAddress": "设置域名",
-    "needsDomain": "需要先设置公共域名。"
+    "needsDomain": "需要先设置公共域名。",
+    "accountsError": "无法读取您的 Git 账户"
   },
   "notifications": {
     "connected": "已连接",

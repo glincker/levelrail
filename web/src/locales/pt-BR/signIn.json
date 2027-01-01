@@ -357,8 +357,9 @@
     "continue": "Continuar",
     "signingInAs": "Entrando como <name>{{name}}</name>",
     "notYou": "Não é você?",
-    "remember": "Manter conectado",
-    "rememberHint": "Dura {{days}}. Só em um dispositivo confiável.",
+    "remember": "Manter conectado neste dispositivo",
+    "rememberHint": "Até {{days}}. Desative em um computador compartilhado.",
+    "rememberHintIdle": "Até {{days}}, ou {{idle}} sem uso. Desative em um computador compartilhado.",
     "change": "Alterar"
   },
   "otherWays": {

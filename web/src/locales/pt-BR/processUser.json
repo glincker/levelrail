@@ -1,0 +1,18 @@
+{
+  "title": "Usuário do processo",
+  "tip": "Substitui USER e WORKDIR da imagem.",
+  "imageDefault": "Padrão da imagem",
+  "absolutePath": "Informe um caminho absoluto que comece com /.",
+  "rootWarning": "O processo roda como root e tem todos os direitos dentro do contêiner.",
+  "save": "Salvar",
+  "saving": "Salvando",
+  "saved": "Usuário do processo salvo.",
+  "user": {
+    "title": "Usuário",
+    "help": "Nome ou uid, opcionalmente seguido de :grupo."
+  },
+  "workingDir": {
+    "title": "Diretório de trabalho",
+    "help": "Caminho absoluto em que o processo inicia."
+  }
+}

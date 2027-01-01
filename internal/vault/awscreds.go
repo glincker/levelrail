@@ -14,6 +14,7 @@ import (
 
 	vaultapi "github.com/hashicorp/vault/api"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
@@ -63,10 +64,7 @@ func NewAWSBroker(tunables func(context.Context) Tunables) *AWSBroker {
 }
 
 func envInt(name string, def int) int {
-	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && v > 0 {
-		return v
-	}
-	return def
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 // awsTTL is the requested lease length, clamped to 15 minutes through 1 hour.

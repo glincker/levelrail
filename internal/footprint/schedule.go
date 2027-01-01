@@ -2,9 +2,13 @@ package footprint
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/safego"
 )
 
 // Schedule is Every without a parked goroutine: it returns at once and each tick runs from a runtime timer until ctx ends.
@@ -24,12 +28,23 @@ func schedule(ctx context.Context, name string, interval, first time.Duration, l
 	After(ctx, first, interval, func(ctx context.Context) {
 		defer Stream(ctx, "loop:"+name)()
 		start := time.Now()
-		err := tick(ctx)
+		err := safeTick(ctx, name, tick)
 		l.Observe(start, err)
 		if err != nil && logger != nil {
 			logger.Warn(name+": tick failed", slog.String("error", err.Error()))
 		}
 	})
+}
+
+// safeTick turns a panic into the tick's error, so the loop records it and keeps running.
+func safeTick(ctx context.Context, name string, tick func(context.Context) error) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			slog.Default().Error("background loop panicked", slog.String("loop", name), slog.Any("panic", r), slog.String("stack", string(debug.Stack())))
+			err = fmt.Errorf("panic: %v", r)
+		}
+	}()
+	return tick(ctx)
 }
 
 // After runs fn after first and then interval after each run ends, so runs never overlap. It is not listed in Loops.
@@ -57,7 +72,11 @@ func AfterVar(ctx context.Context, first time.Duration, next func(context.Contex
 		if ctx.Err() != nil {
 			return
 		}
-		fn(ctx)
+		func() {
+			// A panic must not stop the timer from being armed again.
+			defer safego.Recover("timer")
+			fn(ctx)
+		}()
 		d := next(ctx)
 		if d <= 0 {
 			d = time.Minute

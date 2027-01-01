@@ -207,7 +207,7 @@ func printTemplatesTableWithSource(out io.Writer, templates []serviceTemplateLis
 	}
 	_, _ = fmt.Fprintln(tw, head+"ID\tNAME\tCATEGORY\tLICENSE\tTRUST\tRAM\tGPU\tVERIFIED\tDOMAIN\tUPDATED\tSLOGAN")
 	for _, t := range templates {
-		_, _ = fmt.Fprintf(tw, prefix(t.ID)+"%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", t.ID, t.Name+deprecatedMark(t.TemplateFacts)+previewMark(t.TemplateFacts), t.Category, licenseColumn(t.License), trustColumn(t.Trust), formatRecommendedMemory(t.RecommendedMemoryBytes), gpuColumn(t.RequiresGPU), verifiedColumn(t.Verified), domainColumn(t.NeedsDomain), dashIfEmpty(t.UpdatedAt), t.Slogan)
+		_, _ = fmt.Fprintf(tw, prefix(t.ID)+"%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", t.ID, t.Name+deprecatedMark(t.TemplateFacts)+previewMark(t.TemplateFacts), t.Category, licenseColumn(t.License), trustColumn(t.Trust), formatRecommendedMemory(t.RecommendedMemoryBytes), gpuColumn(t.RequiresGPU), verifiedColumn(t.Verified), domainColumn(t.NeedsDomain), orDash(t.UpdatedAt), t.Slogan)
 	}
 	_ = tw.Flush()
 }
@@ -351,9 +351,9 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	if err := wf.snapshot(client, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	result, err := client.DeployComposeFromTemplate(context.Background(), name, []byte(template.Compose), template.ID)
+	result, err := client.CreateCompose(context.Background(), name, []byte(template.Compose), template.ID)
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy template %q as app %q: %w", id, name, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy template %q as app %q: %w", id, name, createOnlyError(err, name)))
 	}
 
 	human := func() {

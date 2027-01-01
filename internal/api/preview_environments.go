@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -656,13 +657,31 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 			rt.adoptFailedPreview(ctx, appName, previewName, previewInheritsEnv(vars.Fork, vars.Policy), previewName)
 		}
 	}()
-	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
+	if before != nil {
+		if err := rt.protectPreviewCopy(ctx, previewName, appName); err != nil {
+			return "", false, err
+		}
+	}
+	unprotected := map[string]error{}
+	if before == nil {
+		req.AfterSave = rt.protectSavedCopy(unprotected, func(name string) error {
+			return rt.protectPreviewCopy(ctx, name, appName)
+		})
+	}
+	deployCopy := func() error {
+		_, derr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
+		if perr := unprotected[previewName]; perr != nil {
+			return rt.dropPreviewCopy(ctx, previewName, perr)
+		}
+		return derr
+	}
+	deployErr := deployCopy()
 	usedDomain = wantDomain
 	var domainTaken *store.ErrDomainTaken
 	if deployErr != nil && wantDomain != "" && errors.As(deployErr, &domainTaken) {
 		req.Service.Domains = nil
 		req.Service.Env = injectPreviewEnv(req.Service.Env, vars, "")
-		if _, retryErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger)); retryErr != nil {
+		if retryErr := deployCopy(); retryErr != nil {
 			return "", false, fmt.Errorf("deploy without domain after domain conflict: %w", retryErr)
 		}
 		usedDomain, domainConflict, deployErr = "", true, nil
@@ -678,6 +697,49 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 		return "", false, fmt.Errorf("link preview to app: %w", linkErr)
 	}
 	return usedDomain, domainConflict, nil
+}
+
+// protectPreviewCopy gives a saved preview copy the variable protection of the apps its values come from,
+// the first one winning. A copy that was never saved needs none.
+func (rt *Router) protectPreviewCopy(ctx context.Context, name string, from ...string) error {
+	ctx = context.WithoutCancel(ctx)
+	if _, err := rt.apps.GetDesiredService(ctx, name); errors.Is(err, store.ErrServiceNotFound) {
+		return nil
+	} else if err != nil {
+		return fmt.Errorf("load preview copy %q: %w", name, err)
+	}
+	for _, app := range from {
+		src, err := rt.carriedEnvSettings(ctx, app)
+		if err != nil {
+			return err
+		}
+		if err := rt.mergeEnvSettings(ctx, name, src); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// protectSavedCopy is the deploy hook that protects a copy as soon as its row exists. A copy it cannot
+// protect is stopped and noted in failed: the caller drops it once the deploy's name locks are free.
+func (rt *Router) protectSavedCopy(failed map[string]error, protect func(name string) error) func(context.Context, string) error {
+	return func(ctx context.Context, name string) error {
+		err := protect(name)
+		if err == nil {
+			return nil
+		}
+		failed[name] = err
+		return errors.Join(err, rt.apps.UpdateServiceSuspended(context.WithoutCancel(ctx), name, true))
+	}
+}
+
+// dropPreviewCopy removes a new copy that could not be protected and returns cause. It takes the name lock.
+func (rt *Router) dropPreviewCopy(ctx context.Context, name string, cause error) error {
+	teardownErr, err := rt.deleteApp(context.WithoutCancel(ctx), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		err = nil
+	}
+	return errors.Join(cause, teardownErr, err)
 }
 
 // adoptFailedPreview links the services a failed deploy still saved, so the teardown finds them, and
@@ -794,6 +856,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	if err != nil {
 		return "", false, err
 	}
+	release = sync.OnceFunc(release)
 	defer release()
 	admittedNames := make(map[string]bool, len(keys))
 	for _, k := range keys {
@@ -812,10 +875,25 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	for i := range members {
 		before[members[i].Name] = &members[i]
 	}
+	protectCopy := func(name string) error {
+		return rt.protectPreviewCopy(ctx, name, appName+strings.TrimPrefix(name, previewName), appName)
+	}
+	for name := range before {
+		if err := protectCopy(name); err != nil {
+			return "", false, err
+		}
+	}
+	unprotected := map[string]error{}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		PublicURL:    rt.publicURLFunc(ctx),
 		ShapeService: shape,
-		AppName:      previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		AfterSave: rt.protectSavedCopy(unprotected, func(name string) error {
+			if before[name] != nil {
+				return nil
+			}
+			return protectCopy(name)
+		}),
+		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: rt.ownerProjectOfApp(ctx, appName),
 		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
 		CheckServices: func(cctx context.Context, names []string) error {
 			sorted := append([]string(nil), names...)
@@ -848,6 +926,15 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 			rt.adoptFailedPreview(ctx, appName, previewName, previewInheritsEnv(vars.Fork, vars.Policy), slices.Sorted(maps.Keys(admittedNames))...)
 		}
 	}()
+	if len(unprotected) > 0 {
+		// The delete takes the same name locks.
+		release()
+		errs := []error{err}
+		for _, name := range slices.Sorted(maps.Keys(unprotected)) {
+			errs = append(errs, rt.dropPreviewCopy(ctx, name, unprotected[name]))
+		}
+		return "", false, errors.Join(errs...)
+	}
 	if err != nil {
 		return "", false, err
 	}

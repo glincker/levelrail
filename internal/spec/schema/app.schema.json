@@ -192,6 +192,8 @@
           }
         },
         "loadbalancer": { "description": "Load balancing, health and timeout settings across replicas.", "$ref": "#/$defs/loadbalancer" },
+        "upstreamProtocol": { "description": "How the ingress reaches this service: http, or h2c for gRPC without TLS.", "enum": ["http", "h2c"] },
+        "maxInFlight": { "description": "Requests in flight allowed per replica; past it the ingress answers 503.", "type": "integer", "minimum": 1, "maximum": 1000000 },
         "budget": { "description": "Egress and cost limits with an action when crossed.", "$ref": "#/$defs/budget" },
         "autoscale": { "description": "Autoscaling of replicas on a metric target.", "$ref": "#/$defs/autoscale" },
         "images": {

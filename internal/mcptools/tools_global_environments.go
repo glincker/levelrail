@@ -24,7 +24,7 @@ func registerGlobalEnvironmentTools(server *mcp.Server, client *apiclient.Client
 
 	addTool(server, &mcp.Tool{
 		Name:        "move_app_environment",
-		Description: "Move an app to another environment. Protected ones need confirm and return pending_approval. Blocked in a deploy freeze.",
+		Description: "Move an app to another environment. Protected ones need confirm and approval. Blocked during a deploy freeze.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in moveAppEnvironmentInput) (*mcp.CallToolResult, apiclient.MoveEnvironmentResult, error) {
 		res, err := client.MoveAppEnvironment(ctx, in.Name, apiclient.MoveEnvironmentRequest{EnvironmentID: in.EnvironmentID, Confirm: in.Confirm})
 		if err != nil {
@@ -35,7 +35,7 @@ func registerGlobalEnvironmentTools(server *mcp.Server, client *apiclient.Client
 }
 
 type moveAppEnvironmentInput struct {
-	Name          string `json:"name" jsonschema:"the app's name"`
-	EnvironmentID string `json:"environment_id" jsonschema:"target environment id from list_global_environments, empty to untag"`
-	Confirm       bool   `json:"confirm,omitempty" jsonschema:"true to request a move that touches a protected environment"`
+	Name          string `json:"name" jsonschema:"app name"`
+	EnvironmentID string `json:"environment_id" jsonschema:"id from list_global_environments; empty untags"`
+	Confirm       bool   `json:"confirm,omitempty" jsonschema:"allow touching a protected environment"`
 }

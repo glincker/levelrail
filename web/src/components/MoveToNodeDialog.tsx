@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SetupLink } from '@/components/SetupLink'
+import { LoadError } from '@/components/LoadError'
 import { toast } from '@/components/ui/toast'
 import { useNodeListOptional } from '../queries/nodes'
 import {
@@ -128,7 +129,6 @@ export function MoveToNodeDialog({
   const start = useStartNodeMove(kind, name)
   const move = useNodeMove(moveId)
 
-  // Optional convenience: a failed node list degrades to "no targets".
   const nodeList = useNodeListOptional()
   const nodes = nodeList.data ?? []
   const currentId = effectiveCurrentNode(nodes, currentNodeId)
@@ -236,6 +236,12 @@ export function MoveToNodeDialog({
 
         {moveId === null ? (
           <>
+            {nodeList.isLoadingError ? (
+              <LoadError
+                error={nodeList.error}
+                onRetry={() => void nodeList.refetch()}
+              />
+            ) : null}
             {noTargets ? (
               <p className="text-sm text-muted-foreground">
                 {t('move.noTargets')}{' '}

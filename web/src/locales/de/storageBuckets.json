@@ -125,6 +125,8 @@
     "lastSwept": "Letzter Lauf {{when}}"
   },
   "expiry": {
+    "lastRan": "Letzter Lauf {{when}}",
+    "lastError": "Letzter Lauf fehlgeschlagen: {{error}}",
     "title": "Ablaufregeln",
     "hint": "Regeln laufen beim nächsten geplanten Durchlauf. Vor dem Speichern prüfen.",
     "prefix": "Ordnerpräfix",

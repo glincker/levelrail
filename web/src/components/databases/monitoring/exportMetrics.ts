@@ -1,5 +1,6 @@
 import type { ChartDef, SeriesMap } from './chartRegistry'
 import { buildRows, isCollected } from './chartRegistry'
+import { downloadContent } from '../../../lib/download'
 
 export interface ExportColumn {
   id: string
@@ -76,12 +77,5 @@ export function downloadText(
   mime: string,
   text: string,
 ): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mime }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+  downloadContent(filename, text, mime)
 }

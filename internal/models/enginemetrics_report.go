@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -97,13 +97,6 @@ func supportsMetric(d engineMetricDef, engine string) bool {
 	return false
 }
 
-func envFloat(key string, def float64) float64 {
-	if v, err := strconv.ParseFloat(os.Getenv(key), 64); err == nil && v >= 0 {
-		return v
-	}
-	return def
-}
-
 // EngineMetrics returns the model's engine metrics over window.
 func (s *Service) EngineMetrics(ctx context.Context, name string, window time.Duration) (EngineMetricsReport, error) {
 	m, err := s.store.GetModel(ctx, name)
@@ -153,8 +146,8 @@ func engineHealth(rep EngineMetricsReport) EngineHealth {
 	if !rep.Collecting {
 		return EngineHealth{State: EngineHealthUnknown, Summary: "No engine samples yet.", Reasons: []string{}}
 	}
-	kvWarn := envFloat("APP_MODEL_KV_WARN_PERCENT", 90)
-	queueWarn := envFloat("APP_MODEL_QUEUE_WARN", 4)
+	kvWarn := envnum.FloatNonNeg(os.Getenv("APP_MODEL_KV_WARN_PERCENT"), 90)
+	queueWarn := envnum.FloatNonNeg(os.Getenv("APP_MODEL_QUEUE_WARN"), 4)
 	reasons := []string{}
 	for _, s := range rep.Series {
 		if s.Latest == nil {

@@ -148,14 +148,10 @@ func runSecurityLockAction(prog string, spec lockSpec, args []string, stdout, st
 }
 
 func renderLockOutcome(stdout, stderr io.Writer, of outputFlags, data apiclient.EmergencyLockState, table func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, struct {
+	return renderOrFail(stdout, stderr, of, struct {
 		apiclient.EmergencyLockState
 		ExitCode int `json:"exit_code"`
-	}{data, exitOK}, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	}{data, exitOK}, table)
 }
 
 // showAlreadyLocked turns the server's 423 into the current state, not an error.

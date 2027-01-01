@@ -14,18 +14,6 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-func domainsConnectUsage(prog string) string {
-	return fmt.Sprintf(`Usage:
-  %[1]s domains connect <domain> [--preview] [--confirm] [--no-open] [--no-wait] [--timeout 15m] [--json]
-
-Sets the DNS record through your DNS provider's own approval page, with no API token (Domain Connect).
-It prints the link, opens it unless --no-open, then waits until the DNS check passes.
-Needs the domainconnect.enabled setting. Pressing it sends the domain and this server's IP to the signer.
---preview connects the wildcard record for a preview domain. --confirm accepts replacing a record
-that already exists. Exit 1 when the DNS check did not pass in time.
-`, prog)
-}
-
 type domainsConnectResult struct {
 	URL          string `json:"url"`
 	ProviderName string `json:"provider_name,omitempty"`
@@ -65,7 +53,7 @@ func runDomainsConnect(prog string, args []string, stdout, stderr io.Writer, loo
 		cancel()
 	}
 	if !c.jsonOut {
-		_, _ = fmt.Fprintf(stdout, "Approve the DNS change for %s at %s:\n%s\n", domain, dashIfEmpty(start.ProviderName), start.URL)
+		_, _ = fmt.Fprintf(stdout, "Approve the DNS change for %s at %s:\n%s\n", domain, orDash(start.ProviderName), start.URL)
 	}
 	if !noWait {
 		res.Waited = true
@@ -77,7 +65,7 @@ func runDomainsConnect(prog string, args []string, stdout, stderr io.Writer, loo
 		case res.DNSOK:
 			_, _ = fmt.Fprintf(stdout, "DNS check passed for %s\n", domain)
 		default:
-			_, _ = fmt.Fprintf(stderr, "DNS check did not pass within %s: %s\n", timeout, dashIfEmpty(res.Error))
+			_, _ = fmt.Fprintf(stderr, "DNS check did not pass within %s: %s\n", timeout, orDash(res.Error))
 		}
 	})
 	if rc != exitOK {

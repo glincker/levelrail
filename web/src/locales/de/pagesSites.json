@@ -649,6 +649,7 @@
       "more": "+{{count}} weitere",
       "forms": "Formulare",
       "noForms": "Noch keine Formulareinsendungen.",
+      "formsFailed": "Formulareinsendungen konnten nicht geladen werden.",
       "addForm": "Formular hinzufügen",
       "submissions": "Einsendungen: {{count}}",
       "routes": "Routen und Regeln",

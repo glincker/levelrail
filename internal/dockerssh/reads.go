@@ -197,8 +197,3 @@ func (s *Session) ContainerArchive(ctx context.Context, containerID, mountPath s
 	}
 	return resp.Body, nil
 }
-
-// SwarmServices lists swarm services on a manager node, for Swarm sources.
-func (s *Session) SwarmServices(ctx context.Context) ([]byte, error) {
-	return s.getJSON(ctx, "/services", nil)
-}

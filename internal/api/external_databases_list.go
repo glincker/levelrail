@@ -44,8 +44,9 @@ func (rt *Router) appendExternalDatabases(r *http.Request, canSee func(string) b
 		rt.logger.Error("api: list databases: list external databases failed", slog.String("error", err.Error()))
 		return out
 	}
+	q := databaseSearchTerm(r)
 	for _, d := range recs {
-		if !canSee(d.Name) {
+		if !canSee(d.Name) || !databaseMatches(q, d.Name, d.Engine) {
 			continue
 		}
 		res := rt.toExternalDatabaseResource(r.Context(), d)

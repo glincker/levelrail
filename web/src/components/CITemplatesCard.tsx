@@ -13,6 +13,7 @@ import { useIsStaticSite } from '../queries/staticSites'
 import { staticSiteSnippet } from '../lib/ciStaticSnippets'
 import { useCreateToken } from '../queries/tokens'
 import type { TokenAbility } from '../types/token'
+import { downloadContent } from '../lib/download'
 
 /** CITemplatesCard hands out the pipeline file for any supported CI, and a least-privilege deployer token for the ones that need one. */
 export function CITemplatesCard({ appName }: { appName: string }) {
@@ -41,14 +42,10 @@ export function CITemplatesCard({ appName }: { appName: string }) {
 
   function download() {
     if (!current) return
-    const url = URL.createObjectURL(
-      new Blob([current.content], { type: 'text/plain' }),
+    downloadContent(
+      current.target.split('/').pop() ?? 'pipeline',
+      current.content,
     )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = current.target.split('/').pop() ?? 'pipeline'
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   function makeToken() {

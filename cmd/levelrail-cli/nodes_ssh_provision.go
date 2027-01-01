@@ -119,7 +119,11 @@ func runNodesSSHProvision(prog string, args []string, stdout, stderr io.Writer, 
 		_, _ = fmt.Fprintf(progress, "provision %s created\n", provisioned.ID)
 		final, err := waitSSHProvision(context.Background(), client, provisioned.ID, progress)
 		if err != nil {
-			return reportError(stdout, stderr, jsonOut, err)
+			code := reportError(stdout, stderr, jsonOut, err)
+			if !jsonOut && final.Status == "failed" {
+				_, _ = fmt.Fprintf(stderr, "fix: %s\ndetails: %s nodes ssh-provisions show %s\n", sshProvisionFix(final.FailureReason), prog, provisioned.ID)
+			}
+			return code
 		}
 		return writeResult(stdout, stderr, of, final, func() {
 			_, _ = fmt.Fprintf(stdout, "server %s is ready\n", sanitizeServerText(final.Name))

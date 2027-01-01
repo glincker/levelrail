@@ -94,6 +94,19 @@ func splitKV(s string) (string, string) {
 	return s, ""
 }
 
+// memoryReservation turns a size spec cannot read, such as "100mb", into bytes.
+// Anything else is returned as written, so spec still reports a bad value.
+func memoryReservation(raw string) string {
+	if _, err := spec.ParseByteSize(raw, math.MaxInt64); err == nil {
+		return raw
+	}
+	n, err := parseMemoryBytes(raw)
+	if err != nil {
+		return raw
+	}
+	return strconv.FormatInt(n, 10)
+}
+
 // runtimeFromService maps the tuning keys onto the allowlisted options. An
 // invalid option is skipped with a warning naming it; an invalid cap_drop or
 // read_only fails the deploy so hardening never fails open.
@@ -122,6 +135,7 @@ func runtimeFromService(svc Service, networks []spec.ServiceNetwork) (*spec.Runt
 	if r.MemoryReservation == "" && svc.Deploy != nil {
 		r.MemoryReservation = string(svc.Deploy.Resources.Reservations.Memory)
 	}
+	r.MemoryReservation = memoryReservation(r.MemoryReservation)
 	if svc.CPUShares != "" {
 		n, err := strconv.Atoi(string(svc.CPUShares))
 		if err != nil {

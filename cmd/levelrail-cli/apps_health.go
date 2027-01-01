@@ -287,7 +287,7 @@ func printHealthDiscoveryTable(out io.Writer, result healthDiscoveryResponse) {
 		if a.Success {
 			status = "ok"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%dms\t%s\n", a.Path, status, a.LatencyMs, dashIfEmpty(a.Error))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%dms\t%s\n", a.Path, status, a.LatencyMs, orDash(a.Error))
 	}
 	_ = tw.Flush()
 	if result.Found != "" {

@@ -291,7 +291,8 @@ export function NodesTable({
             }
           >
             <span
-              aria-hidden="true"
+              role="img"
+              aria-label={t(`status.${node.status}`)}
               className={`size-1.5 shrink-0 rounded-full ${node.status === 'online' ? 'bg-success' : 'bg-muted-foreground/50'}`}
             />
             {formatAge(node.last_seen_at, t('list.never'))}

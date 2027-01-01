@@ -30,21 +30,13 @@ import {
   type RowChoices,
 } from '../../components/recovery/DataRecoveryRows'
 import { RecoveryOutcome } from '../../components/recovery/RecoveryOutcome'
+import { formatShortSeconds } from '@/lib/format'
 
 export const Route = createFileRoute('/settings/dr-report')({
   component: DrReportPage,
 })
 
-const SECONDS_PER_DAY = 86_400
-const SECONDS_PER_HOUR = 3_600
-
-function formatDuration(seconds: number): string {
-  if (seconds >= SECONDS_PER_DAY)
-    return `${Math.floor(seconds / SECONDS_PER_DAY)}d`
-  if (seconds >= SECONDS_PER_HOUR)
-    return `${Math.floor(seconds / SECONDS_PER_HOUR)}h`
-  return `${Math.max(0, Math.floor(seconds / 60))}m`
-}
+const formatDuration = (seconds: number) => formatShortSeconds(seconds, 'floor')
 
 function DrReportPage() {
   const { t } = useTranslation('settings')

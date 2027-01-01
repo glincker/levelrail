@@ -30,6 +30,9 @@ import {
   ServiceUserGlassIcon,
   WebhookGlassIcon,
   WorkflowGlassIcon,
+  UserGlassIcon,
+  DnsGlassIcon,
+  NetworkGlassIcon,
 } from '@thesvg/ui-react'
 import type { SettingsCardKey } from './groups'
 
@@ -68,6 +71,10 @@ export const SETTING_ICONS: Record<
   githubActions: SocialGithubGlassIcon,
   ciDeploy: WorkflowGlassIcon,
   ciTemplates: FileCodeGlassIcon,
+  processUser: UserGlassIcon,
+  dnsNames: DnsGlassIcon,
+  publishedPorts: NetworkGlassIcon,
+  startCommand: TerminalGlassIcon,
 }
 
 // ref: cf7c92a3a26c

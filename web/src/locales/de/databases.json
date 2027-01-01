@@ -588,6 +588,7 @@
         "toggle": "Beobachten und benachrichtigen",
         "every": "Alle",
         "when": "Benachrichtigen, wenn die erste Zelle",
+        "thresholdError": "Geben Sie eine Zahl ein.",
         "threshold": "Zahl",
         "save": "Beobachtung starten",
         "stop": "Beobachtung beenden",

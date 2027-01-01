@@ -4,7 +4,7 @@ description: The rules every new control plane feature follows so idle cost stay
 "og:url": "https://docs.levelrail.com/performance-budget"
 ---
 
-The control plane is meant to stay small on a 2 vCPU, 8 GB box. Measured idle, v2.1.4 pre-release build on a 2 vCPU x86 VPS, 2026-12-28: 348 MiB RSS (see [Performance](/performance)). The earlier 2 vCPU run of 2026-10-19 read about 200 MB RSS (peak 253 MB), 273 goroutines, 11 threads, 1.5 percent CPU. These rules keep that number from creeping up. Read them before adding a subsystem.
+The control plane is meant to stay small on a 2 vCPU, 8 GB box. Measured: about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on, see [Performance](/performance)). A v2.1.4 pre-release build read 348 MiB on 2026-12-28. The earlier 2 vCPU run of 2026-10-19 read about 200 MB RSS (peak 253 MB), 273 goroutines, 11 threads, 1.5 percent CPU. These rules keep that number from creeping up. Read them before adding a subsystem.
 
 ## Rules
 

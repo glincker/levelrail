@@ -501,7 +501,7 @@ export function createResources(op: Bind) {
       createDomainAPIKey: op("handleCreateDomainAPIKey"),
       /** Opens a repository issue from an error group, so it sends data out. Requires `write:sensitive`. POST /api/v1/apps/{name}/errors/{fingerprint}/issue */
       createErrorIssue: op("handleCreateErrorIssue"),
-      /** Feature flags: CRUD at AbilityWrite/AbilityRead. Requires `write`. POST /api/v1/apps/{name}/flags */
+      /** Creates a feature flag for one app. Requires `write`. POST /api/v1/apps/{name}/flags */
       createFeatureFlag: op("handleCreateFeatureFlag"),
       /** Create Form Requires `deploy`. POST /api/v1/apps/{name}/forms */
       createForm: op("handleCreateForm"),
@@ -887,6 +887,8 @@ export function createResources(op: Bind) {
       getCommitSigning: op("handleGetCommitSigning"),
       /** Mail the pusher when their deploy fails. Requires `read`. GET /api/v1/apps/{name}/committer-notify */
       getCommitterNotify: op("handleGetCommitterNotify"),
+      /** Returns the saved port choices of a compose stack. Requires `read`. GET /api/v1/apps/{name}/compose/choices */
+      getComposeChoices: op("handleGetComposeChoices"),
       /** Progress of the latest stack move. Requires `root`. GET /api/v1/apps/{name}/compose/move */
       getComposeMove: op("handleGetComposeMove"),
       /** Git push deploy remote (git_push_remote.go): token management for the beta push remote, GET=Read, everythin... Requires `read`. GET /api/v1/apps/{name}/compose-profiles */
@@ -1773,6 +1775,8 @@ export function createResources(op: Bind) {
       setCanaryWeight: op("handleSetCanaryWeight"),
       /** Set Cancel Superseded Requires `deploy`. PUT /api/v1/apps/{name}/cancel-superseded */
       setCancelSuperseded: op("handleSetCancelSuperseded"),
+      /** Deploy tier at the door; a choice that opens a port is authorized again inside. Requires `deploy`. PUT /api/v1/apps/{name}/compose/choices */
+      setComposeChoices: op("handleSetComposeChoices"),
       /** Handles PUT .../compose-db-services/{service}/backup-schedule. Requires `write:sensitive`. PUT /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule */
       setComposeDBBackupSchedule: op("handleSetComposeDBBackupSchedule"),
       /** Replaces the override of one stack service. Requires `write`. PUT /api/v1/apps/{name}/compose/services/{service}/override */

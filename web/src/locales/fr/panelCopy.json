@@ -6,7 +6,8 @@
     "network": "Réseau",
     "disk": "Disque",
     "inOut": "{{rx}} entrant / {{tx}} sortant",
-    "readWritten": "{{read}} lu / {{written}} écrit"
+    "readWritten": "{{read}} lu / {{written}} écrit",
+    "database": "Base de données"
   },
   "stage": {
     "title": "Navigation rapide",
@@ -57,7 +58,9 @@
     "delete": "Supprimer cette session",
     "newChat": "Nouvelle discussion",
     "emptyTitle": "Posez une question sur votre plateforme",
-    "emptyDescription": "Les journaux, métriques, l’historique des déploiements et le diagnostic des redémarrages en boucle sont lus automatiquement. Toute action qui modifie l’état (déploiement, rollback, redémarrage) attend toujours votre approbation."
+    "emptyDescription": "Les journaux, métriques, l’historique des déploiements et le diagnostic des redémarrages en boucle sont lus automatiquement. Toute action qui modifie l’état (déploiement, rollback, redémarrage) attend toujours votre approbation.",
+    "deleteTitle": "Supprimer cette discussion ?",
+    "deleteBody": "Toute la conversation est supprimée. Cette action est irréversible."
   },
   "env": {
     "notFound": "Environnement introuvable dans le projet « {{name}} ».",

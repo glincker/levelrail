@@ -134,7 +134,9 @@
     "starting": "正在开始...",
     "dumpNow": "立即转储",
     "recent": "最近的归档运行",
-    "none": "还没有归档运行记录。"
+    "none": "还没有归档运行记录。",
+    "showAll": "显示全部（{{n}}）",
+    "showFewer": "收起"
   },
   "archivePolicy": {
     "saved": "日志归档策略已保存。",

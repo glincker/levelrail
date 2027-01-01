@@ -66,6 +66,7 @@ export function StandaloneTargetPicker({
   const appPort = apps.find((a) => a.name === draft.app)?.port
   const containerPorts =
     containers.find((c) => c.name === draft.container)?.ports ?? []
+  const failed = candidates.isError && candidates.data === undefined
 
   return (
     <div className="space-y-3">
@@ -93,6 +94,22 @@ export function StandaloneTargetPicker({
         ))}
       </div>
 
+      {failed && draft.mode !== 'address' && draft.mode !== 'url' ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t('standalone.candidatesFailed')}{' '}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void candidates.refetch()
+            }}
+          >
+            {t('common:actions.retry')}
+          </Button>
+        </p>
+      ) : null}
+
       {draft.mode === 'port' ? (
         <Field>
           <FieldLabel htmlFor="standalone-port">
@@ -108,11 +125,13 @@ export function StandaloneTargetPicker({
               set({ port: e.target.value.replace(/[^0-9]/g, '') })
             }}
           />
-          <FieldHint>
-            {hostPorts.length > 0
-              ? t('standalone.listening')
-              : t('standalone.listeningNone')}
-          </FieldHint>
+          {failed ? null : (
+            <FieldHint>
+              {hostPorts.length > 0
+                ? t('standalone.listening')
+                : t('standalone.listeningNone')}
+            </FieldHint>
+          )}
           {hostPorts.length > 0 ? (
             <Chips
               selected={draft.port}
@@ -257,7 +276,7 @@ export function StandaloneTargetPicker({
               />
             </Field>
           </div>
-          {containers.length === 0 && !candidates.isLoading ? (
+          {containers.length === 0 && !candidates.isLoading && !failed ? (
             <FieldHint>{t('standalone.noContainers')}</FieldHint>
           ) : null}
           {containerPorts.length > 0 ? (

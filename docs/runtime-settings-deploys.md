@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 719 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 720 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -507,6 +507,12 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | --- | --- | --- | --- |
 | `device_config.fetch_timeout` | `1m` | How long one router or switch configuration export may take, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_DEVICE_CONFIG_FETCH_TIMEOUT` |
 | `device_config.max_bytes` | `4194304` | Largest router or switch configuration that is stored. Between 64 KiB and 32 MiB. | int; value must be between 65536 and 33554432; seed `APP_DEVICE_CONFIG_MAX_BYTES` |
+
+## docker
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `docker.helper_remove_timeout_seconds` | `30` | Longest the removal of a backup, restore, pipeline or reconcile helper container may take, from 1 to 600 seconds. | int; value must be between 1 and 600; seed `LEVELRAIL_HELPER_REMOVE_TIMEOUT_SECONDS` |
 
 ## downloads
 

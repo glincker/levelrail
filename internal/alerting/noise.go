@@ -1,6 +1,7 @@
 package alerting
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -225,7 +226,7 @@ func (n *NoiseControl) silencedBy(ctx context.Context, ac AlertContext, now time
 func (n *NoiseControl) record(ctx context.Context, sc alertScope, r Rule, event, outcome, detail, silenceID string, sendErr error, now time.Time, opts ...func(*HistoryEntry)) {
 	e := HistoryEntry{
 		At: now, RuleID: r.ID, RuleName: r.Name, RuleKind: string(r.Kind), ResourceID: r.ResourceID,
-		App: sc.ac.App, Node: firstNonEmpty(sc.ac.NodeName, sc.ac.NodeID), Severity: severityOrDefault(r.Severity),
+		App: sc.ac.App, Node: cmp.Or(sc.ac.NodeName, sc.ac.NodeID), Severity: severityOrDefault(r.Severity),
 		Event: event, Outcome: outcome, Detail: detail, SilenceID: silenceID, ChannelID: r.ChannelID,
 	}
 	if sendErr != nil {
@@ -255,15 +256,6 @@ func certHistory(ev Event) func(*HistoryEntry) {
 		p := ev.CertFacts[0].Payload()
 		e.Cert = &p
 	}
-}
-
-func firstNonEmpty(vals ...string) string {
-	for _, v := range vals {
-		if v != "" {
-			return v
-		}
-	}
-	return ""
 }
 
 func eventName(ev Event) string {
@@ -359,7 +351,7 @@ func (n *NoiseControl) deliver(ctx context.Context, sc alertScope, ev Event, eve
 	}
 	if sc.nodeOffline && !ev.Resolved && event == EventFired {
 		n.holdIfFiring(ev, OutcomeInhibited, "")
-		n.record(ctx, sc, r, event, OutcomeInhibited, "node "+firstNonEmpty(sc.ac.NodeName, sc.ac.NodeID)+" is offline", "", nil, now)
+		n.record(ctx, sc, r, event, OutcomeInhibited, "node "+cmp.Or(sc.ac.NodeName, sc.ac.NodeID)+" is offline", "", nil, now)
 		return
 	}
 	if sc.sleeping && event == EventFired {

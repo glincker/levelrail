@@ -132,6 +132,7 @@
     "source": "Verificar as configurações da origem",
     "freeSpace": "Liberar espaço em disco",
     "snapshotSettings": "Abrir as configurações de snapshot",
+    "imageSigning": "Revisar a política de assinatura de imagens",
     "retry": "Tentar o deploy novamente"
   },
   "fromCache": {

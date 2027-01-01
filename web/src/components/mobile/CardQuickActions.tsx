@@ -19,6 +19,7 @@ import { useRestartApp } from '@/queries/apps'
 import { useRollbackToDeploy } from '@/queries/deployControl'
 import { useRollbackTargets } from '@/queries/deployGate'
 import { useDomainUrl } from '../overview/useAppUrl'
+import { RollbackUnavailable } from '../RollbackUnavailable'
 
 const ROW =
   'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
@@ -45,7 +46,9 @@ export function CardQuickActions({
   const restart = useRestartApp()
   const toUrl = useDomainUrl()
   const rollback = useRollbackToDeploy(app)
-  const { data: targets } = useRollbackTargets(app)
+  const targetsQuery = useRollbackTargets(app)
+  const targets = targetsQuery.data
+  const targetsFailed = targetsQuery.isError && !targets
   const target = targets?.find((x) => !x.live)
 
   const copy = () => {
@@ -125,7 +128,9 @@ export function CardQuickActions({
                 onClick={openDialog}
               >
                 <RotateCcwGlassIcon aria-hidden="true" />
-                {target ? t('quick.rollback') : t('quick.noRollback')}
+                {target || targetsFailed
+                  ? t('quick.rollback')
+                  : t('quick.noRollback')}
               </button>
             )}
             title={t('deploySafety:watch.rollbackTitle')}
@@ -156,6 +161,12 @@ export function CardQuickActions({
               )
             }}
           />
+          {targetsFailed ? (
+            <RollbackUnavailable
+              className="px-3"
+              onRetry={() => void targetsQuery.refetch()}
+            />
+          ) : null}
           {host ? (
             <button type="button" className={ROW} onClick={copy}>
               <CopyGlassIcon aria-hidden="true" />

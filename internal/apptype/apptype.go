@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"os"
 	"sort"
-	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/policy"
 )
@@ -57,10 +57,7 @@ func LimitsFromEnv() Limits {
 }
 
 func envInt(name string, def int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 // AppType is the published document.

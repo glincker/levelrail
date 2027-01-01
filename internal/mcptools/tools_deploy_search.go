@@ -18,7 +18,7 @@ func registerDeploySearchTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: b97ed05867ad
 	addTool(server, &mcp.Tool{
 		Name:        "find_deploy",
-		Description: "Where a commit, pull request or branch is live: per app and environment state, and environments still missing it.",
+		Description: "Where a commit, PR or branch is live, per app and environment, and where it is missing.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in findDeploysInput) (*mcp.CallToolResult, apiclient.DeployFindResult, error) {
 		res, err := client.FindDeploys(ctx, in.Ref, in.App)
 		if err != nil {

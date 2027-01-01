@@ -1,6 +1,13 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldAlertGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
-import { Badge } from '@/components/ui/badge'
+import { Badge, badgeVariants } from '@/components/ui/badge'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import {
@@ -105,6 +112,40 @@ export function VerificationBadgeAction({
 // sentinel value for a verification it ran automatically.
 const AUTO_VERIFIED_CHECKED_BY = 'scheduler'
 
+// The error opens on click or Enter, since a title is out of reach of keyboards.
+function FailedBadge({
+  error,
+  children,
+}: {
+  error?: string
+  children: ReactNode
+}) {
+  const className = 'rounded-full'
+  if (!error) {
+    return (
+      <Badge variant="destructive" className={className}>
+        {children}
+      </Badge>
+    )
+  }
+  return (
+    <Popover>
+      <PopoverTrigger
+        className={cn(
+          badgeVariants({ variant: 'destructive' }),
+          className,
+          'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        )}
+      >
+        {children}
+      </PopoverTrigger>
+      <PopoverContent className="max-w-xs text-sm break-words">
+        {error}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function VerificationStatusBadge({
   status,
   error,
@@ -134,13 +175,13 @@ function VerificationStatusBadge({
   }
   if (status === 'failed') {
     return (
-      <Badge variant="destructive" className="rounded-full" title={error}>
+      <FailedBadge error={error}>
         <ShieldAlertGlassIcon
           className="size-4.5 text-tone-warning"
           aria-hidden="true"
         />
         {auto ? t('verification.failedAuto') : t('verification.failed')}
-      </Badge>
+      </FailedBadge>
     )
   }
   return (

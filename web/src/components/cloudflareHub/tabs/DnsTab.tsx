@@ -31,6 +31,7 @@ import { ImportSheet } from '../dns/ImportSheet'
 import { RecordSheet } from '../dns/RecordSheet'
 import { RecordsTable } from '../dns/RecordsTable'
 import type { CloudflareTabProps } from '../tabRegistry'
+import { downloadContent } from '../../../lib/download'
 
 const ZONE_KEY = 'levelrail.cloudflare.dns.zone'
 const CHIPS = ['A', 'AAAA', 'CNAME', 'TXT', 'MX'] as const
@@ -43,12 +44,7 @@ type Modal =
   | { kind: 'import' }
 
 function download(text: string, name: string, mime: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: mime }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadContent(name, text, mime)
 }
 
 function matchesChip(type: string, chip: Chip): boolean {

@@ -146,9 +146,19 @@ export function CloudflareHubPage({
       description={data?.connected ? undefined : t('description')}
       status={
         health?.status === 'degraded' ? (
-          <Badge variant="warning" title={health.error}>
-            {t('degraded')}
-          </Badge>
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="warning"
+              aria-describedby={health.error ? 'cf-degraded' : undefined}
+            >
+              {t('degraded')}
+            </Badge>
+            {health.error ? (
+              <span id="cf-degraded" className="text-xs text-muted-foreground">
+                {health.error}
+              </span>
+            ) : null}
+          </span>
         ) : data?.connected && data.check ? (
           <Badge variant={data.check.valid ? 'success' : 'destructive'}>
             {data.check.valid ? t('valid') : t('invalid')}

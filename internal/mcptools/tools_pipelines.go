@@ -18,7 +18,7 @@ type listPipelineRunsInput struct {
 }
 
 type pipelineRunInput struct {
-	Name  string `json:"name" jsonschema:"the app's name"`
+	Name  string `json:"name" jsonschema:"app name"`
 	RunID string `json:"run_id" jsonschema:"the pipeline run id"`
 }
 
@@ -70,7 +70,7 @@ func registerPipelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "explain_pipeline_run",
-		Description: "Explain a pipeline run: status, first failed job and step with exit code and output, pending approval gates, skipped jobs.",
+		Description: "Explain a pipeline run: status, first failed step with exit code and output, pending gates, skips.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pipelineRunInput) (*mcp.CallToolResult, pipelineRunExplanation, error) {
 		run, err := client.GetPipelineRun(ctx, in.Name, in.RunID)
 		if err != nil {

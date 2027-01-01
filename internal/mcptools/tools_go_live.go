@@ -46,7 +46,7 @@ func registerGoLiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "plan_go_live",
-		Description: "Dry run of taking a domain live: the DNS changes and steps, with a plan_hash for run_go_live. Changes nothing.",
+		Description: "Dry run of taking a domain live: DNS changes, steps and a plan_hash for run_go_live.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in goLiveInput) (*mcp.CallToolResult, apiclient.GoLivePlanResponse, error) {
 		out, err := client.PlanGoLive(ctx, in.Name, apiclient.GoLivePlanRequest{Domain: in.Domain})
 		if err != nil {
@@ -57,7 +57,7 @@ func registerGoLiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "run_go_live",
-		Description: "Take a domain live: DNS records and certificate. Run plan_go_live first and show the user. Needs plan_hash and confirm = domain.",
+		Description: "Write DNS and issue the certificate for a domain. Run plan_go_live and show the user first. Needs plan_hash, confirm=domain.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in runGoLiveInput) (*mcp.CallToolResult, apiclient.GoLiveResult, error) {
 		if err := requireConfirm("run_go_live", "domain", in.Domain, in.Confirm); err != nil {
 			return nil, apiclient.GoLiveResult{}, err
@@ -74,7 +74,7 @@ func registerGoLiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "renew_domain_certificate",
-		Description: "Force a domain's managed certificate to be issued again. Certificate authorities rate limit this. Needs confirm equal to domain.",
+		Description: "Force a domain certificate to be reissued (CAs rate limit this). Needs confirm=domain.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in renewCertificateInput) (*mcp.CallToolResult, apiclient.RenewCertificateResource, error) {
 		if err := requireConfirm("renew_domain_certificate", "domain", in.Domain, in.Confirm); err != nil {
 			return nil, apiclient.RenewCertificateResource{}, err

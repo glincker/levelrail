@@ -125,6 +125,8 @@
     "lastSwept": "Last run {{when}}"
   },
   "expiry": {
+    "lastRan": "Last run {{when}}",
+    "lastError": "Last run failed: {{error}}",
     "title": "Expiry rules",
     "hint": "Rules run on the next scheduled pass. Preview before saving.",
     "prefix": "Folder prefix",

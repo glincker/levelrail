@@ -2,6 +2,7 @@ package certflow
 
 import (
 	"context"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/footprint"
 	"log/slog"
 	"os"
@@ -20,10 +21,7 @@ const (
 )
 
 func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(key), def)
 }
 
 // Candidate is a certificate whose renewal failed or is stuck.

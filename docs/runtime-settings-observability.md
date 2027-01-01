@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 625 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 628 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -895,6 +895,8 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `status_page.email_subscriptions` | `false` | Lets visitors subscribe to the public status page by email for incident open and resolve mail. Off by default; the form also needs a configured mail provider. | bool; any valid bool; seed `APP_STATUS_EMAIL_SUBSCRIPTIONS` |
+| `status_page.max_pages` | `20` | The most extra status pages that can be created besides the default one. | int; any valid int; seed `APP_STATUS_PAGES_MAX` |
+| `status_page.response_chart` | `false` | Shows a response time chart for each app component on the public status page, from stored health probe results. Off by default; only the component display name is published. | bool; any valid bool; seed `APP_STATUS_RESPONSE_CHART` |
 | `status_page.subscribe_cooldown_minutes` | `10` | Minutes before the same pending address gets another confirmation mail. From 1 to 1440. | int; value must be between 1 and 1440; seed `APP_STATUS_SUBSCRIBE_COOLDOWN_MINUTES` |
 | `status_page.subscribe_per_hour` | `5` | Most subscribe form submissions one client address may make per hour. From 1 to 1000. | int; value must be between 1 and 1000; seed `APP_STATUS_SUBSCRIBE_PER_HOUR` |
 | `status_page.subscriber_confirm_hours` | `48` | Hours a status page subscription confirmation link stays valid. From 1 to 720. | int; value must be between 1 and 720; seed `APP_STATUS_SUBSCRIBER_CONFIRM_HOURS` |
@@ -958,6 +960,7 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | `telemetry.log_search_all_max_window` | `168h` | Longest time range one cross-app log search may cover, from 1m to 2160h. | duration; value must be a duration between 1m0s and 2160h0m0s; seed `APP_LOG_SEARCH_ALL_MAX_WINDOW` |
 | `telemetry.log_search_export_max_bytes` | `10485760` | Largest cross-app log export file in bytes, from 1024 to 104857600; older lines are left out past it. | int; value must be between 1024 and 104857600; seed `APP_LOG_SEARCH_EXPORT_MAX_BYTES` |
 | `telemetry.log_search_export_max_rows` | `10000` | Newest matching lines one cross-app log export holds, from 1 to 200000; the file is marked truncated past it. | int; value must be between 1 and 200000; seed `APP_LOG_SEARCH_EXPORT_MAX_ROWS` |
+| `telemetry.log_volume_max_buckets` | `120` | Most time buckets one log volume histogram returns, from 10 to 1000. | int; value must be between 10 and 1000; seed `APP_LOG_VOLUME_MAX_BUCKETS` |
 | `telemetry.logs_retention` | `360h` | How long stored app logs, traces and error events are kept before the hourly sweep deletes them, from 1h to 8760h; the next sweep uses a changed value. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_LOGS_RETENTION` |
 | `telemetry.metrics_retention` | `360h` | How long raw container metric samples are kept before the prune job deletes them, from 1h to 8760h; older data stays available in the coarser rollup tiers. It must exceed the raw query range plus one minute and stay shorter than the 1 minute tier retention. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_METRICS_RETENTION` |
 | `telemetry.retention_batch_pause` | `50ms` | How long a retention sweep waits between delete batches so readers get the database, from 0s to 10s. | duration; value must be a duration between 0s and 10s; seed `APP_RETENTION_BATCH_PAUSE` |

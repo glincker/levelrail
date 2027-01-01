@@ -1,12 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { databaseKeys } from './databases'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   DynamoItemsResponse,
   DynamoReadParams,
   DynamoTablesResponse,
 } from '../types/databaseDynamo'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 const base = (name: string) =>
   `/api/v1/databases/${encodeURIComponent(name)}/dynamo`
@@ -18,20 +17,13 @@ const keys = {
     [...keys.all(name), 'read', p] as const,
 }
 
-async function send<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, 'dynamodb'))
-  }
-  return (await res.json()) as T
-}
-
 export function useDynamoTables(name: string) {
   return useQuery({
     queryKey: keys.tables(name),
     queryFn: ({ signal }) =>
-      send<DynamoTablesResponse>(`${base(name)}/tables`, {
-        signal: readSignal(signal),
+      apiRequest<DynamoTablesResponse>(`${base(name)}/tables`, {
+        signal,
+        fallbackMessage: 'dynamodb',
       }),
     staleTime: 0,
   })
@@ -42,10 +34,10 @@ export function useDynamoRead(name: string, p: DynamoReadParams | null) {
     queryKey: p ? keys.read(name, p) : [...keys.all(name), 'read', 'idle'],
     queryFn: () => {
       const { op, ...body } = p as DynamoReadParams
-      return send<DynamoItemsResponse>(`${base(name)}/${op}`, {
+      return apiRequest<DynamoItemsResponse>(`${base(name)}/${op}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: body,
+        fallbackMessage: 'dynamodb',
       })
     },
     enabled: p !== null,

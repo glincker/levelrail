@@ -2,12 +2,19 @@ import { useTranslation } from 'react-i18next'
 import { useBlocker } from '@tanstack/react-router'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
+/** Narrows which in-app navigations are blocked while dirty. */
+export type ShouldBlockNav = (nav: {
+  current: { pathname: string }
+  next: { pathname: string }
+}) => boolean
+
 export function UnsavedGuardDialog({
   isDirty,
-}: Readonly<{ isDirty: boolean }>) {
+  shouldBlock,
+}: Readonly<{ isDirty: boolean; shouldBlock?: ShouldBlockNav }>) {
   const { t } = useTranslation('common')
   const blocker = useBlocker({
-    shouldBlockFn: () => true,
+    shouldBlockFn: (nav) => shouldBlock?.(nav) ?? true,
     disabled: !isDirty,
     enableBeforeUnload: false,
     withResolver: true,

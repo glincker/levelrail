@@ -592,6 +592,7 @@
         "toggle": "Surveiller et alerter",
         "every": "Toutes les",
         "when": "Alerter quand la première cellule est",
+        "thresholdError": "Saisissez un nombre.",
         "threshold": "Nombre",
         "save": "Commencer la surveillance",
         "stop": "Arrêter la surveillance",

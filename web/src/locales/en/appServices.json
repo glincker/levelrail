@@ -96,5 +96,6 @@
   "skeleton": {
     "title": "Services",
     "deploy": "Deploy multiple services"
-  }
+  },
+  "replicasInvalid": "Enter a whole number, 1 or more."
 }

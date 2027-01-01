@@ -241,6 +241,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     flush = false,
     tableId,
   } = props
+  const { t } = useTranslation('common')
   const [choices, setChoices] = useState<Record<string, boolean>>(() =>
     tableId ? loadTablePrefs(tableId).columns : {},
   )
@@ -396,7 +397,11 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
           <TableRow className="hover:bg-transparent">
             {leading ? (
               <TableHead className={cn('w-10 pl-4', leading.width)}>
-                {leading.header ?? <span className="sr-only">Select</span>}
+                {leading.header ?? (
+                  <span className="sr-only">
+                    {t('foundation.table.select', { defaultValue: 'Select' })}
+                  </span>
+                )}
               </TableHead>
             ) : null}
             {columns.map((c) => (
@@ -424,7 +429,9 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                     : 'w-12'
                 }
               >
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">
+                  {t('foundation.table.actions', { defaultValue: 'Actions' })}
+                </span>
               </TableHead>
             ) : null}
           </TableRow>

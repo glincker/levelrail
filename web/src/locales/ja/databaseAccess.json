@@ -36,7 +36,8 @@
     "preset": {
       "read_only": "読み取り専用",
       "read_write": "読み取りと書き込み",
-      "owner": "このデータベースのオーナー"
+      "owner": "このデータベースのオーナー",
+      "app_database": "専用アプリデータベースのオーナー"
     },
     "presetHint": {
       "read_only": "すべてのテーブルを読み取れます。ツールが試みても書き込みは拒否されます。",
@@ -70,7 +71,12 @@
     "disableConfirmTitle": "{{name}} を無効にしますか？",
     "disableConsequence": "{{name}} はログインできなくなります。接続しているアプリはアクセスできなくなる場合があります。",
     "copyName": "ユーザー名 {{name}} をコピー",
-    "nameCopied": "ユーザー名をコピーしました"
+    "nameCopied": "ユーザー名をコピーしました",
+    "deleteData": "データベースとデータも削除する",
+    "deleteDataBody": "データベースとその中身はすべて完全に削除されます。",
+    "deleteDataType": "確認のため {{name}} と入力してください",
+    "deleteDataConfirm": "ユーザーとデータを削除",
+    "deleteDataToast": "{{name}} とそのデータベースを削除しました。"
   },
   "create": {
     "title": "データベースユーザーを作成",

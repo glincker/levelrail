@@ -120,7 +120,9 @@
     "source": "Запущен",
     "duration": "Длительность",
     "error": "Ошибка",
-    "openLogs": "Открыть логи деплоя"
+    "openLogs": "Открыть логи деплоя",
+    "copyImage": "Скопировать образ",
+    "copyCommit": "Скопировать SHA коммита"
   },
   "dashboard": {
     "title": "Метрики",
@@ -638,7 +640,8 @@
     "tooltip": "Заметка: {{text}} ({{author}}, {{time}})",
     "byline": "{{author}}, {{time}}",
     "delete": "Удалить",
-    "deleteNote": "Удалить заметку: {{text}}"
+    "deleteNote": "Удалить заметку: {{text}}",
+    "deleted": "Заметка удалена"
   },
   "levelChips": {
     "filter": "Фильтр по уровню журнала",

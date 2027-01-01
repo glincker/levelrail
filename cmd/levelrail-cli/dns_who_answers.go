@@ -38,7 +38,7 @@ func printDNSAuthority(out io.Writer, a apiclient.DNSAuthority) {
 	if a.CNAME != "" {
 		_, _ = fmt.Fprintf(out, "alias of: %s\n", a.CNAME)
 	}
-	_, _ = fmt.Fprintf(out, "proxied: %s, points at this server: %s\n", answerYesNo(a.Proxied), answerYesNo(a.PointsHere))
+	_, _ = fmt.Fprintf(out, "proxied: %s, points at this server: %s\n", yesNoWord(a.Proxied), yesNoWord(a.PointsHere))
 	if a.TTL != nil {
 		_, _ = fmt.Fprintf(out, "TTL: %s\n", a.TTL.String())
 	}
@@ -57,11 +57,4 @@ func providerLabel(p string) string {
 		return "this server"
 	}
 	return p
-}
-
-func answerYesNo(b bool) string {
-	if b {
-		return "yes"
-	}
-	return "no"
 }

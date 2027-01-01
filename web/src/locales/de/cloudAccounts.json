@@ -407,7 +407,9 @@
       "deleteSnapshotBody": "Snapshot {{id}} löschen? Dies kann nicht rückgängig gemacht werden.",
       "useInLevelrail": "In Levelrail verwenden",
       "connected": "Datenbank {{name}} öffnen",
-      "connectedNote": "Das Passwort bleibt bei AWS, tragen Sie es vor dem Verbinden in der Datenbank ein."
+      "connectedNote": "Das Passwort bleibt bei AWS, tragen Sie es vor dem Verbinden in der Datenbank ein.",
+      "stopTitle": "{{name}} stoppen?",
+      "stopBody": "Die Datenbank ist offline, bis sie wieder gestartet wird."
     },
     "elasticache": {
       "title": "Caches (ElastiCache)",
@@ -419,7 +421,9 @@
       "delete": "Löschen",
       "deleteTitle": "Diesen Cache löschen",
       "deleteBody": "Das entfernt den Cache und seine Daten. Zur Bestätigung den Namen eingeben. Ein finaler Snapshot behält eine Kopie.",
-      "finalSnapshot": "Name des finalen Snapshots (optional)"
+      "finalSnapshot": "Name des finalen Snapshots (optional)",
+      "rebootTitle": "{{name}} neu starten?",
+      "rebootBody": "Die auf diesem Knoten im Speicher gehaltenen Daten gehen verloren."
     },
     "lightsail": {
       "title": "Einfache Server (Lightsail)",
@@ -434,7 +438,11 @@
       "staticIps": "Statische IPs",
       "noStaticIps": "Keine statischen IPs in dieser Region.",
       "heldBy": "Belegt von {{name}}",
-      "unattached": "Nicht zugeordnet"
+      "unattached": "Nicht zugeordnet",
+      "stopTitle": "{{name}} stoppen?",
+      "stopBody": "Der Server ist offline, bis Sie ihn wieder starten.",
+      "rebootTitle": "{{name}} neu starten?",
+      "rebootBody": "Der Server ist während des Neustarts nicht erreichbar."
     },
     "ebs": {
       "title": "Volumes und Snapshots (EBS)",

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { appKeys, fetchApps } from '../../queries/apps'
 import { databaseKeys, fetchDatabases } from '../../queries/databases'
 import { deploymentKeys } from '../../queries/deployments'
-import { ApiError } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 import { topicPollMs } from '../../lib/pollTier'
 import { nodeProviderBrand } from '../../lib/providerBrands'
 import { useCostMonthly, type CostMonthly } from '../../queries/costMonthly'
@@ -33,13 +33,11 @@ export const UNASSIGNED_SHOWN = envInt(
   5,
 )
 
-async function fetchBoardDeploys(): Promise<DeploymentListPage> {
-  const res = await fetch(
+const fetchBoardDeploys = () =>
+  apiRequest<DeploymentListPage>(
     `/api/v1/deployments?since=${String(ACTIVITY_DAYS)}d&limit=${String(DEPLOY_LIMIT)}`,
+    { fallbackMessage: 'list deployments failed' },
   )
-  if (!res.ok) throw new ApiError(res.status, 'list deployments failed')
-  return (await res.json()) as DeploymentListPage
-}
 
 export interface Health {
   total: number

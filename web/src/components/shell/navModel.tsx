@@ -25,6 +25,10 @@ export type GlobalTo =
   | '/fleet'
   | '/map'
   | '/sandboxes'
+  | '/queues'
+  | '/forms'
+  | '/feature-flags'
+  | '/autoscaling'
   | '/oncall'
   | '/storage'
   | '/builds'
@@ -473,6 +477,10 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('fleet-map', 'Fleet map', '/map', glass('Globe'), {
     feature: 'canvas',
   }),
+  folded('queues', 'Queues', '/queues', glass('Layers')),
+  folded('forms', 'Form submissions', '/forms', glass('Inbox')),
+  folded('feature-flags', 'Feature flags', '/feature-flags', glass('Flag')),
+  folded('autoscaling', 'Autoscaling', '/autoscaling', glass('ChartLine')),
   folded('sandboxes', 'Sandboxes', '/sandboxes', glass('FlaskConical')),
   folded('oncall', 'On-call', '/oncall', glass('Bell')),
   folded('dns', 'DNS', '/dns', glass('List'), {

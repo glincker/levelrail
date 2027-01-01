@@ -82,7 +82,7 @@ func registerMapTools(server *mcp.Server, client *apiclient.Client) {
 			out.Data = g
 		case "groups":
 			if in.Target == "" {
-				return nil, out, fmt.Errorf("view groups needs a project target")
+				return nil, out, fmt.Errorf("view groups needs target set to a project name")
 			}
 			gs, err := client.ListProjectGroups(ctx, in.Target)
 			if err != nil {
@@ -91,7 +91,7 @@ func registerMapTools(server *mcp.Server, client *apiclient.Client) {
 			out.Data = gs
 		case "health", "changes":
 			if in.Target == "" {
-				return nil, out, fmt.Errorf("view %s needs an app target", in.View)
+				return nil, out, fmt.Errorf("view %s needs target set to an app name", in.View)
 			}
 			limit := time.Duration(mapHealthMaxDays) * 24 * time.Hour
 			if in.View == "changes" {

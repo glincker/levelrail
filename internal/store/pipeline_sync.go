@@ -39,6 +39,30 @@ func (db *DB) GetPipelineSync(ctx context.Context, app string) (PipelineSync, er
 	return out, nil
 }
 
+// ListFailedPipelineSyncs returns apps whose last sync failed. An app with no
+// repository connected any more is left out, since it cannot sync again.
+func (db *DB) ListFailedPipelineSyncs(ctx context.Context) ([]PipelineSync, error) {
+	rows, err := db.QueryContext(ctx, `SELECT p.app_name, p.last_error FROM pipeline_sync p
+		JOIN service_git_sources g ON g.service_name = p.app_name
+		WHERE p.last_error != '' ORDER BY p.app_name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list failed pipeline syncs: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []PipelineSync
+	for rows.Next() {
+		var s PipelineSync
+		if err := rows.Scan(&s.AppName, &s.LastError); err != nil {
+			return nil, fmt.Errorf("store: scan failed pipeline sync: %w", err)
+		}
+		out = append(out, s)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate failed pipeline syncs: %w", err)
+	}
+	return out, nil
+}
+
 // SavePipelineSync upserts the sync state for s.AppName.
 func (db *DB) SavePipelineSync(ctx context.Context, s PipelineSync) error {
 	at := ""

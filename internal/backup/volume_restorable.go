@@ -11,6 +11,7 @@ import (
 	"io"
 	"path"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -112,7 +113,7 @@ func (r *ContainerVolumeRestorer) RestoreSQLite(ctx context.Context, volumeName,
 	if err != nil {
 		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
 	}
-	defer func() { _ = r.Runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), r.Runtime, id) }()
 	if err := refuseHeldVolume(ctx, r.Runtime, id); err != nil {
 		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
 	}

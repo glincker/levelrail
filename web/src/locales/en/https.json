@@ -591,5 +591,16 @@
     "noServer": "No connected cloud account has a server with this address.",
     "noFirewall": "This server has no cloud firewall. Check the firewall on the server itself.",
     "unread": "Could not read: {{providers}}"
+  },
+  "upstream": {
+    "title": "App connection",
+    "h2c": "Speak HTTP/2 without TLS (h2c)",
+    "h2cHelp": "For gRPC and other HTTP/2 servers inside the app. WebSocket upgrades do not work over it.",
+    "maxInFlight": "Requests in flight per replica",
+    "noCap": "No cap",
+    "maxHelp": "When every replica is at the cap, visitors get a 503.",
+    "invalid": "Enter a whole number, 0 or empty for no cap.",
+    "save": "Save",
+    "saved": "Saved"
   }
 }

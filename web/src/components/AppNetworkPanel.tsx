@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import type { AppDetail } from '../types/appDetail'
 import { useAppNetwork } from '../queries/appNetwork'
 import { useAppAsleep } from '../queries/appSleep'
+import { AppUpstreamControl } from './AppUpstreamControl'
 import { DomainDnsCheck } from './DomainDnsCheck'
 import { DomainBasicAuthControl } from './DomainBasicAuthControl'
 import { DomainAuthGateControl } from './DomainAuthGateControl'
@@ -127,6 +128,8 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
             </FlowField>
           </div>
         </div>
+
+        <AppUpstreamControl appName={app.name} />
 
         <div className="border-t border-border pt-4">
           <SectionTitle as="h3">{t('networkTab.domains')}</SectionTitle>

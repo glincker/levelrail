@@ -585,7 +585,7 @@ func appsUsage(prog string) string {
   %[1]s apps publish <name> <deploy-id> [flags]     make one held build live
   %[1]s apps schedule set|get|history <name> [flags]   recurring redeploy of a branch's latest commit on a cron schedule
   %[1]s apps cancel-superseded enable|disable|status <name> [flags]   let a newer queued deploy replace older queued ones of the same branch
-  %[1]s apps autoscale show|set|clear|history <name> [flags]   scale replicas on CPU, memory or request load within a minimum and maximum
+  %[1]s apps autoscale list|show|set|clear|history [name] [flags]   scale replicas on CPU, memory or request load within a minimum and maximum
   %[1]s apps auto-rollback enable|disable|status <name> [flags]   opt an app into (or out of) automatic rollback when a crashloop alert fires
   %[1]s apps watch get|set|stop <name> [flags]   post-deploy watch: mode (off, notify, auto), window, thresholds, current state
   %[1]s apps tracking <verb> [flags]                       connect Sentry, GlitchTip, PostHog or Grafana, attach apps, see new errors per deploy
@@ -611,7 +611,7 @@ func appsUsage(prog string) string {
   %[1]s apps log-pipeline get|set|clear|preview <name> [flags]   redact, parse, drop or join log lines before they are stored
   %[1]s apps log-budget get|set|clear <name> [flags]   cap the log bytes kept for an app, oldest lines trimmed first
   %[1]s apps tracing enable|status|disable <name> [flags]   the app's OTLP ingest key and the env to set
-  %[1]s apps errors list|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
+  %[1]s apps errors list|issues|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
   %[1]s apps errors sourcemaps upload|list|delete <name> [flags]   source maps that make browser stacks readable
   %[1]s apps error-tracking enable|status|disable <name> [flags]   the app's Sentry DSN to set as SENTRY_DSN
   %[1]s apps candidate create|list|promote|discard <name> [flags]   try a new version on a private address, then make it live

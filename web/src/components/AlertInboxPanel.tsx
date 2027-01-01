@@ -149,7 +149,9 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
   return (
     <li className="flex items-start gap-3 px-3 py-2.5">
       <span
-        aria-hidden="true"
+        role="img"
+        aria-label={t(`severity.${item.severity ?? 'warning'}`)}
+        title={t(`severity.${item.severity ?? 'warning'}`)}
         className={cn(
           'mt-1.5 size-2 shrink-0 rounded-full',
           item.read

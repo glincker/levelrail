@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -16,6 +17,7 @@ with open(os.path.join(os.path.dirname(__file__), "..", "..", "fixtures", "contr
 class Handler(BaseHTTPRequestHandler):
     mode = "error"
     keys = []
+    calls = 0
 
     def log_message(self, *args):
         pass
@@ -34,6 +36,12 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         if n:
             self.rfile.read(n)
+        if Handler.mode == "limited":
+            Handler.calls += 1
+            limit = FX["rate_limit"]
+            if Handler.calls == 1:
+                return self._send(limit["status"], limit["body"], {"Retry-After": str(limit["retry_after_seconds"])})
+            return self._send(200, {"name": "web"})
         if Handler.mode == "error":
             return self._send(FX["error"]["status"], FX["error"]["body"])
         if Handler.mode == "pages":
@@ -80,9 +88,17 @@ class ContractTest(unittest.TestCase):
             self.client.create_app({"name": "web"}, idempotency_key=FX["idempotency_key"])
         self.assertEqual(Handler.keys, [FX["idempotency_key"]] * 2)
 
-    @unittest.skip("the Python SDK does not retry 429 responses; the caller owns the retry loop")
     def test_retry_after_429(self):
-        pass
+        Handler.mode = "limited"
+        Handler.calls = 0
+        start = time.monotonic()
+        self.assertEqual(self.client.get_app("web"), {"name": "web"})
+        self.assertEqual(Handler.calls, 2)
+        self.assertGreaterEqual(time.monotonic() - start, 1)
+        Handler.calls = 0
+        with self.assertRaises(APIError) as cm:
+            self.client.create_app({"name": "web"})
+        self.assertEqual((cm.exception.retry_after, Handler.calls), (1.0, 1))
 
 
 if __name__ == "__main__":

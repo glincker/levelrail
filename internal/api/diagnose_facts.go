@@ -5,7 +5,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"os"
 	goruntime "runtime"
 	"slices"
 	"sort"
@@ -36,7 +35,7 @@ const (
 func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, buildFailed bool) diagnose.Facts {
 	f := diagnose.Facts{
 		Port:        svc.Port,
-		OOMFactor:   envFloatOr(envDiagnoseOOMFactor, 0),
+		OOMFactor:   envFloat(envDiagnoseOOMFactor, 0),
 		EnvKeys:     configuredEnvKeys(svc),
 		BuildFailed: buildFailed,
 		Databases:   rt.diagnoseDatabaseFacts(ctx, svc),
@@ -270,16 +269,6 @@ func (rt *Router) addOriginFacts(ctx context.Context, svc *store.DesiredService,
 	f.VerifiedOrigin = origin
 }
 
-func envFloatOr(key string, def float64) float64 {
-	if f, err := strconv.ParseFloat(os.Getenv(key), 64); err == nil && f > 0 {
-		return f
-	}
-	return def
-}
-
 func envDurationOr(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envDuration(key, def)
 }

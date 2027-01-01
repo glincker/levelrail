@@ -198,7 +198,6 @@ func summaryGroup() pathGroup {
 		"digitalocean-oauth":    {mGet, "/api/v1/cloud-accounts/oauth/digitalocean/status", "", 0, "whether DigitalOcean sign-in is set up", false},
 		"existing-databases":    {mGet, "/api/v1/service-templates/%s/existing-databases", "<template-id>", 1, "databases a template install can reuse", false},
 		"app-login-create":      {mPost, "/api/v1/databases/%s/app-logins", "<database>", 1, "create a new database and its owner with --set key=value", true},
-		"app-login-delete":      {mDelete, "/api/v1/databases/%s/app-logins/%s", "<database> <login>", 2, "drop an app login and its data", false},
 		"sleep":                 {mGet, "/api/v1/sleep/overview", "", 0, "apps that sleep when idle and their state", false},
 		"home":                  {mGet, "/api/v1/home/bundle", "", 0, "what the dashboard home shows, in one call", false},
 		"build-farm":            {mGet, "/api/v1/builds/farm", "", 0, "build runners and their load", false},

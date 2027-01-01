@@ -62,7 +62,7 @@ function CertRow({
   dashboardHost: string | undefined
   onAction: (action: Action, cert: OwnCert) => void
 }) {
-  const { t, i18n } = useTranslation('ownCerts')
+  const { t } = useTranslation('ownCerts')
   const { t: tRotate } = useTranslation('certRotate')
   const hosts = cert.served_hosts ?? []
   const health = healthOf(cert.expired ? -1 : cert.days_left, warnDays)
@@ -106,7 +106,7 @@ function CertRow({
         label={
           cert.expired ? t('expired') : t('daysLeft', { count: cert.days_left })
         }
-        date={formatDay(cert.not_after, i18n.language)}
+        date={formatDay(cert.not_after)}
       />
       <span className="ml-auto flex shrink-0 items-center gap-1">
         {!used.dashboard && !cert.expired ? (

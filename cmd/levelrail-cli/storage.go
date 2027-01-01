@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"text/tabwriter"
 
@@ -22,7 +23,7 @@ func storageUsage(prog string) string {
   %[1]s storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   %[1]s storage add --name N --provider P --bucket B --use-connection REF [flags]
   %[1]s storage test <id>                       write, read back and delete a probe object
-  %[1]s storage delete <id>                     disconnect a destination
+  %[1]s storage delete <id> [--yes]             disconnect a destination
   %[1]s storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
   %[1]s storage buckets <subcommand>            named buckets bound to apps (run "storage buckets help")
   %[1]s storage builtin status|enable|disable   object storage run by this server
@@ -260,13 +261,19 @@ func runStorageTest(prog string, args []string, stdout, stderr io.Writer, lookup
 }
 
 func runStorageDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c, code, ok := parseCLICall(prog, "storage delete", storageUsage(prog), args, stdout, stderr, lookupEnv, nil)
+	var yes bool
+	c, code, ok := parseCLICall(prog, "storage delete", storageUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
+	})
 	if !ok {
 		return code
 	}
 	id, ok := requireOneArg(c.fs, stderr, prog, "storage delete", "storage destination id")
 	if !ok {
 		return exitUsage
+	}
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete storage destination %q", id), yes); err != nil {
+		return c.fail(err)
 	}
 	if err := c.client.DeleteStorageDestination(context.Background(), id); err != nil {
 		var apiErr *apiclient.APIError

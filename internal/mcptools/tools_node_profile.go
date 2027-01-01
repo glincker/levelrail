@@ -11,7 +11,7 @@ import (
 type nodeProfileInput struct {
 	SourceID    string   `json:"source_id" jsonschema:"server to copy from"`
 	Targets     []string `json:"targets" jsonschema:"server ids to copy onto"`
-	Sections    []string `json:"sections,omitempty" jsonschema:"labels, thresholds, guardrails, patch_safety, empty for all"`
+	Sections    []string `json:"sections,omitempty" jsonschema:"labels, thresholds, guardrails, patch_safety"`
 	Fingerprint string   `json:"fingerprint,omitempty" jsonschema:"fingerprint from the preview, needed to apply"`
 }
 

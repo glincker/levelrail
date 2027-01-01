@@ -30,7 +30,8 @@
     "protectedOff": "L'environnement \"{{name}}\" n'est plus protégé.",
     "updateFailed": "Impossible de mettre à jour l'environnement.",
     "edit": "Modifier",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "appsLink": "Voir les applications de {{name}} ({{count}})"
   },
   "form": {
     "createTitle": "Créer un environnement",
@@ -300,7 +301,9 @@
     "update": "Mettre à jour l'horaire",
     "remove": "Supprimer l'horaire",
     "empty": "Rien à mettre en veille pour le moment.",
-    "covers": "Comprend : {{names}}"
+    "covers": "Comprend : {{names}}",
+    "removeTitle": "Supprimer les heures de travail ?",
+    "removeConsequence": "Les applications et bases de données ne seront plus mises en veille ni réveillées selon cet horaire."
   },
   "sharedSecrets": {
     "project": "Valeurs chiffrées partagées avec toutes les applications de ce projet, résolues à chaque déploiement. Une valeur enregistrée n'est plus consultable : elle est écrite, jamais relue.",

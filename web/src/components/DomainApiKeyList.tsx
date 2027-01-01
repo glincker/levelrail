@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ModalShell } from '@/components/ui/modal-shell'
+import { Skeleton } from '@/components/ui/skeleton'
 import { RelativeTime } from '@/components/kit'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { copyText } from '@/lib/clipboard'
@@ -45,7 +46,9 @@ function Usage({
   if (usage.error) {
     return <p className="text-destructive">{usage.error.message}</p>
   }
-  if (!usage.data) return null
+  if (!usage.data) {
+    return <Skeleton className="h-4 w-40" />
+  }
   if (usage.data.length === 0) {
     return <p className="text-muted-foreground">{t('noUsage')}</p>
   }

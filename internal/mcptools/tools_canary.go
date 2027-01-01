@@ -9,13 +9,13 @@ import (
 )
 
 type canaryStartInput struct {
-	Name         string  `json:"name" jsonschema:"the app's name"`
+	Name         string  `json:"name" jsonschema:"app name"`
 	Image        string  `json:"image" jsonschema:"image reference to run as the canary"`
-	Weight       int     `json:"weight,omitempty" jsonschema:"manual canary only: percent of traffic, 1-99. Omit when using stages"`
-	Stages       []int   `json:"stages,omitempty" jsonschema:"ascending traffic percents, e.g. [10,25,50,100]; advances and rolls back on a breach"`
-	Interval     string  `json:"interval,omitempty" jsonschema:"staged canary: how long each stage observes traffic, such as 5m"`
-	MaxErrorRate float64 `json:"max_error_rate,omitempty" jsonschema:"staged canary: roll back when its 5xx rate exceeds the stable release's by this fraction (0.02 is two points)"`
-	MaxP95Ratio  float64 `json:"max_p95_ratio,omitempty" jsonschema:"staged canary: roll back when its p95 exceeds this multiple of the stable release's"`
+	Weight       int     `json:"weight,omitempty" jsonschema:"manual canary traffic 1-99; omit with stages"`
+	Stages       []int   `json:"stages,omitempty" jsonschema:"ascending traffic percents, e.g. [10,50,100]"`
+	Interval     string  `json:"interval,omitempty" jsonschema:"canary stage duration, e.g. 5m"`
+	MaxErrorRate float64 `json:"max_error_rate,omitempty" jsonschema:"canary rollback: 5xx rate over stable (0.02 = 2pt)"`
+	MaxP95Ratio  float64 `json:"max_p95_ratio,omitempty" jsonschema:"canary rollback: p95 multiple of stable"`
 }
 
 func registerCanaryTools(server *mcp.Server, client *apiclient.Client) {
@@ -32,7 +32,7 @@ func registerCanaryTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "start_canary",
-		Description: "Run a new image beside an app with a share of traffic; stages step up and roll back on an error or p95 breach.",
+		Description: "Run a new image beside an app on a traffic share; rolls back on error or p95 breach.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in canaryStartInput) (*mcp.CallToolResult, apiclient.CanaryResource, error) {
 		out, err := client.StartCanaryWith(ctx, in.Name, apiclient.CanaryStartRequest{
 			Image: in.Image, Weight: in.Weight, Stages: in.Stages, Interval: in.Interval,
@@ -46,7 +46,7 @@ func registerCanaryTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "promote_canary",
-		Description: "Promote now: deploy the canary image through the normal deploy path, skipping remaining stages, then remove the canary.",
+		Description: "Promote now: deploy the canary image, skip remaining stages, remove the canary.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.CanaryResource, error) {
 		out, err := client.PromoteCanary(ctx, in.Name)
 		if err != nil {

@@ -1,0 +1,23 @@
+{
+  "title": "Startbefehl",
+  "tip": "Jede Zeile ist ein Argument und wird unverändert ohne Shell übergeben.",
+  "imageDefault": "Der Standard des Images wird verwendet.",
+  "programRequired": "Der Programmname darf nicht leer sein.",
+  "save": "Speichern",
+  "saving": "Wird gespeichert",
+  "saved": "Startbefehl gespeichert.",
+  "entrypoint": {
+    "title": "Entrypoint",
+    "help": "Das Programm, das den Container startet.",
+    "argument": "Entrypoint-Argument {{n}}",
+    "remove": "Entrypoint-Argument {{n}} entfernen",
+    "add": "Entrypoint-Argument hinzufügen"
+  },
+  "command": {
+    "title": "Befehl",
+    "help": "Argumente für den Entrypoint oder das Programm selbst.",
+    "argument": "Befehlsargument {{n}}",
+    "remove": "Befehlsargument {{n}} entfernen",
+    "add": "Befehlsargument hinzufügen"
+  }
+}

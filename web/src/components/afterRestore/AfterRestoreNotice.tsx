@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '@/lib/apiError'
 import { formatDateTime } from '@/lib/formatDate'
 import { useAfterRestore } from '../../queries/afterRestore'
 
@@ -11,9 +13,20 @@ const AfterRestoreDialog = lazy(() => import('./AfterRestoreDialog'))
 /** Shown while a restore holds clean up back: what runs here that the backup does not know. */
 export default function AfterRestoreNotice() {
   const { t } = useTranslation('afterRestore')
-  const { data } = useAfterRestore()
+  const { data, error, refetch } = useAfterRestore()
   const [open, setOpen] = useState(false)
 
+  const hidden =
+    error instanceof ApiError && (error.status === 403 || error.status === 404)
+  if (!data && error && !hidden) {
+    return (
+      <LoadError
+        title={t('loadError')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   // A caller who may not review still reads the reason on the card itself.
   if (!data || data.state === '' || (data.state === 'closed' && !open)) {
     return null

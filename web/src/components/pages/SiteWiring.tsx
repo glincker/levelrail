@@ -121,16 +121,31 @@ function Forms({
   onOpenTab,
 }: Readonly<{ name: string; onOpenTab: (tab: PageTab) => void }>) {
   const { t } = useTranslation('pagesSites')
-  const rows = (useSiteSubmissions(name).data ?? []).filter((s) => !s.spam)
+  const submissions = useSiteSubmissions(name)
+  const failed = submissions.isError && submissions.data === undefined
+  const rows = (submissions.data ?? []).filter((s) => !s.spam)
   const forms = new Set(rows.map((s) => s.form)).size
   return (
     <Group
       title={t('overview.wiring.forms')}
       count={forms}
-      tone={forms > 0 ? 'ok' : 'off'}
+      tone={failed ? 'warn' : forms > 0 ? 'ok' : 'off'}
       storageKey={key(name, 'forms')}
     >
-      {forms === 0 ? (
+      {failed ? (
+        <p role="alert" className="text-xs text-destructive">
+          {t('overview.wiring.formsFailed')}{' '}
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={() => {
+              void submissions.refetch()
+            }}
+          >
+            {t('common:actions.retry')}
+          </Button>
+        </p>
+      ) : forms === 0 ? (
         <EmptyRow
           text={t('overview.wiring.noForms')}
           action={t('overview.wiring.addForm')}

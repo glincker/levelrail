@@ -127,7 +127,6 @@
     "upload": ".env-Datei hochladen",
     "content": ".env-Inhalt einfügen",
     "noPairs": "Keine key=value-Paare in {{name}} gefunden.",
-    "readError": "{{name}} konnte nicht gelesen werden.",
     "preview": "Importvorschau",
     "key": "Schlüssel",
     "value": "Wert",

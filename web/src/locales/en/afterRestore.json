@@ -40,5 +40,6 @@
   "databases_one": "{{count}} database",
   "databases_other": "{{count}} databases",
   "unreachable_one": "{{count}} server did not answer, so its containers are not listed. Reconnect or remove it first.",
-  "unreachable_other": "{{count}} servers did not answer, so their containers are not listed. Reconnect or remove them first."
+  "unreachable_other": "{{count}} servers did not answer, so their containers are not listed. Reconnect or remove them first.",
+  "loadError": "Could not read what the restore left behind"
 }

@@ -138,6 +138,8 @@ describe('ProviderHubPage', () => {
     expect(await screen.findByText('No servers yet')).toBeTruthy()
     const add = screen.getByRole('button', { name: 'Add server' })
     expect((add as HTMLButtonElement).disabled).toBe(true)
+    const reasonId = add.getAttribute('aria-describedby') ?? ''
+    expect(document.getElementById(reasonId)?.textContent).toBeTruthy()
   })
 
   it('loads the next page by cursor', async () => {

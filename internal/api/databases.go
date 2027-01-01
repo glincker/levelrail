@@ -218,6 +218,15 @@ func validateDatabaseIdentity(d databaseResource) error {
 	return spec.CheckDatabaseNameForEngine(d.Engine, d.Name)
 }
 
+func databaseSearchTerm(r *http.Request) string {
+	return strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+}
+
+// databaseMatches reports whether the lower case term q is part of the name or engine; an empty q matches all.
+func databaseMatches(q, name, engine string) bool {
+	return strings.Contains(strings.ToLower(name), q) || strings.Contains(strings.ToLower(engine), q)
+}
+
 // handleListDatabases batches status and TLS lookups, avoiding a query per database.
 func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 	tagFilter := ""
@@ -274,6 +283,16 @@ func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 	if dbs, err = rt.filterDatabasesByEnvironment(r, dbs); err != nil {
 		rt.internalError(w, "api: list databases: environment filter", err)
 		return
+	}
+
+	if q := databaseSearchTerm(r); q != "" {
+		found := dbs[:0:0]
+		for _, d := range dbs {
+			if databaseMatches(q, d.Name, d.Engine) {
+				found = append(found, d)
+			}
+		}
+		dbs = found
 	}
 
 	tlsStatuses := rt.databaseTLSStatuses(r.Context(), dbs)

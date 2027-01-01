@@ -31,7 +31,7 @@ func runAppsAnalyze(prog string, args []string, stdout, stderr io.Writer, lookup
 func printDetection(out io.Writer, a apiclient.ImportAnalysis) {
 	d := a.Detection
 	line := func(format string, v ...any) { _, _ = fmt.Fprintf(out, format+"\n", v...) }
-	line("Framework:  %s (%s)", dash(d.Framework), dash(d.Language))
+	line("Framework:  %s (%s)", orDash(d.Framework), orDash(d.Language))
 	line("Build type: %s", d.BuildType)
 	line("Confidence: %s", d.Confidence)
 	if d.Port.Value > 0 {

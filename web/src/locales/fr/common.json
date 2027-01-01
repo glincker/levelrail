@@ -37,6 +37,7 @@
     "dismiss": "Ignorer"
   },
   "deployHistory": {
+    "loadOlderFailed": "Impossible de charger les déploiements plus anciens",
     "note": "Note",
     "filters": {
       "search": "Rechercher un message, un commit, un auteur",
@@ -124,7 +125,8 @@
     },
     "title": "Historique des déploiements",
     "emptyTitle": "Aucun déploiement pour le moment",
-    "emptyHint": "Déployez un tag d’image existant ou construisez-en un à partir d’une source git."
+    "emptyHint": "Déployez un tag d’image existant ou construisez-en un à partir d’une source git.",
+    "copyCommit": "Copier le SHA du commit"
   },
   "actions": {
     "copy": "Copier",
@@ -228,7 +230,11 @@
     "action": "Configurer HTTPS"
   },
   "sessionEnded": {
-    "notice": "Vous avez été déconnecté car votre session a pris fin, par exemple après une mise à niveau ou un redémarrage. Reconnectez-vous pour continuer. Les jetons d'API ne sont pas affectés."
+    "notice": "Vous avez été déconnecté car votre session a pris fin, par exemple après une mise à niveau ou un redémarrage. Reconnectez-vous pour continuer. Les jetons d'API ne sont pas affectés.",
+    "idle": "Vous avez été déconnecté car ce navigateur est resté inutilisé un moment.",
+    "lifetime": "Vous avez été déconnecté car cette connexion a atteint sa durée maximale.",
+    "evicted": "Vous avez été déconnecté car votre compte était connecté à trop d’endroits.",
+    "moved": "Vous avez été déconnecté car votre navigateur ou votre réseau a changé."
   },
   "loadMore": {
     "showing": "{{loaded}} sur {{total}} affichés",
@@ -798,7 +804,11 @@
       "sources": "Sources",
       "git-writeback": "Réécriture Git",
       "scanning": "Analyse d’images",
-      "bootstrap": "Scripts d’amorçage"
+      "bootstrap": "Scripts d’amorçage",
+      "queues": "Files d’attente",
+      "forms": "Envois de formulaires",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Mise à l’échelle automatique"
     },
     "quickNav": {
       "label": "Navigation rapide (maintenez L)"
@@ -1338,7 +1348,11 @@
       "startAfter": "Attend que d'autres applications ou bases de données soient prêtes avant le démarrage de celle-ci.",
       "identity": "Fournit à cette application des jetons signés pour prouver son identité auprès d’AWS, GCP, Azure ou Vault.",
       "devices": "Donne à cette application une radio USB, une caméra ou un nœud de rendu GPU.",
-      "ciTemplates": "Vous fournit un fichier de pipeline prêt à l'emploi pour votre système de CI."
+      "ciTemplates": "Vous fournit un fichier de pipeline prêt à l'emploi pour votre système de CI.",
+      "startCommand": "Remplace le programme et les arguments lancés par l’image au démarrage.",
+      "publishedPorts": "Publie des ports TCP ou UDP supplémentaires sur le serveur et choisit où ils écoutent.",
+      "dnsNames": "Donne à cette app des noms supplémentaires que les autres apps résolvent sur le réseau privé.",
+      "processUser": "Définit l’utilisateur et le répertoire de démarrage du processus."
     }
   },
   "cardSkeleton": {
@@ -2431,7 +2445,8 @@
     "percentageHelp": "Pourcentage d'appelants pour lesquels l'indicateur activé est évalué comme actif. Chaque appelant reste du même côté d'un appel à l'autre.",
     "saving": "Enregistrement...",
     "creating": "Création...",
-    "saveChanges": "Enregistrer les modifications"
+    "saveChanges": "Enregistrer les modifications",
+    "rolloutEmpty": "Saisissez un pourcentage de 0 à 100. Rien n'a été enregistré."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2471,5 +2486,18 @@
     "topology": "Topologie",
     "apps": "Applications",
     "databases": "Bases de données"
+  },
+  "uiKit": {
+    "exportEnv": "Exporter .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Sélectionner...",
+    "comboSearch": "Rechercher...",
+    "comboEmpty": "Aucun résultat."
+  },
+  "fileRead": {
+    "tooLarge": "{{name}} est trop volumineux pour être lu ici.",
+    "binary": "{{name}} n’est pas un fichier texte.",
+    "unreadable": "Impossible de lire {{name}}.",
+    "ignored": "Non utilisés : {{names}}."
   }
 }

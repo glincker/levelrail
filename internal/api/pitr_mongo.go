@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -88,6 +89,7 @@ func (rt *Router) handleTriggerMongoPITRRestore(w http.ResponseWriter, r *http.R
 		rt.internalError(w, "api: trigger pitr restore: resolve source environment failed", err, slog.String("name", db.Name))
 		return
 	}
+	defer lockAppName(req.RestoreAs)()
 	if !rt.createDesiredDatabase(w, r, databaseResource{
 		Name: req.RestoreAs, Engine: db.Engine, Version: db.Version, ProjectID: db.ProjectID,
 		NodeID: db.NodeID, Resources: db.Resources, startSuspended: true,
@@ -109,6 +111,7 @@ func (rt *Router) handleTriggerMongoPITRRestore(w http.ResponseWriter, r *http.R
 	started = true
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled when this handler returns, which would abort the restore at once
 		defer release()
+		defer safego.RecoverThen("mongo pitr restore", func() { rt.failPITRRestoreRun(run.Source.Name, historyID) })
 		if err := runner.Run(context.Background(), run); err != nil {
 			rt.logger.Error("api: pitr restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", run.Source.Name), slog.String("new_database", run.NewName))
 		}

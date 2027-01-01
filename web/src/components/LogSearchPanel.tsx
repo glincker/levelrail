@@ -55,6 +55,7 @@ import {
   type TimeRangeKey,
 } from '../lib/timeRange'
 import { TimeRangeControls } from './TimeRangeControls'
+import { CustomRangePicker } from './CustomRangePicker'
 
 // Historical log search over GET /api/v1/apps/{name}/logs
 // (internal/api/logs.go): a full-text query over entries
@@ -316,7 +317,11 @@ export function LogSearchPanel({
           </p>
         </div>
         <TimeRangeControls
-          rangeKey={allTime || sinceDeploy ? 'custom' : rangeKey}
+          rangeKey={
+            allTime || sinceDeploy || (fixedFrom && fixedTo)
+              ? 'custom'
+              : rangeKey
+          }
           onRangeChange={setRangeKey}
           onRefresh={() => {
             setRefreshNonce((n) => n + 1)
@@ -425,6 +430,19 @@ export function LogSearchPanel({
             {copied ? t('logs.copied') : t('logs.copyPermalink')}
           </Button>
         </TimeRangeControls>
+      </div>
+
+      <div className="mt-3">
+        <CustomRangePicker
+          key={`${range.from.getTime()}-${range.to.getTime()}`}
+          from={range.from}
+          to={range.to}
+          onApply={(from, to) => {
+            setAllTime(false)
+            setSinceDeploy(false)
+            update({ from: from.toISOString(), to: to.toISOString() })
+          }}
+        />
       </div>
 
       {lastDeploy.error ? (

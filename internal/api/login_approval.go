@@ -135,7 +135,7 @@ func (rt *Router) holdForApproval(w http.ResponseWriter, r *http.Request, user s
 		}
 		return nil, fmt.Errorf("count other sessions: %w", err)
 	}
-	if others == 0 && !rt.holdWithoutLiveSession(ctx, user.ID) {
+	if others == 0 && !rt.holdWithoutLiveSession(ctx, r, user.ID) {
 		return nil, nil
 	}
 	if err := sessions.RevokeChecked(ctx, token); err != nil {

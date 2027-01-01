@@ -2,6 +2,7 @@ package api
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -18,10 +19,12 @@ func (rt *Router) logBudgetAttentionItems(r *http.Request, abilities []string) [
 	}
 	canSee, err := rt.appVisibilityFilter(r)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: app visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
 	entries, err := rt.logUsage(r.Context())
 	if err != nil {
+		rt.logger.Warn("api: attention feed: read log usage failed", slog.String("error", err.Error()))
 		return nil
 	}
 	warn := float64(rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyLogBudgetWarnPct))

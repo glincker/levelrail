@@ -12,6 +12,8 @@ import { RollbackTargetsList } from './RollbackTargetsList'
 vi.mock('../hooks/useAbilities', () => ({
   useAbilities: () => ({ can: () => true }),
 }))
+const copyText = vi.hoisted(() => vi.fn(() => Promise.resolve()))
+vi.mock('@/lib/clipboard', () => ({ copyText }))
 vi.mock('./RollbackImpactPanel', () => ({ RollbackImpactPanel: () => null }))
 
 const testI18n = i18next.createInstance()
@@ -68,6 +70,10 @@ describe('RollbackTargetsList', () => {
     expect(
       screen.getAllByRole('button', { name: /Roll back to/ }),
     ).toHaveLength(1)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Copy image web:d2' }),
+    )
+    expect(copyText).toHaveBeenCalledWith('web:d2', expect.any(Function))
     await userEvent.click(button)
     await userEvent.click(
       await screen.findByRole('button', { name: 'Roll back' }),

@@ -6,6 +6,7 @@ import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { useDiscardConfirm } from '@/hooks/useUnsavedGuard'
 import {
   useRetentionPreview,
   useSetVolumeBackupPolicy,
@@ -79,11 +80,13 @@ function PolicyForm({
   volume,
   initial,
   onDone,
+  onDirtyChange,
 }: {
   app: string
   volume: string
   initial: VolumePolicyDraft
   onDone: () => void
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const { t } = useTranslation('backups')
   const save = useSetVolumeBackupPolicy(app, volume)
@@ -94,6 +97,21 @@ function PolicyForm({
   const [postHook, setPostHook] = useState(initial.post_hook)
   const [excludes, setExcludes] = useState((initial.excludes ?? []).join('\n'))
   const [pause, setPause] = useState(initial.quiesce === 'pause')
+
+  const dirty =
+    daily !== String(initial.retain_daily) ||
+    weekly !== String(initial.retain_weekly) ||
+    monthly !== String(initial.retain_monthly) ||
+    preHook !== initial.pre_hook ||
+    postHook !== initial.post_hook ||
+    excludes !== (initial.excludes ?? []).join('\n') ||
+    pause !== (initial.quiesce === 'pause')
+  useEffect(() => {
+    onDirtyChange(dirty)
+    return () => {
+      onDirtyChange(false)
+    }
+  }, [dirty, onDirtyChange])
 
   function submit() {
     save.mutate(
@@ -254,11 +272,18 @@ export function VolumePolicyDialog({
 }) {
   const { t } = useTranslation('backups')
   const policy = useVolumeBackupPolicy(app, volume, open)
+  const [dirty, setDirty] = useState(false)
+  const discard = useDiscardConfirm(dirty, () => {
+    onOpenChange(false)
+  })
 
   return (
     <ModalShell
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        if (next) onOpenChange(next)
+        else discard.requestClose()
+      }}
       size="md"
       title={t('policy.title', { app, volume })}
       subtitle={t('policy.description')}
@@ -271,7 +296,9 @@ export function VolumePolicyDialog({
           </p>
         ) : policy.data ? (
           <PolicyForm
-            key={policy.dataUpdatedAt}
+            // Keyed on the values, so a refetch of the same policy keeps the edits.
+            key={JSON.stringify(policy.data)}
+            onDirtyChange={setDirty}
             app={app}
             volume={volume}
             initial={policy.data}
@@ -281,6 +308,7 @@ export function VolumePolicyDialog({
           />
         ) : null}
       </div>
+      {discard.node}
     </ModalShell>
   )
 }

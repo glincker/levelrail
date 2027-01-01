@@ -13,7 +13,7 @@ func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_deploy_approvals",
-		Description: "Pending (status 'all': every) two-person approvals for deploys or promotes into protected environments. service filters by app.",
+		Description: "Two-person approvals for deploys or promotes into protected environments.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listDeployApprovalsInput) (*mcp.CallToolResult, []apiclient.DeployApprovalResource, error) {
 		approvals, err := client.ListDeployApprovals(ctx, in.Status, in.Service)
 		if err != nil {
@@ -35,7 +35,7 @@ func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "approve_deploy_approval",
-		Description: "Approve a pending deploy approval; the gated deploy or promote then runs. Fails for the requester or a non-pending one.",
+		Description: "Approve a pending deploy approval; the gated action runs. Fails for the requester or if not pending.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployApprovalIDInput) (*mcp.CallToolResult, apiclient.DeployApprovalDecisionResult, error) {
 		result, err := client.ApproveDeployApproval(ctx, in.ID)
 		if err != nil {
@@ -46,7 +46,7 @@ func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "reject_deploy_approval",
-		Description: "Reject a pending deploy approval: the app's desired state is left untouched, it never reaches reconcile.",
+		Description: "Reject a pending deploy approval; the app is left untouched.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in rejectDeployApprovalInput) (*mcp.CallToolResult, apiclient.DeployApprovalResource, error) {
 		a, err := client.RejectDeployApproval(ctx, in.ID, in.Reason)
 		if err != nil {
@@ -57,7 +57,7 @@ func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type listDeployApprovalsInput struct {
-	Status  string `json:"status,omitempty" jsonschema:"'pending' (default), 'all', or one of approved/rejected/expired"`
+	Status  string `json:"status,omitempty" jsonschema:"pending (default), all, approved, rejected, expired"`
 	Service string `json:"service,omitempty" jsonschema:"filter to one app name; omit for every app"`
 }
 

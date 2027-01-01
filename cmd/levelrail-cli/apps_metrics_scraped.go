@@ -98,11 +98,7 @@ func runAppsScrapedMetrics(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func renderScraped(stdout, stderr io.Writer, of outputFlags, v any, human func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, v, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, v, human)
 }
 
 func printScrapedHuman(out io.Writer, res apiclient.AppScrapedMetricsResource) {

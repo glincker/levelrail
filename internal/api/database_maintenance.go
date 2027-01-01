@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/dbadvisor"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -108,6 +109,9 @@ func (rt *Router) handleStartDatabaseMaintenance(w http.ResponseWriter, r *http.
 	ctx := context.WithoutCancel(r.Context())
 	go func() {
 		defer liveMaintenance.Delete(id)
+		defer safego.RecoverThen("database maintenance", func() {
+			rt.logPanicRowError(id, st.FinishMaintenanceRun(context.Background(), id, store.MaintenanceFailed, panicRunMessage, time.Now()))
+		})
 		state, message := store.MaintenanceSucceeded, ""
 		if _, err := pg.RunScript(ctx, script); err != nil {
 			state, message = store.MaintenanceFailed, err.Error()

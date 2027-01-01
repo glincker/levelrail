@@ -29,7 +29,7 @@ func registerSecretRequestTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: f9e881896703
 	addTool(server, &mcp.Tool{
 		Name:        "request_secret",
-		Description: "One-time link for a person to type secret values into an app. Give them the url; values are never readable here.",
+		Description: "One-time URL for a person to type app secrets; values are never readable here.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in requestSecretInput) (*mcp.CallToolResult, requestSecretOutput, error) {
 		out, err := client.CreateSecretRequest(ctx, in.Name, apiclient.CreateSecretRequestRequest{Fields: in.Fields, Note: in.Note, TTLHours: in.TTLHours})
 		if err != nil {

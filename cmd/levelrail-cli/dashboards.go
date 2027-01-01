@@ -31,7 +31,7 @@ func dashboardsUsage(prog string) string {
   %[1]s dashboards create --name NAME [--template KEY --target NAME] [--scope user|shared] [--project ID] [--default] [flags]
   %[1]s dashboards export <id|name> [flags]        print the portable document (JSON, or YAML with --format yaml), ready to commit to git
   %[1]s dashboards import <file|-> [--scope user|shared] [--project ID] [flags]   create a dashboard from an exported JSON or YAML document
-  %[1]s dashboards delete <id|name> [flags]        delete a dashboard
+  %[1]s dashboards delete <id|name> [--yes] [flags] delete a dashboard
 
 Templates: app-health, fleet-overview, cost. App templates need --target APP.
 `+dashboardsHelpFlags, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
@@ -86,11 +86,7 @@ type dashboardsCmd struct {
 }
 
 func (c dashboardsCmd) render(stdout, stderr io.Writer, data any, table func()) int {
-	if err := renderResult(stdout, c.of.Format, c.of.Query, data, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, c.of, data, table)
 }
 
 func (c dashboardsCmd) fail(stdout, stderr io.Writer, err error) int {
@@ -309,6 +305,7 @@ func runDashboardsImport(prog string, args []string, stdout, stderr io.Writer, l
 
 func runDashboardsDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiP, profP, jsonP, outP, qP := apiFlagSet(prog, "dashboards delete", "print {\"deleted\": true} as JSON", stderr)
+	yes := fs.Bool("yes", false, "delete without asking for confirmation")
 	token, api, prof, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profP, jsonP, outP, qP}, prog, stderr)
 	if !ok {
 		return code
@@ -321,6 +318,9 @@ func runDashboardsDelete(prog string, args []string, stdout, stderr io.Writer, l
 	id, err := resolveDashboardID(context.Background(), c.client, ref)
 	if err != nil {
 		return c.fail(stdout, stderr, fmt.Errorf("delete dashboard: %w", err))
+	}
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete dashboard %q", ref), *yes); err != nil {
+		return c.fail(stdout, stderr, err)
 	}
 	if err := c.client.DeleteDashboard(context.Background(), id); err != nil {
 		return c.fail(stdout, stderr, fmt.Errorf("delete dashboard %q: %w", ref, err))

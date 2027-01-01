@@ -118,7 +118,10 @@ function show(
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity } },
   })
-  client.setQueryData(attentionFeedKeys.all, [feed])
+  client.setQueryData(attentionFeedKeys.all, {
+    items: [feed],
+    incomplete: false,
+  })
   const item: AttentionItem = {
     id,
     kind,

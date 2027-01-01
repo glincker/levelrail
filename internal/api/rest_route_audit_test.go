@@ -212,6 +212,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/security/sessions/revoke-all",
 		"PUT /api/v1/security/session-policy/instance",
 		"POST /api/v1/auth/session/extend",
+		"POST /api/v1/auth/session/remember",
 		"PUT /api/v1/security/account",
 		"DELETE /api/v1/mobile/devices/{id}",
 		"POST /mcp",

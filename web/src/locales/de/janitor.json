@@ -99,7 +99,9 @@
     "empty": "Keine Volumes in Quarantäne.",
     "ready": "Bereit zum Löschen",
     "until": "Löschbar {{date}}",
-    "deleteOff": "Automatisches Löschen ist aus"
+    "deleteOff": "Automatisches Löschen ist aus",
+    "showAll": "Alle anzeigen ({{n}})",
+    "showFewer": "Weniger anzeigen"
   },
   "policy": {
     "title": "Richtlinie",

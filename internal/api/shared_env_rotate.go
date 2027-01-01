@@ -138,10 +138,7 @@ func (b rotationBackend) sharedSetValue(ctx context.Context, scope, key, value s
 	}
 	sharedEnvWriteMu.Lock()
 	defer sharedEnvWriteMu.Unlock()
-	if err := b.rt.secrets.SetValueGuarded(ctx, s.sec.namespace(s.id), key, value, true); err != nil {
-		return err
-	}
-	return s.sec.markSecret(ctx, s.id, key)
+	return b.rt.saveSharedSecret(ctx, s.sec, s.id, key, value)
 }
 
 func (b rotationBackend) sharedDeleteValue(ctx context.Context, scope, key string) error {

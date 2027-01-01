@@ -39,6 +39,7 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/scheduledeploy"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/schedulescan"
@@ -97,12 +98,12 @@ func (s *bootState) startTelemetry() {
 	if s.apiRouter != nil {
 		s.apiRouter.SetPresence(presence)
 	}
-	go func() {
+	safego.Go("telemetry collector", func() {
 		targets := telemetryTargets(db, client, agentRegistry, meshCfg, logger)
 		if err := collector.Run(ctx, withModelTelemetryTargets(targets, db, client, b.ShortName)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("telemetry collector stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	s.startDBStats(telemetryDB)
 	s.startDBGrowth()
 	var tiers runtimesettings.MetricsTiers
@@ -126,38 +127,38 @@ func (s *bootState) startTelemetry() {
 	s.startHostIOTelemetry(hostResourceID, telemetryDB, metricsCollectionInterval)
 	s.startHostGPUTelemetry(hostResourceID, telemetryDB, metricsCollectionInterval)
 	diskCollector := telemetry.NewHostDiskCollector(agentDataDir, hostResourceID, telemetryDB, metricsCollectionInterval, logger)
-	go func() {
+	safego.Go("host disk collector", func() {
 		if err := diskCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("telemetry host disk collector stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	memoryCollector := telemetry.NewHostMemoryCollector(hostResourceID, telemetryDB, metricsCollectionInterval, logger)
-	go func() {
+	safego.Go("host memory collector", func() {
 		if err := memoryCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("telemetry host memory collector stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	// OS patch counters need the mesh node row.
 	if meshCfg != nil {
 		patchCollector := telemetry.NewHostPatchCollector(nil, "node:"+meshCfg.localNodeID, telemetryDB, osPatchCheckInterval(), logger)
-		go func() {
+		safego.Go("host patch collector", func() {
 			if err := patchCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("telemetry host patch collector stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	}
 
 	logCollector := telemetry.NewLogCollector(client, telemetryDB, logBroadcaster, logger)
 	logCollector.SetNodeSource(&multiNodeLogSource{local: client, registry: agentRegistry})
 	logCollector.SetLeakDetector(s.secretLeakDetector())
-	go func() {
+	safego.Go("log collector", func() {
 		if err := logCollector.Run(ctx, logTargetsResyncInterval, logTargets(db, client, agentRegistry, meshCfg, logger)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("telemetry log collector stopped", slog.String("error", err.Error()))
 		}
-	}()
-	go wakeLogCollectorOnContainerEvents(ctx, resilientEventSource{client, logger}, logCollector)
+	})
+	safego.Go("log collector waker", func() { wakeLogCollectorOnContainerEvents(ctx, resilientEventSource{client, logger}, logCollector) })
 	runLogsRetentionSweep(ctx, telemetryDB, db, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
 
 	// A pure extra consumer of the log stream: never touches logCollector or its store writes.
@@ -166,11 +167,11 @@ func (s *bootState) startTelemetry() {
 		s.apiRouter.SetLogDrainHealth(drainForwarder)
 		s.apiRouter.SetLogDrainResend(telemetry.NewDrainResender(ctx, drainForwarder, telemetryDB, drainConfigOf(db, drainResolver(s.secretsManager))))
 	}
-	go func() {
+	safego.Go("log drain forwarder", func() {
 		if err := drainForwarder.Run(ctx, logTargetsResyncInterval, drainTargets(db, drainResolver(s.secretsManager))); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("telemetry log drain forwarder stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	s.startLocalOnboarding()
 }
 
@@ -217,11 +218,11 @@ func (s *bootState) startAlerting() {
 	restartTracker.WatchFrom(time.Now())
 	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
 	apiRouter.SetRestartCounter(restartTracker)
-	go func() {
+	safego.Go("restart tracker", func() {
 		if err := restartTracker.Run(ctx, resilientEventSource{client, logger}, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting restart tracker stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	alertingFederator := telemetry.NewLocalFederator(telemetryDB)
 	alerting.SetSampleLookbackSource(func() time.Duration {
@@ -338,6 +339,7 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
 	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
 	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
+	setHelperRemoveTimeout(apiRouter.RuntimeSettings)
 	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
 	// Slightly under the interval, so each sampler pass gets a fresh report and other readers share it.
 	client.SetVolumeSizeTTL(func() time.Duration {
@@ -379,11 +381,11 @@ func (s *bootState) startAlerting() {
 	}
 	wireWeeklyDigest(ctx, logger, apiRouter, alertingDB, db, alertingFederator, restartTracker, emailSender, apiRouter.RuntimeSettings())
 	s.startAttentionWarnings()
-	go func() {
+	safego.Go("registry credential refresh", func() {
 		if err := apiRouter.RunRegistryRefresher(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("registry credential refresh stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	runUsageRollup(ctx, apiRouter)
 	rs := apiRouter.RuntimeSettings()
 	if rs != nil {
@@ -391,17 +393,19 @@ func (s *bootState) startAlerting() {
 	}
 	wireImageMirror(rs, db, s.secretsManager, logger)
 	runLiveSettings(ctx, rs, logger)
-	go func() {
+	safego.Go("upload spool sweep", func() {
 		if err := api.RunSpoolSweeper(ctx, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("upload spool sweep stopped", slog.String("error", err.Error()))
 		}
-	}()
-	go footprint.RunTrim(ctx, logger, os.Getenv, &footprint.LiveSettings{
-		GCPercent:       func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintGCPercent) },
-		MemLimitPercent: func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintMemLimitPercent) },
-		MemLimitMB:      func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintMemLimitMB) },
-		TrimInterval:    func(c context.Context) time.Duration { return rs.Duration(c, runtimesettings.KeyFootprintTrimInterval) },
-		TrimMinIdleMB:   func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintTrimMinIdleMB) },
+	})
+	safego.Go("memory trim", func() {
+		footprint.RunTrim(ctx, logger, os.Getenv, &footprint.LiveSettings{
+			GCPercent:       func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintGCPercent) },
+			MemLimitPercent: func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintMemLimitPercent) },
+			MemLimitMB:      func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintMemLimitMB) },
+			TrimInterval:    func(c context.Context) time.Duration { return rs.Duration(c, runtimesettings.KeyFootprintTrimInterval) },
+			TrimMinIdleMB:   func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintTrimMinIdleMB) },
+		})
 	})
 	footprint.Schedule(ctx, "database teardown retry", time.Minute, logger, apiRouter.RetryDatabaseTeardowns)
 	footprint.Schedule(ctx, "email delivery log prune", time.Hour, logger, func(c context.Context) error {
@@ -420,16 +424,16 @@ func (s *bootState) startAlerting() {
 	}
 	alertingEngine.SetNoiseControl(noiseControl)
 	alertingEngine.SetAlertRouting(db, alertingDB)
-	go func() {
+	safego.Go("status page sampler", func() {
 		if err := apiRouter.RunStatusPageSampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))
 		}
-	}()
-	go func() {
+	})
+	safego.Go("bucket webhook delivery", func() {
 		if err := apiRouter.RunBucketWebhooks(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("bucket webhook delivery stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	// Always wired: cp_backup.interval is live, so scheduling can be turned on later.
 	alertingEngine.SetControlPlaneBackups(cpbackup.AlertSource{Local: cpbackup.NewManager(db, agentDataDir), Svc: cpDR, Scheduled: func() bool {
 		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyCPBackupInterval) > 0
@@ -442,12 +446,12 @@ func (s *bootState) startAlerting() {
 		restarts: restartTracker, metrics: alertingFederator, sampleEvery: metricsCollectionInterval, nudger: engine, dispatcher: deployDispatcher, logger: logger, paths: newMeshPathResolver(meshCfg, db),
 		windows: func(c context.Context) deploysafety.Windows { return deployWindowsFrom(c, apiRouter.RuntimeSettings()) }})
 	alertingDone := make(chan struct{})
-	go func() {
+	safego.Go("alerting engine", func() {
 		defer close(alertingDone)
 		if err := alertingEngine.Run(ctx, alertEvaluationInterval); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting engine stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	// Registered after the stores open, so it runs before they close.
 	s.later(func() {
 		select {
@@ -483,7 +487,7 @@ func (s *bootState) startSchedulers() {
 	rtSettings := apiRouter.RuntimeSettings()
 	// Gated on backupRunner: a scheduled backup needs the same master-key-backed credentials as a manual one.
 	if backupRunner != nil {
-		go backupRunner.RunOwedPostHooks(ctx)
+		safego.Go("owed backup post hooks", func() { backupRunner.RunOwedPostHooks(ctx) })
 		startBackupTargetProbe(ctx, logger, apiRouter, db, &backup.TargetTester{Store: db, Secrets: creds, Tester: routedStorage(agentRegistry)})
 		scheduler := backup.NewScheduler(db, backupRunner, routedStorage(agentRegistry), logger)
 		// Every scheduled backup is auto-verified right after it
@@ -525,16 +529,16 @@ func (s *bootState) startSchedulers() {
 					return s.apiRouter.RuntimeSettings().BackupContinuous(ctx)
 				},
 			}, db)
-			go func() {
+			safego.Go("backup scheduler", func() {
 				if err := scheduler.Run(ctx, backupSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 					logger.Error("backup scheduler stopped", slog.String("error", err.Error()))
 				}
-			}()
-			go func() {
+			})
+			safego.Go("wal ship scheduler", func() {
 				if err := walShip.Run(ctx, walShipInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 					logger.Error("wal ship scheduler stopped", slog.String("error", err.Error()))
 				}
-			}()
+			})
 		})
 	}
 
@@ -544,18 +548,19 @@ func (s *bootState) startSchedulers() {
 		localNodeID = meshCfg.localNodeID
 	}
 	scheduledTaskRunner.HTTPConfigs = db
+	scheduledTaskRunner.Shutdown = ctx
 	scheduledTaskRunner.Target = jobHTTPTarget{
 		db: db, nudger: engine, local: client,
 		nodes: lbNodeUpstreams{db: db, local: client, registry: agentRegistry, localNodeID: localNodeID},
 	}
 	s.functionQueue.Target = scheduledTaskRunner.Target
 	queueDone := make(chan struct{})
-	go func() {
+	safego.Go("function queue", func() {
 		defer close(queueDone)
 		if err := s.functionQueue.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("function queue stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	// Calls in flight record their result before the stores close.
 	s.later(func() {
 		select {
@@ -569,34 +574,34 @@ func (s *bootState) startSchedulers() {
 	apiRouter.SetScheduleScan(db)
 	// An invalid monitor config already stops startMonitors.
 	if monitorCfg, err := monitor.ConfigFromEnv(os.LookupEnv); err == nil {
-		go apiRouter.RunMonitorAutoWatch(ctx, monitorCfg.FlushInterval, db)
+		safego.Go("monitor auto watch", func() { apiRouter.RunMonitorAutoWatch(ctx, monitorCfg.FlushInterval, db) })
 	}
 	scheduledTaskScheduler := scheduledtask.NewScheduler(db, scheduledTaskRunner, logger)
 	scheduledTaskScheduler.Lookback = scheduledTaskRunner.Limits.CatchUpLookback
-	go func() {
+	safego.Go("scheduled task scheduler", func() {
 		if err := scheduledTaskScheduler.Run(ctx, scheduledTaskSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("scheduled task scheduler stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	// Fires through the same git-source deploy path a webhook push uses.
 	appScheduleScheduler := scheduledeploy.NewScheduler(db, db, apiRouter, logger)
 	appScheduleScheduler.OneShotCatchUp = appScheduleOneShotCatchUp(logger)
 	startWhenUsed(ctx, logger, "scheduled deploys", anyRows(db.ListEnabledAppSchedules), func() {
-		go func() {
+		safego.Go("scheduled deploy scheduler", func() {
 			if err := appScheduleScheduler.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("scheduled deploy scheduler stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	rebuilder := &scheduledeploy.Rebuilder{Store: db, Freeze: db, Trigger: apiRouter, Logger: logger}
 	startWhenUsed(ctx, logger, "scheduled rebuilds", anyRows(db.ListAppRebuildSchedules), func() {
-		go func() {
+		safego.Go("scheduled rebuild runner", func() {
 			if err := rebuilder.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("scheduled rebuild runner stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	oneShotRunner := &scheduledeploy.OneShotRunner{
@@ -608,16 +613,16 @@ func (s *bootState) startSchedulers() {
 		rows, err := db.ListScheduledDeploys(c, "", nil, 1)
 		return len(rows) > 0, err
 	}, func() {
-		go func() {
+		safego.Go("conditional promotion watcher", func() {
 			if err := conditionalWatcher.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("conditional promotion watcher stopped", slog.String("error", err.Error()))
 			}
-		}()
-		go func() {
+		})
+		safego.Go("one-shot deploy runner", func() {
 			if err := oneShotRunner.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("one-shot scheduled deploy runner stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	sleepCfg := appsleep.ConfigFromEnv(os.Getenv)
@@ -651,26 +656,26 @@ func (s *bootState) startSchedulers() {
 	appsleep.SetStartHoldSource(apiRouter.SavedChangesHold)
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
 	apiRouter.SetNapReclaimCheck(napmem.CgroupFS{}.Unavailable)
-	go func() {
+	safego.Go("app sleep port wake", func() {
 		if err := portWake.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("app sleep port wake stopped", slog.String("error", err.Error()))
 		}
-	}()
-	go func() {
+	})
+	safego.Go("app sleep scheduler", func() {
 		if err := appSleepScheduler.Run(ctx, appsleep.DefaultInterval); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("app sleep scheduler stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	deployURLSyncer := &deployurls.Syncer{
 		Store: db, Config: deployurls.FromProcessEnv(), Mode: storedDeployURLMode(db), HostFor: apiRouter.DeployURLHost,
 		Remove: apiRouter.RemoveDeployURLService, Nudge: apiRouter.NudgeReconcilers, Logger: logger,
 	}
-	go func() {
+	safego.Go("deploy url syncer", func() {
 		if err := deployURLSyncer.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("deploy url syncer stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	dbAccessSweeper := &dbaccess.Sweeper{Store: dbaccess.StoreAdapter{DB: db}, Revoker: apiRouter, Auditor: apiRouter, Logger: logger}
 	footprint.ScheduleNow(ctx, "database access sweep", dbaccess.SweepIntervalFromEnv(os.Getenv), nil, func(c context.Context) error {
@@ -708,11 +713,11 @@ func (s *bootState) startSchedulers() {
 		rtSettings, channelNotice(alertingDB, deployDispatcher))
 
 	startWhenUsed(ctx, logger, "database password rotation", anyRows(db.ListDesiredDatabases), func() {
-		go func() {
+		safego.Go("database password rotation", func() {
 			if err := apiRouter.RunDatabasePasswordRotation(ctx, databasePasswordRotationInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("database password rotation stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	imageUpdateScheduler := &imageupdate.Scheduler{Store: db, Checker: apiRouter, Logger: logger}
@@ -724,7 +729,7 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartAdvisorAutoApply(ctx)
 	apiRouter.StartFixitStanding(ctx)
 
-	go apiRouter.RunCertWatchdog(ctx)
+	safego.Go("cert watchdog", func() { apiRouter.RunCertWatchdog(ctx) })
 
 	// Only checks when an operator has opted into auto_update_enabled.
 	startUpgradeScheduler(ctx, logger, apiRouter)
@@ -735,25 +740,27 @@ func (s *bootState) startSchedulers() {
 	footprint.Schedule(ctx, "updatecheck", updateCheckInterval(logger), logger, updateCheckScheduler.Tick)
 
 	cpBackups := cpbackup.NewManager(db, agentDataDir)
-	go cpBackups.RunLive(ctx, func(c context.Context) cpbackup.Tuning {
-		rs := apiRouter.RuntimeSettings()
-		return cpbackup.Tuning{
-			Interval:        rs.Duration(c, runtimesettings.KeyCPBackupInterval),
-			Retain:          rs.Int(c, runtimesettings.KeyCPBackupRetain),
-			MinFreeBytes:    int64(rs.Int(c, runtimesettings.KeyCPBackupMinFreeMB)) << 20,
-			AutomaticRetain: rs.Int(c, runtimesettings.KeyCPBackupAutomaticRetain),
-			Protected:       func() ([]string, error) { return referencedSnapshots(agentDataDir) },
-		}
-	}, logger)
+	safego.Go("control plane backups", func() {
+		cpBackups.RunLive(ctx, func(c context.Context) cpbackup.Tuning {
+			rs := apiRouter.RuntimeSettings()
+			return cpbackup.Tuning{
+				Interval:        rs.Duration(c, runtimesettings.KeyCPBackupInterval),
+				Retain:          rs.Int(c, runtimesettings.KeyCPBackupRetain),
+				MinFreeBytes:    int64(rs.Int(c, runtimesettings.KeyCPBackupMinFreeMB)) << 20,
+				AutomaticRetain: rs.Int(c, runtimesettings.KeyCPBackupAutomaticRetain),
+				Protected:       func() ([]string, error) { return referencedSnapshots(agentDataDir) },
+			}
+		}, logger)
+	})
 
 	// Fallback for a PR-closed webhook that never arrived; needs no master key.
-	go sweepOrphanPreviewsOnce(ctx, logger, apiRouter)
+	safego.Go("orphan preview sweep", func() { sweepOrphanPreviewsOnce(ctx, logger, apiRouter) })
 	runStaticOrphanSweep(ctx, logger, apiRouter)
-	go func() {
+	safego.Go("network opening sweeper", func() {
 		if err := apiRouter.RunLANOpenSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 	apiRouter.RunProjectRestoreScheduler(ctx)
 	apiRouter.RunDeployQuerySampler(ctx)
 	apiRouter.RunDeployCheckSampler(ctx)
@@ -767,44 +774,44 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartCertRenewalWatch(ctx)
 	apiRouter.StartCloudTokenWatch(ctx)
 	apiRouter.StartCloudflareProtectRevert(ctx)
-	go func() {
+	safego.Go("restart scheduler", func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("restart scheduler stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	// Enforces the operator's audit retention window so audit_log does not grow forever.
 	apiRouter.RunAuditLogSweeper(ctx, auditLogSweepInterval(logger))
 
 	// Ends time-boxed role grants for users who send no request.
-	go func() {
+	safego.Go("role grant sweeper", func() {
 		if err := apiRouter.RunRoleGrantSweeper(ctx, time.Minute); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("role grant sweeper stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
-	go func() { _ = apiRouter.RunVitalsWorker(ctx) }() // flushes buffered web vitals counters and prunes old rows
+	safego.Go("vitals worker", func() { _ = apiRouter.RunVitalsWorker(ctx) }) // flushes buffered web vitals counters and prunes old rows
 
 	// Scrapes apps that configured their own metrics endpoint; idle when none did.
 	apiRouter.RunAppMetricsScraper(ctx)
 
 	// Follows new domains until DNS and the certificate are ready; the set is persisted so a restart resumes it.
-	go func() {
+	safego.Go("dns watcher", func() {
 		if err := apiRouter.RunDNSWatcher(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("dns watcher stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	// Asks registries whether running outside images still exist; idle when images.upstream_check_interval is 0.
 	apiRouter.RunImageUpstreamChecker(ctx)
 
 	// Certificate Transparency look-ups for managed domains; idle until ct_watch.enabled is on.
 	startWhenUsed(ctx, logger, "ct watch", settingOn(rtSettings, runtimesettings.KeyCTWatchEnabled), func() {
-		go func() {
+		safego.Go("ct watch", func() {
 			if err := apiRouter.RunCTWatch(ctx); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("ct watch stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	anchorSigner := loadAnchorSigner(ctx, logger, s.secretsManager, s.apiRouter)
@@ -812,33 +819,33 @@ func (s *bootState) startSchedulers() {
 	if cfg := auditanchor.ConfigFromEnv(os.LookupEnv); cfg.Enabled() {
 		pub := auditanchor.New(cfg, db, logger)
 		pub.SetSigner(anchorSigner)
-		go pub.Run(ctx)
+		safego.Go("audit anchor publisher", func() { pub.Run(ctx) })
 	}
 	// Webhook export of each new checkpoint; the URL is a live runtime setting and empty means off.
 	anchorExp := auditanchor.NewExporter(auditanchor.ExportConfigFromEnv(os.LookupEnv), auditanchor.ConfigFromEnv(os.LookupEnv).Interval, db, apiRouter.RuntimeSettings(), logger)
 	anchorExp.SetSigner(anchorSigner)
 	apiRouter.SetAnchorStatus(anchorExp.Status)
-	startWhenUsed(ctx, logger, "audit anchor export", settingNonEmpty(rtSettings, runtimesettings.KeyAuditAnchorWebhookURL), func() { go anchorExp.Run(ctx) })
+	startWhenUsed(ctx, logger, "audit anchor export", settingNonEmpty(rtSettings, runtimesettings.KeyAuditAnchorWebhookURL), func() { safego.Go("audit anchor exporter", func() { anchorExp.Run(ctx) }) })
 	// Dead man's switch: pings an operator URL so an external monitor pages when the control plane goes silent. Empty URL means off.
 	heartbeat := selfheartbeat.New(selfheartbeat.ConfigFromEnv(os.LookupEnv), rtSettings, logger)
-	startWhenUsed(ctx, logger, "self heartbeat", settingNonEmpty(rtSettings, runtimesettings.KeyAlertingSelfHeartbeatURL), func() { go heartbeat.Run(ctx) })
+	startWhenUsed(ctx, logger, "self heartbeat", settingNonEmpty(rtSettings, runtimesettings.KeyAlertingSelfHeartbeatURL), func() { safego.Go("self heartbeat", func() { heartbeat.Run(ctx) }) })
 
 	apiRouter.RunSSHGuard(ctx)
 
 	// Moves cold audit, deploy and pipeline rows into archive bundles when the policy is on.
-	go func() {
+	safego.Go("archive sweeper", func() {
 		if err := apiRouter.RunArchiveSweeper(ctx, 0); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("archive sweeper stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	// Signed data pack updates; does nothing unless addons.enabled and addons.auto_update_data_packs are on.
 	startWhenUsed(ctx, logger, "add-on auto update", settingOn(rtSettings, runtimesettings.KeyAddonsAutoUpdate), func() {
-		go func() {
+		safego.Go("add-on auto updater", func() {
 			if err := apiRouter.RunAddonsAutoUpdater(ctx); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("add-on auto updater stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	// Device login expiry sweep (api.Router.StartDeviceLoginExpirySweeper):
@@ -855,10 +862,10 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartSandboxSweeper(ctx)
 	apiRouter.StartDebugCopySweeper(ctx)
 	apiRouter.StartDeployCandidateSweeper(ctx)
-	go apiRouter.RecoverMigrationRehearsals(ctx)
+	safego.Go("migration rehearsal recovery", func() { apiRouter.RecoverMigrationRehearsals(ctx) })
 	// Before the scheduler's first tick, so an interrupted drill does not hold the server.
 	apiRouter.RecoverProjectDrills(ctx)
-	go apiRouter.RecoverImageJobs(ctx)
+	safego.Go("image job recovery", func() { apiRouter.RecoverImageJobs(ctx) })
 	apiRouter.RecoverReleaseGroupRuns(ctx)
 	s.later(startSQLSchedules(ctx, logger, db, apiRouter))
 	apiRouter.RunSchemaHistory(ctx)
@@ -867,21 +874,21 @@ func (s *bootState) startSchedulers() {
 		list, err := db.ListReleaseArchiveSources(c)
 		return len(list) > 0, err
 	}, func() {
-		go func() {
+		safego.Go("release archive sources", func() {
 			if err := apiRouter.RunArchiveSources(ctx); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("release archive sources stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 	startWhenUsed(ctx, logger, "shipped comments", func(c context.Context) (bool, error) {
 		apps, err := db.ListShippedCommentApps(c)
 		return len(apps) > 0, err
 	}, func() {
-		go func() {
+		safego.Go("shipped comments", func() {
 			if err := apiRouter.RunShippedComments(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 				logger.Error("shipped comments stopped", slog.String("error", err.Error()))
 			}
-		}()
+		})
 	})
 
 	// Keeps the shared security posture warm so the first page after idle is fast.
@@ -892,11 +899,11 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartRecentlyDeletedSweeper(ctx)
 
 	// Git OAuth access tokens refresh ahead of expiry; pasted tokens report their expiry.
-	go func() {
+	safego.Go("git credential refresh", func() {
 		if err := apiRouter.RunGitCredentialRefresh(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("git credential refresh stopped", slog.String("error", err.Error()))
 		}
-	}()
+	})
 
 	// Lists provider accounts on a timer so machine state and node links stay current; idle when the interval is 0.
 	apiRouter.StartProviderPoolRefresh(ctx)
@@ -931,7 +938,7 @@ func (s *bootState) serve() error {
 	}()
 
 	if len(s.deferredQueue) > 0 {
-		go s.runDeferredStages(s.deferredQueue)
+		safego.Go("deferred boot stages", func() { s.runDeferredStages(s.deferredQueue) })
 	}
 
 	healthy := time.AfterFunc(s.bootPolicy.HealthyAfter, s.ledger.MarkHealthy)

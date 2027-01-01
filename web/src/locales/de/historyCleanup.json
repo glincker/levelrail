@@ -20,6 +20,7 @@
     "failedCalls": "Fehlgeschlagene Funktionsaufrufe",
     "buildQueue": "Änderungen der Build-Warteschlange",
     "runHistory": "Verlauf der Automatisierungsläufe",
+    "teamActivity": "Teamaktivität und beendete Stummschaltungen",
     "usedLinks": "Verwendete Anmeldelinks"
   }
 }

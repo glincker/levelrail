@@ -77,7 +77,7 @@ export function BrowseRegistryCredentialDialog({
         focusBody
       >
         <div className="grid gap-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">
                 {t('browse.repositories')}

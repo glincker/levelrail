@@ -423,7 +423,8 @@
     "actions": "Aktionen für {{name}}",
     "healthLabel": "Zustand von {{name}}: {{status}}",
     "healthPressure": "Unter Last",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Adresse von {{name}} kopieren"
   },
   "cordon": {
     "trigger": "Sperren",
@@ -452,7 +453,9 @@
     "blockedTitle": "Auf \"{{name}}\" laufen noch Workloads",
     "blockedDescription": "Leeren Sie zuerst den Server. Diese Apps und Datenbanken liegen darauf.",
     "blockedList": "Workloads auf diesem Server",
-    "drainFirst": "Zuerst leeren"
+    "drainFirst": "Zuerst leeren",
+    "forceWarning": "Für diesen Knoten steht noch eine Spread-Bereinigung aus. Das Erzwingen verwirft diese Einträge, sodass Container auf dem Knoten zurückbleiben können.",
+    "forceConfirm": "Löschen erzwingen"
   },
   "sshVerify": {
     "verifyButton": "Server verifizieren",
@@ -1152,7 +1155,9 @@
         "draining": "Wird geleert",
         "offline": "Offline"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} Fehler zuletzt",
+    "recentFailed_other": "{{count}} Fehler zuletzt"
   },
   "installAgent": {
     "title": "Builds und Apps auf einem anderen Rechner ausführen",
@@ -1466,7 +1471,8 @@
       },
       "script": "Skript für den ersten Start",
       "scriptNone": "Keines",
-      "scriptHint": "Ein gespeichertes Bootstrap-Skript, das einmal auf dem neuen Server läuft."
+      "scriptHint": "Ein gespeichertes Bootstrap-Skript, das einmal auf dem neuen Server läuft.",
+      "scriptError": "Gespeicherte Skripte konnten nicht geladen werden"
     },
     "ssh": {
       "title": "SSH-Verbindung wird aufgebaut",
@@ -1627,5 +1633,11 @@
         "several": "Es gibt mehrere Host-Blöcke, bitte nur einen einfügen."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "Dieser Knoten ist offline",
+    "lastSeen": "Zuletzt gesehen: {{time}}.",
+    "lastSeenUnknown": "Es ist kein letzter Kontakt erfasst.",
+    "body": "Prüfen Sie, ob der Server läuft und diese Steuerungsebene erreicht, und lesen Sie dann das Agent-Protokoll. Ist die Identität des Agents verloren, holen Sie sich einen neuen Beitrittsbefehl."
   }
 }

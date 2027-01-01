@@ -28,6 +28,7 @@ import { PasskeyResetConfirm } from '../passkeys/PasskeyResetConfirm'
 import { PrimaryDomainField } from '../PrimaryDomainField'
 import { RailRow } from '../account/AccountCardStates'
 import { hostOf, isOwnDomain } from './domainStats'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const HTTPS_VARIANT = {
   issued: 'success',
@@ -99,6 +100,7 @@ function DashboardDomainForm({
   const id = useId()
   const formId = `${id}-form`
   const update = useUpdateIngressSettings({ inlineError: true })
+  const toUrl = useDomainUrl()
   const [draft, setDraft] = useState(() => {
     const known = [settings.primary_domain, hostOf(dashboardUrl)]
     return known.find(isOwnDomain) ?? ''
@@ -127,7 +129,7 @@ function DashboardDomainForm({
                 title: t('dashboardDomain.saved'),
                 type: 'success',
               })
-              const url = `https://${domain}`
+              const url = toUrl(domain)
               if (url === dashboardUrl.toLowerCase()) onDone()
               else setOfferUrl(url)
             },

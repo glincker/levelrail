@@ -116,6 +116,10 @@ func (rt *Router) handlePublicStatusSubscribe(w http.ResponseWriter, r *http.Req
 	if !rt.statusPublicGuard(w, r) {
 		return
 	}
+	// Subscribers are mailed incident text, so signing up needs the page password too.
+	if _, ok := rt.statusAccess(w, r); !ok {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, statusSubscribeBody)
 	if err := r.ParseForm(); err != nil {
 		writeUnsubscribePage(w, http.StatusBadRequest, rt.brand.Name, "That request could not be read.", "")
@@ -174,7 +178,7 @@ func (rt *Router) startStatusSubscription(ctx context.Context, addr string) erro
 	if err != nil || skip {
 		return err
 	}
-	title := rt.statusWebhookPage(ctx).Title
+	title := rt.statusWebhookPage(ctx, statuspage.DefaultPageID).Title
 	if title == "" {
 		title = rt.brand.Name
 	}
@@ -223,7 +227,7 @@ func (rt *Router) notifyStatusSubscribers(ctx context.Context, id string, opened
 		return
 	}
 	inc, err := rt.statusPage.GetPublicStatusIncident(ctx, id)
-	if err != nil || inc.Kind == statuspage.MaintenanceKind {
+	if err != nil || inc.Kind == statuspage.MaintenanceKind || !rt.onDefaultStatusPage(ctx, inc.ComponentIDs) {
 		return
 	}
 	var verb string

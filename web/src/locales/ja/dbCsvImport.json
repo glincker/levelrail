@@ -10,7 +10,6 @@
   },
   "header": "最初の行は列名です",
   "emptyNull": "空のセルを NULL にする",
-  "unreadable": "ファイルを読み込めませんでした。",
   "preview": "ファイルの最初の行",
   "fills": "{{column}} を入れるテーブルの列",
   "skip": "スキップ",

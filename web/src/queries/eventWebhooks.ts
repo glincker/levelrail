@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import type {
   CreateEventWebhookRequest,
   EventWebhook,
@@ -16,7 +16,7 @@ import type {
   UpdateEventWebhookRequest,
 } from '../types/eventWebhooks'
 import { pollMs } from '@/lib/pollTier'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const eventWebhookKeys = {
   all: ['event-webhooks'] as const,
@@ -28,43 +28,16 @@ export const eventWebhookKeys = {
 // Delivery counters change every few seconds, so both views are polled.
 const REFETCH_MS = pollMs('active')
 
-async function request<T>(
-  path: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  if (res.status === 204) {
-    return undefined as T
-  }
-  return (await res.json()) as T
-}
-
-function jsonInit(method: string, body?: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  }
-}
-
 const base = '/api/v1/event-webhooks'
 
 // The most rows the deliveries route returns in one read.
 export const DELIVERY_READ_LIMIT = 200
 
 export function fetchEventWebhooks(signal?: AbortSignal) {
-  return request<EventWebhook[]>(
-    base,
-    { signal: readSignal(signal) },
-    'fetch event webhooks',
-  )
+  return apiRequest<EventWebhook[]>(base, {
+    signal,
+    fallbackMessage: 'fetch event webhooks failed',
+  })
 }
 
 export function fetchEventDeliveries(
@@ -73,37 +46,33 @@ export function fetchEventDeliveries(
   signal?: AbortSignal,
 ) {
   const query = limit ? `?limit=${limit}` : ''
-  return request<EventWebhookDelivery[]>(
+  return apiRequest<EventWebhookDelivery[]>(
     `${base}/${encodeURIComponent(id)}/deliveries${query}`,
-    { signal: readSignal(signal) },
-    'fetch deliveries',
+    { signal, fallbackMessage: 'fetch deliveries failed' },
   )
 }
 
 export function sendEventWebhookTest(id: string) {
-  return request<EventWebhookTestResult>(
+  return apiRequest<EventWebhookTestResult>(
     `${base}/${encodeURIComponent(id)}/test`,
-    { method: 'POST' },
-    'test event webhook',
+    { method: 'POST', fallbackMessage: 'test event webhook failed' },
   )
 }
 
 export function replayEventDelivery(deliveryId: string) {
-  return request<EventWebhookDelivery>(
+  return apiRequest<EventWebhookDelivery>(
     `/api/v1/event-webhook-deliveries/${encodeURIComponent(deliveryId)}/replay`,
-    { method: 'POST' },
-    'replay delivery',
+    { method: 'POST', fallbackMessage: 'replay delivery failed' },
   )
 }
 
 export async function fetchEventWebhookTypes(
   signal?: AbortSignal,
 ): Promise<string[]> {
-  const types = await request<unknown>(
-    '/api/v1/event-webhook-types',
-    { signal: readSignal(signal) },
-    'fetch event types',
-  )
+  const types = await apiRequest<unknown>('/api/v1/event-webhook-types', {
+    signal,
+    fallbackMessage: 'fetch event types failed',
+  })
   if (!Array.isArray(types)) throw new Error('fetch event types: bad response')
   return types as string[]
 }
@@ -153,28 +122,31 @@ function useInvalidatingMutation<TVars, TData>(
 
 export function useCreateEventWebhook() {
   return useInvalidatingMutation((req: CreateEventWebhookRequest) =>
-    request<EventWebhook>(base, jsonInit('POST', req), 'create event webhook'),
+    apiRequest<EventWebhook>(base, {
+      method: 'POST',
+      body: req,
+      fallbackMessage: 'create event webhook failed',
+    }),
   )
 }
 
 export function useUpdateEventWebhook() {
   return useInvalidatingMutation(
     (vars: { id: string; body: UpdateEventWebhookRequest }) =>
-      request<EventWebhook>(
-        `${base}/${encodeURIComponent(vars.id)}`,
-        jsonInit('PATCH', vars.body),
-        'update event webhook',
-      ),
+      apiRequest<EventWebhook>(`${base}/${encodeURIComponent(vars.id)}`, {
+        method: 'PATCH',
+        body: vars.body,
+        fallbackMessage: 'update event webhook failed',
+      }),
   )
 }
 
 export function useDeleteEventWebhook() {
   return useInvalidatingMutation((id: string) =>
-    request<void>(
-      `${base}/${encodeURIComponent(id)}`,
-      { method: 'DELETE' },
-      'delete event webhook',
-    ),
+    apiRequest<void>(`${base}/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      fallbackMessage: 'delete event webhook failed',
+    }),
   )
 }
 
@@ -184,10 +156,9 @@ export function useTestEventWebhook() {
 
 export function useRotateEventWebhookSecret() {
   return useInvalidatingMutation((id: string) =>
-    request<EventWebhook>(
+    apiRequest<EventWebhook>(
       `${base}/${encodeURIComponent(id)}/rotate-secret`,
-      { method: 'POST' },
-      'rotate signing secret',
+      { method: 'POST', fallbackMessage: 'rotate signing secret failed' },
     ),
   )
 }

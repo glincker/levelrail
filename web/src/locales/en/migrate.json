@@ -244,6 +244,7 @@
     "probeError": "No answer: {{error}}"
   },
   "adopt": {
+    "unreadable": "Containers that could not be read and are not listed: {{n}}. The server log names them.",
     "loadError": "Could not read the host's containers",
     "intro": "Read-only preview of containers on this server that are not managed here. Nothing is changed. Managed containers left out: {{n}}.",
     "rescan": "Scan again",

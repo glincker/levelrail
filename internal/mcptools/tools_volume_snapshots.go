@@ -16,14 +16,14 @@ type volumeRollbackInput struct {
 	Volume   string   `json:"volume" jsonschema:"docker volume name"`
 	Snapshot string   `json:"snapshot" jsonschema:"snapshot name"`
 	Confirm  string   `json:"confirm,omitempty" jsonschema:"the volume name typed by the user, needed to roll back"`
-	Destroys []string `json:"destroys,omitempty" jsonschema:"newer snapshots the preview listed, repeated to accept losing them"`
+	Destroys []string `json:"destroys,omitempty" jsonschema:"newer snapshots from the preview to lose"`
 }
 
 func registerVolumeSnapshotTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 836f0151aab6
 	addTool(server, &mcp.Tool{
 		Name:        "list_volume_snapshots",
-		Description: "Instant snapshots of a volume on ZFS or Btrfs. Read only.",
+		Description: "Instant snapshots of a volume on ZFS or Btrfs. Read-only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in volumeSnapshotInput) (*mcp.CallToolResult, apiclient.VolumeSnapshots, error) {
 		r, err := client.ListVolumeSnapshots(ctx, in.Volume)
 		if err != nil {
@@ -43,7 +43,7 @@ func registerVolumeSnapshotTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "rollback_volume_snapshot",
-		Description: "Preview a volume rollback; applies only with the previewed destroys and confirm = volume name typed by the user.",
+		Description: "Preview a volume rollback, or apply it with the user-typed volume name as confirm and the previewed destroys.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in volumeRollbackInput) (*mcp.CallToolResult, apiclient.VolumeRollbackPreview, error) {
 		r, err := client.PreviewVolumeRollback(ctx, in.Volume, in.Snapshot)
 		if err == nil && in.Confirm != "" {

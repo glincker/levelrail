@@ -206,6 +206,59 @@ These keys widen a container's access to the host, so a compose file that sets a
 - a bind mount of the Docker socket (`docker.sock`, `podman.sock` or `containerd.sock`) from any path, plus system paths such as `/`, `/etc` and `/var/lib/docker`
 - `secrets:` and `configs:` entries with no `content`, `environment`, `file` or `external` source
 
+## Choose what happens to each port
+
+A compose file often publishes ports that should not be open, such as a database. Before you deploy, you can say what happens to each declared port:
+
+| Choice | Result |
+| --- | --- |
+| `domain` | The port gets a domain and is served through ingress. TCP only. |
+| `keep` | The port is published on a host port. It is `private` (reachable from the server only) unless you pick `public`. |
+| `skip` | The port is not published and gets no domain. |
+| `file` | The port takes what the compose file says now. |
+
+Publishing on the local network only (`lan`) is not available yet and is refused. Choosing `public` needs the `write-sensitive` ability. An AI agent or a token link cannot open a port to the network, and gets a 403 even for a public port that is already open: leave that port out of the answers.
+
+Your answers are written to the services, and later deploys keep them unless the file changes that port. Named volumes are created empty: copy your data before you switch traffic.
+
+The preview answers with a verdict: `ok`, `choice` (something for you to decide) or `blocked` (a deploy would refuse). Each item says what is wrong and how to fix it. It also lists access rules and logins from proxy labels that will not carry over.
+
+<Tabs>
+<Tab title="Dashboard">
+
+When you paste a file under **New resource**, **Docker Compose**, the preview shows the verdict, each problem with buttons for its fixes, and one row per port: **As in the file**, **Domain**, **Keep the port** or **Skip**. A suggested choice applies only when you press **Use suggestion** or pick it yourself. Choosing **Public** asks you to confirm. **Deploy** is disabled while the verdict is blocked. Editing the compose file of an existing app shows the same report when you review the change.
+
+To change port choices later, open the app's compose stack panel and press **Port choices**, then **Save and redeploy**. The dialog lists the ports that are published or routed now. A skipped port is not listed: bring it back with `levelrail-cli compose choices <app> --port <service>:<port>=file`.
+
+</Tab>
+<Tab title="CLI">
+
+```bash
+levelrail-cli compose preview -f compose.yaml --app shop
+levelrail-cli compose deploy shop -f compose.yaml --port db:5432=skip --port web:3000=domain:shop.example.com
+levelrail-cli compose choices shop                        # show current choices
+levelrail-cli compose choices shop --port db:5432=file    # change them and redeploy
+```
+
+`--port` takes `service:port[/udp]=` followed by `domain[:NAME]`, `keep:HOST[:private|public]`, `skip` or `file`. `--choices FILE` reads the same choices as JSON. On a terminal, `compose deploy` asks about open items; press Enter to leave one as it is, or pass `--yes` to skip the questions. `--port` and `--choices` do not work with `--dir`: deploy the folder first, then use `compose choices`.
+
+</Tab>
+<Tab title="API">
+
+`POST /api/v1/compose/preview` takes the raw file, or JSON with `compose_yaml`, `choices`, `app` and `variables`. `PUT /api/v1/apps/{name}/compose/choices` applies the choices you send and redeploys. `GET` on the same path returns what the services publish and route now, so skipped ports are not in it.
+
+```json
+{"choices": [{"service": "db", "container_port": 5432, "protocol": "tcp", "mode": "skip"}]}
+```
+
+</Tab>
+<Tab title="AI tools">
+
+The [MCP server](/ai-assistant) has `preview_compose`, `get_compose_choices`, `set_compose_choices` (needs `confirm=true`) and a `choices` field on `deploy_compose`. These tools refuse `public` and `lan` ports, so a person makes that choice in the dashboard, the CLI or the API.
+
+</Tab>
+</Tabs>
+
 ## Models
 
 A top-level `models:` entry that a service lists (short or long form) is attached to that service when the file is deployed. The entry is matched by its `model:` reference, or by its key, against the models already on the server. Nothing is downloaded: an unmatched model is reported in the deploy notices and the deploy continues.
@@ -423,7 +476,9 @@ For help with compose files, run `levelrail-cli compose preview <name> -f compos
 | Method | Path | Ability |
 | --- | --- | --- |
 | `POST` | `/api/v1/apps/{name}/compose[?profiles=a,b]` | `deploy` (plus `root` for bind mounts) |
-| `POST` | `/api/v1/compose/preview[?profiles=a,b]` | `deploy` |
+| `POST` | `/api/v1/compose/preview[?profiles=a,b&app=name]` | `deploy` |
+| `GET` | `/api/v1/apps/{name}/compose/choices` | `read` |
+| `PUT` | `/api/v1/apps/{name}/compose/choices` | `deploy` (plus `write-sensitive` to open a port) |
 | `GET` | `/api/v1/compose` | `read` |
 | `GET` | `/api/v1/apps/{name}/compose` | `read` |
 | `GET` | `/api/v1/apps/{name}/compose/revisions[/{revision}]` | `read` |

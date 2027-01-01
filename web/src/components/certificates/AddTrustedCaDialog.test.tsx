@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { AddTrustedCaDialog } from './AddTrustedCaDialog'
+import { unreadableFile } from '../../test/badFiles'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -61,5 +62,23 @@ describe('AddTrustedCaDialog', () => {
       expect(onOpenChange).toHaveBeenCalledWith(false)
     })
     expect(sent).toEqual([true, false])
+  })
+
+  it('says when a picked file cannot be read', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <AddTrustedCaDialog open onOpenChange={vi.fn()} />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    await screen.findByLabelText('Certificate (PEM)')
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      { target: { files: [unreadableFile('ca.pem')] } },
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'ca.pem could not be read.',
+    )
   })
 })

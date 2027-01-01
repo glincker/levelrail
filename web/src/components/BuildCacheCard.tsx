@@ -366,11 +366,16 @@ function NodeCachePrune() {
           </Select>
         </Field>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={t('buildCache.pruneTitle')}
+        className="flex flex-wrap gap-2"
+      >
         {presets.map((p) => (
           <Button
             key={p.hours}
             type="button"
+            aria-pressed={hours === p.hours}
             variant={hours === p.hours ? 'default' : 'outline'}
             disabled={prune.isPending}
             onClick={() => {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useGitSourcePlan } from '../queries/gitSourceConnect'
@@ -35,7 +36,16 @@ export function GitSourceSwitchPlan({
       </p>
     )
   }
-  if (!plan.data) return null
+  if (!plan.data) {
+    if (!plan.error) return null
+    return (
+      <LoadError
+        title={t('connect.planFailed')}
+        error={plan.error}
+        onRetry={() => void plan.refetch()}
+      />
+    )
+  }
   const p = plan.data
   const s = p.suggestion
 

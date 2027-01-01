@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../../lib/apiError'
+import { apiRequest } from '../../../lib/apiRequest'
 
 // Matches mirrorHealth in internal/api/system_mirrors.go.
 export interface MirrorHealth {
@@ -21,14 +21,10 @@ export function useMirrorHealth() {
     queryKey: ['system-mirrors'],
     retry: false,
     queryFn: async (): Promise<MirrorHealthResponse> => {
-      const res = await fetch('/api/v1/system/mirrors')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch mirrors failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as Partial<MirrorHealthResponse>
+      const body = await apiRequest<Partial<MirrorHealthResponse>>(
+        '/api/v1/system/mirrors',
+        { fallbackMessage: 'fetch mirrors failed' },
+      )
       return { channel: body.channel ?? '', mirrors: body.mirrors ?? [] }
     },
   })

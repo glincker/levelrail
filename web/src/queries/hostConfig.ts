@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface HostConfigSnapshot {
   id: string
@@ -22,25 +21,18 @@ export interface HostConfigPreview {
 const BASE = '/api/v1/host-config/snapshots'
 const KEY = ['host-config'] as const
 
-async function call<T>(
+function call<T>(
   path: string,
   method = 'GET',
   body?: unknown,
   signal?: AbortSignal,
-) {
-  const res = await fetch(path, {
+): Promise<T> {
+  return apiRequest<T>(path, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    signal: methodSignal(method, signal),
+    body,
+    signal,
+    fallbackMessage: 'request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (res.status === 204 ? undefined : await res.json()) as T
 }
 
 export function useHostConfigSnapshots() {

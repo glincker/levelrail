@@ -15,6 +15,7 @@ import (
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
 	"github.com/glincker/levelrail/internal/edgefw"
+	"github.com/glincker/levelrail/internal/envread"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -180,7 +181,7 @@ func parseTags(values []string) []string {
 }
 
 func (m *cacheModule) waitForFetch(r *http.Request, ch <-chan struct{}) {
-	t := time.NewTimer(envDuration(EnvCacheCoalesceWait, defaultCacheCoalesceWait))
+	t := time.NewTimer(envread.Duration(EnvCacheCoalesceWait, defaultCacheCoalesceWait))
 	defer t.Stop()
 	select {
 	case <-ch:

@@ -12,6 +12,7 @@ export function useNameState(name: string, valid: boolean): NameState {
   const query = useQuery({
     queryKey: ['functions', 'name-check', debounced],
     queryFn: async ({ signal }) => {
+      // Not apiRequest: only the status matters, and 404 means the name is free.
       const res = await fetch(`/api/v1/apps/${encodeURIComponent(debounced)}`, {
         signal,
       })

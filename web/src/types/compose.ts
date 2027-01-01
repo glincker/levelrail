@@ -2,6 +2,12 @@
 // compose_revisions.go, compose_preview.go) and template manifests
 // (internal/catalog/manifest.go).
 
+import type {
+  ComposeNextStep,
+  ComposePortEntry,
+  ComposeVerdict,
+  ComposeVerdictItem,
+} from './composeChoices'
 import type { PublishedPort } from './publishedPort'
 
 export type ComposePhase =
@@ -70,6 +76,7 @@ export interface ComposePreviewService {
   depends_on_healthy?: string[]
   profiles?: string[]
   healthcheck?: string
+  ports?: ComposePortEntry[]
 }
 
 export interface ComposePreview {
@@ -81,6 +88,9 @@ export interface ComposePreview {
   notices?: { level: 'note' | 'warning'; message: string }[]
   warnings?: string[]
   needs_root?: boolean
+  verdict?: ComposeVerdict
+  items?: ComposeVerdictItem[]
+  next_steps?: ComposeNextStep[]
 }
 
 export interface ComposeDownResult {

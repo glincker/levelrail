@@ -13,6 +13,7 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
 import {
   isTerminalStatus,
+  PIPELINE_RUNS_PAGE,
   usePipelineRuns,
   useRerunPipelineRun,
 } from '../queries/pipelines'
@@ -44,7 +45,12 @@ export function PipelineRunsTable({
   const [comparing, setComparing] = useState(false)
   const [filter, setFilter] = useState<RunFilter>('all')
   const rerun = useRerunPipelineRun(appName)
-  const { data, isLoading, error } = usePipelineRuns(appName, pipeline)
+  const [limit, setLimit] = useState(PIPELINE_RUNS_PAGE)
+  const { data, isLoading, isFetching, error } = usePipelineRuns(
+    appName,
+    pipeline,
+    limit,
+  )
   type Run = NonNullable<typeof data>[number]
   const columns = useMemo<ResponsiveColumn<Run>[]>(
     () => [
@@ -218,6 +224,17 @@ export function PipelineRunsTable({
           }
         />
       )}
+      {runs.length >= limit ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={isFetching}
+          onClick={() => setLimit((n) => n + PIPELINE_RUNS_PAGE)}
+        >
+          {tp('runsTable.loadMore')}
+        </Button>
+      ) : null}
     </div>
   )
 }

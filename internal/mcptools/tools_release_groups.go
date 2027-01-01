@@ -41,7 +41,7 @@ func registerReleaseGroupTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_release_group",
-		Description: "Deploy a group in health-gated order; git refs build first, protected apps wait for approval, a failure restores changed apps.",
+		Description: "Deploy a group in order with health gates; protected apps wait for approval; a failure restores changed apps.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployReleaseGroupInput) (*mcp.CallToolResult, apiclient.ReleaseGroupRun, error) {
 		run, err := client.StartReleaseGroupRun(ctx, in.Name, in.Images, in.Refs)
 		if err != nil {

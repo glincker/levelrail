@@ -22,7 +22,7 @@ func CopyVolume(ctx context.Context, rt docker.Runtime, src, dst string) error {
 	if err != nil {
 		return fmt.Errorf("create copy helper: %w", err)
 	}
-	defer func() { _ = rt.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, rt, id) }()
 	if err := rt.Start(ctx, id); err != nil {
 		return fmt.Errorf("start copy helper: %w", err)
 	}
@@ -39,7 +39,7 @@ func VolumeHasFiles(ctx context.Context, rt docker.Runtime, name string) (bool, 
 	if err != nil {
 		return false, fmt.Errorf("open volume %q: %w", name, err)
 	}
-	defer func() { _ = rt.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, rt, id) }()
 	out, err := execOutput(ctx, rt, id, []string{"sh", "-c", "f=$(ls -A " + volumeMountPath + ") || exit 1; [ -n \"$f\" ] && echo files || echo empty"})
 	if err != nil {
 		return false, fmt.Errorf("look into volume %q: %w", name, err)
@@ -59,7 +59,7 @@ func WipeVolume(ctx context.Context, rt docker.Runtime, name string) error {
 	if err != nil {
 		return fmt.Errorf("open volume %q: %w", name, err)
 	}
-	defer func() { _ = rt.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, rt, id) }()
 	cmd := []string{"sh", "-c", "cd " + volumeMountPath + " && rm -rf -- ..?* .[!.]* *"}
 	if _, err := execOutput(ctx, rt, id, cmd); err != nil {
 		return fmt.Errorf("wipe volume %q: %w", name, err)

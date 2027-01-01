@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { useState } from 'react'
@@ -71,5 +71,20 @@ describe('DatabaseLogSearchPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: inboxEn.retry }))
     expect(result.refetch).toHaveBeenCalled()
     result.error = null
+  })
+
+  it('keeps the absolute window picked in the download link', async () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByLabelText('From'), {
+      target: { value: '2026-09-01T10:00' },
+    })
+    fireEvent.change(screen.getByLabelText('To'), {
+      target: { value: '2026-09-01T11:00' },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Apply range' }))
+    const from = encodeURIComponent(new Date('2026-09-01T10:00').toISOString())
+    expect(
+      screen.getByRole('link', { name: 'Download logs' }).getAttribute('href'),
+    ).toContain(`from=${from}`)
   })
 })

@@ -7,6 +7,13 @@ import { useEditCompose } from '../queries/composeEdit'
 import { useComposePreview, useComposeRevision } from '../queries/composeStack'
 import { lineDiff } from '../lib/lineDiff'
 import { ComposeLockNotice } from './ComposeLockNotice'
+import { ComposeCheckReport } from './ComposeCheckReport'
+import type { PortChoice } from '../types/composeChoices'
+import {
+  PolicyOverrideNotice,
+  type PolicyOverrideActions,
+} from './deploy/PolicyOverrideNotice'
+import { ApiError } from '../lib/apiError'
 import type { ComposeRevision, ComposeStackService } from '../types/compose'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -31,8 +38,17 @@ function EditForm({
   const [text, setText] = useState(start.compose)
   const [reviewed, setReviewed] = useState<string | null>(null)
   const checked = useDeferredValue(reviewed)
-  const preview = useComposePreview(checked ?? '', start.profiles ?? [], appId)
+  const [choices, setChoices] = useState<PortChoice[]>([])
+  const preview = useComposePreview(
+    checked ?? '',
+    start.profiles ?? [],
+    appId,
+    choices,
+  )
   const save = useEditCompose(appId)
+  // Kept across a refused override, whose error is no longer the violation.
+  const [policyBlock, setPolicyBlock] =
+    useState<PolicyOverrideActions['policyBlock']>(null)
   const changed = text.trim() !== start.compose.trim()
   const empty = text.trim() === ''
   const reviewing = reviewed === text
@@ -40,6 +56,45 @@ function EditForm({
   const problems = preview.error
     ? [preview.error.message]
     : (preview.data?.errors ?? [])
+
+  function deploy(reason?: string) {
+    const override =
+      reason && policyBlock
+        ? {
+            reason,
+            codes: [
+              ...new Set(
+                policyBlock.violations.map((v) =>
+                  v.service ? `${v.service}:${v.code}` : v.code,
+                ),
+              ),
+            ],
+          }
+        : undefined
+    save.mutate(
+      {
+        compose: text,
+        baseRevision: start.revision,
+        profiles: start.profiles,
+        override,
+        choices,
+      },
+      {
+        onSuccess: () => {
+          toast.add({ title: t('edit.done'), type: 'success' })
+          onDone()
+        },
+        onError: (error) => {
+          if (error instanceof ApiError && error.code === 'policy_violation') {
+            setPolicyBlock({
+              message: error.message,
+              violations: error.violations ?? [],
+            })
+          }
+        },
+      },
+    )
+  }
 
   return (
     <div className="grid min-w-0 gap-3">
@@ -51,6 +106,9 @@ function EditForm({
         value={text}
         onChange={(e) => {
           setText(e.target.value)
+          // A block belongs to the file that was sent.
+          setPolicyBlock(null)
+          if (save.isError) save.reset()
         }}
       />
       {empty ? (
@@ -84,34 +142,49 @@ function EditForm({
           ))}
         </ul>
       ) : null}
+      {reviewing && preview.data ? (
+        <ComposeCheckReport
+          data={preview.data}
+          choices={choices}
+          onChoicesChange={(next) => {
+            setChoices(next)
+            setPolicyBlock(null)
+            if (save.isError) save.reset()
+          }}
+        />
+      ) : null}
       <ComposeLockNotice services={services} />
       {isHeld(save.error) ? (
         <PendingApprovalNotice />
-      ) : save.isError ? (
+      ) : save.isError && !policyBlock ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{save.error.message}</AlertDescription>
         </Alert>
       ) : null}
+      {reviewing && policyBlock && !isHeld(save.error) ? (
+        <PolicyOverrideNotice
+          actions={{
+            appName:
+              policyBlock.violations.find((v) => v.service)?.service ?? appId,
+            policyBlock,
+            overridePolicy: deploy,
+            imagePending: save.isPending,
+            imageError: save.error,
+          }}
+        />
+      ) : null}
       <ModalFooter status={changed ? undefined : t('edit.unchanged')}>
         {reviewing ? (
           <Button
             type="button"
-            disabled={save.isPending || preview.isFetching}
+            disabled={
+              save.isPending ||
+              preview.isFetching ||
+              preview.data?.verdict === 'blocked'
+            }
             onClick={() => {
-              save.mutate(
-                {
-                  compose: text,
-                  baseRevision: start.revision,
-                  profiles: start.profiles,
-                },
-                {
-                  onSuccess: () => {
-                    toast.add({ title: t('edit.done'), type: 'success' })
-                    onDone()
-                  },
-                },
-              )
+              deploy()
             }}
           >
             {t('edit.deploy')}

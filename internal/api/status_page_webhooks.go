@@ -20,6 +20,7 @@ type statusWebhookResource struct {
 	URL                 string    `json:"url"`
 	Label               string    `json:"label"`
 	Events              []string  `json:"events"`
+	PageID              string    `json:"page_id,omitempty"`
 	Paused              bool      `json:"paused"`
 	PausedReason        string    `json:"paused_reason,omitempty"`
 	ConsecutiveFailures int       `json:"consecutive_failures"`
@@ -36,6 +37,7 @@ type statusWebhookRequest struct {
 	URL    string   `json:"url"`
 	Label  string   `json:"label"`
 	Events []string `json:"events"`
+	PageID string   `json:"page_id"`
 }
 
 type statusWebhookDeliveryResource struct {
@@ -55,7 +57,7 @@ func toStatusWebhookResource(w store.StatusWebhook) statusWebhookResource {
 	if ev == nil {
 		ev = []string{}
 	}
-	return statusWebhookResource{ID: w.ID, URL: w.URL, Label: w.Label, Events: ev, Paused: w.Paused, PausedReason: w.PausedReason,
+	return statusWebhookResource{ID: w.ID, URL: w.URL, Label: w.Label, Events: ev, PageID: w.PageID, Paused: w.Paused, PausedReason: w.PausedReason,
 		ConsecutiveFailures: w.ConsecutiveFailures, CreatedAt: w.CreatedAt.UTC()}
 }
 
@@ -136,7 +138,13 @@ func (rt *Router) handleCreateStatusWebhook(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	hook, secret, err := rt.statusHooks.Create(r.Context(), req.URL, req.Label, req.Events)
+	if req.PageID != "" {
+		if _, err := rt.statusPage.GetStatusPage(r.Context(), req.PageID); err != nil {
+			rt.statusSubPageError(w, "api: create status webhook: read page failed", err)
+			return
+		}
+	}
+	hook, secret, err := rt.statusHooks.CreateForPage(r.Context(), req.PageID, req.URL, req.Label, req.Events)
 	if err != nil {
 		rt.webhookError(w, "create", err)
 		return
@@ -223,7 +231,12 @@ func (rt *Router) handleTestStatusWebhook(w http.ResponseWriter, r *http.Request
 	if !rt.statusWebhooksReady(w) {
 		return
 	}
-	res, err := rt.statusHooks.Test(r.Context(), r.PathValue("id"), rt.statusWebhookPage(r.Context()))
+	hook, err := rt.statusHooksStore.GetStatusWebhook(r.Context(), r.PathValue("id"))
+	if err != nil {
+		rt.webhookError(w, "test", err)
+		return
+	}
+	res, err := rt.statusHooks.Test(r.Context(), hook.ID, rt.statusWebhookPage(r.Context(), hook.PageID))
 	if err != nil {
 		rt.webhookError(w, "test", err)
 		return
@@ -248,7 +261,14 @@ func (rt *Router) handleListStatusWebhookDeliveries(w http.ResponseWriter, r *ht
 	writeJSON(w, http.StatusOK, out)
 }
 
-func (rt *Router) statusWebhookPage(ctx context.Context) statuswebhook.PageRef {
+func (rt *Router) statusWebhookPage(ctx context.Context, pageID string) statuswebhook.PageRef {
+	if pageID != statuspage.DefaultPageID {
+		ref := statuswebhook.PageRef{ID: pageID}
+		if p, err := rt.statusPage.GetStatusPage(ctx, pageID); err == nil {
+			ref.Title, ref.Path = p.Title, statuspage.SubPagePath+p.Slug
+		}
+		return ref
+	}
 	ref := statuswebhook.PageRef{Path: statuspage.PagePath}
 	if s, err := rt.statusPage.GetStatusPageSettings(ctx); err == nil {
 		ref.Title = s.Title
@@ -256,13 +276,39 @@ func (rt *Router) statusWebhookPage(ctx context.Context) statuswebhook.PageRef {
 	return ref
 }
 
-// statusEventsOn reports whether public events may leave the control plane: the page must be switched on.
-func (rt *Router) statusEventsOn(ctx context.Context) bool {
+// statusEventsOn reports whether public events of a page may leave the control plane: it must be switched on.
+func (rt *Router) statusEventsOn(ctx context.Context, pageID string) bool {
 	if rt.statusHooks == nil || rt.statusPage == nil {
 		return false
 	}
+	if pageID != statuspage.DefaultPageID {
+		p, err := rt.statusPage.GetStatusPage(ctx, pageID)
+		return err == nil && p.Enabled
+	}
 	s, err := rt.statusPage.GetStatusPageSettings(ctx)
 	return err == nil && s.Enabled
+}
+
+// statusEventPages lists the switched on pages, the default one first.
+func (rt *Router) statusEventPages(ctx context.Context) []statuswebhook.PageRef {
+	if rt.statusHooks == nil || rt.statusPage == nil {
+		return nil
+	}
+	var out []statuswebhook.PageRef
+	if rt.statusEventsOn(ctx, statuspage.DefaultPageID) {
+		out = append(out, rt.statusWebhookPage(ctx, statuspage.DefaultPageID))
+	}
+	pages, err := rt.statusPage.ListStatusPages(ctx)
+	if err != nil {
+		rt.logger.Warn("api: status webhook: list pages failed", slog.String("error", err.Error()))
+		return out
+	}
+	for _, p := range pages {
+		if p.Enabled {
+			out = append(out, statuswebhook.PageRef{ID: p.ID, Title: p.Title, Path: statuspage.SubPagePath + p.Slug})
+		}
+	}
+	return out
 }
 
 // emitStatusIncidentEvent queues a webhook for a published incident. An unpublished incident
@@ -275,7 +321,8 @@ func (rt *Router) emitStatusIncidentEvent(ctx context.Context, id string, opened
 // update to it never mails "resolved" again.
 func (rt *Router) emitStatusIncidentTransition(ctx context.Context, id string, opened, wasResolved bool) {
 	rt.notifyStatusSubscribersAsync(ctx, id, opened, wasResolved)
-	if !rt.statusEventsOn(ctx) {
+	pages := rt.statusEventPages(ctx)
+	if len(pages) == 0 {
 		return
 	}
 	inc, err := rt.statusPage.GetPublicStatusIncident(ctx, id)
@@ -287,9 +334,10 @@ func (rt *Router) emitStatusIncidentTransition(ctx context.Context, id string, o
 		rt.logger.Warn("api: status webhook: list components failed", slog.String("error", err.Error()))
 		return
 	}
-	names := make(map[string]string, len(comps))
-	for _, c := range comps {
-		names[c.ID] = c.DisplayName
+	owner, err := rt.statusPage.StatusComponentPages(ctx)
+	if err != nil {
+		rt.logger.Warn("api: status webhook: read component pages failed", slog.String("error", err.Error()))
+		return
 	}
 	all, err := rt.statusPage.ListPublicStatusIncidentUpdates(ctx)
 	if err != nil {
@@ -302,11 +350,23 @@ func (rt *Router) emitStatusIncidentTransition(ctx context.Context, id string, o
 			ups = append(ups, u)
 		}
 	}
-	view := statuspage.NewIncidentView(inc, names, ups)
-	ev := statuswebhook.Event{Type: statusIncidentEventType(inc, opened), ObjectID: inc.ID, Stamp: inc.UpdatedAt.UTC().Format(time.RFC3339Nano),
-		Page: rt.statusWebhookPage(ctx), Incident: &view}
-	if err := rt.statusHooks.Emit(ctx, ev); err != nil {
-		rt.logger.Warn("api: status webhook: queue event failed", slog.String("error", err.Error()))
+	for _, page := range pages {
+		if !statuspage.IncidentOnPage(page.ID, owner, inc.ComponentIDs) {
+			continue
+		}
+		// A mixed incident must not name another page's components to this page's receivers.
+		names := make(map[string]string, len(comps))
+		for _, c := range comps {
+			if owner[c.ID] == page.ID {
+				names[c.ID] = c.DisplayName
+			}
+		}
+		view := statuspage.NewIncidentView(inc, names, ups)
+		ev := statuswebhook.Event{Type: statusIncidentEventType(inc, opened), ObjectID: inc.ID, Stamp: inc.UpdatedAt.UTC().Format(time.RFC3339Nano),
+			Page: page, Incident: &view}
+		if err := rt.statusHooks.Emit(ctx, ev); err != nil {
+			rt.logger.Warn("api: status webhook: queue event failed", slog.String("error", err.Error()))
+		}
 	}
 }
 
@@ -331,12 +391,23 @@ func statusIncidentEventType(inc store.StatusIncident, opened bool) string {
 
 // emitStatusComponentEvent queues component_changed with the public name and description only.
 func (rt *Router) emitStatusComponentEvent(ctx context.Context, c store.StatusComponent, change string) {
-	if !rt.statusEventsOn(ctx) {
+	pages := rt.statusEventPages(ctx)
+	if len(pages) == 0 {
 		return
 	}
-	ev := statuswebhook.Event{Type: statuswebhook.ComponentChanged, ObjectID: c.ID, Stamp: change + time.Now().UTC().Format(time.RFC3339Nano),
-		Page: rt.statusWebhookPage(ctx), Component: &statuswebhook.ComponentRef{ID: c.ID, Name: c.DisplayName, Description: c.Description, Change: change}}
-	if err := rt.statusHooks.Emit(ctx, ev); err != nil {
-		rt.logger.Warn("api: status webhook: queue event failed", slog.String("error", err.Error()))
+	owner, err := rt.statusPage.StatusComponentPages(ctx)
+	if err != nil {
+		rt.logger.Warn("api: status webhook: read component pages failed", slog.String("error", err.Error()))
+		return
+	}
+	for _, page := range pages {
+		if page.ID != owner[c.ID] {
+			continue
+		}
+		ev := statuswebhook.Event{Type: statuswebhook.ComponentChanged, ObjectID: c.ID, Stamp: change + time.Now().UTC().Format(time.RFC3339Nano),
+			Page: page, Component: &statuswebhook.ComponentRef{ID: c.ID, Name: c.DisplayName, Description: c.Description, Change: change}}
+		if err := rt.statusHooks.Emit(ctx, ev); err != nil {
+			rt.logger.Warn("api: status webhook: queue event failed", slog.String("error", err.Error()))
+		}
 	}
 }

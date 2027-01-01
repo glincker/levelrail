@@ -66,7 +66,8 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 
 // collectAllLogs is the one scope and filter path for search and export, so an
 // export can never see more than a search. It writes the error response itself.
-func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op string, lim runtimesettings.LogSearchAllLimits, maxRows int) (allLogHits, bool) {
+// Each sink sees every match, including the ones the row limit drops.
+func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op string, lim runtimesettings.LogSearchAllLimits, maxRows int, sinks ...func(telemetry.LogEntry)) (allLogHits, bool) {
 	var out allLogHits
 	if rt.telemetry == nil {
 		writeError(w, http.StatusNotImplemented, "telemetry is not configured on this control plane")
@@ -131,6 +132,9 @@ func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op stri
 	}
 	sort.Strings(names)
 	out.to = to
+	if !sources[logSourceApp] {
+		names = nil
+	}
 	if len(names) > lim.MaxApps {
 		out.appsSkipped = len(names) - lim.MaxApps
 		out.truncated = true
@@ -138,9 +142,6 @@ func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op stri
 	}
 
 	var hits []allLogHit
-	if !sources[logSourceApp] {
-		names = nil
-	}
 	if sources[logSourceNode] {
 		for _, h := range rt.searchNodeLogs(r, from, to, query, minLevel) {
 			hits = append(hits, allLogHit{h.label, logSourceNode, h.e})
@@ -156,6 +157,14 @@ func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op stri
 			hits = append(hits, allLogHit{h.label, logSourceLAN, h.e})
 		}
 	}
+	see := func(e telemetry.LogEntry) {
+		for _, sink := range sinks {
+			sink(e)
+		}
+	}
+	for _, h := range hits {
+		see(h.e)
+	}
 	out.total = len(hits)
 	for _, name := range names {
 		entries, err := rt.telemetry.QueryLogs(r.Context(), resourceIDForApp(name), from, to, query)
@@ -166,6 +175,7 @@ func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op stri
 		}
 		out.appsSearched++
 		for _, e := range filterLogsByLevel(entries, minLevel) {
+			see(e)
 			hits = append(hits, allLogHit{name, logSourceApp, e})
 			out.total++
 		}

@@ -203,6 +203,47 @@ describe('CreateRegistryCredentialDialog', () => {
     expect(body.registry_host).toBe('ghcr.io')
   })
 
+  it('sends a picked expiry as the local end of that day', async () => {
+    vi.stubEnv('TZ', 'America/New_York')
+    const fetchMock = mockFetchRoutes({
+      'POST /api/v1/registry-credentials': jsonRoute({
+        id: 'cred-4',
+        name: 'ghcr',
+        registry_host: 'ghcr.io',
+        username: 'bot',
+        created_at: '2026-01-01T00:00:00Z',
+      }),
+    })
+    renderDialog()
+    await openDialog()
+    openAdvanced()
+    fireEvent.change(screen.getByLabelText('Username'), {
+      target: { value: 'bot' },
+    })
+    fireEvent.change(screen.getByLabelText(/Password/), {
+      target: { value: 'super-secret' },
+    })
+    fireEvent.change(screen.getByLabelText('Expires (optional)'), {
+      target: { value: '2026-03-20' },
+    })
+    const submitButton = document.querySelector('form button[type="submit"]')
+    if (!submitButton) throw new Error('no submit button found')
+    fireEvent.click(submitButton)
+
+    const post = () =>
+      fetchMock.mock.calls.find(
+        ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+      )
+    await waitFor(() => {
+      expect(post()).toBeDefined()
+    })
+    const body = JSON.parse((post()?.[1] as RequestInit).body as string) as {
+      expires_at: string
+    }
+    expect(body.expires_at).toBe('2026-03-21T03:59:59.000Z')
+    vi.unstubAllEnvs()
+  })
+
   it('submits the preselected GHCR defaults with only the username and password typed', async () => {
     const fetchMock = mockFetchRoutes({
       'POST /api/v1/registry-credentials': jsonRoute({

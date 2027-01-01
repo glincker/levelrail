@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../test/allI18n'
 import { PlatformImportCard } from './PlatformImportCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { oversizedFile, unreadableFile } from '@/test/badFiles'
 
 function ok(body: unknown): Response {
   return {
@@ -83,6 +84,28 @@ describe('Heroku upload import', () => {
     await waitFor(() => expect(urls).toContain('/api/v1/apply'))
     await screen.findByText('1 applied, 1 failed.')
     expect(screen.getByText('worker: no image')).toBeTruthy()
+  })
+
+  it('keeps the field and says why when a file cannot be used', async () => {
+    renderCard()
+    fireEvent.click(screen.getByRole('button', { name: 'Heroku' }))
+    fireEvent.change(screen.getByLabelText('Procfile'), {
+      target: { value: 'web: npm start' },
+    })
+    fireEvent.change(screen.getByLabelText('Choose Procfile and app.json'), {
+      target: {
+        files: [
+          oversizedFile('Procfile'),
+          unreadableFile('app.json'),
+          new File(['x'], 'notes.txt'),
+        ],
+      },
+    })
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Procfile is too large to read here.')
+    expect(alert).toHaveTextContent('app.json could not be read.')
+    expect(screen.getByText('Not used: notes.txt.')).toBeTruthy()
+    expect(screen.getByLabelText('Procfile')).toHaveValue('web: npm start')
   })
 
   it('switches to the token form', () => {

@@ -40,7 +40,7 @@ type migrationPlanOutput struct {
 func registerMigrationHubTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_migration_plan",
-		Description: "A server migration's plan and progress per source database. No id lists sessions; app returns its cutover checklist.",
+		Description: "Migration plan and database progress. No id lists sessions.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in migrationPlanInput) (*mcp.CallToolResult, migrationPlanOutput, error) {
 		if in.App != "" {
 			c, err := client.GetMigrationChecklist(ctx, in.App)

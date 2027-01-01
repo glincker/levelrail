@@ -124,7 +124,8 @@
     "submit": "Add widget",
     "linkTitle": "Title",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Address"
+    "linkUrl": "Address",
+    "noTargets": "Nothing of this kind exists yet."
   },
   "template": {
     "label": "Starter dashboards",
@@ -190,7 +191,9 @@
       "description": "CPU, memory and disk headroom and the apps using the most."
     },
     "contents": "Widgets in {{name}}",
-    "copyView": "Copy of this view"
+    "copyView": "Copy of this view",
+    "noApps": "You have no apps yet.",
+    "goToApps": "Go to apps"
   },
   "empty": {
     "widgetsTitle": "This dashboard is empty",

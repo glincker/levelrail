@@ -124,7 +124,8 @@
     "submit": "添加小组件",
     "linkTitle": "标题",
     "linkTitlePlaceholder": "运维手册",
-    "linkUrl": "地址"
+    "linkUrl": "地址",
+    "noTargets": "此类型的资源还没有。"
   },
   "template": {
     "label": "入门仪表盘",
@@ -190,7 +191,9 @@
       "description": "CPU、内存和磁盘余量，以及占用最多的应用。"
     },
     "contents": "{{name}} 中的小组件",
-    "copyView": "此视图的副本"
+    "copyView": "此视图的副本",
+    "noApps": "你还没有应用。",
+    "goToApps": "前往应用列表"
   },
   "empty": {
     "widgetsTitle": "此仪表盘是空的",

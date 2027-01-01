@@ -1,3 +1,5 @@
+import { downloadBlob } from './download'
+
 // Filename and save helpers for the visitors CSV export.
 
 const FILENAME_RE = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i
@@ -15,10 +17,5 @@ export function visitorsExportFilename(
 }
 
 export function saveBlobAs(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadBlob(name, blob)
 }

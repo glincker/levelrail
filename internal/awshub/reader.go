@@ -4,12 +4,13 @@ package awshub
 import (
 	"context"
 	"os"
-	"strconv"
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // EC2Reader is the read-only slice of the EC2 client the hub uses, so tests can fake it.
@@ -43,11 +44,7 @@ const (
 )
 
 func envInt(name string, def int) int {
-	n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name)))
-	if err != nil || n <= 0 {
-		return def
-	}
-	return n
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 // MaxPages bounds the paginated SDK calls of one kind read.
@@ -59,7 +56,7 @@ func PageSize() int { return min(max(envInt(envPageSize, defaultPageSize), 5), 1
 // CacheTTLSecs is how long the API serves an inventory list from memory; 0 turns the cache off.
 func CacheTTLSecs() int {
 	raw := strings.TrimSpace(os.Getenv(envCacheTTL))
-	if n, err := strconv.Atoi(raw); err == nil && n >= 0 {
+	if n := envnum.Int(raw, defaultCacheTTL); n >= 0 {
 		return n
 	}
 	return defaultCacheTTL

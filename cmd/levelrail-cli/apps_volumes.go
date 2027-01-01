@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/glincker/levelrail/internal/apiclient"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runAppsVolumes dispatches get/attach/detach for an existing app's volumes. The mount applies at the next container create.

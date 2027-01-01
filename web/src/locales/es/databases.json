@@ -588,6 +588,7 @@
         "toggle": "Vigilar y avisar",
         "every": "Cada",
         "when": "Avisar cuando la primera celda sea",
+        "thresholdError": "Introduzca un número.",
         "threshold": "Número",
         "save": "Empezar a vigilar",
         "stop": "Dejar de vigilar",

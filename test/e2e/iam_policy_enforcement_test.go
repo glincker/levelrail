@@ -160,7 +160,7 @@ func TestIAMPolicyEnforcement_Live_SessionDenyBlocksRealAction(t *testing.T) {
 
 	const (
 		deployerEmail    = "e2e-iam-deployer@example.com"
-		deployerPassword = "e2e-iam-deployer-correct-horse" //nolint:gosec // test fixture credential, not a real secret
+		deployerPassword = "silver-meadow-correct-horse" //nolint:gosec // test fixture credential, not a real secret
 	)
 	userID := createRealUser(t, admin, server.URL, deployerEmail, deployerPassword, []string{"deploy"})
 

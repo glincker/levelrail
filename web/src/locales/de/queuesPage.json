@@ -1,0 +1,16 @@
+{
+  "title": "Warteschlangen",
+  "description": "Worker-Warteschlangen aller Apps, Fehler zuerst.",
+  "retry": "Erneut versuchen",
+  "checking_one": "{{count}} Abfrage läuft noch.",
+  "checking_other": "{{count}} Abfragen laufen noch.",
+  "failedApps_one": "{{count}} App konnte nicht gelesen werden.",
+  "failedApps_other": "{{count}} Apps konnten nicht gelesen werden.",
+  "unreadable_one": "{{count}} Datenbank konnte nicht gelesen werden.",
+  "unreadable_other": "{{count}} Datenbanken konnten nicht gelesen werden.",
+  "unknown": "unbekannt",
+  "failed": "Fehlgeschlagen: {{value}}",
+  "depth": "Wartend: {{value}}",
+  "emptyTitle": "Keine Warteschlangen",
+  "emptyDescription": "Keine App hat eine sichtbare Warteschlange."
+}

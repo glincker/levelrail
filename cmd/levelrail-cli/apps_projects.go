@@ -174,6 +174,7 @@ Flags:
 
 func runAppsProjectsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps projects list", "print projects as a JSON array to stdout and nothing else", stderr)
+	q := fs.String("q", "", "only projects whose name contains this text")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsProjectsListUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -186,6 +187,8 @@ func runAppsProjectsList(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list projects: %w", err))
 	}
+
+	projects = filterItems(projects, *q != "", func(p projectResource) bool { return matchesText(*q, p.Name) })
 
 	return writeResult(stdout, stderr, of, projects, func() { printProjectsTable(stdout, projects) })
 }
@@ -210,6 +213,7 @@ func appsProjectsListUsage(prog string) string {
 Lists every project.
 
 Flags:
+  --q string               only projects whose name contains this text
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

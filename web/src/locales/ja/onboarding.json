@@ -466,7 +466,8 @@
   "git": {
     "noDomain": "多くのホストはサインイン後にこのサーバーへ戻るため、先に公開ドメインが必要です。トークンならドメインは不要です。",
     "toAddress": "ドメインを設定",
-    "needsDomain": "先に公開ドメインが必要です。"
+    "needsDomain": "先に公開ドメインが必要です。",
+    "accountsError": "Git アカウントを読み取れませんでした"
   },
   "notifications": {
     "connected": "接続済み",

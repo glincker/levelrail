@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { NewAppI18n } from '../../test/newAppI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { K8sYamlImport } from './K8sYamlImport'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -36,6 +37,28 @@ afterEach(() => {
 })
 
 describe('K8sYamlImport', () => {
+  it('keeps the manifest and says why a file was not loaded', async () => {
+    render(
+      <NewAppI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <K8sYamlImport />
+        </QueryClientProvider>
+      </NewAppI18n>,
+    )
+    const box = screen.getByRole('textbox')
+    fireEvent.change(box, { target: { value: 'kept' } })
+    for (const [file, message] of [
+      [oversizedFile('big.yaml'), 'big.yaml is too large to read here.'],
+      [unreadableFile('gone.yaml'), 'gone.yaml could not be read.'],
+    ] as const) {
+      fireEvent.change(screen.getByLabelText('Or choose a file'), {
+        target: { files: [file] },
+      })
+      await screen.findByText(message)
+      expect(box).toHaveValue('kept')
+    }
+  })
+
   it('blocks create until forced and drops the preview on edit', async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(new Response(JSON.stringify(report))),

@@ -560,6 +560,9 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 			return err
 		}
 	}
+	if err := rt.saveCarriedEnvSettings(ctx, e.Name, snap.Undo.EnvSettings); err != nil {
+		return err
+	}
 	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
 		return err
 	}

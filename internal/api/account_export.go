@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -123,6 +124,7 @@ func (rt *Router) handleStartExport(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) buildAccountExport(id, userID string) {
 	ctx, cancel := context.WithTimeout(context.Background(), exportBuildTimeout)
 	defer cancel()
+	defer safego.RecoverThen("account export", func() { rt.accountSelf.finishExport(id, accountExportFailed, nil) })
 	data, err := rt.zipAccountData(ctx, userID)
 	if err != nil {
 		rt.logger.Error("api: account export failed", slog.String("user_id", userID), slog.String("error", err.Error()))

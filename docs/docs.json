@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Levelrail",
-  "description": "Self-hosted deployment platform. Push to git, get a running app with TLS, logs, metrics and rollback. One Go binary, no Kubernetes.",
+  "description": "Open source self-hosted PaaS: a deployment platform for your own servers. Push to git and get a running app with HTTPS, logs, metrics and rollback. One Go binary, no Kubernetes required.",
   "colors": {
     "primary": "#107292",
     "light": "#2FB3DC",

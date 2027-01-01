@@ -792,6 +792,8 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		Command: command,
 		Volumes: []docker.VolumeMount{{Name: volName, ContainerPath: dataPath}},
 		Labels:  map[string]string{pitrLabelKey: pitrLabelValue(captureLabel)},
+		// Not compared against running containers, so changing it never recreates one.
+		OomScoreAdj: oomScoreAdj(),
 	}
 	if dataPath == "" {
 		// No persistence (Memcached): no data volume to create or mount.
@@ -1027,7 +1029,8 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return res, nil
 		}
 		if err := c.startFenced(ctx, state.ID); err != nil {
-			if !labelsKnown || state.Labels[publicBindLabelKey] != "" || !portTaken(err) {
+			// A container left over from a refused OOM score never starts, so it is rebuilt.
+			if !oomScoreRefused(spec, err) && (!labelsKnown || state.Labels[publicBindLabelKey] != "" || !portTaken(err)) {
 				return notReady("StartFailed", err), fmt.Errorf("database/%s: restart %q: %w", c.dbName, target, err)
 			}
 			// An unlabelled container may hold an old port, so rebuild it with the current one.
@@ -1096,12 +1099,34 @@ func (c *Controller) ensureWALArchiveWritable(ctx context.Context, target string
 // after Create already succeeded, so reconcileEngine can report the
 // half-succeeded case under its own condition reason instead of the
 // plain create-failure one.
-type startAfterCreateError struct{ err error }
+type startAfterCreateError struct {
+	id  string
+	err error
+}
 
 func (e *startAfterCreateError) Error() string { return e.err.Error() }
 func (e *startAfterCreateError) Unwrap() error { return e.err }
 
+// createAndStart retries without the OOM score when the runtime refuses it, so a replace cannot leave the database down.
 func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSpec) error {
+	err := c.createAndStartOnce(ctx, spec)
+	if !oomScoreRefused(spec, err) {
+		return err
+	}
+	var startErr *startAfterCreateError
+	if errors.As(err, &startErr) {
+		if rerr := c.runtime.Remove(ctx, startErr.id, true); rerr != nil {
+			return errors.Join(err, fmt.Errorf("remove %q to retry without the OOM score: %w", spec.Name, rerr))
+		}
+	}
+	oomRefusedLog.Do(func() {
+		slog.Warn("database: the container runtime refused the OOM score, creating without it", slog.String("container", spec.Name), slog.String("env", EnvOomScoreAdj), slog.String("error", err.Error()))
+	})
+	spec.OomScoreAdj = 0
+	return c.createAndStartOnce(ctx, spec)
+}
+
+func (c *Controller) createAndStartOnce(ctx context.Context, spec docker.ContainerSpec) error {
 	c.prov.Start(dbprovision.StepCreateContainer, spec.Name)
 	if spec.Network != nil {
 		if _, err := c.runtime.EnsureNetwork(ctx, spec.Network.Name); err != nil {
@@ -1126,9 +1151,35 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 	c.prov.Done(dbprovision.StepCreateContainer, spec.Name)
 	c.prov.Start(dbprovision.StepStart, spec.Name)
 	if err := c.startFenced(ctx, id); err != nil {
-		return &startAfterCreateError{fmt.Errorf("start %q after create: %w", spec.Name, err)}
+		return &startAfterCreateError{id: id, err: fmt.Errorf("start %q after create: %w", spec.Name, err)}
 	}
 	c.prov.Done(dbprovision.StepStart, spec.Name)
+	return nil
+}
+
+// pullBeforeReplace fails a replace while the old container still serves. A node
+// that cannot pull on request is not blocked.
+func (c *Controller) pullBeforeReplace(ctx context.Context, spec docker.ContainerSpec) error {
+	p, ok := c.runtime.(docker.ImagePuller)
+	if !ok {
+		return nil
+	}
+	row, err := c.store.GetDesiredDatabase(ctx, c.dbName)
+	if err != nil || row == nil {
+		return errors.Join(errors.New("read desired state before pull"), err)
+	}
+	before := *row
+	if err := p.PullImage(ctx, spec.Image, spec.RegistryAuth); err != nil && !errors.Is(err, docker.ErrCannotPrePull) {
+		return fmt.Errorf("pull %q before replace: %w", spec.Image, err)
+	}
+	// A pull can take minutes, and the spec was built from the earlier state.
+	after, err := c.store.GetDesiredDatabase(ctx, c.dbName)
+	if err != nil || after == nil {
+		return errors.Join(errors.New("read desired state after pull"), err)
+	}
+	if !reflect.DeepEqual(before, *after) {
+		return fmt.Errorf("desired state changed during the pull: %w", errPlacedElsewhere)
+	}
 	return nil
 }
 
@@ -1140,6 +1191,9 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 // prepare runs once the replace is allowed, while the old container is still in place.
 func (c *Controller) replaceContainer(ctx context.Context, old *docker.ContainerState, spec docker.ContainerSpec, prepare ...func() error) error {
 	if err := c.requireVolume(ctx, dataVolumeName(c.dbName), spec); err != nil {
+		return err
+	}
+	if err := c.pullBeforeReplace(ctx, spec); err != nil {
 		return err
 	}
 	if err := c.shared.guard(c.dbName).allow(c.clock()); err != nil {

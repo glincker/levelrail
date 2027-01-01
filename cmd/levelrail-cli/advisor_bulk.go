@@ -76,7 +76,7 @@ func runAdvisorApplyAll(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 	})
 	if failed && code == exitOK {
-		return exitUsage
+		return exitAPIError
 	}
 	return code
 }

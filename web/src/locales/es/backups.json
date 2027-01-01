@@ -839,7 +839,8 @@
     "checkDomain": "Revisar dominio",
     "restoring": "{{count}} restaurando",
     "failedCount": "{{count}} con error",
-    "allDone": "Todo listo"
+    "allDone": "Todo listo",
+    "runAgain": "Ejecutar de nuevo (restaura todos los elementos como copias nuevas)"
   },
   "readiness": {
     "title": "¿Podría recuperarse hoy?",

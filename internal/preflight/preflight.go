@@ -7,10 +7,11 @@ package preflight
 import (
 	"context"
 	"os"
-	"strconv"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
+	"github.com/glincker/levelrail/internal/envread"
 	"github.com/glincker/levelrail/internal/policy"
 )
 
@@ -131,11 +132,11 @@ const (
 // LimitsFromEnv reads the thresholds, falling back to defaults.
 func LimitsFromEnv() Limits {
 	return Limits{
-		Timeout:        envDuration(envTimeout, defaultTimeout),
+		Timeout:        envread.Duration(envTimeout, defaultTimeout),
 		MinMemoryBytes: envInt(envMinMemory, defaultMinMemory),
 		DiskFactor:     envFloat(envDiskFactor, defaultDiskFactor),
 		MinFreeDisk:    envInt(envMinFreeDisk, defaultMinFreeDisk),
-		ImageCacheTTL:  envDuration(envImageCacheTTL, defaultImageCacheTTL),
+		ImageCacheTTL:  envread.Duration(envImageCacheTTL, defaultImageCacheTTL),
 	}
 }
 
@@ -155,25 +156,12 @@ func (l Limits) withDefaults() Limits {
 	return l
 }
 
-func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
-}
-
 func envInt(key string, def int64) int64 {
-	if n, err := strconv.ParseInt(os.Getenv(key), 10, 64); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.Int64Pos(os.Getenv(key), def)
 }
 
 func envFloat(key string, def float64) float64 {
-	if f, err := strconv.ParseFloat(os.Getenv(key), 64); err == nil && f > 0 {
-		return f
-	}
-	return def
+	return envnum.FloatPos(os.Getenv(key), def)
 }
 
 type checkFunc func(ctx context.Context) []Check

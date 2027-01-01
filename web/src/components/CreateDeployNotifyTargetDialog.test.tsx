@@ -140,4 +140,22 @@ describe('CreateDeployNotifyTargetDialog', () => {
     })
     expect(bodies[0]).toEqual({ channel_id: 'c1', enabled: true })
   })
+  it('does not call a failed channel list empty', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(Response.json({ error: 'boom' }, { status: 500 })),
+      ),
+    )
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.click(screen.getByRole('button', { name: 'Add target' }))
+    expect(
+      await screen.findByRole('button', { name: 'Retry' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(/No channels connected yet/),
+    ).not.toBeInTheDocument()
+  })
 })

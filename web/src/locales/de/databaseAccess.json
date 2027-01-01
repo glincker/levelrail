@@ -36,7 +36,8 @@
     "preset": {
       "read_only": "Nur Lesen",
       "read_write": "Lesen und Schreiben",
-      "owner": "Inhaber dieser Datenbank"
+      "owner": "Inhaber dieser Datenbank",
+      "app_database": "Inhaber der eigenen App-Datenbank"
     },
     "presetHint": {
       "read_only": "Kann jede Tabelle lesen. Schreibzugriffe werden abgelehnt, auch wenn ein Tool es versucht.",
@@ -70,7 +71,12 @@
     "disableConfirmTitle": "{{name}} deaktivieren?",
     "disableConsequence": "{{name}} kann sich nicht mehr anmelden. Verbundene Apps können den Zugriff verlieren.",
     "copyName": "Benutzername {{name}} kopieren",
-    "nameCopied": "Benutzername kopiert"
+    "nameCopied": "Benutzername kopiert",
+    "deleteData": "Auch die Datenbank und ihre Daten löschen",
+    "deleteDataBody": "Die Datenbank und alle darin enthaltenen Daten werden endgültig gelöscht.",
+    "deleteDataType": "Zum Bestätigen {{name}} eingeben",
+    "deleteDataConfirm": "Benutzer und Daten löschen",
+    "deleteDataToast": "{{name}} und seine Datenbank wurden gelöscht."
   },
   "create": {
     "title": "Datenbankbenutzer erstellen",

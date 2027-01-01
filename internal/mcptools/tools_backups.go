@@ -61,7 +61,7 @@ type databasePITROutput struct {
 func registerDatabasePITRTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_pitr_status",
-		Description: "A database's point-in-time restore state: enabled, recoverable window, in-place or new-database restore.",
+		Description: "A database's point-in-time restore window and options.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databasePITRInput) (*mcp.CallToolResult, databasePITROutput, error) {
 		status, err := client.GetPITRStatus(ctx, in.Name)
 		if err != nil {
@@ -147,7 +147,7 @@ func onlyBackupTarget(ctx context.Context, client *apiclient.Client) (string, er
 	}
 	switch len(targets) {
 	case 0:
-		return "", errors.New("no backup target is configured, add one first")
+		return "", errors.New("no backup target is configured: add one with connect_cloud_backup_target or in the dashboard")
 	case 1:
 		return targets[0].ID, nil
 	}

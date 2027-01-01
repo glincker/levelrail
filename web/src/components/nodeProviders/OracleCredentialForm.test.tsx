@@ -5,6 +5,8 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import nodesEn from '../../locales/en/nodes.json'
 import nodeOracleEn from '../../locales/en/nodeOracle.json'
+import commonEn from '../../locales/en/common.json'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 import { OracleCredentialForm } from './OracleCredentialForm'
 import { OracleGuardNotice } from '../addNode/OracleGuardNotice'
 import type { NodeProviderResource } from '../../types/nodeProvision'
@@ -15,7 +17,9 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['nodes', 'nodeOracle'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn, nodeOracle: nodeOracleEn } },
+  resources: {
+    en: { common: commonEn, nodes: nodesEn, nodeOracle: nodeOracleEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -50,6 +54,25 @@ afterEach(() => {
 })
 
 describe('OracleCredentialForm', () => {
+  it('keeps both fields and says why a file was not loaded', async () => {
+    renderForm({ provider: 'oracle', has_token: false })
+    const config = screen.getByLabelText('Paste your OCI config')
+    const key = screen.getByLabelText('Private key (PEM)')
+    fireEvent.change(key, { target: { value: PEM } })
+    fireEvent.change(screen.getByLabelText('Load config file'), {
+      target: { files: [oversizedFile('big_config')] },
+    })
+    fireEvent.change(screen.getByLabelText('Load from file'), {
+      target: { files: [unreadableFile('gone.pem')] },
+    })
+    expect(
+      await screen.findByText('big_config is too large to read here.'),
+    ).toBeTruthy()
+    expect(await screen.findByText('gone.pem could not be read.')).toBeTruthy()
+    expect((config as HTMLTextAreaElement).value).toBe('')
+    expect((key as HTMLTextAreaElement).value).toBe(PEM)
+  })
+
   it('posts the key then clears it, and never shows a stored key', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ provider: 'oracle', has_token: true }), {

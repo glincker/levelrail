@@ -1,4 +1,5 @@
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { downloadBlob } from '../lib/download'
 
 // Downloads GET /api/v1/apps/{name}/export: plain Compose files in a tar, no secret values.
 export async function downloadAppCompose(app: string): Promise<void> {
@@ -14,14 +15,7 @@ export async function downloadAppCompose(app: string): Promise<void> {
   const named = /filename="([^"]+)"/.exec(
     res.headers.get('Content-Disposition') ?? '',
   )
-  const url = URL.createObjectURL(await res.blob())
-  const a = document.createElement('a')
-  a.href = url
-  a.download = named?.[1] ?? `app-${app}-compose.tar`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+  downloadBlob(named?.[1] ?? `app-${app}-compose.tar`, await res.blob())
 }
 
 // ref: efd958f366c6

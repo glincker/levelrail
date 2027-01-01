@@ -24,6 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { MAX_TEXT_FILE_BYTES } from '@/lib/readTextFile'
 import {
   useSaveOwnCert,
   useValidateOwnCert,
@@ -75,7 +76,13 @@ function Yes({ ok, label }: { ok: boolean; label: string }) {
   )
 }
 
-function Picker({ onFiles }: { onFiles: (files: File[]) => void }) {
+function Picker({
+  onFiles,
+  onDropError,
+}: {
+  onFiles: (files: File[]) => void
+  onDropError: (names: string) => void
+}) {
   const { t } = useTranslation('certImport')
   const [over, setOver] = useState(false)
   const filesRef = useRef<HTMLInputElement>(null)
@@ -83,7 +90,11 @@ function Picker({ onFiles }: { onFiles: (files: File[]) => void }) {
   const drop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     setOver(false)
-    void filesFromDrop(e.dataTransfer).then(onFiles)
+    // The transfer is emptied after the event, so take the names now.
+    const names = Array.from(e.dataTransfer.files, (f) => f.name).join(', ')
+    void filesFromDrop(e.dataTransfer).then(onFiles, () => {
+      onDropError(names)
+    })
   }
   return (
     <div
@@ -164,7 +175,7 @@ function Review({
   found: PairResult
   onClose: () => void
 }) {
-  const { t, i18n } = useTranslation('certImport')
+  const { t } = useTranslation('certImport')
   const { t: tc } = useTranslation('ownCerts')
   const validate = useValidateOwnCert()
   const save = useSaveOwnCert()
@@ -297,7 +308,7 @@ function Review({
                       }
                     />
                   ) : (
-                    formatDay(p.notAfter, i18n.language)
+                    formatDay(p.notAfter)
                   )}
                 </TableCell>
                 <TableCell>
@@ -376,18 +387,39 @@ export function CertImportWizard({
   const { t } = useTranslation('certImport')
   const [found, setFound] = useState<PairResult | null>(null)
   const [reading, setReading] = useState(false)
+  const [fileError, setFileError] = useState<string | null>(null)
+  const { t: tCommon } = useTranslation('common')
+  // Certificates can be binary DER, so only size and read failures skip a file.
   const readAll = async (files: File[]) => {
     setReading(true)
+    setFileError(null)
     const parsed: ParsedFile[] = []
+    const failures: string[] = []
     for (const f of files) {
-      parsed.push(parseCertBytes(f.name, new Uint8Array(await f.arrayBuffer())))
+      const { name } = f
+      if (f.size > MAX_TEXT_FILE_BYTES) {
+        failures.push(tCommon('fileRead.tooLarge', { name }))
+        continue
+      }
+      try {
+        const bytes = new Uint8Array(await f.arrayBuffer())
+        parsed.push(parseCertBytes(name, bytes))
+      } catch {
+        failures.push(tCommon('fileRead.unreadable', { name }))
+      }
     }
-    setFound(pairCertFiles(parsed))
+    if (failures.length > 0) setFileError(failures.join(' '))
+    if (parsed.length > 0 || failures.length === 0) {
+      setFound(pairCertFiles(parsed))
+    }
     setReading(false)
   }
   const close = (next: boolean) => {
     // Dropping the state is what forgets the keys.
-    if (!next) setFound(null)
+    if (!next) {
+      setFound(null)
+      setFileError(null)
+    }
     onOpenChange(next)
   }
   return (
@@ -397,6 +429,11 @@ export function CertImportWizard({
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </ModalHeader>
+        {fileError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {fileError}
+          </p>
+        ) : null}
         {found ? (
           <Review
             found={found}
@@ -406,7 +443,12 @@ export function CertImportWizard({
           />
         ) : (
           <>
-            <Picker onFiles={(f) => void readAll(f)} />
+            <Picker
+              onFiles={(f) => void readAll(f)}
+              onDropError={(name) => {
+                setFileError(tCommon('fileRead.unreadable', { name }))
+              }}
+            />
             {reading ? (
               <p role="status" className="text-xs text-muted-foreground">
                 {t('reading')}

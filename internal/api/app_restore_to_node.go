@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -139,6 +140,7 @@ func (rt *Router) handleAppRestoreToNode(w http.ResponseWriter, r *http.Request)
 			}
 			item.Status = restoreItemStarted
 			go func(it appRestoreToNodeItem, volName string) { //nolint:gosec // deliberately not r.Context(): cancelled when this handler returns
+				defer safego.RecoverThen("app volume restore to node", func() { rt.failVolumeCloneRestoreRun(it.ID) })
 				if err := rt.backupProtection.RestoreVolumeTo(context.Background(), nodeRuntime, it.ID, appName, volName, it.NewName, it.BackupID, appName); err != nil {
 					rt.logger.Error("api: app restore-to-node: volume restore failed", slog.String("error", err.Error()), slog.String("id", it.ID), slog.String("volume", volName))
 				}
@@ -198,6 +200,7 @@ func (rt *Router) restoreDatabaseToNode(r *http.Request, dbName string, req appR
 	}
 	cw := &captureWriter{header: http.Header{}, status: http.StatusOK}
 	newDB := databaseResource{Name: item.NewName, Engine: src.Engine, Version: src.Version, NodeID: req.NodeID}
+	defer lockAppName(item.NewName)()
 	if !rt.createDesiredDatabase(cw, r, newDB) {
 		item.Status, item.Reason = restoreItemFailed, fmt.Sprintf("create failed (%d): %s", cw.status, strings.TrimSpace(cw.body.String()))
 		return item
@@ -209,6 +212,7 @@ func (rt *Router) restoreDatabaseToNode(r *http.Request, dbName string, req appR
 	}
 	item.Status = restoreItemStarted
 	go func(it appRestoreToNodeItem, engine string) { //nolint:gosec // deliberately not r.Context(): cancelled when the handler returns
+		defer safego.RecoverThen("app database restore to node", func() { rt.failCloneRestoreRun(it.ID) })
 		if err := rt.cloneRestoreRunner.RunCloneRestore(context.Background(), it.ID, dbName, it.NewName, it.BackupID, engine, databaseContainerName(it.NewName), databaseControllerName(it.NewName)); err != nil {
 			rt.logger.Error("api: app restore-to-node: database restore failed", slog.String("error", err.Error()), slog.String("id", it.ID), slog.String("database", dbName))
 		}

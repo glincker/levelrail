@@ -229,11 +229,7 @@ func runBackupTargetsClean(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func render(stdout, stderr io.Writer, of outputFlags, data any, table func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, data, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, table)
 }
 
 func runBackupTargetsRetentionPlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

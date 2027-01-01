@@ -30,7 +30,8 @@
     "protectedOff": "Die Umgebung \"{{name}}\" ist nicht mehr geschützt.",
     "updateFailed": "Die Umgebung konnte nicht aktualisiert werden.",
     "edit": "Bearbeiten",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "appsLink": "Apps in {{name}} anzeigen ({{count}})"
   },
   "form": {
     "createTitle": "Umgebung erstellen",
@@ -300,7 +301,9 @@
     "update": "Zeitplan aktualisieren",
     "remove": "Zeitplan entfernen",
     "empty": "Noch nichts zum Schlafenlegen.",
-    "covers": "Umfasst: {{names}}"
+    "covers": "Umfasst: {{names}}",
+    "removeTitle": "Arbeitszeiten entfernen?",
+    "removeConsequence": "Apps und Datenbanken hier schlafen und erwachen nicht mehr nach diesem Zeitplan."
   },
   "sharedSecrets": {
     "project": "Verschlüsselte Werte für alle Apps in diesem Projekt, bei jedem Deployment neu aufgelöst. Gespeicherte Werte lassen sich nicht mehr anzeigen: Sie werden nur geschrieben, nie zurückgelesen.",

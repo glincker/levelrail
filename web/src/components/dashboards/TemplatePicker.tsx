@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   Select,
@@ -7,6 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '@/components/LoadError'
 import { cn } from '@/lib/utils'
 import {
   fillTemplateTarget,
@@ -118,12 +121,15 @@ export function EmptyWireframe({ children }: { children?: ReactNode }) {
 function TemplateCard({
   tpl,
   apps,
+  noApps,
   connected,
   busy,
   onPick,
 }: {
   tpl: DashboardTemplate
   apps: string[]
+  /** The app list loaded and is empty. */
+  noApps: boolean
   connected: ReadonlySet<string>
   busy: boolean
   onPick: (doc: DashboardDoc) => void
@@ -160,7 +166,7 @@ function TemplateCard({
         })
       }
     >
-      {needsApp && missing.length === 0 ? (
+      {needsApp && missing.length === 0 && !noApps ? (
         <Select
           value={app}
           onValueChange={(v) => {
@@ -181,6 +187,14 @@ function TemplateCard({
             ))}
           </SelectContent>
         </Select>
+      ) : null}
+      {needsApp && missing.length === 0 && noApps ? (
+        <p className="text-xs text-muted-foreground">
+          {t('template.noApps')}{' '}
+          <Link to="/apps" className="underline underline-offset-2">
+            {t('template.goToApps')}
+          </Link>
+        </p>
       ) : null}
     </LayoutTile>
   )
@@ -208,6 +222,19 @@ export function TemplatePicker({
     <section aria-label={t('template.label')}>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {before}
+        {templates.isPending ? (
+          <li>
+            <Skeleton className="h-36 w-full" />
+          </li>
+        ) : null}
+        {templates.isError && templates.data === undefined ? (
+          <li className="sm:col-span-2">
+            <LoadError
+              error={templates.error}
+              onRetry={() => void templates.refetch()}
+            />
+          </li>
+        ) : null}
         {[...(templates.data ?? [])]
           .sort((a, b) => rank(a.key) - rank(b.key))
           .map((tpl) => (
@@ -215,6 +242,7 @@ export function TemplatePicker({
               key={tpl.key}
               tpl={tpl}
               apps={names}
+              noApps={apps.data?.length === 0}
               connected={connected}
               busy={busy}
               onPick={onPick}

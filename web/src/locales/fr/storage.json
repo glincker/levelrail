@@ -141,7 +141,9 @@
     "starting": "Démarrage...",
     "dumpNow": "Exporter maintenant",
     "recent": "Archivages récents",
-    "none": "Aucun archivage pour l’instant."
+    "none": "Aucun archivage pour l’instant.",
+    "showAll": "Tout afficher ({{n}})",
+    "showFewer": "Afficher moins"
   },
   "archivePolicy": {
     "saved": "Politique d’archivage des journaux enregistrée.",

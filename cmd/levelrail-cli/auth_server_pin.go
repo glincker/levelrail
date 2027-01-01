@@ -165,11 +165,7 @@ func runAuthStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	profile := resolveProfile(profileFlag, lookupEnv)
 	st := buildServerStatus(prog, profile, resolveAPIURL(apiURLFlag, lookupEnv, prog, profile))
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printServerStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, st, func() { printServerStatus(stdout, st) })
 }
 
 func authStatusUsage(prog string) string {
@@ -218,11 +214,7 @@ func runAuthTrustServer(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save pin: %w", err))
 	}
 	st := buildServerStatus(prog, profile, apiURL)
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printServerStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, st, func() { printServerStatus(stdout, st) })
 }
 
 func confirmPin(creds credentials, info instanceInfo, yes bool, stdin io.Reader, stderr io.Writer, prog, profile, apiURL string) error {

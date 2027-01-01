@@ -588,6 +588,7 @@
         "toggle": "Watch and alert",
         "every": "Every",
         "when": "Alert when the first cell is",
+        "thresholdError": "Enter a number.",
         "threshold": "Number",
         "save": "Start watching",
         "stop": "Stop watching",

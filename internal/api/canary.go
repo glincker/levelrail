@@ -394,6 +394,12 @@ func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredServ
 		rt.releaseImageRepoClaim(ctx, canaryName)
 		return fmt.Errorf("save clone: %w", err)
 	}
+	if err := rt.copyEnvSettings(ctx, source.Name, canaryName); err != nil {
+		releaseMounts()
+		unlock()
+		rt.rollbackClone(ctx, canaryName)
+		return fmt.Errorf("copy variable protection: %w", err)
+	}
 	if source.ProjectID != "" {
 		if err := rt.apps.UpdateServiceProject(ctx, canaryName, source.ProjectID); err != nil {
 			releaseMounts()

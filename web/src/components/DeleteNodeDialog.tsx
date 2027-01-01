@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useDeleteNode, useNode } from '../queries/nodes'
+import { ApiError } from '../lib/apiError'
 import { useNodeResources } from '../queries/nodeResources'
 import type { DialogControl } from './dialogControl'
 import { CloudStillBillsNote } from './nodes/CloudBilling'
@@ -32,6 +33,15 @@ function DrainFirst({ id, onClose }: { id: string; onClose: () => void }) {
         },
       }}
     />
+  )
+}
+
+// Only this 409 may be forced; it carries no code of its own.
+function isCleanupPending(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    err.status === 409 &&
+    err.message.includes('spread cleanup pending')
   )
 }
 
@@ -61,6 +71,7 @@ export function DeleteNodeDialog({
   // Stays inside this dialog: callers may unmount it once it reports closed.
   const [draining, setDraining] = useState(false)
   const blocked = placed.length > 0
+  const canForce = deleteNode.isError && isCleanupPending(deleteNode.error)
 
   return (
     <>
@@ -147,14 +158,14 @@ export function DeleteNodeDialog({
           title={t('delete.title', { name })}
           description={t('delete.description')}
           requireTyped={name}
-          confirmLabel={t('delete.confirm')}
+          confirmLabel={t(canForce ? 'delete.forceConfirm' : 'delete.confirm')}
           pendingLabel={t('delete.deleting')}
           pending={deleteNode.isPending}
           // Never confirm before it is known which apps run here.
           confirmDisabled={resources.isLoading}
           error={deleteNode.isError ? deleteNode.error.message : null}
           onConfirm={() => {
-            deleteNode.mutate(id, {
+            deleteNode.mutate(canForce ? { id, force: true } : id, {
               onSuccess: () => {
                 setOpen(false)
                 onDeleted?.()
@@ -167,6 +178,11 @@ export function DeleteNodeDialog({
           }}
         >
           <CloudStillBillsNote nodeId={id} />
+          {canForce ? (
+            <p className="text-sm text-muted-foreground">
+              {t('delete.forceWarning')}
+            </p>
+          ) : null}
           {resources.isError ? (
             <p role="alert" className="text-sm text-destructive">
               {t('resourcesTab.title')}: {resources.error.message}

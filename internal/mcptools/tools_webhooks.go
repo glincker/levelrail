@@ -17,7 +17,7 @@ import (
 func registerWebhookTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_webhook_deliveries",
-		Description: "List an app's recent inbound git webhook requests, newest first, verified or not. Debugs why a push did not trigger a deploy.",
+		Description: "Recent git webhook requests, verified or not: why a push did not deploy.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in webhookDeliveriesInput) (*mcp.CallToolResult, []apiclient.WebhookDeliveryResource, error) {
 		deliveries, err := client.ListWebhookDeliveries(ctx, in.Name, apiclient.ListWebhookDeliveriesOptions{
 			Limit:  in.Limit,
@@ -90,7 +90,7 @@ type eventWebhookIDInput struct {
 }
 
 type webhookDeliveriesInput struct {
-	Name   string `json:"name" jsonschema:"the app's name"`
-	Limit  int    `json:"limit,omitempty" jsonschema:"max deliveries to return, default the server's own default"`
-	Before string `json:"before,omitempty" jsonschema:"only deliveries before this RFC3339 timestamp, for paging backward"`
+	Name   string `json:"name" jsonschema:"app name"`
+	Limit  int    `json:"limit,omitempty" jsonschema:"max rows; default is the server's"`
+	Before string `json:"before,omitempty" jsonschema:"only before this RFC3339 time (paging)"`
 }

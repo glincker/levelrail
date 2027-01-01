@@ -592,6 +592,7 @@
         "toggle": "Monitorar e alertar",
         "every": "A cada",
         "when": "Alertar quando a primeira célula for",
+        "thresholdError": "Informe um número.",
         "threshold": "Número",
         "save": "Começar a monitorar",
         "stop": "Parar de monitorar",

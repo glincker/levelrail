@@ -60,7 +60,7 @@ import (
 // the POST request. See internal/api/promote.go's own
 // promotePreviewUnsnapshottedFields doc comment for the precedent this
 // follows: being careful about what crosses a tier boundary unprompted.
-const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Mounted files are cloned only with read:sensitive on the source app, database connections only with write on the database too (the clone uses the same database). Git build source and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it. Scheduled tasks are copied paused, so a new environment never runs the source's jobs, unless you set arm_scheduled_tasks: true."
+const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins and fixed compose network subnets and addresses are cleared for the same reason. Mounted files are cloned only with read:sensitive on the source app, database connections only with write on the database too (the clone uses the same database). Git build source and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it. Scheduled tasks are copied paused, so a new environment never runs the source's jobs, unless you set arm_scheduled_tasks: true."
 
 // environmentCloneUnclonedFields lists what a clone never carries over
 // regardless of flags, the read-only-preview counterpart to
@@ -238,15 +238,9 @@ type environmentCloneResultResource struct {
 // creates a new environment in the same project as id, then an
 // equivalent copy of every app tagged with id, each one actually
 // deployed (recordInstantDeployAttempt + nudgeReconciler, the same real
-// path handleCreateApp uses), not just written to the database. Either
-// every app clones successfully or the request fails with the new
-// environment left in place but partially populated; a caller that hits
-// a mid-request failure can inspect what exists via GET
-// .../projects/{id}/environments and either finish manually or delete
-// the partial environment and retry, the same "no automatic rollback of
-// already-committed writes" shape most of this codebase's own multi-step
-// handlers already accept (see e.g. handleDeploySpec's own per-service
-// loop).
+// path handleCreateApp uses), not just written to the database. A failed
+// request removes the apps it saved and the new environment, so a retry can
+// use the same names.
 func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	env, err := rt.environments.GetEnvironment(r.Context(), id)
@@ -375,6 +369,9 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 	if !rt.policyGateNewApps(w, r, gate) {
 		return
 	}
+	var undo environmentCloneUndo
+	// Registered before the name locks, so it runs once they are released: the rollback takes them again.
+	defer func() { rt.rollbackEnvironmentClone(r.Context(), undo) }()
 	// Every new name is locked up front in one sorted pass, so two clones never wait on each other.
 	defer lockCloneNames(newNames, stacks)()
 	created, err := rt.createClonedStacks(r.Context(), stacks, env.ProjectID)
@@ -399,6 +396,8 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	newEnv := store.Environment{ID: newEnvID, ProjectID: env.ProjectID, Name: req.NewEnvironmentName, Protected: false, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+	// Recorded before the save: it can fail after the row is written, and the id is this request's alone.
+	undo.envID = newEnvID
 	if err := rt.saveClonedEnvironment(r.Context(), id, newEnv, req.CopySecretValues); err != nil {
 		rt.internalError(w, "api: clone environment: save new environment failed", err, slog.String("id", id))
 		return
@@ -420,6 +419,10 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		stack.wiring = wiring[svc.Name]
 		stack.pauseTasks = !req.ArmScheduledTasks
 		final, err := rt.cloneOneApp(r.Context(), svc, newName, stack, newEnvID, domains, req.CopySecretValues)
+		var partial errClonePartial
+		if err == nil || errors.As(err, &partial) {
+			undo.apps = append(undo.apps, clonedApp{name: newName, tagged: err == nil})
+		}
 		if err == nil {
 			err = rt.copyEnvironmentDomainSets(r.Context(), newName, extraSets)
 		}
@@ -440,6 +443,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 	}
 
 	cloned = true
+	undo = environmentCloneUndo{}
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusCreated, environmentCloneResultResource{
 		Environment:        toEnvironmentResource(newEnv),
@@ -447,6 +451,61 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		CopiedSecretValues: req.CopySecretValues,
 		Note:               environmentClonePreviewNote,
 	})
+}
+
+// environmentCloneUndo is what one clone request saved and must remove if it fails.
+type environmentCloneUndo struct {
+	envID string
+	apps  []clonedApp
+}
+
+// clonedApp is an app the request saved; tagged means it also reached the new environment.
+type clonedApp struct {
+	name   string
+	tagged bool
+}
+
+var errCloneAppChanged = errors.New("app no longer belongs to this clone")
+
+// rollbackEnvironmentClone removes the saved apps, newest first, then the new environment. The environment
+// stays while any app is still in it, or when that cannot be read.
+func (rt *Router) rollbackEnvironmentClone(reqCtx context.Context, undo environmentCloneUndo) {
+	if undo.envID == "" {
+		return
+	}
+	for _, app := range slices.Backward(undo.apps) {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(reqCtx), cloneRollbackTimeout)
+		// The name was unlocked since the save, so another environment's app of this name is left alone.
+		_, err := rt.deleteAppGuarded(ctx, app.name, func(svc store.DesiredService) error {
+			if svc.EnvironmentID == undo.envID || (!app.tagged && svc.EnvironmentID == "") {
+				return nil
+			}
+			return errCloneAppChanged
+		})
+		cancel()
+		if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+			rt.logger.Error("api: clone environment: roll back app failed", slog.String("error", err.Error()), slog.String("new_name", app.name))
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(reqCtx), cloneRollbackTimeout)
+	defer cancel()
+	left, err := rt.apps.ListDesiredServicesByEnvironment(ctx, undo.envID)
+	if err != nil || len(left) > 0 {
+		rt.logger.Error("api: clone environment: new environment kept", slog.String("id", undo.envID), slog.Int("apps", len(left)), slog.Any("error", err))
+		return
+	}
+	if err := rt.environments.DeleteEnvironment(ctx, undo.envID); err != nil {
+		if !errors.Is(err, store.ErrEnvironmentNotFound) {
+			rt.logger.Error("api: clone environment: roll back environment failed", slog.String("error", err.Error()), slog.String("id", undo.envID))
+		}
+		return
+	}
+	if rt.secrets != nil {
+		if err := rt.secrets.DeleteAll(ctx, store.EnvironmentEnvSecretsKey(undo.envID)); err != nil {
+			rt.logger.Error("api: clone environment: roll back shared secrets failed", slog.String("error", err.Error()), slog.String("id", undo.envID))
+		}
+	}
 }
 
 // appsInEnvironment lists every app tagged with env, defensively
@@ -585,8 +644,13 @@ func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, 
 	return rt.cloneOneAppScoped(ctx, source, newName, stack, newEnvID, domains, copySecretValues, false)
 }
 
+// errClonePartial marks a clone that failed after its app was saved, so the caller knows the app is its own to remove.
+type errClonePartial struct{ error }
+
+func (e errClonePartial) Unwrap() error { return e.error }
+
 // cloneOneAppScoped is cloneOneApp; sameScope keeps the registry credential (sandboxes stay on the source's scope).
-func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredService, newName string, stack clonedStack, newEnvID string, domains []string, copySecretValues, sameScope bool) (store.DesiredService, error) {
+func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredService, newName string, stack clonedStack, newEnvID string, domains []string, copySecretValues, sameScope bool) (_ store.DesiredService, err error) {
 	// The caller holds lockAppName(newName), so a same-name delete cannot wipe the secrets copied below.
 	if err := rt.appNameFree(ctx, newName); err != nil {
 		return store.DesiredService{}, err
@@ -630,6 +694,14 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 		}
 		rt.releaseImageRepoClaim(ctx, newName)
 		return store.DesiredService{}, fmt.Errorf("save desired service: %w", err)
+	}
+	defer func() {
+		if err != nil {
+			err = errClonePartial{err}
+		}
+	}()
+	if err := rt.copyEnvSettings(ctx, source.Name, newName); err != nil {
+		return store.DesiredService{}, fmt.Errorf("copy variable protection: %w", err)
 	}
 	if err := rt.apps.UpdateServiceProject(ctx, newName, source.ProjectID); err != nil {
 		return store.DesiredService{}, fmt.Errorf("assign project: %w", err)

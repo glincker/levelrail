@@ -1,17 +1,19 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import common from '../../locales/en/common.json'
 import dbCsvImport from '../../locales/en/dbCsvImport.json'
+import { oversizedFile } from '../../test/badFiles'
 import { CsvImportDialog } from './CsvImportDialog'
 
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  resources: { en: { dbCsvImport } },
+  resources: { en: { common, dbCsvImport } },
   defaultNS: 'dbCsvImport',
   interpolation: { escapeValue: false },
 })
@@ -94,3 +96,27 @@ it.each([
     expect(add).toHaveBeenCalledWith({ title, type: 'success' })
   },
 )
+
+it('refuses an oversized CSV without sending it', async () => {
+  const fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <CsvImportDialog
+          databaseName="main"
+          schema="public"
+          table="users"
+          onClose={vi.fn()}
+        />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  fireEvent.change(screen.getByLabelText('CSV file'), {
+    target: { files: [oversizedFile('big.csv')] },
+  })
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'big.csv is too large to read here.',
+  )
+  expect(fetchMock).not.toHaveBeenCalled()
+})

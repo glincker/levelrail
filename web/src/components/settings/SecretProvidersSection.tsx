@@ -45,6 +45,9 @@ const SCHEMES: Record<SecretProviderType, string> = {
   aws_secrets_manager: 'awssm',
   aws_parameter_store: 'awsps',
   azure_key_vault: 'azkv',
+  gcp_secret_manager: 'gcpsm',
+  scaleway_secret_manager: 'scwsm',
+  phase: 'phase',
 }
 
 const REF_SUFFIX: Record<SecretProviderType, string> = {
@@ -54,7 +57,12 @@ const REF_SUFFIX: Record<SecretProviderType, string> = {
   aws_secrets_manager: 'SECRET-ID#key',
   aws_parameter_store: 'PARAMETER',
   azure_key_vault: 'SECRET',
+  gcp_secret_manager: 'SECRET',
+  scaleway_secret_manager: 'SECRET',
+  phase: 'KEY',
 }
+
+const SCALEWAY_REGION_RE = /^[a-z]{2}-[a-z]{3}$/
 
 // Same shape the server validates for AWS regions, so a typo fails before the round trip.
 const REGION_RE = /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/
@@ -66,6 +74,9 @@ const TYPE_OPTIONS: { value: SecretProviderType; label: string }[] = [
   { value: 'aws_secrets_manager', label: 'AWS Secrets Manager' },
   { value: 'aws_parameter_store', label: 'AWS Parameter Store' },
   { value: 'azure_key_vault', label: 'Azure Key Vault' },
+  { value: 'gcp_secret_manager', label: 'Google Secret Manager' },
+  { value: 'scaleway_secret_manager', label: 'Scaleway Secret Manager' },
+  { value: 'phase', label: 'Phase' },
 ]
 
 function ProviderForm({
@@ -103,6 +114,11 @@ function ProviderForm({
   const isDoppler = type === 'doppler'
   const isOnePassword = type === 'onepassword'
   const isInfisical = type === 'infisical'
+  const isGcp = type === 'gcp_secret_manager'
+  const isScaleway = type === 'scaleway_secret_manager'
+  const isPhase = type === 'phase'
+  const hasEnv = isDoppler || isInfisical || isPhase
+  const hasPath = hasEnv || isScaleway
   const locked = put.isPending || !canEdit
 
   function submit(e: FormEvent) {
@@ -117,6 +133,10 @@ function ProviderForm({
     }
     if (isAzure) {
       submitAzure()
+      return
+    }
+    if (isGcp || isScaleway) {
+      submitProject()
       return
     }
     if (isOnePassword) {
@@ -229,6 +249,41 @@ function ProviderForm({
     )
   }
 
+  function submitProject() {
+    const credential = token.trim()
+    if (!project.trim()) {
+      setError(t('secretProviders.errProjectId'))
+      return
+    }
+    if (isScaleway && !SCALEWAY_REGION_RE.test(region.trim())) {
+      setError(t('secretProviders.errScalewayRegion'))
+      return
+    }
+    if (!credential && !initial?.has_token) {
+      setError(t('secretProviders.errToken'))
+      return
+    }
+    setError(null)
+    put.mutate(
+      {
+        name,
+        body: {
+          type,
+          project: project.trim(),
+          region: isScaleway ? region.trim() : undefined,
+          path: isScaleway ? path.trim() || undefined : undefined,
+          token: credential || undefined,
+        },
+      },
+      {
+        onSuccess: () => {
+          setToken('')
+          onDone()
+        },
+      },
+    )
+  }
+
   function submitAzure() {
     const tenant = tenantId.trim()
     const id = clientId.trim()
@@ -313,7 +368,7 @@ function ProviderForm({
             </SelectContent>
           </Select>
         </Field>
-        {isAws ? (
+        {isAws || isScaleway ? (
           <Field>
             <FieldLabel htmlFor="sp-region">{tc('aws.region')}</FieldLabel>
             <Input
@@ -321,7 +376,7 @@ function ProviderForm({
               value={region}
               disabled={locked}
               autoComplete="off"
-              placeholder="us-east-1"
+              placeholder={isScaleway ? 'fr-par' : 'us-east-1'}
               onChange={(e) => {
                 setRegion(e.target.value)
               }}
@@ -337,7 +392,11 @@ function ProviderForm({
                   ? t('secretProviders.projectOnePassword')
                   : isAzure
                     ? t('secretProviders.vaultName')
-                    : t('secretProviders.projectInfisical')}
+                    : isGcp || isScaleway
+                      ? t('secretProviders.projectId')
+                      : isPhase
+                        ? t('secretProviders.appId')
+                        : t('secretProviders.projectInfisical')}
             </FieldLabel>
             <Input
               id="sp-project"
@@ -350,7 +409,7 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isOnePassword && !isAws && !isAzure ? (
+        {hasEnv ? (
           <Field>
             <FieldLabel htmlFor="sp-env">
               {isDoppler
@@ -368,7 +427,7 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isOnePassword && !isAws && !isAzure ? (
+        {hasPath ? (
           <Field>
             <FieldLabel htmlFor="sp-path">
               {t('secretProviders.path')}
@@ -385,7 +444,11 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isDoppler && !isAzure && type !== 'aws_parameter_store' ? (
+        {!isDoppler &&
+        !isAzure &&
+        !isGcp &&
+        !isScaleway &&
+        type !== 'aws_parameter_store' ? (
           <Field>
             <FieldLabel htmlFor="sp-base">
               {isOnePassword
@@ -404,7 +467,9 @@ function ProviderForm({
                   ? 'https://connect.internal:8080'
                   : isAws
                     ? 'https://vpce.internal'
-                    : 'https://infisical.internal'
+                    : isPhase
+                      ? 'https://phase.internal/service/public'
+                      : 'https://infisical.internal'
               }
               onChange={(e) => {
                 setBaseUrl(e.target.value)
@@ -508,7 +573,9 @@ function ProviderForm({
             <FieldLabel htmlFor="sp-token">
               {isInfisical
                 ? t('secretProviders.tokenOrIdentity')
-                : t('secretProviders.token')}
+                : isGcp
+                  ? t('secretProviders.gcpKey')
+                  : t('secretProviders.token')}
             </FieldLabel>
             <SecretInput
               id="sp-token"
@@ -603,13 +670,15 @@ function ProviderRow({
         <p className="text-muted-foreground truncate text-xs">
           {isAws
             ? provider.region
-            : isAzure
+            : isAzure || provider.type === 'gcp_secret_manager'
               ? provider.project
-              : provider.type === 'onepassword'
-                ? [connectOrigin(provider.base_url), provider.project]
-                    .filter(Boolean)
-                    .join(' / ')
-                : `${provider.project} / ${provider.environment}`}
+              : provider.type === 'scaleway_secret_manager'
+                ? `${provider.project} / ${provider.region ?? ''}`
+                : provider.type === 'onepassword'
+                  ? [connectOrigin(provider.base_url), provider.project]
+                      .filter(Boolean)
+                      .join(' / ')
+                  : `${provider.project} / ${provider.environment}`}
           {provider.path ? ` ${provider.path}` : ''}
           {' · '}
           <code>
@@ -698,7 +767,9 @@ export default function SecretProvidersSection() {
               <code>op://NAME/[VAULT/]ITEM/FIELD</code>{' '}
               <code>awssm://NAME/SECRET-ID#key</code>{' '}
               <code>awsps://NAME/PARAMETER</code>{' '}
-              <code>azkv://NAME/SECRET</code>
+              <code>azkv://NAME/SECRET</code> <code>gcpsm://NAME/SECRET</code>{' '}
+              <code>scwsm://NAME/[dir/]SECRET</code>{' '}
+              <code>phase://NAME/[dir/]KEY</code>
             </p>
           </div>
           {editing === null ? (

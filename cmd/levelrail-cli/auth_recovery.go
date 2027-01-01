@@ -55,11 +55,7 @@ func runAuthRecovery(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 		result, text = res, func() { _, _ = fmt.Fprintf(stdout, "test email sent to %s\n", res.To) }
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, text); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, text)
 }
 
 func printRecoveryStatus(out io.Writer, st apiclient.RecoveryStatus) {

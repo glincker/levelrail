@@ -141,7 +141,7 @@ func printTimeline(out io.Writer, page apiclient.TimelinePage) {
 		}
 		_, _ = fmt.Fprintf(out, "%s |%s| %-12s %-11s %6s %-7s %s\n",
 			d.StartedAt.Local().Format("15:04"), timelineBar(d, page.Since, page.Until),
-			d.App, d.Status, dur, dashIfEmpty(sha), d.ID)
+			d.App, d.Status, dur, orDash(sha), d.ID)
 	}
 	if page.NextCursor != "" {
 		_, _ = fmt.Fprintf(out, "more deploys exist in this window; raise --limit or narrow --since\n")

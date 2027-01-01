@@ -139,7 +139,7 @@ func runTemplatesPinned(prog, verb string, args []string, stdout, stderr io.Writ
 			if r.Starred {
 				star = "yes"
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, name, dashIfEmpty(r.Category), star)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, name, orDash(r.Category), star)
 		}
 		_ = tw.Flush()
 	})

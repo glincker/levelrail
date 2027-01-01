@@ -24,11 +24,7 @@ func runSecretsAges(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list secret ages for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, keys, func() { printSecretKeysHuman(stdout, keys) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, keys, func() { printSecretKeysHuman(stdout, keys) })
 }
 
 func runSecretsStale(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -46,11 +42,7 @@ func runSecretsStale(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stale secrets: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printStaleSecretsHuman(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, res, func() { printStaleSecretsHuman(stdout, res) })
 }
 
 func printStaleSecretsHuman(out io.Writer, res apiclient.StaleSecretsResponse) {

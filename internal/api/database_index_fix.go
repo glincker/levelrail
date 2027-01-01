@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/dbadvisor"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -109,6 +110,10 @@ func (rt *Router) runIndexFix(w http.ResponseWriter, r *http.Request, pg dbacces
 	accepted := toIndexFixResource(fix)
 	go func() {
 		defer liveIndexFixes.Delete(fix.ID)
+		defer safego.RecoverThen("index fix", func() {
+			fix.State, fix.Error = failState, panicRunMessage
+			rt.logPanicRowError(fix.ID, st.SaveIndexFix(context.Background(), fix))
+		})
 		fix.State = doneState
 		for _, script := range scripts {
 			if _, err := pg.RunScript(ctx, script); err != nil {

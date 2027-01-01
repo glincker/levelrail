@@ -61,7 +61,8 @@ With a name (a container or compose project) the full preview is printed.
 
 folders lists the compose projects in a folder on the server. move creates one
 of them as a stopped app and copies its volumes; the source is never changed.
-Stop the original stack first. Instance admin only.
+Stop the original stack first. Instance admin only. move exits 1 when a
+volume copy fails.
 
 in-place prints the plan by default and changes nothing. With --dry-run=false it
 records the running stacks without restarting them and reports restarts, ports
@@ -103,7 +104,7 @@ Flags:
 
 ## levelrail-cli import platform
 
-Subcommands: caprover, coolify, dokploy
+Subcommands: caprover, coolify, digitalocean, dokploy, fly, netlify, portainer, railway, render, undo, vercel
 
 ```
 Usage:

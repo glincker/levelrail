@@ -207,3 +207,23 @@ func TestAuthLibStreamWatchFiresWhenSessionRevoked(t *testing.T) {
 		t.Fatal("stream watcher did not fire after the session was revoked")
 	}
 }
+
+func TestAuthLibStreamRecheckFollowsSessionID(t *testing.T) {
+	e := newGoldenEnv(t)
+	seedStandard(t, e)
+	_, cookie := e.do(t, call{step: "login", method: "POST", path: "/api/v1/auth/login", body: loginBody(goldenRootEmail, goldenRootPass)})
+
+	req, _ := http.NewRequest(http.MethodGet, "/x", nil)
+	req.AddCookie(&http.Cookie{Name: sessionCookieName, Value: cookie}) //nolint:gosec // request cookie, attributes only apply to Set-Cookie
+	ctx := e.rt.withStreamSession(context.Background(), req)
+	// A cookie that no longer resolves must not matter to an open stream.
+	probe, _ := http.NewRequestWithContext(ctx, http.MethodGet, "/x", nil)
+	probe.AddCookie(&http.Cookie{Name: sessionCookieName, Value: "replaced"}) //nolint:gosec // request cookie
+	if _, ok := e.rt.currentSessionUserID(probe); !ok {
+		t.Fatal("stream re-check lost a live session")
+	}
+	e.do(t, call{step: "logout", method: "POST", path: "/api/v1/auth/logout", cookie: cookie})
+	if _, ok := e.rt.currentSessionUserID(probe); ok {
+		t.Fatal("stream re-check accepted a revoked session")
+	}
+}

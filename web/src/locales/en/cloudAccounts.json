@@ -407,7 +407,9 @@
       "deleteSnapshotBody": "Delete snapshot {{id}}? This cannot be undone.",
       "useInLevelrail": "Use in Levelrail",
       "connected": "Open database {{name}}",
-      "connectedNote": "The password stays at AWS, so add it on the database before connecting."
+      "connectedNote": "The password stays at AWS, so add it on the database before connecting.",
+      "stopTitle": "Stop {{name}}?",
+      "stopBody": "The database goes offline until it is started again."
     },
     "elasticache": {
       "title": "Caches (ElastiCache)",
@@ -419,7 +421,9 @@
       "delete": "Delete",
       "deleteTitle": "Delete this cache",
       "deleteBody": "This removes the cache and its data. Type the name to confirm. A final snapshot keeps a copy.",
-      "finalSnapshot": "Final snapshot name (optional)"
+      "finalSnapshot": "Final snapshot name (optional)",
+      "rebootTitle": "Reboot {{name}}?",
+      "rebootBody": "Data held in memory on this node is lost."
     },
     "lightsail": {
       "title": "Simple servers (Lightsail)",
@@ -434,7 +438,11 @@
       "staticIps": "Static IPs",
       "noStaticIps": "No static IPs in this region.",
       "heldBy": "Held by {{name}}",
-      "unattached": "Unattached"
+      "unattached": "Unattached",
+      "stopTitle": "Stop {{name}}?",
+      "stopBody": "The server goes offline until you start it again.",
+      "rebootTitle": "Reboot {{name}}?",
+      "rebootBody": "The server is unavailable while it restarts."
     },
     "ebs": {
       "title": "Volumes and snapshots (EBS)",

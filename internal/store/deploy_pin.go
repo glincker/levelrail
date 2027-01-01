@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -42,4 +43,36 @@ func (db *DB) ListPinnedDeploys(ctx context.Context, serviceName string) (map[st
 		out[id] = true
 	}
 	return out, rows.Err()
+}
+
+// ListPinnedDeploysForServices is ListPinnedDeploys for many services in one query; services without pins are absent.
+func (db *DB) ListPinnedDeploysForServices(ctx context.Context, names []string) (map[string]map[string]bool, error) {
+	out := map[string]map[string]bool{}
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode service names: %w", err)
+	}
+	rows, err := db.reader().QueryContext(ctx, `SELECT service_name, deploy_attempt_id FROM deploy_pins
+		WHERE service_name IN (SELECT value FROM json_each(?))`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: list pinned deploys of services: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var name, id string
+		if err := rows.Scan(&name, &id); err != nil {
+			return nil, fmt.Errorf("store: scan pinned deploy: %w", err)
+		}
+		if out[name] == nil {
+			out[name] = map[string]bool{}
+		}
+		out[name][id] = true
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list pinned deploys of services: %w", err)
+	}
+	return out, nil
 }

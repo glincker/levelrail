@@ -36,7 +36,7 @@ func statusWebhooksListCommand() apiCmd {
 			list, err := c.ListStatusWebhooks(ctx)
 			return list, func(w io.Writer) {
 				tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
-				_, _ = fmt.Fprintln(tw, "ID\tSTATE\tFAILURES\tLABEL\tURL\tEVENTS")
+				_, _ = fmt.Fprintln(tw, "ID\tSTATE\tFAILURES\tLABEL\tURL\tEVENTS\tPAGE")
 				for _, h := range list {
 					state := "active"
 					if h.Paused {
@@ -46,7 +46,7 @@ func statusWebhooksListCommand() apiCmd {
 					if len(h.Events) > 0 {
 						events = strings.Join(h.Events, ",")
 					}
-					_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", h.ID, state, h.ConsecutiveFailures, orDash(h.Label), h.URL, events)
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\n", h.ID, state, h.ConsecutiveFailures, orDash(h.Label), h.URL, events, orDash(h.PageID))
 				}
 				_ = tw.Flush()
 			}, err
@@ -55,9 +55,11 @@ func statusWebhooksListCommand() apiCmd {
 
 func statusWebhookAddCommand() apiCmd {
 	var descFlags map[string]*string
+	var page *string
 	return apiCmd{label: "status-page webhooks add", usage: statusPageUsage,
 		setup: func(fs *flag.FlagSet) {
 			descFlags = registerDescriptorFlags(fs, fielddesc.StatusWebhook)
+			page = fs.String("page", "", "extra status page id or slug (default: the main page)")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			url, label := *descFlags["url"], *descFlags["label"]
@@ -68,7 +70,15 @@ func statusWebhookAddCommand() apiCmd {
 			if v := *descFlags["event"]; v != "" {
 				events = strings.Split(v, ",")
 			}
-			h, err := c.CreateStatusWebhook(ctx, apiclientWebhook(url, label, events))
+			hook := apiclientWebhook(url, label, events)
+			if *page != "" {
+				p, err := findStatusSubPage(ctx, c, *page)
+				if err != nil {
+					return nil, nil, err
+				}
+				hook.PageID = p.ID
+			}
+			h, err := c.CreateStatusWebhook(ctx, hook)
 			return h, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "webhook %s added\nsigning secret (shown once): %s\n", h.ID, h.SigningSecret)
 			}, err
@@ -90,6 +100,10 @@ func statusWebhookActionCommand(action, done string) apiCmd {
 
 func statusWebhookTestCommand() apiCmd {
 	return apiCmd{label: "status-page webhooks test", usage: statusPageUsage, args: 1,
+		failed: func(data any) bool {
+			r, ok := data.(apiclient.StatusWebhookTest)
+			return ok && !r.Delivered
+		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 			r, err := c.TestStatusWebhook(ctx, pos[0])
 			return r, func(w io.Writer) {

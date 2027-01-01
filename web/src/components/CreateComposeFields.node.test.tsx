@@ -6,6 +6,7 @@ import {
   rememberViewedProject,
 } from '../lib/createProject'
 import { CreateComposeFields } from './CreateComposeFields'
+import { oversizedFile } from '../test/badFiles'
 
 const list = vi.hoisted(() => {
   const state: { data: unknown; isPending: boolean } = {
@@ -87,5 +88,19 @@ describe('CreateComposeFields project', () => {
     })
     forgetViewedProject('prj_1')
     vi.unstubAllGlobals()
+  })
+})
+
+describe('CreateComposeFields file upload', () => {
+  it('refuses an oversized file and leaves the YAML alone', async () => {
+    wrap()
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      { target: { files: [oversizedFile('big.yaml')] } },
+    )
+    expect(await screen.findByText('fileRead.tooLarge:big.yaml')).toBeTruthy()
+    expect(
+      (document.getElementById('compose-yaml') as HTMLTextAreaElement).value,
+    ).toBe('')
   })
 })

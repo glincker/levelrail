@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -408,7 +409,9 @@ func (rt *Router) releaseGroupGates(ctx context.Context, svc store.DesiredServic
 	if msg := rt.appProtectedReason(ctx, svc.Name); msg != "" {
 		return msg, nil
 	}
-	if rt.hasRunningDeployAttempt(ctx, svc.Name) {
+	if running, err := rt.runningDeployAttempt(ctx, svc.Name); err != nil {
+		return "", err
+	} else if running {
 		return "a deploy is already running", nil
 	}
 	return "", nil
@@ -623,6 +626,10 @@ func (rt *Router) rolloutReleaseGroup(ctx context.Context, s releaseGroupStore, 
 			}
 		}}
 	go func() { //nolint:gosec // the run outlives the request
+		defer safego.RecoverThen("release group run", func() {
+			run.Status, run.FinishedAt = deploy.GroupRunFailed, time.Now()
+			_ = save(steps)
+		})
 		if rollback {
 			run.Status = deploy.RestoreGroup(ctx, target, steps, save, steps)
 		} else {

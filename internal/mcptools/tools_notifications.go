@@ -11,7 +11,7 @@ import (
 func registerNotificationTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_notification_channels",
-		Description: "Global notification channels: name, kind, enabled, destination URL. Rules and deploy targets attach by channel_id.",
+		Description: "Notification channels. Rules and deploy targets attach by channel_id.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.NotificationChannelResource, error) {
 		channels, err := client.ListNotificationChannels(ctx)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerNotificationTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_notification_deliveries",
-		Description: "List a notification channel's send history, newest first (deploy outcomes, alert firings, test sends) with success and error.",
+		Description: "A channel's send history, newest first, with success and error.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in notificationDeliveriesInput) (*mcp.CallToolResult, []apiclient.NotificationDeliveryResource, error) {
 		deliveries, err := client.ListNotificationDeliveries(ctx, in.ID, in.Limit)
 		if err != nil {
@@ -33,7 +33,7 @@ func registerNotificationTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_deploy_notify_targets",
-		Description: "An app's deploy-outcome notification targets: channel_id, resolved notify_url and kind. Includes disabled ones.",
+		Description: "Deploy notification targets: channel_id, resolved notify_url and kind. Includes disabled ones.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.DeployNotifyTargetResource, error) {
 		targets, err := client.ListDeployNotifyTargets(ctx, in.Name)
 		if err != nil {

@@ -19,6 +19,10 @@ var guardedColumns = map[int][]guardedColumn{
 		{"agents", "max_deploys_per_day", "INTEGER NOT NULL DEFAULT 0"},
 		{"agents", "max_deletes_per_day", "INTEGER NOT NULL DEFAULT 0"},
 	},
+	4760: {
+		{"terminal_recordings", "command", "TEXT NOT NULL DEFAULT ''"},
+		{"terminal_recordings", "wrapped_key", "BLOB NOT NULL DEFAULT x''"},
+	},
 }
 
 func addGuardedColumns(ctx context.Context, tx *sql.Tx, version int) error {

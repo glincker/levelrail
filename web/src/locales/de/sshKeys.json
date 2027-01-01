@@ -25,5 +25,6 @@
   "added": "SSH-Schlüssel hinzugefügt.",
   "removed": "SSH-Schlüssel entfernt.",
   "copy": "Fingerabdruck kopieren",
-  "copied": "Fingerabdruck kopiert."
+  "copied": "Fingerabdruck kopiert.",
+  "copyFingerprint": "Fingerabdruck von {{name}} kopieren"
 }

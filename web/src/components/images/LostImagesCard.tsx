@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +15,7 @@ const PAGE = 50
 
 /** App and rollback images that vanished from the server. */
 export default function LostImagesCard() {
-  const { t, i18n } = useTranslation('images')
+  const { t } = useTranslation('images')
   const { can } = useAbilities()
   const root = can('root')
   const integrity = useImageIntegrity(root)
@@ -98,9 +99,7 @@ export default function LostImagesCard() {
               {i.first_missing_at ? (
                 <span className="text-xs text-muted-foreground">
                   {t('lost.since', {
-                    when: new Date(i.first_missing_at).toLocaleString(
-                      i18n.language,
-                    ),
+                    when: formatDateTime(i.first_missing_at),
                   })}
                 </span>
               ) : null}

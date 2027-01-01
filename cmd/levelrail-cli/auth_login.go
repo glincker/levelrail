@@ -244,7 +244,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if !printToken {
 		shown.Token = ""
 	}
-	if err := renderResult(stdout, of.Format, of.Query, shown, func() {
+	return renderOrFail(stdout, stderr, of, shown, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintf(stdout, "logged in as %q\n", loginResp.Username)
 		printDashboardAddress(stdout, apiURL, created.Token)
@@ -252,11 +252,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if printToken {
 			_, _ = fmt.Fprintf(stdout, "token value (shown once, not recoverable again): %s\n", created.Token)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // typedServerURL is the address given on this command line as <url> or --api-url, "" when neither.
@@ -339,13 +335,9 @@ func cleartextRefusal(prog, apiURL, profile string, refusal error) error {
 
 // reportReused tells the caller an existing login was kept, so nothing new was created on the server.
 func reportReused(st sessionStatus, stdout, stderr io.Writer, of outputFlags) int {
-	if err := renderResult(stdout, of.Format, of.Query, st, func() {
+	return renderOrFail(stdout, stderr, of, st, func() {
 		_, _ = fmt.Fprintf(stdout, "already signed in as %q on profile %q (%s), reusing the saved login: no new session, no approval needed. Pass --force to sign in again.\n", st.Identity, st.Profile, st.APIURL)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // requireHumanForLogin refuses to prompt when nobody is at the terminal, naming the command a person runs instead.

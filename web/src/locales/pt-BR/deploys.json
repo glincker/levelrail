@@ -285,7 +285,14 @@
     "quickShare": "Teste {{weight}}%",
     "quickStaged": "Em etapas {{stages}}",
     "summaryShare": "Envia {{weight}}% das requisições à nova versão. Você a promove.",
-    "summaryStaged": "Avança por {{stages}}% e reverte se erros ou latência subirem."
+    "summaryStaged": "Avança por {{stages}}% e reverte se erros ou latência subirem.",
+    "invalid": {
+      "share": "A parcela de tráfego deve ser um número inteiro de 1 a 99.",
+      "setShare": "A parcela de tráfego deve ser um número inteiro de 0 a 99.",
+      "stages": "As etapas devem ser números inteiros de 1 a 100, separados por vírgulas.",
+      "maxError": "O aumento máximo de erros deve ser maior que 0 e no máximo 100, ou ficar vazio.",
+      "maxP95": "A razão máxima de p95 deve ser maior que 1, ou ficar vazia."
+    }
   },
   "templateUpgrade": {
     "badge": "Atualização de template disponível",
@@ -857,7 +864,8 @@
     "file": "Arquivo Compose: {{path}}",
     "profiles": "Perfis: {{names}}",
     "change": "Os perfis mudam de {{before}} para {{after}}",
-    "none": "nenhum"
+    "none": "nenhum",
+    "ports": "Escolhas de portas a aplicar:"
   },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",

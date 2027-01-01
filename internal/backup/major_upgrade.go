@@ -2,6 +2,7 @@ package backup
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -833,12 +834,7 @@ func (r *MajorUpgradeRunner) poll() time.Duration {
 	return defaultUpgradePoll
 }
 
-func (r *MajorUpgradeRunner) log() *slog.Logger {
-	if r.Logger != nil {
-		return r.Logger
-	}
-	return slog.Default()
-}
+func (r *MajorUpgradeRunner) log() *slog.Logger { return cmp.Or(r.Logger, slog.Default()) }
 
 func sleepCtx(ctx context.Context, d time.Duration) error {
 	select {

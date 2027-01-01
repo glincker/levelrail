@@ -216,11 +216,7 @@ func runSearchSaved(prog string, args []string, stdout, stderr io.Writer, lookup
 }
 
 func renderSaved(stdout, stderr io.Writer, of outputFlags, data any, table func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, data, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, table)
 }
 
 var searchValueFlags = map[string]bool{"kind": true, "limit": true, "token": true, "api-url": true, "profile": true, "output": true, "query": true}

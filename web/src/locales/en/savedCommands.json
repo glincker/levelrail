@@ -19,5 +19,9 @@
   "role": {
     "root": "Needs full access",
     "deploy": "Needs deploy access"
-  }
+  },
+  "copy": "Copy command {{name}}",
+  "duplicate": "Duplicate",
+  "duplicateName": "Duplicate {{name}}",
+  "removed": "Removed {{name}}"
 }

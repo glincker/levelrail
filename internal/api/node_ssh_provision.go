@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/sshprovision"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
@@ -411,6 +412,10 @@ func (rt *Router) runSSHNodeProvisionCtx(parent context.Context, id string, cred
 	defer cancel()
 
 	var log logAccumulator
+	defer safego.RecoverThen("ssh node provision", func() {
+		log.add("failed: " + panicRunMessage)
+		rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusFailed, "", "", log.String(), "", panicRunMessage)
+	})
 	provisioner := rt.sshProvisionerOrDefault()
 
 	host, err := provisioner.Provision(ctx, creds, params, func(e sshprovision.Event) {

@@ -9,16 +9,16 @@ import (
 )
 
 type wellKnownSetInput struct {
-	Name    string `json:"name" jsonschema:"the app's name"`
+	Name    string `json:"name" jsonschema:"app name"`
 	Domain  string `json:"domain" jsonschema:"one of the app's domains"`
-	File    string `json:"file" jsonschema:"security.txt, apple-app-site-association or assetlinks.json"`
+	File    string `json:"file" jsonschema:"security.txt, apple-app-site-association, assetlinks.json"`
 	Content string `json:"content" jsonschema:"the whole file text; it becomes public"`
 }
 
 type wellKnownDeleteInput struct {
-	Name   string `json:"name" jsonschema:"the app's name"`
+	Name   string `json:"name" jsonschema:"app name"`
 	Domain string `json:"domain" jsonschema:"one of the app's domains"`
-	File   string `json:"file" jsonschema:"security.txt, apple-app-site-association or assetlinks.json"`
+	File   string `json:"file" jsonschema:"security.txt, apple-app-site-association, assetlinks.json"`
 }
 
 func registerWellKnownTools(server *mcp.Server, client *apiclient.Client) {

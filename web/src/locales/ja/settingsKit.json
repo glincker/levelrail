@@ -81,7 +81,11 @@
     "sleep": "アイドル時にスリープ",
     "startAfter": "起動順序",
     "identity": "ワークロードID",
-    "devices": "デバイス"
+    "devices": "デバイス",
+    "startCommand": "起動コマンド",
+    "publishedPorts": "公開ポート",
+    "dnsNames": "内部 DNS 名",
+    "processUser": "プロセスのユーザー"
   },
   "chips": {
     "on": "オン",

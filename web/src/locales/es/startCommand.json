@@ -1,0 +1,23 @@
+{
+  "title": "Comando de inicio",
+  "tip": "Cada fila es un argumento y se pasa tal cual, sin shell.",
+  "imageDefault": "Se usa el valor predeterminado de la imagen.",
+  "programRequired": "El nombre del programa no puede estar vacío.",
+  "save": "Guardar",
+  "saving": "Guardando",
+  "saved": "Comando de inicio guardado.",
+  "entrypoint": {
+    "title": "Entrypoint",
+    "help": "El programa que inicia el contenedor.",
+    "argument": "Argumento de entrypoint {{n}}",
+    "remove": "Quitar argumento de entrypoint {{n}}",
+    "add": "Añadir argumento de entrypoint"
+  },
+  "command": {
+    "title": "Comando",
+    "help": "Argumentos para el entrypoint o el propio programa.",
+    "argument": "Argumento del comando {{n}}",
+    "remove": "Quitar argumento del comando {{n}}",
+    "add": "Añadir argumento del comando"
+  }
+}

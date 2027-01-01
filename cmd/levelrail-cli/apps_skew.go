@@ -30,13 +30,6 @@ cache (next.cache) is set. Read only.
 %[2]s`, prog, commonFlagsHelp)
 }
 
-func shortDeploymentID(id string) string {
-	if len(id) > 12 {
-		return id[:12]
-	}
-	return id
-}
-
 func runAppsSkew(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c, code, ok := parseCLICall(prog, "apps skew", appsSkewUsage(prog), args, stdout, stderr, lookupEnv, nil)
 	if !ok {
@@ -77,7 +70,7 @@ func printSkew(out io.Writer, prog string, v appSkewView) {
 	if v.DeploymentID == "" {
 		_, _ = fmt.Fprintf(out, "deployment id:  not set yet (the next deploy of a Next.js build sets NEXT_DEPLOYMENT_ID)\n")
 	} else {
-		_, _ = fmt.Fprintf(out, "deployment id:  %s\n", shortDeploymentID(v.DeploymentID))
+		_, _ = fmt.Fprintf(out, "deployment id:  %s\n", shortID(v.DeploymentID))
 	}
 	if v.HeldSecondsLeft > 0 {
 		left := (time.Duration(v.HeldSecondsLeft) * time.Second).Round(time.Second)

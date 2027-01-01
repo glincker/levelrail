@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -129,12 +130,7 @@ func (s *DrillScheduler) now() time.Time {
 	return time.Now()
 }
 
-func (s *DrillScheduler) log() *slog.Logger {
-	if s.Logger != nil {
-		return s.Logger
-	}
-	return slog.Default()
-}
+func (s *DrillScheduler) log() *slog.Logger { return cmp.Or(s.Logger, slog.Default()) }
 
 // Tick runs one scheduling pass.
 func (s *DrillScheduler) Tick(ctx context.Context) error {

@@ -184,7 +184,7 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 		if !ok {
 			return code
 		}
-		res, err := c.client.AddMailAlias(ctx, c.rest[0], splitList(to))
+		res, err := c.client.AddMailAlias(ctx, c.rest[0], splitCSV(to))
 		if err != nil {
 			return c.fail(fmt.Errorf("%s: %w", label, err))
 		}
@@ -231,7 +231,7 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 			return code
 		}
 		var list []int64
-		for _, s := range splitList(ids) {
+		for _, s := range splitCSV(ids) {
 			n, err := strconv.ParseInt(s, 10, 64)
 			if err != nil {
 				return c.fail(fmt.Errorf("%s: --ids: %q is not a queue id", label, s))

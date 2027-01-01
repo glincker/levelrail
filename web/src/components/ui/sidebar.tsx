@@ -318,6 +318,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar, state } = useSidebar()
+  const { t } = useTranslation('common')
 
   return (
     <Button
@@ -334,7 +335,9 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftGlassIcon size="1.4em" />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">
+        {t('shell.toggleSidebar', { defaultValue: 'Toggle sidebar' })}
+      </span>
     </Button>
   )
 }

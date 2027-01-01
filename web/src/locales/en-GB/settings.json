@@ -314,6 +314,7 @@
     "imported": "Imported. This is your photo now.",
     "paste": "Paste",
     "useGravatar": "Use my Gravatar",
+    "gravatarNeedsHttps": "Gravatar needs HTTPS. Open this dashboard over https to use it.",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar",
     "gravatarTip": "How Gravatar works",

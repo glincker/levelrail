@@ -30,10 +30,11 @@ type rawFile struct {
 }
 
 type rawService struct {
-	Image       string            `yaml:"image"`
-	Build       *rawBuild         `yaml:"build"`
-	Environment Environment       `yaml:"environment"`
-	Ports       []Port            `yaml:"ports"`
+	Image       string      `yaml:"image"`
+	Build       *rawBuild   `yaml:"build"`
+	Environment Environment `yaml:"environment"`
+	Ports       []Port      `yaml:"ports"`
+	chosen      *portPlan
 	Volumes     []Volume          `yaml:"volumes"`
 	Labels      map[string]string `yaml:"labels"`
 	Networks    Networks          `yaml:"networks"`
@@ -383,6 +384,9 @@ func (v *Volume) parseVolumeShortForm(raw string) error {
 	if strings.HasPrefix(left, ".") {
 		return fmt.Errorf("volumes: %q: relative bind-mount paths are not supported, use an absolute path", raw)
 	}
+	if strings.HasPrefix(left, "~") {
+		return fmt.Errorf("volumes: %q: home directory paths are not supported, use an absolute path", raw)
+	}
 	if strings.HasPrefix(left, "/") {
 		v.HostPath = left
 	} else {
@@ -420,7 +424,7 @@ func (v *Volume) parseVolumeLongForm(node *yaml.Node) error {
 		if raw.Source == "" {
 			return fmt.Errorf("volumes: target %q must be a named volume (set source:) or use type: bind with an absolute source path", raw.Target)
 		}
-		if strings.HasPrefix(raw.Source, "/") || strings.HasPrefix(raw.Source, ".") {
+		if strings.HasPrefix(raw.Source, "/") || strings.HasPrefix(raw.Source, ".") || strings.HasPrefix(raw.Source, "~") {
 			return fmt.Errorf("volumes: target %q: source %q looks like a path, set type: bind instead", raw.Target, raw.Source)
 		}
 		v.Name = raw.Source

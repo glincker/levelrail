@@ -40,5 +40,6 @@
   "databases_one": "{{count}} base de datos",
   "databases_other": "{{count}} bases de datos",
   "unreachable_one": "{{count}} servidor no respondió, así que sus contenedores no aparecen. Vuelve a conectarlo o elimínalo primero.",
-  "unreachable_other": "{{count}} servidores no respondieron, así que sus contenedores no aparecen. Vuelve a conectarlos o elimínalos primero."
+  "unreachable_other": "{{count}} servidores no respondieron, así que sus contenedores no aparecen. Vuelve a conectarlos o elimínalos primero.",
+  "loadError": "No se pudo leer lo que dejó la restauración"
 }

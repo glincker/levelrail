@@ -124,7 +124,8 @@
     "submit": "Ajouter le widget",
     "linkTitle": "Titre",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Adresse"
+    "linkUrl": "Adresse",
+    "noTargets": "Il n’existe encore rien de ce type."
   },
   "template": {
     "label": "Tableaux de bord de départ",
@@ -190,7 +191,9 @@
       "description": "Marge CPU, mémoire et disque et applications les plus gourmandes."
     },
     "contents": "Widgets de {{name}}",
-    "copyView": "Copie de cette vue"
+    "copyView": "Copie de cette vue",
+    "noApps": "Vous n’avez pas encore d’application.",
+    "goToApps": "Voir les applications"
   },
   "empty": {
     "widgetsTitle": "Ce tableau de bord est vide",

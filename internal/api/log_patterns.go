@@ -162,6 +162,7 @@ func (rt *Router) logPatternAttentionItems(r *http.Request) []attention.Item {
 	}
 	canRead, _, err := rt.callerAppVisibility(r)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: app visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
 	counts, err := rt.logPatternCounts(r.Context())

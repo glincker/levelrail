@@ -25,11 +25,11 @@ type oauthState struct {
 	provider   string
 	purpose    string
 	linkUserID string
-	// sessionHash pins a link to the session that started it.
-	sessionHash string
-	nonce       string
-	verifier    string
-	expiresAt   time.Time
+	// sessionID pins a link to the session that started it.
+	sessionID string
+	nonce     string
+	verifier  string
+	expiresAt time.Time
 }
 
 // oauthReturn is where one sign-in goes afterwards. The library owns the
@@ -57,14 +57,14 @@ func newOAuthStateStore() *oauthStateStore {
 	return &oauthStateStore{states: make(map[string]oauthState), returns: make(map[string]oauthReturn)}
 }
 
-func (s *oauthStateStore) create(provider, purpose, linkUserID, sessionHash, nonce, verifier string) (string, error) {
+func (s *oauthStateStore) create(provider, purpose, linkUserID, sessionID, nonce, verifier string) (string, error) {
 	token, err := randomToken()
 	if err != nil {
 		return "", err
 	}
 	s.mu.Lock()
 	s.states[token] = oauthState{
-		provider: provider, purpose: purpose, linkUserID: linkUserID, sessionHash: sessionHash,
+		provider: provider, purpose: purpose, linkUserID: linkUserID, sessionID: sessionID,
 		nonce: nonce, verifier: verifier, expiresAt: time.Now().Add(oauthStateTTL),
 	}
 	s.mu.Unlock()

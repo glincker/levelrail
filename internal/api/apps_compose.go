@@ -47,6 +47,14 @@ type composeDeployResponse struct {
 type composeNoticeResult struct {
 	Level   string `json:"level"`
 	Message string `json:"message"`
+	// Service, Key and Alternative are set for an ignored compose key.
+	Service     string `json:"service,omitempty"`
+	Key         string `json:"key,omitempty"`
+	Alternative string `json:"alternative,omitempty"`
+}
+
+func composeFileNotice(n compose.Notice) composeNoticeResult {
+	return composeNoticeResult{Level: string(n.Level), Message: n.Message, Service: n.Service, Key: n.Key, Alternative: n.Alternative}
 }
 
 // handleDeployCompose handles POST /api/v1/apps/{name}/compose: the
@@ -89,7 +97,7 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body = []byte(envelope.ComposeYAML)
-	opts.promptedArgs, opts.variables = envelope.Env, envelope.Variables
+	opts.promptedArgs, opts.variables, opts.choices = envelope.Env, envelope.Variables, envelope.Choices
 	if in, ok := r.Context().Value(iacComposeKey{}).(iacComposeInput); ok {
 		// The declared environment is the only variable source there, so nothing undeclared slips in.
 		if len(opts.variables) > 0 {
@@ -158,6 +166,78 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
+// anyServiceExists reports whether any of names already has desired state.
+func (rt *Router) anyServiceExists(ctx context.Context, names []string) (bool, error) {
+	for _, n := range names {
+		if _, err := rt.apps.GetDesiredService(ctx, n); err == nil {
+			return true, nil
+		} else if !errors.Is(err, store.ErrServiceNotFound) {
+			return false, fmt.Errorf("get service %q: %w", n, err)
+		}
+	}
+	return false, nil
+}
+
+// composeNamesTaken is anyServiceExists plus names a static site or a branch deploy already uses.
+func (rt *Router) composeNamesTaken(ctx context.Context, names []string) (bool, error) {
+	if taken, err := rt.anyServiceExists(ctx, names); err != nil || taken {
+		return taken, err
+	}
+	for _, n := range names {
+		if taken, err := rt.staticSiteExists(ctx, n); err != nil || taken {
+			return taken, err
+		}
+		if taken, err := rt.branchDeployNameTaken(ctx, n); err != nil || taken {
+			return taken, err
+		}
+	}
+	return false, nil
+}
+
+func composeServiceTakenMsg(name string) string {
+	return "an app named " + name + " already exists; rename the service in the compose file"
+}
+
+// composePlainConflict returns the 409 text when this deploy would replace an app that is not a member
+// of the stack, or "". A preview owns its own name, so it may change from a plain app to a stack.
+func (rt *Router) composePlainConflict(ctx context.Context, name string, derived []string, opts composeDeployOpts) (string, error) {
+	if opts.preview == nil && !opts.replacePlain {
+		if taken, err := rt.anyServiceExists(ctx, []string{name}); err != nil {
+			return "", err
+		} else if taken {
+			return msgNameUnavailable, nil
+		}
+	}
+	for _, n := range derived {
+		got, err := rt.apps.GetDesiredService(ctx, n)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		}
+		if err != nil {
+			return "", fmt.Errorf("get service %q: %w", n, err)
+		}
+		if got.AppID != name {
+			return composeServiceTakenMsg(n), nil
+		}
+	}
+	return "", nil
+}
+
+// rollbackComposeMembers removes the services a failed deploy added; members that existed before stay.
+func (rt *Router) rollbackComposeMembers(reqCtx context.Context, created []string, setup *templateSetup) {
+	if len(created) == 0 {
+		return
+	}
+	for _, name := range created {
+		rt.rollbackClone(reqCtx, name)
+	}
+	if setup != nil {
+		setup.loginSaved = false
+		rt.dropUnusedHold(context.WithoutCancel(reqCtx), setup)
+	}
+	rt.nudgeReconciler()
+}
+
 // refuseComposeNodeFull writes one 507 naming the node when any member lands on a critical one.
 // Members that already exist also get a refused attempt in their history.
 func (rt *Router) refuseComposeNodeFull(w http.ResponseWriter, r *http.Request, services []store.DesiredService, pins map[string]string, previous []store.DesiredService, revisionSource string) bool {
@@ -213,6 +293,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusForbidden, msgTemplateInstanceOnly)
 		return composeDeployResponse{}, false
 	}
+	applied := false
+	var created []string
+	// Registered before the name locks, so it runs once they are released: the rollback takes them again.
+	defer func() {
+		if !applied && opts.preview == nil {
+			rt.rollbackComposeMembers(r.Context(), created, opts.setup)
+		}
+	}()
 	// Serializes the stack name with create and clone; every caller holds composeGitLock first.
 	if !opts.nameLocked {
 		defer lockAppName(name)()
@@ -272,9 +360,17 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if len(previousServices) > 0 {
 		opts.projectID = ""
 	}
-	if opts.createOnly && len(previousServices) > 0 {
-		writeError(w, http.StatusConflict, msgNameUnavailable)
-		return composeDeployResponse{}, false
+	if opts.createOnly {
+		// A plain app is in no app group, so every name this deploy writes is looked up too.
+		taken, err := rt.composeNamesTaken(r.Context(), append([]string{name}, derived...))
+		if err != nil {
+			rt.internalError(w, "api: deploy compose: check names failed", err, slog.String("name", name))
+			return composeDeployResponse{}, false
+		}
+		if taken || len(previousServices) > 0 {
+			writeError(w, http.StatusConflict, msgNameUnavailable)
+			return composeDeployResponse{}, false
+		}
 	}
 	// The route checked the name before the lock, so another team's stack may hold it by now.
 	if len(previousServices) > 0 && !opts.noCaller && !opts.approved && !opts.sameStack {
@@ -285,6 +381,13 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		if !rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusNotFound, "app not found"), appRef(name)) {
 			return composeDeployResponse{}, false
 		}
+	}
+	if msg, err := rt.composePlainConflict(r.Context(), name, derived, opts); err != nil {
+		rt.internalError(w, "api: deploy compose: check names failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
+	} else if msg != "" {
+		writeError(w, http.StatusConflict, msg)
+		return composeDeployResponse{}, false
 	}
 	keptRefs, ok := rt.fillComposeVariables(w, r, name, file, previousServices, opts)
 	if !ok {
@@ -309,7 +412,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)
 	file.PublicURL = rt.publicURLFunc(r.Context())
 	if opts.preview == nil {
-		file.RuntimeDomains = rt.composeRuntimeDomains(r.Context(), name, file, previousServices)
+		file.RuntimeDomains = rt.composeRuntimeDomains(r.Context(), name, file)
 	}
 	missing := compose.MissingRequired(file, file.InterpVars)
 	missing = append(missing, fillComposeSourced(name, file, previousServices, opts)...)
@@ -330,13 +433,20 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			return composeDeployResponse{}, false
 		}
 	}
-	if opts.preview == nil && !opts.isTrial && opts.source != store.ComposeRevisionSourceRollback {
-		for _, key := range slices.Sorted(maps.Keys(file.Services)) {
-			if err := rt.checkExternalGate(r.Context(), name+"-"+key, "", file.Services[key].Image, ""); err != nil {
-				writeError(w, http.StatusConflict, key+": "+err.Error())
-				return composeDeployResponse{}, false
-			}
-		}
+	// Before magic vars, so a chosen domain is the address SERVICE_URL resolves to.
+	exposures := composeExposures(file)
+	sent, ok := rt.prepareComposeChoices(w, r, name, file, opts)
+	if !ok {
+		return composeDeployResponse{}, false
+	}
+	for _, c := range sent {
+		c.Domain = canonicalDomain(c.Domain)
+		e := exposures[c.Service]
+		e.sent = append(e.sent, c)
+		exposures[c.Service] = e
+	}
+	if opts.preview == nil {
+		mergeComposeDomains(name, file, previousServices, exposures)
 	}
 	pending := &pendingComposeSecrets{rt: rt}
 	secretEnv, unresolved, err := compose.ResolveMagicVars(file, rt.generateComposeSecret(r.Context(), name, pending), rt.persistComposeSecret(r.Context(), name, pending))
@@ -351,6 +461,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		writeError(w, http.StatusBadRequest, "unresolved template variable(s), no default and not auto-generatable: "+strings.Join(msgs, "; "))
 		return composeDeployResponse{}, false
+	}
+	if opts.preview == nil && !opts.isTrial && opts.source != store.ComposeRevisionSourceRollback {
+		for _, key := range slices.Sorted(maps.Keys(file.Services)) {
+			if err := rt.checkExternalGate(r.Context(), name+"-"+key, "", file.Services[key].Image, ""); err != nil {
+				writeError(w, http.StatusConflict, key+": "+err.Error())
+				return composeDeployResponse{}, false
+			}
+		}
 	}
 
 	services, healthWarnings, err := compose.ToDesiredServices(name, file)
@@ -369,8 +487,26 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
 	// Before every gate, so quota and protection see the sizes that will run.
 	keepSavedLimits(services, previousServices, opts.templateID != "")
+	// A preview stack shapes its own ports and domains below, so nothing is carried into it.
+	merges := map[string]composeExposure{}
+	for i := range services {
+		c, ok := exposures[strings.TrimPrefix(services[i].Name, name+"-")]
+		if !ok || opts.preview != nil {
+			continue
+		}
+		var prev *store.DesiredService
+		if j := slices.IndexFunc(previousServices, func(p store.DesiredService) bool { return p.Name == services[i].Name }); j >= 0 {
+			prev = &previousServices[j]
+		}
+		c.apply(&services[i], prev)
+		merges[services[i].Name] = c
+	}
 	if err := rt.applyComposeOverrides(r.Context(), name, services); err != nil {
 		rt.internalError(w, "api: deploy compose: load service overrides failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
+	}
+	if err := keptPortReplicaConflict(services); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false
 	}
 	builtHere, err := rt.pinBuiltImages(r.Context(), services, opts.built)
@@ -440,6 +576,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	// From here on the protected members are out of the deploy: no save, secret, snapshot, attempt or prune.
+	if locked := lockedChoiceMembers(name, untouched, sent, previousServices, services); len(locked) > 0 {
+		writeLockedMembers(w, locked)
+		return composeDeployResponse{}, false
+	}
 	members := previousServices
 	if len(untouched) > 0 {
 		services, previousServices = withoutMembers(services, untouched), withoutMembers(previousServices, untouched)
@@ -497,6 +637,11 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 	}
 
+	if msg := rt.remoteChoiceHostPort(name, previousServices, services); msg != "" {
+		writeCodedError(w, http.StatusBadRequest, codePublishedPortRemoteNode, msg)
+		return composeDeployResponse{}, false
+	}
+
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, name, previousServices, services)
 	if !portsOK {
 		return composeDeployResponse{}, false
@@ -523,7 +668,6 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		rt.partialFailure(w, "the app was not deployed because its generated passwords could not be stored securely. Check the control plane master key and secret storage, then try again.")
 		return composeDeployResponse{}, false
 	}
-	applied := false
 	if opts.preview != nil {
 		// Runs before the name locks release, so no other owner can take a name in between.
 		defer func() {
@@ -583,6 +727,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 
 	traceComposePlan(r.Context(), trace, name, services)
 	out := make([]appResource, 0, len(services))
+	saved := make([]store.DesiredService, 0, len(services))
 	for _, svc := range services {
 		save := rt.appCompose.SaveDesiredService
 		if opts.suspended {
@@ -594,12 +739,21 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			releaseMounts = lockRunKeys()
 			defer releaseMounts()
 		}
-		if err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices, mountCheck); err != nil {
+		var remerge func(*store.DesiredService, store.DesiredService)
+		if c, ok := merges[svc.Name]; ok {
+			remerge = func(out *store.DesiredService, fresh store.DesiredService) { c.apply(out, &fresh) }
+		}
+		row, err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices, mountCheck, remerge)
+		if err != nil {
 			if !composeHadService(previousServices, svc.Name) {
 				rt.releaseImageRepoClaim(r.Context(), svc.Name)
 			}
 			if errors.Is(err, store.ErrServiceExists) {
-				writeError(w, http.StatusConflict, "an app named "+svc.Name+" already exists; rename the service in the compose file")
+				writeError(w, http.StatusConflict, composeServiceTakenMsg(svc.Name))
+				return composeDeployResponse{}, false
+			}
+			if errors.Is(err, deploy.ErrGainedMounts) {
+				rt.writeGainedMounts(w, err, svc.Name)
 				return composeDeployResponse{}, false
 			}
 			if errors.Is(err, deploy.ErrGainedMounts) {
@@ -608,6 +762,18 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			}
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
 			return composeDeployResponse{}, false
+		}
+		svc = row
+		saved = append(saved, row)
+		if !composeHadService(previousServices, svc.Name) {
+			created = append(created, svc.Name)
+			// First step after the insert: the settings row references the service row, so it cannot be written earlier.
+			if source := opts.protectFrom[svc.Name]; source != "" {
+				if err := rt.copyEnvSettings(r.Context(), source, svc.Name); err != nil {
+					rt.internalError(w, "api: deploy compose: copy variable protection failed", err, slog.String("service", svc.Name))
+					return composeDeployResponse{}, false
+				}
+			}
 		}
 		opts.setup.serviceSaved(svc.Name)
 		// The save does not write the project column, so file a new service here under the same lock.
@@ -633,12 +799,12 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			finish(r.Context(), attemptID)
 		}
 		rt.recreateIfConfigChanged(r.Context(), previousServices, svc, pending.changed[svc.Name])
-		out = append(out, toAppResource(svc))
+		out = append(out, rt.appOut(r.Context(), svc))
 	}
 
 	for _, m := range members {
 		if untouched[m.Name] {
-			out = append(out, toAppResource(m))
+			out = append(out, rt.appOut(r.Context(), m))
 		}
 	}
 
@@ -648,7 +814,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	fileNotices := file.Notices()
 	notices := make([]composeNoticeResult, 0, len(fileNotices))
 	for _, n := range fileNotices {
-		notices = append(notices, composeNoticeResult{Level: string(n.Level), Message: n.Message})
+		notices = append(notices, composeFileNotice(n))
 	}
 
 	if n := firewallNotice(services); n != nil {
@@ -678,6 +844,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		go rt.seedEnvContract(r.Context(), seeds)
 	}
 	applied = true
+	notices = append(notices, rt.syncComposeChoiceRules(r.Context(), name, previousServices, saved)...)
 	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped, Setup: opts.setup.setupResult()}, true
 }
 
@@ -714,7 +881,7 @@ func composeConfigChanged(prev, next store.DesiredService) bool {
 		!slices.Equal(prev.Entrypoint, next.Entrypoint) ||
 		prev.User != next.User || prev.WorkingDir != next.WorkingDir ||
 		!jsonEqual(prev.Runtime, next.Runtime) ||
-		prev.Port != next.Port ||
+		prev.Port != next.Port || prev.BindAddress != next.BindAddress ||
 		!ptrIntEqual(prev.HostPort, next.HostPort) ||
 		!slices.Equal(prev.PublishedPorts, next.PublishedPorts) ||
 		composeFilesChanged(prev, next) ||
@@ -1290,6 +1457,10 @@ type composeEnvelope struct {
 	Env         map[string]string `json:"env"`
 	// Variables fill ${VAR} forms in the file, so a first deploy can supply required ones.
 	Variables map[string]string `json:"variables"`
+	// Choices answers how each file port is exposed; omitted ports keep their saved answer.
+	Choices []compose.PortChoice `json:"choices"`
+	// App is read by the preview only, to judge a redeploy of that stack.
+	App string `json:"app"`
 }
 
 // composeVariableRe is the name shape ${VAR} accepts.

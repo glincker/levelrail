@@ -351,8 +351,9 @@
     "continue": "Continuar",
     "signingInAs": "Iniciando sesión como <name>{{name}}</name>",
     "notYou": "¿No eres tú?",
-    "remember": "Mantener la sesión iniciada",
-    "rememberHint": "Dura {{days}}. Solo en un dispositivo de confianza.",
+    "remember": "Mantener la sesión iniciada en este dispositivo",
+    "rememberHint": "Hasta {{days}}. Desactívelo en un equipo compartido.",
+    "rememberHintIdle": "Hasta {{days}}, o {{idle}} sin uso. Desactívelo en un equipo compartido.",
     "change": "Cambiar"
   },
   "otherWays": {

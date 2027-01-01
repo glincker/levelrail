@@ -153,7 +153,7 @@ func finishLANNames(prog string, c dbAccessCall, what string, st apiclient.LANNa
 }
 
 func printLANNames(out io.Writer, prog string, st apiclient.LANNamesStatus) {
-	_, _ = fmt.Fprintf(out, "local network names: %s\nfor new apps:        %s\n", syncOnOff(st.Enabled), syncOnOff(st.NewApps))
+	_, _ = fmt.Fprintf(out, "local network names: %s\nfor new apps:        %s\n", onOffWord(st.Enabled), onOffWord(st.NewApps))
 	for _, n := range st.Networks {
 		_, _ = fmt.Fprintf(out, "network:  %s %s (%s)\n", n.Interface, n.Address, n.Subnet)
 		if n.Error != "" {

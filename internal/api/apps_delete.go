@@ -103,8 +103,14 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	var willNotRestore []string
 	if st := rt.recentlyDeleted(); undo != nil && st != nil && rt.recentlyDeletedWindow(delCtx) > 0 {
+		// Without its protection the undone app would show values that were hidden.
+		envSettings, err := rt.carriedEnvSettings(delCtx, name)
+		if err != nil {
+			rt.internalError(w, "api: delete app: read for undo failed", err, slog.String("name", name))
+			return
+		}
 		willNotRestore = append(rt.undoLostCategories(delCtx, *undo), cleanup.undoCategories()...)
-		marks := appUndoMarks{Needs: willNotRestore, RemoveDNS: removeDNS, FirewallRules: rt.undoFirewallRules(delCtx, name), FunctionRoutes: rt.undoFunctionRoutes(delCtx, name), Sleep: rt.undoAppSleep(delCtx, name)}
+		marks := appUndoMarks{Needs: willNotRestore, RemoveDNS: removeDNS, FirewallRules: rt.undoFirewallRules(delCtx, name), FunctionRoutes: rt.undoFunctionRoutes(delCtx, name), Sleep: rt.undoAppSleep(delCtx, name), EnvSettings: envSettings}
 		if entry, ok := rt.deletedEntry(r, store.RecentlyDeletedApp, name, appUndoSnapshot{DesiredService: *undo, Undo: marks}, ""); ok {
 			// The reservation is written under the name lock, in deleteAppGuarded, before history is relied on.
 			if removeDNS {

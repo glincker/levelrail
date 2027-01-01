@@ -24,7 +24,7 @@ type appQueueFailuresInput struct {
 func registerAppQueueTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_queues",
-		Description: "Job queue depth per linked Redis family database of an app. A null count means unknown, not zero.",
+		Description: "Job queue depths and workers for an app's linked Redis family databases. A null count is unknown.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appQueuesInput) (*mcp.CallToolResult, apiclient.AppQueues, error) {
 		out, err := client.AppQueues(ctx, in.App, in.Database, in.Cursor)
 		if err != nil {
@@ -43,7 +43,7 @@ func registerAppQueueTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_app_queue_failures",
-		Description: "Newest failed jobs of an app queue: reason and attempts, no job data.",
+		Description: "Newest failed jobs of an app queue, without job data. Read only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appQueueFailuresInput) (*mcp.CallToolResult, apiclient.AppQueueFailures, error) {
 		out, err := client.AppQueueFailures(ctx, in.App, in.Database, in.Queue, in.Prefix)
 		if err != nil {

@@ -653,6 +653,16 @@
       "dokkuAppPlaceholder": "Alle Apps"
     },
     "exit": {
+      "memory": {
+        "fits": "Die Apps passen in den verfügbaren Arbeitsspeicher",
+        "does_not_fit": "Die Speicherlimits der Apps übersteigen den verfügbaren Arbeitsspeicher",
+        "unknown": "Ob die Apps passen, ist unbekannt",
+        "limits": "Speicherlimits der Apps: {{limit}}, zu verschiebende Apps: {{apps}}.",
+        "available": "Jetzt auf diesem Server verfügbar: {{available}}.",
+        "noLimit": "Apps ohne Speicherlimit: {{number}}.",
+        "databases": "Nicht mitgezählte Datenbanken: {{number}}.",
+        "caveat": "Gemessen wird nur der Server der Steuerungsebene. Speicher, den die alte Plattform auf diesem Server belegt, wird frei, sobald Sie sie stilllegen."
+      },
       "title": "Abschlussbericht",
       "help": "Was jede Ressource wird, was noch Ihr Eingreifen braucht, die Reihenfolge der DNS-Umschaltung und die Checkliste zur Umschaltung. Nur lesend.",
       "show": "Abschlussbericht anzeigen",

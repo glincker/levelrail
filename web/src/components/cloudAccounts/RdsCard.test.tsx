@@ -25,7 +25,12 @@ let clusters: AwsRdsCluster[] = []
 
 vi.mock('../../queries/cloudRds', () => ({
   useAwsRds: () => ({ isPending: false, error: null, data: instances }),
-  useAwsRdsAction: () => ({ mutate, isError: false, error: null }),
+  useAwsRdsAction: () => ({
+    mutate,
+    reset: vi.fn(),
+    isError: false,
+    error: null,
+  }),
   useAwsRdsCreate: () => ({
     mutate: vi.fn(),
     isPending: false,
@@ -114,6 +119,24 @@ describe('RdsCard', () => {
     expect(
       screen.queryByRole('button', { name: 'services.rds.start' }),
     ).toBeNull()
+  })
+
+  it('stops an instance only after confirming', async () => {
+    instances = [base]
+    render(<RdsCard id="acct" canCreate={false} />)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'services.rds.stop' }),
+    )
+    expect(mutate).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen
+        .getAllByRole('button', { name: 'services.rds.stop' })
+        .at(-1) as HTMLElement,
+    )
+    expect(mutate).toHaveBeenCalledWith(
+      { rid: 'db1', action: 'stop' },
+      expect.anything(),
+    )
   })
 
   it('offers only adopt for an unmanaged instance', async () => {

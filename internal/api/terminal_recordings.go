@@ -162,24 +162,60 @@ func (rt *Router) handleListTerminalRecordings(w http.ResponseWriter, r *http.Re
 	if !rt.terminalRecordingReady(w) {
 		return
 	}
-	allowed, _, err := rt.callerAppAccess(r, AbilityRoot)
+	visible, err := rt.terminalRecordingVisibility(r)
 	if err != nil {
 		rt.internalError(w, "api: app access check failed", err)
 		return
 	}
-	// Filtered before the query, so recordings the caller cannot see do not use up the limit.
-	apps, err := rt.terminalRecording.Store().ListTerminalRecordingApps(r.Context())
-	if err != nil {
-		rt.internalError(w, "api: list terminal recording apps failed", err)
-		return
+	// Page until the limit is filled, so rows of apps the caller cannot reach do not hide their own.
+	var out []store.TerminalRecording
+	for offset := 0; len(out) < terminalRecordingListLimit; offset += terminalRecordingListLimit {
+		rows, err := rt.terminalRecording.Store().ListTerminalRecordings(r.Context(), terminalRecordingListLimit, offset)
+		if err != nil {
+			rt.internalError(w, "api: list terminal recordings failed", err)
+			return
+		}
+		full := len(rows) == terminalRecordingListLimit
+		out = append(out, slices.DeleteFunc(rows, func(row store.TerminalRecording) bool { return !visible(row) })...)
+		if !full {
+			break
+		}
 	}
-	apps = slices.DeleteFunc(apps, func(app string) bool { return !allowed(app) })
-	rows, err := rt.terminalRecording.Store().ListTerminalRecordings(r.Context(), apps, terminalRecordingListLimit)
+	rt.writeTerminalRecordings(w, r, out[:min(len(out), terminalRecordingListLimit)])
+}
+
+// terminalRecordingVisibility limits the server wide routes to the apps the caller may reach. A restricted
+// caller sees only the current incarnation of an existing app: a name alone cannot prove who owned a
+// deleted or recreated one.
+func (rt *Router) terminalRecordingVisibility(r *http.Request) (func(store.TerminalRecording) bool, error) {
+	allowed, filtered, err := rt.callerAppAccess(r, AbilityRoot)
 	if err != nil {
-		rt.internalError(w, "api: list terminal recordings failed", err)
-		return
+		return nil, err
 	}
-	rt.writeTerminalRecordings(w, r, rows)
+	type current struct {
+		exists      bool
+		incarnation string
+	}
+	apps := map[string]current{}
+	return func(row store.TerminalRecording) bool {
+		if !filtered {
+			return true
+		}
+		if !allowed(row.AppName) {
+			return false
+		}
+		app, seen := apps[row.AppName]
+		if !seen {
+			svc, err := rt.apps.GetDesiredService(r.Context(), row.AppName)
+			if err == nil {
+				app = current{exists: true, incarnation: svc.Incarnation}
+			} else if !errors.Is(err, store.ErrServiceNotFound) {
+				return false
+			}
+			apps[row.AppName] = app
+		}
+		return app.exists && app.incarnation == row.Incarnation
+	}, nil
 }
 
 // handleGetTerminalRecording returns one recording with the output chunks after the given sequence.
@@ -241,14 +277,13 @@ func (rt *Router) handleDeleteTerminalRecording(w http.ResponseWriter, r *http.R
 	}
 	id := r.PathValue("id")
 	setAuditDetail(w, map[string]string{"recording": id})
-	allowed, _, err := rt.callerAppAccess(r, AbilityRoot)
+	visible, err := rt.terminalRecordingVisibility(r)
 	if err != nil {
 		rt.internalError(w, "api: app access check failed", err)
 		return
 	}
-	// Checked by name only, so recordings of a deleted app can still be removed.
 	row, err := rt.terminalRecording.Store().GetTerminalRecording(r.Context(), id)
-	if err == nil && !allowed(row.AppName) {
+	if err == nil && !visible(row) {
 		err = store.ErrTerminalRecordingNotFound
 	}
 	if err == nil {

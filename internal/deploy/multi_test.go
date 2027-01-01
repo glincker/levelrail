@@ -946,3 +946,32 @@ func TestDeploySpec_TrackServiceAlwaysFinishes(t *testing.T) {
 		})
 	}
 }
+
+func TestDeploySpec_AfterSaveRunsPerService(t *testing.T) {
+	svcStore := &fakeServiceStore{}
+	p := New(&fakeBuilder{result: &build.Result{Tag: "irrelevant:sha"}}, svcStore, WithAppStore(newFakeAppStore()))
+	var saves []int
+	outcomes, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName: "myapp", Services: multiServices(), SourceDir: "/src", CommitSHA: "abc123", ImageRepoBase: "levelrail/myapp",
+		AfterSave: func(_ context.Context, name string) error {
+			if _, saved := svcStore.savedByName[name]; !saved {
+				t.Errorf("hook ran before %q was saved", name)
+			}
+			saves = append(saves, svcStore.saveCalls)
+			if name == "myapp-web" {
+				return errors.New("hook failed")
+			}
+			return nil
+		},
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The first hook ran while only its own service was saved.
+	if !slices.Equal(saves, []int{1, 2}) {
+		t.Errorf("saves at each hook = %v, want [1 2]", saves)
+	}
+	if len(outcomes) != 2 || outcomes[0].Err == nil || outcomes[1].Err != nil {
+		t.Errorf("outcomes = %+v, want only the first service failed", outcomes)
+	}
+}

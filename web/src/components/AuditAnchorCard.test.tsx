@@ -6,6 +6,8 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuditAnchorCard } from './AuditAnchorCard'
 import auditEn from '../locales/en/auditLog.json'
+import commonEn from '../locales/en/common.json'
+import { unreadableFile } from '../test/badFiles'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
@@ -17,7 +19,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['auditLog'],
   defaultNS: 'auditLog',
-  resources: { en: { auditLog: auditEn } },
+  resources: { en: { auditLog: auditEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -118,6 +120,19 @@ describe('AuditAnchorCard', () => {
     Object.defineProperty(big, 'size', { value: 9 << 20 })
     fireEvent.change(input, { target: { files: [big] } })
     expect(await screen.findByRole('alert')).toHaveTextContent('larger than')
+  })
+
+  it('says so when the picked file cannot be read', async () => {
+    mockStatus(200, base)
+    renderCard()
+    const input = await screen.findByLabelText('Check a saved file')
+    fireEvent.change(input, {
+      target: { files: [unreadableFile('gone.jsonl')] },
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'gone.jsonl could not be read.',
+    )
+    expect(screen.queryByRole('button', { name: /^Check heads/ })).toBeNull()
   })
 
   it.each([403, 404])('hides the card on %i', async (code) => {

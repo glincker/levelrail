@@ -35,6 +35,7 @@ type domainWAFResource struct {
 	RateLimitEnabled bool   `json:"rate_limit_enabled"`
 	RateLimitRPS     int    `json:"rate_limit_rps"`
 	RateLimitBurst   int    `json:"rate_limit_burst"`
+	ExcludedRuleIDs  []int  `json:"excluded_rule_ids"`
 }
 
 func toDomainWAFResource(domain string, row store.DomainWAF) domainWAFResource {
@@ -49,6 +50,7 @@ func toDomainWAFResource(domain string, row store.DomainWAF) domainWAFResource {
 		RateLimitEnabled: row.RateLimitRPS > 0,
 		RateLimitRPS:     row.RateLimitRPS,
 		RateLimitBurst:   row.RateLimitBurst,
+		ExcludedRuleIDs:  append([]int{}, row.ExcludedRuleIDs...),
 	}
 }
 
@@ -63,6 +65,8 @@ type setDomainWAFRequest struct {
 	WAFMode        string `json:"waf_mode,omitempty"`
 	RateLimitRPS   int    `json:"rate_limit_rps"`
 	RateLimitBurst int    `json:"rate_limit_burst"`
+	// ExcludedRuleIDs replaces the excluded rules; omitted keeps the saved ones.
+	ExcludedRuleIDs *[]int `json:"excluded_rule_ids,omitempty"`
 }
 
 // handleGetDomainWAF handles GET /api/v1/apps/{name}/domains/{domain}/waf:
@@ -112,9 +116,31 @@ func (rt *Router) handleSetDomainWAF(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var excluded []int
+	exclusions, canExclude := rt.domainWAF.(domainWAFExclusionStore)
+	if req.ExcludedRuleIDs != nil {
+		ids, err := cleanWAFRuleIDs(*req.ExcludedRuleIDs)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if !canExclude {
+			writeError(w, http.StatusNotImplemented, "rule exclusions are not available")
+			return
+		}
+		excluded = ids
+	}
+
 	if err := rt.domainWAF.SetDomainWAF(r.Context(), domain, req.WAFEnabled, req.WAFMode, req.RateLimitRPS, req.RateLimitBurst); err != nil {
 		rt.internalError(w, "api: set domain waf failed", err, slog.String("domain", domain))
 		return
+	}
+
+	if req.ExcludedRuleIDs != nil {
+		if err := exclusions.SetDomainWAFExclusions(r.Context(), domain, excluded); err != nil {
+			rt.internalError(w, "api: set domain waf exclusions failed", err, slog.String("domain", domain))
+			return
+		}
 	}
 
 	rt.applyAccessChange(r.Context(), domain)

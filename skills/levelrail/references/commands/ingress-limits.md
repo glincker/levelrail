@@ -9,7 +9,7 @@ Subcommands: clear, set, show, upload-hint
 ```
 Usage:
   levelrail-cli ingress-limits show APP [flags]
-  levelrail-cli ingress-limits set APP --max-body SIZE [flags]
+  levelrail-cli ingress-limits set APP [--max-body SIZE] [--protocol h2c] [--max-in-flight N] [flags]
   levelrail-cli ingress-limits clear APP [flags]
   levelrail-cli ingress-limits upload-hint APP [flags]
 

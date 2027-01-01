@@ -7,8 +7,9 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Metrics a policy can target.
@@ -68,6 +69,8 @@ type Policy struct {
 	MaxStepDown           int `json:"max_step_down"`
 	// Schedules raise the minimum while a window is open; MinReplicas stays the base.
 	Schedules []Schedule `json:"schedules,omitempty"`
+	// SchedulesUnreadable marks a listed policy whose stored schedules could not be decoded.
+	SchedulesUnreadable bool `json:"-"`
 }
 
 // Normalize fills unset fields with their defaults. Hysteresis cannot be
@@ -203,15 +206,9 @@ func FlapThresholdFromEnv(lookup func(string) string) int {
 func OSEnv(key string) string { return os.Getenv(key) }
 
 func envInt(lookup func(string) string, key string, def int) int {
-	if n, err := strconv.Atoi(lookup(key)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(lookup(key), def)
 }
 
 func envDuration(lookup func(string) string, key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(lookup(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(lookup(key), def)
 }

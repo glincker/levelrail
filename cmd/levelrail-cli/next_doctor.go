@@ -67,15 +67,6 @@ Flags:
 `, prog, nextDoctorMinVersionEnv, nextDoctorMinMajorDefault, nextDoctorLargeMBEnv, nextDoctorLargeMBDefault)
 }
 
-func envIntDefault(lookupEnv func(string) (string, bool), key string, def int) int {
-	if v, ok := lookupEnv(key); ok {
-		if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n > 0 {
-			return n
-		}
-	}
-	return def
-}
-
 func runNext(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, nextDoctorUsage(prog))
@@ -97,8 +88,8 @@ func runNextDoctor(prog string, args []string, stdout, stderr io.Writer, lookupE
 	flags := flag.NewFlagSet(prog+" next doctor", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	var jsonOut bool
-	minMajor := flags.Int("min-major", envIntDefault(lookupEnv, nextDoctorMinVersionEnv, nextDoctorMinMajorDefault), "oldest supported Next.js major")
-	largeMB := flags.Int("large-mb", envIntDefault(lookupEnv, nextDoctorLargeMBEnv, nextDoctorLargeMBDefault), "upload folder size that counts as large")
+	minMajor := flags.Int("min-major", envInt(lookupEnv, nextDoctorMinVersionEnv, nextDoctorMinMajorDefault), "oldest supported Next.js major")
+	largeMB := flags.Int("large-mb", envInt(lookupEnv, nextDoctorLargeMBEnv, nextDoctorLargeMBDefault), "upload folder size that counts as large")
 	flags.BoolVar(&jsonOut, "json", false, "print the report as JSON")
 	flags.Usage = func() { _, _ = fmt.Fprint(stderr, nextDoctorUsage(prog)) }
 	// Flags may follow the directory, so split them out first.

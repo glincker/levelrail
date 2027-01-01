@@ -20,6 +20,7 @@
     "failedCalls": "失敗した関数呼び出し",
     "buildQueue": "ビルドキューの変更",
     "runHistory": "自動処理の実行履歴",
+    "teamActivity": "チームのアクティビティと終了したサイレンス",
     "usedLinks": "使用済みのサインインリンク"
   }
 }

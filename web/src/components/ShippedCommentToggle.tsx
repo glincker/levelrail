@@ -2,27 +2,18 @@ import { LoadError } from '@/components/LoadError'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Switch } from '@/components/ui/switch'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { ApiError, readErrorMessage } from '@/lib/apiError'
+import { ApiError } from '@/lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
-async function request(appName: string, enabled?: boolean) {
-  const res = await fetch(
+const request = (appName: string, enabled?: boolean) =>
+  apiRequest<{ enabled: boolean }>(
     `/api/v1/apps/${encodeURIComponent(appName)}/shipped-comments`,
-    enabled === undefined
-      ? undefined
-      : {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ enabled }),
-        },
+    {
+      method: enabled === undefined ? undefined : 'PUT',
+      body: enabled === undefined ? undefined : { enabled },
+      fallbackMessage: 'shipped comments failed',
+    },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `shipped comments failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as { enabled: boolean }
-}
 
 export function ShippedCommentToggle({ appName }: { appName: string }) {
   const t = useUntypedNamespaceT('shippedComments')

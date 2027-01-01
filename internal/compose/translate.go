@@ -103,12 +103,16 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			return nil, nil, fmt.Errorf("service %q: ipv4_address cannot be combined with more than one replica", key)
 		}
 		d.Replicas = replicas
-		main, published, err := splitPorts(svc.Ports, svc.PublishedTCP)
+		ports, err := servicePorts(svc)
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
-		d.Port = main
-		d.PublishedPorts = published
+		d.Port = ports.main
+		d.PublishedPorts = ports.published
+		if ports.hostPort != 0 {
+			d.HostPort = &ports.hostPort
+		}
+		d.BindAddress = ports.bind
 		if domain := f.Domains[key]; domain != "" {
 			d.Domains = []string{domain}
 		}
@@ -146,7 +150,7 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			d.Volumes = append(d.Volumes, sv)
 		}
 
-		health, warning, err := resolveServiceHealth(key, svc.Healthcheck, svc.PlatformProbe, main)
+		health, warning, err := resolveServiceHealth(key, svc.Healthcheck, svc.PlatformProbe, ports.main)
 		if err != nil {
 			return nil, nil, err
 		}

@@ -330,7 +330,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		}
 		soakUnmet := bulkSoakOverridden(req, gateSoak)
 		if needsApproval {
-			snapshot, err := promoteEnvSnapshot(src, dst, req.IncludeEnv)
+			snapshot, err := rt.promoteEnvSnapshot(r.Context(), src, dst, req.IncludeEnv)
 			if err != nil {
 				rt.internalError(w, "api: bulk promote: snapshot env failed", err, slog.String("source", src.Name))
 				return
@@ -425,7 +425,11 @@ func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteReques
 	}
 	target := dst
 	if req.IncludeEnv {
-		applyPromoteEnv(&target, src, buildPromoteDiff(src, dst))
+		d := buildPromoteDiff(src, dst)
+		applyPromoteEnv(&target, src, d)
+		if err := rt.protectPromotedEnv(ctx, src.Name, dst.Name, d.EnvAdded, nil); err != nil {
+			return store.DesiredService{}, err
+		}
 	}
 	updated, err := rt.promoteImage(ctx, target, image)
 	if err != nil {

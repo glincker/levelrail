@@ -82,7 +82,11 @@
     "sleep": "Dormir quando ocioso",
     "startAfter": "Iniciar depois de",
     "identity": "Identidade de carga de trabalho",
-    "devices": "Dispositivos"
+    "devices": "Dispositivos",
+    "startCommand": "Comando de inicialização",
+    "publishedPorts": "Portas publicadas",
+    "dnsNames": "Nomes DNS internos",
+    "processUser": "Usuário do processo"
   },
   "chips": {
     "on": "Ativado",

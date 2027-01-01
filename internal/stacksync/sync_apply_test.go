@@ -106,6 +106,24 @@ func TestStackSyncApplyFailureCoded(t *testing.T) {
 	}
 }
 
+func TestStackSyncApplyPanicStoresFailedState(t *testing.T) {
+	src, head := fixtureRepo(t, map[string]string{"a.yaml": "x: 1"}, nil)
+	rec := syncRec("")
+	rec.Config.Apply = true
+	s, ms, ev := applySyncer(t, src, rec, &applies{})
+	s.Apply = func(context.Context, store.StackSyncRecord, []File, string) (ApplyOutcome, error) {
+		panic("boom")
+	}
+	tick(t, s, ms)
+	st := tick(t, s, ms)
+	if st.Code != iac.CodeSyncApplyFailed || st.Detail == "" || st.NotifiedSHA != head || st.AppliedSHA != "" {
+		t.Fatalf("panicked apply = %+v", st)
+	}
+	if len(ev.got) != 2 || ev.got[0] != EventPending || ev.got[1] != EventFailed {
+		t.Fatalf("events = %v, want one pending then one failed", ev.got)
+	}
+}
+
 func TestStackSyncDiskLowRefusesFetch(t *testing.T) {
 	for name, probe := range map[string]func(context.Context) (int64, error){
 		"low":   func(context.Context) (int64, error) { return 1 << 20, nil },

@@ -1,0 +1,13 @@
+{
+  "title": "Internal DNS names",
+  "tip": "Other apps can reach this one by these names on the private network. Beta.",
+  "empty": "No extra names.",
+  "name": "DNS name {{n}}",
+  "remove": "Remove name {{n}}",
+  "add": "Add name",
+  "save": "Save names",
+  "saving": "Saving",
+  "saved": "DNS names saved.",
+  "invalid": "Use lowercase letters, digits and hyphens, with dots between labels.",
+  "duplicate": "This name is already listed."
+}

@@ -839,7 +839,8 @@
     "checkDomain": "Check domain",
     "restoring": "{{count}} restoring",
     "failedCount": "{{count}} failed",
-    "allDone": "All done"
+    "allDone": "All done",
+    "runAgain": "Run again (restores every item as new copies)"
   },
   "readiness": {
     "title": "Could you recover today?",

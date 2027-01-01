@@ -78,6 +78,7 @@ func (f *File) ResolveEnvFiles(root, composeDir string) error {
 	for _, name := range names {
 		svc := f.Services[name]
 		env := Environment{}
+		literal := map[string]bool{}
 		for _, ref := range svc.EnvFiles {
 			vals, err := readEnvFile(root, composeDir, ref)
 			if err != nil {
@@ -85,11 +86,17 @@ func (f *File) ResolveEnvFiles(root, composeDir string) error {
 			}
 			for k, v := range vals {
 				env[k] = v
+				literal[k] = true
 			}
 		}
 		for k, v := range svc.Environment {
 			env[k] = v
+			delete(literal, k)
 		}
+		if f.literalEnv == nil {
+			f.literalEnv = map[string]map[string]bool{}
+		}
+		f.literalEnv[name] = literal
 		svc.Environment = env
 		svc.EnvFiles = nil
 		f.Services[name] = svc

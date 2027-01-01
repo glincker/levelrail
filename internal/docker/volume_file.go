@@ -23,7 +23,9 @@ func (c *Client) ReadVolumeFile(ctx context.Context, volumeName, relPath string)
 		return nil, fmt.Errorf("create reader for volume %q: %w", volumeName, err)
 	}
 	defer func() {
-		_, _ = c.cli.ContainerRemove(context.Background(), resp.ID, dockerclient.ContainerRemoveOptions{Force: true})
+		rmCtx, cancel := DetachedContext(ctx)
+		defer cancel()
+		_, _ = c.cli.ContainerRemove(rmCtx, resp.ID, dockerclient.ContainerRemoveOptions{Force: true})
 	}()
 	return c.readContainerFile(ctx, resp.ID, "/v/"+relPath)
 }

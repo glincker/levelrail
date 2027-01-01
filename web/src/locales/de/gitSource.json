@@ -1,5 +1,6 @@
 {
   "connect": {
+    "planFailed": "Die Änderungen konnten nicht geprüft werden",
     "title": "Git-Quelle verbinden",
     "intro": "Verknüpfen Sie ein Repository mit dieser App, ohne sie neu zu erstellen. Wählen Sie ein Repository eines Anbieters oder fügen Sie eine öffentliche URL ein, prüfen Sie den Build und verknüpfen Sie ihn dann oder deployen Sie sofort.",
     "planTitle": "Was sich ändert",
@@ -62,7 +63,8 @@
     "rowsMissingName_other": "In den Zeilen {{rows}} fehlt ein Dienstname.",
     "disconnectTitle": "Git-Quelle trennen?",
     "disconnectBody": "Der gespeicherte Token, das Webhook-Geheimnis und die Quelleinstellungen von {{app}} werden entfernt, und Pushes lösen kein Deployment mehr aus.",
-    "disconnectConfirm": "Quelle trennen"
+    "disconnectConfirm": "Quelle trennen",
+    "disconnectRemoveWebhook": "Auch den Webhook beim Git-Anbieter entfernen"
   },
   "triggers": {
     "push": {
@@ -385,7 +387,6 @@
     "payloadEmpty": "(leer)",
     "rejectedHint": "Die Signatur passt nicht, daher lief nichts. Rotieren Sie oben das Webhook-Secret und tragen Sie das neue beim Git-Anbieter ein.",
     "fixAtProvider": "Dort öffnen",
-    "showMore": "Ältere anzeigen",
     "testHint": "Zum Testen oder erneuten Senden die Webhook-Einstellungen des Anbieters öffnen. Bei einer GitHub-App-Verbindung stehen die Zustellungen auf GitHub unter Advanced in den Einstellungen der GitHub App.",
     "outcome": {
       "started": "Deployment gestartet",
@@ -410,7 +411,8 @@
     "stripLabel": "Letzte Ergebnisse, älteste zuerst",
     "stripSummary": "Fehlgeschlagen: {{failed}} von {{total}}, älteste zuerst",
     "stripOk": "Erfolgreich, {{time}}",
-    "stripFailed": "Fehlgeschlagen, {{time}}"
+    "stripFailed": "Fehlgeschlagen, {{time}}",
+    "loadOlder": "Ältere laden"
   },
   "testGate": {
     "action": "Tests vor Deployments ausführen",

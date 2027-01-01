@@ -72,6 +72,7 @@ describe('ServerAddressDetails on a NAS', () => {
     expect(screen.queryByText(/belong to the NAS/)).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalledWith(
       '/api/v1/system/proxy-integration',
+      expect.anything(),
     )
   })
 })

@@ -20,6 +20,7 @@
     "failedCalls": "失败的函数调用",
     "buildQueue": "构建队列变更",
     "runHistory": "自动化运行历史",
+    "teamActivity": "团队动态和已结束的静默",
     "usedLinks": "已使用的登录链接"
   }
 }

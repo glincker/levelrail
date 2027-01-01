@@ -104,7 +104,7 @@ func runDeviceLogin(prog, apiURLFlag, profileFlag, clientNameFlag, access string
 	if !printToken {
 		shown.Token = ""
 	}
-	if err := renderResult(stdout, of.Format, of.Query, shown, func() {
+	return renderOrFail(stdout, stderr, of, shown, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintln(stdout, "device login approved")
 		printDashboardAddress(stdout, apiURL, granted.Token)
@@ -112,11 +112,7 @@ func runDeviceLogin(prog, apiURLFlag, profileFlag, clientNameFlag, access string
 		if printToken {
 			_, _ = fmt.Fprintf(stdout, "token value (shown once, not recoverable again): %s\n", granted.Token)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // linkIsOnServer reports whether link is a web page on the host at apiURL, never downgraded from https.

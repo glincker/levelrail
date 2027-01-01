@@ -15,5 +15,8 @@
     "reboot": "El servidor se reinició",
     "restart": "Levelrail estuvo caído",
     "uplink": "La conexión a internet estuvo caída"
-  }
+  },
+  "restart": "Reiniciar",
+  "restartApp": "Reiniciar {{name}}",
+  "appsUnknown": "No se pudo leer la lista de aplicaciones, así que no se sabe si todas volvieron."
 }

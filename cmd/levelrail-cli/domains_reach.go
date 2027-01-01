@@ -79,11 +79,7 @@ func runDomainsReach(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintf(stdout, "plan: %s\n%s\n", change.Plan, state)
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, show); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, show)
 }
 
 // runDomainsReachPorts serves the two server-wide verbs, which take no domain.
@@ -115,11 +111,7 @@ func runDomainsReachPorts(prog, verb string, args []string, stdout, stderr io.Wr
 		}
 		result, show = fwd, func() { printForwarding(stdout, fwd) }
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, show); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, show)
 }
 
 func printReachCheck(out io.Writer, c apiclient.ReachCheck) {

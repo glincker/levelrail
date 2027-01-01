@@ -21,13 +21,7 @@ import {
 } from '../queries/stuck'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
-
-function formatDuration(seconds: number): string {
-  if (seconds < 90) return `${Math.max(seconds, 0)}s`
-  const minutes = Math.round(seconds / 60)
-  if (minutes < 120) return `${minutes}m`
-  return `${Math.round(minutes / 60)}h`
-}
+import { formatShortSeconds } from '@/lib/format'
 
 // Server labels with a translation; others (crash fixes) show as sent.
 const ACTION_KEYS: Record<string, string> = {
@@ -87,7 +81,7 @@ export function StuckPanel({
         <span className="font-medium">{t('stuck.title')}</span>
         <Badge variant={data.stuck ? 'destructive' : 'warning'}>
           {t('stuck.notReadyFor', {
-            duration: formatDuration(data.not_ready_seconds),
+            duration: formatShortSeconds(data.not_ready_seconds, 'compact'),
           })}
         </Badge>
       </Button>

@@ -279,7 +279,9 @@
     "source": "Iniciado por",
     "duration": "Duración",
     "error": "Error",
-    "openLogs": "Abrir registros del despliegue"
+    "openLogs": "Abrir registros del despliegue",
+    "copyImage": "Copiar imagen",
+    "copyCommit": "Copiar SHA del commit"
   },
   "dashboard": {
     "title": "Métricas",
@@ -628,7 +630,8 @@
     "tooltip": "Nota: {{text}} ({{author}}, {{time}})",
     "byline": "{{author}}, {{time}}",
     "delete": "Eliminar",
-    "deleteNote": "Eliminar nota: {{text}}"
+    "deleteNote": "Eliminar nota: {{text}}",
+    "deleted": "Nota eliminada"
   },
   "levelChips": {
     "filter": "Filtrar por nivel de registro",

@@ -6,10 +6,10 @@ import (
 	"time"
 )
 
-// Caps on self-reported interface lists.
+// Caps on self-reported interface lists. A list at its cap may be truncated.
 const (
-	maxInterfaces = 32
-	maxAddresses  = 16
+	MaxInterfaces = 32
+	MaxAddresses  = 16
 )
 
 // Boot times outside these bounds are noise or hostile, so they read as unknown.
@@ -38,7 +38,7 @@ func (n NetBoot) Sanitized(now time.Time) *NetBoot {
 		out.BootUnixSeconds = n.BootUnixSeconds
 	}
 	for _, i := range n.Interfaces {
-		if len(out.Interfaces) == maxInterfaces {
+		if len(out.Interfaces) == MaxInterfaces {
 			break
 		}
 		name := CleanOSText(i.Name)
@@ -56,7 +56,7 @@ func (n NetBoot) Sanitized(now time.Time) *NetBoot {
 func cleanAddresses(raw []string) []string {
 	var out []string
 	for _, s := range raw {
-		if len(out) == maxAddresses {
+		if len(out) == MaxAddresses {
 			break
 		}
 		ip, err := netip.ParseAddr(s)

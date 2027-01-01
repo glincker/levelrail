@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -32,11 +33,17 @@ func (c *routerBranchCloner) Run(ctx context.Context, b store.DatabaseBranch, en
 	if !ok {
 		return fmt.Errorf("api: branch clone: store has no branch support")
 	}
+	// Read before any data lands, so a failure never cleans up a database that replaced this one.
+	d, err := c.rt.databases.GetDesiredDatabase(ctx, b.DatabaseName)
+	if err != nil {
+		merr := dbbranch.Move(context.WithoutCancel(ctx), cs, b.ID, b.State, dbbranch.StateFailed, "the branch database could not be read, nothing was copied", time.Now().UTC().Format(time.RFC3339))
+		return errors.Join(fmt.Errorf("api: branch clone: load database: %w", err), merr)
+	}
 	w := &dbbranch.Cloner{
 		Store: cs, Dumper: c.dumper, Restorer: c.restorer,
 		WaitReady: c.rt.waitDatabaseReady,
 		Teardown:  c.rt.TeardownBranchDatabase,
-		Cleanup:   c.rt.CleanupFailedBranchDatabase,
+		Cleanup:   c.rt.branchInstanceCleanup(d.InstanceID),
 		Container: databaseContainerName,
 		Timeout: func(ctx context.Context) time.Duration {
 			return c.rt.runtimeSettings.Duration(ctx, runtimesettings.KeyBranchesCloneTimeout)
@@ -104,11 +111,35 @@ func (rt *Router) SweepInFlightBranches(ctx context.Context) {
 			continue
 		}
 		if masked {
-			if err := rt.CleanupFailedBranchDatabase(ctx, b.DatabaseName); err != nil {
+			if err := rt.cleanupSweptBranch(ctx, b); err != nil {
 				rt.logger.Warn("api: branch sweep: remove masked copy failed", slog.String("branch", b.DatabaseName), slog.String("error", err.Error()))
 			}
 		}
 	}
+}
+
+// cleanupSweptBranch removes a swept copy only while its row is still failed. The instance is read
+// first, so a reset that lands after the row check is refused under the name lock.
+func (rt *Router) cleanupSweptBranch(ctx context.Context, b store.DatabaseBranch) error {
+	d, err := rt.databases.GetDesiredDatabase(ctx, b.DatabaseName)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("load database: %w", err)
+	}
+	bs, ok := rt.databases.(branchAPIStore)
+	if !ok {
+		return errors.New("store has no branch support")
+	}
+	cur, err := bs.GetDatabaseBranch(ctx, b.DatabaseName)
+	if err != nil {
+		return fmt.Errorf("load branch: %w", err)
+	}
+	if cur.ID != b.ID || cur.State != dbbranch.StateFailed {
+		return nil
+	}
+	return rt.cleanupBranchInstance(ctx, b.DatabaseName, d.InstanceID)
 }
 
 // waitDatabaseReady polls the database reconciler's conditions until Ready; the context bounds the wait.

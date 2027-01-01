@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { WrenchGlassIcon } from '@thesvg/ui-react'
@@ -16,21 +15,9 @@ import { isEnforced } from '../../lib/domainEnforcement'
 import { elapsedSince, formatElapsed } from '../../lib/maintenanceElapsed'
 import { topicPollMs } from '@/lib/pollTier'
 import { formatDateTime } from '@/lib/formatDate'
+import { useNow } from '../../hooks/useNow'
 
 const TICK_MS = 30_000
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = setInterval(() => {
-      setNow(Date.now())
-    }, TICK_MS)
-    return () => {
-      clearInterval(id)
-    }
-  }, [])
-  return now
-}
 
 function DomainRow({
   app,
@@ -137,7 +124,7 @@ export function DomainMaintenanceBanner() {
     ...fleetMaintenanceQueryOptions(),
     enabled: active.length > 0,
   })
-  const now = useNow()
+  const now = useNow(TICK_MS)
   if (active.length === 0) return null
   return active.map((d) => (
     <DomainRow

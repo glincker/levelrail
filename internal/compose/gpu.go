@@ -30,8 +30,10 @@ type Deploy struct {
 	// Replicas maps onto the same store.DesiredService.Replicas /
 	// spec.Service.Replicas field a service's own top-level replicas:
 	// (app.yaml) already resolves through. Zero means unset.
-	Replicas    int `yaml:"replicas"`
-	unsupported []string
+	Replicas int `yaml:"replicas"`
+	// zeroReplicas records an explicit 0, which Replicas cannot tell from unset.
+	zeroReplicas bool
+	unsupported  []string
 }
 
 // deployAllowedKeys are the only deploy: subkeys this package reads.
@@ -54,7 +56,11 @@ func (d *Deploy) UnmarshalYAML(node *yaml.Node) error {
 		return nil
 	}
 	for i := 0; i+1 < len(node.Content); i += 2 {
-		if key := node.Content[i].Value; !deployAllowedKeys[key] {
+		key := node.Content[i].Value
+		if key == "replicas" && node.Content[i+1].Tag != "!!null" && d.Replicas == 0 {
+			d.zeroReplicas = true
+		}
+		if !deployAllowedKeys[key] {
 			d.unsupported = append(d.unsupported, key)
 		}
 	}
@@ -67,6 +73,9 @@ func (d *Deploy) UnmarshalYAML(node *yaml.Node) error {
 // SaveDesiredService resolves that to store.DefaultReplicas, the same
 // place a service's own top-level replicas: already gets resolved.
 func replicasFromDeploy(d *Deploy) (int, error) {
+	if d != nil && d.zeroReplicas {
+		return 0, errZeroReplicas("deploy.replicas")
+	}
 	if d == nil || d.Replicas == 0 {
 		return 0, nil
 	}
@@ -74,6 +83,11 @@ func replicasFromDeploy(d *Deploy) (int, error) {
 		return 0, fmt.Errorf("deploy.replicas: want a positive integer, got %d", d.Replicas)
 	}
 	return d.Replicas, nil
+}
+
+// errZeroReplicas refuses 0: an app service with no count runs the default, not nothing.
+func errZeroReplicas(key string) error {
+	return fmt.Errorf("%s: 0 (run no containers) is not supported, remove the service instead", key)
 }
 
 // replicasForService merges scale: into deploy.replicas. Compose refuses two
@@ -96,7 +110,7 @@ func replicasForService(svc Service, vars map[string]string) (int, error) {
 		return 0, errors.New("scale: want a positive integer")
 	}
 	if scale == 0 {
-		return replicas, nil
+		return 0, errZeroReplicas("scale")
 	}
 	if replicas != 0 && replicas != scale {
 		return 0, errors.New("scale and deploy.replicas disagree, keep one")

@@ -8,6 +8,7 @@ import { SignInSecurityCard } from '../../components/account/SignInSecurityCard'
 import { LinkedAccountsCard } from '../../components/account/LinkedAccountsCard'
 import { parseLinkSearch } from '../../queries/accountSelf'
 import { AccountSessionsCard } from '../../components/account/AccountSessionsCard'
+import { StaySignedInCard } from '../../components/account/StaySignedInCard'
 import { MyTokensCard } from '../../components/account/MyTokensCard'
 import { MyAccessCard } from '../../components/account/MyAccessCard'
 import { SecretLinksCard } from '../../components/account/SecretLinksCard'
@@ -98,6 +99,7 @@ function AccountSettingsPage() {
               })
             }}
           />
+          <StaySignedInCard />
           <div id="sessions" className="scroll-mt-24">
             <AccountSessionsCard />
           </div>

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -64,6 +65,7 @@ func (rt *Router) handleTriggerMySQLPITRRestore(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	defer lockAppName(req.RestoreAs)()
 	if !rt.createDesiredDatabase(w, r, databaseResource{Name: req.RestoreAs, Engine: db.Engine, Version: db.Version, ProjectID: db.ProjectID}) {
 		return
 	}
@@ -72,6 +74,7 @@ func (rt *Router) handleTriggerMySQLPITRRestore(w http.ResponseWriter, r *http.R
 	newContainer := databaseContainerName(req.RestoreAs)
 	newController := databaseControllerName(req.RestoreAs)
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled when this handler returns, which would abort the restore at once
+		defer safego.RecoverThen("mysql pitr restore", func() { rt.failPITRRestoreRun(name, historyID) })
 		if err := rt.mysqlPITRRestoreRunner.RunPITRCloneRestore(context.Background(), historyID, name, req.RestoreAs, req.BaseBackupID, db.Engine, sourceContainer, newContainer, newController, target); err != nil {
 			rt.logger.Error("api: pitr restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name), slog.String("new_database", req.RestoreAs))
 		}

@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune the gate.
@@ -117,11 +119,7 @@ func ConfigFromEnv() Config {
 }
 
 func envDuration(key string, def time.Duration) time.Duration {
-	d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(key)))
-	if err != nil || d <= 0 {
-		return def
-	}
-	return d
+	return envnum.DurationPos(strings.TrimSpace(os.Getenv(key)), def)
 }
 
 func (c Config) withDefaults() Config {

@@ -16,8 +16,9 @@ import (
 )
 
 type accessFake struct {
-	setUp bool
-	calls []string
+	setUp    bool
+	denyIDPs bool
+	calls    []string
 }
 
 // accessCloudflareFake serves two apps: app1 is managed with an allow policy for a and c, app2 is not.
@@ -41,6 +42,11 @@ func accessCloudflareFake(t *testing.T) *accessFake {
 			}
 			ok(`{"auth_domain":"team.cloudflareaccess.com"}`)
 		case p == base+"/identity_providers":
+			if f.denyIDPs {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = fmt.Fprint(w, `{"success":false,"errors":[{"code":10000,"message":"denied"}]}`)
+				return
+			}
 			ok(`[{"id":"idp1","name":"GitHub","type":"github"}]`)
 		case p == base+"/apps" && r.Method == http.MethodGet:
 			ok(`[{"id":"app1","name":"wiki.example.com managed-by: levelrail","domain":"wiki.example.com","type":"self_hosted","session_duration":"24h"},{"id":"app2","name":"legacy","domain":"old.example.com","type":"saas","session_duration":"12h"}]`)
@@ -325,5 +331,16 @@ func TestAccessCoversTakeoverShapes(t *testing.T) {
 	}
 	if !accessSessionLonger("", "720h") || accessSessionLonger("24h", "1h") || !accessSessionLonger("1h", "24h") {
 		t.Error("session comparison must fail closed on an unreadable current value")
+	}
+}
+
+func TestCloudflareAccessListReportsIDPError(t *testing.T) {
+	f := accessCloudflareFake(t)
+	f.denyIDPs = true
+	rt, _, tok := accessMember(t)
+	cloudflareHubLayer.reset()
+	rec := accessReq(rt, http.MethodGet, "/api/v1/cloudflare/access/apps", "", tok)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"cloudflare_idps":"forbidden"`) {
+		t.Fatalf("list = %d %s", rec.Code, rec.Body)
 	}
 }

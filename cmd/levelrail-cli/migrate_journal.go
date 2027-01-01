@@ -148,7 +148,7 @@ func originOf(raw string) string {
 }
 
 func journalMaxBytes(lookupEnv func(string) (string, bool)) int64 {
-	return int64(envIntDefault(lookupEnv, journalMaxBytesEnv, journalMaxBytesDflt))
+	return int64(envInt(lookupEnv, journalMaxBytesEnv, journalMaxBytesDflt))
 }
 
 func defaultJournalPath(prog, source string, now time.Time) (string, error) {

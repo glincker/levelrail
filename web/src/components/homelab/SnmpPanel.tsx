@@ -82,7 +82,11 @@ function SetupDialog({
         {field('secret', 'password')}
         {v3 ? field('priv_secret', 'password') : null}
         <ModalFooter>
-          <Button type="submit" size="sm" disabled={!form.secret}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={!form.secret || save.isPending}
+          >
             {t('save')}
           </Button>
         </ModalFooter>

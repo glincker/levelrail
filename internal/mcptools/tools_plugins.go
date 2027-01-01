@@ -18,7 +18,7 @@ type pluginNameInput struct {
 func registerPluginTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_plugins",
-		Description: "Installed plugins: publisher, version, abilities, state, health, signature, fix. Needs root token and plugins feature.",
+		Description: "Plugins with state, health and signature. Needs root token and plugins feature.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.Plugin, error) {
 		plugins, err := client.ListPlugins(ctx)
 		if err != nil {
@@ -29,7 +29,7 @@ func registerPluginTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_marketplace_plugins",
-		Description: "Marketplace plugins: publisher, version, abilities, digest, key trust, state. Needs root token and plugins feature.",
+		Description: "Marketplace plugins with abilities, digest, key trust, state. Needs root token.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.MarketplaceEntry, error) {
 		cat, err := client.MarketplaceCatalog(ctx)
 		if err != nil {
@@ -40,7 +40,7 @@ func registerPluginTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_plugin",
-		Description: "One installed plugin: manifest, abilities requested and approved, outbound hosts, health, verification, last error, panels.",
+		Description: "One installed plugin: manifest, abilities, outbound hosts, health, verification, last error, panels.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pluginNameInput) (*mcp.CallToolResult, apiclient.Plugin, error) {
 		p, err := client.GetPlugin(ctx, in.Name)
 		if err != nil {

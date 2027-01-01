@@ -1,9 +1,8 @@
 // Fetchers for /api/v1/deploy-policies (internal/api/deploy_policy.go).
 
 import { queryOptions, useMutation } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { methodSignal } from '../lib/apiRequest'
+import { methodRequest } from '@/lib/apiRequest'
 
 export type PolicyScope = 'org' | 'project' | 'environment'
 export type PolicyMode = 'off' | 'warn' | 'enforce'
@@ -93,28 +92,6 @@ export const deployPolicyKeys = {
 
 const BASE = '/api/v1/deploy-policies'
 
-async function request<T>(
-  method: string,
-  path: string,
-  body?: unknown,
-  signal?: AbortSignal,
-): Promise<T> {
-  const res = await fetch(path, {
-    method,
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(method, signal),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${method} ${path} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 const scopePath = (scope: PolicyScope, id: string) =>
   `${BASE}/${scope}/${encodeURIComponent(id)}`
 
@@ -122,7 +99,7 @@ export function deployPoliciesQueryOptions() {
   return queryOptions({
     queryKey: deployPolicyKeys.list(),
     queryFn: ({ signal }) =>
-      request<DeployPolicy[]>('GET', BASE, undefined, signal),
+      methodRequest<DeployPolicy[]>('GET', BASE, undefined, signal),
     retry: false,
   })
 }
@@ -130,7 +107,7 @@ export function deployPoliciesQueryOptions() {
 export function useSaveDeployPolicy() {
   return useApiMutation({
     fn: (v: { scope: PolicyScope; id: string; rules: PolicyRules }) =>
-      request<DeployPolicy>('PUT', scopePath(v.scope, v.id), {
+      methodRequest<DeployPolicy>('PUT', scopePath(v.scope, v.id), {
         rules: v.rules,
       }),
     invalidate: [deployPolicyKeys.all],
@@ -140,7 +117,7 @@ export function useSaveDeployPolicy() {
 export function useClearDeployPolicy() {
   return useApiMutation({
     fn: (v: { scope: PolicyScope; id: string }) =>
-      request<DeployPolicy>('DELETE', scopePath(v.scope, v.id)),
+      methodRequest<DeployPolicy>('DELETE', scopePath(v.scope, v.id)),
     invalidate: [deployPolicyKeys.all],
   })
 }
@@ -149,6 +126,6 @@ export function useCheckDeployPolicy() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (req: PolicyCheckRequest) =>
-      request<PolicyCheckResult>('POST', `${BASE}/check`, req),
+      methodRequest<PolicyCheckResult>('POST', `${BASE}/check`, req),
   })
 }

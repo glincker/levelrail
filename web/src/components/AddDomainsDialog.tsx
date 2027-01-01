@@ -1,5 +1,5 @@
 import { LoadError } from '@/components/LoadError'
-import { Suspense, lazy, useMemo, useState } from 'react'
+import { useEffect, Suspense, lazy, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -257,11 +257,13 @@ function AddDomainsBody({
   claimedBy,
   initialApp,
   onClose,
+  onDirtyChange,
 }: {
   apps: AddDomainsApp[]
   claimedBy: ReadonlyMap<string, string>
   initialApp?: string
   onClose: () => void
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const { t } = useTranslation('domains')
   const queryClient = useQueryClient()
@@ -287,6 +289,13 @@ function AddDomainsBody({
   } = form
   const appName = watch('app')
   const text = watch('domains')
+  const dirty = text !== '' && !outcomes
+  useEffect(() => {
+    onDirtyChange(dirty)
+    return () => {
+      onDirtyChange(false)
+    }
+  }, [dirty, onDirtyChange])
   const edit = useEditAppDomains(appName)
   const analysis = useMemo(
     () => analyzeDomainList(text, claimedBy),
@@ -484,6 +493,10 @@ function AddDomainsBody({
           {t('page.addDialog.domains')}
         </FieldLabel>
         <Textarea
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="url"
           id="add-domains-list"
           className="min-h-28 font-mono"
           placeholder={t('page.addDialog.domainsPlaceholder')}
@@ -587,11 +600,13 @@ function AddDomainsModes({
   claimedBy,
   initialApp,
   onClose,
+  onDirtyChange,
 }: {
   apps: AddDomainsApp[]
   claimedBy: ReadonlyMap<string, string>
   initialApp?: string
   onClose: () => void
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const [mode, setMode] = useState<AddMode>(
     apps.length === 0 && !initialApp ? 'proxy' : 'app',
@@ -630,6 +645,7 @@ function AddDomainsModes({
           claimedBy={claimedBy}
           initialApp={initialApp}
           onClose={onClose}
+          onDirtyChange={onDirtyChange}
         />
       )}
     </>
@@ -649,11 +665,19 @@ export function AddDomainsDialog({
   claimedBy: ReadonlyMap<string, string>
   initialApp?: string
 }) {
+  const [dirty, setDirty] = useState(false)
   return (
-    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      focusBody
+      keepOpenOnOutsidePress={dirty}
+    >
       <div className="grid gap-4">
         {open ? (
           <AddDomainsModes
+            onDirtyChange={setDirty}
             apps={apps}
             claimedBy={claimedBy}
             initialApp={initialApp}

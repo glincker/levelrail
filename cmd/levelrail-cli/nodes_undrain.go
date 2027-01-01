@@ -88,11 +88,7 @@ func runNodesUndrain(prog string, args []string, stdout, stderr io.Writer, looku
 		return fail(fmt.Errorf("plan undrain of node %q: %w", id, err))
 	}
 	render := func(human func()) int {
-		if err := renderResult(stdout, of.Format, of.Query, plan, human); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return renderOrFail(stdout, stderr, of, plan, human)
 	}
 	if dryRun {
 		return render(func() {

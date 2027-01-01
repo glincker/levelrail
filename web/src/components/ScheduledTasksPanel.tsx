@@ -21,6 +21,7 @@ import {
 import { nextRunDisplay } from '../lib/nextRun'
 import { cronWords } from '../lib/cronWords'
 import { jobErrorMessage } from '../lib/jobAccess'
+import { ExportCsvButton } from './export/ExportCsvButton'
 import { HistoryKeptCard } from './HistoryKeptCard'
 import { JobDialog } from './JobDialog'
 import { JobCreatedNotice } from './JobDialogExtras'
@@ -336,6 +337,25 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
           <div className="flex flex-wrap items-center gap-2">
             {tasks.length > 0 ? (
               <>
+                <ExportCsvButton
+                  filename={`${appName}-scheduled-tasks.csv`}
+                  rows={() => [
+                    [
+                      t('columns.job'),
+                      t('columns.schedule'),
+                      t('columns.enabled'),
+                      t('columns.lastRun'),
+                    ],
+                    ...tasks.map((task) => [
+                      task.name || t('unnamed'),
+                      task.schedule,
+                      String(task.enabled),
+                      task.last_run_status
+                        ? t(`status.${task.last_run_status}`)
+                        : '',
+                    ]),
+                  ]}
+                />
                 <Button
                   type="button"
                   variant="outline"

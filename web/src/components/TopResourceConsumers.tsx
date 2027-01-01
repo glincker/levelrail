@@ -6,7 +6,7 @@ import { Link } from '@tanstack/react-router'
 import { ChartColumnGlassIcon } from '@thesvg/ui-react'
 import type { AppListEntry } from '../types/appDetail'
 import type { AppResourceUsage } from '../types/appResourceUsage'
-import { useAppResourceUsage } from '../queries/appResourceUsage'
+import { useResourceUsageWithDatabases } from '../queries/appResourceUsage'
 import { formatBytes } from '../lib/format'
 import { ApiError } from '../lib/apiError'
 import { LoadError } from './LoadError'
@@ -77,7 +77,8 @@ function formatValue(
 export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
   const { t } = useTranslation('panelCopy')
   const [rankBy, setRankBy] = useState<RankMetric>('cpu_percent')
-  const { data, isPending, isError, error, refetch } = useAppResourceUsage()
+  const { data, isPending, isError, error, refetch } =
+    useResourceUsageWithDatabases()
 
   if (
     isError &&
@@ -99,7 +100,11 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
 
   const appsByName = new Map(apps.map((a) => [a.name, a]))
   const ranked = [...data]
-    .filter((u) => valueOf(u, rankBy) > 0 || appsByName.has(u.name))
+    .filter(
+      (u) =>
+        valueOf(u, rankBy) > 0 ||
+        (u.kind !== 'database' && appsByName.has(u.name)),
+    )
     .sort((a, b) => valueOf(b, rankBy) - valueOf(a, rankBy))
     .slice(0, ROW_CAP)
 
@@ -117,11 +122,12 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
           />
           {t('top.title')}
         </CardTitle>
-        <div className="flex gap-1">
+        <div role="group" aria-label={t('top.title')} className="flex gap-1">
           {RANK_OPTIONS.map((opt) => (
             <Button
               key={opt.key}
               size="sm"
+              aria-pressed={rankBy === opt.key}
               variant={rankBy === opt.key ? 'secondary' : 'ghost'}
               onClick={() => setRankBy(opt.key)}
               className="h-6 px-2 text-xs"
@@ -133,18 +139,27 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
       </CardHeader>
       <CardContent className="divide-y divide-border p-0">
         {ranked.map((usage) => {
-          const app = appsByName.get(usage.name)
+          const isDatabase = usage.kind === 'database'
+          const app = isDatabase ? undefined : appsByName.get(usage.name)
           return (
             <div
-              key={usage.name}
+              key={`${usage.kind ?? 'app'}:${usage.name}`}
               className="flex items-center gap-3 px-4 py-2.5 text-sm"
             >
               <TruncatedText
                 as={Link}
-                tagProps={{ to: '/apps/$name', params: { name: usage.name } }}
+                tagProps={{
+                  to: isDatabase ? '/databases/$name' : '/apps/$name',
+                  params: { name: usage.name },
+                }}
                 text={usage.name}
                 className="flex-1 font-medium text-foreground hover:underline"
               />
+              {isDatabase ? (
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {t('top.database')}
+                </span>
+              ) : null}
               <span className="shrink-0 font-mono text-xs text-muted-foreground">
                 {formatValue(usage, rankBy, t)}
               </span>

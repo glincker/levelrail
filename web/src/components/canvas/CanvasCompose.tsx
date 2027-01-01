@@ -19,6 +19,7 @@ import {
   useRunComposePreview,
 } from '../../queries/composePreviewRun'
 import { projectTopologyKeys } from '../../queries/projectTopology'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { cn } from '@/lib/utils'
 import type { ComposePreview } from '../../types/compose'
 
@@ -56,9 +57,11 @@ export function CanvasComposeDialog({
   const [fileError, setFileError] = useState<string | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const run = useRunComposePreview()
+  const picker = useTextFilePick()
 
   const readFile = async (file: File | undefined) => {
     if (!file) return
+    picker.setError(null)
     if (!YAML_FILE.test(file.name)) {
       setFileError(t('compose.fileType'))
       return
@@ -70,7 +73,8 @@ export function CanvasComposeDialog({
       return
     }
     setFileError(null)
-    setYaml(await file.text())
+    const text = await picker.read(file, MAX_COMPOSE_BYTES)
+    if (text !== null) setYaml(text)
   }
 
   const onDrop = (e: DragEvent) => {
@@ -175,9 +179,9 @@ export function CanvasComposeDialog({
               {t('compose.dropHint')}
             </span>
           </div>
-          {fileError ? (
+          {(fileError ?? picker.error) ? (
             <p role="alert" className="text-xs text-destructive">
-              {fileError}
+              {fileError ?? picker.error}
             </p>
           ) : null}
         </Field>

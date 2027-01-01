@@ -347,7 +347,14 @@
     "cleared": "Устранено",
     "lasted": "Длилось {{time}}",
     "silencedBy": "Отключил {{who}}",
-    "sendFailed": "Сообщение не доставлено: {{error}}"
+    "sendFailed": "Сообщение не доставлено: {{error}}",
+    "loadMore": "Загрузить ещё",
+    "csv": {
+      "title": "Название",
+      "opened": "Открыто",
+      "cleared": "Устранено",
+      "silencedBy": "Кем отключено"
+    }
   },
   "delivery": {
     "title": "Предупреждения сервера",

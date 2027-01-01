@@ -20,6 +20,7 @@ const noAutoscaleMessage = "no autoscale policy is set for this app"
 
 func appsAutoscaleUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s apps autoscale list [flags]                 every app with a policy
   %[1]s apps autoscale show <app-name> [flags]      show the policy, the replica count and the last decision
   %[1]s apps autoscale set <app-name> [flags]       create or change the policy
   %[1]s apps autoscale clear <app-name> [flags]     remove the policy; replicas stay where they are
@@ -47,7 +48,7 @@ edits are refused; clear the policy first to set replicas by hand.
 `, prog)
 }
 
-// runAppsAutoscale dispatches "apps autoscale show|set|clear|history".
+// runAppsAutoscale dispatches "apps autoscale list|show|set|clear|history".
 func runAppsAutoscale(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appsAutoscaleUsage(prog))
@@ -57,6 +58,8 @@ func runAppsAutoscale(prog string, args []string, stdout, stderr io.Writer, look
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsAutoscaleUsage(prog))
 		return exitOK
+	case "list":
+		return runAppsAutoscaleList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "show", "set", "clear", "history":
 		return runAppsAutoscaleVerb(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	}

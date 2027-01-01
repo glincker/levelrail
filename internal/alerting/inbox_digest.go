@@ -1,6 +1,7 @@
 package alerting
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -33,6 +34,11 @@ type DigestRunner struct {
 // FormatDigest renders items as a short plain-text summary, or "" when there is nothing to say.
 // base is the public dashboard URL; empty leaves the link out.
 func FormatDigest(items []InboxItem, base string) string {
+	return formatDigest(items, base, "")
+}
+
+// formatDigest takes "+" as more when the counts are only a lower bound.
+func formatDigest(items []InboxItem, base, more string) string {
 	if len(items) == 0 {
 		return ""
 	}
@@ -51,7 +57,7 @@ func FormatDigest(items []InboxItem, base string) string {
 		}
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "Daily alert digest: %d events (%d critical, %d warning, %d info), %d unread.", len(items), crit, warn, info, unread)
+	fmt.Fprintf(&b, "Daily alert digest: %d%s events (%d critical, %d warning, %d info), %d unread.", len(items), more, crit, warn, info, unread)
 	shown := items
 	if len(shown) > 10 {
 		shown = shown[:10]
@@ -64,7 +70,7 @@ func FormatDigest(items []InboxItem, base string) string {
 		fmt.Fprintf(&b, "\n- %s UTC %s %s %s", it.At.UTC().Format("15:04"), it.Severity, it.Event, strings.TrimSpace(it.RuleName+" "+target))
 	}
 	if len(items) > len(shown) {
-		fmt.Fprintf(&b, "\n...and %d more in the inbox.", len(items)-len(shown))
+		fmt.Fprintf(&b, "\n...and %d%s more in the inbox.", len(items)-len(shown), more)
 	}
 	if base = strings.TrimRight(strings.TrimSpace(base), "/"); base != "" {
 		b.WriteString("\nOpen: " + base + "/inbox")
@@ -96,6 +102,15 @@ func (r *DigestRunner) RunOnce(ctx context.Context) (int, error) {
 			r.log().Error("alerting: digest list failed", slog.String("principal", p.Principal), slog.String("error", err.Error()))
 			continue
 		}
+		rows := 0
+		for _, it := range items {
+			rows += 1 + it.Repeats
+		}
+		// A full page whose oldest row is still in the window may have left events out.
+		more := ""
+		if rows >= inboxMaxLimit && now.Sub(items[len(items)-1].Oldest.At) <= digestWindow {
+			more = "+"
+		}
 		recent := items[:0]
 		for _, it := range items {
 			if now.Sub(it.At) <= digestWindow {
@@ -106,7 +121,7 @@ func (r *DigestRunner) RunOnce(ctx context.Context) (int, error) {
 		if r.DashboardURL != nil {
 			base = r.DashboardURL(ctx)
 		}
-		if text := FormatDigest(recent, base); text != "" {
+		if text := formatDigest(recent, base, more); text != "" {
 			ch, err := r.DB.GetNotificationChannel(ctx, p.DigestChannelID)
 			if err != nil {
 				r.log().Error("alerting: digest channel missing", slog.String("principal", p.Principal), slog.String("error", err.Error()))
@@ -146,9 +161,4 @@ func (r *DigestRunner) Run(ctx context.Context, interval time.Duration) error {
 	}
 }
 
-func (r *DigestRunner) log() *slog.Logger {
-	if r.Logger != nil {
-		return r.Logger
-	}
-	return slog.Default()
-}
+func (r *DigestRunner) log() *slog.Logger { return cmp.Or(r.Logger, slog.Default()) }

@@ -33,4 +33,29 @@ describe('ModelLogSearch', () => {
       )
     })
   })
+
+  it('searches the absolute window picked', async () => {
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(new Response('{"entries":null}')),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <AllI18n>
+        <QueryClientProvider client={new QueryClient()}>
+          <ModelLogSearch modelName="chat" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    fireEvent.change(screen.getByLabelText('From'), {
+      target: { value: '2026-09-01T10:00' },
+    })
+    fireEvent.change(screen.getByLabelText('To'), {
+      target: { value: '2026-09-01T11:00' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply range' }))
+    const from = encodeURIComponent(new Date('2026-09-01T10:00').toISOString())
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.at(-1)?.[0]).toContain(`from=${from}`)
+    })
+  })
 })

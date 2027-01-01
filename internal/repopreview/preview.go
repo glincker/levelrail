@@ -10,12 +10,12 @@ import (
 	"fmt"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/appwizard"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/repolayout"
 )
 
@@ -144,17 +144,11 @@ type cacheEntry struct {
 var publicHosts = map[string]bool{"github.com": true, "gitlab.com": true, "bitbucket.org": true, "codeberg.org": true}
 
 func envInt(name string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(name)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(os.Getenv(name), def)
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(name)); err == nil && d >= 0 {
-		return d
-	}
-	return def
+	return envnum.DurationNonNeg(os.Getenv(name), def)
 }
 
 // ParseTarget splits a repository URL into host, owner and repo. Credentials,

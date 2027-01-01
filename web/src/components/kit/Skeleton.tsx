@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
@@ -38,8 +39,13 @@ export function SkeletonTile({ className }: { className?: string }) {
 }
 
 export function SkeletonList({ rows = 3 }: { rows?: number }) {
+  const { t } = useTranslation('common')
   return (
-    <div role="status" aria-label="Loading" className="flex flex-col gap-3">
+    <div
+      role="status"
+      aria-label={t('loader.label', { defaultValue: 'Loading' })}
+      className="flex flex-col gap-3"
+    >
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}

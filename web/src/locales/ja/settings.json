@@ -1099,7 +1099,9 @@
       "confirmTitle": "{{name}} を復元しますか？",
       "confirmDescription": "スナップショットは、準備される前にもう一度検証されます。データベースが開く前に、次回の起動時に適用されます。",
       "consequenceKept": "現在のデータベースファイルは削除されず、その横に残されます。",
-      "consequenceRestart": "スナップショットの取得後に行われた変更は、復元されません。"
+      "consequenceRestart": "スナップショットの取得後に行われた変更は、復元されません。",
+      "restartTitle": "再起動して {{name}} を適用しますか?",
+      "restartBody": "コントロールプレーンを今すぐ再起動し、このスナップショットでデータベースを置き換えます。"
     },
     "guard": {
       "title": "再調整の保護",
@@ -1901,7 +1903,9 @@
         "network_and_browser_changed": "このセッションへのサインイン後にネットワークとブラウザーが変わりました。"
       },
       "showAll": "{{total}} 件のセッションをすべて表示",
-      "showFewer": "表示を減らす"
+      "showFewer": "表示を減らす",
+      "kept": "サインインを保持中",
+      "until": "{{date}}までサインイン"
     },
     "tokens": {
       "title": "自分の API トークン",
@@ -3807,7 +3811,12 @@
     "tenantId": "テナント ID",
     "errVaultName": "3 から 24 文字の英数字またはハイフンでキー コンテナー名を入力してください。",
     "errAzureCreds": "テナント ID、クライアント ID、クライアント シークレットを入力してください (ID にコロンや空白は使えません)。",
-    "azureHint": "認証情報は書き込み専用です。保存済みの値を維持するには 3 つとも空欄にしてください。参照の形式:"
+    "azureHint": "認証情報は書き込み専用です。保存済みの値を維持するには 3 つとも空欄にしてください。参照の形式:",
+    "projectId": "プロジェクト ID",
+    "appId": "アプリ ID",
+    "gcpKey": "サービス アカウント キー (JSON)",
+    "errProjectId": "プロジェクト ID を入力してください。",
+    "errScalewayRegion": "fr-par のようなリージョンを入力してください。"
   },
   "secretBackend": {
     "warningsTitle": "接続に関する警告"
@@ -3994,6 +4003,7 @@
     "imported": "取り込みました。現在の写真になりました。",
     "paste": "貼り付け",
     "useGravatar": "自分の Gravatar を使う",
+    "gravatarNeedsHttps": "Gravatar には HTTPS が必要です。利用するには https でこのダッシュボードを開いてください。",
     "gravatarShort": "メールアドレスに紐づく画像を使います。",
     "gravatarStop": "Gravatar をオフにする",
     "gravatarTip": "Gravatar の仕組み",

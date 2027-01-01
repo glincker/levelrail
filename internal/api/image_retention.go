@@ -128,7 +128,7 @@ func (rt *Router) removalStillSafe(ctx context.Context, e imagelife.Entry) bool 
 		} else if !errors.Is(err, store.ErrServiceNotFound) {
 			return false
 		}
-		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, app)
+		attempts, err := store.AttemptHistory(ctx, rt.deployAttempts, app)
 		if err != nil {
 			return false
 		}

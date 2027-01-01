@@ -116,7 +116,7 @@ func TestParseMeminfo(t *testing.T) {
 		t.Fatalf("meminfo = %+v", m)
 	}
 	out := FormatFree(m)
-	if !strings.Contains(out, "mem") || !strings.Contains(out, "7.7GiB") || !strings.Contains(out, "swap") {
+	if !strings.Contains(out, "mem") || !strings.Contains(out, "7.7 GiB") || !strings.Contains(out, "swap") {
 		t.Fatalf("free = %q", out)
 	}
 	for _, bad := range []string{"", "MemFree: 1 kB\n", "MemTotal: x kB\nMemAvailable: 1 kB\n", "MemTotal: 10 kB\n"} {
@@ -175,12 +175,12 @@ func TestParseOSReleaseAndRSS(t *testing.T) {
 
 func TestFormatDFAndService(t *testing.T) {
 	out := FormatDF([]DiskUsage{{Label: "root", Path: "/", Total: 100 << 30, Used: 40 << 30, Avail: 60 << 30}})
-	if !strings.Contains(out, "40%") || !strings.Contains(out, "100.0GiB") {
+	if !strings.Contains(out, "40%") || !strings.Contains(out, "100.0 GiB") {
 		t.Fatalf("df = %q", out)
 	}
 	start := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	svc := FormatService(ServiceInfo{Version: "v0.7.0", Started: start, Now: start.Add(90 * time.Minute), Goroutines: 42, RSS: 1 << 20, RSSKnown: true, Supervised: true})
-	for _, want := range []string{"v0.7.0", "2026-10-01T00:00:00Z", "1h 30m", "42", "1.0MiB", "detected"} {
+	for _, want := range []string{"v0.7.0", "2026-10-01T00:00:00Z", "1h 30m", "42", "1.0 MiB", "detected"} {
 		if !strings.Contains(svc, want) {
 			t.Errorf("service missing %q: %q", want, svc)
 		}

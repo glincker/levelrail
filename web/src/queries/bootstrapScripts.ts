@@ -1,7 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface BootstrapScript {
   id: string
@@ -20,25 +19,16 @@ export interface BootstrapLimits {
 const BASE = '/api/v1/bootstrap-scripts'
 const KEY = ['bootstrap-scripts'] as const
 
-async function call(url: string, what: string, init?: RequestInit) {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return res
-}
-
 export function bootstrapScriptsQueryOptions() {
   return queryOptions({
     queryKey: KEY,
     queryFn: async ({ signal }): Promise<BootstrapScript[]> => {
-      const res = await call(BASE, 'fetch bootstrap scripts', {
-        signal: readSignal(signal),
-      })
-      return ((await res.json()) as BootstrapScript[] | null) ?? []
+      return (
+        (await apiRequest<BootstrapScript[] | null>(BASE, {
+          signal,
+          fallbackMessage: 'fetch bootstrap scripts failed',
+        })) ?? []
+      )
     },
   })
 }
@@ -47,10 +37,10 @@ export function bootstrapLimitsQueryOptions() {
   return queryOptions({
     queryKey: [...KEY, 'limits'] as const,
     queryFn: async ({ signal }): Promise<BootstrapLimits> => {
-      const res = await call(`${BASE}/limits`, 'fetch bootstrap limits', {
-        signal: readSignal(signal),
+      return apiRequest<BootstrapLimits>(`${BASE}/limits`, {
+        signal,
+        fallbackMessage: 'fetch bootstrap limits failed',
       })
-      return (await res.json()) as BootstrapLimits
     },
   })
 }
@@ -58,8 +48,9 @@ export function bootstrapLimitsQueryOptions() {
 export async function fetchBootstrapScript(
   id: string,
 ): Promise<BootstrapScript> {
-  const res = await call(`${BASE}/${encodeURIComponent(id)}`, 'fetch script')
-  return (await res.json()) as BootstrapScript
+  return apiRequest<BootstrapScript>(`${BASE}/${encodeURIComponent(id)}`, {
+    fallbackMessage: 'fetch script failed',
+  })
 }
 
 export interface SaveScriptVars {
@@ -71,15 +62,11 @@ export interface SaveScriptVars {
 export function useSaveBootstrapScript() {
   return useApiMutation({
     fn: async ({ id, name, body }: SaveScriptVars) => {
-      await call(
-        id ? `${BASE}/${encodeURIComponent(id)}` : BASE,
-        'save script',
-        {
-          method: id ? 'PUT' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, body }),
-        },
-      )
+      await apiRequest(id ? `${BASE}/${encodeURIComponent(id)}` : BASE, {
+        method: id ? 'PUT' : 'POST',
+        body: { name, body },
+        fallbackMessage: 'save script failed',
+      })
     },
     invalidate: [KEY],
   })
@@ -88,8 +75,9 @@ export function useSaveBootstrapScript() {
 export function useDeleteBootstrapScript() {
   return useApiMutation({
     fn: async (id: string) => {
-      await call(`${BASE}/${encodeURIComponent(id)}`, 'delete script', {
+      await apiRequest(`${BASE}/${encodeURIComponent(id)}`, {
         method: 'DELETE',
+        fallbackMessage: 'delete script failed',
       })
     },
     invalidate: [KEY],

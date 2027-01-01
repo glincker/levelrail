@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -447,6 +448,11 @@ func (rt *Router) imagePushIgnoreReason(svc store.DesiredService, push registryP
 // files an approval for the digest, never deploys silently.
 func (rt *Router) runRegistryPush(r *http.Request, name string, push registryPush) {
 	ctx := r.Context()
+	defer safego.RecoverThen("registry push", func() {
+		if err := rt.imageAutoUpdates.RecordImageAutoUpdateCheck(context.Background(), name, "push failed: "+panicRunMessage, time.Now()); err != nil {
+			rt.logger.Warn("api: record registry push result failed", slog.String("name", name), slog.String("error", err.Error()))
+		}
+	})
 	outcome, status := rt.runRegistryPushOnce(r, name, &push)
 	if recErr := rt.imageAutoUpdates.RecordImageAutoUpdateCheck(ctx, name, outcome, time.Now()); recErr != nil {
 		rt.logger.Warn("api: record registry push result failed", slog.String("name", name), slog.String("error", recErr.Error()))

@@ -159,7 +159,7 @@ func printInterruptedPlan(out io.Writer, item apiclient.InterruptedItem, way api
 	_, _ = fmt.Fprintln(out, sanitizeServerText(item.Summary))
 	_, _ = fmt.Fprintf(out, "  do    %s\n", sanitizeServerText(way.Text))
 	if way.Action == "put_back" {
-		_, _ = fmt.Fprintf(out, "  from  %s, copied %s\n", sanitizeServerText(item.CopyVolume), dashIfEmpty(sanitizeServerText(item.CopyTakenAt)))
+		_, _ = fmt.Fprintf(out, "  from  %s, copied %s\n", sanitizeServerText(item.CopyVolume), orDash(sanitizeServerText(item.CopyTakenAt)))
 	}
 	if way.Risk != "" {
 		_, _ = fmt.Fprintf(out, "  RISK  %s\n", sanitizeServerText(way.Risk))

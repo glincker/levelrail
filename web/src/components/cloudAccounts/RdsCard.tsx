@@ -153,6 +153,7 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
   const act = useAwsRdsClusterAction(id)
   const del = useAwsRdsClusterSnapshotDelete(id)
   const [dropping, setDropping] = useState<string | null>(null)
+  const [stopping, setStopping] = useState<string | null>(null)
   const list = clusters.data?.clusters ?? []
   const days = clusters.data?.max_stop_days ?? 0
   const loadError = clusters.error ?? snaps.error
@@ -191,6 +192,7 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
                     act.mutate({ cid: k.id, action: 'snapshot' })
                   }}
@@ -202,8 +204,10 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
-                    act.mutate({ cid: k.id, action: 'stop' })
+                    act.reset()
+                    setStopping(k.id)
                   }}
                 >
                   {t('services.rds.stop')}
@@ -213,6 +217,7 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
                     act.mutate({ cid: k.id, action: 'start' })
                   }}
@@ -247,6 +252,30 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
           </li>
         ))}
       </ul>
+      {stopping === null ? null : (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setStopping(null)
+          }}
+          title={t('services.rds.stopTitle', { name: stopping })}
+          description={t('services.rds.stopBody')}
+          confirmLabel={t('services.rds.stop')}
+          tone="destructive"
+          pending={act.isPending}
+          error={act.isError ? messageOf(act.error) : null}
+          onConfirm={() => {
+            act.mutate(
+              { cid: stopping, action: 'stop' },
+              {
+                onSuccess: () => {
+                  setStopping(null)
+                },
+              },
+            )
+          }}
+        />
+      )}
       {dropping === null ? null : (
         <ConfirmDialog
           open
@@ -281,6 +310,7 @@ export function RdsCard({
   const act = useAwsRdsAction(id)
   const connect = useAwsRdsConnect(id)
   const [creating, setCreating] = useState(false)
+  const [stopping, setStopping] = useState<string | null>(null)
   const run = (rid: string, action: AwsRdsAction) => {
     act.mutate({ rid, action })
   }
@@ -349,6 +379,7 @@ export function RdsCard({
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
                     run(i.id, 'snapshot')
                   }}
@@ -382,8 +413,10 @@ export function RdsCard({
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
-                    run(i.id, 'stop')
+                    act.reset()
+                    setStopping(i.id)
                   }}
                 >
                   {t('services.rds.stop')}
@@ -393,6 +426,7 @@ export function RdsCard({
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
                     run(i.id, 'start')
                   }}
@@ -405,6 +439,30 @@ export function RdsCard({
         ))}
       </ul>
       <ClusterSection id={id} />
+      {stopping === null ? null : (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setStopping(null)
+          }}
+          title={t('services.rds.stopTitle', { name: stopping })}
+          description={t('services.rds.stopBody')}
+          confirmLabel={t('services.rds.stop')}
+          tone="destructive"
+          pending={act.isPending}
+          error={act.isError ? messageOf(act.error) : null}
+          onConfirm={() => {
+            act.mutate(
+              { rid: stopping, action: 'stop' },
+              {
+                onSuccess: () => {
+                  setStopping(null)
+                },
+              },
+            )
+          }}
+        />
+      )}
     </div>
   )
 }

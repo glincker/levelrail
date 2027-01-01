@@ -856,7 +856,8 @@
     "checkDomain": "Domain prüfen",
     "restoring": "{{count}} wird wiederhergestellt",
     "failedCount": "{{count}} fehlgeschlagen",
-    "allDone": "Alles fertig"
+    "allDone": "Alles fertig",
+    "runAgain": "Erneut ausführen (stellt alle Elemente als neue Kopien wieder her)"
   },
   "readiness": {
     "title": "Können Sie heute wiederherstellen?",

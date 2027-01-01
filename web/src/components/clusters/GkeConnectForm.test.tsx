@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import clustersEn from '../../locales/en/clusters.json'
 import commonEn from '../../locales/en/common.json'
 import { ConnectClusterForm } from './ConnectClusterForm'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -72,6 +73,27 @@ afterEach(() => {
 })
 
 describe('GkeConnectForm', () => {
+  it('keeps the CA field and says why a file was not loaded', async () => {
+    const user = userEvent.setup()
+    renderForm()
+    await user.click(screen.getByRole('radio', { name: 'Google GKE' }))
+    await user.type(screen.getByLabelText('CA certificate'), 'PEM')
+    const input = screen.getByLabelText('CA certificate file')
+    for (const [file, message] of [
+      [oversizedFile('big.crt'), 'big.crt is too large to read here.'],
+      [unreadableFile('gone.crt'), 'gone.crt could not be read.'],
+    ] as const) {
+      fireEvent.change(input, { target: { files: [file] } })
+      await screen.findByText(message)
+      expect(screen.getByLabelText('CA certificate')).toHaveValue('PEM')
+    }
+    fireEvent.change(screen.getByLabelText('Service account key file'), {
+      target: { files: [unreadableFile('sa.json')] },
+    })
+    await screen.findByText('sa.json could not be read.')
+    expect(screen.getByLabelText('Service account key (JSON)')).toHaveValue('')
+  })
+
   it('validates the host and the key without showing the private key', async () => {
     const user = userEvent.setup()
     renderForm()

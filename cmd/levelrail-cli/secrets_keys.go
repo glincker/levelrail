@@ -40,11 +40,7 @@ func runSecretsKeyStatus(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get encryption keys: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, status, func() { printKeyStatusHuman(stdout, status) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, status, func() { printKeyStatusHuman(stdout, status) })
 }
 
 func runSecretsRotateDEK(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -106,11 +102,7 @@ func runSecretsKeyPolicy(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update key policy: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, status, func() { printKeyStatusHuman(stdout, status) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, status, func() { printKeyStatusHuman(stdout, status) })
 }
 
 func printKeyStatusHuman(out io.Writer, s apiclient.EncryptionKeysStatus) {

@@ -137,7 +137,9 @@
     "starting": "Wird gestartet...",
     "dumpNow": "Jetzt exportieren",
     "recent": "Letzte Archivierungsläufe",
-    "none": "Noch keine Archivierungsläufe."
+    "none": "Noch keine Archivierungsläufe.",
+    "showAll": "Alle anzeigen ({{n}})",
+    "showFewer": "Weniger anzeigen"
   },
   "archivePolicy": {
     "saved": "Log-Archivrichtlinie gespeichert.",

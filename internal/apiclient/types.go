@@ -275,6 +275,9 @@ type AppResource struct {
 	// image's own default CMD, response-only (declared through app.yaml's
 	// command: or a compose import, not settable here).
 	Command []string `json:"command,omitempty"`
+	// User and WorkingDir mirror internal/api's appResource; clear them with UpdateAppFields.
+	User       string `json:"user,omitempty"`
+	WorkingDir string `json:"working_dir,omitempty"`
 	// PullPolicy mirrors internal/api's appResource.PullPolicy: "always"
 	// forces a fresh image pull on every deploy, empty is the default
 	// pull-if-absent behavior. Response-only (declared through a compose
@@ -632,6 +635,8 @@ type DeployApprovalResource struct {
 	ComposePath      string   `json:"compose_path,omitempty"`
 	Profiles         []string `json:"profiles,omitzero"`
 	DeployedProfiles []string `json:"deployed_profiles,omitzero"`
+	// PortChoices is the port answers a held compose deploy would apply, one line each.
+	PortChoices []string `json:"port_choices,omitempty"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -1265,6 +1270,7 @@ type DomainWAFResource struct {
 	RateLimitEnabled bool   `json:"rate_limit_enabled"`
 	RateLimitRPS     int    `json:"rate_limit_rps"`
 	RateLimitBurst   int    `json:"rate_limit_burst"`
+	ExcludedRuleIDs  []int  `json:"excluded_rule_ids"`
 }
 
 // SetDomainWAFRequest mirrors internal/api's setDomainWAFRequest.
@@ -1275,6 +1281,8 @@ type SetDomainWAFRequest struct {
 	WAFMode        string `json:"waf_mode,omitempty"`
 	RateLimitRPS   int    `json:"rate_limit_rps"`
 	RateLimitBurst int    `json:"rate_limit_burst"`
+	// ExcludedRuleIDs replaces the excluded rules; nil keeps the saved ones.
+	ExcludedRuleIDs *[]int `json:"excluded_rule_ids,omitempty"`
 }
 
 // DomainAuthGateResource mirrors internal/api's domainAuthGateResource.
@@ -1956,6 +1964,8 @@ type SetVolumeBackupScheduleRequest struct {
 	Continuous *bool  `json:"continuous,omitempty"`
 	// Timezone left out keeps the current zone; empty is UTC.
 	Timezone *string `json:"timezone,omitempty"`
+	// KeepRetention stops a zero Retain being replaced by the server default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 // CloneRestoreResource mirrors internal/api's cloneRestoreResource
@@ -4758,6 +4768,7 @@ type MetricMarkerResource struct {
 // zero usage.
 type AppResourceUsageResource struct {
 	Name             string   `json:"name"`
+	Kind             string   `json:"kind,omitempty"`
 	CPUPercent       *float64 `json:"cpu_percent,omitempty"`
 	MemoryUsageBytes *float64 `json:"memory_usage_bytes,omitempty"`
 	MemoryLimitBytes *float64 `json:"memory_limit_bytes,omitempty"`
@@ -4859,7 +4870,7 @@ type AuditLogEntryResource struct {
 	Detail json.RawMessage `json:"detail,omitempty"`
 }
 
-// ListAuditLogOptions is ListAuditLog's and DownloadAuditLogCSV's shared
+// ListAuditLogOptions is ListAuditLog's and DownloadAuditLogCSVPage's shared
 // query input, mirroring GET /api/v1/audit-log's own ?limit/?before/
 // ?path/?method/?client_kind params (internal/api/audit.go). Zero values
 // omit the param, the same convention ListBackupsOptions establishes.
@@ -4867,6 +4878,7 @@ type ListAuditLogOptions struct {
 	Limit      int
 	Before     string
 	Path       string
+	PathUnder  string // the path and everything below it
 	Method     string
 	ClientKind string
 	Search     string // case-insensitive substring across actor, ability, method, path, remote addr

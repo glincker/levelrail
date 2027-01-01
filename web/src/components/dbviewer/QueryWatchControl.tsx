@@ -50,6 +50,10 @@ export function QueryWatchControl({
       setThreshold(String(watch.threshold))
     }
   }
+  const [submitted, setSubmitted] = useState(false)
+  const thresholdBad =
+    condition !== 'changes' &&
+    (threshold.trim() === '' || !Number.isFinite(Number(threshold)))
   const save = useWatchQuery(databaseName)
   const stop = useUnwatchQuery(databaseName)
   const Icon = watch?.state === 'firing' ? BellRingGlassIcon : BellGlassIcon
@@ -74,6 +78,8 @@ export function QueryWatchControl({
           className="basis-full space-y-2 px-2 pb-2"
           onSubmit={(e) => {
             e.preventDefault()
+            setSubmitted(true)
+            if (thresholdBad) return
             save.mutate(
               {
                 id: savedQueryId,
@@ -133,6 +139,7 @@ export function QueryWatchControl({
                   step="any"
                   className="mt-1 w-24"
                   value={threshold}
+                  aria-invalid={submitted && thresholdBad}
                   onChange={(e) => {
                     setEdited(true)
                     setThreshold(e.target.value)
@@ -141,6 +148,11 @@ export function QueryWatchControl({
               </label>
             )}
           </div>
+          {submitted && thresholdBad ? (
+            <p role="alert" className="text-xs text-destructive">
+              {t('viewer.console.watch.thresholdError')}
+            </p>
+          ) : null}
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={save.isPending}>
               {t('viewer.console.watch.save')}

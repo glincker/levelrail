@@ -33,6 +33,10 @@ func runMigrate(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	case "caprover":
 		hintImportApps(prog, args[0], stderr)
 		return runMigrateCaprover(prog, args[1:], stdout, stderr, lookupEnv)
+	case "cpanel":
+		return runMigrateCpanel(prog, args[1:], stdout, stderr)
+	case "hestia":
+		return runMigrateHestia(prog, args[1:], stdout, stderr)
 	case "verify":
 		return runMigrateVerify(prog, args[1:], stdout, stderr, lookupEnv)
 	case "server":
@@ -80,6 +84,8 @@ Usage:
   %[1]s migrate coolify --url URL --token TOKEN [flags]    migrate apps from a Coolify instance
   %[1]s migrate dokploy --url URL --token TOKEN [flags]    migrate apps from a Dokploy instance
   %[1]s migrate caprover --url URL --token TOKEN [flags]   migrate apps from a CapRover instance
+  %[1]s migrate cpanel <backup.tar.gz> [--json]              preview a cPanel account backup, changes nothing
+  %[1]s migrate hestia <backup.tar> [--json]                 preview a Hestia user backup, changes nothing
   %[1]s migrate verify <coolify|dokploy|caprover> --url URL --token TOKEN
                                                            parity report against the source before cutover (exit 1 on a blocking difference)
 
@@ -166,11 +172,7 @@ func runMigrationPipeline(ctx context.Context, report *migrationReport, f migrat
 	if f.jsonOut {
 		full := plain
 		full.Apps = append(append([]mappedApp(nil), plain.Apps...), composeApps...)
-		if err := writeJSONValue(stdout, full); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitNetwork
-		}
-		return exitOK
+		return printJSONOrFail(stdout, stderr, full)
 	}
 	printMigrationReportHuman(stdout, plain, prog, f.outDir)
 	printStagedServices(stdout, composeApps)

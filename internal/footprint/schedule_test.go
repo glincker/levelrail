@@ -34,3 +34,24 @@ func TestScheduleTicksWithoutParkedGoroutine(t *testing.T) {
 		t.Fatal("ticks continued after cancel")
 	}
 }
+
+func TestScheduleSurvivesPanickingTick(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var runs atomic.Int32
+	again := make(chan struct{})
+	ScheduleNow(ctx, "schedule-panic-test", 5*time.Millisecond, nil, func(context.Context) error {
+		switch runs.Add(1) {
+		case 1:
+			panic("boom")
+		case 2:
+			close(again)
+		}
+		return nil
+	})
+	select {
+	case <-again:
+	case <-time.After(5 * time.Second):
+		t.Fatal("loop stopped after a panic")
+	}
+}

@@ -19,6 +19,8 @@ func databasesUsersUsage(prog string) string {
   %[1]s databases users disable <database> <name> [flags]        block login and end sessions
   %[1]s databases users enable <database> <name> [flags]         allow login again
   %[1]s databases users delete <database> <name> [flags]         drop the user, ownership goes to the admin role
+  %[1]s databases users app-login-create <database> <name> [flags]   new database and owner login, password shown once
+  %[1]s databases users app-login-delete <database> <name> [flags]   drop an app login and its data (--confirm <name>)
 
 Run "%[1]s databases users <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -47,6 +49,10 @@ func runDatabasesUsers(prog string, args []string, stdout, stderr io.Writer, loo
 		return runDatabasesUsersLogin(prog, rest, stdout, stderr, lookupEnv, true)
 	case "delete":
 		return runDatabasesUsersDelete(prog, rest, stdout, stderr, lookupEnv)
+	case "app-login-create":
+		return runDatabasesAppLoginCreate(prog, rest, stdout, stderr, lookupEnv)
+	case "app-login-delete":
+		return runDatabasesAppLoginDelete(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown databases users subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, databasesUsersUsage(prog))
@@ -80,7 +86,7 @@ func printDatabaseUsers(out io.Writer, users []apiclient.DatabaseUser) {
 		if u.ValidUntil != "" {
 			until = u.ValidUntil
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\t%s\n", u.Name, u.Kind, dashIfEmpty(u.Preset), login, u.Connections, limit, until)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\t%s\n", u.Name, u.Kind, orDash(u.Preset), login, u.Connections, limit, until)
 	}
 	_ = tw.Flush()
 }
@@ -159,4 +165,37 @@ func runDatabasesUsersDelete(prog string, args []string, stdout, stderr io.Write
 	return c.result(map[string]any{"deleted": c.rest[1]}, func() {
 		_, _ = fmt.Fprintf(stdout, "user %q deleted\n", c.rest[1])
 	})
+}
+
+func runDatabasesAppLoginCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c, code, ok := parseDBAccess(prog, "databases users app-login-create", "databases users app-login-create <database> <name> [flags]", args, 2, "a database name and a login name", stdout, stderr, lookupEnv, nil)
+	if !ok {
+		return code
+	}
+	out, err := c.client.CreateAppLogin(context.Background(), c.rest[0], c.rest[1])
+	if err != nil {
+		return c.fail(fmt.Errorf("create app login %q on database %q: %w", c.rest[1], c.rest[0], err))
+	}
+	return c.result(out, func() {
+		_, _ = fmt.Fprintf(stdout, "app login created: %s\npassword (shown once, not stored): %s\n", out.Name, out.Password)
+	})
+}
+
+func runDatabasesAppLoginDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var confirm string
+	c, code, ok := parseDBAccess(prog, "databases users app-login-delete", "databases users app-login-delete <database> <name> [--confirm <name>] [flags]", args, 2, "a database name and a login name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.StringVar(&confirm, "confirm", "", "the login name again, to skip the prompt")
+	})
+	if !ok {
+		return code
+	}
+	database, login := c.rest[0], c.rest[1]
+	warning := fmt.Sprintf("This drops the app database %q on %q and all its data.", login, database)
+	if err := confirmTypedValue(login, confirm, warning, stdinSource, stderr); err != nil {
+		return c.fail(err)
+	}
+	if err := c.client.DeleteAppLogin(context.Background(), database, login, login); err != nil {
+		return c.fail(fmt.Errorf("delete app login %q on database %q: %w", login, database, err))
+	}
+	return c.result(map[string]any{"deleted": login}, func() { _, _ = fmt.Fprintf(stdout, "app login %q deleted\n", login) })
 }

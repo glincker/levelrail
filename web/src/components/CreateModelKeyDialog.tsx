@@ -170,12 +170,17 @@ export function CreateModelKeyDialog({
             <FieldLabel htmlFor="key-expires">
               {t('keyForm.expires')}
             </FieldLabel>
-            <div className="flex flex-wrap gap-1.5">
+            <div
+              role="group"
+              aria-label={t('keyForm.expires')}
+              className="flex flex-wrap gap-1.5"
+            >
               {EXPIRY_PRESETS.map((p) => (
                 <Button
                   key={p.id}
                   type="button"
                   size="xs"
+                  aria-pressed={form.expiresDays === p.days}
                   variant={form.expiresDays === p.days ? 'default' : 'outline'}
                   onClick={() => {
                     set('expiresDays', p.days)

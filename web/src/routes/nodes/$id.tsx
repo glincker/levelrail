@@ -25,6 +25,7 @@ import { NodeStatusCard } from '../../components/nodes/NodeStatusCard'
 import { NodeAgentCard } from '../../components/NodeAgentCard'
 import { NodePlatformCard } from '../../components/nodes/NodePlatformCard'
 import { NodeNeverConnectedAlert } from '../../components/NodeNeverConnected'
+import { NodeOfflineHelp } from '../../components/nodes/NodeOfflineHelp'
 import { NodeAlertStatusCard } from '../../components/NodeAlertStatusCard'
 import { HostIoCharts } from '../../components/nodes/HostIoCharts'
 import { KernelEvents } from '../../components/nodes/KernelEvents'
@@ -308,6 +309,7 @@ function RecordedNodePage() {
       </Card>
 
       <NodeNeverConnectedAlert node={node} />
+      <NodeOfflineHelp node={node} />
       <NodePlatformCard node={node} />
       <AssetRecordCard kind="server" id={id} />
       <NodeAlertStatusCard nodeId={id} />

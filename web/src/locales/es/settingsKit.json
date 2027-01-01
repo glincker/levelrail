@@ -82,7 +82,11 @@
     "sleep": "Suspender sin actividad",
     "startAfter": "Iniciar después de",
     "identity": "Identidad de carga de trabajo",
-    "devices": "Dispositivos"
+    "devices": "Dispositivos",
+    "startCommand": "Comando de inicio",
+    "publishedPorts": "Puertos publicados",
+    "dnsNames": "Nombres DNS internos",
+    "processUser": "Usuario del proceso"
   },
   "chips": {
     "on": "Activado",

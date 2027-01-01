@@ -404,7 +404,7 @@ func NewClient(baseURL, token string, extra ...apiclient.Option) *Client {
 			otherServerAt = baseURL
 		}
 	}
-	base := []apiclient.Option{apiclient.WithUserAgent(cliUserAgent()), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion)}
+	base := []apiclient.Option{apiclient.WithUserAgent(cliUserAgent()), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion), apiclient.WithReplayKeys(replayRouteKey, printReplayNotice)}
 	if dryRunRequested {
 		base = append(base, apiclient.WithDryRun())
 	}

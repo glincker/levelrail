@@ -268,7 +268,7 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	if sub == "list" {
 		if *jsonOut {
-			return mcpWriteJSON(stdout, stderr, names)
+			return printJSONOrFail(stdout, stderr, names)
 		}
 		_, _ = fmt.Fprintln(stdout, strings.Join(names, "\n"))
 		return exitOK
@@ -311,7 +311,7 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 		code = exitValidation
 	}
 	if *jsonOut {
-		if c := mcpWriteJSON(stdout, stderr, res); c != exitOK {
+		if c := printJSONOrFail(stdout, stderr, res); c != exitOK {
 			return c
 		}
 		return code

@@ -232,6 +232,8 @@ type InstallationInfo struct {
 	// to match github_app_installations.account_type's CHECK constraint.
 	AccountType string
 	SuspendedAt string
+	// Permissions is what the installation was granted.
+	Permissions map[string]string
 }
 
 type installationResponse struct {
@@ -244,7 +246,8 @@ type installationResponse struct {
 		Login string `json:"login"`
 		Type  string `json:"type"`
 	} `json:"account"`
-	SuspendedAt *string `json:"suspended_at"`
+	SuspendedAt *string           `json:"suspended_at"`
+	Permissions map[string]string `json:"permissions"`
 }
 
 // ErrInstallationNotFound wraps the API error GitHub returns for an
@@ -273,6 +276,7 @@ func (c *Client) GetInstallation(ctx context.Context, instanceURL, appJWT string
 		AppID:        resp.AppID,
 		AccountLogin: resp.Account.Login,
 		AccountType:  strings.ToLower(resp.Account.Type),
+		Permissions:  resp.Permissions,
 	}
 	if resp.SuspendedAt != nil {
 		info.SuspendedAt = *resp.SuspendedAt

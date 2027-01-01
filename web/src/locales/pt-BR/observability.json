@@ -118,7 +118,9 @@
     "source": "Disparado por",
     "duration": "Duração",
     "error": "Erro",
-    "openLogs": "Abrir logs do deploy"
+    "openLogs": "Abrir logs do deploy",
+    "copyImage": "Copiar imagem",
+    "copyCommit": "Copiar SHA do commit"
   },
   "dashboard": {
     "title": "Métricas",
@@ -632,7 +634,8 @@
     "tooltip": "Nota: {{text}} ({{author}}, {{time}})",
     "byline": "{{author}}, {{time}}",
     "delete": "Excluir",
-    "deleteNote": "Excluir nota: {{text}}"
+    "deleteNote": "Excluir nota: {{text}}",
+    "deleted": "Nota excluída"
   },
   "levelChips": {
     "filter": "Filtrar por nível de log",

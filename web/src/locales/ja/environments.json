@@ -30,7 +30,8 @@
     "protectedOff": "環境「{{name}}」の保護を解除しました。",
     "updateFailed": "環境を更新できませんでした。",
     "edit": "編集",
-    "delete": "削除"
+    "delete": "削除",
+    "appsLink": "{{name}} のアプリを表示 ({{count}})"
   },
   "form": {
     "createTitle": "環境を作成",
@@ -292,7 +293,9 @@
     "update": "スケジュールを更新",
     "remove": "スケジュールを削除",
     "empty": "スリープする対象はまだありません。",
-    "covers": "対象: {{names}}"
+    "covers": "対象: {{names}}",
+    "removeTitle": "稼働時間の設定を削除しますか？",
+    "removeConsequence": "ここのアプリとデータベースは、このスケジュールでの休止と再開を行わなくなります。"
   },
   "sharedSecrets": {
     "project": "このプロジェクト内のすべてのアプリで共有される暗号化値で、デプロイ時に毎回解決されます。保存後は値を表示できません。書き込み専用で読み戻しはしません。",

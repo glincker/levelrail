@@ -20,6 +20,7 @@
     "failedCalls": "Llamadas de función fallidas",
     "buildQueue": "Cambios en la cola de compilación",
     "runHistory": "Historial de ejecuciones automáticas",
+    "teamActivity": "Actividad del equipo y silencios finalizados",
     "usedLinks": "Enlaces de acceso usados"
   }
 }

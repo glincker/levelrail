@@ -423,7 +423,8 @@
     "actions": "Actions for {{name}}",
     "healthLabel": "{{name}} status: {{status}}",
     "healthPressure": "Under load",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Copy address of {{name}}"
   },
   "cordon": {
     "trigger": "Cordon",
@@ -452,7 +453,9 @@
     "blockedTitle": "\"{{name}}\" still runs workloads",
     "blockedDescription": "Drain the server first. These apps and databases are placed on it.",
     "blockedList": "Workloads on this server",
-    "drainFirst": "Drain first"
+    "drainFirst": "Drain first",
+    "forceWarning": "Spread cleanup is still pending on this node. Forcing drops those entries, so containers may be left behind on it.",
+    "forceConfirm": "Force delete"
   },
   "sshVerify": {
     "verifyButton": "Verify server",
@@ -1152,7 +1155,9 @@
         "draining": "Draining",
         "offline": "Offline"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} recent failure",
+    "recentFailed_other": "{{count}} recent failures"
   },
   "installAgent": {
     "title": "Run builds and apps on another machine",
@@ -1466,7 +1471,8 @@
       },
       "script": "First boot script",
       "scriptNone": "None",
-      "scriptHint": "A saved bootstrap script that runs once on the new server."
+      "scriptHint": "A saved bootstrap script that runs once on the new server.",
+      "scriptError": "Could not load saved scripts"
     },
     "ssh": {
       "title": "Connecting over SSH",
@@ -1627,5 +1633,11 @@
         "several": "This has several Host blocks, paste one."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "This node is offline",
+    "lastSeen": "Last seen {{time}}.",
+    "lastSeenUnknown": "No last seen time is recorded.",
+    "body": "Check that the server is on and can reach this control plane, then read the agent log. If the agent's identity is lost, get a new join command."
   }
 }

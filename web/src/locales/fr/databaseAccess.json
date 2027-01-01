@@ -36,7 +36,8 @@
     "preset": {
       "read_only": "Lecture seule",
       "read_write": "Lecture et écriture",
-      "owner": "Propriétaire de cette base de données"
+      "owner": "Propriétaire de cette base de données",
+      "app_database": "Propriétaire de sa propre base de données d'application"
     },
     "presetHint": {
       "read_only": "Peut lire toutes les tables. Les écritures sont refusées même si un outil essaie.",
@@ -70,7 +71,12 @@
     "disableConfirmTitle": "Désactiver {{name}} ?",
     "disableConsequence": "{{name}} ne pourra plus se connecter. Les applications connectées peuvent perdre l'accès.",
     "copyName": "Copier le nom d’utilisateur {{name}}",
-    "nameCopied": "Nom d’utilisateur copié"
+    "nameCopied": "Nom d’utilisateur copié",
+    "deleteData": "Supprimer aussi sa base de données et ses données",
+    "deleteDataBody": "La base de données et tout son contenu sont définitivement supprimés.",
+    "deleteDataType": "Saisissez {{name}} pour confirmer",
+    "deleteDataConfirm": "Supprimer l'utilisateur et les données",
+    "deleteDataToast": "{{name}} et sa base de données ont été supprimés."
   },
   "create": {
     "title": "Créer un utilisateur de base de données",

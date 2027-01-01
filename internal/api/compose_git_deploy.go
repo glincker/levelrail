@@ -44,10 +44,14 @@ func (rt *Router) deployComposeFromGitSource(ctx context.Context, name string, g
 		if order != nil {
 			hr.Before, hr.CommitAt = order.Before, order.CommitAt
 		}
-		if status, msg, ok := rt.enqueueGitPushDeploy(ctx, name, hr); ok {
-			return status, msg
+		status, msg, ok := rt.enqueueGitPushDeploy(ctx, name, hr)
+		if !ok {
+			status, msg = http.StatusInternalServerError, "internal error"
 		}
-		return http.StatusInternalServerError, "internal error"
+		if status >= http.StatusBadRequest {
+			rt.recordRefusedPush(ctx, name, commitLabel, msg)
+		}
+		return status, msg
 	}
 	if status, msg, refused := rt.refuseComposeReplay(ctx, name); refused {
 		return status, msg
@@ -418,18 +422,14 @@ func (rt *Router) refuseComposeReplay(ctx context.Context, name string) (int, st
 	return 0, "", false
 }
 
-// composeMemberFreeze holds a compose app deploy when any member is frozen. It fails
-// closed only for a compose app; a single-service app keeps its own freeze status.
+// composeMemberFreeze holds a compose app deploy when any member is frozen. Unreadable
+// members hold every app: without the list a frozen compose member cannot be ruled out.
 func (rt *Router) composeMemberFreeze(ctx context.Context, appID string, status deploy.FreezeStatus) deploy.FreezeStatus {
 	members, err := rt.composeMembers(ctx, appID)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return status
 	}
 	if err != nil {
-		if !rt.isComposeSource(ctx, appID) {
-			rt.logger.Warn("api: freeze: list app members failed", slog.String("name", appID), slog.String("error", err.Error()))
-			return status
-		}
 		rt.logger.Error("api: compose git source: list members for freeze failed", slog.String("name", appID), slog.String("error", err.Error()))
 		return deploy.FreezeStatus{Frozen: true, Reason: "freeze check unavailable"}
 	}
@@ -444,16 +444,6 @@ func (rt *Router) composeMemberFreeze(ctx context.Context, appID string, status 
 		}
 	}
 	return status
-}
-
-// isComposeSource reports whether name has a compose git source; an unreadable
-// source counts as compose, so an unclear case holds rather than skips a freeze.
-func (rt *Router) isComposeSource(ctx context.Context, name string) bool {
-	gs, err := rt.gitSources.GetGitSource(ctx, name)
-	if errors.Is(err, store.ErrGitSourceNotFound) {
-		return false
-	}
-	return err != nil || gs.ComposePath != ""
 }
 
 // cancelWaitingComposeAttempts cancels queued, held and approval-waiting deploys of a removed stack.

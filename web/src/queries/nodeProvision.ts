@@ -15,6 +15,7 @@ import type {
 } from '../types/nodeProvision'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
+import { CATALOG_STALE_MS } from '../lib/queryStale'
 
 export const nodeProviderKeys = {
   all: ['node-providers'] as const,
@@ -194,6 +195,7 @@ async function fetchNodeProviderRegions(
 export function useNodeProviderRegions(provider: string, enabled: boolean) {
   return useQuery({
     queryKey: nodeProviderKeys.regions(provider),
+    staleTime: CATALOG_STALE_MS,
     queryFn: ({ signal }) => fetchNodeProviderRegions(provider, signal),
     enabled: enabled && provider !== '',
   })
@@ -220,6 +222,7 @@ export function useNodeProviderSizes(
 ) {
   return useQuery({
     queryKey: nodeProviderKeys.sizes(provider, region),
+    staleTime: CATALOG_STALE_MS,
     queryFn: ({ signal }) => fetchNodeProviderSizes(provider, region, signal),
     enabled: enabled && provider !== '' && region !== '',
   })

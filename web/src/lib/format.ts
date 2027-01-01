@@ -112,3 +112,52 @@ export function formatDurationNs(nanoseconds?: number | null): string {
   const minutes = seconds / 60
   return `${minutes.toFixed(1)} min`
 }
+
+// Milliseconds as "850 ms" or "1.5 s"; with minutes, a minute or more reads "2 m 5 s".
+export function formatShortMs(
+  ms: number,
+  { minutes = false }: { minutes?: boolean } = {},
+): string {
+  if (ms < 1000) return `${Math.round(ms)} ms`
+  const s = ms / 1000
+  if (!minutes || s < 60) return `${s.toFixed(1)} s`
+  return `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`
+}
+
+// compact "5m" or "2h", pair "2m 5s", floor "3d" (whole units), spaced "5 min" or "1.5 h".
+export type ShortSecondsStyle = 'compact' | 'pair' | 'floor' | 'spaced'
+
+export function formatShortSeconds(
+  seconds: number,
+  style: ShortSecondsStyle,
+): string {
+  if (style === 'compact') {
+    if (seconds < 90) return `${Math.max(seconds, 0)}s`
+    const minutes = Math.round(seconds / 60)
+    if (minutes < 120) return `${minutes}m`
+    return `${Math.round(minutes / 60)}h`
+  }
+  if (style === 'pair') {
+    if (seconds < 60) return `${seconds}s`
+    const m = Math.floor(seconds / 60)
+    const s = seconds % 60
+    return s === 0 ? `${m}m` : `${m}m ${s}s`
+  }
+  if (style === 'floor') {
+    if (seconds >= 86_400) return `${Math.floor(seconds / 86_400)}d`
+    if (seconds >= 3_600) return `${Math.floor(seconds / 3_600)}h`
+    return `${Math.max(0, Math.floor(seconds / 60))}m`
+  }
+  if (seconds < 90) return `${seconds} s`
+  if (seconds < 5400) return `${Math.round(seconds / 60)} min`
+  return `${(seconds / 3600).toFixed(1)} h`
+}
+
+// A number grouped the way the app language writes it.
+export function formatCount(
+  value: number,
+  opts?: Intl.NumberFormatOptions,
+  locale: string = getActiveLocale(),
+): string {
+  return new Intl.NumberFormat(locale, opts).format(value)
+}

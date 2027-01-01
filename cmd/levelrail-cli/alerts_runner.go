@@ -22,6 +22,8 @@ type apiCmd struct {
 	run func(ctx context.Context, c *Client, pos []string) (data any, table func(io.Writer), err error)
 	// after, when set, writes notes to stderr once run succeeded.
 	after func(stderr io.Writer)
+	// failed, when set, reports that the printed result is a failed check.
+	failed func(data any) bool
 }
 
 func runAPICmd(prog string, cmd apiCmd, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -51,7 +53,11 @@ func runAPICmd(prog string, cmd apiCmd, args []string, stdout, stderr io.Writer,
 	if cmd.after != nil {
 		cmd.after(stderr)
 	}
-	return writeResult(stdout, stderr, of, data, func() { table(stdout) })
+	code = writeResult(stdout, stderr, of, data, func() { table(stdout) })
+	if code == exitOK && cmd.failed != nil && cmd.failed(data) {
+		return exitCheckFailed
+	}
+	return code
 }
 
 // stringList is a repeatable string flag.

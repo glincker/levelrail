@@ -99,7 +99,9 @@
     "empty": "Aucun volume en quarantaine.",
     "ready": "Prêt à être supprimé",
     "until": "Supprimable {{date}}",
-    "deleteOff": "La suppression automatique est désactivée"
+    "deleteOff": "La suppression automatique est désactivée",
+    "showAll": "Tout afficher ({{n}})",
+    "showFewer": "Afficher moins"
   },
   "policy": {
     "title": "Politique",

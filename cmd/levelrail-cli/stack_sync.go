@@ -68,13 +68,6 @@ func redactSyncInfo(in apiclient.StackSyncInfo) apiclient.StackSyncInfo {
 	return in
 }
 
-func syncOnOff(b bool) string {
-	if b {
-		return "on"
-	}
-	return "off"
-}
-
 func stackSyncStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c, code, ok := parseCLICall(prog, "stack sync status", stackCmdUsage(prog, "sync status", "<stack>", ""), args, stdout, stderr, lookupEnv, nil)
 	if !ok {
@@ -114,7 +107,7 @@ func printSyncConfig(w io.Writer, stack string, cfg apiclient.StackSyncConfig) {
 		_, _ = fmt.Fprintln(w, "  credential: set")
 	}
 	_, _ = fmt.Fprintf(w, "  interval: %ds  webhook only: %s\n  apply: %s  prune: %s  deploy: %s\n",
-		cfg.IntervalSeconds, syncOnOff(cfg.WebhookOnly), syncOnOff(cfg.Apply), syncOnOff(cfg.Prune), syncOnOff(cfg.Deploy))
+		cfg.IntervalSeconds, onOffWord(cfg.WebhookOnly), onOffWord(cfg.Apply), onOffWord(cfg.Prune), onOffWord(cfg.Deploy))
 }
 
 func printSyncStatus(w io.Writer, st apiclient.StackSyncStatus) {
@@ -191,8 +184,11 @@ Flags:
 		return c.invalid("prune and deploy need apply: a sync that does not apply never prunes or deploys")
 	}
 	ctx := context.Background()
-	// A failed read only loses the "changed" summary; the PUT reports real errors.
-	prev, _, _ := c.client.GetStackSync(ctx, pos[0])
+	// The PUT replaces the stored config, so never build it without the current one.
+	prev, _, err := c.client.GetStackSync(ctx, pos[0])
+	if err != nil {
+		return iacFail(c, err)
+	}
 	switch {
 	case *clearCred && given["credential-ref"]:
 		return c.invalid("--clear-credential and --credential-ref cannot be used together")

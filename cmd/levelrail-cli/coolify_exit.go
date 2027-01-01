@@ -57,11 +57,7 @@ func runCoolifyExit(ctx context.Context, prog string, f coolifyExitFlags, client
 
 func printCoolifyExit(stdout, stderr io.Writer, prog string, jsonOut bool, rep coolifyexit.Report) int {
 	if jsonOut {
-		if err := writeJSONValue(stdout, rep); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitNetwork
-		}
-		return exitOK
+		return printJSONOrFail(stdout, stderr, rep)
 	}
 	renderCoolifyExit(stdout, prog, rep)
 	return exitOK

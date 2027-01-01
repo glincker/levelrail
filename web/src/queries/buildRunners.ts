@@ -7,9 +7,10 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import type { BuildImageBloat } from './buildCenter'
 import { pollMs, topicPollMs } from '../lib/pollTier'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type RunnerKind = 'control_plane' | 'node'
 export type RunnerStatus =
@@ -96,24 +97,14 @@ export const buildRunnerKeys = {
   row: (id: string) => ['build-runners', 'row', id] as const,
 }
 
-async function json<T>(res: Response, what: string): Promise<T> {
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function buildRunnersOptions() {
   return queryOptions({
     queryKey: buildRunnerKeys.all,
     queryFn: async ({ signal }) =>
-      json<BuildRunnersView>(
-        await fetch('/api/v1/builds/runners', { signal }),
-        'fetch build runners',
-      ),
+      apiRequest<BuildRunnersView>('/api/v1/builds/runners', {
+        signal,
+        fallbackMessage: 'fetch build runners failed',
+      }),
     retry: false,
     refetchInterval: pollMs('active'),
   })
@@ -131,10 +122,10 @@ export function useAppBuildRunner(app: string) {
   return useQuery({
     queryKey: buildRunnerKeys.app(app),
     queryFn: async ({ signal }) =>
-      json<AppBuildRunner>(
-        await fetch(prefUrl(app), { signal }),
-        'fetch build runner preference',
-      ),
+      apiRequest<AppBuildRunner>(prefUrl(app), {
+        signal,
+        fallbackMessage: 'fetch build runner preference failed',
+      }),
     retry: false,
   })
 }
@@ -143,14 +134,11 @@ export function useSaveAppBuildRunner(app: string) {
   const queryClient = useQueryClient()
   return useMutation<AppBuildRunner, ApiError, AppBuildRunnerInput>({
     mutationFn: async (input) =>
-      json<AppBuildRunner>(
-        await fetch(prefUrl(app), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
-        }),
-        'save build runner preference',
-      ),
+      apiRequest<AppBuildRunner>(prefUrl(app), {
+        method: 'PUT',
+        body: input,
+        fallbackMessage: 'save build runner preference failed',
+      }),
     onSuccess: (view) => {
       queryClient.setQueryData(buildRunnerKeys.app(app), view)
     },
@@ -161,10 +149,10 @@ export function useClearAppBuildRunner(app: string) {
   const queryClient = useQueryClient()
   return useMutation<AppBuildRunner, ApiError, void>({
     mutationFn: async () =>
-      json<AppBuildRunner>(
-        await fetch(prefUrl(app), { method: 'DELETE' }),
-        'clear build runner preference',
-      ),
+      apiRequest<AppBuildRunner>(prefUrl(app), {
+        method: 'DELETE',
+        fallbackMessage: 'clear build runner preference failed',
+      }),
     onSuccess: (view) => {
       queryClient.setQueryData(buildRunnerKeys.app(app), view)
     },
@@ -176,14 +164,15 @@ export function useBuildRunnerInfo(deployId: string, polling: boolean) {
   return useQuery({
     queryKey: buildRunnerKeys.row(deployId),
     queryFn: async ({ signal }): Promise<BuildRunnerInfo | null> => {
-      const res = await fetch(
-        `/api/v1/builds/${encodeURIComponent(deployId)}`,
-        {
-          signal,
-        },
-      )
-      if (res.status === 404) return null
-      return json<BuildRunnerInfo>(res, 'fetch build')
+      try {
+        return await apiRequest<BuildRunnerInfo>(
+          `/api/v1/builds/${encodeURIComponent(deployId)}`,
+          { signal, fallbackMessage: 'fetch build failed' },
+        )
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) return null
+        throw err
+      }
     },
     retry: false,
     refetchInterval: polling ? pollMs('active') : false,
@@ -215,10 +204,10 @@ export function useBuildFarmSummary() {
   return useQuery({
     queryKey: ['build-runners', 'farm'] as const,
     queryFn: async ({ signal }) =>
-      json<BuildFarmSummary>(
-        await fetch('/api/v1/builds/farm', { signal }),
-        'fetch build farm summary',
-      ),
+      apiRequest<BuildFarmSummary>('/api/v1/builds/farm', {
+        signal,
+        fallbackMessage: 'fetch build farm summary failed',
+      }),
     retry: false,
     refetchInterval: () => topicPollMs('idle', 'builds'),
   })
@@ -263,10 +252,10 @@ export function useBuildPlacement(enabled: boolean) {
     queryKey: placementKey,
     enabled,
     queryFn: async ({ signal }) =>
-      json<BuildPlacement>(
-        await fetch('/api/v1/builds/placement', { signal }),
-        'fetch build placement',
-      ),
+      apiRequest<BuildPlacement>('/api/v1/builds/placement', {
+        signal,
+        fallbackMessage: 'fetch build placement failed',
+      }),
     retry: false,
     refetchInterval: pollMs('active'),
   })
@@ -276,14 +265,11 @@ export function useSaveBuildPlacement() {
   const queryClient = useQueryClient()
   return useMutation<BuildPlacement, ApiError, BuildPlacementInput>({
     mutationFn: async (input) =>
-      json<BuildPlacement>(
-        await fetch('/api/v1/builds/placement', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
-        }),
-        'save build placement',
-      ),
+      apiRequest<BuildPlacement>('/api/v1/builds/placement', {
+        method: 'PUT',
+        body: input,
+        fallbackMessage: 'save build placement failed',
+      }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: placementKey }),
   })
 }
@@ -316,10 +302,10 @@ export function useElasticPreview(enabled: boolean) {
     queryKey: ['build-runners', 'elastic-preview'] as const,
     enabled,
     queryFn: async ({ signal }) =>
-      json<ElasticPreview>(
-        await fetch('/api/v1/builds/runners/elastic/preview', { signal }),
-        'fetch elastic preview',
-      ),
+      apiRequest<ElasticPreview>('/api/v1/builds/runners/elastic/preview', {
+        signal,
+        fallbackMessage: 'fetch elastic preview failed',
+      }),
     retry: false,
   })
 }

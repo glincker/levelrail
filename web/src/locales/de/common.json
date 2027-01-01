@@ -37,6 +37,7 @@
     "dismiss": "Verwerfen"
   },
   "deployHistory": {
+    "loadOlderFailed": "Ältere Deployments konnten nicht geladen werden",
     "note": "Notiz",
     "filters": {
       "search": "Nachricht, Commit oder Autor suchen",
@@ -124,7 +125,8 @@
     },
     "title": "Deployment-Verlauf",
     "emptyTitle": "Noch keine Deployments",
-    "emptyHint": "Stellen Sie ein vorhandenes Image-Tag bereit oder bauen Sie eines aus einer Git-Quelle."
+    "emptyHint": "Stellen Sie ein vorhandenes Image-Tag bereit oder bauen Sie eines aus einer Git-Quelle.",
+    "copyCommit": "Commit-SHA kopieren"
   },
   "actions": {
     "copy": "Kopieren",
@@ -228,7 +230,11 @@
     "action": "HTTPS einrichten"
   },
   "sessionEnded": {
-    "notice": "Sie wurden abgemeldet, weil Ihre Sitzung beendet wurde, etwa nach einem Update oder Neustart. Melden Sie sich erneut an, um fortzufahren. API-Tokens sind nicht betroffen."
+    "notice": "Sie wurden abgemeldet, weil Ihre Sitzung beendet wurde, etwa nach einem Update oder Neustart. Melden Sie sich erneut an, um fortzufahren. API-Tokens sind nicht betroffen.",
+    "idle": "Sie wurden abgemeldet, weil dieser Browser eine Weile nicht genutzt wurde.",
+    "lifetime": "Sie wurden abgemeldet, weil diese Anmeldung ihre maximale Dauer erreicht hat.",
+    "evicted": "Sie wurden abgemeldet, weil Ihr Konto an zu vielen Orten gleichzeitig angemeldet war.",
+    "moved": "Sie wurden abgemeldet, weil sich Ihr Browser oder Netzwerk geändert hat."
   },
   "loadMore": {
     "showing": "{{loaded}} von {{total}} angezeigt",
@@ -797,7 +803,11 @@
       "sources": "Quellen",
       "git-writeback": "Git-Rückschreiben",
       "scanning": "Image-Scans",
-      "bootstrap": "Bootstrap-Skripte"
+      "bootstrap": "Bootstrap-Skripte",
+      "queues": "Warteschlangen",
+      "forms": "Formulareinsendungen",
+      "feature-flags": "Feature-Flags",
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "Schnellnavigation (L gedrückt halten)"
@@ -1335,7 +1345,11 @@
       "startAfter": "Wartet auf andere Apps oder Datenbanken, bevor diese App startet.",
       "identity": "Gibt dieser App signierte Token, um sich gegenüber AWS, GCP, Azure oder Vault auszuweisen.",
       "devices": "Gibt dieser App einen USB-Funkmodul-, Kamera- oder GPU-Render-Knoten.",
-      "ciTemplates": "Stellt Ihnen eine fertige Pipeline-Datei für Ihr CI-System bereit."
+      "ciTemplates": "Stellt Ihnen eine fertige Pipeline-Datei für Ihr CI-System bereit.",
+      "startCommand": "Ersetzt Programm und Argumente, die das Image beim Start ausführt.",
+      "publishedPorts": "Veröffentlicht zusätzliche TCP- oder UDP-Ports auf dem Server und legt fest, wo sie lauschen.",
+      "dnsNames": "Gibt dieser App zusätzliche Namen, die andere Apps im privaten Netz auflösen können.",
+      "processUser": "Legt Benutzer und Startverzeichnis des Prozesses fest."
     }
   },
   "cardSkeleton": {
@@ -2426,7 +2440,8 @@
     "percentageHelp": "Anteil der Aufrufer, für die das aktivierte Flag als an ausgewertet wird. Jeder Aufrufer landet bei wiederholten Aufrufen immer auf derselben Seite.",
     "saving": "Wird gespeichert...",
     "creating": "Wird erstellt...",
-    "saveChanges": "Änderungen speichern"
+    "saveChanges": "Änderungen speichern",
+    "rolloutEmpty": "Gib einen Prozentwert von 0 bis 100 ein. Nichts wurde gespeichert."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2466,5 +2481,18 @@
     "topology": "Topologie",
     "apps": "Apps",
     "databases": "Datenbanken"
+  },
+  "uiKit": {
+    "exportEnv": ".env exportieren",
+    "suggestions": "Vorschläge",
+    "comboSelect": "Auswählen...",
+    "comboSearch": "Suchen...",
+    "comboEmpty": "Keine Ergebnisse."
+  },
+  "fileRead": {
+    "tooLarge": "{{name}} ist zu groß, um hier gelesen zu werden.",
+    "binary": "{{name}} ist keine Textdatei.",
+    "unreadable": "{{name}} konnte nicht gelesen werden.",
+    "ignored": "Nicht verwendet: {{names}}."
   }
 }

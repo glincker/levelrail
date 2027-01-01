@@ -155,6 +155,7 @@ import (
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/email/maildns"
 	"github.com/glincker/levelrail/internal/exposure"
+	"github.com/glincker/levelrail/internal/ghrunner"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
@@ -1089,6 +1090,8 @@ type Router struct {
 	certReset                    certResetGate
 	doctorHTTPSPort              int                  // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
 	webhookBodies                webhookBodySeen      // recent signed webhook bodies, replay guard
+	ciRunners                    ghrunner.Pool        // single use CI runner jobs, zero value is ready
+	ciRunnersRecovery            ciRunnerRecovery     // see ci_runners_recover.go
 	lanDNS                       lanDNSState          // see lan_dns.go
 	lanNames                     lanNamesState        // see lan_names.go
 	ddnsMgr                      *ddns.Manager        // nil serves 501 on /settings/ddns
@@ -1101,6 +1104,7 @@ type Router struct {
 	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
+	accountMail                  accountMailState         // zero value works
 	pipelineProg                 pipelineProgress
 	containerChanges             singleflight.Group // one diff per container at a time
 	unsaved                      unsavedState       // cached checks and keep runs; zero value works

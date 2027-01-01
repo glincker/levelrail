@@ -12,7 +12,7 @@ import (
 func registerDeployCompareTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "compare_deploys",
-		Description: "Diff two deploy attempts, or one against live: image, digest, commit, status, commits. Env, ports, limits are not compared.",
+		Description: "Diff two deploy attempts, or one against live: image, status, commits (not env or ports).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in compareDeploysInput) (*mcp.CallToolResult, apiclient.DeployCompareResource, error) {
 		cmp, err := client.CompareDeploys(ctx, in.Name, in.From, in.To)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerDeployCompareTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_receipt",
-		Description: "One deploy's receipt: commit, image, image size against the previous successful deploy, approver, gate timeline.",
+		Description: "Deploy receipt: commit, image, size change, approver, gate timeline.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployReceiptInput) (*mcp.CallToolResult, receiptsig.Receipt, error) {
 		rec, err := client.GetDeployReceipt(ctx, in.Name, in.DeployID)
 		if err != nil {
@@ -33,12 +33,12 @@ func registerDeployCompareTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type deployReceiptInput struct {
-	Name     string `json:"name" jsonschema:"the app's name"`
+	Name     string `json:"name" jsonschema:"app name"`
 	DeployID string `json:"deploy_id" jsonschema:"deploy attempt id"`
 }
 
 type compareDeploysInput struct {
-	Name string `json:"name" jsonschema:"the app's name"`
+	Name string `json:"name" jsonschema:"app name"`
 	From string `json:"from" jsonschema:"deploy attempt id to compare from"`
-	To   string `json:"to,omitempty" jsonschema:"deploy attempt id to compare to; default is the app's current live state"`
+	To   string `json:"to,omitempty" jsonschema:"compare to attempt; default live state"`
 }

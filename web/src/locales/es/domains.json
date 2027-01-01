@@ -714,6 +714,7 @@
     "containerPlaceholder": "Elige un contenedor en ejecución",
     "containerPort": "Puerto del contenedor",
     "noContainers": "No se encontraron contenedores en ejecución.",
+    "candidatesFailed": "No se pudieron cargar los contenedores, las apps y los puertos.",
     "preview": "Vista previa",
     "previewEmpty": "Elige un destino para ver a dónde va el tráfico.",
     "advanced": "Opciones avanzadas",
@@ -1297,6 +1298,8 @@
     "burstHelp": "Solicitudes permitidas en un segundo por encima de la tasa sostenida. Déjalo en 0 para un tope estricto.",
     "save": "Guardar",
     "saving": "Guardando...",
+    "turnOffTitle": "¿Desactivar la protección de {{domain}}?",
+    "turnOffBody": "El WAF y el límite de peticiones dejarán de aplicarse a este dominio activo.",
     "turnOff": "Desactivar",
     "removing": "Quitando..."
   },
@@ -1932,6 +1935,8 @@
     "saving": "Guardando...",
     "save": "Guardar",
     "removing": "Quitando...",
+    "removeTitle": "¿Quitar la redirección de {{domain}}?",
+    "removeBody": "Los visitantes volverán a llegar al contenedor y la URL de destino {{url}} no se conserva.",
     "remove": "Quitar redirección"
   },
   "basicAuthUi": {

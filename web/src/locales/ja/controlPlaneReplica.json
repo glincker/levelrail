@@ -50,6 +50,8 @@
     "enable": "暗号化したオフサイトバックアップを有効にする",
     "destination": "バックアップ先",
     "noDestination": "保存先がまだありません。先に S3 互換バケットを追加してください。",
+    "destinationsFailed": "保存先を読み込めませんでした。",
+    "destinationsLoading": "保存先を読み込んでいます...",
     "openStorage": "設定のストレージを開く",
     "addStorage": "ストレージを追加",
     "recipients": "受信者 (age 公開鍵、1 行に 1 つ)",

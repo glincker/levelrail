@@ -27,6 +27,8 @@ describe('ComposePreviewPanel', () => {
     renderWithQueryI18n(
       <ComposePreviewPanel
         composeYaml={'services:\n  web:\n   image: nginx'}
+        choices={[]}
+        onChoicesChange={vi.fn()}
       />,
     )
 

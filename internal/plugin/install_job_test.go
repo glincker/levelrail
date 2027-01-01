@@ -348,3 +348,15 @@ func TestPreviewShowsNewAndDroppedHosts(t *testing.T) {
 		t.Fatalf("preview = %+v", pv)
 	}
 }
+
+func TestInstallJobPanicFailsAndFreesSlot(t *testing.T) {
+	f := newMarketFixture(t)
+	e := f.entryFor(t, f.manifest("1.0.0", testDigest, "[read]"), testDigest)
+	f.publish(t, 1, e)
+	f.mk.fetchFile = func(context.Context, string, int64) ([]byte, error) { panic("boom") }
+	for i := 1; i <= 2; i++ {
+		if job := runJob(t, f, jobReq(e, "")); job.State != JobFailed {
+			t.Fatalf("job %d state = %s, want failed", i, job.State)
+		}
+	}
+}

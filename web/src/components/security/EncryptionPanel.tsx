@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -96,9 +97,7 @@ export function EncryptionPanel() {
                         {row.expires_at ? (
                           <span className="text-xs text-muted-foreground">
                             {t('encryption.expires', {
-                              date: new Date(row.expires_at).toLocaleDateString(
-                                i18n.language,
-                              ),
+                              date: formatDate(row.expires_at),
                             })}
                           </span>
                         ) : null}

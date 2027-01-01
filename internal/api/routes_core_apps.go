@@ -220,6 +220,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/vitals/rotate-key", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRotateVitalsKey))
 	mux.HandleFunc("POST /api/v1/forms/{app}/{name}", rt.handleFormSubmit)
 	mux.HandleFunc("OPTIONS /api/v1/forms/{app}/{name}", rt.handleFormPreflight)
+	mux.HandleFunc("GET /api/v1/apps-form-submissions", rt.requireAbility(AbilityRead, rt.handleFleetFormSubmissions))
 	mux.HandleFunc("GET /api/v1/apps/{name}/forms", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListForms))
 	mux.HandleFunc("POST /api/v1/apps/{name}/forms", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreateForm))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/forms/{form}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleUpdateForm))

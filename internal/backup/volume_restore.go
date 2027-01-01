@@ -35,7 +35,7 @@ func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string
 		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
 	}
 	defer func() {
-		_ = r.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), r.Runtime, id)
 	}()
 
 	if err := refuseHeldVolume(ctx, r.Runtime, id); err != nil {

@@ -194,7 +194,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 	res := mcpAddResult{Client: c.name, ConfigPath: path, Changed: diff != "", DryRun: *dryRun, DiffSummary: diffSummary(diff)}
 	if diff == "" {
 		if *jsonOut {
-			return mcpWriteJSON(stdout, stderr, res)
+			return printJSONOrFail(stdout, stderr, res)
 		}
 		_, _ = fmt.Fprintf(stdout, "%s already up to date\n", path)
 		return exitOK
@@ -204,7 +204,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 	}
 	if *dryRun {
 		if *jsonOut {
-			return mcpWriteJSON(stdout, stderr, res)
+			return printJSONOrFail(stdout, stderr, res)
 		}
 		return exitOK
 	}
@@ -231,7 +231,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return fail(err.Error())
 	}
 	if *jsonOut {
-		return mcpWriteJSON(stdout, stderr, res)
+		return printJSONOrFail(stdout, stderr, res)
 	}
 	_, _ = fmt.Fprintf(stderr, "Wrote %s. Set %s in the environment your client starts from.\n", path, agentinit.TokenEnvVar)
 	return exitOK
@@ -244,14 +244,6 @@ type mcpAddResult struct {
 	Changed     bool   `json:"changed"`
 	DryRun      bool   `json:"dry_run"`
 	DiffSummary string `json:"diff_summary"`
-}
-
-func mcpWriteJSON(stdout, stderr io.Writer, v any) int {
-	if err := writeJSONValue(stdout, v); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitNetwork
-	}
-	return exitOK
 }
 
 // diffSummary counts added and removed lines so agents can see the scale of a change.

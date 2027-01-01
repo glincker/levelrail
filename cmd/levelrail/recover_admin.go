@@ -423,6 +423,11 @@ func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, st
 	if err := authengine.CheckPassword(password); err != nil {
 		return err
 	}
+	if !generated {
+		if msg := api.WeakPasswordWarning(password, username); msg != "" {
+			_, _ = fmt.Fprintf(stdout, "warning: weak password (%s). Change it after signing in.\n", msg)
+		}
+	}
 
 	db, err := openStore(ctx)
 	if err != nil {

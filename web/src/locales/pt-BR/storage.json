@@ -141,7 +141,9 @@
     "starting": "Iniciando...",
     "dumpNow": "Despejar agora",
     "recent": "Execuções de arquivamento recentes",
-    "none": "Ainda não há execuções de arquivamento."
+    "none": "Ainda não há execuções de arquivamento.",
+    "showAll": "Mostrar tudo ({{n}})",
+    "showFewer": "Mostrar menos"
   },
   "archivePolicy": {
     "saved": "Política de arquivamento de logs salva.",

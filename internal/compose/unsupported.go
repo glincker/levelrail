@@ -145,8 +145,11 @@ func serviceUnsupported(name string, svc map[string]any) []UnsupportedKey {
 		case !supported[k] && !strings.HasPrefix(k, "x-"):
 			add(k)
 		case k == "healthcheck":
-			for _, sub := range subKeys(svc[k], "disable", "start_interval") {
-				add("healthcheck." + sub)
+			hc, _ := svc[k].(map[string]any)
+			for _, sub := range sortedKeys(hc) {
+				if !healthcheckReadKeys[sub] && !strings.HasPrefix(sub, "x-") {
+					add("healthcheck." + sub)
+				}
 			}
 		case k == "depends_on":
 			for _, sub := range nestedMapKeys(svc[k], "restart", "required") {
@@ -169,12 +172,20 @@ func serviceUnsupported(name string, svc map[string]any) []UnsupportedKey {
 	return out
 }
 
+// healthcheckReadKeys are the healthcheck: subkeys reported as applied; disable stays reported.
+var healthcheckReadKeys = map[string]bool{"test": true, "interval": true, "timeout": true, "retries": true, "start_period": true}
+
 // deployUnsupported covers the nested resources keys that Deploy.unsupported
 // (top-level deploy subkeys, already rejected by Validate) cannot see.
 func deployUnsupported(v any) []string {
 	deploy, _ := v.(map[string]any)
 	res, _ := deploy["resources"].(map[string]any)
 	var out []string
+	for _, k := range sortedKeys(res) {
+		if k != "limits" && k != "reservations" && !strings.HasPrefix(k, "x-") {
+			out = append(out, "deploy.resources."+k)
+		}
+	}
 	if limits, ok := res["limits"].(map[string]any); ok {
 		for _, k := range sortedKeys(limits) {
 			if k != "cpus" && k != "memory" {

@@ -18,7 +18,7 @@ const (
 type waitForPreviewInput struct {
 	Name           string `json:"name" jsonschema:"app name"`
 	PR             int    `json:"pr_number" jsonschema:"pull request number"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds (default 55)"`
 }
 
 type waitForPreviewOutput struct {
@@ -90,7 +90,7 @@ func waitPreview(ctx context.Context, client *apiclient.Client, in waitForPrevie
 func registerPreviewWaitTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "wait_for_preview",
-		Description: "Wait for a preview to finish deploying: URL, state and failure cause. Blocks ~55s; poll_again means call again. Changes nothing.",
+		Description: "Wait about 55s for a preview deploy: URL, state, failure cause. poll_again means call again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitForPreviewInput) (*mcp.CallToolResult, waitForPreviewOutput, error) {
 		if in.PR <= 0 {
 			return nil, waitForPreviewOutput{}, fmt.Errorf("wait_for_preview: pr_number must be a positive pull request number")

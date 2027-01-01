@@ -12,7 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { formatAge } from '../lib/format'
 import { cronWords } from '../lib/cronWords'
 import { nextRunDisplay } from '../lib/nextRun'
@@ -111,13 +111,14 @@ function schedulePath(appId: string, s: ComposeSchedule): string {
   return `/api/v1/apps/${encodeURIComponent(appId)}/compose/services/${encodeURIComponent(s.service)}/schedules/${encodeURIComponent(s.id)}`
 }
 
-async function getJSON<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
-}
+const getJSON = <T,>(
+  url: string,
+  options?: { method?: string; body?: unknown; signal?: AbortSignal },
+) =>
+  apiRequest<T>(url, {
+    ...options,
+    fallbackMessage: 'compose schedules failed',
+  })
 
 function ScheduleHistory({
   appId,

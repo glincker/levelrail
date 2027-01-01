@@ -16,6 +16,7 @@ import { externalUrl } from '../externalApps/externalTargets'
 import { TemplateLogo } from '../TemplateLogo'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { cn } from '@/lib/utils'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 function StartButton({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('liftExternal')
@@ -51,7 +52,8 @@ export function ExternalLaunchTile({
   controls?: ReactNode
 }>) {
   const { t } = useTranslation('launch')
-  const url = externalUrl(app, domains, window.location.hostname)
+  const toUrl = useDomainUrl(domains.length > 0)
+  const url = externalUrl(app, domains, window.location.hostname, toUrl)
   const address = url?.replace(/^https?:\/\//, '')
   return (
     <li

@@ -3,6 +3,7 @@ import { DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { CodeBlock, CommandBlock } from '@/components/ui/code-block'
 import { formatAbsoluteTime, formatRelativeTime } from '@/lib/relativeTime'
+import { downloadContent } from '../../lib/download'
 
 export interface AgentManifest {
   name: string
@@ -11,14 +12,7 @@ export interface AgentManifest {
 }
 
 function saveYaml(file: string, text: string) {
-  const url = URL.createObjectURL(
-    new Blob([text], { type: 'application/yaml' }),
-  )
-  const a = document.createElement('a')
-  a.href = url
-  a.download = file
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadContent(file, text, 'application/yaml')
 }
 
 // Lives only in the parent's component state; onClose drops it for good.

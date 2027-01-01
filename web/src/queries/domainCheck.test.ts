@@ -33,4 +33,27 @@ describe('domain check freshness', () => {
       ],
     ])
   })
+
+  it('runs at most four checks at once', async () => {
+    let inFlight = 0
+    let peak = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        peak = Math.max(peak, ++inFlight)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        inFlight--
+        return new Response(JSON.stringify({ status: 'connected' }))
+      }),
+    )
+    const client = new QueryClient()
+
+    await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        client.fetchQuery(domainCheckQueryOptions('web', `d${i}.example.com`)),
+      ),
+    )
+
+    expect(peak).toBe(4)
+  })
 })

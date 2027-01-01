@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '@/components/LoadError'
 import { cn } from '@/lib/utils'
 import { TONE } from '../kit/tone'
 import { DeletePolicyDialog } from '../DeletePolicyDialog'
@@ -79,7 +80,10 @@ function Versions({
   const { t } = useTranslation('iam')
   const q = useQuery(policyVersionsQueryOptions(policyId))
   if (q.isPending) return <Skeleton className="h-16 w-full" />
-  if (q.isError || q.data.length === 0) {
+  if (q.isError && !q.data) {
+    return <LoadError error={q.error} onRetry={() => void q.refetch()} />
+  }
+  if (q.data.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">{t('versions.empty')}</p>
     )
@@ -198,6 +202,11 @@ export function PolicyDetail({
                 </h3>
                 {principals.isPending ? (
                   <Skeleton className="h-10 w-full" />
+                ) : principals.isError && !principals.data ? (
+                  <LoadError
+                    error={principals.error}
+                    onRetry={() => void principals.refetch()}
+                  />
                 ) : appliesTo.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {t('detail.nobody')}
@@ -238,7 +247,14 @@ export function PolicyDetail({
                 <h3 className="text-sm font-medium text-foreground">
                   {t('detail.findings')}
                 </h3>
-                {findings.length === 0 ? (
+                {analysis.isPending ? (
+                  <Skeleton className="h-10 w-full" />
+                ) : analysis.isError && !analysis.data ? (
+                  <LoadError
+                    error={analysis.error}
+                    onRetry={() => void analysis.refetch()}
+                  />
+                ) : findings.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {t('detail.noFindings')}
                   </p>

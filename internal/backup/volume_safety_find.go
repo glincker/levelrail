@@ -120,7 +120,7 @@ func readSafetyCopy(ctx context.Context, rt docker.Runtime, volume, name string)
 	if err != nil {
 		return SafetyCopy{}, err
 	}
-	defer func() { _ = rt.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, rt, id) }()
 	read := func(file string) (safetyMark, bool, error) {
 		var m safetyMark
 		out, err := t.execOutput(ctx, id, []string{"sh", "-c", "cat " + volumeMountPath + "/" + file + " 2>/dev/null || true"})
@@ -169,7 +169,7 @@ func PutSafetyCopyBack(ctx context.Context, rt docker.Runtime, volume string, us
 	if err != nil {
 		return fmt.Errorf("backup: put files back into %q: create helper: %w", volume, err)
 	}
-	defer func() { _ = rt.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, rt, id) }()
 	if err := rt.Start(ctx, id); err != nil {
 		return fmt.Errorf("backup: put files back into %q: start helper: %w", volume, err)
 	}

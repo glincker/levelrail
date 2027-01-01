@@ -124,7 +124,8 @@
     "submit": "Widget hinzufügen",
     "linkTitle": "Titel",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Adresse"
+    "linkUrl": "Adresse",
+    "noTargets": "Von dieser Art gibt es noch nichts."
   },
   "template": {
     "label": "Start-Dashboards",
@@ -190,7 +191,9 @@
       "description": "Reserven bei CPU, Speicher und Festplatte sowie die größten Verbraucher."
     },
     "contents": "Widgets in {{name}}",
-    "copyView": "Kopie dieser Ansicht"
+    "copyView": "Kopie dieser Ansicht",
+    "noApps": "Du hast noch keine Apps.",
+    "goToApps": "Zu den Apps"
   },
   "empty": {
     "widgetsTitle": "Dieses Dashboard ist leer",

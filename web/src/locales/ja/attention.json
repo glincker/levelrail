@@ -299,7 +299,14 @@
     "cleared": "解消済み",
     "lasted": "継続時間 {{time}}",
     "silencedBy": "{{who}} が消音",
-    "sendFailed": "メッセージを配信できませんでした: {{error}}"
+    "sendFailed": "メッセージを配信できませんでした: {{error}}",
+    "loadMore": "さらに読み込む",
+    "csv": {
+      "title": "タイトル",
+      "opened": "発生",
+      "cleared": "解消",
+      "silencedBy": "ミュートしたユーザー"
+    }
   },
   "delivery": {
     "title": "サーバーの警告",

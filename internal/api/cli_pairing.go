@@ -259,6 +259,7 @@ func (rt *Router) handleRedeemCLIPairing(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	rt.auditSignIn(ctx, r, anonymousSignIn(user.ID), store.AuditActionCLIPaired, cliPairingAuditPath(rec.ID+"#"+ids.legacyID), http.StatusCreated)
+	rt.mailAccountChange(ctx, user.ID, accountEventTokenCreated)
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, cliPairResponse{Token: raw, TokenID: ids.legacyID, Username: user.Email, Abilities: abilities, ExpiresAt: expires})
 }

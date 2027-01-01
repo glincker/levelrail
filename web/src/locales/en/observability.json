@@ -102,7 +102,8 @@
     "tooltip": "Note: {{text}} ({{author}}, {{time}})",
     "byline": "{{author}}, {{time}}",
     "delete": "Delete",
-    "deleteNote": "Delete note: {{text}}"
+    "deleteNote": "Delete note: {{text}}",
+    "deleted": "Note deleted"
   },
   "markers": {
     "deploy": "{{status}} deploy: {{image}}, started {{time}}",
@@ -128,7 +129,9 @@
     "source": "Triggered by",
     "duration": "Duration",
     "error": "Error",
-    "openLogs": "Open deploy logs"
+    "openLogs": "Open deploy logs",
+    "copyImage": "Copy image",
+    "copyCommit": "Copy commit SHA"
   },
   "dashboard": {
     "title": "Metrics",

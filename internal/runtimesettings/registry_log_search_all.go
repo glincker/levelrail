@@ -13,6 +13,7 @@ const (
 
 	KeyLogSearchExportMaxRows  = "telemetry.log_search_export_max_rows"
 	KeyLogSearchExportMaxBytes = "telemetry.log_search_export_max_bytes"
+	KeyLogVolumeMaxBuckets     = "telemetry.log_volume_max_buckets"
 )
 
 // LogSearchAllLimits bounds one search across every app.
@@ -28,6 +29,7 @@ func init() {
 	registerLimitInt(KeyLogSearchAllMaxRows, "APP_LOG_SEARCH_ALL_MAX_ROWS", "500", "Cross-app log search: max rows", "Newest matching lines one cross-app log search returns, from 1 to 5000; larger requests are clamped.", 1, 5000)
 	registerLimitInt(KeyLogSearchExportMaxRows, "APP_LOG_SEARCH_EXPORT_MAX_ROWS", "10000", "Cross-app log export: max rows", "Newest matching lines one cross-app log export holds, from 1 to 200000; the file is marked truncated past it.", 1, 200_000)
 	registerLimitInt(KeyLogSearchExportMaxBytes, "APP_LOG_SEARCH_EXPORT_MAX_BYTES", "10485760", "Cross-app log export: max bytes", "Largest cross-app log export file in bytes, from 1024 to 104857600; older lines are left out past it.", 1024, 100<<20)
+	registerLimitInt(KeyLogVolumeMaxBuckets, "APP_LOG_VOLUME_MAX_BUCKETS", "120", "Log volume chart: max buckets", "Most time buckets one log volume histogram returns, from 10 to 1000.", 10, 1000)
 	Register(Definition{
 		Key: KeyLogSearchAllMaxWindow, Category: CategoryObservability, Kind: KindDuration, Default: "168h", Env: "APP_LOG_SEARCH_ALL_MAX_WINDOW", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(time.Minute, 2160*time.Hour),
@@ -56,4 +58,9 @@ func (s *Service) LogSearchExportLimits(ctx context.Context) LogSearchExportLimi
 		MaxRows:  s.Int(ctx, KeyLogSearchExportMaxRows),
 		MaxBytes: s.Int(ctx, KeyLogSearchExportMaxBytes),
 	}
+}
+
+// LogVolumeMaxBuckets is the live cap on log histogram buckets; a nil service serves env then default.
+func (s *Service) LogVolumeMaxBuckets(ctx context.Context) int {
+	return s.Int(ctx, KeyLogVolumeMaxBuckets)
 }

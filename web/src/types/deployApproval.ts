@@ -51,6 +51,8 @@ export interface DeployApprovalResource {
   compose_path?: string
   profiles?: string[]
   deployed_profiles?: string[]
+  // The port answers a held compose deploy would apply, one server line each.
+  port_choices?: string[]
 }
 
 export interface DeployApprovalListResult {

@@ -101,7 +101,7 @@ func (r WakeRoute) handlers() ([]any, error) {
 			waf = append(waf, NewRateLimitHandler(strings.Join(r.Hosts, "+"), r.WAF.RateLimitRPS, r.WAF.RateLimitBurst))
 		}
 		if r.WAF.Enabled {
-			waf = append(waf, NewCorazaWAFHandler(r.WAF.Blocking))
+			waf = append(waf, NewCorazaWAFHandler(r.WAF.Blocking, r.WAF.ExcludedRuleIDs...))
 		}
 		handle = append(waf, handle...)
 	}

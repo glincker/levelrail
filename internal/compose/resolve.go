@@ -56,7 +56,12 @@ func resolveMagicVars(
 		if len(svc.Command) > 0 {
 			newCommand := make(Command, len(svc.Command))
 			for i, entry := range svc.Command {
-				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, fmt.Sprintf("command[%d]", i), entry, false, persist)
+				location := fmt.Sprintf("command[%d]", i)
+				entry, ierr := resolveArgv(f, svcKey, location, entry, interpolate)
+				if ierr != nil {
+					return nil, nil, ierr
+				}
+				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, location, entry, false, persist)
 				if perr != nil {
 					return nil, nil, perr
 				}
@@ -70,11 +75,16 @@ func resolveMagicVars(
 		if len(svc.Entrypoint) > 0 {
 			newEntry := make(Command, len(svc.Entrypoint))
 			for i, entry := range svc.Entrypoint {
+				location := fmt.Sprintf("entrypoint[%d]", i)
+				entry, ierr := resolveArgv(f, svcKey, location, entry, interpolate)
+				if ierr != nil {
+					return nil, nil, ierr
+				}
 				if !hasSavedSecret(entry) {
-					newEntry[i] = unescapeEntries([]string{entry})[0]
+					newEntry[i] = unescapeDollar(entry)
 					continue
 				}
-				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, fmt.Sprintf("entrypoint[%d]", i), entry, true, persist)
+				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, location, entry, true, persist)
 				if perr != nil {
 					return nil, nil, perr
 				}
@@ -106,6 +116,12 @@ func resolveMagicVars(
 			changed = true
 		}
 
+		scalarsChanged, serr := resolveServiceScalars(f, svcKey, &svc, interpolate)
+		if serr != nil {
+			return nil, nil, serr
+		}
+		changed = changed || scalarsChanged
+
 		fileUnresolved, ferr := resolveFileMagicVars(svcKey, &svc, generated, generate)
 		if ferr != nil {
 			return nil, nil, ferr
@@ -125,6 +141,11 @@ func resolveMagicVars(
 		// Sorted so unresolved, warnings and persist order are deterministic.
 		for _, envKey := range slices.Sorted(maps.Keys(svc.Environment)) {
 			value := svc.Environment[envKey]
+			// A single quoted env_file value is literal, as Compose reads it.
+			if f.literalEnv[svcKey][envKey] {
+				newEnv[envKey] = value
+				continue
+			}
 			if interpolate {
 				var ierr error
 				value, ierr = interpolateValue(value, f.InterpVars, func(w string) {
@@ -241,6 +262,56 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 	return domain, true
 }
 
+// resolveServiceScalars interpolates image, labels and restart in place.
+func resolveServiceScalars(f *File, svcKey string, svc *Service, interpolate bool) (bool, error) {
+	changed := false
+	if svc.Image != "" {
+		image, err := resolveScalarField(f, svcKey, "image", svc.Image, interpolate)
+		if err != nil {
+			return false, err
+		}
+		if image == "" {
+			return false, fmt.Errorf("service %q: image: is empty after variable substitution", svcKey)
+		}
+		svc.Image, changed = image, true
+	}
+	if len(svc.Labels) > 0 {
+		labels := make(map[string]string, len(svc.Labels))
+		for _, k := range slices.Sorted(maps.Keys(svc.Labels)) {
+			v, err := resolveScalarField(f, svcKey, "labels."+k, svc.Labels[k], interpolate)
+			if err != nil {
+				return false, err
+			}
+			labels[k] = v
+		}
+		svc.Labels, changed = labels, true
+	}
+	if svc.Restart != "" {
+		restart, err := resolveScalarField(f, svcKey, "restart", svc.Restart, interpolate)
+		if err != nil {
+			return false, err
+		}
+		svc.Restart, changed = restart, true
+	}
+	return changed, nil
+}
+
+// resolveArgv interpolates one argv entry and leaves "$$" as the sentinel, so
+// the magic-var pass never reads an escaped dollar as the start of a token.
+func resolveArgv(f *File, svcKey, location, entry string, interpolate bool) (string, error) {
+	entry = strings.ReplaceAll(entry, "\x00", "")
+	if !interpolate {
+		return strings.ReplaceAll(entry, "$$", dollarSentinel), nil
+	}
+	v, err := interpolateValue(entry, f.InterpVars, func(w string) {
+		f.InterpWarnings = append(f.InterpWarnings, fmt.Sprintf("service %q: %s: %s", svcKey, location, w))
+	})
+	if err != nil {
+		return "", fmt.Errorf("service %q: %s: %w", svcKey, location, err)
+	}
+	return v, nil
+}
+
 // resolveCommandEntry resolves every magic var in one Command entry the
 // same way an embedded Environment token resolves (FQDN and
 // bash-default tokens substitute in place), except a generatable-kind
@@ -248,9 +319,7 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 // value in (see ResolveMagicVars), so it's reported as unresolved
 // instead of generated.
 func resolveCommandEntry(f *File, svcKey, location, entry string, promptedOnly bool, persist func(serviceKey, envKey, value string) error) (string, []UnresolvedVar, error) {
-	// "$$" is held as a sentinel while tokens resolve, so "$$SERVICE_X" stays
-	// a literal for the container shell and is never read as a magic var.
-	entry = strings.ReplaceAll(strings.ReplaceAll(entry, "\x00", ""), "$$", dollarSentinel)
+	// entry comes from resolveArgv, so "$$" is already a sentinel here.
 	vars := FindMagicVars(entry)
 	if len(vars) == 0 {
 		return unescapeDollar(entry), nil, nil

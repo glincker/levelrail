@@ -27,6 +27,9 @@ const (
 	TypeAWSSM       = secretprovider.TypeAWSSM
 	TypeAWSSSM      = secretprovider.TypeAWSSSM
 	TypeAzureKV     = secretprovider.TypeAzureKV
+	TypeGCPSM       = secretprovider.TypeGCPSM
+	TypeScaleway    = secretprovider.TypeScaleway
+	TypePhase       = secretprovider.TypePhase
 )
 
 // LegacyVaultName is the implicit connection backed by the single Vault settings row.
@@ -244,7 +247,7 @@ func validateConfig(typ string, c Config) (Config, error) {
 			c.Mount = "secret"
 		}
 		return Config{Address: c.Address, Namespace: c.Namespace, Mount: c.Mount, AuthMethod: c.AuthMethod, RoleID: c.RoleID}, nil
-	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV:
+	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV, TypeGCPSM, TypeScaleway, TypePhase:
 		// The provider rules need a legal provider name, which a connection name may not be.
 		pc := secretprovider.Config{Name: "conn", Type: typ, Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}
 		if err := pc.Validate(); err != nil {
@@ -257,7 +260,7 @@ func validateConfig(typ string, c Config) (Config, error) {
 		}
 		return Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}, nil
 	}
-	return c, invalid("type must be vault, doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store or azure_key_vault")
+	return c, invalid("type must be vault, doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store, azure_key_vault, gcp_secret_manager, scaleway_secret_manager or phase")
 }
 
 func validateCredential(typ, cred string) error {
@@ -598,6 +601,9 @@ func (s *Service) savedPolicy(ctx context.Context, typ string, p Policy, resolve
 	}
 	if typ == TypeAzureKV && len(pol.AllowedPrefixes) > 0 {
 		return Policy{}, invalid("allowed_prefixes cannot narrow an Azure Key Vault connection, whose secret names are flat; use a separate vault per team to delegate")
+	}
+	if typ == TypeGCPSM && len(pol.AllowedPrefixes) > 0 {
+		return Policy{}, invalid("allowed_prefixes cannot narrow a Google Secret Manager connection, whose secret names are flat; use a separate project per team to delegate")
 	}
 	if typ == TypeAWSSSM {
 		for _, p := range pol.AllowedPrefixes {

@@ -57,7 +57,8 @@
     "deleteDescription": "Se eliminan su registro de entregas y su secreto de firma. Los eventos dejan de enviarse de inmediato.",
     "deleteConfirm": "Eliminar webhook",
     "deleting": "Eliminando",
-    "lastError": "La última entrega falló: {{message}}"
+    "lastError": "La última entrega falló: {{message}}",
+    "copyUrl": "Copiar la URL de {{name}}"
   },
   "deliveries": {
     "loading": "Cargando entregas",

@@ -173,6 +173,13 @@ export interface AppDetail {
   secrets_write_only?: boolean
   // Start command override, empty or omitted runs the image's own.
   command?: string[]
+  // Entrypoint override, empty or omitted runs the image's own.
+  entrypoint?: string[]
+  // Extra internal DNS names under the mesh zone; [] clears them.
+  dns_names?: string[]
+  // Run-as user and working directory; empty follows the image.
+  user?: string
+  working_dir?: string
   /** Names of env vars backed by encrypted secret storage (values never returned). */
   secret_env?: string[]
   resources?: ServiceResources | null

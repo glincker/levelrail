@@ -177,7 +177,9 @@
     "appFilter": "App: {{name}}",
     "clearAppFilter": "Remover o filtro de {{name}}",
     "filteredLoadMore": "Carregar mais",
-    "filteredMoreBody": "Nada deste app nos alertas carregados. Alertas mais antigos podem corresponder."
+    "filteredMoreBody": "Nada deste app nos alertas carregados. Alertas mais antigos podem corresponder.",
+    "loadFailed": "Não foi possível carregar a caixa de entrada",
+    "partlyFailed": "Algumas fontes não carregaram, podem faltar eventos"
   },
   "certCard": {
     "domain": "Domínio",

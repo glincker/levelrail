@@ -16,6 +16,8 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	// Session only: a token or CI has no idle clock to read or extend.
 	mux.HandleFunc("GET /api/v1/auth/session/status", rt.requireAuth(rt.handleSessionStatus))
 	mux.HandleFunc("POST /api/v1/auth/session/extend", rt.requireAuth(rt.handleExtendSession))
+	// Turn keep me signed in on or off for the current session.
+	mux.HandleFunc("POST /api/v1/auth/session/remember", rt.requireAuth(rt.handleRememberSession))
 	mux.HandleFunc("GET /api/v1/auth/whoami", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleWhoami))
 	mux.HandleFunc("PATCH /api/v1/auth/profile", rt.requireAuth(rt.handleUpdateProfile))
 	mux.HandleFunc("GET /api/v1/auth/my-access", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleMyAccess))

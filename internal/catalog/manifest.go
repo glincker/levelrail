@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"sort"
 	"strconv"
@@ -9,6 +10,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/lazyre"
 )
 
@@ -136,11 +138,11 @@ type InstallInput struct {
 
 var (
 	// domainDefaultPattern is a prompt that follows the app's domain until the installer sets it.
-	domainDefaultPattern = regexp.MustCompile(`\$\{SERVICE_(?:URL|FQDN)_[A-Z0-9_]+:-(\$\{([A-Z][A-Z0-9_]*)\})\}`)
+	domainDefaultPattern = lazyre.New(`\$\{SERVICE_(?:URL|FQDN)_[A-Z0-9_]+:-(\$\{([A-Z][A-Z0-9_]*)\})\}`)
 	placeholderPattern   = regexp.MustCompile(`\$\{([A-Z][A-Z0-9_]*)\}`)
-	envKeyPattern        = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
-	idPattern            = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
-	tagPattern           = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	envKeyPattern        = lazyre.New(`^[A-Z][A-Z0-9_]*$`)
+	idPattern            = lazyre.New(`^[a-z0-9][a-z0-9-]*$`)
+	tagPattern           = lazyre.New(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	hostnamePattern      = lazyre.New(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 )
 
@@ -158,7 +160,7 @@ func (m Manifest) Render(in InstallInput, allowMissing bool) (string, error) {
 	if err := yaml.Unmarshal([]byte(m.Compose), &doc); err != nil {
 		return "", fmt.Errorf("template %s: parse compose: %w", m.ID, err)
 	}
-	substitute(&doc, values, m.overridden(in.Env))
+	substituteDoc(&doc, values, m.composeValues(in.Env, values), m.overridden(in.Env))
 	if err := m.addFiles(&doc, in.Env, values, allowMissing); err != nil {
 		return "", err
 	}
@@ -221,28 +223,90 @@ func (m Manifest) hasPrompt(key string) bool {
 	return false
 }
 
-// overridden names the prompts the installer set to something other than their default.
-func (m Manifest) overridden(supplied map[string]string) map[string]bool {
+// overridden names the prompts set to something other than their default.
+func (m Manifest) overridden(set map[string]string) map[string]bool {
 	out := map[string]bool{}
 	for _, p := range m.Env {
-		if v := supplied[p.Key]; v != "" && v != p.Default {
+		if v := set[p.Key]; v != "" && v != p.Default {
 			out[p.Key] = true
 		}
 	}
 	return out
 }
 
+// followDomain drops the domain default of overridden prompts, so an operator's value wins over the app's domain.
+func followDomain(s string, overridden map[string]bool) string {
+	return domainDefaultPattern.ReplaceAllStringFunc(s, func(tok string) string {
+		if m := domainDefaultPattern.FindStringSubmatch(tok); overridden[m[2]] {
+			return m[1]
+		}
+		return tok
+	})
+}
+
+// composeValues is values with what the operator typed escaped against deploy interpolation.
+func (m Manifest) composeValues(supplied, values map[string]string) map[string]string {
+	out := maps.Clone(values)
+	for _, p := range m.Env {
+		if v := supplied[p.Key]; v != "" && !p.isFile() {
+			out[p.Key] = p.composeValue(v)
+		}
+	}
+	return out
+}
+
+func (p EnvPrompt) composeValue(v string) string {
+	if v == p.Default {
+		return v
+	}
+	return escapeUserValue(v)
+}
+
+// escapeUserValue doubles every "$" outside a SERVICE_ token, which a user may type on purpose.
+func escapeUserValue(v string) string {
+	escape := func(s string) string { return strings.ReplaceAll(s, "$", "$$") }
+	var b strings.Builder
+	last, from := 0, 0
+	for _, mv := range compose.FindMagicVars(v) {
+		i := from + strings.Index(v[from:], mv.Token)
+		from = i + len(mv.Token)
+		if i > 0 && v[i-1] == '$' {
+			continue
+		}
+		b.WriteString(escape(v[last:i]))
+		b.WriteString(mv.Token)
+		last = from
+	}
+	b.WriteString(escape(v[last:]))
+	return b.String()
+}
+
+func unescapeUserValue(v string) string { return strings.ReplaceAll(v, "$$", "$") }
+
+// substituteDoc leaves configs and secrets raw: deploy never unescapes file bodies.
+func substituteDoc(doc *yaml.Node, raw, escaped map[string]string, overridden map[string]bool) {
+	if len(doc.Content) == 0 || doc.Content[0].Kind != yaml.MappingNode {
+		substitute(doc, escaped, overridden)
+		return
+	}
+	root := doc.Content[0]
+	for i := 0; i+1 < len(root.Content); i += 2 {
+		values := escaped
+		if !interpolatedPath(root.Content[i].Value) {
+			values = raw
+		}
+		substitute(root.Content[i+1], values, overridden)
+	}
+}
+
+func interpolatedPath(path string) bool {
+	top, _, _ := strings.Cut(path, ".")
+	return top != "configs" && top != "secrets"
+}
+
 func substitute(n *yaml.Node, values map[string]string, overridden map[string]bool) {
 	if n.Kind == yaml.ScalarNode {
-		// An operator's own value must not give way to the app's domain.
-		v := domainDefaultPattern.ReplaceAllStringFunc(n.Value, func(tok string) string {
-			m := domainDefaultPattern.FindStringSubmatch(tok)
-			if overridden[m[2]] {
-				return m[1]
-			}
-			return tok
-		})
-		n.Value = expandPlaceholders(v, values)
+		n.Value = expandPlaceholders(followDomain(n.Value, overridden), values)
 		return
 	}
 	for _, c := range n.Content {

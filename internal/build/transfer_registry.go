@@ -141,9 +141,6 @@ type RegistryTokenService struct {
 	now       func() time.Time
 }
 
-// ErrRegistryScope is returned when the request asks for nothing the job token grants.
-var ErrRegistryScope = errors.New("build: no requested scope is granted by this token")
-
 // Exchange grants push and pull on the job's single repository only; pull-only
 // requests and every other repository get an empty grant, never an error.
 func (s *RegistryTokenService) Exchange(pushToken string, scopes []string) (string, time.Time, error) {

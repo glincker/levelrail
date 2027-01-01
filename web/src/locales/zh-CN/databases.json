@@ -584,6 +584,7 @@
         "toggle": "监控并告警",
         "every": "每",
         "when": "当第一个单元格",
+        "thresholdError": "请输入数字。",
         "threshold": "数值",
         "save": "开始监控",
         "stop": "停止监控",

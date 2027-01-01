@@ -22,7 +22,7 @@ func registerEnvironmentTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "preview_clone_environment",
-		Description: "What clone_environment would create: per app name, image, uncopied domains, secret env names, task count, shared env keys.",
+		Description: "What clone_environment would create, including uncopied domains and secret names.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneEnvironmentPreviewInput) (*mcp.CallToolResult, apiclient.EnvironmentClonePreviewResource, error) {
 		preview, err := client.PreviewEnvironmentClone(ctx, in.EnvironmentID, in.NewEnvironmentName)
 		if err != nil {
@@ -33,7 +33,7 @@ func registerEnvironmentTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "clone_environment",
-		Description: "Clone an environment and its apps in the project. No domains or host ports; secrets stay empty unless copy_secret_values. Async.",
+		Description: "Clone an environment and its apps in its project, without domains, host ports or (unless asked) secrets. Async.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneEnvironmentInput) (*mcp.CallToolResult, apiclient.EnvironmentCloneResultResource, error) {
 		result, err := client.CloneEnvironment(ctx, in.EnvironmentID, apiclient.EnvironmentCloneRequest{
 			NewEnvironmentName: in.NewEnvironmentName,
@@ -52,11 +52,11 @@ type projectIDInput struct {
 
 type cloneEnvironmentPreviewInput struct {
 	EnvironmentID      string `json:"environment_id" jsonschema:"the source environment's id, from list_environments"`
-	NewEnvironmentName string `json:"new_environment_name" jsonschema:"the name a same-request clone_environment call would give the new environment"`
+	NewEnvironmentName string `json:"new_environment_name" jsonschema:"name the new environment will get"`
 }
 
 type cloneEnvironmentInput struct {
 	EnvironmentID      string `json:"environment_id" jsonschema:"the source environment's id, from list_environments"`
 	NewEnvironmentName string `json:"new_environment_name" jsonschema:"name for the new environment"`
-	CopySecretValues   bool   `json:"copy_secret_values,omitempty" jsonschema:"true copies real secret values (per-app and shared); default leaves secrets declared but unset"`
+	CopySecretValues   bool   `json:"copy_secret_values,omitempty" jsonschema:"copy real secret values; default leaves unset"`
 }

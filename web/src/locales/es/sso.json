@@ -191,9 +191,9 @@
       "teamRelaxed": "Iniciar sesión una vez al mes.",
       "teamBalanced": "Iniciar sesión una vez por semana, hasta 5 dispositivos.",
       "teamStrict": "Iniciar sesión cada jornada, con segundo factor.",
-      "instanceRelaxed": "Iniciar sesión una vez por semana, o al mes en un dispositivo recordado.",
-      "instanceBalanced": "Iniciar sesión una vez al día.",
-      "instanceStrict": "Iniciar sesión cada jornada y tras cada pausa."
+      "instanceRelaxed": "Una semana cada vez, o 90 días si se mantiene la sesión.",
+      "instanceBalanced": "Un día cada vez, o 30 días si se mantiene la sesión.",
+      "instanceStrict": "Una jornada, se cierra tras 30 minutos sin uso, 3 dispositivos como máximo."
     },
     "sentence": {
       "you": {
@@ -211,7 +211,8 @@
       "sessions": "Sesiones por persona: {{max}}.",
       "mfa": "Se exige un segundo factor.",
       "networks": "Solo desde {{list}}.",
-      "remember": "Mantener la sesión dura {{days}}."
+      "remember": "Mantener la sesión dura {{days}}.",
+      "rememberIdle": "Una sesión mantenida termina tras {{idle}} sin uso."
     },
     "instance": {
       "title": "Límites para todos",
@@ -219,7 +220,7 @@
       "lifetimeInfo": "Lo máximo que dura una sesión, aunque esté activa. Un valor menor también termina las sesiones que ya lo superan. Las políticas de equipo solo pueden acortarlo.",
       "idleInfo": "Cierra la sesión de quien deja de usar el panel durante este tiempo. Las políticas de equipo solo pueden acortarlo.",
       "remember": "Recordar este dispositivo",
-      "rememberInfo": "Añade la casilla Mantener la sesión a la página de inicio. Esa sesión dura este tiempo y no tiene en cuenta la inactividad anterior.",
+      "rememberInfo": "Añade la casilla Mantener la sesión a la página de acceso. Una sesión iniciada con ella dura este tiempo y tiene su propio límite de inactividad.",
       "rememberShort": "Debe ser mayor que Mantener la sesión durante.",
       "notice": "Avisar antes de cerrar la sesión",
       "noticeInfo": "Con cuánta antelación avisa el panel, para seguir conectado o guardar el trabajo.",
@@ -230,7 +231,11 @@
       "confirm": "Guardar de todos modos",
       "reasonWeakens": "Las sesiones pueden durar más que ahora; un dispositivo perdido seguiría conectado más tiempo.",
       "reasonEnds": "Sesiones activas que terminan al momento: {{sessions}}.",
-      "reasonOwn": "La tuya es una de ellas: tendrás que volver a iniciar sesión."
+      "reasonOwn": "La tuya es una de ellas: tendrás que volver a iniciar sesión.",
+      "question": "¿Cuánto tiempo deben seguir conectadas las personas?",
+      "details": "Detalles",
+      "rememberIdle": "Límite de inactividad al mantener la sesión",
+      "rememberIdleInfo": "Cierra una sesión mantenida tras este tiempo sin uso. Las políticas de equipo solo pueden acortarlo."
     },
     "signOut": {
       "title": "Cerrar sesiones ahora",
@@ -278,6 +283,8 @@
     "save": "Guardar política",
     "saved": "Política de sesión guardada",
     "clear": "Quitar política",
+    "clearTitle": "¿Quitar la política de sesión de este equipo?",
+    "clearBody": "Sus miembros pasarán a los límites generales.",
     "cleared": "Política de sesión eliminada",
     "sheetTitle": "Política de sesión de {{team}}",
     "summaryIdle": "inactividad {{value}}",

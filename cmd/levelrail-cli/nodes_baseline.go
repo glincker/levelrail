@@ -44,7 +44,7 @@ func runNodesBaseline(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("baseline of node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return renderOrFail(stdout, stderr, of, res, func() {
 		if accept {
 			_, _ = fmt.Fprintf(stdout, "node %s: baseline accepted\n", id)
 			return
@@ -83,11 +83,7 @@ func runNodesBaseline(prog string, args []string, stdout, stderr io.Writer, look
 		if res.Pending {
 			_, _ = fmt.Fprintf(stdout, "to accept what is shown, run: %s nodes baseline accept %s --revision %s\n", prog, id, res.Revision)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesBaselineUsage(prog string) string {

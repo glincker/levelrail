@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
+import { ConfirmAction } from '@/components/ui/confirm-action'
+import { DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -57,12 +59,15 @@ export function RequestSecretDialog({
         open={open}
         onOpenChange={change}
         size="md"
+        keepOpenOnOutsidePress={link !== null}
         title={t('request.title')}
         subtitle={t('request.description')}
         trigger={
-          <Button type="button" size="sm" variant="outline">
+          <DialogTrigger
+            render={<Button type="button" size="sm" variant="outline" />}
+          >
             {t('request.open')}
-          </Button>
+          </DialogTrigger>
         }
       >
         <form
@@ -151,17 +156,26 @@ export function RequestSecretDialog({
                   })}
                 </p>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={revoke.isPending}
-                onClick={() => {
-                  revoke.mutate(r.id)
+              <ConfirmAction
+                trigger={(openConfirm) => (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={openConfirm}
+                  >
+                    {t('create.delete')}
+                  </Button>
+                )}
+                title={t('request.revokeTitle')}
+                consequences={[t('request.revokeConsequence')]}
+                confirmLabel={t('create.delete')}
+                pending={revoke.isPending}
+                error={revoke.error?.message}
+                onConfirm={(close) => {
+                  revoke.mutate(r.id, { onSuccess: close })
                 }}
-              >
-                {t('create.delete')}
-              </Button>
+              />
             </li>
           ))}
         </ul>

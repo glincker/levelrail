@@ -11,6 +11,8 @@
     "description": "Una revisión lista cada usuario, membresía de equipo, token de API y concesión de entorno con su última actividad. Marca cada fila como conservar o revocar. Las revocaciones se aplican al completar la revisión y se registran en el registro de auditoría.",
     "name": "Nombre (opcional)",
     "dueDays": "Vence en días",
+    "dueDaysError": "Introduzca un número entero de días, 1 o más.",
+    "repeatDaysError": "Introduzca un número entero de días, o 0 para hacerlo bajo demanda.",
     "repeatDays": "Repetir cada días (0 para bajo demanda)",
     "start": "Iniciar revisión",
     "empty": "Aún no hay revisiones de acceso. Inicia una para registrar quién sigue necesitando acceso.",

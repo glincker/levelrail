@@ -75,3 +75,19 @@ it('needs the typed name to remove and refuses to close while undecided', async 
     })
   })
 })
+
+it('offers a retry when the review cannot be read', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(Response.json({ error: 'boom' }, { status: 500 })),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AfterRestoreNotice />
+    </QueryClientProvider>,
+  )
+  expect(await screen.findByText('loadError')).toBeInTheDocument()
+  expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
+})

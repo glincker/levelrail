@@ -824,6 +824,9 @@ func (rt *Router) hasValidSession(r *http.Request) bool {
 // the user ID to load the account being changed, and the token so
 // revokeAllExcept can leave this one session alone.
 func (rt *Router) currentSessionUserID(r *http.Request) (userID string, ok bool) {
+	if sid, watched := streamSessionFrom(r.Context()); watched {
+		return rt.liveSessionUser(r.Context(), sid)
+	}
 	c, err := r.Cookie(sessionCookieName)
 	if err != nil {
 		return "", false
@@ -1007,7 +1010,7 @@ func (rt *Router) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "a valid setup token is required; print it on the server with the setup-token subcommand")
 		return
 	}
-	if msg := rt.passwordProblem(r.Context(), "password", req.Password); msg != "" {
+	if msg := rt.passwordProblem(r.Context(), "password", req.Password, req.Email); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
@@ -1058,6 +1061,9 @@ func BootstrapAdmin(ctx context.Context, s AuthStore, username, password string)
 			return nil
 		}
 		return fmt.Errorf("api: bootstrap admin: save: %w", err)
+	}
+	if msg := WeakPasswordWarning(password, username); msg != "" {
+		slog.Warn("api: bootstrap admin has a weak password, change it after signing in", slog.String("reason", msg))
 	}
 	return nil
 }

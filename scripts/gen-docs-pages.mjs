@@ -132,7 +132,7 @@ All templates are listed in the [self-host gallery](/self-host).
 const cats = [...byCat.keys()].sort()
 const index = `---
 title: "Self-host gallery"
-description: Browse self-hostable open-source apps you can deploy with Levelrail templates, with the services, ports, volumes and environment variables for each.
+description: Browse self-hosted open source apps you can deploy with Levelrail templates, with the services, ports, volumes and environment variables for each.
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 

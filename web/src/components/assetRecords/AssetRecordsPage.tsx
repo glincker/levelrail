@@ -10,14 +10,8 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { TableCell, TableRow } from '@/components/ui/table'
+import { WindowedTable } from '@/components/ui/windowed-table'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { cn } from '@/lib/utils'
 import {
@@ -169,43 +163,41 @@ export function AssetRecordsPage() {
             ))}
           </div>
           <Card className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('list.name')}</TableHead>
-                  <TableHead>{t('field.warranty_until')}</TableHead>
-                  <TableHead>{t('field.serial')}</TableHead>
-                  <TableHead>{t('field.owner')}</TableHead>
-                  <TableHead>{t('field.rack')}</TableHead>
+            <WindowedTable
+              columns={[
+                t('list.name'),
+                t('field.warranty_until'),
+                t('field.serial'),
+                t('field.owner'),
+                t('field.rack'),
+              ]}
+              rows={rows}
+              rowHeight={60}
+              renderRow={(r) => (
+                <TableRow key={`${r.kind}/${r.id}`}>
+                  <TableCell>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(r)}
+                      className="font-medium underline-offset-2 hover:underline focus-visible:underline"
+                    >
+                      {r.name}
+                    </button>
+                    <div className="text-xs text-muted-foreground">
+                      {t(`list.kind.${r.kind}`)}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={WARRANTY_VARIANT[warrantyOf(r)]}>
+                      {r.warranty_until || t('list.chip.empty')}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-mono">{r.serial}</TableCell>
+                  <TableCell>{r.owner}</TableCell>
+                  <TableCell>{r.rack}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={`${r.kind}/${r.id}`}>
-                    <TableCell>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(r)}
-                        className="font-medium underline-offset-2 hover:underline focus-visible:underline"
-                      >
-                        {r.name}
-                      </button>
-                      <div className="text-xs text-muted-foreground">
-                        {t(`list.kind.${r.kind}`)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={WARRANTY_VARIANT[warrantyOf(r)]}>
-                        {r.warranty_until || t('list.chip.empty')}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-mono">{r.serial}</TableCell>
-                    <TableCell>{r.owner}</TableCell>
-                    <TableCell>{r.rack}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+              )}
+            />
             {rows.length === 0 && (
               <p className="p-4 text-sm text-muted-foreground">
                 {items.length ? t('list.noMatch') : t('list.none')}

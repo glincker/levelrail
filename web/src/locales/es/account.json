@@ -99,6 +99,7 @@
       "account_email_change_requested": "Cambio de correo solicitado",
       "account_email_changed": "Dirección de correo cambiada",
       "account_session_extended": "Sesión prolongada",
+      "account_session_remember_changed": "Se cambió la opción de mantener la sesión",
       "account_deleted": "Cuenta eliminada",
       "step_up_verified": "Identidad confirmada de nuevo",
       "step_up_failed": "Falló la comprobación de identidad",

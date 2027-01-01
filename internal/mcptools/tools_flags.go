@@ -8,6 +8,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+type listFlagsInput struct {
+	Name string `json:"name,omitempty" jsonschema:"app name"`
+}
+
 // registerFeatureFlagTools registers only the read side of feature
 // flags. Flags gate live behavior in a running app with no redeploy, so
 // a write tool here would let an AI assistant flip production behavior
@@ -16,9 +20,9 @@ import (
 func registerFeatureFlagTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_feature_flags",
-		Description: "List an app's feature flags: key, name, enabled state, and rollout percentage.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.FeatureFlagResource, error) {
-		flags, err := client.ListFeatureFlags(ctx, in.Name)
+		Description: "Feature flags of one app, or all apps when name is empty.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listFlagsInput) (*mcp.CallToolResult, []apiclient.FeatureFlagResource, error) {
+		flags, err := listFlags(ctx, client, in.Name)
 		if err != nil {
 			return nil, nil, fmt.Errorf("list feature flags for app %q: %w", in.Name, err)
 		}
@@ -38,6 +42,6 @@ func registerFeatureFlagTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type featureFlagInput struct {
-	Name string `json:"name" jsonschema:"the app's name that owns the flag"`
+	Name string `json:"name" jsonschema:"app name that owns the flag"`
 	ID   string `json:"id" jsonschema:"the flag's id"`
 }

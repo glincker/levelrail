@@ -9,8 +9,8 @@ import (
 )
 
 type searchInput struct {
-	Query string `json:"query" jsonschema:"scopes app: env: tag: node: kind: then free text, e.g. 'env:prod api'"`
-	Kind  string `json:"kind,omitempty" jsonschema:"limit to one kind: app, database, node, domain, template, deployment, setting, doc or action"`
+	Query string `json:"query" jsonschema:"scopes like env:prod, then free text"`
+	Kind  string `json:"kind,omitempty" jsonschema:"app, database, node, domain, template, deployment, setting, doc or action"`
 	Limit int    `json:"limit,omitempty" jsonschema:"hits to return, default 20, max 100"`
 }
 
@@ -28,7 +28,7 @@ type searchOutput struct {
 func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "search",
-		Description: "Search apps, databases, nodes, domains, templates, deployments, settings and docs at once; only what the token may see.",
+		Description: "Search apps, databases, nodes, domains, templates, deployments, settings and docs the token may see.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchInput) (*mcp.CallToolResult, searchOutput, error) {
 		resp, err := client.Search(ctx, in.Query, in.Kind, in.Limit, "")
 		if err != nil {

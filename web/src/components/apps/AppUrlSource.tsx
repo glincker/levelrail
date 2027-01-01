@@ -7,6 +7,7 @@ import { CARD_SURFACE } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { PLATFORM_ANCHORS } from '../../lib/platformSettingsIndex'
 import { ingressSettingsQueryOptions } from '../../queries/domains'
+import { domainUrl } from '../overview/useAppUrl'
 
 /** Where the app's URL comes from: the apps base domain or a domain of its own. */
 export function AppUrlSource({ domains }: Readonly<{ domains?: string[] }>) {
@@ -24,7 +25,7 @@ export function AppUrlSource({ domains }: Readonly<{ domains?: string[] }>) {
     >
       <GlobeGlassIcon className="size-4 shrink-0" aria-hidden="true" />
       <a
-        href={`https://${host}`}
+        href={domainUrl(host, settings.data)}
         target="_blank"
         rel="noreferrer"
         className="min-w-0 font-mono text-sm break-all hover:underline"

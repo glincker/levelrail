@@ -32,7 +32,7 @@ func TestClient_ProxyIntegration(t *testing.T) {
 			return err
 		}, http.MethodPost, "/api/v1/system/proxy-integration/setup", `{"confirm":true,"dynamic_dir":"/d"}`},
 		{"apply", func() error { _, err := c.ApplyProxyIntegration(ctx); return err }, http.MethodPost, "/api/v1/system/proxy-integration/apply", ""},
-		{"verify one", func() error { _, err := c.VerifyProxyIntegration(ctx, "a.example.com"); return err }, http.MethodPost, "/api/v1/system/proxy-integration/verify?domain=a.example.com", ""},
+		{"verify one", func() error { _, err := c.VerifyProxyIntegrationOpts(ctx, "a.example.com", false); return err }, http.MethodPost, "/api/v1/system/proxy-integration/verify?domain=a.example.com", ""},
 		{"disable", func() error {
 			_, err := c.UpdateProxyIntegrationSettings(ctx, ProxyIntegrationSettings{Integration: "off"})
 			return err

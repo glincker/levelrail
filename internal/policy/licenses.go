@@ -99,8 +99,14 @@ func licenseRefused(license string, refused []string) bool {
 		}
 	}
 	parts := strings.FieldsFunc(license, func(c rune) bool { return strings.ContainsRune(",/;", c) })
-	return len(parts) > 1 && slices.ContainsFunc(parts, func(part string) bool {
-		return licenseRefused(strings.TrimSpace(part), refused)
+	if len(parts) > 1 {
+		return slices.ContainsFunc(parts, func(part string) bool {
+			return licenseRefused(strings.TrimSpace(part), refused)
+		})
+	}
+	// Words left over mean it is not an SPDX expression: any refused word refuses it.
+	return p.pos < len(p.tokens) && slices.ContainsFunc(p.tokens, func(t string) bool {
+		return match(strings.Trim(t, ",/;"))
 	})
 }
 

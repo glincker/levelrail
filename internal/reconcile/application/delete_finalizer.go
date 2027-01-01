@@ -53,7 +53,10 @@ func (f *DeleteFinalizer) Name() string { return "application/delete-finalizer" 
 
 // Begin writes the tombstone for name. Call before deleting desired state.
 func (f *DeleteFinalizer) Begin(ctx context.Context, name, nodeID string) error {
-	nodeID = f.withReplicaNodes(ctx, name, nodeID)
+	nodeID, err := f.withReplicaNodes(ctx, name, nodeID)
+	if err != nil {
+		return fmt.Errorf("record teardown for %q: %w", name, err)
+	}
 	if err := f.store.AddPendingTeardown(ctx, name, nodeID); err != nil {
 		return fmt.Errorf("record teardown for %q: %w", name, err)
 	}
@@ -79,19 +82,22 @@ func (f *DeleteFinalizer) Finalize(ctx context.Context, name, nodeID string) err
 func (f *DeleteFinalizer) teardown(ctx context.Context, name, nodeID string) error {
 	nodes := splitTeardownNodes(nodeID)
 	// A tombstone written at delete time may list more nodes than the caller knows.
-	if pending, err := f.store.ListPendingTeardowns(ctx); err == nil {
-		for _, p := range pending {
-			if p.Name != name {
-				continue
-			}
-			for _, n := range splitTeardownNodes(p.NodeID) {
-				if !slices.Contains(nodes, n) {
-					nodes = append(nodes, n)
-				}
+	// Unread means unknown nodes, so fail and keep the tombstone for retry.
+	pending, err := f.store.ListPendingTeardowns(ctx)
+	if err != nil {
+		return fmt.Errorf("list pending teardowns for %q: %w", name, err)
+	}
+	for _, p := range pending {
+		if p.Name != name {
+			continue
+		}
+		for _, n := range splitTeardownNodes(p.NodeID) {
+			if !slices.Contains(nodes, n) {
+				nodes = append(nodes, n)
 			}
 		}
 	}
-	nodes, err := f.withoutLiveNodes(ctx, name, nodes, false)
+	nodes, err = f.withoutLiveNodes(ctx, name, nodes, false)
 	if err != nil {
 		return err
 	}
@@ -138,10 +144,16 @@ func (f *DeleteFinalizer) withoutLiveNodes(ctx context.Context, name string, nod
 }
 
 // withReplicaNodes widens a delete of a spread app to every node that runs a replica.
-func (f *DeleteFinalizer) withReplicaNodes(ctx context.Context, name, nodeID string) string {
+func (f *DeleteFinalizer) withReplicaNodes(ctx context.Context, name, nodeID string) (string, error) {
 	svc, err := f.store.GetDesiredService(ctx, name)
-	if err != nil || svc.NodeID != nodeID || len(svc.ReplicaNodes) == 0 {
-		return nodeID
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return nodeID, nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("load %q: %w", name, err)
+	}
+	if svc.NodeID != nodeID || len(svc.ReplicaNodes) == 0 {
+		return nodeID, nil
 	}
 	nodes := []string{nodeID}
 	for _, n := range svc.ReplicaNodes {
@@ -149,7 +161,7 @@ func (f *DeleteFinalizer) withReplicaNodes(ctx context.Context, name, nodeID str
 			nodes = append(nodes, n)
 		}
 	}
-	return strings.Join(nodes, teardownNodeSep)
+	return strings.Join(nodes, teardownNodeSep), nil
 }
 
 // nodeLister is satisfied by *store.DB; app services can span nodes, so the

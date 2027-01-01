@@ -18,7 +18,7 @@ func registerStoragePoolTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 46cf02b1e451
 	addTool(server, &mcp.Tool{
 		Name:        "list_storage_pools",
-		Description: "ZFS pools and Btrfs filesystems of a server: state, error count, capacity and last scrub. Read only.",
+		Description: "ZFS pools and Btrfs filesystems of a server: state, error count, capacity and last scrub. Read-only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diskHealthInput) (*mcp.CallToolResult, apiclient.StoragePools, error) {
 		r, err := client.ListStoragePools(ctx, in.NodeID)
 		if err != nil {

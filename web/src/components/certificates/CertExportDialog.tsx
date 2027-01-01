@@ -20,6 +20,7 @@ import {
   type CertExportFormat,
   type CertExportSource,
 } from '../../queries/certExport'
+import { downloadBlob } from '../../lib/download'
 
 interface Props {
   open: boolean
@@ -34,15 +35,6 @@ const MIN_PASSWORD = 8
 
 function needsPassword(f: CertExportFormat): boolean {
   return f === 'pfx' || f === 'jks'
-}
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 function FormatTile({
@@ -118,7 +110,7 @@ function ExportForm({
     // The request holds the password, so it must not linger in the mutation cache.
     gcTime: 0,
     onSuccess: (file) => {
-      saveBlob(file.blob, file.filename)
+      downloadBlob(file.filename, file.blob)
       toast.add({
         title: t('done', { file: file.filename }),
         type: 'success',

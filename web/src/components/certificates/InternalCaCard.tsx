@@ -13,7 +13,7 @@ import { InternalCaTrustDialog } from './InternalCaTrustDialog'
 
 /** The built-in CA's root: fingerprint, download and how to trust it. */
 export function InternalCaCard() {
-  const { t, i18n } = useTranslation('internalCa')
+  const { t } = useTranslation('internalCa')
   const ca = useQuery(internalCaQueryOptions())
   const [open, setOpen] = useState(false)
   const missing = ca.error instanceof ApiError && ca.error.status === 404
@@ -70,7 +70,7 @@ export function InternalCaCard() {
         <>
           <p className="text-xs text-muted-foreground">
             {t('internalCa.expires', {
-              date: formatDay(ca.data.not_after, i18n.language),
+              date: formatDay(ca.data.not_after),
             })}
           </p>
           <CommandBlock

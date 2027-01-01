@@ -38,6 +38,7 @@ import (
 	databasereconcile "github.com/glincker/levelrail/internal/reconcile/database"
 	ingressreconcile "github.com/glincker/levelrail/internal/reconcile/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -283,7 +284,7 @@ func (s *bootState) wireRouter() {
 		Trigger:    func() { s.restartRequested.Store(true); stop() },
 	})
 	apiRouter.SetControlPlaneProbe(api.ControlPlaneProbe{DB: db, Reconcile: engine.Stats, ResyncInterval: resyncInterval, Lag: engine.Lag, Telemetry: telemetryDB, MemoryLimit: footprint.CurrentMemoryLimit(), Integrity: s.integrity, Guard: engine.Guard(), AppCount: db.CountApps})
-	go db.RunWALMaintenance(ctx)
+	safego.Go("sqlite wal maintenance", func() { db.RunWALMaintenance(ctx) })
 	configureNodeCerts(apiRouter, agentServer, agentServer, agentServer)
 	apiRouter.SetMigrationAgent(s.migrationAgent)
 	// Per-project image signing policies live in the store; without this the routes answer 501.
@@ -307,7 +308,7 @@ func (s *bootState) wireRouter() {
 	apiRouter.StartPatchWindows(ctx)
 	apiRouter.StartSSHUndoWatch(ctx)
 	apiRouter.SetDiskHost(hostdisk.System{})
-	go apiRouter.RunDiskHealth(ctx)
+	safego.Go("disk health", func() { apiRouter.RunDiskHealth(ctx) })
 	setupLogArchive(ctx, logger, db, telemetryDB, secretsManager, apiRouter)
 	setupDataExport(ctx, logger, b, db, telemetryDB, secretsManager, logBroadcaster, apiRouter)
 	setupEventWebhooks(ctx, logger, b, db, secretsManager, apiRouter)
@@ -319,7 +320,7 @@ func (s *bootState) wireRouter() {
 	startKeyLifecycle(ctx, logger, db, secretsManager, alertingDB, deployDispatcher, apiRouter)
 	setupCleanup(ctx, logger, db, alertingDB, deployDispatcher, apiRouter)
 	startDiskGuard(ctx, logger, agentDataDir, alertingDB, deployDispatcher, apiRouter, db)
-	go apiRouter.RunNASHealthWatcher(ctx, channelNotice(alertingDB, deployDispatcher))
+	safego.Go("nas health watcher", func() { apiRouter.RunNASHealthWatcher(ctx, channelNotice(alertingDB, deployDispatcher)) })
 	setupCompliance(ctx, logger, db, secretsManager, agentDataDir, apiRouter)
 	startHeldDeployReleaser(ctx, logger, db, apiRouter)
 	startCanaryReconciler(ctx, logger, db, apiRouter)
@@ -396,7 +397,9 @@ func (s *bootState) startMesh() error {
 	lbStats := loadbalancer.CaddyAdminStats{Addr: ingressAdminDialAddr()}
 	apiRouter.SetLoadBalancers(db, lbRegistry, lbStats)
 	if experimental.Enabled(experimental.LoadBalancer) {
-		go runLoadBalancerTelemetry(ctx, lbRegistry, lbStats, telemetryDB, metricsCollectionInterval, logger)
+		safego.Go("load balancer telemetry", func() {
+			runLoadBalancerTelemetry(ctx, lbRegistry, lbStats, telemetryDB, metricsCollectionInterval, logger)
+		})
 	}
 
 	meshCfg, err := setupMesh(ctx, db, b, agentDataDir, agentRegistry, apiRouter.RuntimeSettings(), logger)
@@ -434,10 +437,10 @@ func (s *bootState) startMesh() error {
 	}
 	apiRouter.SetMeshPaths(newMeshPathResolver(meshCfg, db))
 	apiRouter.SetMeshPeerStatus(agent.NewGRPCSink(agentRegistry))
-	go warnEngineFeatures(ctx, logger, apiRouter)
-	go apiRouter.RunNodeMoves(ctx)
-	go apiRouter.RunNodeOnboarding(ctx)
-	go apiRouter.RunNodeFailure(ctx)
+	safego.Go("engine feature check", func() { warnEngineFeatures(ctx, logger, apiRouter) })
+	safego.Go("node moves", func() { apiRouter.RunNodeMoves(ctx) })
+	safego.Go("node onboarding", func() { apiRouter.RunNodeOnboarding(ctx) })
+	safego.Go("node failure", func() { apiRouter.RunNodeFailure(ctx) })
 	if meshCfg != nil && meshCfg.dnsServer != nil {
 		qlog := newMeshDNSQueryLog(meshCfg.settings, client, logger)
 		meshCfg.dnsServer.SetQueryLog(qlog)
@@ -462,7 +465,7 @@ func (s *bootState) startMesh() error {
 		}
 		meshCfg.gatewayDNS = gwDNS
 		apiRouter.SetMeshDNSStatus(gwDNS.status)
-		go gwDNS.run(ctx)
+		safego.Go("mesh gateway dns", func() { gwDNS.run(ctx) })
 	}
 	if meshDNSAddr != "" && meshCfg != nil && meshCfg.resolver != nil {
 		apiRouter.SetMeshZone(meshCfg.resolver.Zone())
@@ -505,7 +508,7 @@ func (s *bootState) startMesh() error {
 	apiRouter.SetProxyRouteCheck(routeCheck)
 	wireDiagnostic(ctx, apiRouter, edge.hardening, proxySyncer, logger)
 	apiRouter.ResumeCutoverRuns(ctx)
-	go apiRouter.ResumeTakeover(ctx)
+	safego.Go("takeover resume", func() { apiRouter.ResumeTakeover(ctx) })
 	s.lbRegistry = lbRegistry
 	s.meshCfg = meshCfg
 	s.meshDNSAddr = meshDNSAddr
@@ -665,7 +668,7 @@ func (s *bootState) startReconciler() {
 	}
 	startUPS(ctx, s.apiRouter, sourceDeps)
 	startMQTT(ctx, s.apiRouter)
-	go s.apiRouter.RunOutageWatch(ctx)
+	safego.Go("outage watch", func() { s.apiRouter.RunOutageWatch(ctx) })
 	s.setupDNS01Check()
 	sourceDeps.lanes = reconcile.NewLanes()
 	sourceDeps.spreadNodes = s.spreadNodes
@@ -678,7 +681,9 @@ func (s *bootState) startReconciler() {
 	}
 	if experimental.Enabled(experimental.AIModels) {
 		startLocalGPUCollector(ctx, db, client, logger)
-		go models.NewEngineMetricsCollector(db, telemetryDB, nil, logger).Run(ctx, models.EngineMetricsInterval())
+		safego.Go("model engine metrics", func() {
+			models.NewEngineMetricsCollector(db, telemetryDB, nil, logger).Run(ctx, models.EngineMetricsInterval())
+		})
 	}
 	s.gate = gate
 }

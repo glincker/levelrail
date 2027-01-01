@@ -100,6 +100,12 @@ describe('AiChatHistoryMenu', () => {
 
     await user.click(await screen.findByRole('button', { name: /history/i }))
     await user.click(await screen.findByText(/delete this session/i))
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE'),
+    ).toBe(false)
+    await user.click(
+      await screen.findByRole('button', { name: /delete this session/i }),
+    )
 
     await waitFor(() => {
       expect(

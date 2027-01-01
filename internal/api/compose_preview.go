@@ -27,18 +27,19 @@ type composePreviewEnv struct {
 }
 
 type composePreviewService struct {
-	Key              string              `json:"key"`
-	Image            string              `json:"image,omitempty"`
-	Build            bool                `json:"build,omitempty"`
-	Port             int                 `json:"port,omitempty"`
-	Domain           string              `json:"domain,omitempty"`
-	Volumes          []string            `json:"volumes,omitempty"`
-	BindMounts       []string            `json:"bind_mounts,omitempty"`
-	Env              []composePreviewEnv `json:"env,omitempty"`
-	DependsOn        []string            `json:"depends_on,omitempty"`
-	DependsOnHealthy []string            `json:"depends_on_healthy,omitempty"`
-	Profiles         []string            `json:"profiles,omitempty"`
-	Healthcheck      string              `json:"healthcheck,omitempty"`
+	Key              string               `json:"key"`
+	Image            string               `json:"image,omitempty"`
+	Build            bool                 `json:"build,omitempty"`
+	Port             int                  `json:"port,omitempty"`
+	Domain           string               `json:"domain,omitempty"`
+	Volumes          []string             `json:"volumes,omitempty"`
+	BindMounts       []string             `json:"bind_mounts,omitempty"`
+	Env              []composePreviewEnv  `json:"env,omitempty"`
+	DependsOn        []string             `json:"depends_on,omitempty"`
+	DependsOnHealthy []string             `json:"depends_on_healthy,omitempty"`
+	Profiles         []string             `json:"profiles,omitempty"`
+	Healthcheck      string               `json:"healthcheck,omitempty"`
+	Ports            []composePreviewPort `json:"ports,omitempty"`
 }
 
 type composePreviewResponse struct {
@@ -50,6 +51,10 @@ type composePreviewResponse struct {
 	Notices   []composeNoticeResult   `json:"notices,omitempty"`
 	Warnings  []string                `json:"warnings,omitempty"`
 	NeedsRoot bool                    `json:"needs_root,omitempty"`
+	// Verdict is the worst item: ok, choice (something to decide) or blocked (a deploy would refuse).
+	Verdict   string               `json:"verdict"`
+	Items     []composeVerdictItem `json:"items,omitempty"`
+	NextSteps []composeNextStep    `json:"next_steps,omitempty"`
 }
 
 // handlePreviewCompose handles POST /api/v1/compose/preview: parses and
@@ -62,9 +67,19 @@ func (rt *Router) handlePreviewCompose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, "compose file is larger than 1 MiB")
 		return
 	}
+	envelope, ok := splitComposeEnvelope(w, r, body)
+	if !ok {
+		return
+	}
+	body = []byte(envelope.ComposeYAML)
+	target := composePreviewTarget{sent: envelope.Choices}
 	// ?app= previews a redeploy; only a stack the store holds and the caller may deploy counts as existing.
 	existing := false
-	if app := r.URL.Query().Get("app"); app != "" {
+	app := r.URL.Query().Get("app")
+	if app == "" {
+		app = envelope.App
+	}
+	if app != "" {
 		if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
 			return
 		}
@@ -74,9 +89,14 @@ func (rt *Router) handlePreviewCompose(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		existing = len(members) > 0
+		target.app, target.members = app, members
 	}
 	out := previewCompose(body, splitProfiles(r.URL.Query().Get("profiles")), existing)
 	out.Notices = append(out.Notices, rt.previewComposeModels(r, previewModelUses(body, out.Skipped))...)
+	if err := rt.judgeComposePreview(r, body, target, &out); err != nil {
+		rt.internalError(w, "api: compose preview: check port choices failed", err, slog.String("name", target.app))
+		return
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -94,7 +114,7 @@ func previewCompose(body []byte, profiles []string, existing bool) composePrevie
 		out.Errors = append(out.Errors, err.Error())
 	}
 	for _, n := range f.Notices() {
-		out.Notices = append(out.Notices, composeNoticeResult{Level: string(n.Level), Message: n.Message})
+		out.Notices = append(out.Notices, composeFileNotice(n))
 	}
 	keys := make([]string, 0, len(f.Services))
 	for k := range f.Services {

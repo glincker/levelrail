@@ -11,7 +11,7 @@ import (
 
 type waitForApprovalInput struct {
 	ID             string `json:"id" jsonschema:"the deploy approval's ID"`
-	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds, capped by the server limit (default 55)"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"max block seconds (default 55)"`
 }
 
 type waitForApprovalOutput struct {
@@ -24,7 +24,7 @@ func registerWaitApprovalTool(server *mcp.Server, client *apiclient.Client) {
 	// ref: dede1ca81377
 	addTool(server, &mcp.Tool{
 		Name:        "wait_for_deploy_approval",
-		Description: "Wait for a held deploy or action to be approved, rejected or expired. Blocks ~55s; poll_again means call again.",
+		Description: "Wait for a held deploy or action to be decided. Blocks ~55s; poll_again means call again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitForApprovalInput) (*mcp.CallToolResult, waitForApprovalOutput, error) {
 		limit := envSeconds(EnvWaitWindow, defaultWaitWindow)
 		if m := time.Duration(in.MaxWaitSeconds) * time.Second; m > 0 && m < limit {

@@ -156,6 +156,30 @@ func (rt *Router) imageRollbackPins(ctx context.Context, names []string) (map[st
 	return out, nil
 }
 
+type deployPinBatcher interface {
+	ListPinnedDeploysForServices(ctx context.Context, names []string) (map[string]map[string]bool, error)
+}
+
+// imagePinnedDeploys reads all named apps' pinned deploys in one query where the store can.
+func (rt *Router) imagePinnedDeploys(ctx context.Context, names []string) (map[string]map[string]bool, error) {
+	if b, ok := rt.deployAttempts.(deployPinBatcher); ok {
+		out, err := b.ListPinnedDeploysForServices(ctx, names)
+		if err != nil {
+			return nil, fmt.Errorf("list pinned deploys: %w", err)
+		}
+		return out, nil
+	}
+	out := make(map[string]map[string]bool, len(names))
+	for _, name := range names {
+		pins, err := rt.readPinnedDeploys(ctx, name)
+		if err != nil {
+			return nil, err
+		}
+		out[name] = pins
+	}
+	return out, nil
+}
+
 func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife.AppState, error) {
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -185,6 +209,10 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 	if err != nil {
 		return nil, err
 	}
+	pinnedOf, err := rt.imagePinnedDeploys(ctx, names)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]imagelife.AppState, 0, len(names))
 	for _, svc := range services {
 		if svc.NodeID != nodeID {
@@ -192,10 +220,7 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 		}
 		attempts := attemptsOf[svc.Name]
 		state := imagelife.AppState{Name: svc.Name, LiveImage: svc.Image, LiveImageID: svc.LocalImageID(), Sleeping: sleeping[svc.Name]}
-		pinned, err := rt.readPinnedDeploys(ctx, svc.Name)
-		if err != nil {
-			return nil, err
-		}
+		pinned := pinnedOf[svc.Name]
 		for _, a := range attempts {
 			state.Attempts = append(state.Attempts, imagelife.Attempt{
 				ID: a.ID, Image: a.Image, Digest: a.ImageDigest, Source: a.Source, CommitSHA: a.CommitSHA,

@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -30,7 +31,7 @@ function Volume({
   volume,
   targetId,
 }: Readonly<{ app: string; volume: ExternalAppVolume; targetId: string }>) {
-  const { t, i18n } = useTranslation('externalApps')
+  const { t } = useTranslation('externalApps')
   const { t: tb } = useTranslation('backups')
   const backup = useBackupExternalVolume(app)
   const [last] = volume.backups
@@ -57,7 +58,7 @@ function Volume({
               : t(`backup.${last.status}`)}
           </Badge>
           <span className="text-muted-foreground">
-            {new Date(last.started_at).toLocaleString(i18n.language)}
+            {formatDateTime(last.started_at)}
           </span>
         </>
       ) : (

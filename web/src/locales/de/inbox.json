@@ -170,7 +170,9 @@
     "appFilter": "App: {{name}}",
     "clearAppFilter": "Filter für {{name}} entfernen",
     "filteredLoadMore": "Mehr laden",
-    "filteredMoreBody": "Bisher geladene Alarme enthalten nichts von dieser App. Ältere könnten passen."
+    "filteredMoreBody": "Bisher geladene Alarme enthalten nichts von dieser App. Ältere könnten passen.",
+    "loadFailed": "Posteingang konnte nicht geladen werden",
+    "partlyFailed": "Einige Quellen konnten nicht geladen werden, Ereignisse können fehlen"
   },
   "certCard": {
     "domain": "Domain",

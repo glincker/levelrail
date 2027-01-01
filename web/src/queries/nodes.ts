@@ -316,8 +316,9 @@ export function useCreateNodeJoinToken() {
 // Same known gap that handler's own doc comment names: this deletes the
 // registry row only, it does not drain or disconnect a real agent
 // session (not built yet).
-export async function deleteNode(id: string): Promise<void> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}`, {
+export async function deleteNode(id: string, force = false): Promise<void> {
+  const query = force ? '?force=true' : ''
+  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}${query}`, {
     method: 'DELETE',
   })
   if (!res.ok) {
@@ -332,7 +333,10 @@ export function useDeleteNode() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: deleteNode,
+    mutationFn: (target: string | { id: string; force: boolean }) =>
+      typeof target === 'string'
+        ? deleteNode(target)
+        : deleteNode(target.id, target.force),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: nodeKeys.list() })
     },

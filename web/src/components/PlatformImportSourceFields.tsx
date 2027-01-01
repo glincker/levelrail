@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -60,6 +61,7 @@ interface PasteProps {
 
 export function ImportPasteField({ source, value, onChange }: PasteProps) {
   const { t } = useTranslation('migration')
+  const picker = useTextFilePick()
   return (
     <div className="space-y-1.5">
       <Label htmlFor="import-snapshot">
@@ -79,9 +81,16 @@ export function ImportPasteField({ source, value, onChange }: PasteProps) {
         type="file"
         aria-label={t('platformImport.pasteFile')}
         onChange={(e) => {
-          void e.target.files?.[0]?.text().then(onChange)
+          void picker.read(e.target.files?.[0]).then((text) => {
+            if (text !== null) onChange(text)
+          })
         }}
       />
+      {picker.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {picker.error}
+        </p>
+      ) : null}
     </div>
   )
 }

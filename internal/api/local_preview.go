@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/branchdeploy"
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/sourceupload"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -132,6 +133,7 @@ func (rt *Router) handleCreateLocalPreview(w http.ResponseWriter, r *http.Reques
 	go func() {
 		defer rt.previewDeploys.Done()
 		defer release()
+		defer safego.RecoverThen("local preview", func() { rt.failBranchDeploy(ctx, row, panicRunMessage) })
 		rt.runLocalPreview(ctx, name, plan, row, meta)
 	}()
 	writeJSON(w, http.StatusAccepted, res)

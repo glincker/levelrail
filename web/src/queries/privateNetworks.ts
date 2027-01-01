@@ -4,9 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
-import { methodSignal } from '../lib/apiRequest'
+import { methodRequest } from '@/lib/apiRequest'
 
 export interface PrivateNetworkMemberNames {
   app: string
@@ -81,33 +80,11 @@ export const privateNetworkKeys = {
   map: ['private-networks', 'map'] as const,
 }
 
-async function send<T>(
-  url: string,
-  method: string,
-  body?: unknown,
-  signal?: AbortSignal,
-): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(method, signal),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${method} ${url} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function privateNetworkListOptions() {
   return queryOptions({
     queryKey: privateNetworkKeys.list,
     queryFn: ({ signal }) =>
-      send<PrivateNetworkList>(BASE, 'GET', undefined, signal),
+      methodRequest<PrivateNetworkList>('GET', BASE, undefined, signal),
   })
 }
 
@@ -115,7 +92,7 @@ export function privateNetworkMapOptions() {
   return queryOptions({
     queryKey: privateNetworkKeys.map,
     queryFn: ({ signal }) =>
-      send<PrivateNetworkMap>(`${BASE}/map`, 'GET', undefined, signal),
+      methodRequest<PrivateNetworkMap>('GET', `${BASE}/map`, undefined, signal),
     refetchInterval: pollMs('active'),
   })
 }
@@ -139,43 +116,50 @@ function useInvalidating<V, R>(fn: (v: V) => Promise<R>) {
 
 export function useCreatePrivateNetwork() {
   return useInvalidating((v: PrivateNetworkInput) =>
-    send<{ id: string }>(BASE, 'POST', v),
+    methodRequest<{ id: string }>('POST', BASE, v),
   )
 }
 
 export function useUpdatePrivateNetwork() {
   return useInvalidating(
     (v: { id: string } & Omit<PrivateNetworkInput, 'name'>) =>
-      send<{ id: string }>(`${BASE}/${encodeURIComponent(v.id)}`, 'PUT', {
-        default_deny: v.default_deny,
-        members: v.members,
-      }),
+      methodRequest<{ id: string }>(
+        'PUT',
+        `${BASE}/${encodeURIComponent(v.id)}`,
+        {
+          default_deny: v.default_deny,
+          members: v.members,
+        },
+      ),
   )
 }
 
 export function useDeletePrivateNetwork() {
   return useInvalidating((id: string) =>
-    send<{ deleted: boolean }>(`${BASE}/${encodeURIComponent(id)}`, 'DELETE'),
+    methodRequest<{ deleted: boolean }>(
+      'DELETE',
+      `${BASE}/${encodeURIComponent(id)}`,
+    ),
   )
 }
 
 export function useCreatePrivateNetworkRule() {
   return useInvalidating((v: { from: string; to: string; note?: string }) =>
-    send<{ id: string }>(`${BASE}/rules`, 'POST', v),
+    methodRequest<{ id: string }>('POST', `${BASE}/rules`, v),
   )
 }
 
 export function useDeletePrivateNetworkRule() {
   return useInvalidating((id: string) =>
-    send<{ deleted: boolean }>(
-      `${BASE}/rules/${encodeURIComponent(id)}`,
+    methodRequest<{ deleted: boolean }>(
       'DELETE',
+      `${BASE}/rules/${encodeURIComponent(id)}`,
     ),
   )
 }
 
 export function useApplyPrivateNetworks() {
   return useInvalidating(() =>
-    send<{ enforced: boolean }>(`${BASE}/apply`, 'POST'),
+    methodRequest<{ enforced: boolean }>('POST', `${BASE}/apply`),
   )
 }

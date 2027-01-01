@@ -187,10 +187,24 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	made, err := rt.cloneTarget(r.Context(), req.NewName)
+	if err != nil {
+		// The name lock is still held, so the row is this clone.
+		rt.rollbackNewClone(r.Context(), req.NewName)
+		rt.releaseImageRepoClaim(r.Context(), req.NewName)
+		rt.internalError(w, "api: clone app: identify clone failed", err, slog.String("new_name", req.NewName))
+		return
+	}
+	if err := rt.copyEnvSettings(r.Context(), name, req.NewName); err != nil {
+		unlockName()
+		rt.rollbackCloneOf(r.Context(), req.NewName, clone.AppID, made)
+		rt.internalError(w, "api: clone app: copy variable protection failed", err, slog.String("new_name", req.NewName))
+		return
+	}
 	if source.ProjectID != "" {
 		if err := rt.apps.UpdateServiceProject(r.Context(), req.NewName, source.ProjectID); err != nil {
 			unlockName()
-			rt.rollbackClone(r.Context(), req.NewName)
+			rt.rollbackCloneOf(r.Context(), req.NewName, clone.AppID, made)
 			rt.internalError(w, "api: clone app: assign project failed", err, slog.String("new_name", req.NewName), slog.String("project_id", source.ProjectID))
 			return
 		}
@@ -205,7 +219,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		unlockName()
-		rt.rollbackClone(r.Context(), req.NewName)
+		rt.rollbackCloneOf(r.Context(), req.NewName, clone.AppID, made)
 		var bad errCloneRequest
 		if errors.As(err, &bad) {
 			writeError(w, http.StatusBadRequest, bad.Error())
@@ -217,10 +231,9 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 
 	unlockName()
 
-	rt.copyEnvSettings(r.Context(), name, req.NewName)
 	rt.copyVariableNotes(r.Context(), name, req.NewName)
 	rt.copyResourceNotes(r, store.LabelKindApp, name, req.NewName)
-	if data != nil && !rt.copyCloneData(w, r, *source, req.NewName, data) {
+	if data != nil && !rt.copyCloneData(w, r, *source, req.NewName, made, data) {
 		return
 	}
 

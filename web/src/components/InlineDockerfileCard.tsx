@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { useDeployInlineDockerfile } from '../queries/inlineSource'
 
 interface FileRow {
@@ -27,6 +28,7 @@ export function InlineDockerfileCard({ appName }: { appName: string }) {
   const deploy = useDeployInlineDockerfile(appName)
   const uid = useId()
   const fileInput = useRef<HTMLInputElement>(null)
+  const picker = useTextFilePick()
   const [dockerfile, setDockerfile] = useState('')
   const [rows, setRows] = useState<FileRow[]>([])
   const [nextKey, setNextKey] = useState(1)
@@ -39,7 +41,8 @@ export function InlineDockerfileCard({ appName }: { appName: string }) {
   async function loadFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = ''
-    if (file) setDockerfile(await file.text())
+    const text = await picker.read(file)
+    if (text !== null) setDockerfile(text)
   }
 
   function addRow() {
@@ -104,6 +107,12 @@ export function InlineDockerfileCard({ appName }: { appName: string }) {
           onChange={(e) => void loadFile(e)}
         />
       </div>
+
+      {picker.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {picker.error}
+        </p>
+      ) : null}
 
       <div className="space-y-1.5">
         <Label htmlFor={`${uid}-df`}>{t('inline.dockerfile')}</Label>

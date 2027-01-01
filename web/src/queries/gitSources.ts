@@ -24,6 +24,7 @@ import type {
   GitSourceSummaryResource,
   SetGitSourceRequest,
 } from '../types/gitSource'
+import type { RemovalResult } from './removalPlan'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
 
@@ -135,16 +136,25 @@ export function useSetGitSource(name: string) {
   })
 }
 
-// DELETE /api/v1/apps/{name}/git-source. 204 on success, no body.
-export async function deleteGitSource(name: string): Promise<void> {
+// DELETE /api/v1/apps/{name}/git-source. 204 with no body, or 200 with the
+// cleanup results when remove_webhook was asked for.
+export async function deleteGitSource(
+  name: string,
+  removeWebhook = false,
+): Promise<RemovalResult[]> {
+  const query = removeWebhook ? '?remove_webhook=true' : ''
   const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(name)}/git-source`,
+    `/api/v1/apps/${encodeURIComponent(name)}/git-source${query}`,
     {
       method: 'DELETE',
     },
   )
   if (res.status === 204) {
-    return
+    return []
+  }
+  if (res.status === 200) {
+    const body = (await res.json()) as { cleanup?: RemovalResult[] }
+    return body.cleanup ?? []
   }
   throw new ApiError(
     res.status,
@@ -252,8 +262,8 @@ export function useGitSourceSummariesOptional() {
 
 export function useDeleteGitSource(name: string) {
   const queryClient = useQueryClient()
-  return useMutation<void, ApiError, void>({
-    mutationFn: () => deleteGitSource(name),
+  return useMutation<RemovalResult[], ApiError, boolean>({
+    mutationFn: (removeWebhook) => deleteGitSource(name, removeWebhook),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: gitSourceKeys.detail(name),

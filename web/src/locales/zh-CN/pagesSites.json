@@ -645,6 +645,7 @@
       "more": "另有 {{count}} 项",
       "forms": "表单",
       "noForms": "还没有表单提交。",
+      "formsFailed": "无法加载表单提交。",
       "addForm": "添加表单",
       "submissions": "提交数：{{count}}",
       "routes": "路由和规则",

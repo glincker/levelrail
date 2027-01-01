@@ -18,6 +18,10 @@ import {
 import { setupStatusQueryOptions } from '../queries/auth'
 import { sessionLinkFromHash } from '../lib/sessionLinkHash'
 import { loginLinkFromHash } from '../lib/loginLinkHash'
+import {
+  clearSessionEndReason,
+  sessionEndReason,
+} from '../lib/sessionEndReason'
 
 interface LoginSearch {
   redirect?: string
@@ -167,6 +171,9 @@ function LoginPage() {
     password,
   } = Route.useSearch()
   const { t } = useTranslation('signIn')
+  const [endReason] = useState(sessionEndReason)
+  // Said once: a later sign-out must not repeat an old reason.
+  useEffect(() => clearSessionEndReason, [])
   const username = useAuthUsername()
   // A signed-in visitor opening a one-time link keeps the page; a fresh sign-in drops it.
   const [signedInOnArrival] = useState(() => username !== null)
@@ -195,6 +202,7 @@ function LoginPage() {
       }}
       resumeApprovalId={approval}
       sessionEnded={signedOut === 'session'}
+      endReason={endReason}
       passwordMode={password === '1'}
     />
   )

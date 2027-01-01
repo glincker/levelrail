@@ -93,11 +93,7 @@ func runRotationList(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list rotation policies: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, policies, func() { printRotationHuman(stdout, policies) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, policies, func() { printRotationHuman(stdout, policies) })
 }
 
 func printRotationHuman(out io.Writer, policies []apiclient.SecretRotationPolicyResource) {

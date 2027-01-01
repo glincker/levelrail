@@ -13,7 +13,9 @@ func runComposeEdit(prog string, args []string, stdout, stderr io.Writer, lookup
 	// ref: 6afd30087e80
 	var file string
 	var yes bool
-	cmd, code, ok := parseComposeCmd(prog, "compose edit", "compose edit <app> [-f compose.yaml] [--yes]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var policy composePolicyFlags
+	cmd, code, ok := parseComposeCmd(prog, "compose edit", "compose edit <app> [-f compose.yaml] [--yes] "+composePolicyUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		policy.register(fs)
 		fs.StringVar(&file, "f", "", "use this edited file instead of opening $VISUAL or $EDITOR")
 		fs.StringVar(&file, "file", "", "alias for -f")
 		fs.BoolVar(&yes, "yes", false, "deploy without asking")
@@ -24,6 +26,9 @@ func runComposeEdit(prog string, args []string, stdout, stderr io.Writer, lookup
 	app, ctx := cmd.args[0], context.Background()
 	fail := func(err error) int {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("compose edit %q: %w", app, err))
+	}
+	if err := policy.validate(); err != nil {
+		return fail(err)
 	}
 	revs, err := cmd.client.ListComposeRevisions(ctx, app)
 	if err != nil {
@@ -58,7 +63,7 @@ func runComposeEdit(prog string, args []string, stdout, stderr io.Writer, lookup
 			return fail(newValidationError("nothing deployed: %v", err))
 		}
 	}
-	res, err := cmd.client.EditCompose(ctx, app, []byte(edited), base.Profiles, base.Revision)
+	res, err := cmd.client.EditCompose(policy.context(ctx), app, []byte(edited), base.Profiles, base.Revision)
 	if err != nil {
 		return fail(err)
 	}

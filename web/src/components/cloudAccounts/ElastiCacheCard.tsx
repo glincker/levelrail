@@ -22,6 +22,7 @@ export function ElastiCacheCard({
   const act = useAwsCacheAction(id)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [finalSnapshot, setFinalSnapshot] = useState('')
+  const [rebooting, setRebooting] = useState<string | null>(null)
   const empty =
     groups.data?.length === 0 && clusters.data?.length === 0
       ? t('services.elasticache.empty')
@@ -53,6 +54,7 @@ export function ElastiCacheCard({
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
                     act.mutate({ kind: 'snapshot', id: g.id })
                   }}
@@ -79,6 +81,7 @@ export function ElastiCacheCard({
       <h4 className="text-xs font-medium text-muted-foreground">
         {t('services.elasticache.clusters')}
       </h4>
+      <StateLine pending={false} error={clusters.error} />
       <ul className="space-y-1">
         {(clusters.data ?? []).map((k) => (
           <li key={k.id} className="flex flex-wrap items-center gap-2 text-sm">
@@ -91,8 +94,10 @@ export function ElastiCacheCard({
                 size="sm"
                 variant="outline"
                 className="ml-auto"
+                disabled={act.isPending}
                 onClick={() => {
-                  act.mutate({ kind: 'reboot', id: k.id })
+                  act.reset()
+                  setRebooting(k.id)
                 }}
               >
                 {t('services.elasticache.reboot')}
@@ -101,6 +106,30 @@ export function ElastiCacheCard({
           </li>
         ))}
       </ul>
+      {rebooting === null ? null : (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setRebooting(null)
+          }}
+          title={t('services.elasticache.rebootTitle', { name: rebooting })}
+          description={t('services.elasticache.rebootBody')}
+          confirmLabel={t('services.elasticache.reboot')}
+          tone="destructive"
+          pending={act.isPending}
+          error={act.isError ? messageOf(act.error) : null}
+          onConfirm={() => {
+            act.mutate(
+              { kind: 'reboot', id: rebooting },
+              {
+                onSuccess: () => {
+                  setRebooting(null)
+                },
+              },
+            )
+          }}
+        />
+      )}
       {deleting === null ? null : (
         <ConfirmDialog
           open

@@ -101,11 +101,7 @@ func runSecretsExpiring(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("expiring secrets: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printExpiringSecretsHuman(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, res, func() { printExpiringSecretsHuman(stdout, res) })
 }
 
 func printExpiringSecretsHuman(out io.Writer, res apiclient.ExpiringSecretsResponse) {

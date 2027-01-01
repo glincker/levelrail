@@ -23,7 +23,7 @@ import {
 import { formatDay } from './trustedCaDates'
 
 function Versions({ cert }: { cert: OwnCert }) {
-  const { t, i18n } = useTranslation('ownCerts')
+  const { t } = useTranslation('ownCerts')
   const list = useQuery(ownCertVersionsQueryOptions(cert.id))
   const rollback = useRollbackOwnCert(cert.id)
   const preview = usePreviewRollback(cert.id)
@@ -127,7 +127,7 @@ function Versions({ cert }: { cert: OwnCert }) {
             </span>
             <span className="text-muted-foreground">
               {t('versions.expires', {
-                date: formatDay(v.not_after, i18n.language),
+                date: formatDay(v.not_after),
               })}
               {v.expired ? ` (${t('expired')})` : ''}
             </span>

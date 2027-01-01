@@ -71,8 +71,8 @@ type verifyBackupOutput struct {
 }
 
 type volumeBackupsInput struct {
-	Name   string `json:"name" jsonschema:"the app's name"`
+	Name   string `json:"name" jsonschema:"app name"`
 	Volume string `json:"volume" jsonschema:"the service volume's name"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"max rows to return, default the server's own default"`
-	Before string `json:"before,omitempty" jsonschema:"only return backups started before this RFC3339 timestamp, for paging backward"`
+	Before string `json:"before,omitempty" jsonschema:"only before this RFC3339 time (paging)"`
 }

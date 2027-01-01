@@ -25,6 +25,8 @@ type Store interface {
 	PruneStatusDaily(ctx context.Context, beforeDay string) error
 	ListPublicStatusIncidents(ctx context.Context, limit int) ([]store.StatusIncident, error)
 	ListPublicStatusIncidentUpdates(ctx context.Context) ([]store.StatusIncidentUpdate, error)
+	ListStatusPages(ctx context.Context) ([]store.StatusSubPage, error)
+	StatusComponentPages(ctx context.Context) (map[string]string, error)
 }
 
 // AppSource reports an app's current status as one of the status constants.
@@ -86,6 +88,7 @@ type Service struct {
 	enabled   bool
 	enabledAt time.Time
 	enabledOK bool
+	pages     map[pageCacheKey]pageCacheEntry
 	// gen bumps on Invalidate so a read that started before it never caches its stale result.
 	gen uint64
 }
@@ -115,7 +118,7 @@ func New(st Store, apps AppSource, domains DomainSource, cfg Config, logger *slo
 // Invalidate drops the cached view so the next read reflects a management change.
 func (s *Service) Invalidate() {
 	s.mu.Lock()
-	s.cached, s.hist = nil, nil
+	s.cached, s.hist, s.pages = nil, nil, nil
 	s.enabledOK = false
 	s.gen++
 	s.mu.Unlock()
@@ -139,7 +142,10 @@ func (s *Service) Sample(ctx context.Context) error {
 		return fmt.Errorf("statuspage: load settings: %w", err)
 	}
 	if !settings.Enabled {
-		return nil
+		on, err := s.anyPageEnabled(ctx)
+		if err != nil || !on {
+			return err
+		}
 	}
 	comps, err := s.store.ListStatusComponents(ctx)
 	if err != nil {
@@ -383,6 +389,10 @@ func (s *Service) build(ctx context.Context, window time.Duration) (View, error)
 	if err != nil {
 		return View{}, fmt.Errorf("statuspage: load settings: %w", err)
 	}
+	return s.buildPage(ctx, DefaultPageID, settings, window)
+}
+
+func (s *Service) buildPage(ctx context.Context, pageID string, settings store.StatusPageSettings, window time.Duration) (View, error) {
 	comps, err := s.store.ListStatusComponents(ctx)
 	if err != nil {
 		return View{}, fmt.Errorf("statuspage: list components: %w", err)
@@ -405,6 +415,12 @@ func (s *Service) build(ctx context.Context, window time.Duration) (View, error)
 		return View{}, fmt.Errorf("statuspage: list incident updates: %w", err)
 	}
 
+	owner, err := s.store.StatusComponentPages(ctx)
+	if err != nil {
+		return View{}, fmt.Errorf("statuspage: list page components: %w", err)
+	}
+	comps, incidents = scopeToPage(pageID, owner, comps, incidents)
+
 	s.mu.Lock()
 	current := make(map[string]string, len(s.current))
 	for k, v := range s.current {
@@ -413,7 +429,8 @@ func (s *Service) build(ctx context.Context, window time.Duration) (View, error)
 	s.mu.Unlock()
 
 	v := assembleWith(settings, groups, comps, daily, incidents, updates, current, now, window)
-	return s.withWindows(ctx, v, now, window), nil
+	// App and project windows are not tied to a component, so extra pages show only instance wide ones.
+	return s.withWindows(ctx, v, now, window, pageID != DefaultPageID), nil
 }
 
 // assemble is the pure core of build: it maps stored data to the

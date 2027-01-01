@@ -170,7 +170,9 @@
     "appFilter": "App: {{name}}",
     "clearAppFilter": "Quitar el filtro de {{name}}",
     "filteredLoadMore": "Cargar más",
-    "filteredMoreBody": "No hay nada de esta app en las alertas cargadas. Las más antiguas podrían coincidir."
+    "filteredMoreBody": "No hay nada de esta app en las alertas cargadas. Las más antiguas podrían coincidir.",
+    "loadFailed": "No se pudo cargar la bandeja de entrada",
+    "partlyFailed": "Algunas fuentes no se cargaron, pueden faltar eventos"
   },
   "certCard": {
     "domain": "Dominio",

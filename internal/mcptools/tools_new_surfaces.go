@@ -10,8 +10,8 @@ import (
 
 type imageInventoryInput struct {
 	Node       string `json:"node,omitempty" jsonschema:"node id; omit for the local node"`
-	KeepPerApp *int   `json:"keep_per_app,omitempty" jsonschema:"retention override, images kept per app; omit for the server default"`
-	LayersOf   string `json:"layers_of,omitempty" jsonschema:"image id from the inventory; returns its layers instead of the inventory"`
+	KeepPerApp *int   `json:"keep_per_app,omitempty" jsonschema:"images kept per app; omit for default"`
+	LayersOf   string `json:"layers_of,omitempty" jsonschema:"image id to list layers of"`
 }
 
 type imageInventoryOutput struct {
@@ -20,7 +20,7 @@ type imageInventoryOutput struct {
 }
 
 type imageGCInput struct {
-	Node       string `json:"node,omitempty" jsonschema:"node id; omit for the local node"`
+	Node       string `json:"node,omitempty" jsonschema:"node id, default local"`
 	KeepPerApp *int   `json:"keep_per_app,omitempty" jsonschema:"images kept per app"`
 	MinAgeHrs  *int   `json:"min_age_hours,omitempty" jsonschema:"minimum image age in hours before removal"`
 }
@@ -122,7 +122,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "preview_image_gc",
-		Description: "Dry run of image garbage collection: the images retention would remove and the bytes it would reclaim.",
+		Description: "Dry run of image retention: what would be removed and reclaimed.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in imageGCInput) (*mcp.CallToolResult, apiclient.ImageGCResource, error) {
 		out, err := client.RunImageGC(ctx, apiclient.ImageGCRequest{Node: in.Node, KeepPerApp: in.KeepPerApp, MinAgeHrs: in.MinAgeHrs, DryRun: true})
 		if err != nil {
@@ -133,7 +133,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "apply_image_gc",
-		Description: "Remove images retention marks as candidates (run preview_image_gc first). Needs a root token; rollback targets stay protected.",
+		Description: "Remove image GC candidates (preview_image_gc first). Root token; rollback targets stay protected.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in imageGCInput) (*mcp.CallToolResult, apiclient.ImageGCResource, error) {
 		out, err := client.RunImageGC(ctx, apiclient.ImageGCRequest{Node: in.Node, KeepPerApp: in.KeepPerApp, MinAgeHrs: in.MinAgeHrs})
 		if err != nil {
@@ -144,7 +144,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_functions",
-		Description: "List scale-to-zero functions: sleeping state, invocations, 5xx rate and p95 over a window, or the starter runtimes.",
+		Description: "Scale-to-zero functions with invocations, 5xx rate and p95, or the starter runtimes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listFunctionsInput) (*mcp.CallToolResult, listFunctionsOutput, error) {
 		if in.Runtimes {
 			rt, err := client.ListFunctionRuntimes(ctx)
@@ -162,7 +162,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_zones",
-		Description: "List failure domains with nodes and workloads. capacity adds totals and single-zone warnings; node_id adds preflight. Root token.",
+		Description: "List failure domains with nodes and workloads; capacity and preflight optional. Root token.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listZonesInput) (*mcp.CallToolResult, listZonesOutput, error) {
 		if in.NodeID != "" {
 			ob, err := client.GetNodeOnboarding(ctx, in.NodeID)
@@ -188,7 +188,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_storage_buckets",
-		Description: "List storage buckets with destination, app bindings and env keys, optionally size and object count. No credentials.",
+		Description: "Buckets with bindings and env keys, optional size. No credentials.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listBucketsInput) (*mcp.CallToolResult, []bucketWithUsage, error) {
 		buckets, err := client.ListStorageBuckets(ctx, in.App)
 		if err != nil {
@@ -211,7 +211,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_storage_bucket",
-		Description: "Create a bucket on a storage destination, optionally bound to an app (S3 env on next deploy). Returns env key names, never values.",
+		Description: "Create a storage bucket, optionally bound to an app's S3 env vars. Returns key names, never values.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createBucketInput) (*mcp.CallToolResult, apiclient.StorageBucket, error) {
 		b, err := client.CreateStorageBucket(ctx, apiclient.CreateStorageBucketRequest{Name: in.Name, TargetID: in.TargetID, AppName: in.AppName, EnvPrefix: in.EnvPrefix, Public: in.Public, QuotaBytes: in.QuotaBytes, LifecycleDays: in.LifecycleDays})
 		if err != nil {
@@ -243,7 +243,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "presign_bucket_object",
-		Description: "Mint a time-limited URL to GET or PUT one bucket object. The URL is a bearer credential: do not log or share it.",
+		Description: "Time-limited GET or PUT URL for an object. It is a credential: do not log or share.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in presignInput) (*mcp.CallToolResult, apiclient.BucketPresign, error) {
 		p, err := client.PresignBucketObject(ctx, in.BucketID, in.Key, in.Method, in.ExpiresSeconds)
 		if err != nil {
@@ -265,7 +265,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "test_app_database_connection",
-		Description: "Log in to an app's connected database from the app's network; result is ok, dns, network, password, tls or unknown.",
+		Description: "Test an app's database login from its network; result is ok, dns, network, password, tls or unknown.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in testAppConnectionInput) (*mcp.CallToolResult, apiclient.AppConnectionCheck, error) {
 		out, err := client.CheckAppConnection(ctx, in.App, in.EnvVar)
 		if err != nil {

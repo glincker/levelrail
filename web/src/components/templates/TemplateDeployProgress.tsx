@@ -8,6 +8,7 @@ import { useUrlReachability } from '../overview/useUrlReachability'
 import { TemplateDeployFixes } from './TemplateDeployFixes'
 import { pollMs } from '../../lib/pollTier'
 import type { ComposeStack, ComposeStackService } from '../../types/compose'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 export interface TemplateDeployProgressProps {
   appId: string
@@ -24,7 +25,8 @@ function ReadyLine({ service }: { service: ComposeStackService }) {
   const { t } = useTranslation(['templates', 'liftInstall'])
   const network = useAppNetwork(service.name).data
   const domain = service.domains?.[0]
-  const url = domain ? `https://${domain}` : (network?.fallback_url ?? null)
+  const toUrl = useDomainUrl(Boolean(domain))
+  const url = domain ? toUrl(domain) : (network?.fallback_url ?? null)
   const { reach } = useUrlReachability(
     { name: service.name, suspended: service.suspended ?? false },
     url,

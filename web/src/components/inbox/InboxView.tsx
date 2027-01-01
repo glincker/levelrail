@@ -45,6 +45,7 @@ import {
   useMarkInboxRead,
 } from '../../queries/inbox'
 import { useInboxEntries } from '../../queries/inboxFeed'
+import { LoadError } from '../LoadError'
 import { InboxAction } from './InboxAction'
 import { entryApp } from './alertScope'
 
@@ -83,6 +84,9 @@ export function InboxView({ app, onClearApp }: InboxViewProps = {}) {
     isPending,
     hasMore,
     loadMore,
+    error,
+    allFailed,
+    refetch,
   } = useInboxEntries(archived)
   const entries = useMemo(
     () => (app ? all.filter((e) => entryApp(e) === app) : all),
@@ -312,9 +316,17 @@ export function InboxView({ app, onClearApp }: InboxViewProps = {}) {
         </Suspense>
       ) : null}
 
+      {error && !isPending ? (
+        <LoadError
+          title={t(allFailed ? 'page.loadFailed' : 'page.partlyFailed')}
+          error={error}
+          onRetry={refetch}
+        />
+      ) : null}
+
       {isPending ? (
         <ListSkeleton rows={5} />
-      ) : list.length === 0 ? (
+      ) : list.length === 0 && error ? null : list.length === 0 ? (
         <EmptyState
           icon={<InboxGlassIcon className="size-6" />}
           title={t(archived ? 'page.emptyArchivedTitle' : 'page.emptyTitle')}

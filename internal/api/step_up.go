@@ -40,23 +40,38 @@ type stepUpGrant struct {
 	expires time.Time
 }
 
-// stepUpGrants holds short-lived grants keyed by a hash of the session token
-// and the scope, so a grant is useless from any other session or scope.
+// stepUpGrants holds short-lived grants keyed by a hash of the session id and
+// the scope, so a grant is useless from any other session or scope. A token
+// that names no live session gets and matches nothing.
 type stepUpGrants struct {
-	mu sync.Mutex
-	m  map[string]stepUpGrant
+	mu        sync.Mutex
+	m         map[string]stepUpGrant
+	sessionID func(token string) (string, bool)
 }
 
-func newStepUpGrants() *stepUpGrants {
-	return &stepUpGrants{m: map[string]stepUpGrant{}}
+func newStepUpGrants(sessionID func(token string) (string, bool)) *stepUpGrants {
+	return &stepUpGrants{m: map[string]stepUpGrant{}, sessionID: sessionID}
 }
 
-func stepUpGrantKey(sessionToken, action, app string) string {
-	sum := sha256.Sum256([]byte(sessionToken + "\x00" + action + "\x00" + app))
-	return hex.EncodeToString(sum[:])
+func (g *stepUpGrants) key(sessionToken, action, app string) (string, bool) {
+	sid, ok := g.sessionID(sessionToken)
+	if !ok || sid == "" {
+		return "", false
+	}
+	sum := sha256.Sum256([]byte(sid + "\x00" + action + "\x00" + app))
+	return hex.EncodeToString(sum[:]), true
+}
+
+// sessionIDOf is the id of the live dashboard session token names.
+func (rt *Router) sessionIDOf(token string) (string, bool) {
+	if rt.libSessions == nil {
+		return "", false
+	}
+	return rt.libSessions.SessionIDFor(context.Background(), token)
 }
 
 func (g *stepUpGrants) issue(sessionToken, userID, action, app, method string, ttl time.Duration, now time.Time) time.Time {
+	k, ok := g.key(sessionToken, action, app)
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	for k, v := range g.m {
@@ -65,14 +80,19 @@ func (g *stepUpGrants) issue(sessionToken, userID, action, app, method string, t
 		}
 	}
 	exp := now.Add(ttl)
-	g.m[stepUpGrantKey(sessionToken, action, app)] = stepUpGrant{userID: userID, method: method, expires: exp}
+	if ok {
+		g.m[k] = stepUpGrant{userID: userID, method: method, expires: exp}
+	}
 	return exp
 }
 
 func (g *stepUpGrants) check(sessionToken, userID, action, app string, now time.Time) (stepUpGrant, bool) {
+	k, found := g.key(sessionToken, action, app)
+	if !found {
+		return stepUpGrant{}, false
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	k := stepUpGrantKey(sessionToken, action, app)
 	gr, ok := g.m[k]
 	if !ok {
 		return stepUpGrant{}, false
@@ -89,9 +109,12 @@ func (g *stepUpGrants) check(sessionToken, userID, action, app string, now time.
 
 // take checks and deletes a grant under one lock, so two requests cannot share it.
 func (g *stepUpGrants) take(sessionToken, userID, action, app string, now time.Time) bool {
+	k, found := g.key(sessionToken, action, app)
+	if !found {
+		return false
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	k := stepUpGrantKey(sessionToken, action, app)
 	gr, ok := g.m[k]
 	if !ok || now.After(gr.expires) || gr.userID != userID {
 		return false

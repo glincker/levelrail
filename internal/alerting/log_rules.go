@@ -153,7 +153,8 @@ func (c LogRuleConfig) Validate(kind Kind, p LogRulePolicy) error {
 	return nil
 }
 
-func encodeLogRule(c *LogRuleConfig) string {
+// encodeConfig is the JSON column form of an optional rule config, "" when unset.
+func encodeConfig[T any](c *T) string {
 	if c == nil {
 		return ""
 	}

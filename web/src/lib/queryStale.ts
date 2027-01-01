@@ -8,6 +8,9 @@ export const SLOW_STALE_MS = envMs(
   60_000,
 )
 
+// Catalogs compiled into the server only change with an upgrade.
+export const CATALOG_STALE_MS = 5 * 60_000
+
 // Keeps the last dashboard counts across a long idle so the return paints them at once while a refetch runs.
 export const DASHBOARD_GC_MS = 30 * 60_000
 

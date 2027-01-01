@@ -212,3 +212,37 @@ func TestPruneTerminalRecordings_KeepsWhatItCannotAudit(t *testing.T) {
 		}
 	}
 }
+
+func TestTerminalRecordingsUpgradeFromEarlyTable(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	for _, q := range []string{
+		`DROP INDEX terminal_recordings_app`,
+		`ALTER TABLE terminal_recordings DROP COLUMN command`,
+		`ALTER TABLE terminal_recordings DROP COLUMN wrapped_key`,
+		`CREATE INDEX terminal_recordings_app ON terminal_recordings (app_name, started_at)`,
+		`INSERT INTO terminal_recordings (id, app_name, started_at) VALUES ('old', 'web', '2026-01-01T00:00:00.000000000Z')`,
+		`DELETE FROM schema_migrations WHERE version = 4760`,
+	} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	migrations, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range migrations {
+		if m.version == 4760 {
+			if err := db.applyMigration(ctx, m); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := db.CreateTerminalRecording(ctx, TerminalRecording{ID: "new", AppName: "web", Command: "sh", WrappedKey: []byte("k"), StartedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.GetTerminalRecording(ctx, "old"); err != nil {
+		t.Fatalf("old row: %v", err)
+	}
+}

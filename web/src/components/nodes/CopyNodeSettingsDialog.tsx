@@ -21,6 +21,7 @@ import {
 } from '../../queries/nodeCopy'
 import { useNodeResources } from '../../queries/nodeResources'
 import { useNodeListOptional } from '../../queries/nodes'
+import { LoadError } from '../LoadError'
 import type { NodeResource } from '../../types/nodeDetail'
 import { copyChanges, planCopy, type CopyRow } from './nodeCopyPlan'
 
@@ -124,7 +125,9 @@ export function CopyNodeSettingsDialog({
       focusBody
     >
       <div className="grid gap-4">
-        {!nodes.isPending && others.length === 0 ? (
+        {nodes.isLoadingError ? (
+          <LoadError error={nodes.error} onRetry={() => void nodes.refetch()} />
+        ) : !nodes.isPending && others.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noOthers')}</p>
         ) : (
           <div className="grid gap-1.5">
@@ -159,9 +162,13 @@ export function CopyNodeSettingsDialog({
           {t('includeTaints')}
         </label>
         {error ? (
-          <Alert variant="destructive" role="alert">
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
+          <LoadError
+            error={error}
+            onRetry={() => {
+              if (source.isError) void source.refetch()
+              if (current.isError) void current.refetch()
+            }}
+          />
         ) : loading ? (
           <Skeleton className="h-20 w-full" />
         ) : plan && plan.rows.length === 0 ? (

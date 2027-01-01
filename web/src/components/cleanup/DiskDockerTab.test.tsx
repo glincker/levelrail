@@ -103,3 +103,32 @@ describe('DiskDockerTab auto reclaim', () => {
     expect(screen.getByText(/Turn on the cleanup policy/)).toBeInTheDocument()
   })
 })
+
+describe('DiskDockerTab quarantine', () => {
+  it('lists every item after the toggle', async () => {
+    const quarantine = Array.from({ length: 51 }, (_, i) => ({
+      name: `vol-${i}`,
+      size_bytes: 1,
+      deletable_at: '2026-12-01T00:00:00Z',
+      ready: false,
+      delete_enabled: true,
+    }))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url.includes('/runs') ? [] : { ...status, quarantine },
+            ),
+          ),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<DiskDockerTab />)
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Show all (51)' }),
+    )
+    expect(screen.getByText('vol-50')).toBeInTheDocument()
+  })
+})

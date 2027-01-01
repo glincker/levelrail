@@ -5,6 +5,7 @@ package secrets
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/awsx"
@@ -45,6 +46,9 @@ func scrub(err error, values ...string) error {
 	return &redactedError{msg: Redact(err.Error(), values...), err: err}
 }
 
+// maxPages bounds the paged reads so a service that keeps returning a token cannot loop forever.
+const maxPages = 20
+
 // Client is the lazy secrets module.
 type Client struct{ aws *awsx.Client }
 
@@ -62,7 +66,7 @@ type Parameter struct {
 func (c *Client) GetParametersByPath(ctx context.Context, region, path string, recursive bool) ([]Parameter, error) {
 	var res []Parameter
 	token := ""
-	for {
+	for page := 0; page < maxPages; page++ {
 		in := map[string]any{"Path": path, "Recursive": recursive, "WithDecryption": true}
 		if token != "" {
 			in["NextToken"] = token
@@ -86,6 +90,7 @@ func (c *Client) GetParametersByPath(ctx context.Context, region, path string, r
 		}
 		token = out.Next
 	}
+	return nil, fmt.Errorf("secrets: more than %d pages of parameters", maxPages)
 }
 
 // PutParameter writes a SecureString and returns its new version.
@@ -107,7 +112,7 @@ type SecretSummary struct{ Name, ARN string }
 func (c *Client) ListSecrets(ctx context.Context, region string) ([]SecretSummary, error) {
 	var res []SecretSummary
 	token := ""
-	for {
+	for page := 0; page < maxPages; page++ {
 		in := map[string]any{}
 		if token != "" {
 			in["NextToken"] = token
@@ -130,6 +135,7 @@ func (c *Client) ListSecrets(ctx context.Context, region string) ([]SecretSummar
 		}
 		token = out.Next
 	}
+	return nil, fmt.Errorf("secrets: more than %d pages of secrets", maxPages)
 }
 
 // GetSecretValue returns the string value of a secret.

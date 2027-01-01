@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,7 +28,25 @@ export function SyslogCard() {
   const [shown, setShown] = useState(false)
   const lines = useSyslogLines(query, shown)
   const data = status.data
-  if (!data) return null
+  if (!data) {
+    if (!status.error || isHiddenError(status.error)) return null
+    return (
+      <SettingsSection
+        id="syslog"
+        icon={<NetworkGlassIcon className="size-5" />}
+        title={t('title')}
+        attention={{ label: status.error.message }}
+        keywords={t('keywords')}
+      >
+        <div className="p-4">
+          <LoadError
+            error={status.error}
+            onRetry={() => void status.refetch()}
+          />
+        </div>
+      </SettingsSection>
+    )
+  }
   const state = data.listening ? t('on') : t('off')
 
   return (

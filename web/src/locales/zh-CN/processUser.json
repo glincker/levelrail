@@ -1,0 +1,18 @@
+{
+  "title": "进程用户",
+  "tip": "覆盖镜像的 USER 和 WORKDIR。",
+  "imageDefault": "镜像默认值",
+  "absolutePath": "请输入以 / 开头的绝对路径。",
+  "rootWarning": "进程以 root 运行，在容器内拥有全部权限。",
+  "save": "保存",
+  "saving": "正在保存",
+  "saved": "进程用户已保存。",
+  "user": {
+    "title": "用户",
+    "help": "用户名或 uid，可加 :组。"
+  },
+  "workingDir": {
+    "title": "工作目录",
+    "help": "进程启动时所在的绝对路径。"
+  }
+}

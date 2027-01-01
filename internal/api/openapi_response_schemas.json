@@ -424,6 +424,9 @@
           },
           "type": "array"
         },
+        "user": {
+          "type": "string"
+        },
         "vault_env": {
           "additionalProperties": {
             "$ref": "#/components/schemas/AppVaultEnvRef"
@@ -435,6 +438,9 @@
             "$ref": "#/components/schemas/AppVolumeResource"
           },
           "type": "array"
+        },
+        "working_dir": {
+          "type": "string"
         },
         "workload": {
           "type": "string"
@@ -804,6 +810,9 @@
           },
           "type": "array"
         },
+        "user": {
+          "type": "string"
+        },
         "vault_env": {
           "additionalProperties": {
             "$ref": "#/components/schemas/AppVaultEnvRef"
@@ -815,6 +824,9 @@
             "$ref": "#/components/schemas/AppVolumeResource"
           },
           "type": "array"
+        },
+        "working_dir": {
+          "type": "string"
         },
         "workload": {
           "type": "string"
@@ -1195,6 +1207,9 @@
           },
           "type": "array"
         },
+        "user": {
+          "type": "string"
+        },
         "vault_env": {
           "additionalProperties": {
             "$ref": "#/components/schemas/AppVaultEnvRef"
@@ -1206,6 +1221,9 @@
             "$ref": "#/components/schemas/AppVolumeResource"
           },
           "type": "array"
+        },
+        "working_dir": {
+          "type": "string"
         },
         "workload": {
           "type": "string"

@@ -14,6 +14,7 @@ func runClustersDeploy(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "clusters deploy", "print the result as JSON to stdout and nothing else", stderr)
 	var app, image, envFile, host, namespace, pullSecret, readinessPath, cpu, memory string
 	var port, replicas int
+	var cpuRequest, memoryRequest string
 	var allowRoot bool
 	fs.StringVar(&app, "app", "", "app name")
 	fs.StringVar(&image, "image", "", "container image")
@@ -26,6 +27,8 @@ func runClustersDeploy(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&readinessPath, "readiness-path", "", "HTTP path the container answers once ready, such as /healthz")
 	fs.StringVar(&cpu, "cpu", "", "CPU limit such as 500m (the request follows it when lower than the default)")
 	fs.StringVar(&memory, "memory", "", "memory limit such as 512Mi (the request follows it when lower than the default)")
+	fs.StringVar(&cpuRequest, "cpu-request", "", "CPU request such as 100m (default: the server default)")
+	fs.StringVar(&memoryRequest, "memory-request", "", "memory request such as 128Mi (default: the server default)")
 	fs.BoolVar(&allowRoot, "allow-root", false, "let the image run as its own user, which may be root")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
@@ -37,7 +40,7 @@ func runClustersDeploy(prog string, args []string, stdout, stderr io.Writer, loo
 	if name == "" || app == "" || image == "" || port <= 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("a cluster name, --app, --image and --port are required"))
 	}
-	req := apiclient.K8sDeployRequest{App: app, Namespace: namespace, Image: image, Port: port, Host: host, AllowRoot: allowRoot, PullSecret: pullSecret, ReadinessPath: readinessPath, CPULimit: cpu, MemoryLimit: memory}
+	req := apiclient.K8sDeployRequest{App: app, Namespace: namespace, Image: image, Port: port, Host: host, AllowRoot: allowRoot, PullSecret: pullSecret, ReadinessPath: readinessPath, CPULimit: cpu, MemoryLimit: memory, CPURequest: cpuRequest, MemoryRequest: memoryRequest}
 	if replicas > 0 {
 		req.Replicas = &replicas
 	}
@@ -65,11 +68,7 @@ func runClustersDeploy(prog string, args []string, stdout, stderr io.Writer, loo
 }
 
 func renderClusterOut(stdout, stderr io.Writer, of outputFlags, data any, human func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, data, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, human)
 }
 
 // runClustersDeployVerb handles "deployments <cluster>" and "status <cluster> <app>".

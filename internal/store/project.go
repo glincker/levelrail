@@ -151,6 +151,11 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 		return fmt.Errorf("store: delete project %q: %w", id, err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	// Read first: the project's environments go by foreign key cascade, their secrets do not.
+	envIDs, err := projectEnvironmentIDs(ctx, tx, id)
+	if err != nil {
+		return fmt.Errorf("store: delete project %q: %w", id, err)
+	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM projects WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete project %q: %w", id, err)
@@ -161,6 +166,14 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	}
 	if n == 0 {
 		return ErrProjectNotFound
+	}
+	if err := deleteServiceSecretsTx(ctx, tx, ProjectEnvSecretsKey(id)); err != nil {
+		return err
+	}
+	for _, envID := range envIDs {
+		if err := deleteServiceSecretsTx(ctx, tx, EnvironmentEnvSecretsKey(envID)); err != nil {
+			return err
+		}
 	}
 	// Runs, jobs and logs go with their pipeline by foreign key cascade.
 	if _, err := tx.ExecContext(ctx, `DELETE FROM pipelines WHERE scope = ? AND project_id = ?`, PipelineScopeProject, id); err != nil {
@@ -180,4 +193,21 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	}
 	passed()
 	return nil
+}
+
+func projectEnvironmentIDs(ctx context.Context, tx *sql.Tx, projectID string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT id FROM environments WHERE project_id = ?`, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("list environments: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("scan environment: %w", err)
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
 }

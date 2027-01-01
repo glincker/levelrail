@@ -103,6 +103,14 @@ func (m Manifest) matchSlot(template, installed string) (map[string]string, bool
 	return values, true
 }
 
+// matchFollowing is matchSlot that also reads a line whose domain default an operator value replaced.
+func (m Manifest) matchFollowing(template, installed string) (map[string]string, bool) {
+	if got, ok := m.matchSlot(template, installed); ok {
+		return got, true
+	}
+	return m.matchSlot(domainDefaultPattern.ReplaceAllString(template, "$1"), installed)
+}
+
 // entryName keys a "NAME=value" list entry, so reordering by hand does not break matching.
 func entryName(s string) (string, bool) {
 	name, _, ok := strings.Cut(s, "=")
@@ -173,13 +181,17 @@ func (m Manifest) InstalledAnswers(installed []byte) ([]Answer, map[string]strin
 	if err != nil {
 		return nil, nil, err
 	}
-	values := map[string]string{}
+	values, generated := map[string]string{}, map[string]bool{}
 	for _, s := range slots {
-		got, ok := m.matchSlot(s.template, s.node.Value)
+		got, ok := m.matchFollowing(s.template, s.node.Value)
 		if !ok {
 			continue
 		}
 		for k, v := range got {
+			generated[k] = strings.HasPrefix(v, "${SERVICE_")
+			if interpolatedPath(s.path) {
+				v = unescapeUserValue(v)
+			}
 			values[k] = v
 		}
 	}
@@ -195,7 +207,7 @@ func (m Manifest) InstalledAnswers(installed []byte) ([]Answer, map[string]strin
 		}
 		v, found := values[p.Key]
 		a := Answer{Key: p.Key, Label: p.Label, Description: p.Description, Secret: p.Secret, Value: v, Editable: found}
-		if strings.HasPrefix(v, "${SERVICE_") {
+		if generated[p.Key] {
 			a.Value, a.Generated = "", true
 		}
 		answers = append(answers, a)
@@ -233,18 +245,25 @@ func (m Manifest) Reconfigure(installed []byte, env, domains map[string]string) 
 		if len(wanted) == 0 {
 			continue
 		}
-		values, ok := m.matchSlot(s.template, s.node.Value)
+		values, ok := m.matchFollowing(s.template, s.node.Value)
 		if !ok {
 			kept = append(kept, s.path)
 			continue
 		}
 		secret := false
 		for _, k := range wanted {
-			values[k], applied[k] = env[k], true
+			applied[k] = true
 			p, _ := m.editablePrompt(k)
+			switch {
+			case !interpolatedPath(s.path):
+				values[k] = env[k]
+			case env[k] != unescapeUserValue(values[k]):
+				// An unchanged answer keeps its text, so it keeps its meaning.
+				values[k] = p.composeValue(env[k])
+			}
 			secret = secret || p.Secret
 		}
-		if next := expandPlaceholders(s.template, values); next != s.node.Value {
+		if next := expandPlaceholders(followDomain(s.template, m.overridden(values)), values); next != s.node.Value {
 			changes = append(changes, AnswerChange{Key: wanted[0], Path: s.path, From: s.node.Value, To: next, Secret: secret})
 			s.node.Value = next
 		}

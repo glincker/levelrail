@@ -1,0 +1,16 @@
+{
+  "title": "Filas",
+  "description": "Filas de trabalho de todos os aplicativos, falhas primeiro.",
+  "retry": "Tentar novamente",
+  "checking_one": "Ainda verificando {{count}} aplicativo.",
+  "checking_other": "Ainda verificando {{count}} aplicativos.",
+  "failedApps_one": "Não foi possível ler {{count}} aplicativo.",
+  "failedApps_other": "Não foi possível ler {{count}} aplicativos.",
+  "unreadable_one": "Não foi possível ler {{count}} banco de dados.",
+  "unreadable_other": "Não foi possível ler {{count}} bancos de dados.",
+  "unknown": "desconhecido",
+  "failed": "Com falha: {{value}}",
+  "depth": "Pendentes: {{value}}",
+  "emptyTitle": "Nenhuma fila",
+  "emptyDescription": "Nenhum aplicativo tem uma fila visível."
+}

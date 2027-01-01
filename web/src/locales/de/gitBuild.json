@@ -132,6 +132,7 @@
     "source": "Die Quelleneinstellungen prüfen",
     "freeSpace": "Festplattenplatz freigeben",
     "snapshotSettings": "Snapshot-Einstellungen öffnen",
+    "imageSigning": "Richtlinie zur Image-Signatur prüfen",
     "retry": "Deploy wiederholen"
   },
   "fromCache": {

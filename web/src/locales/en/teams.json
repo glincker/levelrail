@@ -101,7 +101,15 @@
   },
   "events": {
     "title": "Team audit trail",
-    "empty": "No membership changes recorded yet."
+    "empty": "No membership changes recorded yet.",
+    "loadMore": "Load more",
+    "csv": {
+      "time": "Time",
+      "actor": "Actor",
+      "action": "Action",
+      "subject": "Subject",
+      "detail": "Detail"
+    }
   },
   "switcher": {
     "allTeams": "All teams",
@@ -192,7 +200,9 @@
     "save": "Save defaults",
     "clear": "Clear defaults",
     "saved": "Environment defaults saved",
-    "cleared": "Environment defaults cleared"
+    "cleared": "Environment defaults cleared",
+    "clearTitle": "Clear the defaults?",
+    "clearConsequence": "New apps in this environment no longer inherit these limits and requests."
   },
   "access": {
     "button": "View access",

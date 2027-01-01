@@ -4,6 +4,7 @@ import { SignpostGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -48,6 +49,7 @@ export function DomainRedirectControl({
   } = useDomainRedirect(appName, domain)
   const { t } = useTranslation('domains')
   const [open, setOpen] = useState(false)
+  const [confirmRemove, setConfirmRemove] = useState(false)
   const [targetURL, setTargetURL] = useState<string | null>(null)
   const [statusCode, setStatusCode] = useState<string | null>(null)
   const setRedirect = useSetDomainRedirect(appName, domain)
@@ -199,14 +201,7 @@ export function DomainRedirectControl({
               size="sm"
               variant="outline"
               disabled={pending}
-              onClick={() => {
-                clearRedirect.mutate(undefined, {
-                  onSuccess: () => {
-                    setTargetURL(null)
-                    setStatusCode(null)
-                  },
-                })
-              }}
+              onClick={() => setConfirmRemove(true)}
             >
               {clearRedirect.isPending
                 ? t('redirectControl.removing')
@@ -215,6 +210,28 @@ export function DomainRedirectControl({
           ) : null}
         </div>
       </form>
+      <ConfirmDialog
+        open={confirmRemove}
+        onOpenChange={setConfirmRemove}
+        title={t('redirectControl.removeTitle', { domain })}
+        description={t('redirectControl.removeBody', {
+          url: redirect?.target_url,
+        })}
+        confirmLabel={t('redirectControl.remove')}
+        pendingLabel={t('redirectControl.removing')}
+        tone="destructive"
+        pending={clearRedirect.isPending}
+        error={clearRedirect.error?.message ?? null}
+        onConfirm={() => {
+          clearRedirect.mutate(undefined, {
+            onSuccess: () => {
+              setConfirmRemove(false)
+              setTargetURL(null)
+              setStatusCode(null)
+            },
+          })
+        }}
+      />
     </SettingSummary>
   )
 }

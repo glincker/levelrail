@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -57,7 +58,7 @@ export interface StorageTrendProps {
 
 // Used disk over the chosen range with a dashed projection to the fill date.
 export function StorageTrend({ className = '' }: StorageTrendProps) {
-  const { t, i18n } = useTranslation('storageTrend')
+  const { t } = useTranslation('storageTrend')
   const [days, setDays] = useState<number | null>(null)
   const query = useDiskHistory(days ?? 30)
   const { ref, width } = useWidth()
@@ -68,7 +69,7 @@ export function StorageTrend({ className = '' }: StorageTrendProps) {
   const selected = days ?? defaultRange(options)
   const points = data ? toPoints(data.samples) : []
   const fmtDate = (ms: number) =>
-    new Date(ms).toLocaleDateString(i18n.language, {
+    formatDate(ms, {
       month: 'short',
       day: 'numeric',
     })

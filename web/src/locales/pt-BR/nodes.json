@@ -427,7 +427,8 @@
     "actions": "Ações para {{name}}",
     "healthLabel": "Estado de {{name}}: {{status}}",
     "healthPressure": "Sob carga",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Copiar o endereço de {{name}}"
   },
   "cordon": {
     "trigger": "Isolar (cordon)",
@@ -456,7 +457,9 @@
     "blockedTitle": "\"{{name}}\" ainda executa cargas",
     "blockedDescription": "Drene o servidor primeiro. Estes apps e bancos de dados estão nele.",
     "blockedList": "Cargas neste servidor",
-    "drainFirst": "Drenar primeiro"
+    "drainFirst": "Drenar primeiro",
+    "forceWarning": "Ainda há limpeza de distribuição pendente neste nó. Forçar descarta esses registros e contêineres podem ficar nele.",
+    "forceConfirm": "Forçar exclusão"
   },
   "sshVerify": {
     "verifyButton": "Verificar servidor",
@@ -1167,7 +1170,10 @@
         "draining": "Drenando",
         "offline": "Offline"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} falha recente",
+    "recentFailed_many": "{{count}} falhas recentes",
+    "recentFailed_other": "{{count}} falhas recentes"
   },
   "installAgent": {
     "title": "Execute builds e apps em outra máquina",
@@ -1481,7 +1487,8 @@
       },
       "script": "Script de primeira inicialização",
       "scriptNone": "Nenhum",
-      "scriptHint": "Um script de bootstrap salvo que roda uma vez no novo servidor."
+      "scriptHint": "Um script de bootstrap salvo que roda uma vez no novo servidor.",
+      "scriptError": "Não foi possível carregar os scripts salvos"
     },
     "ssh": {
       "title": "Conectando por SSH",
@@ -1642,5 +1649,11 @@
         "several": "Há vários blocos Host, cole apenas um."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "Este nó está offline",
+    "lastSeen": "Visto pela última vez: {{time}}.",
+    "lastSeenUnknown": "Não há registro do último contato.",
+    "body": "Verifique se o servidor está ligado e alcança este plano de controle, depois leia o log do agente. Se a identidade do agente foi perdida, gere um novo comando de entrada."
   }
 }

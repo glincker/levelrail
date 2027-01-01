@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -26,20 +26,12 @@ import { cacheErrorMessage, hitRatio, minutesLeft } from '../cache/cacheModel'
 import { PurgeSheet } from '../cache/PurgeSheet'
 import { chipClass } from '../r2/r2Model'
 import type { CloudflareTabProps } from '../tabRegistry'
+import { useNow } from '../../../hooks/useNow'
 
 const AnalyticsChart = lazy(() => import('../cache/AnalyticsChart'))
 const RANGES: readonly AnalyticsRange[] = ['24h', '7d', '30d']
 const WRITE = 'cloudflare.edge.write'
 const TICK_MS = 30_000
-
-function useNow() {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), TICK_MS)
-    return () => window.clearInterval(id)
-  }, [])
-  return now
-}
 
 function Chip({ label, value }: Readonly<{ label: string; value: string }>) {
   return (
@@ -70,7 +62,7 @@ function Settings({
   zoneId: string
 }>) {
   const { t } = useTranslation('cloudflareHub')
-  const now = useNow()
+  const now = useNow(TICK_MS)
   const dev = useDevMode(zoneId)
   const [error, setError] = useState('')
   const on = cache.development_mode.on

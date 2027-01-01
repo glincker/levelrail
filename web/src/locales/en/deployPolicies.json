@@ -90,7 +90,7 @@
     },
     "require_rehearsal": {
       "title": "Require a rehearsed restore",
-      "hint": "Apps linked to a managed database need its newest restore drill to have passed inside the window. To rehearse now, run levelrail-cli apps rehearse <app> --from-backup. Leave the hours empty to use the server default.",
+      "hint": "Apps linked to a managed database need its newest restore drill to have passed inside the window. To rehearse now, use the Rehearse the migration card on the app page, or the Rehearse now button on a blocked deploy. Leave the hours empty to use the server default.",
       "placeholder": "168"
     },
     "require_error_budget": {

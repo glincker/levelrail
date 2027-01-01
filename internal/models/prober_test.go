@@ -97,7 +97,7 @@ func TestHTTPProber_OllamaLifecycle(t *testing.T) {
 func TestHTTPProber_OllamaDownloadProgressAndFailure(t *testing.T) {
 	p := NewHTTPProber()
 	got := pullDetail("m", pullLine{Total: 4 << 30, Completed: 1 << 30})
-	if !strings.Contains(got, "25%") || !strings.Contains(got, "1.0 GB of 4.0 GB") {
+	if !strings.Contains(got, "25%") || !strings.Contains(got, "1.0 GiB of 4.0 GiB") {
 		t.Errorf("pullDetail = %q", got)
 	}
 

@@ -13,15 +13,18 @@ export const TABLE_NUMERIC = 'text-right tabular-nums'
 function Table({
   className,
   containerClassName,
+  containerRef,
   density = 'balanced',
   ...props
 }: React.ComponentProps<'table'> & {
   containerClassName?: string
+  containerRef?: React.Ref<HTMLDivElement>
   density?: TableDensity
 }) {
   const [scrolled, setScrolled] = useState(false)
   return (
     <div
+      ref={containerRef}
       data-slot="table-container"
       data-scrolled={scrolled || undefined}
       onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}

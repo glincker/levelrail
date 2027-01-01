@@ -26,7 +26,7 @@ func TestInfisicalPathLimit(t *testing.T) {
 		{"", "/a/../../b", "/b", true},
 	}
 	for _, c := range cases {
-		got, err := infisicalPath(c.limit, c.ref)
+		got, err := narrowPath(TypeInfisical, c.limit, c.ref)
 		if (err == nil) != c.ok || got != c.want {
 			t.Errorf("infisicalPath(%q, %q) = %q, %v", c.limit, c.ref, got, err)
 		}

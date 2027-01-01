@@ -207,6 +207,7 @@ attention.sample_seconds
 audit.anchor_webhook_secret
 audit.anchor_webhook_url
 audit.verify_interval_minutes
+auth.account_mail_hourly_limit
 auth.engine_rate_limit_per_email
 auth.engine_rate_limit_per_ip
 auth.login_link_enabled
@@ -467,6 +468,16 @@ charts.note_max_offset_days
 charts.notes_max_per_app
 chat.command_apps
 chat.command_deploys
+ci_runners.cpus
+ci_runners.enabled
+ci_runners.image
+ci_runners.label
+ci_runners.max
+ci_runners.memory_mb
+ci_runners.node
+ci_runners.pids
+ci_runners.repositories
+ci_runners.timeout
 cleanup.enabled
 cleanup.failing_floor
 cleanup.failing_window
@@ -914,6 +925,7 @@ dns.query_log_size
 dns.rate_limit_burst
 dns.rate_limit_qps
 dns.verify_provider_on_save
+docker.helper_remove_timeout_seconds
 docker.log_read_idle_seconds
 docker.log_read_max_seconds
 docker.log_reader_max_age_minutes
@@ -1047,6 +1059,8 @@ git.github_shared_app_slug
 git.github_shared_client_id
 git.gitlab_deployments
 git.gitlab_deployments_connections
+git.history_read_attempts
+git.history_read_delay
 git.lfs_hosts
 git.oauth_refresh_enabled
 git.oauth_refresh_failure_grace
@@ -1744,6 +1758,7 @@ retention.restore_history_days
 retention.revoked_token_days
 retention.run_history_days
 retention.status_incident_days
+retention.team_activity_days
 retention.usage_cost_days
 retention.used_link_days
 retention.webhook_delivery_days
@@ -1845,6 +1860,7 @@ sessions.idle_timeout
 sessions.max_lifetime
 sessions.max_per_user
 sessions.remember_days
+sessions.remember_idle
 setup.https_issuing_window_minutes
 setup.token_ttl
 sharing.deploy_logs_enabled
@@ -1912,6 +1928,8 @@ stacks.sync_sparse_watch_ms
 stacks.sync_tick_seconds
 stacks.sync_webhook_max_body_kb
 status_page.email_subscriptions
+status_page.max_pages
+status_page.response_chart
 status_page.subscribe_cooldown_minutes
 status_page.subscribe_per_hour
 status_page.subscriber_confirm_hours
@@ -1983,6 +2001,7 @@ telemetry.log_search_all_max_rows
 telemetry.log_search_all_max_window
 telemetry.log_search_export_max_bytes
 telemetry.log_search_export_max_rows
+telemetry.log_volume_max_buckets
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause

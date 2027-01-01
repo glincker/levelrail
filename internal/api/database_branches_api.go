@@ -20,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbbranch"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -495,6 +496,7 @@ func (rt *Router) startLiveBranch(w http.ResponseWriter, r *http.Request, req cr
 	if projectID == "" {
 		projectID = parentDB.ProjectID
 	}
+	defer lockAppName(req.Name)()
 	if !rt.createDesiredDatabase(w, r, databaseResource{Name: req.Name, Engine: parentDB.Engine, Version: parentDB.Version, ProjectID: projectID, Resources: copyResources(parentDB.Resources)}) {
 		return store.DatabaseBranch{}, false
 	}
@@ -627,6 +629,10 @@ func (rt *Router) writeBranchRefusal(w http.ResponseWriter, err error) bool {
 // startBranchClone runs the clone detached from the request, which ends before the copy does.
 func (rt *Router) startBranchClone(row store.DatabaseBranch, engine string) {
 	go func() { //nolint:gosec // the request context is cancelled when the handler returns, which would abort the copy
+		defer safego.RecoverThen("database branch clone", func() {
+			rt.failBranchRow(row.DatabaseName)
+			rt.auditBranch(context.Background(), nil, AuditActionDatabaseBranchFailed, map[string]any{"parent": row.ParentName, "branch": row.DatabaseName, "mode": row.Mode})
+		})
 		if err := rt.branchCloner.Run(context.Background(), row, engine); err != nil {
 			rt.logger.Error("api: database branch clone failed", slog.String("branch", row.DatabaseName), slog.String("error", err.Error()))
 			rt.auditBranch(context.Background(), nil, AuditActionDatabaseBranchFailed, map[string]any{"parent": row.ParentName, "branch": row.DatabaseName, "mode": row.Mode})
@@ -649,6 +655,11 @@ func (rt *Router) discardBranchDatabase(ctx context.Context, name, nodeID string
 // branch or one with live children, and the branch row goes with the database. It backs the expiry job.
 func (rt *Router) TeardownBranchDatabase(ctx context.Context, name string) error {
 	defer lockAppName(name)()
+	return rt.teardownBranchDatabaseLocked(ctx, name)
+}
+
+// teardownBranchDatabaseLocked is TeardownBranchDatabase for a caller that already holds the name lock.
+func (rt *Router) teardownBranchDatabaseLocked(ctx context.Context, name string) error {
 	d, err := rt.databases.GetDesiredDatabase(ctx, name)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		return nil
@@ -674,9 +685,15 @@ func (rt *Router) TeardownBranchDatabase(ctx context.Context, name string) error
 	return rt.runDatabaseTeardown(ctx, name, d.NodeID, true)
 }
 
-// CleanupFailedBranchDatabase removes the container and volume of a failed branch and suspends the
-// database so it is not recreated. Both rows stay until the branch is deleted or failed_retention ends.
-func (rt *Router) CleanupFailedBranchDatabase(ctx context.Context, name string) error {
+// branchInstanceCleanup is cleanupBranchInstance bound to the instance a copy was started for.
+func (rt *Router) branchInstanceCleanup(instanceID string) func(context.Context, string) error {
+	return func(ctx context.Context, name string) error { return rt.cleanupBranchInstance(ctx, name, instanceID) }
+}
+
+// cleanupBranchInstance removes the container and volume of a failed branch and suspends the database so
+// it is not recreated. Both rows stay until the branch is deleted or failed_retention ends. It refuses any
+// other incarnation of the name: a reset keeps the branch ID but not the database instance.
+func (rt *Router) cleanupBranchInstance(ctx context.Context, name, instanceID string) error {
 	defer lockAppName(name)()
 	d, err := rt.databases.GetDesiredDatabase(ctx, name)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
@@ -684,6 +701,9 @@ func (rt *Router) CleanupFailedBranchDatabase(ctx context.Context, name string) 
 	}
 	if err != nil {
 		return fmt.Errorf("api: cleanup failed branch %q: %w", name, err)
+	}
+	if d.InstanceID != instanceID {
+		return fmt.Errorf("api: cleanup failed branch %q: the database was replaced", name)
 	}
 	if err := rt.databases.UpdateDatabaseSuspended(ctx, name, true); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
 		return err
@@ -999,7 +1019,9 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 	}
 	row := b
 	row.State, row.UpdatedAt = dbbranch.StateResetting, now
-	if err := rt.TeardownBranchDatabase(r.Context(), b.DatabaseName); err != nil {
+	// Held from the teardown to the recreate, so nothing else can take the name in between.
+	defer lockAppName(b.DatabaseName)()
+	if err := rt.teardownBranchDatabaseLocked(r.Context(), b.DatabaseName); err != nil {
 		rt.internalError(w, "api: reset branch: teardown failed", err, slog.String("name", b.DatabaseName))
 		return
 	}

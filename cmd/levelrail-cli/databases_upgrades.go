@@ -68,11 +68,11 @@ func printUpgradeSummary(out io.Writer, sum apiclient.DBUpgradeSummary) {
 		if it.Security {
 			sec = "yes"
 		}
-		last := dash(it.LastState)
+		last := orDash(it.LastState)
 		if it.ActiveState != "" {
 			last = "running: " + it.ActiveState
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\n", it.Database, it.Engine, it.Version, it.Support, dash(it.EOL), sec, it.Available, last)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\n", it.Database, it.Engine, it.Version, it.Support, orDash(it.EOL), sec, it.Available, last)
 	}
 	_ = tw.Flush()
 	_, _ = fmt.Fprintf(out, "\n%d with security updates, %d past end of life\n", sum.SecurityCount, sum.EOLCount)
@@ -80,7 +80,7 @@ func printUpgradeSummary(out io.Writer, sum apiclient.DBUpgradeSummary) {
 
 func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 	a := r.Advice
-	_, _ = fmt.Fprintf(out, "%s: %s %s (line %s, support %s", r.Database, r.Engine, r.Version, dash(a.Line), a.Support)
+	_, _ = fmt.Fprintf(out, "%s: %s %s (line %s, support %s", r.Database, r.Engine, r.Version, orDash(a.Line), a.Support)
 	if a.EOL != "" {
 		_, _ = fmt.Fprintf(out, ", end of life %s", a.EOL)
 	}
@@ -109,7 +109,7 @@ func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 		if t.Automatic {
 			auto = "yes"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", t.Version, t.Kind, sec, auto, dash(t.EOL))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", t.Version, t.Kind, sec, auto, orDash(t.EOL))
 	}
 	_ = tw.Flush()
 
@@ -119,7 +119,7 @@ func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 		inherited = " (platform default)"
 	}
 	_, _ = fmt.Fprintf(out, "\nPolicy%s: auto %s, window %q for %s %s, verify %v, revert %v, notify %s\n", inherited, p.AutoUpgrade,
-		p.WindowCron, time.Duration(p.WindowDurationSeconds)*time.Second, dash(p.WindowTimezone), p.VerifyAfter, p.RevertOnFailure, dash(strings.Join(p.Notify, ",")))
+		p.WindowCron, time.Duration(p.WindowDurationSeconds)*time.Second, orDash(p.WindowTimezone), p.VerifyAfter, p.RevertOnFailure, orDash(strings.Join(p.Notify, ",")))
 	if r.NextWindow != "" {
 		next := "nothing to apply"
 		if r.NextTarget != nil {
@@ -142,7 +142,7 @@ func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 		if since := h.Timings["waiting_server"]; since != "" {
 			state += ", waiting for its server since " + since
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.FromVersion, h.ToVersion, h.Kind, h.Source, state, dash(h.RevertPath), dash(h.BackupID), dash(h.Reason))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.FromVersion, h.ToVersion, h.Kind, h.Source, state, orDash(h.RevertPath), orDash(h.BackupID), orDash(h.Reason))
 	}
 	_ = tw.Flush()
 }

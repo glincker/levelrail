@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/kit/netguard"
 )
 
@@ -34,13 +34,6 @@ var ErrFileLimit = errors.New("importplan: repository file limit reached")
 // FileSource reads single files from a repository. ok is false for a missing file.
 type FileSource interface {
 	ReadFile(ctx context.Context, repoURL, ref, path string) (data []byte, ok bool, err error)
-}
-
-func envInt(name string, def int) int {
-	if v, err := strconv.Atoi(os.Getenv(name)); err == nil && v > 0 {
-		return v
-	}
-	return def
 }
 
 // HTTPFiles reads raw files from a git host over http(s) through the
@@ -66,7 +59,7 @@ func NewHTTPFiles() *HTTPFiles {
 		}
 		return nil
 	}
-	return &HTTPFiles{Client: c, MaxBytes: int64(envInt(EnvMaxFileBytes, defaultMaxFileBytes)), MaxFiles: envInt(EnvMaxFiles, defaultMaxFiles)}
+	return &HTTPFiles{Client: c, MaxBytes: int64(envnum.IntPos(os.Getenv(EnvMaxFileBytes), defaultMaxFileBytes)), MaxFiles: envnum.IntPos(os.Getenv(EnvMaxFiles), defaultMaxFiles)}
 }
 
 // rawURL maps a repo URL to the host's raw-file endpoint.

@@ -10,6 +10,9 @@ func (rt *Router) registerComposeRoutes(mux *http.ServeMux) {
 	// Parse only, nothing saved; deploy tier so the endpoint is not a free YAML parser for read-only tokens.
 	mux.HandleFunc("POST /api/v1/compose/preview", rt.requireAbility(AbilityDeploy, rt.handlePreviewCompose))
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeStack))
+	mux.HandleFunc("GET /api/v1/apps/{name}/compose/choices", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeChoices))
+	// Deploy tier at the door; a choice that opens a port is authorized again inside.
+	mux.HandleFunc("PUT /api/v1/apps/{name}/compose/choices", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetComposeChoices))
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/revisions", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListComposeRevisions))
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/revisions/{revision}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeRevision))
 	mux.HandleFunc("GET /api/v1/apps/{name}/template-upgrade", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetTemplateUpgrade))

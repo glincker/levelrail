@@ -407,7 +407,9 @@
       "deleteSnapshotBody": "スナップショット {{id}} を削除しますか？この操作は元に戻せません。",
       "useInLevelrail": "Levelrail で使う",
       "connected": "データベース {{name}} を開く",
-      "connectedNote": "パスワードは AWS に残ります。接続する前にデータベースへ追加してください。"
+      "connectedNote": "パスワードは AWS に残ります。接続する前にデータベースへ追加してください。",
+      "stopTitle": "{{name}} を停止しますか?",
+      "stopBody": "再び起動するまでデータベースはオフラインになります。"
     },
     "elasticache": {
       "title": "キャッシュ (ElastiCache)",
@@ -419,7 +421,9 @@
       "delete": "削除",
       "deleteTitle": "このキャッシュを削除",
       "deleteBody": "キャッシュとそのデータを削除します。確認のため名前を入力してください。最終スナップショットでコピーを残せます。",
-      "finalSnapshot": "最終スナップショット名 (任意)"
+      "finalSnapshot": "最終スナップショット名 (任意)",
+      "rebootTitle": "{{name}} を再起動しますか?",
+      "rebootBody": "このノードのメモリ上のデータは失われます。"
     },
     "lightsail": {
       "title": "シンプルサーバー (Lightsail)",
@@ -434,7 +438,11 @@
       "staticIps": "静的 IP",
       "noStaticIps": "このリージョンに静的 IP はありません。",
       "heldBy": "{{name}} が使用中",
-      "unattached": "未割り当て"
+      "unattached": "未割り当て",
+      "stopTitle": "{{name}} を停止しますか?",
+      "stopBody": "再び起動するまでサーバーはオフラインになります。",
+      "rebootTitle": "{{name}} を再起動しますか?",
+      "rebootBody": "再起動中はサーバーを利用できません。"
     },
     "ebs": {
       "title": "ボリュームとスナップショット (EBS)",

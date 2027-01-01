@@ -37,18 +37,14 @@ func runAuthOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			opened = true
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, link, func() {
+	return renderOrFail(stdout, stderr, of, link, func() {
 		if opened {
 			_, _ = fmt.Fprintf(stdout, "Opened the dashboard in your browser. The link works once, for %d seconds.\n", link.ExpiresIn)
 			return
 		}
 		_, _ = fmt.Fprintln(stdout, link.URL)
 		_, _ = fmt.Fprintf(stderr, "Open this link once within %d seconds. Anyone who has it can sign in as this token.\n", link.ExpiresIn)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func isWebURL(u string) bool {

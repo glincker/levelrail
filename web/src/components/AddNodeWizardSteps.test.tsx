@@ -45,4 +45,16 @@ describe('BootstrapScriptSelect', () => {
     expect(onChange).toHaveBeenCalledWith('bs_1')
     vi.unstubAllGlobals()
   })
+
+  it('offers a retry when the scripts cannot be read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(Response.json({ error: 'boom' }, { status: 500 })),
+      ),
+    )
+    renderWithQueryI18n(<BootstrapScriptSelect value="" onChange={vi.fn()} />)
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
 })

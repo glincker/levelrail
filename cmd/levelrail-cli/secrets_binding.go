@@ -44,11 +44,7 @@ func runSecretsBindingStatus(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get secret binding status: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, status, func() { printSecretBindingStatusHuman(stdout, status) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, status, func() { printSecretBindingStatusHuman(stdout, status) })
 }
 
 func runSecretsRebind(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -64,11 +60,7 @@ func runSecretsRebind(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rebind secrets: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printSecretRebindResultHuman(stdout, result) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, func() { printSecretRebindResultHuman(stdout, result) })
 }
 
 func printSecretBindingStatusHuman(out io.Writer, s secretBindingStatus) {

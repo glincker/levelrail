@@ -25,6 +25,7 @@ type FeatureFlagStore interface {
 	SaveFeatureFlag(ctx context.Context, f store.FeatureFlag) error
 	GetFeatureFlag(ctx context.Context, id string) (store.FeatureFlag, error)
 	GetFeatureFlagByKey(ctx context.Context, key string) (store.FeatureFlag, error)
+	ListFeatureFlags(ctx context.Context) ([]store.FeatureFlag, error)
 	ListFeatureFlagsForService(ctx context.Context, serviceName string) ([]store.FeatureFlag, error)
 	UpdateFeatureFlag(ctx context.Context, id, name, description string, enabled bool, rolloutPercentage int, updatedAt time.Time, targeting ...store.FeatureFlagTargeting) error
 	DeleteFeatureFlag(ctx context.Context, id string) error
@@ -189,7 +190,7 @@ func validateFeatureFlagInput(name string, rolloutPercentage int) error {
 	return nil
 }
 
-// handleCreateFeatureFlag handles POST /api/v1/apps/{name}/flags.
+// handleCreateFeatureFlag creates a feature flag for one app.
 func (rt *Router) handleCreateFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 

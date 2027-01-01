@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatDateTime } from '@/lib/formatDate'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -129,39 +130,54 @@ export function BucketExpiryRules({
           </Button>
         </div>
       ) : null}
-      {drafts.map((d) => (
-        <div key={d.key} className="flex flex-wrap items-center gap-2">
-          <Input
-            className="w-48"
-            aria-label={t('expiry.prefix')}
-            placeholder={t('expiry.prefix')}
-            value={d.prefix}
-            onChange={(e) => change(d.key, { prefix: e.target.value })}
-          />
-          <Input
-            className="w-24"
-            inputMode="numeric"
-            aria-label={t('expiry.days')}
-            placeholder={t('expiry.days')}
-            value={d.days}
-            onChange={(e) => change(d.key, { days: e.target.value })}
-          />
-          <Switch
-            aria-label={t('expiry.enabled')}
-            checked={d.enabled}
-            onCheckedChange={(enabled) => change(d.key, { enabled })}
-          />
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t('expiry.remove')}
-            onClick={() => setEdited(drafts.filter((x) => x.key !== d.key))}
-          >
-            <TrashGlassIcon size="1.4em" aria-hidden="true" />
-          </Button>
-        </div>
-      ))}
+      {drafts.map((d) => {
+        const saved = query.data?.rules?.find((r) => r.id === d.id)
+        return (
+          <div key={d.key} className="flex flex-wrap items-center gap-2">
+            <Input
+              className="w-48"
+              aria-label={t('expiry.prefix')}
+              placeholder={t('expiry.prefix')}
+              value={d.prefix}
+              onChange={(e) => change(d.key, { prefix: e.target.value })}
+            />
+            <Input
+              className="w-24"
+              inputMode="numeric"
+              aria-label={t('expiry.days')}
+              placeholder={t('expiry.days')}
+              value={d.days}
+              onChange={(e) => change(d.key, { days: e.target.value })}
+            />
+            <Switch
+              aria-label={t('expiry.enabled')}
+              checked={d.enabled}
+              onCheckedChange={(enabled) => change(d.key, { enabled })}
+            />
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label={t('expiry.remove')}
+              onClick={() => setEdited(drafts.filter((x) => x.key !== d.key))}
+            >
+              <TrashGlassIcon size="1.4em" aria-hidden="true" />
+            </Button>
+            {saved?.last_ran_at ? (
+              <p className="w-full text-xs text-muted-foreground">
+                {t('expiry.lastRan', {
+                  when: formatDateTime(saved.last_ran_at),
+                })}
+              </p>
+            ) : null}
+            {saved?.last_error ? (
+              <p role="alert" className="w-full text-xs text-destructive">
+                {t('expiry.lastError', { error: saved.last_error })}
+              </p>
+            ) : null}
+          </div>
+        )
+      })}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"

@@ -26,10 +26,13 @@ export const appResourceUsageKeys = {
 export async function fetchAppResourceUsage(
   scope: ScopeParams = currentScope(),
   signal?: AbortSignal,
+  includeDatabases = false,
 ): Promise<AppResourceUsage[]> {
-  const res = await fetch(scopeUrl('/api/v1/apps/resource-usage', scope), {
-    signal: readSignal(signal),
-  })
+  let url = scopeUrl('/api/v1/apps/resource-usage', scope)
+  if (includeDatabases) {
+    url += `${url.includes('?') ? '&' : '?'}include=databases`
+  }
+  const res = await fetch(url, { signal: readSignal(signal) })
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
   }
@@ -60,4 +63,19 @@ export function appResourceUsageQueryOptions() {
 export function useAppResourceUsage() {
   useEnvironmentScope()
   return useQuery({ ...appResourceUsageQueryOptions(), retry: false })
+}
+
+export function useResourceUsageWithDatabases() {
+  useEnvironmentScope()
+  const scope = currentScope()
+  return useQuery({
+    queryKey: [
+      ...appResourceUsageKeys.all,
+      'with-databases',
+      ...scopeKey(scope),
+    ] as const,
+    queryFn: ({ signal }) => fetchAppResourceUsage(scope, signal, true),
+    staleTime: DEDUPE_STALE_MS,
+    retry: false,
+  })
 }

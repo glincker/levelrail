@@ -168,8 +168,22 @@ func opWaitLimit(wait *bool, timeout *string) (time.Duration, error) {
 // listedAttempt is what waiting needs from one row of an attempt list.
 type listedAttempt struct{ id, status, err string }
 
+// waitNext names the commands to run after a waited restore that did not succeed.
+type waitNext struct{ history, retry string }
+
+// printWaitNext prints nothing on success, and no retry while the restore may still be running.
+func printWaitNext(out io.Writer, code int, next waitNext) {
+	if code == exitOK {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "  history: %s\n", next.history)
+	if code == exitDeployFailed {
+		_, _ = fmt.Fprintf(out, "  retry:   %s\n", next.retry)
+	}
+}
+
 // finishListedWait polls an attempt list until the started attempt ends, prints it and returns the wait exit code.
-func finishListedWait[T any](stdout, stderr io.Writer, jsonOut bool, of outputFlags, label string, started T, timeout time.Duration, view func(T) listedAttempt, list func(context.Context) ([]T, error)) int {
+func finishListedWait[T any](stdout, stderr io.Writer, jsonOut bool, of outputFlags, label string, started T, timeout time.Duration, view func(T) listedAttempt, list func(context.Context) ([]T, error), next ...waitNext) int {
 	id := view(started).id
 	final, code, err := waitForOperation(context.Background(), timeout, opWaitPollInterval, started,
 		func(v T) string { return view(v).status },
@@ -191,6 +205,9 @@ func finishListedWait[T any](stdout, stderr io.Writer, jsonOut bool, of outputFl
 	printed := writeResult(stdout, stderr, of, final, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %q: %s\n", label, id, waitedStatus(view(final).status, code))
 		printWaitError(stdout, view(final).err)
+		for _, n := range next {
+			printWaitNext(stdout, code, n)
+		}
 	})
 	if printed != exitOK {
 		return printed

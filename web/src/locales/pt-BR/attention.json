@@ -327,7 +327,14 @@
     "cleared": "Resolvido",
     "lasted": "Durou {{time}}",
     "silencedBy": "Silenciado por {{who}}",
-    "sendFailed": "Mensagem não entregue: {{error}}"
+    "sendFailed": "Mensagem não entregue: {{error}}",
+    "loadMore": "Carregar mais",
+    "csv": {
+      "title": "Título",
+      "opened": "Aberto",
+      "cleared": "Resolvido",
+      "silencedBy": "Silenciado por"
+    }
   },
   "delivery": {
     "title": "Avisos do servidor",

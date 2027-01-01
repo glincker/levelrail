@@ -285,7 +285,14 @@
     "quickShare": "{{weight}}% テスト",
     "quickStaged": "段階的 {{stages}}",
     "summaryShare": "リクエストの {{weight}}% を新リリースに送ります。昇格は手動です。",
-    "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。"
+    "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。",
+    "invalid": {
+      "share": "トラフィックの割合は 1 から 99 の整数にしてください。",
+      "setShare": "トラフィックの割合は 0 から 99 の整数にしてください。",
+      "stages": "ステージは 1 から 100 の整数をカンマ区切りで入力してください。",
+      "maxError": "エラー増加の上限は 0 より大きく 100 以下にするか、空欄にしてください。",
+      "maxP95": "p95 比率の上限は 1 より大きくするか、空欄にしてください。"
+    }
   },
   "templateUpgrade": {
     "badge": "テンプレートの更新があります",
@@ -850,7 +857,8 @@
     "file": "Compose ファイル: {{path}}",
     "profiles": "プロファイル: {{names}}",
     "change": "プロファイルの変更: {{before}} から {{after}}",
-    "none": "なし"
+    "none": "なし",
+    "ports": "適用されるポート設定:"
   },
   "approvalBanner": {
     "approved": "承認しました: {{app}} は {{image}} を対象にするようになりました。",

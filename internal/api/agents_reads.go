@@ -55,7 +55,10 @@ var agentRefusedReads = routeSet(
 	// Names every app's rules and how often they fired.
 	"GET /api/v1/alert-history/tuning",
 	"GET /api/v1/analysis/reports/{id}",
+	"GET /api/v1/apps-autoscale",
 	"GET /api/v1/apps-deploy-attempts",
+	"GET /api/v1/apps-feature-flags",
+	"GET /api/v1/apps-form-submissions",
 	"GET /api/v1/costs/export",
 	// Per app memory use, refused like the app metrics list.
 	"GET /api/v1/fleet-audit/memory-plan",
@@ -127,6 +130,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/log-archive/objects/download",
 	"GET /api/v1/logs/access",
 	"GET /api/v1/logs/search",
+	"GET /api/v1/logs/volume",
 	"GET /api/v1/observability/errors",
 	"GET /api/v1/observability/errors/causes",
 	"GET /api/v1/mail/delivery",

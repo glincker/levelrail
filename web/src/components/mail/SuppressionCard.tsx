@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { LoadError } from '@/components/LoadError'
+import { ListFilterInput } from '@/components/ListFilterInput'
+import { useListFilter } from '@/components/useListFilter'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import {
@@ -21,6 +23,7 @@ export function SuppressionCard() {
   const { t } = useTranslation('mail')
   const { data, error, refetch } = useMailSuppressions()
   const list = data ?? []
+  const filter = useListFilter(list, (s) => s.email)
   const add = useAddMailSuppression()
   const remove = useRemoveMailSuppression()
   const [email, setEmail] = useState('')
@@ -73,6 +76,13 @@ export function SuppressionCard() {
             {t('audiences.suppressions.add')}
           </Button>
         </form>
+        {filter.filterable || filter.query ? (
+          <ListFilterInput
+            value={filter.query}
+            onChange={filter.setQuery}
+            matched={filter.shown.length}
+          />
+        ) : null}
         {error && !data ? (
           <LoadError error={error} onRetry={() => void refetch()} />
         ) : list.length === 0 ? (
@@ -81,7 +91,7 @@ export function SuppressionCard() {
           </p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
-            {list.slice(0, shown).map((s) => (
+            {filter.shown.slice(0, shown).map((s) => (
               <li
                 key={s.email}
                 className="flex items-center justify-between gap-2 px-3 py-2"
@@ -109,14 +119,14 @@ export function SuppressionCard() {
             ))}
           </ul>
         )}
-        {list.length > shown ? (
+        {filter.shown.length > shown ? (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => setShown((n) => n + VISIBLE)}
           >
-            +{list.length - shown}
+            +{filter.shown.length - shown}
           </Button>
         ) : null}
       </CardContent>

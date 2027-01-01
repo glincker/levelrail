@@ -156,8 +156,12 @@ func (rt *Router) refuseOrphaningDelete(w http.ResponseWriter, r *http.Request, 
 			return false
 		}
 		team, terr := db.TeamOfProject(r.Context(), id)
-		if terr != nil || team == store.DefaultTeamID {
+		if errors.Is(terr, store.ErrProjectNotFound) || (terr == nil && team == store.DefaultTeamID) {
 			return false
+		}
+		if terr != nil {
+			rt.internalError(w, "api: delete project: team", terr)
+			return true
 		}
 		sc, err = rt.projectScope(r.Context(), id)
 	case "organization":

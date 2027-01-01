@@ -121,7 +121,9 @@ export function useDisconnectComposeSource(name: string) {
   const queryClient = useQueryClient()
   return useMutation<void, ApiError, void>({
     meta: { errorToast: false },
-    mutationFn: () => deleteGitSource(name),
+    mutationFn: async () => {
+      await deleteGitSource(name)
+    },
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: composeSourceKeys.detail(name) })
       void queryClient.invalidateQueries({

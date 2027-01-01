@@ -16,7 +16,7 @@ type logArchivePolicyInput struct {
 	AppName       string `json:"app_name,omitempty" jsonschema:"app to archive; omit for every app"`
 	TargetID      string `json:"target_id" jsonschema:"storage destination id"`
 	Interval      string `json:"interval,omitempty" jsonschema:"how often to ship new logs, 5m to 24h (default 1h)"`
-	RetentionDays int    `json:"retention_days,omitempty" jsonschema:"delete archived objects older than this many days; 0 keeps forever"`
+	RetentionDays int    `json:"retention_days,omitempty" jsonschema:"delete after this many days; 0 never"`
 	Enabled       *bool  `json:"enabled,omitempty" jsonschema:"false pauses the policy (default true)"`
 }
 
@@ -40,7 +40,7 @@ type archivedLogsInput struct {
 func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_storage_destinations",
-		Description: "Storage destinations (S3 or node directory): name, kind, bucket, region, used bytes, quota, cost, policy count. No credentials.",
+		Description: "Storage destinations (S3 or node directory) with usage and cost. No credentials.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.StorageDestination, error) {
 		out, err := client.ListStorageDestinations(ctx)
 		if err != nil {
@@ -51,7 +51,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "test_storage_destination",
-		Description: "Write, read back and delete a probe object in a destination's bucket to prove its credentials work; per-step results.",
+		Description: "Prove destination credentials with a write, read, delete probe.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in storageDestinationIDInput) (*mcp.CallToolResult, apiclient.StorageProbeResult, error) {
 		out, err := client.TestStorageDestination(ctx, in.ID)
 		if err != nil {
@@ -62,7 +62,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_log_archive_policies",
-		Description: "List log archive policies (app, storage destination, schedule, retention) with last success and last error.",
+		Description: "Log archive policies with last success and error.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.LogArchivePolicy, error) {
 		out, err := client.ListLogArchivePolicies(ctx)
 		if err != nil {
@@ -73,7 +73,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_log_archive_policy",
-		Description: "Set the log archive policy of one app (all if app_name omitted): ships new node logs to storage on a schedule. History: start_log_archive_dump.",
+		Description: "Set the policy that ships new logs to storage on a schedule, for one app or all. History: start_log_archive_dump.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in logArchivePolicyInput) (*mcp.CallToolResult, apiclient.LogArchivePolicy, error) {
 		out, err := client.SetLogArchivePolicy(ctx, apiclient.LogArchivePolicyRequest{
 			AppName: in.AppName, TargetID: in.TargetID, Interval: in.Interval, RetentionDays: in.RetentionDays, Enabled: in.Enabled,
@@ -86,7 +86,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "start_log_archive_dump",
-		Description: "Archive a past time range of an app's (or every app's) logs to a storage destination. Poll list_log_archive_runs.",
+		Description: "Archive past app logs to a destination. Poll list_log_archive_runs.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in logArchiveDumpInput) (*mcp.CallToolResult, apiclient.LogArchiveRun, error) {
 		out, err := client.StartLogArchiveDump(ctx, apiclient.LogArchiveDumpRequest{AppName: in.AppName, TargetID: in.TargetID, From: in.From, To: in.To})
 		if err != nil {
@@ -97,7 +97,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_log_archive_runs",
-		Description: "List recent log archive runs (scheduled and manual dumps) with status, object and line counts, and any error.",
+		Description: "Recent log archive runs with status, object and line counts, and any error.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in logArchiveRunsInput) (*mcp.CallToolResult, []apiclient.LogArchiveRun, error) {
 		out, err := client.ListLogArchiveRuns(ctx, in.AppName, in.AppName == "")
 		if err != nil {
@@ -108,7 +108,7 @@ func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_archived_logs",
-		Description: "List archived log objects (key, size, modified time) in a storage destination, newest partitions last, optionally for one app.",
+		Description: "List archived log objects in a storage destination, oldest first, optionally for one app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in archivedLogsInput) (*mcp.CallToolResult, apiclient.LogArchiveObjects, error) {
 		out, err := client.ListLogArchiveObjects(ctx, in.TargetID, in.AppName, in.Cursor)
 		if err != nil {

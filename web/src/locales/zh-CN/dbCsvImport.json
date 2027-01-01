@@ -10,7 +10,6 @@
   },
   "header": "第一行是列名",
   "emptyNull": "空单元格存为 NULL",
-  "unreadable": "无法读取该文件。",
   "preview": "文件的前几行",
   "fills": "{{column}} 对应的表列",
   "skip": "跳过",

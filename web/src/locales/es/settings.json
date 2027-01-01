@@ -1085,7 +1085,9 @@
         "network_and_browser_changed": "La red y el navegador cambiaron desde que se inició esta sesión."
       },
       "showAll": "Mostrar las {{total}} sesiones",
-      "showFewer": "Mostrar menos"
+      "showFewer": "Mostrar menos",
+      "kept": "Sesión mantenida",
+      "until": "Sesión iniciada hasta {{date}}"
     },
     "title": "Cuenta",
     "tokens": {
@@ -1336,7 +1338,9 @@
       "staged": "Restauración preparada. Reinicia el plano de control para aplicarla.",
       "title": "Integridad de la base de datos",
       "unverified": "Aún sin verificar",
-      "verified": "Verificada"
+      "verified": "Verificada",
+      "restartTitle": "¿Reiniciar y aplicar {{name}}?",
+      "restartBody": "El plano de control se reinicia ahora y reemplaza la base de datos con esta instantánea."
     },
     "loops": {
       "empty": "Ningún bucle en segundo plano ha informado aún.",
@@ -3813,7 +3817,12 @@
     "tenantId": "ID de inquilino",
     "errVaultName": "Introduce un nombre de almacén de claves de 3 a 24 letras, dígitos o guiones.",
     "errAzureCreds": "Introduce el ID de inquilino, el ID de cliente y el secreto de cliente (los ID no pueden contener dos puntos ni espacios).",
-    "azureHint": "Las credenciales son de solo escritura. Deja los tres campos vacíos para conservar las guardadas. Formato de referencia:"
+    "azureHint": "Las credenciales son de solo escritura. Deja los tres campos vacíos para conservar las guardadas. Formato de referencia:",
+    "projectId": "ID del proyecto",
+    "appId": "ID de la aplicación",
+    "gcpKey": "Clave de cuenta de servicio (JSON)",
+    "errProjectId": "Introduce el ID del proyecto.",
+    "errScalewayRegion": "Introduce una región, por ejemplo fr-par."
   },
   "secretBackend": {
     "warningsTitle": "Advertencias de conexión"
@@ -4000,6 +4009,7 @@
     "imported": "Importada. Esta es ahora tu foto.",
     "paste": "Pegar",
     "useGravatar": "Usar mi Gravatar",
+    "gravatarNeedsHttps": "Gravatar necesita HTTPS. Abre este panel mediante https para usarlo.",
     "gravatarShort": "Usa la imagen vinculada a tu correo.",
     "gravatarStop": "Desactivar Gravatar",
     "gravatarTip": "Cómo funciona Gravatar",

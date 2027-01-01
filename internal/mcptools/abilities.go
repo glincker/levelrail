@@ -28,11 +28,12 @@ const (
 
 // deployTierTools are the tools whose API route needs the deploy ability, not write.
 var deployTierTools = map[string]struct{}{
-	"deploy_app": {}, "deploy_compose": {}, "deploy_directory": {}, "deploy_template": {}, "run_app_command": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
+	"deploy_app": {}, "deploy_compose": {}, "set_compose_choices": {}, "deploy_directory": {}, "deploy_template": {}, "run_app_command": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
 	"cancel_deploy": {}, "start_canary": {}, "promote_canary": {}, "abort_canary": {},
 	"restart_app": {}, "retry_app_release": {}, "resume_app": {}, "retry_build": {}, "promote_app": {}, "deploy_release_group": {}, "rollback_release_group": {}, "set_archive_source": {}, "deploy_archive_source": {}, "set_shipped_comments": {}, "schedule_promote_if_healthy": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
 	"set_app_sleep": {}, "apply_compose_updates": {}, "reconfigure_template": {}, "clone_compose_stack": {},
 	"redeploy_preview": {}, "create_preview": {}, "wake_preview": {}, "stop_preview": {}, "teardown_preview": {},
+	"set_domain_maintenance": {}, "set_domain_redirect": {}, "set_domain_error_page": {},
 }
 
 // writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
@@ -43,6 +44,7 @@ var writeSensitiveTools = map[string]struct{}{
 	"create_volume_backup": {}, "verify_backup": {},
 	"set_database_backup_schedule": {}, "pause_database_backup": {}, "cancel_backup_run": {},
 	"set_domain_wellknown_file": {}, "delete_domain_wellknown_file": {},
+	"set_volume_backup_schedule": {},
 }
 
 // rootTierTools are tools whose API route needs the root ability, so a lesser token cannot call them.
@@ -60,6 +62,9 @@ var rootTierTools = map[string]struct{}{
 // writeReadTools change nothing but their API route needs the write ability.
 var writeReadTools = map[string]struct{}{"plan_go_live": {}}
 
+// deployReadTools are read tools whose API route needs the deploy ability.
+var deployReadTools = map[string]struct{}{"preview_compose": {}}
+
 // anyAuthTools answer for any authenticated token, whatever its abilities.
 var anyAuthTools = map[string]struct{}{"whoami": {}, aiControlStatusTool: {}}
 
@@ -73,6 +78,9 @@ func requiredAbilities(name string, m Meta) []string {
 	}
 	if _, ok := writeReadTools[name]; ok {
 		return []string{abilityWrite, abilityWriteSensitive}
+	}
+	if _, ok := deployReadTools[name]; ok {
+		return []string{abilityDeploy}
 	}
 	if m.Class == ClassRead {
 		// Credential-bearing reads stay hidden from a plain read token.

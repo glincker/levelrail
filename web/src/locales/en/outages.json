@@ -15,5 +15,8 @@
     "reboot": "The server rebooted",
     "restart": "Levelrail was down",
     "uplink": "The internet uplink was down"
-  }
+  },
+  "restart": "Restart",
+  "restartApp": "Restart {{name}}",
+  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back."
 }

@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strconv"
+	"strings"
 )
 
 // domainsWAFJSONUsage is every domains waf subcommand's --json flag
@@ -98,6 +100,8 @@ func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, look
 	var wafFlag bool
 	var modeFlag string
 	var rpsFlag, burstFlag int
+	var excludeFlag string
+	fs.StringVar(&excludeFlag, "exclude-rules", "", `rule ids not applied on this domain, comma separated; "" removes all exclusions`)
 	fs.BoolVar(&wafFlag, "waf", false, "enable the OWASP Coraza WAF for this domain")
 	fs.StringVar(&modeFlag, "mode", "detect", `WAF mode: "detect" (log only) or "block" (reject matching requests)`)
 	fs.IntVar(&rpsFlag, "rps", 0, "sustained requests-per-second cap per client IP (0 disables rate limiting)")
@@ -107,6 +111,16 @@ func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, look
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains waf set", stderr, lookupEnv)
 	if !ok {
 		return exitCode
+	}
+
+	var excluded *[]int
+	if flagWasSet(fs, "exclude-rules") {
+		ids, perr := parseRuleIDs(excludeFlag)
+		if perr != nil {
+			_, _ = fmt.Fprintln(stderr, perr)
+			return exitUsage
+		}
+		excluded = &ids
 	}
 
 	// The PUT replaces every setting, so keep the ones not passed.
@@ -134,6 +148,8 @@ func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, look
 		WAFMode:        modeFlag,
 		RateLimitRPS:   rpsFlag,
 		RateLimitBurst: burstFlag,
+
+		ExcludedRuleIDs: excluded,
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set waf state for domain %q: %w", domain, err))
@@ -161,6 +177,21 @@ func runDomainsWAFClear(prog string, args []string, stdout, stderr io.Writer, lo
 	})
 }
 
+func parseRuleIDs(raw string) ([]int, error) {
+	ids := []int{}
+	for _, part := range strings.Split(raw, ",") {
+		if part = strings.TrimSpace(part); part == "" {
+			continue
+		}
+		n, err := strconv.Atoi(part)
+		if err != nil || n <= 0 {
+			return nil, fmt.Errorf("invalid rule id %q, want a positive number such as 942100", part)
+		}
+		ids = append(ids, n)
+	}
+	return ids, nil
+}
+
 func printDomainWAFHuman(out io.Writer, w domainWAFResource) {
 	wafStatus := "disabled"
 	if w.WAFEnabled {
@@ -171,4 +202,7 @@ func printDomainWAFHuman(out io.Writer, w domainWAFResource) {
 		rateLimitStatus = fmt.Sprintf("%d req/s, burst %d", w.RateLimitRPS, w.RateLimitBurst)
 	}
 	_, _ = fmt.Fprintf(out, "domain:      %s\nwaf:         %s\nrate_limit:  %s\n", w.Domain, wafStatus, rateLimitStatus)
+	if len(w.ExcludedRuleIDs) > 0 {
+		_, _ = fmt.Fprintf(out, "excluded:    %v\n", w.ExcludedRuleIDs)
+	}
 }

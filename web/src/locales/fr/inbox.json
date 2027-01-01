@@ -177,7 +177,9 @@
     "appFilter": "App : {{name}}",
     "clearAppFilter": "Retirer le filtre pour {{name}}",
     "filteredLoadMore": "Charger plus",
-    "filteredMoreBody": "Rien pour cette app dans les alertes chargées. Des alertes plus anciennes peuvent correspondre."
+    "filteredMoreBody": "Rien pour cette app dans les alertes chargées. Des alertes plus anciennes peuvent correspondre.",
+    "loadFailed": "Impossible de charger la boîte de réception",
+    "partlyFailed": "Certaines sources n'ont pas pu être chargées, des événements peuvent manquer"
   },
   "certCard": {
     "domain": "Domaine",

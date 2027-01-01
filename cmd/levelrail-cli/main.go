@@ -631,6 +631,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runHook(prog, args[1:], stdout, stderr, lookupEnv)
 	case "heartbeat":
 		return runHeartbeat(prog, args[1:], stdout, stderr, lookupEnv)
+	case "file-check":
+		return runFileCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lint-migration":
 		return runLintMigration(prog, args[1:], stdout, stderr, lookupEnv)
 	case "preflight":
@@ -805,7 +807,7 @@ Usage:
   %[1]s traffic export sinks list|add|set|rm|test|status [flags]   export edge requests to an analytics vendor (PostHog, OTLP, webhook), no visitor identity by default
   %[1]s traffic <app> [--since 5m|1h|24h|7d] [--watch] [flags]   request rate, errors and p50/p95/p99 latency per app and replica, slow routes, SLO burn
   %[1]s cache status|rules|purge|history <app> [flags]   response cache at the ingress: hit rate, rules, purge by URL, prefix, tag or all
-  %[1]s forms list|create|update|snippet|fields|test|delete|submissions|spam|unspam|remove|export <app> [flags]   form capture endpoints for static sites with spam trap, inbox and CSV export
+  %[1]s forms list|recent|create|update|snippet|fields|test|delete|submissions|spam|unspam|remove|export <app> [flags]   form capture endpoints for static sites with spam trap, inbox and CSV export
   %[1]s builds list|show|cancel|retry|cache|prune [flags]   build queue and history, cancel and retry, BuildKit cache inventory and prune preview
   %[1]s images load <file.tar|-> [--app NAME] [--deploy] [--yes]   load a docker save archive without a registry
   %[1]s images list|layers|gc|verify [flags] image inventory per node with size and owners, layer breakdown, retention GC that keeps rollback targets, signature check
@@ -892,6 +894,7 @@ Usage:
   %[1]s hook deploy|pipeline|image-update|pages <id> [token]   trigger a CI hook with its own secret, no login
   %[1]s hook status <token>          read a shared pipeline run status
   %[1]s heartbeat <token> [--signal start|fail]   ping a cron or job monitor
+  %[1]s file-check baseline|compare  report changed system files on this machine
   %[1]s lint-migration <file|->      flag risky SQL in a migration, exits 1 on findings
   %[1]s preflight --image IMG [flags]   pre-deploy checks for an app that does not exist yet
   %[1]s repo-preview <repo-url>      show what is detected in a git repository

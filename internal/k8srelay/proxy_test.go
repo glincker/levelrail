@@ -266,3 +266,22 @@ func TestNewHandlerRejectsBadInput(t *testing.T) {
 		t.Error("bad base accepted")
 	}
 }
+
+func TestHandlerStreamOversizedLineIsReported(t *testing.T) {
+	lim := DefaultLimits()
+	lim.MaxLineBytes = 4096
+	long := strings.Repeat("z", 10000)
+	for _, tc := range []struct{ target, first, want string }{
+		{"/api/v1/namespaces/apps/pods?watch=true", `{"type":"ADDED","object":{"kind":"Pod"}}`, `"type":"ERROR"`},
+		{"/api/v1/namespaces/apps/pods/p/log?follow=true", "start", logTruncatedMarker},
+	} {
+		h := newTestHandler(t, Config{Namespaces: []string{"apps"}}, lim, rtFunc(func(*http.Request) (*http.Response, error) {
+			return jsonResp(200, tc.first+"\n"+long+"\n"), nil
+		}))
+		body := do(h, "GET", tc.target, "").Body.String()
+		lines := strings.Split(strings.TrimSpace(body), "\n")
+		if len(lines) != 2 || !strings.Contains(lines[1], tc.want) || strings.Contains(body, "zzzz") {
+			t.Fatalf("%s: body %q", tc.target, body)
+		}
+	}
+}

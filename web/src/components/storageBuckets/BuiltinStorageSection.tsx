@@ -4,6 +4,7 @@ import { UploadGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -223,9 +224,15 @@ export function BuiltinStorageSection() {
             </AlertDescription>
           </Alert>
         ) : null}
-        {data?.enabled ? (
+        {buckets.isError && !buckets.data ? (
+          <LoadError
+            error={buckets.error}
+            onRetry={() => void buckets.refetch()}
+          />
+        ) : null}
+        {data?.enabled && buckets.data ? (
           <CreateForm
-            taken={new Set((buckets.data ?? []).map((b) => b.name))}
+            taken={new Set(buckets.data.map((b) => b.name))}
             appNames={appNames}
           />
         ) : null}
@@ -236,7 +243,7 @@ export function BuiltinStorageSection() {
             <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
           ))}
         </ul>
-      ) : data?.enabled && !buckets.isPending ? (
+      ) : data?.enabled && buckets.data ? (
         <p className="p-4 text-sm text-muted-foreground">
           {t('builtin.empty')}
         </p>

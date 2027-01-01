@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
@@ -56,6 +57,8 @@ type composeDBBackupScheduleRequest struct {
 	Enabled    *bool  `json:"enabled,omitempty"`
 	// Timezone left out keeps the current zone; empty is UTC.
 	Timezone *string `json:"timezone,omitempty"`
+	// KeepRetention leaves a zero retain as sent, so "keep all" is not replaced by the default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 type composeDBBackupRunResource struct {
@@ -180,7 +183,7 @@ func (rt *Router) handleSetComposeDBBackupSchedule(w http.ResponseWriter, r *htt
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Retain == 0 && !keepsStoredRetention(r.Context()) {
+	if req.Retain == 0 && !req.KeepRetention && !keepsStoredRetention(r.Context()) {
 		req.Retain = rt.tunableInt(r.Context(), runtimesettings.KeyBackupsScheduleRetainDefault, "APP_BACKUP_SCHEDULE_RETAIN_DEFAULT", 0)
 	}
 	if !validateBackupScheduleRequest(w, req.TargetID, req.Schedule, req.Retain, req.RetainDays) {
@@ -341,6 +344,7 @@ func (rt *Router) handleTriggerComposeDBBackup(w http.ResponseWriter, r *http.Re
 		return
 	}
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled when this handler returns, as in handleTriggerVolumeBackup
+		defer safego.RecoverThen("compose db backup run", func() { rt.failComposeBackupRun(runID) })
 		if err := rt.composeDBBackupRunner.RunComposeServiceBackup(context.Background(), runID, app, service, det.engine, req.TargetID); err != nil {
 			rt.logger.Error("api: compose db backup run failed", slog.String("error", err.Error()), slog.String("id", runID), slog.String("app", app), slog.String("service", service))
 		}

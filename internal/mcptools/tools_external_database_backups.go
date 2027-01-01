@@ -15,7 +15,7 @@ type externalBackupsInput struct {
 type createExternalBackupInput struct {
 	Name          string `json:"name" jsonschema:"external database name"`
 	TargetID      string `json:"target_id,omitempty" jsonschema:"default: the scheduled or only target"`
-	RestoreTestID string `json:"restore_test_id,omitempty" jsonschema:"backup id to restore into a throwaway server instead of backing up"`
+	RestoreTestID string `json:"restore_test_id,omitempty" jsonschema:"test-restore this backup id instead"`
 }
 
 func registerExternalDatabaseBackupTools(server *mcp.Server, client *apiclient.Client) {

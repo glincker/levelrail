@@ -21,7 +21,7 @@ type databaseBackupDaysInput struct {
 func registerDatabaseInsightTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_report",
-		Description: "A database's size, growth, last backup, restore drill and slow queries. available=false means no data.",
+		Description: "One database's size, growth, last backup, restore drill and slow queries. available=false means no data.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseInsightInput) (*mcp.CallToolResult, apiclient.DatabaseReport, error) {
 		out, err := client.GetDatabaseReport(ctx, in.Name)
 		if err != nil {
@@ -32,7 +32,7 @@ func registerDatabaseInsightTools(server *mcp.Server, client *apiclient.Client) 
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_backup_days",
-		Description: "Daily succeeded, failed and running backup counts of one database.",
+		Description: "One database's backup runs per day by outcome, to spot gaps.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseBackupDaysInput) (*mcp.CallToolResult, apiclient.DatabaseBackupDays, error) {
 		out, err := client.GetDatabaseBackupDays(ctx, in.Name, in.Days, in.Timezone)
 		if err != nil {
@@ -46,7 +46,7 @@ func registerDatabaseInsightTools(server *mcp.Server, client *apiclient.Client) 
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_restore_estimate",
-		Description: "Likely restore time of a database from past restores; known=false means none.",
+		Description: "Likely restore time for a database from past restores; known=false means no data.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseInsightInput) (*mcp.CallToolResult, apiclient.DatabaseRestoreEstimate, error) {
 		out, err := client.GetDatabaseRestoreEstimate(ctx, in.Name)
 		if err != nil {

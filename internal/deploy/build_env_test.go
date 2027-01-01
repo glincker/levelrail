@@ -68,3 +68,14 @@ func TestEmitBuildEnvKeysNamesKeysNotValues(t *testing.T) {
 func TestEmitBuildEnvKeysSilentWithoutAppEnv(t *testing.T) {
 	emitBuildEnvKeys(func(e build.ProgressEvent) { t.Fatalf("unexpected event %+v", e) }, "railpack", nil, 0)
 }
+
+func TestDockerfileArgNamesAfterALongLine(t *testing.T) {
+	df := filepath.Join(t.TempDir(), "Dockerfile")
+	body := "FROM node\nRUN echo " + strings.Repeat("x", 100*1024) + "\nARG FOO\n"
+	if err := os.WriteFile(df, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !dockerfileArgNames(df)["FOO"] {
+		t.Fatal("ARG after a long line was not seen")
+	}
+}

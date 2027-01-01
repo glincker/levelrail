@@ -90,11 +90,11 @@ func printAssetRecords(out io.Writer, items []apiclient.AssetRecord) {
 	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tSERIAL\tOWNER\tRACK\tPURCHASED\tWARRANTY")
 	for _, a := range items {
-		warranty := dashIfEmpty(a.WarrantyUntil)
+		warranty := orDash(a.WarrantyUntil)
 		if a.WarrantyStatus != "" {
 			warranty += " (" + a.WarrantyStatus + ")"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.Kind, a.Name, dashIfEmpty(a.Serial), dashIfEmpty(a.Owner), dashIfEmpty(a.Rack), dashIfEmpty(a.PurchasedOn), warranty)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.Kind, a.Name, orDash(a.Serial), orDash(a.Owner), orDash(a.Rack), orDash(a.PurchasedOn), warranty)
 	}
 	_ = tw.Flush()
 }

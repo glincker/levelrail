@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
 	"sync"
@@ -168,9 +169,4 @@ func (s *WALShipScheduler) ship(ctx context.Context, d store.DesiredDatabase, ta
 	}
 }
 
-func (s *WALShipScheduler) log() *slog.Logger {
-	if s.Logger != nil {
-		return s.Logger
-	}
-	return slog.Default()
-}
+func (s *WALShipScheduler) log() *slog.Logger { return cmp.Or(s.Logger, slog.Default()) }

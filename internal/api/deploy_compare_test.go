@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -223,5 +224,38 @@ func TestDiffDeployCompareSidesIgnoresMissingCommitOnCurrent(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("two real attempts with different commits must still report commit_sha")
+	}
+}
+
+// The attempt holds the values from before the first save filled the defaults.
+func TestHandleCompareDeploys_UntouchedImageApp(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+
+	svc := store.DesiredService{Name: "web", Image: "web@sha256:" + strings.Repeat("a", 64), Port: 3000}
+	if err := db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatalf("seed app: %v", err)
+	}
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+		ID: "dep_1", ServiceName: "web", Image: svc.Image,
+		ImageDigest: "sha256:" + strings.Repeat("a", 64), Snapshot: store.NewDeployAttemptSnapshot(svc),
+		Source: store.DeployAttemptSourceImage, Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now().UTC(),
+	}); err != nil {
+		t.Fatalf("seed attempt: %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/deploys/compare?pending=true", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d; body = %s", rec.Code, http.StatusOK, rec.Body.String())
+	}
+	var got deployCompareResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(got.Changes) != 0 || len(got.EnvChanges) != 0 {
+		t.Fatalf("untouched app reports changes: %+v env %+v", got.Changes, got.EnvChanges)
 	}
 }

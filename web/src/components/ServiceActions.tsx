@@ -29,8 +29,12 @@ export function ServiceActions({
   const { can } = useAbilities()
   const canDeploy = can('deploy')
   const errId = useId()
-  const current = svc.replicas ?? 1
-  const [next, setNext] = useState(current)
+  // 0 means "server default", so the stepper starts from 1.
+  const current = svc.replicas || 1
+  const [draft, setDraft] = useState(String(current))
+  const valid = /^\d+$/.test(draft) && Number(draft) >= 1
+  const next = valid ? Number(draft) : current
+  const invalidId = useId()
   const [error, setError] = useState<string | null>(null)
   const [confirm, setConfirm] = useState(false)
   const update = useUpdateApp(svc.name, { inlineError: true })
@@ -73,8 +77,8 @@ export function ServiceActions({
           size="icon-xs"
           className="max-sm:size-11"
           aria-label={t('decrease', { name: svc.name })}
-          disabled={!canDeploy || update.isPending}
-          onClick={() => setNext((n) => n - 1)}
+          disabled={!canDeploy || update.isPending || next <= 1}
+          onClick={() => setDraft(String(next - 1))}
         >
           <MinusGlassIcon aria-hidden="true" />
         </Button>
@@ -82,11 +86,11 @@ export function ServiceActions({
           type="number"
           inputMode="numeric"
           aria-label={`${t('replicas')} ${svc.name}`}
-          aria-describedby={error ? errId : undefined}
-          aria-invalid={error ? true : undefined}
-          value={next}
+          aria-describedby={!valid ? invalidId : error ? errId : undefined}
+          aria-invalid={!valid || error ? true : undefined}
+          value={draft}
           disabled={!canDeploy || update.isPending}
-          onChange={(e) => setNext(Number(e.target.value))}
+          onChange={(e) => setDraft(e.target.value)}
           className="h-6 w-12 max-sm:h-11 max-sm:w-14 rounded-md border border-input bg-transparent px-1 text-center text-xs tabular-nums"
         />
         <Button
@@ -96,7 +100,7 @@ export function ServiceActions({
           className="max-sm:size-11"
           aria-label={t('increase', { name: svc.name })}
           disabled={!canDeploy || update.isPending}
-          onClick={() => setNext((n) => n + 1)}
+          onClick={() => setDraft(String(next + 1))}
         >
           <PlusGlassIcon aria-hidden="true" />
         </Button>
@@ -104,7 +108,9 @@ export function ServiceActions({
           type="button"
           size="xs"
           className="max-sm:h-11"
-          disabled={!canDeploy || update.isPending || next === current}
+          disabled={
+            !canDeploy || update.isPending || !valid || next === current
+          }
           onClick={() => void apply()}
         >
           {update.isPending ? t('applying') : t('apply')}
@@ -122,6 +128,11 @@ export function ServiceActions({
           <RotateCcwGlassIcon aria-hidden="true" />
         </Button>
       </div>
+      {!valid ? (
+        <p id={invalidId} role="alert" className="text-destructive text-xs">
+          {t('replicasInvalid')}
+        </p>
+      ) : null}
       {error ? (
         <p id={errId} role="alert" className="text-destructive text-xs">
           {error}

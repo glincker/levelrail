@@ -18,6 +18,7 @@ import { DoctorNotApplicable } from '@/components/doctor/DoctorNotApplicable'
 import { DoctorSummary } from '@/components/doctor/DoctorSummary'
 import { DoctorToolbar } from '@/components/doctor/DoctorToolbar'
 import { ReachabilityCard } from '@/components/doctor/ReachabilityCard'
+import { HostReadinessCard } from '@/components/doctor/HostReadinessCard'
 import {
   buildDiagnostics,
   filterGroups,
@@ -38,6 +39,7 @@ import {
   groupChecks,
   hiddenChecks,
 } from '../../lib/doctorModel'
+import { downloadBlob } from '../../lib/download'
 
 // The one Doctor: the same registered checks the CLI's doctor command runs,
 // streamed so the page paints as each check finishes.
@@ -52,12 +54,7 @@ function DoctorPage() {
   const download = () =>
     bundle.mutate(undefined, {
       onSuccess: ({ blob, filename }) => {
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = filename
-        a.click()
-        URL.revokeObjectURL(url)
+        downloadBlob(filename, blob)
       },
       onError: (e) =>
         toast.add({
@@ -157,6 +154,7 @@ function DoctorPage() {
           <DoctorGroupCard key={g.id} group={g} recheck={recheck} />
         ))}
         <ReachabilityCard />
+        <HostReadinessCard />
         <DiskResilienceCard />
         <ResilienceReportCard />
         <UpsCard />

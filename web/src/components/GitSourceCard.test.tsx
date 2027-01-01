@@ -252,6 +252,17 @@ describe('GitSourceCard', () => {
           ),
         )
       }
+      if (url === '/api/v1/apps/demo-app/git-source' && method === 'DELETE') {
+        return Promise.resolve(fakeJsonResponse(null, 204))
+      }
+      if (
+        url === '/api/v1/apps/demo-app/git-source?remove_webhook=true' &&
+        method === 'DELETE'
+      ) {
+        return Promise.resolve(
+          fakeJsonResponse({ status: 'disconnected', cleanup: [] }),
+        )
+      }
       return Promise.reject(new Error(`unexpected fetch: ${method} ${url}`))
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -536,14 +547,19 @@ describe('GitSourceCard', () => {
     expect(body.branch).toBe('main')
   })
 
-  it('disconnects only after confirming', async () => {
+  it.each([
+    ['removes the webhook by default', false, '?remove_webhook=true'],
+    ['keeps the webhook when unticked', true, ''],
+  ])('disconnects only after confirming, %s', async (_label, untick, query) => {
     gitSourceStatus = 200
     const user = userEvent.setup()
     const deletes = () =>
-      fetchMock.mock.calls.filter(
-        (call: unknown[]) =>
-          (call[1] as RequestInit | undefined)?.method === 'DELETE',
-      )
+      fetchMock.mock.calls
+        .filter(
+          (call: unknown[]) =>
+            (call[1] as RequestInit | undefined)?.method === 'DELETE',
+        )
+        .map((call: unknown[]) => requestUrlOf(call[0] as RequestInfo | URL))
     renderCard()
 
     await user.click(
@@ -551,11 +567,12 @@ describe('GitSourceCard', () => {
     )
     expect(deletes()).toHaveLength(0)
 
+    if (untick) await user.click(screen.getByRole('checkbox'))
     await user.click(
       await screen.findByRole('button', { name: 'Disconnect source' }),
     )
     await waitFor(() => {
-      expect(deletes()).toHaveLength(1)
+      expect(deletes()).toEqual([`/api/v1/apps/demo-app/git-source${query}`])
     })
   })
 })

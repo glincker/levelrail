@@ -3,7 +3,7 @@ import { followDeployLog, waitForDeploy, type Deploy, type DeployLogLine, type F
 import { LevelrailApiError, LevelrailNetworkError } from "./errors.ts";
 import { operations } from "./generated/operations.ts";
 import { createResources, type Resources } from "./generated/resources.ts";
-import { collect, paginate, type PaginateOptions } from "./pagination.ts";
+import { collect, CursorPage, paginate, type PaginateOptions } from "./pagination.ts";
 import { parseSse, type SseEvent } from "./sse.ts";
 import type { CallArgs, CallParams, JsonObject, OperationFn, OperationId, Query, RequestOptions } from "./types.ts";
 
@@ -73,25 +73,34 @@ export class Levelrail {
 
   /** Calls any operation by its OpenAPI operationId. Stream operations return an async iterator. */
   call<K extends OperationId>(id: K, ...params: CallParams<K>): ReturnType<OperationFn<K>> {
+    const { req, sse } = this.#build(id, params[0]);
+    const opts = params[1] as RequestOptions | undefined;
+    return (sse ? this.stream(req, opts) : this.request(req, opts)) as ReturnType<OperationFn<K>>;
+  }
+
+  #build(id: OperationId, params: unknown): { req: RawRequest; sse: boolean } {
     const [method, template, , sse] = operations[id];
-    const args = (params[0] ?? {}) as { path?: Record<string, string>; query?: Query; body?: unknown };
+    const args = (params ?? {}) as { path?: Record<string, string>; query?: Query; body?: unknown };
     const path = template.replace(/\{([^}]+)\}/g, (_, k: string) => {
       const v = args.path?.[k];
       if (v === undefined) throw new Error(`missing path parameter "${k}" for ${id}`);
       return encodeURIComponent(v);
     });
-    const req: RawRequest = { method, path, query: args.query, body: args.body };
-    const opts = params[1] as RequestOptions | undefined;
-    return (sse === 1 ? this.stream(req, opts) : this.request(req, opts)) as ReturnType<OperationFn<K>>;
+    return { req: { method, path, query: args.query, body: args.body }, sse: sse === 1 };
   }
 
   /** Sends one JSON request and returns the parsed body (undefined for 204). */
   async request<T = unknown>(req: RawRequest, opts: RequestOptions = {}): Promise<T> {
+    return (await this.#json(req, opts)).data as T;
+  }
+
+  async #json(req: RawRequest, opts: RequestOptions): Promise<{ data: unknown; headers: Headers }> {
     const res = await this.#send(req, opts, "application/json", true);
-    if (res.status === 204) return undefined as T;
+    const { headers } = res;
+    if (res.status === 204) return { data: undefined, headers };
     const text = await res.text();
-    if (!text) return undefined as T;
-    return (res.headers.get("content-type") ?? "").includes("json") ? (JSON.parse(text) as T) : (text as T);
+    if (!text) return { data: undefined, headers };
+    return { data: (headers.get("content-type") ?? "").includes("json") ? JSON.parse(text) : text, headers };
   }
 
   /** Opens a server-sent event stream. Abort with opts.signal to stop it. */
@@ -111,10 +120,13 @@ export class Levelrail {
     return followDeployLog(this, app, deployId, options);
   }
 
-  /** Iterates every item of a limit/offset list operation. */
+  /** Iterates every item of a cursor or limit/offset list operation. */
   paginate<K extends OperationId, T = unknown>(id: K, args: CallArgs<K> | undefined, opts: PaginateOptions & { request?: RequestOptions } = {}): AsyncGenerator<T> {
-    const fetchPage = (q: { limit: number; offset: number }) =>
-      (this.call as (id: OperationId, a: unknown, o?: RequestOptions) => Promise<unknown>)(id, { ...args, query: { ...args?.query, ...q } }, opts.request);
+    const fetchPage = async (q: { limit: number; offset: number; cursor?: string }) => {
+      const { req } = this.#build(id, { ...args, query: { ...args?.query, ...q } });
+      const { data, headers } = await this.#json(req, opts.request ?? {});
+      return new CursorPage(data, headers.get("x-next-cursor") ?? undefined);
+    };
     return paginate<T>(fetchPage, this.#pageSize, opts);
   }
 

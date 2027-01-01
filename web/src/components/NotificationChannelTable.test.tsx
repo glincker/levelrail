@@ -158,4 +158,31 @@ describe('NotificationChannelTable', () => {
     canWrite = false
     vi.unstubAllGlobals()
   })
+
+  it('filters channels by name or kind', async () => {
+    const base = {
+      notify_url: 'https://example.test/x',
+      enabled: true,
+      interactive_approvals: false,
+      has_interactive_secret: false,
+      notify_device_login: false,
+      notify_device_login_expired: false,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    }
+    await renderInRouter(
+      <NotificationChannelTable
+        channels={[
+          { ...base, id: 'a', name: 'ops', kind: 'slack' },
+          { ...base, id: 'b', name: 'pager', kind: 'discord' },
+        ]}
+      />,
+    )
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'Filter the list' }),
+      'discord',
+    )
+    expect(screen.queryAllByText('pager').length).toBeGreaterThan(0)
+    expect(screen.queryByText('ops')).not.toBeInTheDocument()
+  })
 })

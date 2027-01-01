@@ -38,7 +38,7 @@ func registerJobAuthoringTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 292d652cb6cc
 	addTool(server, &mcp.Tool{
 		Name:        "add_scheduled_task",
-		Description: "Create a cron job that runs a command in an app. Show the user the command and schedule first. Needs confirm equal to the app name.",
+		Description: "Create a cron job running a command in an app. Show the user first. Needs confirm=app name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createScheduledTaskInput) (*mcp.CallToolResult, apiclient.ScheduledTaskResource, error) {
 		if err := requireConfirm("add_scheduled_task", "name", in.Name, in.Confirm); err != nil {
 			return nil, apiclient.ScheduledTaskResource{}, err
@@ -58,7 +58,7 @@ func registerJobAuthoringTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "update_scheduled_task",
-		Description: "Edit, enable or disable a scheduled task; omitted fields are kept. Needs confirm equal to the app name.",
+		Description: "Edit a scheduled task; omitted fields are kept. confirm = app name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in updateScheduledTaskInput) (*mcp.CallToolResult, apiclient.ScheduledTaskResource, error) {
 		if err := requireConfirm("update_scheduled_task", "name", in.Name, in.Confirm); err != nil {
 			return nil, apiclient.ScheduledTaskResource{}, err

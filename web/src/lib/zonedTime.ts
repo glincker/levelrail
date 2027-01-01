@@ -95,6 +95,11 @@ export function fromLocalInputValue(value: string, timeZone: string): number {
   )
 }
 
+/** The last second of a YYYY-MM-DD day in `timeZone`; NaN when invalid. */
+export function endOfDayInstant(date: string, timeZone: string): number {
+  return fromLocalInputValue(`${date}T23:59`, timeZone) + 59_000
+}
+
 /** The browser's own zone, falling back to UTC when it cannot be read. */
 export function browserTimeZone(): string {
   try {

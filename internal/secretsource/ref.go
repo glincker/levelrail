@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 const scheme = "secret://"
@@ -19,21 +21,14 @@ type Limits struct {
 	MaxKey      int
 }
 
-func envInt(name string, def int) int {
-	if v, err := strconv.Atoi(os.Getenv(name)); err == nil && v > 0 {
-		return v
-	}
-	return def
-}
-
 // LimitsFromEnv reads APP_SECRETREF_MAX_{REF,CONN,PATH,SEGMENTS,KEY}, the seed for the runtime settings.
 func LimitsFromEnv() Limits {
 	return Limits{
-		MaxRef:      envInt("APP_SECRETREF_MAX_REF", 1024),
-		MaxConn:     envInt("APP_SECRETREF_MAX_CONN", 63),
-		MaxPath:     envInt("APP_SECRETREF_MAX_PATH", 512),
-		MaxSegments: envInt("APP_SECRETREF_MAX_SEGMENTS", 16),
-		MaxKey:      envInt("APP_SECRETREF_MAX_KEY", 128),
+		MaxRef:      envnum.IntPos(os.Getenv("APP_SECRETREF_MAX_REF"), 1024),
+		MaxConn:     envnum.IntPos(os.Getenv("APP_SECRETREF_MAX_CONN"), 63),
+		MaxPath:     envnum.IntPos(os.Getenv("APP_SECRETREF_MAX_PATH"), 512),
+		MaxSegments: envnum.IntPos(os.Getenv("APP_SECRETREF_MAX_SEGMENTS"), 16),
+		MaxKey:      envnum.IntPos(os.Getenv("APP_SECRETREF_MAX_KEY"), 128),
 	}
 }
 

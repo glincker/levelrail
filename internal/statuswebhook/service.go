@@ -91,6 +91,8 @@ var ErrSealerUnavailable = errors.New("statuswebhook: sealed signing secret need
 
 // PageRef identifies the page in an event.
 type PageRef struct {
+	// ID selects the subscribers: the extra page id, empty for the default page.
+	ID    string `json:"-"`
 	Title string `json:"title"`
 	Path  string `json:"path"`
 }
@@ -216,6 +218,11 @@ func serviceName(id string) string { return "status-webhook/" + id }
 
 // Create validates and stores a subscriber and returns it with its one-time signing secret.
 func (s *Service) Create(ctx context.Context, rawURL, label string, events []string) (store.StatusWebhook, string, error) {
+	return s.CreateForPage(ctx, "", rawURL, label, events)
+}
+
+// CreateForPage is Create for the subscriber of one extra page; the caller checks the page exists.
+func (s *Service) CreateForPage(ctx context.Context, pageID, rawURL, label string, events []string) (store.StatusWebhook, string, error) {
 	rawURL, label = strings.TrimSpace(rawURL), strings.TrimSpace(label)
 	if err := s.ValidateURL(ctx, rawURL); err != nil {
 		return store.StatusWebhook{}, "", err
@@ -235,7 +242,7 @@ func (s *Service) Create(ctx context.Context, rawURL, label string, events []str
 	if err != nil {
 		return store.StatusWebhook{}, "", err
 	}
-	w := store.StatusWebhook{ID: "swh_" + idPart, URL: rawURL, Label: label, Events: evs}
+	w := store.StatusWebhook{ID: "swh_" + idPart, URL: rawURL, Label: label, Events: evs, PageID: pageID}
 	if err := s.st.CreateStatusWebhook(ctx, w, s.cfg.MaxSubscribers); err != nil {
 		return store.StatusWebhook{}, "", err
 	}
@@ -301,7 +308,7 @@ func (s *Service) Emit(ctx context.Context, ev Event) error {
 		return fmt.Errorf("statuswebhook: encode event: %w", err)
 	}
 	for _, w := range subs {
-		if !matches(w, ev.Type) {
+		if w.PageID != ev.Page.ID || !matches(w, ev.Type) {
 			continue
 		}
 		did, err := randHex(8)
@@ -432,10 +439,15 @@ func (s *Service) ProcessDue(ctx context.Context) (int, error) {
 	return tried, nil
 }
 
-// attempt sends one delivery and reports false only when the receiver gave no answer.
+// attempt sends one delivery and reports false when the receiver gave no answer or could not be loaded.
 func (s *Service) attempt(ctx context.Context, d store.StatusWebhookDelivery) bool {
 	now := s.now().UTC()
 	w, err := s.st.GetStatusWebhook(ctx, d.WebhookID)
+	// A failed read proves nothing: leave the delivery pending and skip this subscriber until the next pass.
+	if err != nil && !errors.Is(err, store.ErrStatusWebhookNotFound) {
+		s.logger.Warn("statuswebhook: load subscriber failed", slog.String("error", err.Error()))
+		return false
+	}
 	if err != nil || w.Paused {
 		d.State, d.LastError = store.WebhookFailed, "subscriber removed"
 		if err == nil {

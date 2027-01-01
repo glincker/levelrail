@@ -17,7 +17,7 @@ func registerPatchSafetyTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 37f81474478a
 	addTool(server, &mcp.Tool{
 		Name:        "get_patch_safety",
-		Description: "Whether a server backs up its databases before patching, and which databases. Read only.",
+		Description: "Whether a server backs up its databases before patching, and which databases. Read-only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diskHealthInput) (*mcp.CallToolResult, apiclient.PatchSafety, error) {
 		r, err := client.GetPatchSafety(ctx, in.NodeID)
 		if err != nil {

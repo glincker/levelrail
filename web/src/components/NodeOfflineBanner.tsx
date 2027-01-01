@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Banner } from '@/components/ui/banner'
 import { buttonVariants } from '@/components/ui/button'
+import { AgentLogCommand } from '@/components/nodes/AgentLogCommand'
 import { useNow } from '../hooks/useNow'
 import { formatDurationMs } from '../lib/deployDuration'
 import { nodeListQueryOptions } from '../queries/nodes'
@@ -46,7 +47,10 @@ export function NodeOfflineBanner({
         ) : null
       }
     >
-      <p>{t('offlineApp.body')}</p>
+      <div className="space-y-2">
+        <p>{t('offlineApp.body')}</p>
+        <AgentLogCommand />
+      </div>
     </Banner>
   )
 }

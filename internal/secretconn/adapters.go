@@ -160,7 +160,7 @@ func (p *providerAdapter) Resolve(ctx context.Context, ref secretsource.Ref) (se
 func (p *providerAdapter) providerRef(ref secretsource.Ref) (secretprovider.Ref, error) {
 	out := secretprovider.Ref{Type: p.typ, Provider: p.name, Name: ref.Key}
 	switch p.typ {
-	case secretprovider.TypeInfisical:
+	case secretprovider.TypeInfisical, secretprovider.TypeScaleway, secretprovider.TypePhase:
 		out.Path = "/" + ref.Path
 	case secretprovider.TypeAWSSM:
 		// The path is the secret id; without one the key is the id and the whole string is read.
@@ -177,6 +177,10 @@ func (p *providerAdapter) providerRef(ref secretsource.Ref) (secretprovider.Ref,
 		// Names are flat, so a path must fail rather than be dropped.
 		if ref.Path != "" {
 			return out, fmt.Errorf("%w: azure key vault references take no path", secretsource.ErrInvalidRef)
+		}
+	case secretprovider.TypeGCPSM:
+		if ref.Path != "" {
+			return out, fmt.Errorf("%w: google secret manager references take no path", secretsource.ErrInvalidRef)
 		}
 	case secretprovider.TypeOnePassword:
 		parts := strings.Split(ref.Path, "/")

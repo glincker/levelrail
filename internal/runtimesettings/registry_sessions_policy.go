@@ -11,6 +11,7 @@ const (
 	KeySessionsMaxLifetime  = "sessions.max_lifetime"
 	KeySessionsIdleTimeout  = "sessions.idle_timeout"
 	KeySessionsRememberDays = "sessions.remember_days"
+	KeySessionsRememberIdle = "sessions.remember_idle"
 	KeySessionsMaxPerUser   = "sessions.max_per_user"
 	KeySessionsExpiryNotice = "sessions.expiry_notice"
 )
@@ -28,7 +29,7 @@ const (
 
 // SessionPolicyKeys lists every instance session limit, for the policy page and the host-side reset.
 func SessionPolicyKeys() []string {
-	return []string{KeySessionsMaxLifetime, KeySessionsIdleTimeout, KeySessionsRememberDays, KeySessionsMaxPerUser, KeySessionsExpiryNotice}
+	return []string{KeySessionsMaxLifetime, KeySessionsIdleTimeout, KeySessionsRememberDays, KeySessionsRememberIdle, KeySessionsMaxPerUser, KeySessionsExpiryNotice}
 }
 
 // ValueChecked returns a canonical value and errors when the saved settings cannot be read or a
@@ -84,11 +85,18 @@ func init() {
 		Description: "Sign a dashboard session out after this long without a request, from 5m to 2160h. 2160h means no idle limit. Team session policies can only tighten it.",
 	})
 	registerLimit(Definition{
-		Key: KeySessionsRememberDays, Category: CategorySecurity, Default: "0", Env: "APP_SESSIONS_REMEMBER_DAYS",
+		Key: KeySessionsRememberDays, Category: CategorySecurity, Default: "30", Env: "APP_SESSIONS_REMEMBER_DAYS",
 		Apply: ApplyLive, Risk: RiskWeakensSecurity, HigherIsWeaker: true,
 		Title:       "Remember this device",
-		Description: "Days a session lasts when the person ticks Keep me signed in, from 0 to 90. 0 hides the choice. A remembered session skips the instance idle timeout, but team policies still apply.",
+		Description: "Days a session lasts when the person ticks Keep me signed in, from 0 to 90. 0 hides the choice. A remembered session uses sessions.remember_idle instead of the instance idle timeout, and team policies still apply.",
 	}, 0, SessionRememberDaysLimit)
+	Register(Definition{
+		Key: KeySessionsRememberIdle, Category: CategorySecurity, Kind: KindDuration, Default: "168h",
+		Env: "APP_SESSIONS_REMEMBER_IDLE", EnvConvert: idleSeed, Apply: ApplyLive, Risk: RiskWeakensSecurity, HigherIsWeaker: true,
+		CheckValue:  durationRangeCheck(SessionIdleFloor, SessionLimitCeiling),
+		Title:       "Idle timeout when kept signed in",
+		Description: "Sign a kept session out after this long without a request, from 5m to 2160h. 2160h means no idle limit. Team session policies can only tighten it.",
+	})
 	registerLimit(Definition{
 		Key: KeySessionsMaxPerUser, Category: CategorySecurity, Default: "0", Env: "APP_SESSIONS_MAX_PER_USER", Apply: ApplyLive,
 		Title:       "Sessions per person",

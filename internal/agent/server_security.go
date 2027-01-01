@@ -31,7 +31,10 @@ func WithSecurityLog(st SecurityStore, cfg SecurityConfig) Option {
 
 func (s *Server) initSecurity() {
 	s.caPool = x509.NewCertPool()
-	s.caPool.AddCert(s.ca.cert)
+	// Without a CA the pool stays empty, so no client chain verifies.
+	if s.ca != nil {
+		s.caPool.AddCert(s.ca.cert)
+	}
 	if s.secStore == nil {
 		return
 	}

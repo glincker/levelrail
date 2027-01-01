@@ -584,6 +584,7 @@
         "toggle": "監視して通知",
         "every": "間隔",
         "when": "最初のセルが次の条件のとき通知",
+        "thresholdError": "数値を入力してください。",
         "threshold": "数値",
         "save": "監視を開始",
         "stop": "監視を停止",

@@ -16,6 +16,6 @@ func (c *Client) EditCompose(ctx context.Context, name string, composeYAML []byt
 	}
 	q += sep + url.Values{"base_revision": {strconv.Itoa(baseRevision)}}.Encode()
 	var out ComposeStackDeploy
-	err := c.postYAML(ctx, "/api/v1/apps/"+PathEscape(name)+"/compose"+q, composeYAML, &out)
+	err := c.postYAML(ctx, policyOverridePath(ctx, "/api/v1/apps/"+PathEscape(name)+"/compose"+q), composeYAML, &out)
 	return out, err
 }

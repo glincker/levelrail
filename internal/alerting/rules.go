@@ -368,7 +368,7 @@ func saveRule(ctx context.Context, ex execer, r Rule) error {
 		r.BackupResourceKind, r.BackupDatabaseName, r.BackupServiceName, r.BackupVolumeName,
 		nullIfEmpty(r.ChannelID), r.NotifyURL, string(r.NotifyKind), boolToInt(r.Enabled),
 		severityOrDefault(r.Severity), encodeLabels(r.Labels), r.ConsecutiveFailures, r.FlapThreshold, int64(r.FlapWindow.Seconds()),
-		encodeSLO(r.SLO), encodeLogRule(r.LogRule), r.EscalateChannelID, int64(r.EscalateAfter.Seconds()), r.Runbook, nullIfEmpty(r.Action), r.OwnerApp, now, now,
+		encodeConfig(r.SLO), encodeConfig(r.LogRule), r.EscalateChannelID, int64(r.EscalateAfter.Seconds()), r.Runbook, nullIfEmpty(r.Action), r.OwnerApp, now, now,
 	)
 	if err != nil {
 		return fmt.Errorf("alerting: save rule %q: %w", r.ID, err)

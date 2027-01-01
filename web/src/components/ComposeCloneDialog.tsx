@@ -4,10 +4,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 type CloneName = { service: string; from: string; to?: string }
 export type DatabaseLinkPlan = {
@@ -29,13 +30,10 @@ export type ComposeClonePlan = {
 
 type CloneResult = { app_id?: string; status?: string; message?: string }
 
-async function send<T>(url: string, init?: RequestInit) {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
-}
+const send = <T,>(
+  url: string,
+  options?: { method?: string; body?: unknown; signal?: AbortSignal },
+) => apiRequest<T>(url, { ...options, fallbackMessage: 'compose clone failed' })
 
 export function DatabaseLinkList({ links }: { links?: DatabaseLinkPlan[] }) {
   const { t } = useTranslation('compose')
@@ -109,8 +107,7 @@ export function ComposeCloneDialog({ appId }: { appId: string }) {
     mutationFn: () =>
       send<CloneResult>(base, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
+        body: request,
       }),
     onSuccess: (res) => {
       if (res.status === 'held') {
@@ -140,9 +137,11 @@ export function ComposeCloneDialog({ appId }: { appId: string }) {
       title={t('clone.title', { app: appId })}
       subtitle={t('clone.description')}
       trigger={
-        <Button type="button" size="sm" variant="outline">
+        <DialogTrigger
+          render={<Button type="button" size="sm" variant="outline" />}
+        >
           {t('clone.open')}
-        </Button>
+        </DialogTrigger>
       }
     >
       <div className="space-y-3 text-sm">

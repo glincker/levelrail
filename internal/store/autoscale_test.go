@@ -99,3 +99,28 @@ func TestAutoscaleEventsArePruned(t *testing.T) {
 		t.Fatalf("kept %d events, want %d (err %v)", len(got), autoscaleEventsKept, err)
 	}
 }
+
+func TestListAutoscalePoliciesMarksUnreadableSchedules(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	now := time.Now()
+	for _, app := range []string{"api", "web"} {
+		if err := db.SaveDesiredService(ctx, DesiredService{Name: app, Image: "nginx:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+		pol := autoscale.Policy{App: app, MinReplicas: 1, MaxReplicas: 3, Metric: autoscale.MetricRequestsPerReplica, Target: 10}.Normalize()
+		if err := db.SaveAutoscalePolicy(ctx, pol, autoscale.Event{App: app, Kind: autoscale.EventConfigured, At: now}, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE app_autoscale SET schedules = 'bad' WHERE app_name = 'api'`); err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.ListAutoscalePolicies(ctx)
+	if err != nil || len(got) != 2 || !got[0].SchedulesUnreadable || got[1].SchedulesUnreadable {
+		t.Fatalf("policies = %+v, %v", got, err)
+	}
+	if err := (&autoscale.Controller{}).Reconcile(ctx, got[0], now); err == nil {
+		t.Fatal("reconciled a policy with unreadable schedules")
+	}
+}

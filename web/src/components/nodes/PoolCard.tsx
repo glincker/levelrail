@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
 import { useOnScreen } from '../../hooks/useOnScreen'
 import { Badge } from '@/components/ui/badge'
@@ -9,8 +11,19 @@ import { useScrubPool, useStoragePools } from '../../queries/storagePools'
 export function PoolCard({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation('storagePools')
   const [ref, onScreen] = useOnScreen()
-  const { data } = useStoragePools(nodeId, onScreen)
+  const { data, error, refetch } = useStoragePools(nodeId, onScreen)
   const scrub = useScrubPool(nodeId)
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section ref={ref} className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data || data.pools.length === 0) return null
 
   return (

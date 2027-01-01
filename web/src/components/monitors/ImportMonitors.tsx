@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { ModalShell, ModalFooter } from '@/components/ui/modal-shell'
 import { labelOf } from '@/lib/labelOf'
 import { planMonitorImport, type ImportPlan } from '../../lib/monitorImport'
+import { readTextFile } from '../../lib/readTextFile'
 import { useCreateMonitor } from '../../queries/monitors'
 import type { Monitor } from '../../types/monitor'
 
@@ -37,10 +38,13 @@ export function ImportMonitors({ monitors }: { monitors: Monitor[] }) {
     setOutcome(null)
   }
   const read = async (file: File) => {
-    const next = planMonitorImport(
-      await file.text(),
-      monitors.map((m) => m.name),
-    )
+    const res = await readTextFile(file)
+    const next = res.ok
+      ? planMonitorImport(
+          res.text,
+          monitors.map((m) => m.name),
+        )
+      : null
     setPlan(next)
     setUnreadable(next === null)
     setOutcome(null)

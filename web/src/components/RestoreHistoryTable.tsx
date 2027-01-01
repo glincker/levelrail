@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { ExportCsvButton } from '@/components/export/ExportCsvButton'
 import { RestoreBackupDialog } from './RestoreBackupDialog'
 import { useTranslation } from 'react-i18next'
 import {
@@ -126,9 +127,25 @@ export function RestoreHistoryTableView({
   return (
     <div className="flex flex-col gap-2">
       {failure}
-      <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-        {tp('more.restores')}
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
+          {tp('more.restores')}
+        </h3>
+        <ExportCsvButton
+          filename={
+            databaseName ? `${databaseName}-restores.csv` : 'restores.csv'
+          }
+          rows={() => [
+            ['Status', 'From backup', 'Started', 'Finished'],
+            ...history.map((r) => [
+              r.status,
+              r.backup_history_id,
+              r.started_at ?? '',
+              r.finished_at ?? '',
+            ]),
+          ]}
+        />
+      </div>
       <ResponsiveTable
         rows={history}
         columns={columns}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -131,12 +132,20 @@ func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr i
 	}
 }
 
+// smokeStateUnreadable is set by the CLI, never by the server.
+const smokeStateUnreadable = "unreadable"
+
 // deploySmokeResult waits up to window for the deploy's smoke result. It is
-// nil when there is nothing to report or the lookup fails.
+// nil when there is nothing to report.
 func deploySmokeResult(ctx context.Context, client *Client, app, deployID string, window time.Duration) *apiclient.DeploySmokeResource {
 	res, err := waitDeploySmoke(ctx, client, app, deployID, window)
 	if err != nil {
-		return nil
+		var apiErr *apiclient.APIError
+		// An older server has no smoke endpoint.
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
+			return nil
+		}
+		return &apiclient.DeploySmokeResource{DeployID: deployID, State: smokeStateUnreadable}
 	}
 	switch res.State {
 	case "passed", "failed", "skipped", "pending":
@@ -286,6 +295,10 @@ func printDeploysWaitHuman(w io.Writer, r deploysWaitResult, timeout string) {
 func printWaitSmoke(w io.Writer, app string, s apiclient.DeploySmokeResource) {
 	if s.State == "pending" {
 		_, _ = fmt.Fprintf(w, "smoke checks: still running, see apps smoke result %s\n", app)
+		return
+	}
+	if s.State == smokeStateUnreadable {
+		_, _ = fmt.Fprintf(w, "smoke result could not be read, see apps smoke result %s\n", app)
 		return
 	}
 	_, _ = fmt.Fprintf(w, "smoke checks: %s\n", s.State)

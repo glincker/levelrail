@@ -17,6 +17,9 @@ export type SecretProviderType =
   | 'aws_secrets_manager'
   | 'aws_parameter_store'
   | 'azure_key_vault'
+  | 'gcp_secret_manager'
+  | 'scaleway_secret_manager'
+  | 'phase'
 
 export interface SecretProvider {
   name: string

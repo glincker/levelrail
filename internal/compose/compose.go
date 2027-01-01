@@ -22,6 +22,8 @@ type File struct {
 	Services map[string]Service
 	// dollarEscaped marks services whose argv held a "$$" escape, for Notices.
 	dollarEscaped map[string]bool
+	// literalEnv marks, per service, the env keys read from env_file, which are never interpolated.
+	literalEnv map[string]map[string]bool
 	// CapGrants lists, per service key, the cap_add values a manifest declared and
 	// the caller approved. Never read from YAML; unset means cap_add is rejected.
 	CapGrants map[string][]string
@@ -85,6 +87,8 @@ type Service struct {
 	Build       *rawBuild
 	Environment Environment
 	Ports       []Port
+	// chosen replaces the ports the file implies, set by ApplyChoices.
+	chosen      *portPlan
 	Volumes     []Volume
 	Labels      map[string]string
 	Networks    Networks

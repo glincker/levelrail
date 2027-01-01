@@ -103,6 +103,8 @@ type Report struct {
 	Candidates []Candidate `json:"candidates"`
 	// Managed counts containers left out because this or another instance manages them.
 	Managed int `json:"managed_excluded"`
+	// Unreadable counts containers Docker could not describe, so they are not listed.
+	Unreadable int `json:"unreadable,omitempty"`
 }
 
 // ref: 775cf168170e

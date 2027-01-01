@@ -592,5 +592,16 @@
     "noServer": "Aucun compte cloud connecté n'a de serveur avec cette adresse.",
     "noFirewall": "Ce serveur n'a pas de pare-feu cloud. Vérifiez le pare-feu du serveur.",
     "unread": "Lecture impossible : {{providers}}"
+  },
+  "upstream": {
+    "title": "Connexion à l'application",
+    "h2c": "Parler HTTP/2 sans TLS (h2c)",
+    "h2cHelp": "Pour gRPC et les autres serveurs HTTP/2 dans l'application. Les mises à niveau WebSocket ne fonctionnent pas ainsi.",
+    "maxInFlight": "Requêtes en cours par réplica",
+    "noCap": "Aucune limite",
+    "maxHelp": "Quand chaque réplica est à la limite, les visiteurs reçoivent un 503.",
+    "invalid": "Saisissez un nombre entier, 0 ou vide pour aucune limite.",
+    "save": "Enregistrer",
+    "saved": "Enregistré"
   }
 }

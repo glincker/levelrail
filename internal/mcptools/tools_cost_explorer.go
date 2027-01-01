@@ -44,7 +44,7 @@ func registerCostExplorerTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        costBudgetsTool,
-		Description: "Cost budgets and per-app spend caps: spend, forecast, fired thresholds, deploy guard and enforcement state.",
+		Description: "Cost budgets and app spend caps: spend, forecast, thresholds, enforcement.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ costBudgetsInput) (*mcp.CallToolResult, map[string]any, error) {
 		res, err := client.ListCostBudgets(ctx)
 		if err != nil {

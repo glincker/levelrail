@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import {
   CodeGlassIcon,
   PencilGlassIcon,
@@ -36,6 +37,7 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
   const planIac = usePlanIac()
   const applyIac = useApplyIac()
   const exportIac = useExportIac()
+  const picker = useTextFilePick()
   const [ownOpen, setOwnOpen] = useState(false)
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState('pasted.yaml')
@@ -96,7 +98,9 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    setText(await file.text())
+    const content = await picker.read(file)
+    if (content === null) return
+    setText(content)
     setFileName(file.name)
     resetPlan()
   }
@@ -182,12 +186,17 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
                 onChange={(e) => void onUpload(e)}
               />
             </div>
+            {picker.error ? (
+              <p role="alert" className="text-sm text-tone-danger">
+                {picker.error}
+              </p>
+            ) : null}
           </div>
           <div aria-live="polite" className="space-y-2">
             {error instanceof IacIssuesError ? (
               <ul
                 role="alert"
-                className="space-y-1 font-mono text-sm text-red-700 dark:text-red-400"
+                className="space-y-1 font-mono text-sm text-tone-danger"
               >
                 {error.issues.map((i) => (
                   <li key={`${i.file}:${i.line}:${i.message}`}>
@@ -197,10 +206,7 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
                 ))}
               </ul>
             ) : error ? (
-              <p
-                role="alert"
-                className="text-sm text-red-700 dark:text-red-400"
-              >
+              <p role="alert" className="text-sm text-tone-danger">
                 {applyOff ? t('iacStudio.applyDisabled') : error.message}
               </p>
             ) : applyIac.data ? (

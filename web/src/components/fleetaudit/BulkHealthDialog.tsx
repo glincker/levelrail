@@ -14,7 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { ApiError } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 import { discoverAppHealth } from '../../queries/healthDiscovery'
 import { useHealthPresets } from '../../queries/healthPresets'
 import type { ServiceHealth } from '../../types/appDetail'
@@ -37,30 +38,13 @@ interface HealthRead {
   revision?: string
 }
 
-async function healthRequest(
-  app: string,
-  body?: ServiceHealth,
-  revision?: string,
-): Promise<HealthRead> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(app)}/health`,
-    body && {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(revision && { 'If-Match': `"${revision}"` }),
-      },
-      body: JSON.stringify(body),
-    },
-  )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `health failed: ${String(res.status)}`),
-    )
-  }
-  return (await res.json()) as HealthRead
-}
+const healthRequest = (app: string, body?: ServiceHealth, revision?: string) =>
+  apiRequest<HealthRead>(`/api/v1/apps/${encodeURIComponent(app)}/health`, {
+    method: body && 'PUT',
+    body,
+    headers: revision ? { 'If-Match': `"${revision}"` } : undefined,
+    fallbackMessage: 'health failed',
+  })
 
 async function planRow(app: string): Promise<PlanRow> {
   try {

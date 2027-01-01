@@ -37,6 +37,7 @@
     "dismiss": "Dismiss"
   },
   "deployHistory": {
+    "loadOlderFailed": "Could not load older deploys",
     "note": "Note",
     "filters": {
       "search": "Search message, commit, author",
@@ -124,7 +125,8 @@
     },
     "title": "Deploy history",
     "emptyTitle": "No deploys yet",
-    "emptyHint": "Deploy an existing image tag, or build one from a git source."
+    "emptyHint": "Deploy an existing image tag, or build one from a git source.",
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "Copy",
@@ -228,7 +230,11 @@
     "action": "Set up HTTPS"
   },
   "sessionEnded": {
-    "notice": "You were signed out because your session ended, for example after an upgrade or restart. Sign in again to continue. API tokens are not affected."
+    "notice": "You were signed out because your session ended, for example after an upgrade or restart. Sign in again to continue. API tokens are not affected.",
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "Showing {{loaded}} of {{total}}",
@@ -797,7 +803,11 @@
       "sources": "Sources",
       "git-writeback": "Git write-back",
       "scanning": "Image scanning",
-      "bootstrap": "Bootstrap scripts"
+      "bootstrap": "Bootstrap scripts",
+      "queues": "Queues",
+      "forms": "Form submissions",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"
@@ -1335,7 +1345,11 @@
       "startAfter": "Waits for other apps or databases before this app starts.",
       "identity": "Gives this app signed tokens to prove itself to AWS, GCP, Azure or Vault.",
       "devices": "Gives this app a USB radio, camera or GPU render node.",
-      "ciTemplates": "Gives you a ready pipeline file for your CI system."
+      "ciTemplates": "Gives you a ready pipeline file for your CI system.",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -2425,7 +2439,8 @@
     "percentageHelp": "Percent of callers this flag evaluates as on when enabled. Each caller lands consistently on the same side of the split across repeated calls.",
     "saving": "Saving...",
     "creating": "Creating...",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2465,5 +2480,18 @@
     "topology": "Topology",
     "apps": "Apps",
     "databases": "Databases"
+  },
+  "uiKit": {
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
+  },
+  "fileRead": {
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }

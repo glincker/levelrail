@@ -1099,7 +1099,9 @@
       "confirmTitle": "恢复 {{name}}？",
       "confirmDescription": "快照在就绪之前会再次验证，并在下次启动、数据库打开之前应用。",
       "consequenceKept": "当前的数据库文件会保存在它旁边，不会被删除。",
-      "consequenceRestart": "快照创建之后所做的更改不在其中。"
+      "consequenceRestart": "快照创建之后所做的更改不在其中。",
+      "restartTitle": "重启并应用 {{name}}?",
+      "restartBody": "控制平面将立即重启,并用此快照替换数据库。"
     },
     "guard": {
       "title": "协调保护",
@@ -1901,7 +1903,9 @@
         "network_and_browser_changed": "自此会话登录后网络和浏览器均已变化。"
       },
       "showAll": "显示全部 {{total}} 个会话",
-      "showFewer": "收起"
+      "showFewer": "收起",
+      "kept": "保持登录",
+      "until": "登录有效期至 {{date}}"
     },
     "tokens": {
       "title": "我的 API 令牌",
@@ -3807,7 +3811,12 @@
     "tenantId": "租户 ID",
     "errVaultName": "请输入 3 到 24 个字母、数字或连字符组成的密钥保管库名称。",
     "errAzureCreds": "请输入租户 ID、客户端 ID 和客户端密钥 (ID 不能包含冒号或空格)。",
-    "azureHint": "凭据为只写。三项全部留空可保留已保存的值。引用格式:"
+    "azureHint": "凭据为只写。三项全部留空可保留已保存的值。引用格式:",
+    "projectId": "项目 ID",
+    "appId": "应用 ID",
+    "gcpKey": "服务账号密钥 (JSON)",
+    "errProjectId": "请输入项目 ID。",
+    "errScalewayRegion": "请输入区域，例如 fr-par。"
   },
   "secretBackend": {
     "warningsTitle": "连接警告"
@@ -3994,6 +4003,7 @@
     "imported": "已导入。这是你现在的照片。",
     "paste": "粘贴",
     "useGravatar": "使用我的 Gravatar",
+    "gravatarNeedsHttps": "Gravatar 需要 HTTPS。请通过 https 打开此控制台后使用。",
     "gravatarShort": "使用与你的邮箱关联的图片。",
     "gravatarStop": "关闭 Gravatar",
     "gravatarTip": "Gravatar 的工作方式",

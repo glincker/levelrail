@@ -180,7 +180,11 @@ func runClustersVerb(prog, verb string, needName bool, args []string, stdout, st
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clusters %s: %w", verb, err))
 	}
-	return writeResult(stdout, stderr, of, data, func() { human(stdout) })
+	code := writeResult(stdout, stderr, of, data, func() { human(stdout) })
+	if r, ok := data.(apiclient.K8sClusterTestResult); ok && code == exitOK && !r.OK {
+		return exitCheckFailed
+	}
+	return code
 }
 
 func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

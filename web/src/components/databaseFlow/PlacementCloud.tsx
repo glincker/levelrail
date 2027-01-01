@@ -23,6 +23,8 @@ import { AddNodeWizard, type ProviderId } from '../AddNodeWizard'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LoadError } from '../LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export function PlacementCloud() {
   const { t } = useTranslation('dbPlacement')
@@ -34,6 +36,13 @@ export function PlacementCloud() {
 
   return (
     <div className="min-w-0 space-y-2 rounded-lg border border-dashed border-border p-2.5">
+      {providers.isPending ? <Skeleton className="h-12 w-full" /> : null}
+      {providers.isError && providers.data === undefined ? (
+        <LoadError
+          error={providers.error}
+          onRetry={() => void providers.refetch()}
+        />
+      ) : null}
       {providers.isSuccess && !anyConnected ? (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">{t('noCloud')}</p>
@@ -145,7 +154,11 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
               setSize('')
             }}
           >
-            <SelectTrigger id="placement-region" className="w-full">
+            <SelectTrigger
+              id="placement-region"
+              className="w-full"
+              aria-busy={regions.isLoading}
+            >
               <SelectValue placeholder={t('pick')} />
             </SelectTrigger>
             <SelectContent>
@@ -166,7 +179,11 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
               setSize(v ?? '')
             }}
           >
-            <SelectTrigger id="placement-size" className="w-full">
+            <SelectTrigger
+              id="placement-size"
+              className="w-full"
+              aria-busy={sizes.isLoading}
+            >
               <SelectValue placeholder={t('pick')} />
             </SelectTrigger>
             <SelectContent>
@@ -179,6 +196,15 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
           </Select>
         </div>
       </div>
+      {regions.isError && regions.data === undefined ? (
+        <LoadError
+          error={regions.error}
+          onRetry={() => void regions.refetch()}
+        />
+      ) : null}
+      {sizes.isError && sizes.data === undefined ? (
+        <LoadError error={sizes.error} onRetry={() => void sizes.refetch()} />
+      ) : null}
       {chosen ? (
         <p className="text-xs text-muted-foreground">
           {chosen.price_monthly

@@ -21,6 +21,8 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Credentials uses the same keys as the stored AWS cloud account.
@@ -55,21 +57,14 @@ type Options struct {
 	MaxResponseBytes int64
 }
 
-func envInt(name string, def int64) int64 {
-	if v, err := strconv.ParseInt(os.Getenv(name), 10, 64); err == nil && v > 0 {
-		return v
-	}
-	return def
-}
-
 // DefaultOptions seeds limits from APP_AWSX_MAX_ATTEMPTS, APP_AWSX_BASE_DELAY_MS
 // and APP_AWSX_MAX_RESPONSE_BYTES.
 func DefaultOptions(c Credentials) Options {
 	return Options{
 		Credentials:      c,
-		MaxAttempts:      int(envInt("APP_AWSX_MAX_ATTEMPTS", 3)),
-		BaseDelay:        time.Duration(envInt("APP_AWSX_BASE_DELAY_MS", 200)) * time.Millisecond,
-		MaxResponseBytes: envInt("APP_AWSX_MAX_RESPONSE_BYTES", 8<<20),
+		MaxAttempts:      int(envnum.Int64Pos(os.Getenv("APP_AWSX_MAX_ATTEMPTS"), 3)),
+		BaseDelay:        time.Duration(envnum.Int64Pos(os.Getenv("APP_AWSX_BASE_DELAY_MS"), 200)) * time.Millisecond,
+		MaxResponseBytes: envnum.Int64Pos(os.Getenv("APP_AWSX_MAX_RESPONSE_BYTES"), 8<<20),
 	}
 }
 

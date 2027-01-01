@@ -60,10 +60,10 @@ func printDBVersions(out io.Writer, r apiclient.DBVersions) {
 		if v.Recommended {
 			rec = "yes"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", v.Version, v.Channel, dash(v.EOL), dash(rec))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", v.Version, v.Channel, orDash(v.EOL), orDash(rec))
 	}
 	_ = tw.Flush()
-	_, _ = fmt.Fprintf(out, "\nsource: %s, freshness: %s, fetched %s, generated %s\n", r.Origin, r.Freshness, dash(r.FetchedAt), dash(r.GeneratedAt))
+	_, _ = fmt.Fprintf(out, "\nsource: %s, freshness: %s, fetched %s, generated %s\n", r.Origin, r.Freshness, orDash(r.FetchedAt), orDash(r.GeneratedAt))
 	if r.Source.EOLURL != "" {
 		_, _ = fmt.Fprintf(out, "lifecycle: %s\n", r.Source.EOLURL)
 	}
@@ -114,8 +114,8 @@ func runDatabasesCatalog(prog string, args []string, stdout, stderr io.Writer, l
 func printDBCatalogStatus(out io.Writer, s apiclient.DBCatalogStatus) {
 	_, _ = fmt.Fprintf(out, "source:       %s (mode %s)\n", s.Source, s.Mode)
 	_, _ = fmt.Fprintf(out, "url:          %s\n", s.URL)
-	_, _ = fmt.Fprintf(out, "generated_at: %s\n", dash(s.GeneratedAt))
-	_, _ = fmt.Fprintf(out, "fetched_at:   %s\n", dash(s.FetchedAt))
+	_, _ = fmt.Fprintf(out, "generated_at: %s\n", orDash(s.GeneratedAt))
+	_, _ = fmt.Fprintf(out, "fetched_at:   %s\n", orDash(s.FetchedAt))
 	_, _ = fmt.Fprintf(out, "freshness:    %s\n", s.Freshness)
 	if s.DisabledReason != "" {
 		_, _ = fmt.Fprintf(out, "remote:       off (%s)\n", s.DisabledReason)

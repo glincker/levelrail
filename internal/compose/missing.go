@@ -3,6 +3,7 @@ package compose
 import (
 	"regexp"
 	"sort"
+	"strings"
 )
 
 // MissingVar is one required ${NAME:?msg} variable with no value.
@@ -15,14 +16,23 @@ type MissingVar struct {
 
 var requiredVarPattern = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)(:?)\?([^}]*)\}`)
 
+// requiredMatches finds required references in one env value, skipping "$$"
+// escapes and literal env_file values.
+func requiredMatches(f *File, svcKey, envKey, val string) [][]string {
+	if f.literalEnv[svcKey][envKey] {
+		return nil
+	}
+	return requiredVarPattern.FindAllStringSubmatch(strings.ReplaceAll(val, "$$", ""), -1)
+}
+
 // MissingRequired lists every required variable in env values that vars
 // does not satisfy, so a caller can report them all at once. Names and the
 // author's message only, never values.
 func MissingRequired(f *File, vars map[string]string) []MissingVar {
 	seen := map[string]MissingVar{}
-	for _, svc := range f.Services {
-		for _, val := range svc.Environment {
-			for _, m := range requiredVarPattern.FindAllStringSubmatch(val, -1) {
+	for svcKey, svc := range f.Services {
+		for envKey, val := range svc.Environment {
+			for _, m := range requiredMatches(f, svcKey, envKey, val) {
 				cur, ok := vars[m[1]]
 				if ok && (m[2] != ":" || cur != "") {
 					continue
@@ -47,7 +57,7 @@ func RequiredEnvKeys(f *File) map[string][]string {
 	out := map[string][]string{}
 	for svcKey, svc := range f.Services {
 		for envKey, val := range svc.Environment {
-			if requiredVarPattern.MatchString(val) {
+			if len(requiredMatches(f, svcKey, envKey, val)) > 0 {
 				out[svcKey] = append(out[svcKey], envKey)
 			}
 		}

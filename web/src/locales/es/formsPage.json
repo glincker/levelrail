@@ -1,0 +1,13 @@
+{
+  "title": "Envíos de formularios",
+  "description": "Las entradas más recientes de todos los sitios, sin spam.",
+  "retry": "Reintentar",
+  "checking_one": "Aún se comprueba {{count}} aplicación.",
+  "checking_other": "Aún se comprueban {{count}} aplicaciones.",
+  "failedReads_one": "Falló {{count}} lectura.",
+  "failedReads_other": "Fallaron {{count}} lecturas.",
+  "emptyTitle": "Aún no hay envíos",
+  "emptyDescription": "Aquí aparecen las entradas de los formularios de contacto.",
+  "deniedTitle": "Sin permiso para leer las entradas",
+  "deniedDescription": "Para leer los envíos hace falta permiso sobre datos sensibles."
+}

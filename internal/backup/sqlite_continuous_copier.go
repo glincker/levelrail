@@ -225,7 +225,7 @@ func (c *SqliteContinuousCopier) drop(v *sqliteVolume) {
 		return
 	}
 	// The caller's context may be the one that just expired.
-	_ = v.rt.Remove(context.Background(), v.helper, true)
+	_ = docker.RemoveDetached(context.Background(), v.rt, v.helper)
 	v.helper = ""
 }
 

@@ -49,6 +49,11 @@ export function useAttentionItems() {
   const status = useQuery({ ...systemStatusQueryOptions(), ...opts() })
   const updates = useQuery({ ...updatesQueryOptions(), ...opts() })
   const feed = useQuery({ ...attentionFeedQueryOptions(), ...opts('deploys') })
+  const feedPartial = useQuery({
+    ...attentionFeedQueryOptions(),
+    ...opts('deploys'),
+    select: (f) => f.incomplete,
+  })
   const devices = useLiveDeviceAuthRequests()
   const activity = useDeviceActivity()
   const approvals = useQuery({
@@ -97,11 +102,28 @@ export function useAttentionItems() {
     items,
     checkedAt: loadedAt.length > 0 ? Math.min(...loadedAt) : 0,
     refresh: () => {
-      for (const q of [...core, certs, doctor, status, updates, feed]) {
+      for (const q of [
+        ...core,
+        certs,
+        doctor,
+        status,
+        updates,
+        feed,
+        approvals,
+      ]) {
         void q.refetch()
       }
     },
-    incomplete: sourcesIncomplete([apps.error, nodes.error, failed.error]),
+    incomplete:
+      feedPartial.data === true ||
+      sourcesIncomplete([
+        apps.error,
+        nodes.error,
+        failed.error,
+        certs.error,
+        feed.error,
+        approvals.error,
+      ]),
     isLoading:
       apps.isLoading || nodes.isLoading || certs.isLoading || doctor.isLoading,
   }

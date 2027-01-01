@@ -61,6 +61,14 @@ HTTP checks go through the same SSRF guard as webhooks, so a URL that resolves t
 
 The uptime bars are built from the samples the control plane itself records while the page is enabled (one per component per `APP_STATUS_PAGE_SAMPLE_INTERVAL`, default `1m`). There is no backfill: days before you enabled the page show as "no data". A day's bar is red when at least 5 percent of its samples failed, yellow when some samples failed or were degraded, and green otherwise. Uptime is the share of samples that were not outages.
 
+## Response time chart
+
+The public page can show a response time line for each app component, drawn as inline SVG with no script. It is off by default. Turn on the `status_page.response_chart` runtime setting (or set `APP_STATUS_RESPONSE_CHART=true`). The chart uses the stored results of the app's liveness probe, so an app without one has no chart. Only the component display name is published, never the probe URL.
+
+## Password
+
+Set a password under **Settings, Status page** (or send `password` with `PUT /api/v1/status-page`, 8 to 72 characters; an empty string removes it). The page, JSON, RSS and Atom feeds, badges, history, incident pages and the subscribe form then ask for it with HTTP Basic authentication. Any user name works. Guesses are limited to 10 per minute per address (behind a tunnel or reverse proxy every visitor has the same address, so one guesser can block others whose password is not yet accepted), responses are not cached, and only the bcrypt hash is stored. An embedded badge image will no longer load for people without the password, and addresses already subscribed keep getting mail.
+
 ## Incidents and maintenance
 
 Post an incident with an impact (`none`, `minor`, `major`, `critical`) and the affected components. Minor impact marks those components degraded and major or critical marks them as an outage, on top of what probes report, until the incident is resolved. Each update moves the incident through `investigating`, `identified`, `monitoring`, `resolved` and is added to its timeline.
@@ -76,6 +84,12 @@ levelrail-cli status-page incidents create --kind maintenance --title "Database 
 When you post maintenance in the dashboard that affects `app` components and has both a start and an end, a ticked box offers to mute alerts for those apps during the window. It creates a normal [mute](/alerts#how-do-i-mute-an-alert). Untick it to keep alerts on.
 
 In the dashboard you can rename and reorder components, past announcements are folded under the open ones with their maintenance window and affected components, and incidents have **Export CSV**.
+
+## Extra status pages
+
+Add pages under **Components** in the status page settings, or with `/api/v1/status-page/pages`. Each one lives at `/public/status/p/<slug>`, has its own title, password and publish switch, and shows only the components you move to it. A new page is off until you publish it.
+
+A component sits on one page only, and components you never move stay on the main page. A page that still holds components cannot be deleted, so its history does not move to the main page by accident. A webhook can follow one extra page (`status-page webhooks add --page SLUG`) and receives only that page's events. Extra pages show only instance wide maintenance windows, and have no email subscriptions or custom domain. The CLI has `status-page pages list|add|set|components|delete`. `APP_STATUS_PAGES_MAX` seeds the page limit (default 20), and the setting `status_page.max_pages` overrides it.
 
 ## Custom domain
 
@@ -146,7 +160,7 @@ Incident templates save a reusable incident draft. A template has `name` (unique
 curl -X POST $API/api/v1/status-page/incident-templates -H "Authorization: Bearer $TOKEN" -d '{"name":"Database slow","title":"Slow database","impact":"minor"}'
 ```
 
-The `get_status_page` and `list_status_incidents` MCP tools are read only. Publishing incidents is deliberately not exposed to MCP, because it posts public text.
+The `get_status_page`, `list_status_pages` and `list_status_incidents` MCP tools are read only. Publishing incidents is deliberately not exposed to MCP, because it posts public text.
 
 ## Limits
 

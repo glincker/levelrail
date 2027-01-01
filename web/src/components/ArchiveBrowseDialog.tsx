@@ -10,6 +10,7 @@ import {
 import { useArchiveRows } from '../queries/archives'
 import type { ArchiveBundle } from '../queries/archives'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { LoadError } from './LoadError'
 
 const PAGE = 25
 
@@ -54,7 +55,11 @@ export function ArchiveBrowseDialog({
             {t('browseDialog.title', { id: bundle?.id ?? '' })}
           </DialogTitle>
         </ModalHeader>
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label={t('browseDialog.table')}
+          className="flex flex-wrap items-center gap-2"
+        >
           <span className="text-xs text-muted-foreground">
             {t('browseDialog.table')}
           </span>
@@ -62,6 +67,7 @@ export function ArchiveBrowseDialog({
             <Button
               key={name}
               size="sm"
+              aria-pressed={name === active}
               variant={name === active ? 'default' : 'outline'}
               onClick={() => {
                 setTable(name)
@@ -72,6 +78,9 @@ export function ArchiveBrowseDialog({
             </Button>
           ))}
         </div>
+        {rows.isError ? (
+          <LoadError error={rows.error} onRetry={() => void rows.refetch()} />
+        ) : null}
         <div className="max-h-[50vh] overflow-auto rounded-lg border border-border">
           <table
             aria-label={t('a11y.tables.archiveFiles', { ns: 'common' })}
@@ -105,11 +114,13 @@ export function ArchiveBrowseDialog({
         </div>
         <ModalFooter>
           <span className="text-xs text-muted-foreground">
-            {t('browseDialog.page', {
-              from: total === 0 ? 0 : offset + 1,
-              to: Math.min(offset + PAGE, total),
-              total,
-            })}
+            {rows.data
+              ? t('browseDialog.page', {
+                  from: total === 0 ? 0 : offset + 1,
+                  to: Math.min(offset + PAGE, total),
+                  total,
+                })
+              : null}
           </span>
           <div className="flex gap-2">
             <Button

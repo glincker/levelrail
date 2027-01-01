@@ -127,7 +127,6 @@
     "upload": "Upload .env file",
     "content": "Paste .env content",
     "noPairs": "No key=value pairs found in {{name}}.",
-    "readError": "Could not read {{name}}.",
     "preview": "Import preview",
     "key": "Key",
     "value": "Value",

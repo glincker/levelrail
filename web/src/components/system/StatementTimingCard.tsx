@@ -29,6 +29,7 @@ function useSlowStatements() {
   return useQuery({
     queryKey: ['system-slow-statements'],
     queryFn: async ({ signal }): Promise<SlowStatements> => {
+      // Not apiRequest: it has no cache option.
       const res = await fetch(URL, { signal, cache: 'no-store' })
       if (!res.ok) {
         throw new ApiError(

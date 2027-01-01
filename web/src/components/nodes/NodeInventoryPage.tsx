@@ -9,14 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { TableCell, TableRow } from '@/components/ui/table'
+import { WindowedTable } from '@/components/ui/windowed-table'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { formatBytes } from '@/lib/format'
 import { downloadCsv } from '@/lib/csvExport'
@@ -26,6 +20,7 @@ import {
   type OSSupport,
 } from '@/queries/nodeInventory'
 import { filterInventory, inventoryRows } from './NodeInventoryData'
+import { downloadContent } from '../../lib/download'
 
 const SUPPORT_VARIANT: Record<
   OSSupport,
@@ -38,14 +33,11 @@ const SUPPORT_VARIANT: Record<
 }
 
 function saveJson(items: NodeInventoryItem[]) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }),
+  downloadContent(
+    'server-inventory.json',
+    JSON.stringify(items, null, 2),
+    'application/json',
   )
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'server-inventory.json'
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 export function NodeInventoryPage() {
@@ -132,77 +124,75 @@ export function NodeInventoryPage() {
             className="max-w-sm"
           />
           <Card className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('col.server')}</TableHead>
-                  <TableHead>{t('col.os')}</TableHead>
-                  <TableHead>{t('col.kernel')}</TableHead>
-                  <TableHead>{t('col.cpu')}</TableHead>
-                  <TableHead>{t('col.memory')}</TableHead>
-                  <TableHead>{t('col.disk')}</TableHead>
-                  <TableHead>{t('col.docker')}</TableHead>
-                  <TableHead>{t('col.addresses')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((n) => (
-                  <TableRow key={n.node_id}>
-                    <TableCell>
-                      <Link
-                        to="/nodes/$id"
-                        params={{ id: n.node_id }}
-                        className="font-medium underline-offset-2 hover:underline"
+            <WindowedTable
+              columns={[
+                t('col.server'),
+                t('col.os'),
+                t('col.kernel'),
+                t('col.cpu'),
+                t('col.memory'),
+                t('col.disk'),
+                t('col.docker'),
+                t('col.addresses'),
+              ]}
+              rows={rows}
+              rowHeight={96}
+              renderRow={(n) => (
+                <TableRow key={n.node_id}>
+                  <TableCell>
+                    <Link
+                      to="/nodes/$id"
+                      params={{ id: n.node_id }}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {n.name}
+                    </Link>
+                    {!n.reported && (
+                      <div className="text-xs text-muted-foreground">
+                        {t('notReported')}
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <div>{n.os_name || n.os_id || t('unknown')}</div>
+                    <Badge variant={SUPPORT_VARIANT[n.os_support]}>
+                      {t(`support.${n.os_support}`, {
+                        date: n.os_support_until ?? '',
+                      })}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div>{n.kernel || t('unknown')}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {n.arch}
+                    </div>
+                  </TableCell>
+                  <TableCell>{n.cpu_cores || t('unknown')}</TableCell>
+                  <TableCell>{size(n.memory_total_bytes)}</TableCell>
+                  <TableCell>
+                    <div>{size(n.disk_total_bytes)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {n.disks?.join(', ')}
+                    </div>
+                  </TableCell>
+                  <TableCell>{n.docker_version || t('unknown')}</TableCell>
+                  <TableCell>
+                    <div>{n.address}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {n.mesh_address}
+                    </div>
+                    {n.interfaces?.map((i) => (
+                      <div
+                        key={i.name}
+                        className="font-mono text-xs text-muted-foreground"
                       >
-                        {n.name}
-                      </Link>
-                      {!n.reported && (
-                        <div className="text-xs text-muted-foreground">
-                          {t('notReported')}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div>{n.os_name || n.os_id || t('unknown')}</div>
-                      <Badge variant={SUPPORT_VARIANT[n.os_support]}>
-                        {t(`support.${n.os_support}`, {
-                          date: n.os_support_until ?? '',
-                        })}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div>{n.kernel || t('unknown')}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {n.arch}
+                        {i.name}: {i.addresses.join(', ')}
                       </div>
-                    </TableCell>
-                    <TableCell>{n.cpu_cores || t('unknown')}</TableCell>
-                    <TableCell>{size(n.memory_total_bytes)}</TableCell>
-                    <TableCell>
-                      <div>{size(n.disk_total_bytes)}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {n.disks?.join(', ')}
-                      </div>
-                    </TableCell>
-                    <TableCell>{n.docker_version || t('unknown')}</TableCell>
-                    <TableCell>
-                      <div>{n.address}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {n.mesh_address}
-                      </div>
-                      {n.interfaces?.map((i) => (
-                        <div
-                          key={i.name}
-                          className="font-mono text-xs text-muted-foreground"
-                        >
-                          {i.name}: {i.addresses.join(', ')}
-                        </div>
-                      ))}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    ))}
+                  </TableCell>
+                </TableRow>
+              )}
+            />
             {rows.length === 0 && (
               <p className="p-4 text-sm text-muted-foreground">
                 {data?.length ? t('noMatch') : t('empty')}

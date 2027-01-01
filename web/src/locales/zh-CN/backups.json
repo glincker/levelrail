@@ -839,7 +839,8 @@
     "checkDomain": "检查域名",
     "restoring": "{{count}} 项恢复中",
     "failedCount": "{{count}} 项失败",
-    "allDone": "全部完成"
+    "allDone": "全部完成",
+    "runAgain": "再次运行（将所有项目恢复为新副本）"
   },
   "readiness": {
     "title": "今天能恢复吗？",

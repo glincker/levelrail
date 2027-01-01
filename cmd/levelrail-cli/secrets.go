@@ -163,11 +163,7 @@ func runSecretsRotateMasterKey(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate master key: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printRotateMasterKeyResultHuman(stdout, result) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, func() { printRotateMasterKeyResultHuman(stdout, result) })
 }
 
 func runMasterKeyDryRun(client *apiclient.Client, newKey string, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {

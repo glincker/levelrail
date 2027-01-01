@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TruncatedText } from '../components/ui/TruncatedText'
@@ -46,7 +47,7 @@ function Group({
 
 // The token lives in the URL fragment, which the browser never sends to the server.
 function WallboardPage() {
-  const { t, i18n } = useTranslation('wallboard')
+  const { t } = useTranslation('wallboard')
   const token = window.location.hash.slice(1)
   const { data, isError } = useWallboard(token)
   if (!token || (isError && !data))
@@ -56,7 +57,7 @@ function WallboardPage() {
     <main className="min-h-dvh space-y-6 p-6">
       <p className="text-sm text-muted-foreground">
         {t('updated', {
-          time: new Date(data.generated_at).toLocaleTimeString(i18n.language),
+          time: formatTime(data.generated_at),
         })}
         {isError ? ` ${t('stale')}` : ''}
       </p>

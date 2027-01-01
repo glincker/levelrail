@@ -11,6 +11,7 @@ import (
 	"net/http"
 
 	backupbusy "github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -171,6 +172,7 @@ func (rt *Router) handleCloneRestore(w http.ResponseWriter, r *http.Request) {
 		// Resources go through the create path so the quota check reserves them up front.
 		Resources: req.Resources,
 	}
+	defer lockAppName(req.NewName)()
 	if !rt.createDesiredDatabase(w, r, newDB) {
 		return
 	}
@@ -190,6 +192,7 @@ func (rt *Router) handleCloneRestore(w http.ResponseWriter, r *http.Request) {
 		runCtx = backupbusy.WithAllDatabases(runCtx)
 	}
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the wait-and-restore within microseconds of starting it, the same reasoning handleTriggerRestore's own goroutine gives
+		defer safego.RecoverThen("clone restore", func() { rt.failCloneRestoreRun(historyID) })
 		if err := rt.cloneRestoreRunner.RunCloneRestore(runCtx, historyID, name, req.NewName, req.BackupID, sourceDB.Engine, containerName, controllerName); err != nil {
 			rt.logger.Error("api: clone restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("source_database", name), slog.String("new_database", req.NewName))
 		}

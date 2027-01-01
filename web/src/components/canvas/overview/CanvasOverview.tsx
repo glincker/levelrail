@@ -32,6 +32,7 @@ import {
 } from './overviewModel'
 import { OverviewDeploys } from './OverviewDeploys'
 import { Panel } from './Panel'
+import { setVisibleInterval } from '../../../lib/pageVisibility'
 
 const REFRESH_MS = Number(import.meta.env.VITE_OVERVIEW_REFRESH_MS ?? 30_000)
 
@@ -75,7 +76,7 @@ export function CanvasOverview({
   // A wall screen is never touched, so it has to refresh itself.
   useEffect(() => {
     if (!wall) return
-    const id = window.setInterval(() => {
+    const stop = setVisibleInterval(() => {
       void queryClient.refetchQueries({ type: 'active' })
     }, REFRESH_MS)
     const exit = (e: KeyboardEvent) => {
@@ -85,7 +86,7 @@ export function CanvasOverview({
     }
     window.addEventListener('keydown', exit)
     return () => {
-      window.clearInterval(id)
+      stop()
       window.removeEventListener('keydown', exit)
     }
   }, [wall, queryClient, onExitPresent])

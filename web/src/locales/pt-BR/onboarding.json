@@ -466,7 +466,8 @@
   "git": {
     "noDomain": "A maioria dos serviços traz você de volta a este servidor após o login, então ele precisa antes de um domínio público. Um token funciona sem ele.",
     "toAddress": "Definir um domínio",
-    "needsDomain": "Precisa antes de um domínio público."
+    "needsDomain": "Precisa antes de um domínio público.",
+    "accountsError": "Não foi possível ler suas contas Git"
   },
   "notifications": {
     "connected": "Conectados",

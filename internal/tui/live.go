@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -108,9 +109,13 @@ func (l LiveAPI) Slow(parent context.Context) Slow {
 	})
 	s.run(SecMesh, func() error {
 		v, err := l.Client.GetMeshStatus(ctx)
-		if err != nil {
-			// A 501 means mesh networking is off, which is not a fault.
+		var apiErr *apiclient.APIError
+		// A 501 means mesh networking is off, which is not a fault.
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotImplemented {
 			return nil
+		}
+		if err != nil {
+			return err
 		}
 		out.Mesh = meshInfo(v)
 		return nil

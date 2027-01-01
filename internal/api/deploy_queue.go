@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"slices"
 	"sort"
 	"strings"
@@ -58,13 +59,14 @@ func adoptedAttemptID(ctx context.Context) (string, bool) {
 	return id, ok && id != ""
 }
 
-// deployBlocker reports whether a new deploy of name must wait, and why. The
-// caller holds buildStartMu so the answer and the row insert are one step.
+// deployBlocker reports whether a new deploy of name must wait; a failed read
+// means wait, and the drain timer retries what was queued. The caller holds
+// buildStartMu so the answer and the row insert are one step.
 func (rt *Router) deployBlocker(ctx context.Context, name string) bool {
 	running, err := rt.deploySafety.ListRunningDeployAttempts(ctx)
 	if err != nil {
 		rt.logger.Error("api: deploy queue: list running attempts failed", slog.String("error", err.Error()), slog.String("name", name))
-		return false
+		return true
 	}
 	if rt.startingDeploys[name] > 0 {
 		return true
@@ -81,7 +83,7 @@ func (rt *Router) deployBlocker(ctx context.Context, name string) bool {
 	queued, err := rt.deploySafety.ListQueuedDeployAttempts(ctx)
 	if err != nil {
 		rt.logger.Error("api: deploy queue: list queued attempts failed", slog.String("error", err.Error()), slog.String("name", name))
-		return false
+		return true
 	}
 	for _, a := range queued {
 		// A newer deploy never waits for a bulk rebuild, it supersedes it.
@@ -103,14 +105,14 @@ func attemptApps(as []store.DeployAttempt) []string {
 	return out
 }
 
-// queueIfBusy parks a webhook deploy behind a running one. When it does not
-// queue, the returned release must be called once the deploy has recorded its
-// attempt, so the fetch window still counts as busy for concurrent requests.
-func (rt *Router) queueIfBusy(ctx context.Context, name string, gs store.GitSource, req deploy.HeldRequest, image string) (queued bool, msg string, release func()) {
+// queueIfBusy parks a webhook deploy behind a running one, or refuses it with a retryable status when
+// it cannot be parked. When not handled, the returned release must be called once the deploy has recorded
+// its attempt, so the fetch window still counts as busy for concurrent requests.
+func (rt *Router) queueIfBusy(ctx context.Context, name string, gs store.GitSource, req deploy.HeldRequest, image string) (handled bool, status int, msg string, release func()) {
 	release = func() {}
 	// A compose source queues in deployComposeFromGitSource, under its app name.
 	if rt.deploySafety == nil || len(gs.Services) > 0 || gs.ComposePath != "" {
-		return false, "", release
+		return false, 0, "", release
 	}
 	rt.buildStartMu.Lock()
 	defer rt.buildStartMu.Unlock()
@@ -118,7 +120,7 @@ func (rt *Router) queueIfBusy(ctx context.Context, name string, gs store.GitSour
 	if !blocked {
 		rt.startingDeploys[name]++
 		var once sync.Once
-		return false, "", func() {
+		return false, 0, "", func() {
 			once.Do(func() {
 				rt.buildStartMu.Lock()
 				defer rt.buildStartMu.Unlock()
@@ -131,14 +133,14 @@ func (rt *Router) queueIfBusy(ctx context.Context, name string, gs store.GitSour
 	existing, err := rt.apps.GetDesiredService(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: deploy queue: load app failed", slog.String("error", err.Error()), slog.String("name", name))
-		return false, "", release
+		return true, http.StatusServiceUnavailable, queueFailedPrefix + ", retry later\n", release
 	}
 	id, err := rt.enqueueDeploy(ctx, *existing, store.DeployAttemptSourceWebhook, image, req)
 	if err != nil {
 		rt.logger.Error("api: deploy queue: enqueue failed", slog.String("error", err.Error()), slog.String("name", name))
-		return false, "", release
+		return true, http.StatusServiceUnavailable, queueFailedPrefix + ", retry later\n", release
 	}
-	return true, fmt.Sprintf("queued: deploy %s will run when the app's current deploy finishes\n", id), release
+	return true, http.StatusAccepted, fmt.Sprintf("queued: deploy %s will run when the app's current deploy finishes\n", id), release
 }
 
 // enqueueDeploy saves a queued attempt for hr and supersedes older queued

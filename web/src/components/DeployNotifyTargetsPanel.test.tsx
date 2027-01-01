@@ -32,4 +32,23 @@ describe('DeployNotifyTargetsPanel', () => {
     ).toBeGreaterThan(0)
     expect(screen.queryByText('Enabled')).not.toBeInTheDocument()
   })
+  it('offers a retry when the targets fail to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(Response.json({ error: 'boom' }, { status: 500 })),
+      ),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <DeployNotifyTargetsPanel appName="web" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+
+    expect(
+      await screen.findByRole('button', { name: 'Retry' }),
+    ).toBeInTheDocument()
+  })
 })

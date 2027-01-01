@@ -14,6 +14,8 @@ func runAppVolumeBackupsList(prog string, args []string, stdout, stderr io.Write
 	var beforeFlag string
 	fs.IntVar(&limitFlag, "limit", 0, "max attempts to return (default: server default)")
 	fs.StringVar(&beforeFlag, "before", "", "only show attempts started before this RFC3339 timestamp (page backward using the STARTED column of a prior run)")
+	lo := &listOpts{}
+	fs.StringVar(&lo.status, "status", "", "only attempts whose status matches (case-insensitive)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsListUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -37,15 +39,13 @@ func runAppVolumeBackupsList(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backups for %s/%s: %w", name, volume, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, history, func() {
+	history = applyListOpts(history, lo)
+
+	return renderOrFail(stdout, stderr, of, history, func() {
 		printBackupHistoryTable(stdout, history)
 		printEmptyBackupNotes(stdout, history)
 		printBackupFailureHint(stdout, prog, history)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 const emptyBackupNote = "empty: the volume held no files, so there is nothing to restore from this backup"
@@ -71,6 +71,7 @@ Flags:
   --json                    print backup history as a JSON array to stdout, nothing else
   --limit int              max attempts to return (default: server default)
   --before string          only show attempts started before this RFC3339 timestamp
+  --status string          only attempts whose status matches (case-insensitive)
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help

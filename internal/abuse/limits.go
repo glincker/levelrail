@@ -2,9 +2,10 @@ package abuse
 
 import (
 	"math"
-	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune the abuse defense. Every one is optional.
@@ -83,26 +84,18 @@ func LimitsFromEnv(getenv func(string) string) Limits {
 }
 
 func envInt(getenv func(string) string, key string, def int) int {
-	n, err := strconv.Atoi(strings.TrimSpace(getenv(key)))
-	if err != nil || n <= 0 {
-		return def
-	}
-	return n
+	return envnum.IntPos(strings.TrimSpace(getenv(key)), def)
 }
 
 func envFloat(getenv func(string) string, key string, def float64) float64 {
-	f, err := strconv.ParseFloat(strings.TrimSpace(getenv(key)), 64)
-	// NaN passes "f <= 0" and Inf would disable the rate limit, so both fall back.
-	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || f <= 0 {
+	// Inf would disable the rate limit, so it falls back.
+	f := envnum.FloatPos(strings.TrimSpace(getenv(key)), def)
+	if math.IsInf(f, 0) {
 		return def
 	}
 	return f
 }
 
 func envDuration(getenv func(string) string, key string, def time.Duration) time.Duration {
-	d, err := time.ParseDuration(strings.TrimSpace(getenv(key)))
-	if err != nil || d <= 0 {
-		return def
-	}
-	return d
+	return envnum.DurationPos(strings.TrimSpace(getenv(key)), def)
 }

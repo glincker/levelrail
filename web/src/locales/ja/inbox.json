@@ -163,7 +163,9 @@
     "appFilter": "アプリ: {{name}}",
     "clearAppFilter": "{{name}} のフィルターを解除",
     "filteredLoadMore": "さらに読み込む",
-    "filteredMoreBody": "読み込み済みのアラートにこのアプリのものはありません。古いアラートに該当する場合があります。"
+    "filteredMoreBody": "読み込み済みのアラートにこのアプリのものはありません。古いアラートに該当する場合があります。",
+    "loadFailed": "受信トレイを読み込めませんでした",
+    "partlyFailed": "一部の取得元を読み込めませんでした。イベントが欠けている可能性があります"
   },
   "certCard": {
     "domain": "ドメイン",

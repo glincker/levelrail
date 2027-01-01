@@ -50,6 +50,8 @@
     "enable": "Activar copias externas cifradas",
     "destination": "Destino de las copias",
     "noDestination": "Aún no hay destino de almacenamiento. Añade primero un bucket compatible con S3.",
+    "destinationsFailed": "No se pudieron cargar los destinos de almacenamiento.",
+    "destinationsLoading": "Cargando destinos de almacenamiento...",
     "openStorage": "Abrir Ajustes, Almacenamiento",
     "addStorage": "Añadir almacenamiento",
     "recipients": "Destinatarios (claves públicas age, una por línea)",

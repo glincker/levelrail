@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { deployAttemptsQueryOptions } from '../queries/deployAttempts'
 import { useAppStatus } from '../queries/appStatus'
@@ -8,6 +7,7 @@ import { summarizeAppStatus } from '../lib/appStatus'
 import { pollMs } from '../lib/pollTier'
 import { rollbackOffer, type RollbackOffer } from '../lib/rollbackOffer'
 import { useAbilities } from './useAbilities'
+import { useNow } from './useNow'
 
 // Data older than two poll intervals is not trusted to say the app is still red.
 const FRESH_POLLS = 2
@@ -23,15 +23,7 @@ export function useRollbackOffer(appName: string): RollbackOffer | null {
   const sleeping = useAppAsleep(appName)
   const { can } = useAbilities()
   const tickMs = pollMs('steady')
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, tickMs)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [tickMs])
+  const now = useNow(tickMs)
 
   const deploys = deploysQuery.data
   if (!can('deploy') || !Array.isArray(deploys)) return null

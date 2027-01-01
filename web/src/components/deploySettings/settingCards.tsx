@@ -38,6 +38,18 @@ export const SETTING_CARDS: Record<SettingsCardKey, Card> = {
         .RunnerPreferenceCard,
   ),
   port: byApp(async () => (await import('../PortEditor')).PortEditor),
+  startCommand: byApp(
+    async () => (await import('../StartCommandEditor')).StartCommandEditor,
+  ),
+  publishedPorts: byApp(
+    async () => (await import('../PublishedPortsEditor')).PublishedPortsEditor,
+  ),
+  dnsNames: byApp(
+    async () => (await import('../DnsNamesEditor')).DnsNamesEditor,
+  ),
+  processUser: byApp(
+    async () => (await import('../ProcessUserEditor')).ProcessUserEditor,
+  ),
   registryLogin: byApp(
     async () => (await import('../AppRegistryLoginCard')).AppRegistryLoginCard,
   ),

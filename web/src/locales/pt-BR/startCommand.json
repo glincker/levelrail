@@ -1,0 +1,23 @@
+{
+  "title": "Comando de inicialização",
+  "tip": "Cada linha é um argumento, passado como está, sem shell.",
+  "imageDefault": "Usando o padrão da imagem.",
+  "programRequired": "O nome do programa não pode ficar vazio.",
+  "save": "Salvar",
+  "saving": "Salvando",
+  "saved": "Comando de inicialização salvo.",
+  "entrypoint": {
+    "title": "Entrypoint",
+    "help": "O programa que inicia o contêiner.",
+    "argument": "Argumento do entrypoint {{n}}",
+    "remove": "Remover argumento {{n}} do entrypoint",
+    "add": "Adicionar argumento ao entrypoint"
+  },
+  "command": {
+    "title": "Comando",
+    "help": "Argumentos do entrypoint ou o próprio programa.",
+    "argument": "Argumento do comando {{n}}",
+    "remove": "Remover argumento {{n}} do comando",
+    "add": "Adicionar argumento ao comando"
+  }
+}

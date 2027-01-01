@@ -151,7 +151,7 @@ func runMCPPrintConfig(prog string, args []string, stdout, stderr io.Writer, loo
 		return fail(err.Error())
 	}
 	if *jsonOut {
-		return mcpWriteJSON(stdout, stderr, res)
+		return printJSONOrFail(stdout, stderr, res)
 	}
 	for i, s := range res.Snippets {
 		if i > 0 {

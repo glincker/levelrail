@@ -845,7 +845,8 @@
     "checkDomain": "Verificar domínio",
     "restoring": "{{count}} restaurando",
     "failedCount": "{{count}} com falha",
-    "allDone": "Tudo concluído"
+    "allDone": "Tudo concluído",
+    "runAgain": "Executar novamente (restaura todos os itens como novas cópias)"
   },
   "readiness": {
     "title": "Você conseguiria recuperar hoje?",

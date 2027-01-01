@@ -862,7 +862,8 @@
     "checkDomain": "Vérifier le domaine",
     "restoring": "{{count}} en cours",
     "failedCount": "{{count}} en échec",
-    "allDone": "Tout est terminé"
+    "allDone": "Tout est terminé",
+    "runAgain": "Relancer (restaure tous les éléments en nouvelles copies)"
   },
   "readiness": {
     "title": "Pourriez-vous restaurer aujourd'hui ?",

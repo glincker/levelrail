@@ -1,3 +1,5 @@
+import { downloadContent } from './download'
+
 // Formula injection guard: spreadsheets run cells that start with these.
 const FORMULA_START = /^[=+\-@\t\r]/
 
@@ -29,12 +31,7 @@ export function tableToRows(table: HTMLTableElement): string[][] {
 }
 
 export function saveCsvText(filename: string, csv: string): void {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadContent(filename, csv, 'text/csv')
 }
 
 export function downloadCsv(filename: string, rows: string[][]): void {

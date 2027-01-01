@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -42,6 +43,7 @@ func (rt *Router) handleVerifyVolumeBackup(w http.ResponseWriter, r *http.Reques
 	checkedBy := rt.checkedByFromRequest(r)
 
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleVerifyBackup's own goroutine gives
+		defer safego.RecoverThen("backup verification", func() { rt.failBackupVerification(historyID, verificationID) })
 		if err := rt.backupVerifier.VerifyBackup(context.Background(), verificationID, historyID, "", checkedBy); err != nil {
 			rt.logger.Error("api: volume backup verification failed", slog.String("error", err.Error()), slog.String("id", verificationID), slog.String("backup_id", historyID))
 		}

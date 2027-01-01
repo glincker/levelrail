@@ -1,0 +1,15 @@
+{
+  "title": "Angemeldet bleiben",
+  "toggle": "Auf diesem Gerät angemeldet bleiben",
+  "askAgain": "Sie werden am {{date}} erneut zur Anmeldung aufgefordert.",
+  "askAgainIdle": "Sie werden am {{date}} erneut zur Anmeldung aufgefordert, oder früher nach {{idle}} ohne Nutzung.",
+  "teamIdle": "Die Richtlinie Ihres Teams meldet Sie nach {{idle}} ohne Nutzung ab.",
+  "teamLifetime": "Die Richtlinie Ihres Teams meldet Sie {{time}} nach der Anmeldung ab.",
+  "host": "Diese Anmeldung gilt nur für {{host}}.",
+  "confirm": {
+    "title": "Nicht länger angemeldet bleiben?",
+    "body": "Diese Sitzung ist möglicherweise älter als das normale Limit. Das Deaktivieren kann Sie sofort abmelden.",
+    "action": "Deaktivieren"
+  },
+  "stepUp": "Bestätigen Sie Ihre Identität, um auf diesem Gerät angemeldet zu bleiben."
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Colas",
+  "description": "Colas de trabajo de todas las aplicaciones, con los fallos primero.",
+  "retry": "Reintentar",
+  "checking_one": "Aún se comprueba {{count}} aplicación.",
+  "checking_other": "Aún se comprueban {{count}} aplicaciones.",
+  "failedApps_one": "No se pudo leer {{count}} aplicación.",
+  "failedApps_other": "No se pudieron leer {{count}} aplicaciones.",
+  "unreadable_one": "No se pudo leer {{count}} base de datos.",
+  "unreadable_other": "No se pudieron leer {{count}} bases de datos.",
+  "unknown": "desconocido",
+  "failed": "Fallidos: {{value}}",
+  "depth": "Pendientes: {{value}}",
+  "emptyTitle": "Sin colas",
+  "emptyDescription": "Ninguna aplicación tiene una cola visible."
+}

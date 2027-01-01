@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -376,5 +377,19 @@ func TestAuditLogResourceFilterAndDomainActivity(t *testing.T) {
 	}
 	if code := trafficCall(t, rt, cookie, http.MethodGet, "/api/v1/domains/nobody.example.com/activity", nil); code != http.StatusOK {
 		t.Errorf("root caller should read an unowned domain's history, got %d", code)
+	}
+}
+
+type failingCertObservations struct{}
+
+func (failingCertObservations) ListAllCertExpiryObservations(context.Context) ([]alerting.CertExpiryObservation, error) {
+	return nil, errors.New("database is locked")
+}
+
+func TestCertSignalsReportsObservationFailure(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.certObservations = failingCertObservations{}
+	if _, err := rt.certSignals(context.Background(), time.Hour, time.Now()); err == nil {
+		t.Fatal("certSignals() = nil error, want the observation read failure")
 	}
 }

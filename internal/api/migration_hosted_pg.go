@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/datamigrate"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -145,6 +146,7 @@ func (rt *Router) handleHostedRun(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) runHostedMove(c *datamigrate.Copier, plan datamigrate.HostedPlan, cfg datamigrate.HostedConfig, timeout time.Duration, hs datamigrate.HostedSource) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	defer safego.RecoverThen("hosted database move", func() { rt.failPanickedImport(plan.TargetName) })
 	res, err := c.MoveHosted(ctx, plan, cfg, envFloat(envHubDiskMargin, 1.5), envFloat(envHubMBPerSecond, 20))
 	v := res.Verification
 	status, reason := store.DataImportVerified, ""

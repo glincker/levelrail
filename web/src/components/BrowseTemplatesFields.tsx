@@ -38,8 +38,11 @@ import {
 import { TemplateNameDialog } from './templates/TemplateNameDialog'
 import { CreateProjectSelect } from './projects/CreateProjectSelect'
 import { useDeployCompose } from '../queries/compose'
+import { useComposeStack } from '../queries/composeStack'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { ComposeNameTakenNotice } from './ComposeNameTakenNotice'
 import { findGeneratedNames, findSecretPrompts } from '../lib/composeVariables'
-import { appNameProblem } from '../lib/appName'
+import { appNameProblem, isAppName } from '../lib/appName'
 import { AppNameHint } from './AppNameHint'
 import { TemplateComposeVariables } from './templates/TemplateComposeVariables'
 import {
@@ -71,6 +74,8 @@ function composeErrorText(
   const m = /required variable\(s\) not set: (.+)$/.exec(error.message)
   return m ? t('wizard.variables.missing', { keys: m[1] ?? '' }) : error.message
 }
+
+const NAME_CHECK_MS = 400
 
 const DEFAULT_VALUES: FormInput = { name: '', compose: '' }
 
@@ -170,7 +175,17 @@ export function BrowseTemplatesFields({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateDetail.data])
 
+  const typedName = useDebouncedValue(watch('name').trim(), NAME_CHECK_MS)
+  const existing = useComposeStack(
+    open && templateId && isAppName(typedName) ? typedName : undefined,
+  )
+  const taken =
+    existing.data && typedName === watch('name').trim()
+      ? existing.data
+      : undefined
+
   const onSubmit = handleSubmit((values) => {
+    if (taken) return
     const prompts = findSecretPrompts(values.compose)
     const env: Record<string, string> = {}
     for (const p of prompts) env[p.key] = promptValues[p.key] ?? ''
@@ -180,6 +195,7 @@ export function BrowseTemplatesFields({
         composeYaml: values.compose,
         env: prompts.length > 0 ? env : undefined,
         templateId: templateId ?? undefined,
+        createOnly: true,
       },
       {
         onSuccess: (result) => {
@@ -376,6 +392,16 @@ export function BrowseTemplatesFields({
               {appNameProblem(watch('name')) ? null : (
                 <FieldError errors={[formState.errors.name]} />
               )}
+              {taken ? (
+                <ComposeNameTakenNotice
+                  blocked
+                  name={typedName}
+                  services={taken.services.length}
+                  onUse={(name) => {
+                    setValue('name', name, { shouldValidate: true })
+                  }}
+                />
+              ) : null}
             </Field>
 
             <CreateProjectSelect
@@ -437,6 +463,7 @@ export function BrowseTemplatesFields({
                 form={formId}
                 disabled={
                   deployCompose.isPending ||
+                  !!taken ||
                   composePrompts.some((p) => !promptValues[p.key]) ||
                   (needsAcknowledgement(templateDetail.data.requirements) &&
                     !acknowledged)

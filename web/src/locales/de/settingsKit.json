@@ -81,7 +81,11 @@
     "sleep": "Ruhezustand bei Leerlauf",
     "startAfter": "Start nach",
     "identity": "Workload-Identität",
-    "devices": "Geräte"
+    "devices": "Geräte",
+    "startCommand": "Startbefehl",
+    "publishedPorts": "Veröffentlichte Ports",
+    "dnsNames": "Interne DNS-Namen",
+    "processUser": "Benutzer und Arbeitsverzeichnis"
   },
   "chips": {
     "on": "An",

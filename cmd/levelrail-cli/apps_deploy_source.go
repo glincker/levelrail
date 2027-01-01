@@ -112,7 +112,7 @@ func printGitCommitsHuman(out io.Writer, cs apiclient.GitSourceCommits) {
 		if !c.AuthoredAt.IsZero() {
 			age = time.Since(c.AuthoredAt).Round(time.Minute).String()
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", shortSHA(c.SHA), age, dashIfEmpty(c.Author), dashIfEmpty(c.DeployStatus), dashIfEmpty(c.Message))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", shortSHA(c.SHA), age, orDash(c.Author), orDash(c.DeployStatus), orDash(c.Message))
 	}
 	_ = tw.Flush()
 	for _, s := range cs.Suggestions {

@@ -14,6 +14,8 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes delete", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
 	// Delete never prompts; the flag only keeps scripts written for other destructive commands working.
 	fs.Bool("yes", false, "accepted for scripts; nodes delete does not ask for confirmation")
+	force := fs.Bool("force", false, "drop pending spread cleanup rows and delete anyway")
+	confirm := fs.String("confirm", "", "the node id again, to skip the --force prompt")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, nodesDeleteUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -33,12 +35,24 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 
 	printPlacedBeforeDelete(stderr, client, prog, id)
 
-	if err := client.DeleteNode(context.Background(), id); err != nil {
+	del := client.DeleteNode
+	if *force {
+		warning := fmt.Sprintf("This deletes node %q and drops its pending spread cleanup rows.", id)
+		if err := confirmTypedValue(id, *confirm, warning, stdinSource, stderr); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		del = client.ForceDeleteNode
+	}
+
+	if err := del(context.Background(), id); err != nil {
 		code := reportError(stdout, stderr, jsonOut, fmt.Errorf("delete node %q: %w", id, err))
 		var apiErr *apiError
 		// Other 409s on this route (spread replicas) are not fixed by a drain.
 		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict && strings.Contains(apiErr.Message, "drain it first") {
 			_, _ = fmt.Fprintf(stderr, "run: %s nodes drain %s --wait\n", prog, id)
+		}
+		if !*force && errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict && strings.Contains(apiErr.Message, "spread cleanup pending") {
+			_, _ = fmt.Fprintf(stderr, "to drop the cleanup rows run: %s nodes delete %s --force\n", prog, id)
 		}
 		return code
 	}
@@ -88,6 +102,8 @@ placed on it; drain it first with "%[1]s nodes drain <id>".
 A cloud server is not deleted with it: use "%[1]s nodes retire <id>" for that.
 
 Flags:
+  --force                   drop pending spread cleanup rows; asks you to type the node id
+  --confirm string          the node id again, to skip the --force prompt
   --yes                     accepted for scripts; this command does not prompt
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

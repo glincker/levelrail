@@ -5,21 +5,29 @@ import {
   ShieldAlertGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import { useComposePreview } from '../queries/composeStack'
-import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useComposeCheck } from '../hooks/useComposeCheck'
 import type { ComposePreviewService } from '../types/compose'
+import type { PortChoice } from '../types/composeChoices'
+import { ComposeCheckReport } from './ComposeCheckReport'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
-const PREVIEW_DEBOUNCE_MS = 600
-
 // Server-side parse of the pasted file, so the wizard shows exactly what
 // the deploy path will accept: services, volumes, env kinds, every error.
-export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
+export function ComposePreviewPanel({
+  composeYaml,
+  app,
+  choices,
+  onChoicesChange,
+}: {
+  composeYaml: string
+  app?: string
+  choices: PortChoice[]
+  onChoicesChange: (choices: PortChoice[]) => void
+}) {
   const { t } = useTranslation('compose')
-  const body = useDebouncedValue(composeYaml, PREVIEW_DEBOUNCE_MS)
-  const preview = useComposePreview(body, [])
+  const { body, preview } = useComposeCheck(composeYaml, choices, app)
 
   if (!body.trim()) return null
   if (preview.isPending) {
@@ -46,22 +54,24 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
       className="space-y-3 rounded-lg border border-border p-3"
       aria-label={t('preview.title')}
     >
-      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-        {data.valid ? (
-          <CircleCheckGlassIcon
-            className="size-5 text-green-600 dark:text-green-400"
-            aria-hidden="true"
-          />
-        ) : (
-          <TriangleAlertGlassIcon
-            className="size-6 text-destructive"
-            aria-hidden="true"
-          />
-        )}
-        {data.valid
-          ? t('preview.valid', { count: data.services.length })
-          : t('preview.invalid')}
-      </div>
+      {data.valid && data.verdict === 'blocked' ? null : (
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+          {data.valid ? (
+            <CircleCheckGlassIcon
+              className="size-5 text-green-600 dark:text-green-400"
+              aria-hidden="true"
+            />
+          ) : (
+            <TriangleAlertGlassIcon
+              className="size-6 text-destructive"
+              aria-hidden="true"
+            />
+          )}
+          {data.valid
+            ? t('preview.valid', { count: data.services.length })
+            : t('preview.invalid')}
+        </div>
+      )}
       {data.errors?.length ? (
         <ul className="list-disc space-y-1 pl-5 text-xs text-destructive">
           {data.errors.map((e) => (
@@ -102,6 +112,11 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
           })}
         </p>
       ) : null}
+      <ComposeCheckReport
+        data={data}
+        choices={choices}
+        onChoicesChange={onChoicesChange}
+      />
       <ul className="space-y-2">
         {data.services.map((svc) => (
           <PreviewServiceRow key={svc.key} svc={svc} />

@@ -90,7 +90,7 @@
     },
     "require_rehearsal": {
       "title": "Exiger une restauration répétée",
-      "hint": "Les apps liées à une base de données gérée doivent avoir réussi leur dernier test de restauration dans la fenêtre. Pour répéter maintenant, lancez levelrail-cli apps rehearse <app> --from-backup. Laissez les heures vides pour utiliser la valeur du serveur.",
+      "hint": "Les apps liées à une base de données gérée doivent avoir réussi leur dernier test de restauration dans la fenêtre. Pour répéter maintenant, utilisez la carte « Répéter la migration » sur la page de l’app, ou le bouton de répétition d’un déploiement bloqué. Laissez les heures vides pour utiliser la valeur du serveur.",
       "placeholder": "168"
     },
     "require_error_budget": {

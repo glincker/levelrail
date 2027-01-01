@@ -31,6 +31,7 @@ import { LogToolbar } from './LogToolbar'
 import { LogLevelStrip } from './LogLevelStrip'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { LOG_EMPTY_MESSAGE } from '../lib/logMessages'
+import { downloadContent } from '../lib/download'
 
 // How close to the bottom (px) still counts as "at the bottom" for
 // auto-scroll purposes. scrollHeight/clientHeight are subject to
@@ -357,14 +358,10 @@ export function LogTerminal({
     [lines],
   )
   const handleDownload = useCallback(() => {
-    const url = URL.createObjectURL(
-      new Blob([logLinesToText(lines)], { type: 'text/plain' }),
+    downloadContent(
+      logFileName(new Date(), resourceName),
+      logLinesToText(lines),
     )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = logFileName(new Date(), resourceName)
-    a.click()
-    URL.revokeObjectURL(url)
   }, [lines, resourceName])
 
   const body = (

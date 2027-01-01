@@ -77,12 +77,14 @@ export function ProjectRow({
             <PinIcon className="size-5" aria-hidden="true" />
           </Button>
         ) : null}
-        <Link to="/projects/$id" params={{ id: project.id }}>
-          <Button type="button" variant="outline" size="sm">
-            {tp('more.view')}
-            <ChevronRightGlassIcon className="size-5" aria-hidden="true" />
-          </Button>
-        </Link>
+        <Button
+          variant="outline"
+          size="sm"
+          render={<Link to="/projects/$id" params={{ id: project.id }} />}
+        >
+          {tp('more.view')}
+          <ChevronRightGlassIcon className="size-5" aria-hidden="true" />
+        </Button>
         <CloneProjectDialog
           projectId={project.id}
           projectName={project.name}

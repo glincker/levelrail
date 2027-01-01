@@ -118,7 +118,9 @@
     "source": "実行元",
     "duration": "所要時間",
     "error": "エラー",
-    "openLogs": "デプロイログを開く"
+    "openLogs": "デプロイログを開く",
+    "copyImage": "イメージをコピー",
+    "copyCommit": "コミット SHA をコピー"
   },
   "dashboard": {
     "title": "メトリクス",
@@ -624,7 +626,8 @@
     "tooltip": "メモ: {{text}} ({{author}}、{{time}})",
     "byline": "{{author}}、{{time}}",
     "delete": "削除",
-    "deleteNote": "メモを削除: {{text}}"
+    "deleteNote": "メモを削除: {{text}}",
+    "deleted": "メモを削除しました"
   },
   "levelChips": {
     "filter": "ログレベルで絞り込む",

@@ -285,7 +285,14 @@
     "quickShare": "{{weight}}% 试验",
     "quickStaged": "分阶段 {{stages}}",
     "summaryShare": "将 {{weight}}% 的请求发给新版本，由你决定晋升。",
-    "summaryStaged": "按 {{stages}}% 逐步推进，错误或延迟上升时回滚。"
+    "summaryStaged": "按 {{stages}}% 逐步推进，错误或延迟上升时回滚。",
+    "invalid": {
+      "share": "流量占比必须是 1 到 99 的整数。",
+      "setShare": "流量占比必须是 0 到 99 的整数。",
+      "stages": "阶段必须是 1 到 100 的整数，用逗号分隔。",
+      "maxError": "最大错误增幅必须大于 0 且不超过 100，或留空。",
+      "maxP95": "最大 p95 比率必须大于 1，或留空。"
+    }
   },
   "templateUpgrade": {
     "badge": "有可用的模板更新",
@@ -850,7 +857,8 @@
     "file": "Compose 文件：{{path}}",
     "profiles": "配置档：{{names}}",
     "change": "配置档从 {{before}} 变为 {{after}}",
-    "none": "无"
+    "none": "无",
+    "ports": "将应用的端口设置："
   },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",

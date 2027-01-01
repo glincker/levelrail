@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { HelpLink } from '@/components/HelpLink'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import { LoadError } from '../LoadError'
 import { PageBanner } from '../PageBanner'
 import { LazyFirewallDiagram } from '../banners/LazyPass3Diagrams'
 import { cn } from '@/lib/utils'
@@ -128,6 +129,14 @@ export function FirewallPage({
           />
         ) : null}
       </div>
+      {!selection && domains.isError && domains.data === undefined ? (
+        <div className="w-full pb-2">
+          <LoadError
+            error={domains.error}
+            onRetry={() => void domains.refetch()}
+          />
+        </div>
+      ) : null}
     </div>
   )
 

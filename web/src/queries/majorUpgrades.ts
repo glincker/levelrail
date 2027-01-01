@@ -2,8 +2,8 @@
 // (internal/api/database_major_upgrade.go).
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { methodSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface MajorUpgrade {
   id: string
@@ -41,27 +41,19 @@ function base(name: string): string {
   return `/api/v1/databases/${encodeURIComponent(name)}`
 }
 
-async function send<T>(
+function send<T>(
   url: string,
   method: string,
   body: unknown,
   context: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method,
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(method, signal),
+    body,
+    signal,
+    fallbackMessage: `${context} failed`,
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${context} failed: ${res.status}`),
-    )
-  }
-  return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
 }
 
 // Go or no-go with the restore point age; runs only once a target version is typed.

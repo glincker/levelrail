@@ -29,7 +29,7 @@ func runAuthAccess(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("auth access: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return renderOrFail(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s %s (%s)\n", res.Subject.Kind, res.Subject.Name, res.Subject.ID)
 		for _, p := range res.Projects {
 			_, _ = fmt.Fprintf(stdout, "project %s: %s  [%s]\n", p.Name, listOrNone(p.Abilities), p.Why)
@@ -40,9 +40,5 @@ func runAuthAccess(prog string, args []string, stdout, stderr io.Writer, lookupE
 				}
 			}
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

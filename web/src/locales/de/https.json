@@ -591,5 +591,16 @@
     "noServer": "Kein verbundenes Cloud-Konto hat einen Server mit dieser Adresse.",
     "noFirewall": "Dieser Server hat keine Cloud-Firewall. Prüfen Sie die Firewall auf dem Server selbst.",
     "unread": "Nicht lesbar: {{providers}}"
+  },
+  "upstream": {
+    "title": "Verbindung zur App",
+    "h2c": "HTTP/2 ohne TLS sprechen (h2c)",
+    "h2cHelp": "Für gRPC und andere HTTP/2-Server in der App. WebSocket-Upgrades funktionieren darüber nicht.",
+    "maxInFlight": "Gleichzeitige Anfragen pro Replikat",
+    "noCap": "Kein Limit",
+    "maxHelp": "Wenn jedes Replikat am Limit ist, erhalten Besucher einen 503.",
+    "invalid": "Ganze Zahl eingeben, 0 oder leer für kein Limit.",
+    "save": "Speichern",
+    "saved": "Gespeichert"
   }
 }

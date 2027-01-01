@@ -1,0 +1,7 @@
+{
+  "failed": "No se pudo comprobar el destino",
+  "unchecked": "Aún sin comprobar",
+  "ok": "Accesible",
+  "down": "Inaccesible",
+  "checkNow": "Comprobar ahora"
+}

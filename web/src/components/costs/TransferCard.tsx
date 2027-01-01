@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -132,7 +133,7 @@ export function TransferCard({ nodeId }: Readonly<{ nodeId: string }>) {
         <p className="text-sm text-muted-foreground">
           {t('forecast', {
             forecast: gb(data.forecast_bytes),
-            date: new Date(data.period_end).toLocaleDateString(i18n.language),
+            date: formatDate(data.period_end),
           })}
         </p>
       )}

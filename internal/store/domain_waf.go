@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 )
 
 // Domain WAF modes (domain_waf.waf_mode, migrations/0093). DomainWAFModeDetect
@@ -25,6 +26,19 @@ type DomainWAF struct {
 	WAFMode        string
 	RateLimitRPS   int
 	RateLimitBurst int
+	// ExcludedRuleIDs are CRS rule ids not applied on this domain.
+	ExcludedRuleIDs []int
+}
+
+// ruleIDsOrNone decodes a row's exclusions. A bad value applies every rule, so
+// one row cannot stall the ingress pass.
+func ruleIDsOrNone(domain, raw string) []int {
+	ids, err := decodeRuleIDs(raw)
+	if err != nil {
+		slog.Warn("store: ignoring unreadable waf exclusions", slog.String("domain", domain), slog.Any("error", err))
+		return nil
+	}
+	return ids
 }
 
 // GetDomainWAF returns domain's current WAF/rate-limit configuration.
@@ -35,10 +49,11 @@ type DomainWAF struct {
 func (db *DB) GetDomainWAF(ctx context.Context, domain string) (DomainWAF, bool, error) {
 	var d DomainWAF
 	var wafEnabled int
+	var excluded string
 	err := db.QueryRowContext(ctx, `
-		SELECT domain, waf_enabled, waf_mode, rate_limit_rps, rate_limit_burst
+		SELECT domain, waf_enabled, waf_mode, rate_limit_rps, rate_limit_burst, excluded_rule_ids
 		FROM domain_waf WHERE domain = ?
-	`, domain).Scan(&d.Domain, &wafEnabled, &d.WAFMode, &d.RateLimitRPS, &d.RateLimitBurst)
+	`, domain).Scan(&d.Domain, &wafEnabled, &d.WAFMode, &d.RateLimitRPS, &d.RateLimitBurst, &excluded)
 	if errors.Is(err, sql.ErrNoRows) {
 		return DomainWAF{Domain: domain, WAFMode: DomainWAFModeDetect}, false, nil
 	}
@@ -46,6 +61,7 @@ func (db *DB) GetDomainWAF(ctx context.Context, domain string) (DomainWAF, bool,
 		return DomainWAF{}, false, fmt.Errorf("store: get domain waf: %w", err)
 	}
 	d.WAFEnabled = wafEnabled != 0
+	d.ExcludedRuleIDs = ruleIDsOrNone(d.Domain, excluded)
 	return d, true, nil
 }
 
@@ -87,7 +103,7 @@ func (db *DB) DeleteDomainWAF(ctx context.Context, domain string) error {
 // every call" convention ListDomainBasicAuth already follows.
 func (db *DB) ListDomainWAF(ctx context.Context) ([]DomainWAF, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT domain, waf_enabled, waf_mode, rate_limit_rps, rate_limit_burst
+		SELECT domain, waf_enabled, waf_mode, rate_limit_rps, rate_limit_burst, excluded_rule_ids
 		FROM domain_waf ORDER BY domain
 	`)
 	if err != nil {
@@ -101,10 +117,12 @@ func (db *DB) ListDomainWAF(ctx context.Context) ([]DomainWAF, error) {
 	for rows.Next() {
 		var d DomainWAF
 		var wafEnabled int
-		if err := rows.Scan(&d.Domain, &wafEnabled, &d.WAFMode, &d.RateLimitRPS, &d.RateLimitBurst); err != nil {
+		var excluded string
+		if err := rows.Scan(&d.Domain, &wafEnabled, &d.WAFMode, &d.RateLimitRPS, &d.RateLimitBurst, &excluded); err != nil {
 			return nil, fmt.Errorf("store: scan domain waf row: %w", err)
 		}
 		d.WAFEnabled = wafEnabled != 0
+		d.ExcludedRuleIDs = ruleIDsOrNone(d.Domain, excluded)
 		out = append(out, d)
 	}
 	if err := rows.Err(); err != nil {

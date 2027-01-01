@@ -144,7 +144,9 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 		}
 		for _, name := range created {
 			if name == stagingVolume {
-				_ = vols.RemoveVolume(cleanupCtx, name)
+				rmCtx, cancel := docker.DetachedContext(cleanupCtx)
+				_ = vols.RemoveVolume(rmCtx, name)
+				cancel()
 			}
 		}
 	}()
@@ -200,7 +202,7 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 	if err := r.waitClonePromoted(ctx, c.newContainer, c.sourceName); err != nil {
 		return err
 	}
-	if err := r.drain(ctx, c.newContainer, []string{"sh", "-c", cloneAdoptScript, "sh", c.sourceName}); err != nil {
+	if err := drainExec(ctx, r.Runtime, c.newContainer, []string{"sh", "-c", cloneAdoptScript, "sh", c.sourceName}); err != nil {
 		return fmt.Errorf("rename the restored role and database to %q: %w", c.newName, err)
 	}
 	return nil
@@ -220,7 +222,10 @@ func (r *PITRRunner) discardClone(ctx context.Context, vols cloneVolumes, c pitr
 	}
 	var errs []error
 	for _, name := range created {
-		if err := vols.RemoveVolume(ctx, name); err != nil {
+		rmCtx, cancel := docker.DetachedContext(ctx)
+		err := vols.RemoveVolume(rmCtx, name)
+		cancel()
+		if err != nil {
 			errs = append(errs, fmt.Errorf("cleanup: remove volume %q: %w", name, err))
 		}
 	}
@@ -248,7 +253,7 @@ func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMo
 	if err != nil {
 		return fmt.Errorf("create helper container: %w", err)
 	}
-	defer func() { _ = r.Runtime.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, r.Runtime, id) }()
 	if err := r.Runtime.Start(ctx, id); err != nil {
 		return fmt.Errorf("start helper container: %w", err)
 	}
@@ -311,13 +316,3 @@ q -U "$POSTGRES_USER" -c "DROP ROLE levelrail_pitr_adopt"
 rm -rf "$PGDATA/` + cloneWALDir + `"
 : > "$PGDATA/` + pitrConfFile + `"
 `
-
-func (r *PITRRunner) drain(ctx context.Context, containerName string, cmd []string) error {
-	rc, err := r.Runtime.Exec(ctx, containerName, cmd)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = rc.Close() }()
-	_, err = io.Copy(io.Discard, rc)
-	return err
-}

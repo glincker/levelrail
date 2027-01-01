@@ -52,7 +52,8 @@ function NumberField({
 }
 
 export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
-  const destinations = useStorageDestinationsOptional().data ?? []
+  const destinationsQuery = useStorageDestinationsOptional()
+  const destinations = destinationsQuery.data ?? []
   const update = useUpdateControlPlaneDr()
   const { t } = useTranslation('controlPlaneReplica')
   const [copyTarget, setCopyTarget] = useState(status.copy?.target_id ?? '')
@@ -159,7 +160,27 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
 
       <Field>
         <FieldLabel htmlFor="cpdr-target">{t('drForm.destination')}</FieldLabel>
-        {destinations.length === 0 ? (
+        {destinationsQuery.data === undefined ? (
+          destinationsQuery.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('drForm.destinationsFailed')}{' '}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void destinationsQuery.refetch()
+                }}
+              >
+                {t('common:actions.retry')}
+              </Button>
+            </p>
+          ) : (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('drForm.destinationsLoading')}
+            </p>
+          )
+        ) : destinations.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('drForm.noDestination')}{' '}
             <Button

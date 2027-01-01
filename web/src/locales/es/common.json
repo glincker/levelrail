@@ -11,6 +11,7 @@
     "next": "Siguiente paso:"
   },
   "deployHistory": {
+    "loadOlderFailed": "No se pudieron cargar los despliegues anteriores",
     "note": "Nota",
     "filters": {
       "search": "Buscar mensaje, commit, autor",
@@ -98,7 +99,8 @@
     },
     "title": "Historial de despliegues",
     "emptyTitle": "Aún no hay despliegues",
-    "emptyHint": "Despliegue una etiqueta de imagen existente o compile una desde una fuente git."
+    "emptyHint": "Despliegue una etiqueta de imagen existente o compile una desde una fuente git.",
+    "copyCommit": "Copiar SHA del commit"
   },
   "actions": {
     "copy": "Copiar",
@@ -194,7 +196,11 @@
     "action": "Configurar HTTPS"
   },
   "sessionEnded": {
-    "notice": "Se cerró tu sesión porque terminó, por ejemplo tras una actualización o un reinicio. Inicia sesión de nuevo para continuar. Los tokens de API no se ven afectados."
+    "notice": "Se cerró tu sesión porque terminó, por ejemplo tras una actualización o un reinicio. Inicia sesión de nuevo para continuar. Los tokens de API no se ven afectados.",
+    "idle": "Se cerró la sesión porque este navegador estuvo un tiempo sin usarse.",
+    "lifetime": "Se cerró la sesión porque este inicio de sesión alcanzó su duración máxima.",
+    "evicted": "Se cerró la sesión porque su cuenta estaba abierta en demasiados lugares.",
+    "moved": "Se cerró la sesión porque cambió su navegador o su red."
   },
   "loadMore": {
     "showing": "Mostrando {{loaded}} de {{total}}",
@@ -598,7 +604,11 @@
       "sources": "Orígenes",
       "git-writeback": "Escritura en Git",
       "scanning": "Análisis de imágenes",
-      "bootstrap": "Scripts de arranque"
+      "bootstrap": "Scripts de arranque",
+      "queues": "Colas",
+      "forms": "Envíos de formularios",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Autoescalado"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -965,7 +975,11 @@
       "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
       "startAfter": "Espera a otras apps o bases de datos antes de iniciar esta app.",
       "identity": "Da a esta app tokens firmados para identificarse ante AWS, GCP, Azure o Vault.",
-      "devices": "Da a la app una radio USB, una cámara o un nodo de render de GPU."
+      "devices": "Da a la app una radio USB, una cámara o un nodo de render de GPU.",
+      "startCommand": "Sustituye el programa y los argumentos que la imagen ejecuta al iniciar.",
+      "publishedPorts": "Publica puertos TCP o UDP adicionales en el servidor y define dónde escuchan.",
+      "dnsNames": "Da a esta app nombres adicionales que otras apps pueden resolver en la red privada.",
+      "processUser": "Define con qué usuario y en qué carpeta arranca el proceso."
     }
   },
   "cardSkeleton": {
@@ -2428,7 +2442,8 @@
     "percentageHelp": "Porcentaje de llamantes para los que el indicador activado se evalúa como encendido. Cada llamante queda siempre en el mismo lado en llamadas repetidas.",
     "saving": "Guardando...",
     "creating": "Creando...",
-    "saveChanges": "Guardar cambios"
+    "saveChanges": "Guardar cambios",
+    "rolloutEmpty": "Introduce un porcentaje de 0 a 100. No se ha guardado nada."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2468,5 +2483,18 @@
     "topology": "Topología",
     "apps": "Apps",
     "databases": "Bases de datos"
+  },
+  "uiKit": {
+    "exportEnv": "Exportar .env",
+    "suggestions": "Sugerencias",
+    "comboSelect": "Seleccionar...",
+    "comboSearch": "Buscar...",
+    "comboEmpty": "Sin resultados."
+  },
+  "fileRead": {
+    "tooLarge": "{{name}} es demasiado grande para leerlo aquí.",
+    "binary": "{{name}} no es un archivo de texto.",
+    "unreadable": "No se pudo leer {{name}}.",
+    "ignored": "No se han usado: {{names}}."
   }
 }

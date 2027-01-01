@@ -174,6 +174,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_FIXIT_MAX_PER_HOUR` | [`fixit.max_per_hour`](/runtime-settings-security#fixit) | `0` |
 | `APP_GITHUB_SHARED_APP_SLUG` | [`git.github_shared_app_slug`](/runtime-settings-security#git) | empty |
 | `APP_GITHUB_SHARED_CLIENT_ID` | [`git.github_shared_client_id`](/runtime-settings-security#git) | empty |
+| `APP_GIT_HISTORY_READ_ATTEMPTS` | [`git.history_read_attempts`](/runtime-settings-security#git) | `3` |
+| `APP_GIT_HISTORY_READ_DELAY` | [`git.history_read_delay`](/runtime-settings-security#git) | `100ms` |
 | `APP_GIT_LFS_HOSTS` | [`git.lfs_hosts`](/runtime-settings-security#git) | empty |
 | `APP_GIT_OAUTH_REFRESH_ENABLED` | [`git.oauth_refresh_enabled`](/runtime-settings-security#git) | `true` |
 | `APP_GIT_OAUTH_REFRESH_FAILURE_GRACE` | [`git.oauth_refresh_failure_grace`](/runtime-settings-security#git) | `30m` |
@@ -284,7 +286,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` | [`sessions.idle_timeout`](/runtime-settings-security#sessions) | `8h` |
 | `APP_SESSION_TTL` | [`sessions.max_lifetime`](/runtime-settings-security#sessions) | `24h` |
 | `APP_SESSIONS_MAX_PER_USER` | [`sessions.max_per_user`](/runtime-settings-security#sessions) | `0` |
-| `APP_SESSIONS_REMEMBER_DAYS` | [`sessions.remember_days`](/runtime-settings-security#sessions) | `0` |
+| `APP_SESSIONS_REMEMBER_DAYS` | [`sessions.remember_days`](/runtime-settings-security#sessions) | `30` |
+| `APP_SESSIONS_REMEMBER_IDLE` | [`sessions.remember_idle`](/runtime-settings-security#sessions) | `168h` |
 | `APP_SHARING_DEPLOY_LOGS_ENABLED` | [`sharing.deploy_logs_enabled`](/runtime-settings-security#sharing) | `false` |
 | `APP_SHARING_MAX_TTL` | [`sharing.max_ttl`](/runtime-settings-security#sharing) | `24h` |
 | `APP_SHARING_VIEW_AUDIT_WINDOW` | [`sharing.view_audit_window`](/runtime-settings-security#sharing) | `10m` |
@@ -904,6 +907,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_WORKER_STABLE_SECONDS` | [`deploys.worker_stable_seconds`](/runtime-settings-deploys#deploys) | `30` |
 | `APP_DEVICE_CONFIG_FETCH_TIMEOUT` | [`device_config.fetch_timeout`](/runtime-settings-deploys#device_config) | `1m` |
 | `APP_DEVICE_CONFIG_MAX_BYTES` | [`device_config.max_bytes`](/runtime-settings-deploys#device_config) | `4194304` |
+| `LEVELRAIL_HELPER_REMOVE_TIMEOUT_SECONDS` | [`docker.helper_remove_timeout_seconds`](/runtime-settings-deploys#docker) | `30` |
 | `APP_DOWNLOADS_MIRROR_URL` | [`downloads.mirror_url`](/runtime-settings-deploys#downloads) | empty |
 | `APP_ENV_CODE_SCAN_MAX_FILES` | [`env.code_scan_max_files`](/runtime-settings-deploys#env) | `5000` |
 | `APP_ENV_CODE_SCAN_MAX_MB` | [`env.code_scan_max_mb`](/runtime-settings-deploys#env) | `50` |
@@ -1695,6 +1699,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SNMP_TEMP_WARN_CELSIUS` | [`snmp.temp_warn_celsius`](/runtime-settings-observability#snmp) | `60` |
 | `APP_STACK_DRIFT_SUMMARY_MAX` | [`stacks.drift_summary_max`](/runtime-settings-observability#stacks) | `50` |
 | `APP_STATUS_EMAIL_SUBSCRIPTIONS` | [`status_page.email_subscriptions`](/runtime-settings-observability#status_page) | `false` |
+| `APP_STATUS_PAGES_MAX` | [`status_page.max_pages`](/runtime-settings-observability#status_page) | `20` |
+| `APP_STATUS_RESPONSE_CHART` | [`status_page.response_chart`](/runtime-settings-observability#status_page) | `false` |
 | `APP_STATUS_SUBSCRIBE_COOLDOWN_MINUTES` | [`status_page.subscribe_cooldown_minutes`](/runtime-settings-observability#status_page) | `10` |
 | `APP_STATUS_SUBSCRIBE_PER_HOUR` | [`status_page.subscribe_per_hour`](/runtime-settings-observability#status_page) | `5` |
 | `APP_STATUS_SUBSCRIBER_CONFIRM_HOURS` | [`status_page.subscriber_confirm_hours`](/runtime-settings-observability#status_page) | `48` |
@@ -1733,6 +1739,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_LOG_SEARCH_ALL_MAX_WINDOW` | [`telemetry.log_search_all_max_window`](/runtime-settings-observability#telemetry) | `168h` |
 | `APP_LOG_SEARCH_EXPORT_MAX_BYTES` | [`telemetry.log_search_export_max_bytes`](/runtime-settings-observability#telemetry) | `10485760` |
 | `APP_LOG_SEARCH_EXPORT_MAX_ROWS` | [`telemetry.log_search_export_max_rows`](/runtime-settings-observability#telemetry) | `10000` |
+| `APP_LOG_VOLUME_MAX_BUCKETS` | [`telemetry.log_volume_max_buckets`](/runtime-settings-observability#telemetry) | `120` |
 | `APP_LOGS_RETENTION` | [`telemetry.logs_retention`](/runtime-settings-observability#telemetry) | `360h` |
 | `APP_METRICS_RETENTION` | [`telemetry.metrics_retention`](/runtime-settings-observability#telemetry) | `360h` |
 | `APP_RETENTION_BATCH_PAUSE` | [`telemetry.retention_batch_pause`](/runtime-settings-observability#telemetry) | `50ms` |
@@ -1919,6 +1926,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RETENTION_RESTORE_HISTORY_DAYS` | [`retention.restore_history_days`](/runtime-settings-data-retention#retention) | `90` |
 | `APP_RETENTION_REVOKED_TOKEN_DAYS` | [`retention.revoked_token_days`](/runtime-settings-data-retention#retention) | `90` |
 | `APP_RETENTION_STATUS_INCIDENT_DAYS` | [`retention.status_incident_days`](/runtime-settings-data-retention#retention) | `365` |
+| `APP_RETENTION_TEAM_ACTIVITY_DAYS` | [`retention.team_activity_days`](/runtime-settings-data-retention#retention) | `365` |
 | `APP_RETENTION_USAGE_COST_DAYS` | [`retention.usage_cost_days`](/runtime-settings-data-retention#retention) | `90` |
 | `APP_WEBHOOK_DELIVERY_RETENTION_DAYS` | [`retention.webhook_delivery_days`](/runtime-settings-data-retention#retention) | `30` |
 | `APP_JOBS_HISTORY_KEEP` | [`scheduled_tasks.history_keep`](/runtime-settings-data-retention#scheduled_tasks) | `200` |
@@ -1939,6 +1947,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ADDONS_MAX_PACK_MB` | [`addons.max_pack_mb`](/runtime-settings-experimental#addons) | `32` |
 | `APP_ADDONS_TRUSTED_ROOTS` | [`addons.trusted_roots`](/runtime-settings-experimental#addons) | empty |
 | `APP_ADDONS_UPDATE_INTERVAL_HOURS` | [`addons.update_interval_hours`](/runtime-settings-experimental#addons) | `24` |
+| `APP_CI_RUNNERS_CPUS` | [`ci_runners.cpus`](/runtime-settings-experimental#ci_runners) | `2` |
+| `APP_CI_RUNNERS_ENABLED` | [`ci_runners.enabled`](/runtime-settings-experimental#ci_runners) | `false` |
+| `APP_CI_RUNNERS_IMAGE` | [`ci_runners.image`](/runtime-settings-experimental#ci_runners) | `ghcr.io/actions/actions-runner:2.339.1` |
+| `APP_CI_RUNNERS_LABEL` | [`ci_runners.label`](/runtime-settings-experimental#ci_runners) | `ci-runner` |
+| `APP_CI_RUNNERS_MAX` | [`ci_runners.max`](/runtime-settings-experimental#ci_runners) | `1` |
+| `APP_CI_RUNNERS_MEMORY_MB` | [`ci_runners.memory_mb`](/runtime-settings-experimental#ci_runners) | `4096` |
+| `APP_CI_RUNNERS_NODE` | [`ci_runners.node`](/runtime-settings-experimental#ci_runners) | empty |
+| `APP_CI_RUNNERS_PIDS` | [`ci_runners.pids`](/runtime-settings-experimental#ci_runners) | `1024` |
+| `APP_CI_RUNNERS_REPOSITORIES` | [`ci_runners.repositories`](/runtime-settings-experimental#ci_runners) | empty |
+| `APP_CI_RUNNERS_TIMEOUT` | [`ci_runners.timeout`](/runtime-settings-experimental#ci_runners) | `30m` |
 | `APP_CLOUD_CONNECTIONS_ENABLED` | [`cloud.connections_enabled`](/runtime-settings-experimental#cloud) | `false` |
 | `APP_K8S_AKS_ANY_SERVER_HOST` | [`k8s.aks_any_server_host`](/runtime-settings-experimental#k8s) | `false` |
 | `APP_K8S_AKS_ENABLED` | [`k8s.aks_enabled`](/runtime-settings-experimental#k8s) | `true` |
@@ -2763,6 +2781,13 @@ Read by `levelrail-cli` on the Mac (the `vm` commands and `dev`).
 | `APP_VM_UPGRADE_HEALTH_TIMEOUT` | `5m` | How long `vm upgrade` waits for the new server before rolling back. Stored at `vm init`. |
 | `APP_VM_UPGRADE_RESERVE_MIB` | `1024` | Disk space that must stay free in the VM after the upgrade backup. |
 | `APP_VM_EXPERIMENTAL` | `off` | Set it to turn on the build-only node that `builder start` needs. |
+
+## System file check
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `APP_FILE_CHECK_PATHS` | system account, sudo, SSH, cron, systemd and Docker files | Comma separated files or directories for `file-check baseline`. |
+| `APP_FILE_CHECK_BASELINE` | `file-check.json` in the user config directory | Where `file-check` keeps its baseline. |
 
 ## Internal and developer
 

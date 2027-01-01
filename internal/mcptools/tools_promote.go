@@ -11,7 +11,7 @@ import (
 func registerPromoteTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "preview_promote_app",
-		Description: "Preview promote_app: image and config diff (env key names only), blockers, and whether confirm is needed.",
+		Description: "Preview promote_app: image and env key diff, blockers, confirm need.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in promoteAppInput) (*mcp.CallToolResult, apiclient.PromotePreviewResource, error) {
 		preview, err := client.PreviewPromotion(ctx, in.Name, in.To, in.Target)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerPromoteTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "promote_app",
-		Description: "Deploy this app's image to a sibling (target, or the destination environment's only app). Async. Protected ones need confirm and approve_deploy_approval.",
+		Description: "Redeploy a sibling app with this app's image. Async. Protected destinations need confirm and approve_deploy_approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in promoteAppInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.PromoteApp(ctx, in.Name, apiclient.PromoteAppRequest{To: in.To, Target: in.Target, Confirm: in.Confirm, IncludeEnv: in.IncludeEnv, Force: in.Force})
 		if err != nil {
@@ -35,8 +35,8 @@ func registerPromoteTools(server *mcp.Server, client *apiclient.Client) {
 type promoteAppInput struct {
 	Name       string `json:"name" jsonschema:"the source app's name"`
 	To         string `json:"to" jsonschema:"destination environment id"`
-	Target     string `json:"target,omitempty" jsonschema:"target app when the destination environment has several; omit to auto-pick the only one"`
+	Target     string `json:"target,omitempty" jsonschema:"target app; omit when only one fits"`
 	Confirm    bool   `json:"confirm,omitempty" jsonschema:"true to confirm a protected environment, else 409"`
-	IncludeEnv bool   `json:"include_env,omitempty" jsonschema:"also apply added and removed plain env keys; values never overwrite the target"`
-	Force      bool   `json:"force,omitempty" jsonschema:"promote even if the source is unhealthy or its last deploy failed"`
+	IncludeEnv bool   `json:"include_env,omitempty" jsonschema:"also sync added and removed plain env keys"`
+	Force      bool   `json:"force,omitempty" jsonschema:"promote despite an unhealthy source"`
 }

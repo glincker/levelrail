@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -132,6 +133,7 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 
 	runCtx := backup.WithAppStopper(rt.volumeRestoreContext(r.Context()), rt.stopAppForRestore)
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleTriggerRestore's own goroutine gives
+		defer safego.RecoverThen("volume restore", func() { rt.failRestoreRun(historyID) })
 		if err := rt.serviceVolumeRestoreRunner.RunVolumeRestore(runCtx, historyID, serviceName, volumeName, dockerVolumeName, req.BackupID); err != nil {
 			rt.logger.Error("api: volume restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("service", serviceName), slog.String("volume", volumeName))
 		}

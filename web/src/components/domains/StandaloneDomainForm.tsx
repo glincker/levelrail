@@ -101,6 +101,10 @@ export function StandaloneDomainForm({
           {t('standalone.domain')}
         </FieldLabel>
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="url"
           id="standalone-domain"
           className="font-mono"
           value={domain}

@@ -96,5 +96,6 @@
   "skeleton": {
     "title": "Services",
     "deploy": "Déployer plusieurs services"
-  }
+  },
+  "replicasInvalid": "Saisissez un nombre entier supérieur ou égal à 1."
 }

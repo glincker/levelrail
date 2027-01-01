@@ -1108,7 +1108,9 @@
       "confirmTitle": "Restaurar {{name}}?",
       "confirmDescription": "O snapshot é verificado novamente antes de ser preparado e aplicado durante a próxima inicialização, antes de o banco de dados abrir.",
       "consequenceKept": "O arquivo atual do banco de dados é mantido ao lado, não excluído.",
-      "consequenceRestart": "Alterações feitas depois que o snapshot foi tirado não estão nele."
+      "consequenceRestart": "Alterações feitas depois que o snapshot foi tirado não estão nele.",
+      "restartTitle": "Reiniciar e aplicar {{name}}?",
+      "restartBody": "O plano de controle reinicia agora e substitui o banco de dados por este snapshot."
     },
     "guard": {
       "title": "Proteção de reconcile",
@@ -1937,7 +1939,9 @@
         "network_and_browser_changed": "The network and browser changed since this session signed in."
       },
       "showAll": "Mostrar todas as {{total}} sessões",
-      "showFewer": "Mostrar menos"
+      "showFewer": "Mostrar menos",
+      "kept": "Mantido conectado",
+      "until": "Conectado até {{date}}"
     },
     "tokens": {
       "title": "Meus tokens de API",
@@ -3858,7 +3862,12 @@
     "tenantId": "ID do locatário",
     "errVaultName": "Informe um nome de cofre de chaves com 3 a 24 letras, dígitos ou hifens.",
     "errAzureCreds": "Informe o ID do locatário, o ID do cliente e o segredo do cliente (os IDs não podem conter dois-pontos nem espaços).",
-    "azureHint": "As credenciais são somente de escrita. Deixe os três campos vazios para manter as salvas. Formato da referência:"
+    "azureHint": "As credenciais são somente de escrita. Deixe os três campos vazios para manter as salvas. Formato da referência:",
+    "projectId": "ID do projeto",
+    "appId": "ID do aplicativo",
+    "gcpKey": "Chave da conta de serviço (JSON)",
+    "errProjectId": "Informe o ID do projeto.",
+    "errScalewayRegion": "Informe uma região, como fr-par."
   },
   "secretBackend": {
     "warningsTitle": "Avisos de conexão"
@@ -4045,6 +4054,7 @@
     "imported": "Importada. Esta é a sua foto agora.",
     "paste": "Colar",
     "useGravatar": "Usar meu Gravatar",
+    "gravatarNeedsHttps": "O Gravatar precisa de HTTPS. Abra este painel por https para usá-lo.",
     "gravatarShort": "Use a imagem vinculada ao seu e-mail.",
     "gravatarStop": "Desativar Gravatar",
     "gravatarTip": "Como o Gravatar funciona",

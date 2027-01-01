@@ -33,3 +33,15 @@ describe('AddVariableRow paste', () => {
     expect(paste('A=1\nB=2')).toHaveBeenCalledWith('A=1\nB=2')
   })
 })
+
+describe('AddVariableRow phone keyboards', () => {
+  it('leaves the name and value as typed', () => {
+    paste('A_TOKEN=abc')
+    for (const label of ['New variable name', 'New variable value']) {
+      const input = screen.getByLabelText(label)
+      expect(input).toHaveAttribute('autocapitalize', 'off')
+      expect(input).toHaveAttribute('autocorrect', 'off')
+      expect(input).toHaveAttribute('spellcheck', 'false')
+    }
+  })
+})

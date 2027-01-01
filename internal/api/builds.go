@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -799,19 +800,24 @@ func specProbeFromStore(p store.ServiceProbe) spec.Probe {
 	return out
 }
 
-// hasRunningDeployAttempt reports whether name already has a deploy
-// attempt in flight. A history read failure counts as "none running" so a
-// broken history table never blocks deploys.
+// hasRunningDeployAttempt gates a new deploy of name. A failed read counts as
+// running, so two deploys never overlap; use runningDeployAttempt to show the state.
 func (rt *Router) hasRunningDeployAttempt(ctx context.Context, name string) bool {
+	running, err := rt.runningDeployAttempt(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: running deploy check failed", slog.String("error", err.Error()), slog.String("name", name))
+		return true
+	}
+	return running
+}
+
+// runningDeployAttempt reports whether name has a deploy attempt in flight.
+func (rt *Router) runningDeployAttempt(ctx context.Context, name string) (bool, error) {
 	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
 	if err != nil {
-		rt.logger.Error("api: trigger build: list deploy attempts failed", slog.String("error", err.Error()), slog.String("name", name))
-		return false
+		return false, fmt.Errorf("list deploy attempts: %w", err)
 	}
-	for _, a := range attempts {
-		if a.Status == store.DeployAttemptStatusRunning {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(attempts, func(a store.DeployAttempt) bool {
+		return a.Status == store.DeployAttemptStatusRunning
+	}), nil
 }

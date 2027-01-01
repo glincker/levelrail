@@ -36,7 +36,7 @@ type dashboardList struct {
 func registerDashboardTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_dashboards",
-		Description: "List the custom dashboards visible to the caller (their own plus shared ones), default dashboards first.",
+		Description: "Custom dashboards visible to you, default ones first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listDashboardsInput) (*mcp.CallToolResult, dashboardList, error) {
 		rows, err := client.ListDashboards(ctx, in.Project)
 		if err != nil {
@@ -51,7 +51,7 @@ func registerDashboardTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_dashboard",
-		Description: "Get one custom dashboard with its widget document (which apps, databases and nodes each widget reads from).",
+		Description: "One custom dashboard with its widgets and their sources.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getDashboardInput) (*mcp.CallToolResult, dashboardDetail, error) {
 		d, err := client.GetDashboard(ctx, in.ID)
 		if err != nil {

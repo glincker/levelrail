@@ -259,11 +259,12 @@ func writeDisruption(w http.ResponseWriter, err error) bool {
 }
 
 // refuseDrainBudget writes 409 when draining the node would stop an app
-// below its min_available, and reports whether it did.
+// below its min_available (500 if its apps cannot be listed), and reports whether it wrote.
 func (rt *Router) refuseDrainBudget(w http.ResponseWriter, r *http.Request) bool {
 	services, err := rt.apps.ListDesiredServicesByNode(r.Context(), r.PathValue("id"))
 	if err != nil {
-		return false
+		rt.internalError(w, "api: drain node: list apps failed", err, slog.String("node_id", r.PathValue("id")))
+		return true
 	}
 	for _, svc := range services {
 		if svc.Suspended {

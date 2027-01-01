@@ -73,7 +73,10 @@ function databasePollMs(
 // Fetches every database from the control plane API. GET
 // /api/v1/databases (internal/api/databases.go's handleListDatabases)
 // returns databaseListResource, databaseResource plus a batched status
-// summary, no cursor, matching fetchApps's own reasoning.
+// summary. The filters and counts on screen need every row, so pages are
+// joined here.
+const DATABASE_PAGE_MAX = 500
+
 export async function fetchDatabases(
   environment = '',
   project = '',
@@ -82,12 +85,19 @@ export async function fetchDatabases(
   const qs = new URLSearchParams()
   if (environment) qs.set('environment', environment)
   if (project) qs.set('project', project)
-  return (
-    (await apiRequest<DatabaseListEntry[] | null>(
-      qs.size ? `/api/v1/databases?${qs.toString()}` : '/api/v1/databases',
-      { fallbackMessage: 'fetch databases failed', signal },
-    )) ?? []
-  )
+  const all: DatabaseListEntry[] = []
+  // The server returns at most one page, so a full one means more may follow.
+  for (;;) {
+    const page =
+      (await apiRequest<DatabaseListEntry[] | null>(
+        qs.size ? `/api/v1/databases?${qs.toString()}` : '/api/v1/databases',
+        { fallbackMessage: 'fetch databases failed', signal },
+      )) ?? []
+    all.push(...page)
+    if (page.length !== DATABASE_PAGE_MAX) return all
+    qs.set('limit', String(DATABASE_PAGE_MAX))
+    qs.set('offset', String(all.length))
+  }
 }
 
 // Shared options object between the route loader's

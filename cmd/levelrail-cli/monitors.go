@@ -285,6 +285,10 @@ func monitorsTestCommand() apiCmd {
 	var kind string
 	var flags *flag.FlagSet
 	return apiCmd{label: "monitors test", usage: monitorsUsage, optional: 1,
+		failed: func(data any) bool {
+			res, ok := data.(apiclient.MonitorTest)
+			return ok && !res.OK
+		},
 		setup: func(fs *flag.FlagSet) {
 			flags = fs
 			f.bind(fs)

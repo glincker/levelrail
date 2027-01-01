@@ -54,7 +54,7 @@ func printDNSQueries(w io.Writer, r apiclient.DNSQueriesResult) {
 	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "TIME\tAPP\tNAME\tTYPE\tRCODE\tANSWERS\tREASON\tLATENCY")
 	for _, q := range r.Queries {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%dus\n", q.Time.Format("15:04:05"), dashIfEmpty(q.App), q.QName, q.QType, q.RCode, q.Answers, q.Reason, q.LatencyMicros)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%dus\n", q.Time.Format("15:04:05"), orDash(q.App), q.QName, q.QType, q.RCode, q.Answers, q.Reason, q.LatencyMicros)
 	}
 	_ = tw.Flush()
 }

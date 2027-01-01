@@ -315,7 +315,14 @@
     "cleared": "Cleared",
     "lasted": "Lasted {{time}}",
     "silencedBy": "Silenced by {{who}}",
-    "sendFailed": "Message not delivered: {{error}}"
+    "sendFailed": "Message not delivered: {{error}}",
+    "loadMore": "Load more",
+    "csv": {
+      "title": "Title",
+      "opened": "Opened",
+      "cleared": "Cleared",
+      "silencedBy": "Silenced by"
+    }
   },
   "delivery": {
     "title": "Server warnings",

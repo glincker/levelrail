@@ -2,6 +2,8 @@ package compose
 
 import (
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/spec"
@@ -40,11 +42,20 @@ type Notice struct {
 //   - depends_on: (NoticeLevelNote): parses into DependsOn and IS
 //     enforced as start order; condition: service_healthy additionally
 //     waits for the dependency's readiness condition.
+//   - ports: (NoticeLevelWarning): tcp ports neither routed nor published.
 func (f *File) Notices() []Notice {
 	var notices []Notice
 	for _, name := range sortedServiceNames(f) {
 		svc := f.Services[name]
-		if n, ok := restartNotice(name, svc.Restart); ok {
+		// Notices can run before ResolveMagicVars, so restart is expanded here too.
+		restart, err := interpolateValue(svc.Restart, f.InterpVars, func(string) {})
+		if err != nil {
+			restart = svc.Restart
+		}
+		if n, ok := restartNotice(name, unescapeDollar(restart)); ok {
+			notices = append(notices, n)
+		}
+		if n, ok := droppedPortsNotice(name, svc); ok {
 			notices = append(notices, n)
 		}
 		if keys := appliedRuntimeKeys(svc); len(keys) > 0 {
@@ -99,6 +110,33 @@ func (f *File) declaresDependsOn() bool {
 		}
 	}
 	return false
+}
+
+// droppedPortsNotice names the tcp ports that are neither routed nor published.
+func droppedPortsNotice(service string, svc Service) (Notice, bool) {
+	// Ports chosen by the user are not dropped silently.
+	if svc.chosen != nil {
+		return Notice{}, false
+	}
+	plan, err := servicePorts(svc)
+	if err != nil {
+		return Notice{}, false
+	}
+	var dropped []string
+	for _, p := range svc.Ports {
+		port := strconv.Itoa(p.ContainerPort)
+		if p.Protocol == spec.PortProtocolUDP || p.ContainerPort == plan.main ||
+			slices.Contains(svc.PublishedTCP, p.ContainerPort) || slices.Contains(dropped, port) {
+			continue
+		}
+		dropped = append(dropped, port)
+	}
+	if len(dropped) == 0 {
+		return Notice{}, false
+	}
+	return Notice{Level: NoticeLevelWarning, Service: service, Message: fmt.Sprintf(
+		"ports: only %d is routed, tcp %s is not published; list it under x-levelrail-published-ports to publish it",
+		plan.main, strings.Join(dropped, ", "))}, true
 }
 
 // restartNotice explains what an explicit restart: value does here. always and

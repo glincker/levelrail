@@ -1,5 +1,6 @@
 import type { Levelrail } from "./client.ts";
 import { readDefaults } from "./defaults.ts";
+import { LevelrailApiError, LevelrailNetworkError } from "./errors.ts";
 import type { RequestOptions } from "./types.ts";
 
 export interface DeployFailure {
@@ -60,12 +61,20 @@ export class DeployTimeoutError extends Error {
   readonly app: string;
   readonly deploy: Deploy | undefined;
 
-  constructor(app: string, deploy: Deploy | undefined, timeoutMs: number) {
-    super(`deploy of "${app}" still unfinished after ${timeoutMs}ms`);
+  constructor(app: string, deploy: Deploy | undefined, timeoutMs: number, lastError?: unknown) {
+    super(`deploy of "${app}" still unfinished after ${timeoutMs}ms`, { cause: lastError });
     this.name = "DeployTimeoutError";
     this.app = app;
     this.deploy = deploy;
   }
+}
+
+/** How long a follow rides out failed reads in a row. */
+const followErrorGraceMs = 120_000;
+
+function isTransient(err: unknown): boolean {
+  if (err instanceof LevelrailApiError) return [429, 502, 503, 504].includes(err.status);
+  return err instanceof LevelrailNetworkError || (err instanceof Error && err.name === "TimeoutError");
 }
 
 const isDone = (d: Deploy): boolean => Boolean(d.outcome) && d.outcome !== "in_progress";
@@ -96,21 +105,26 @@ export async function waitForDeploy(client: Levelrail, app: string, deployId = "
   const deadline = AbortSignal.timeout(timeoutMs);
   const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
   let last: Deploy | undefined;
+  let readError: unknown;
   while (!signal.aborted) {
+    let delayMs = intervalMs;
     try {
       last = await getDeploy(client, app, last?.id ?? deployId, { signal });
+      readError = undefined;
+      if (isDone(last)) {
+        if (last.outcome !== "healthy") throw new DeployError(app, last);
+        return last;
+      }
     } catch (err) {
       if (signal.aborted) break;
-      throw err;
+      if (!isTransient(err)) throw err;
+      readError = err;
+      if (err instanceof LevelrailApiError) delayMs = Math.max(delayMs, err.retryAfterMs ?? 0);
     }
-    if (isDone(last)) {
-      if (last.outcome !== "healthy") throw new DeployError(app, last);
-      return last;
-    }
-    await pause(intervalMs, signal);
+    await pause(delayMs, signal);
   }
   options.signal?.throwIfAborted();
-  throw new DeployTimeoutError(app, last, timeoutMs);
+  throw new DeployTimeoutError(app, last, timeoutMs, readError);
 }
 
 /** Yields log lines until the deploy is finished and its log is quiet; the server keeps the stream open. */
@@ -125,14 +139,21 @@ export async function* followDeployLog(client: Levelrail, app: string, deployId 
   let failure: unknown;
   const watch = async () => {
     let done = isDone(first);
+    let failingSince: number | undefined;
     while (!signal.aborted) {
       await pause(done ? Math.max(1, lastLine + quietMs - Date.now()) : intervalMs, signal);
       if (signal.aborted) return;
       if (done) {
         if (Date.now() - lastLine >= quietMs) stop.abort();
-      } else if (isDone(await getDeploy(client, app, first.id, { signal }))) {
-        done = true;
-        lastLine = Date.now();
+        continue;
+      }
+      try {
+        done = isDone(await getDeploy(client, app, first.id, { signal }));
+        failingSince = undefined;
+        if (done) lastLine = Date.now();
+      } catch (err) {
+        failingSince ??= Date.now();
+        if (!isTransient(err) || Date.now() - failingSince > followErrorGraceMs) throw err;
       }
     }
   };

@@ -9,6 +9,7 @@ import {
   type LogExportFormat,
 } from '../../queries/logSearchAll'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { downloadBlob } from '../../lib/download'
 
 // The dialog loads only when the action is used.
 const LogDialog = lazy(() =>
@@ -18,17 +19,6 @@ const LogDialog = lazy(() =>
 )
 
 const FORMATS: LogExportFormat[] = ['csv', 'ndjson', 'text']
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
-}
 
 /** Export and alert actions for the search that produced the shown results. */
 export function SearchResultActions({
@@ -57,7 +47,7 @@ export function SearchResultActions({
       { params, format },
       {
         onSuccess: (file) => {
-          saveBlob(file.blob, file.filename)
+          downloadBlob(file.filename, file.blob)
           if (file.truncated) {
             toast.add({ title: t('exportTruncated'), type: 'info' })
           }

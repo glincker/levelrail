@@ -714,6 +714,7 @@
     "containerPlaceholder": "Choisissez un conteneur en cours d'exécution",
     "containerPort": "Port du conteneur",
     "noContainers": "Aucun conteneur en cours d'exécution trouvé.",
+    "candidatesFailed": "Impossible de charger les conteneurs, les applications et les ports.",
     "preview": "Aperçu",
     "previewEmpty": "Choisissez une cible pour voir où va le trafic.",
     "advanced": "Options avancées",
@@ -1295,6 +1296,8 @@
     "burstHelp": "Requêtes autorisées en une seule seconde au-delà du débit soutenu ci-dessus. Laissez à 0 pour un plafond strict.",
     "save": "Enregistrer",
     "saving": "Enregistrement...",
+    "turnOffTitle": "Désactiver la protection de {{domain}} ?",
+    "turnOffBody": "Le WAF et la limite de débit ne s’appliqueront plus à ce domaine actif.",
     "turnOff": "Désactiver",
     "removing": "Suppression..."
   },
@@ -1930,6 +1933,8 @@
     "saving": "Enregistrement...",
     "save": "Enregistrer",
     "removing": "Suppression...",
+    "removeTitle": "Supprimer la redirection de {{domain}} ?",
+    "removeBody": "Les visiteurs atteindront de nouveau le conteneur et l’URL cible {{url}} n’est pas conservée.",
     "remove": "Supprimer la redirection"
   },
   "basicAuthUi": {

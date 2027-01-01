@@ -44,7 +44,7 @@ func printSleepHistory(out io.Writer, h apiclient.SleepHistory, now time.Time) {
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "WHEN\tEVENT\tREASON\tDURATION/LATENCY\tDETAIL")
 	for _, e := range h.Events {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", humanAgo(e.At, now), e.Kind, dashIfEmpty(e.Reason), sleepEventMeasure(e), sleepEventDetail(e))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", humanAgo(e.At, now), e.Kind, orDash(e.Reason), sleepEventMeasure(e), sleepEventDetail(e))
 	}
 	_ = tw.Flush()
 	_, _ = fmt.Fprintf(out, "wake time: %s\n", wakeTimingText(h.WakeTiming))
@@ -94,7 +94,7 @@ func printSleepStatusStats(out io.Writer, s apiclient.SleepStats) {
 		_, _ = fmt.Fprintf(out, "slept:   %s\n", humanAgo(*s.LastSleptAt, now))
 	}
 	if s.LastWokeAt != nil {
-		_, _ = fmt.Fprintf(out, "woke:    %s (%s)\n", humanAgo(*s.LastWokeAt, now), dashIfEmpty(s.LastWakeReason))
+		_, _ = fmt.Fprintf(out, "woke:    %s (%s)\n", humanAgo(*s.LastWokeAt, now), orDash(s.LastWakeReason))
 	}
 	_, _ = fmt.Fprintf(out, "wakes:   %d in the last 7 days\n", s.WakeCount7d)
 	_, _ = fmt.Fprintf(out, "sleeps:  %d in the last 7 days (%.1f per day)\n", s.SleepCount7d, s.SleepsPerDay)

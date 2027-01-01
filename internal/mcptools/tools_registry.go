@@ -11,7 +11,7 @@ import (
 func registerRegistryCredentialTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_registry_credentials",
-		Description: "List private registry credentials: host, username, expiry_status (healthy, expiring_soon, expired). No password.",
+		Description: "Registry credentials: host, username, expiry_status (healthy, expiring_soon, expired). No password.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.RegistryCredentialResource, error) {
 		creds, err := client.ListRegistryCredentials(ctx)
 		if err != nil {
@@ -33,7 +33,7 @@ func registerRegistryCredentialTools(server *mcp.Server, client *apiclient.Clien
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_registry_credential_tags",
-		Description: "List every tag pushed for one repository in the external registry a stored credential authenticates against.",
+		Description: "Tags of one repository in a registry, using a stored credential.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in registryCredentialTagsInput) (*mcp.CallToolResult, apiclient.RegistryTagsResource, error) {
 		tags, err := client.ListRegistryCredentialTags(ctx, in.ID, in.Repository)
 		if err != nil {

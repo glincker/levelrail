@@ -99,7 +99,9 @@
     "empty": "No hay volúmenes en cuarentena.",
     "ready": "Listo para eliminar",
     "until": "Se puede eliminar el {{date}}",
-    "deleteOff": "La eliminación automática está desactivada"
+    "deleteOff": "La eliminación automática está desactivada",
+    "showAll": "Mostrar todo ({{n}})",
+    "showFewer": "Mostrar menos"
   },
   "policy": {
     "title": "Política",

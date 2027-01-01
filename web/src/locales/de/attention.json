@@ -315,7 +315,14 @@
     "cleared": "Behoben",
     "lasted": "Dauer {{time}}",
     "silencedBy": "Stummgeschaltet von {{who}}",
-    "sendFailed": "Nachricht nicht zugestellt: {{error}}"
+    "sendFailed": "Nachricht nicht zugestellt: {{error}}",
+    "loadMore": "Mehr laden",
+    "csv": {
+      "title": "Titel",
+      "opened": "Geöffnet",
+      "cleared": "Behoben",
+      "silencedBy": "Stummgeschaltet von"
+    }
   },
   "delivery": {
     "title": "Serverwarnungen",

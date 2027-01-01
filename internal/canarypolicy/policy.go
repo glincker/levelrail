@@ -5,11 +5,14 @@ package canarypolicy
 import (
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Env vars that tune the defaults a per-app policy or start request can override.
@@ -91,10 +94,10 @@ func DefaultPolicy(getenv func(string) string) Policy {
 	if d, err := time.ParseDuration(strings.TrimSpace(getenv(EnvInterval))); err == nil && d >= time.Second {
 		p.Interval = d
 	}
-	if f, ok := envFloat(getenv, EnvMaxErrorRate); ok && f > 0 && f <= 1 {
+	if f := envFloat(getenv, EnvMaxErrorRate); f > 0 && f <= 1 {
 		p.MaxErrorRate = f
 	}
-	if f, ok := envFloat(getenv, EnvMaxP95Ratio); ok && f > 1 {
+	if f := envFloat(getenv, EnvMaxP95Ratio); f > 1 {
 		p.MaxP95Ratio = f
 	}
 	return p
@@ -110,7 +113,7 @@ func DefaultLimits(getenv func(string) string) Limits {
 	if n, err := strconv.ParseUint(strings.TrimSpace(getenv(EnvMinRequests)), 10, 64); err == nil && n > 0 {
 		l.MinRequests = n
 	}
-	if f, ok := envFloat(getenv, EnvP95FloorMS); ok && f >= 0 {
+	if f := envFloat(getenv, EnvP95FloorMS); f >= 0 {
 		l.P95FloorMS = f
 	}
 	if d, err := time.ParseDuration(strings.TrimSpace(getenv(EnvTick))); err == nil && d >= time.Second {
@@ -148,13 +151,9 @@ func OSEnv(k string) string {
 	return os.Getenv(k)
 }
 
-func envFloat(getenv func(string) string, key string) (float64, bool) {
-	v := strings.TrimSpace(getenv(key))
-	if v == "" {
-		return 0, false
-	}
-	f, err := strconv.ParseFloat(v, 64)
-	return f, err == nil
+// envFloat yields NaN, which fails every bound check, when unset or invalid.
+func envFloat(getenv func(string) string, key string) float64 {
+	return envnum.Float(strings.TrimSpace(getenv(key)), math.NaN())
 }
 
 // ParseStages parses "10,25,50,100"; an empty string yields no stages.

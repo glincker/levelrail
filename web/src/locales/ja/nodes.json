@@ -417,7 +417,8 @@
     "actions": "{{name}}の操作",
     "healthLabel": "{{name}} の状態: {{status}}",
     "healthPressure": "高負荷",
-    "worker": "ワーカー"
+    "worker": "ワーカー",
+    "copyAddress": "{{name}} のアドレスをコピー"
   },
   "cordon": {
     "trigger": "隔離",
@@ -446,7 +447,9 @@
     "blockedTitle": "\"{{name}}\" ではまだワークロードが実行中です",
     "blockedDescription": "先にサーバーをドレインしてください。次のアプリとデータベースが配置されています。",
     "blockedList": "このサーバー上のワークロード",
-    "drainFirst": "先にドレイン"
+    "drainFirst": "先にドレイン",
+    "forceWarning": "このノードには分散配置のクリーンアップが残っています。強制するとその記録が破棄され、ノードにコンテナが残る可能性があります。",
+    "forceConfirm": "強制削除"
   },
   "sshVerify": {
     "verifyButton": "サーバーを検証",
@@ -1135,7 +1138,8 @@
         "draining": "ドレイン中",
         "offline": "オフライン"
       }
-    }
+    },
+    "recentFailed_other": "最近の失敗 {{count}} 件"
   },
   "installAgent": {
     "title": "別のマシンでビルドとアプリを実行する",
@@ -1448,7 +1452,8 @@
       },
       "script": "初回起動スクリプト",
       "scriptNone": "なし",
-      "scriptHint": "保存済みのブートストラップスクリプトを新しいサーバーで一度実行します。"
+      "scriptHint": "保存済みのブートストラップスクリプトを新しいサーバーで一度実行します。",
+      "scriptError": "保存済みスクリプトを読み込めませんでした"
     },
     "ssh": {
       "title": "SSH で接続中",
@@ -1609,5 +1614,11 @@
         "several": "Host ブロックが複数あります。1 つだけ貼り付けてください。"
       }
     }
+  },
+  "offlineHelp": {
+    "title": "このノードはオフラインです",
+    "lastSeen": "最終確認: {{time}}。",
+    "lastSeenUnknown": "最終確認時刻の記録はありません。",
+    "body": "サーバーが起動していてこのコントロールプレーンに接続できることを確認してから、エージェントのログを読んでください。エージェントの ID が失われた場合は、新しい参加コマンドを取得してください。"
   }
 }

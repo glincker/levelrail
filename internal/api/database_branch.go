@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbbranch"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -108,6 +109,7 @@ func (rt *Router) handleBranchDatabase(w http.ResponseWriter, r *http.Request) {
 	if projectID == "" {
 		projectID = sourceDB.ProjectID
 	}
+	defer lockAppName(req.Name)()
 	if !rt.createDesiredDatabase(w, r, databaseResource{Name: req.Name, Engine: sourceDB.Engine, Version: sourceDB.Version, ProjectID: projectID, Resources: copyResources(sourceDB.Resources)}) {
 		return
 	}
@@ -126,6 +128,11 @@ func (rt *Router) handleBranchDatabase(w http.ResponseWriter, r *http.Request) {
 
 func (rt *Router) runBranchRestore(run func(ctx context.Context) error, historyID, source, name string) {
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled when the handler returns, which would abort the restore at once
+		defer safego.RecoverThen("database branch restore", func() {
+			rt.failCloneRestoreRun(historyID)
+			rt.failPITRRestoreRun(source, historyID)
+			rt.failBranchRow(name)
+		})
 		err := run(context.Background())
 		if err != nil {
 			rt.logger.Error("api: database branch run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("source_database", source), slog.String("new_database", name))

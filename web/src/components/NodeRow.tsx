@@ -32,11 +32,26 @@ import { CopyAsCommand } from './CopyAsCommand'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { CopyButton } from '@/components/ui/copy-button'
 
 // Same anatomy as DATABASE_LIST_GRID: icon, name with status beneath, lg-only
 // columns, trailing kebab. Shared by the sticky header and every row.
 export const NODE_LIST_GRID =
   'grid grid-cols-[2rem_minmax(0,1fr)_2rem] lg:grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_4.5rem_minmax(0,0.9fr)_minmax(0,0.8fr)_2rem] items-center gap-3'
+
+// Sits above the row link overlay so copying never opens the server.
+function AddressCopy({ node }: { node: NodeResource }) {
+  const { t } = useTranslation('nodes')
+  if (!node.address) return null
+  return (
+    <CopyButton
+      value={node.address}
+      variant="ghost"
+      className="relative z-10 shrink-0"
+      aria-label={t('row.copyAddress', { name: node.name })}
+    />
+  )
+}
 
 // Connectivity and cordon are independent axes: nothing writes status
 // "cordoned", schedulable carries that state, so the row shows both.
@@ -116,19 +131,25 @@ export function NodeRow({
           ) : null}
           <NodeNeverConnectedBadge node={node} />
           <NodeCertBadge cert={node.cert} showOk={false} />
-          <TruncatedText
-            as="span"
-            text={node.address ?? ''}
-            className="min-w-0 font-mono text-xs text-muted-foreground lg:hidden"
-          />
+          <span className="flex min-w-0 items-center gap-1 lg:hidden">
+            <TruncatedText
+              as="span"
+              text={node.address ?? ''}
+              className="min-w-0 font-mono text-xs text-muted-foreground"
+            />
+            <AddressCopy node={node} />
+          </span>
         </span>
       </span>
 
-      <TruncatedText
-        as="span"
-        text={node.address ?? t('list.addressNotSet')}
-        className="hidden min-w-0 font-mono text-xs text-muted-foreground lg:block"
-      />
+      <span className="hidden min-w-0 items-center gap-1 lg:flex">
+        <TruncatedText
+          as="span"
+          text={node.address ?? t('list.addressNotSet')}
+          className="min-w-0 font-mono text-xs text-muted-foreground"
+        />
+        <AddressCopy node={node} />
+      </span>
 
       <span className="hidden min-w-0 lg:grid lg:gap-2">
         <NodeCPUCell usage={usage} />

@@ -19,6 +19,7 @@ type instanceSessionPolicyResource struct {
 	MaxLifetime  string `json:"max_lifetime"`
 	IdleTimeout  string `json:"idle_timeout"` // empty means no idle limit
 	RememberDays int    `json:"remember_days"`
+	RememberIdle string `json:"remember_idle"` // empty means no idle limit
 	MaxSessions  int    `json:"max_concurrent_sessions"`
 	ExpiryNotice string `json:"expiry_notice"`
 	// Sources says per field whether the value is saved, from the environment or the default.
@@ -33,6 +34,7 @@ type instanceSessionPolicyRequest struct {
 	MaxLifetime  *string `json:"max_lifetime"`
 	IdleTimeout  *string `json:"idle_timeout"`
 	RememberDays *int    `json:"remember_days"`
+	RememberIdle *string `json:"remember_idle"`
 	MaxSessions  *int    `json:"max_concurrent_sessions"`
 	ExpiryNotice *string `json:"expiry_notice"`
 	Confirm      bool    `json:"confirm"`
@@ -66,10 +68,11 @@ func (rt *Router) instanceSessionPolicy(r *http.Request) (instanceSessionPolicyR
 		return instanceSessionPolicyResource{}, err
 	}
 	out := instanceSessionPolicyResource{MaxLifetime: lim.Lifetime.String(), IdleTimeout: formatPolicyDuration(lim.Idle),
-		RememberDays: lim.RememberDays, MaxSessions: lim.MaxPerUser, ExpiryNotice: lim.Notice.String(), Sources: map[string]string{
+		RememberDays: lim.RememberDays, RememberIdle: formatPolicyDuration(lim.RememberIdle), MaxSessions: lim.MaxPerUser, ExpiryNotice: lim.Notice.String(), Sources: map[string]string{
 			"max_lifetime":            rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsMaxLifetime),
 			"idle_timeout":            rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsIdleTimeout),
 			"remember_days":           rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsRememberDays),
+			"remember_idle":           rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsRememberIdle),
 			"max_concurrent_sessions": rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsMaxPerUser),
 			"expiry_notice":           rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsExpiryNotice),
 		}}
@@ -113,6 +116,13 @@ func (q instanceSessionPolicyRequest) writes() []settingWrite {
 	if q.RememberDays != nil {
 		out = append(out, settingWrite{runtimesettings.KeySessionsRememberDays, jsonOf(*q.RememberDays)})
 	}
+	if q.RememberIdle != nil {
+		v := strings.TrimSpace(*q.RememberIdle)
+		if v == "" || v == "0" {
+			v = runtimesettings.SessionLimitCeiling.String()
+		}
+		out = append(out, settingWrite{runtimesettings.KeySessionsRememberIdle, jsonOf(v)})
+	}
 	if q.MaxSessions != nil {
 		out = append(out, settingWrite{runtimesettings.KeySessionsMaxPerUser, jsonOf(*q.MaxSessions)})
 	}
@@ -130,8 +140,25 @@ func (q instanceSessionPolicyRequest) apply(l instanceSessionLimits) instanceSes
 	if q.RememberDays != nil {
 		l.RememberDays = *q.RememberDays
 	}
+	if q.IdleTimeout != nil {
+		l.Idle = requestedIdle(*q.IdleTimeout)
+	}
+	if q.RememberIdle != nil {
+		l.RememberIdle = requestedIdle(*q.RememberIdle)
+	}
 	return l
 }
+
+// requestedIdle reads a validated idle timeout from a request, 0 meaning no limit.
+func requestedIdle(v string) time.Duration {
+	d, _ := time.ParseDuration(strings.TrimSpace(v))
+	if d >= runtimesettings.SessionLimitCeiling {
+		return 0
+	}
+	return d
+}
+
+func tighterIdle(cur, next time.Duration) bool { return next > 0 && (cur == 0 || next < cur) }
 
 // handlePutInstanceSessionPolicy saves the instance-wide session limits. Every field is
 // checked before the first write, and a change that weakens a limit or ends sessions needs confirm.
@@ -161,7 +188,12 @@ func (rt *Router) handlePutInstanceSessionPolicy(w http.ResponseWriter, r *http.
 		weakens = weakens || rt.runtimeSettings.WeakensTo(ctx, c.key, c.raw)
 	}
 	next := req.apply(cur)
-	if next.RememberDays > 0 && !next.remembers() {
+	chosen := req.RememberDays != nil || !rt.rememberDaysUnchosen(ctx)
+	// Saving a lifetime or idle limit turns an unchosen remember_days off.
+	if !chosen && (req.MaxLifetime != nil || req.IdleTimeout != nil) {
+		next.RememberDays = 0
+	}
+	if chosen && next.RememberDays > 0 && !next.remembers() {
 		writeError(w, http.StatusBadRequest, "remember_days must be longer than max_lifetime, or 0 to turn it off")
 		return
 	}
@@ -200,11 +232,15 @@ func (rt *Router) sessionLimitConflict(r *http.Request, cur, next instanceSessio
 	if weakens {
 		out.Reasons = append(out.Reasons, limitReasonWeakens)
 	}
-	if next.lifetime(false) >= cur.lifetime(false) && next.lifetime(true) >= cur.lifetime(true) {
+	normal, kept := next.policy(false), next.policy(true)
+	if normal.MaxLifetime >= cur.lifetime(false) && kept.MaxLifetime >= cur.lifetime(true) &&
+		!tighterIdle(cur.policy(false).IdleTimeout, normal.IdleTimeout) && !tighterIdle(cur.policy(true).IdleTimeout, kept.IdleTimeout) {
 		return out, nil
 	}
 	ctx, now := r.Context(), time.Now()
-	n, err := rt.accessPolicy.CountSessionsOlderThan(ctx, now, next.lifetime(false), next.lifetime(true))
+	n, err := rt.accessPolicy.CountSessionsPastLimits(ctx, now,
+		store.SessionCutoffs{Lifetime: normal.MaxLifetime, Idle: normal.IdleTimeout},
+		store.SessionCutoffs{Lifetime: kept.MaxLifetime, Idle: kept.IdleTimeout})
 	if err != nil {
 		return out, err
 	}
@@ -220,7 +256,8 @@ func (rt *Router) sessionLimitConflict(r *http.Request, cur, next instanceSessio
 		if err != nil {
 			return out, err
 		}
-		rules := accesspolicy.Rules{MaxLifetime: next.lifetime(act.Remembered)}
+		own := next.policy(act.Remembered)
+		rules := accesspolicy.Rules{MaxLifetime: own.MaxLifetime, IdleTimeout: own.IdleTimeout}
 		if rules.SessionAge(now, act.CreatedAt, act.LastSeenAt, act.Seen) != accesspolicy.Allowed {
 			out.Reasons = append(out.Reasons, limitReasonEndsOwn)
 		}

@@ -42,3 +42,7 @@ export type SettingsCardKey =
   | 'identity'
   | 'devices'
   | 'ciTemplates'
+  | 'processUser'
+  | 'dnsNames'
+  | 'publishedPorts'
+  | 'startCommand'

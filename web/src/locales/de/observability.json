@@ -118,7 +118,9 @@
     "source": "Ausgelöst von",
     "duration": "Dauer",
     "error": "Fehler",
-    "openLogs": "Deploy-Logs öffnen"
+    "openLogs": "Deploy-Logs öffnen",
+    "copyImage": "Image kopieren",
+    "copyCommit": "Commit-SHA kopieren"
   },
   "dashboard": {
     "title": "Metriken",
@@ -628,7 +630,8 @@
     "tooltip": "Notiz: {{text}} ({{author}}, {{time}})",
     "byline": "{{author}}, {{time}}",
     "delete": "Löschen",
-    "deleteNote": "Notiz löschen: {{text}}"
+    "deleteNote": "Notiz löschen: {{text}}",
+    "deleted": "Notiz gelöscht"
   },
   "levelChips": {
     "filter": "Nach Log-Level filtern",

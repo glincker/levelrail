@@ -56,7 +56,10 @@
     "title": "Ou mova algo que você já tem",
     "move": "Mover para cá",
     "moveLabel": "Mover {{name}} para cá",
-    "kind": { "app": "App", "database": "Banco de dados" }
+    "kind": {
+      "app": "App",
+      "database": "Banco de dados"
+    }
   },
   "deleteImpact": {
     "description": "Apps e bancos de dados continuam rodando sem projeto. As configurações abaixo são removidas com o projeto. Não é possível desfazer por aqui.",

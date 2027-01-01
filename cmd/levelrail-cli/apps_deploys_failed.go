@@ -42,7 +42,7 @@ func runAppsDeploysFailed(prog string, args []string, stdout, stderr io.Writer, 
 	}
 	if !retry.retry {
 		return writeResult(stdout, stderr, of, failed, func() {
-			printFailedDeploysTable(stdout, failed)
+			printFailedDeploysTable(stdout, prog, failed)
 			if hint := retryHint(prog, failed); hint != "" {
 				_, _ = fmt.Fprintln(stdout, hint)
 			}
@@ -59,7 +59,10 @@ func runAppsDeploysFailed(prog string, args []string, stdout, stderr io.Writer, 
 	return redeployExitCode(results)
 }
 
-func printFailedDeploysTable(out io.Writer, failed []failedDeployResource) {
+// maxFailedNextLines keeps the hints under the table shorter than the table.
+const maxFailedNextLines = 5
+
+func printFailedDeploysTable(out io.Writer, prog string, failed []failedDeployResource) {
 	if len(failed) == 0 {
 		_, _ = fmt.Fprintln(out, "no failed deploys")
 		return
@@ -71,9 +74,28 @@ func printFailedDeploysTable(out io.Writer, failed []failedDeployResource) {
 		if f.Failure != nil {
 			cause = f.Failure.Code
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", f.ServiceName, f.ID, dashIfEmpty(cause), f.Image, dashIfEmpty(f.LastGoodImage), f.StartedAt.Format(time.RFC3339), dashIfEmpty(attemptErrorText(f.DeployAttemptResource)))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", f.ServiceName, f.ID, orDash(cause), f.Image, orDash(f.LastGoodImage), f.StartedAt.Format(time.RFC3339), orDash(attemptErrorText(f.DeployAttemptResource)))
 	}
 	_ = tw.Flush()
+	printFailedDeploysNext(out, prog, failed)
+}
+
+func printFailedDeploysNext(out io.Writer, prog string, failed []failedDeployResource) {
+	for i, f := range failed {
+		if i == maxFailedNextLines {
+			_, _ = fmt.Fprintf(out, "%d more failed apps, show each with: %s apps deploys show <name>\n", len(failed)-i, prog)
+			break
+		}
+		printNext(out, nextCommand(prog, "apps", "deploys", "show", f.ServiceName, f.ID))
+	}
+	seen := map[string]bool{}
+	for _, f := range failed {
+		if f.Failure == nil || seen[f.Failure.Code] {
+			continue
+		}
+		seen[f.Failure.Code] = true
+		_, _ = io.WriteString(out, explainHintLine(prog, f.Failure.Code))
+	}
 }
 
 func printRetrySummary(out io.Writer, results []actionResult) {

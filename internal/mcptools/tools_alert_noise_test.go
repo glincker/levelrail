@@ -92,3 +92,20 @@ func TestAlertHistoryAndStatusPageTools(t *testing.T) {
 		t.Errorf("page = %+v", page)
 	}
 }
+
+func TestListStatusPagesTool(t *testing.T) {
+	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/api/v1/status-page/pages" {
+			t.Errorf("unexpected %s %q", r.Method, r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode([]apiclient.StatusSubPage{{ID: "sp_1", Slug: "acme", PasswordProtected: true}})
+	})
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_status_pages", Arguments: map[string]any{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.IsError {
+		t.Fatalf("result = %+v", result.Content)
+	}
+}

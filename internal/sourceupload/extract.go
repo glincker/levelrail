@@ -230,3 +230,6 @@ func sizeCheck(name string, got, want int64) error {
 	}
 	return nil
 }
+
+// CleanEntry returns the cleaned form of an archive entry name, or ErrUnsafeArchive when it could escape its root.
+func CleanEntry(name string) (string, error) { return cleanEntry(name) }

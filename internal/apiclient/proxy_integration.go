@@ -137,12 +137,7 @@ func (c *Client) ApplyProxyIntegration(ctx context.Context) (ProxyIntegration, e
 	return out, err
 }
 
-// VerifyProxyIntegration probes every route, or only domain when set.
-func (c *Client) VerifyProxyIntegration(ctx context.Context, domain string) (ProxyIntegration, error) {
-	return c.VerifyProxyIntegrationOpts(ctx, domain, false)
-}
-
-// VerifyProxyIntegrationOpts is VerifyProxyIntegration; retry first nudges the
+// VerifyProxyIntegrationOpts probes every route, or only domain when set; retry first nudges the
 // proxy into re-attempting domain's certificate request.
 func (c *Client) VerifyProxyIntegrationOpts(ctx context.Context, domain string, retry bool) (ProxyIntegration, error) {
 	path := "/api/v1/system/proxy-integration/verify"

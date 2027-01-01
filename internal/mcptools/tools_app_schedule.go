@@ -28,7 +28,7 @@ func registerAppScheduleTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_schedule_history",
-		Description: "An app's recent scheduled-deploy evaluations, newest first: fired, skipped (freeze) or failed, with reason.",
+		Description: "Recent scheduled-deploy evaluations: fired, skipped (freeze) or failed, with reason.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.AppScheduleHistoryEntry, error) {
 		res, err := client.ListAppScheduleHistory(ctx, in.Name, 0)
 		if err != nil {

@@ -257,6 +257,10 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM released_settings WHERE service_name = ?`, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: clear released settings: %w", name, err)
 	}
+	// Submissions cascade from forms; a crash must not leave them for a new app of this name.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM forms WHERE app_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: clear forms: %w", name, err)
+	}
 	// A soft delete keeps history for a restore; the name stays reserved so no new app inherits it.
 	if !revisionsKept(ctx) {
 		if err := releaseServiceInstance(ctx, tx, name); err != nil {
@@ -324,9 +328,6 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
 	if err := db.DeleteRolloutProgress(ctx, name); err != nil {
-		return fmt.Errorf("store: delete desired service %q: %w", name, err)
-	}
-	if err := db.DeleteAppForms(ctx, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
 	if err := db.DeleteDeployAttemptsForService(ctx, name); err != nil {

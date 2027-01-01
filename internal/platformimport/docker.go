@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // DockerSource maps a `docker inspect` snapshot of every container on a host
@@ -51,12 +53,9 @@ type dockerContainer struct {
 }
 
 var (
-	traefikRuleKey = regexp.MustCompile(`^traefik\.http\.routers\.[^.]+\.rule$`)
-	traefikPortKey = regexp.MustCompile(`^traefik\.http\.services\.[^.]+\.loadbalancer\.server\.port$`)
-	traefikHostRe  = regexp.MustCompile("Host\\(`([^`]+)`\\)")
-	healthURLRe    = regexp.MustCompile(`https?://[^/\s'"]+(/[^\s'"]*)?`)
-	builtImageRe   = regexp.MustCompile(`^[a-z0-9]{20,}$`)
-	commitTagRe    = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	healthURLRe  = regexp.MustCompile(`https?://[^/\s'"]+(/[^\s'"]*)?`)
+	builtImageRe = regexp.MustCompile(`^[a-z0-9]{20,}$`)
+	commitTagRe  = regexp.MustCompile(`^[0-9a-f]{40}$`)
 )
 
 // dockerPlatformEnv are variables every image or runtime injects; they say
@@ -181,27 +180,8 @@ func pickDockerMember(members []dockerContainer) (dockerContainer, int) {
 }
 
 func dockerRouting(c dockerContainer) (domains []string, port int) {
-	seen := map[string]bool{}
-	keys := make([]string, 0, len(c.Config.Labels))
-	for k := range c.Config.Labels {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		v := c.Config.Labels[k]
-		switch {
-		case traefikRuleKey.MatchString(k):
-			for _, m := range traefikHostRe.FindAllStringSubmatch(v, -1) {
-				h := strings.ToLower(m[1])
-				if !seen[h] {
-					seen[h] = true
-					domains = append(domains, h)
-				}
-			}
-		case traefikPortKey.MatchString(k) && port == 0:
-			port = firstPort(v)
-		}
-	}
+	labels := spec.ParseProxyLabels(c.Config.Labels)
+	domains, port = labels.Hosts, labels.Port
 	if port == 0 {
 		low := 0
 		for p := range c.Config.Exposed {

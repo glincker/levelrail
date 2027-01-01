@@ -156,6 +156,12 @@ func printCertResult(out io.Writer, res certResult) {
 		if st.NextSafeAt != nil {
 			_, _ = fmt.Fprintf(out, "next safe time: %s\n", st.NextSafeAt.Format(time.RFC3339))
 		}
+		_, _ = fmt.Fprintf(out, "find the cause with: domains diagnose %s\n", st.Domain)
+		if st.NextSafeAt != nil {
+			_, _ = fmt.Fprintf(out, "after that time, retry with: domains cert %s --wait\n", st.Domain)
+		} else {
+			_, _ = fmt.Fprintf(out, "then retry with: domains cert %s --wait\n", st.Domain)
+		}
 	}
 	if st.AppliesToAll {
 		_, _ = fmt.Fprintln(out, "note:     public certificates are a server setting, so this turned them on for every domain")

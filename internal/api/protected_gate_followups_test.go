@@ -71,6 +71,24 @@ func TestBulkMoveToProjectProtected(t *testing.T) {
 	}
 }
 
+// webAsStack turns the plain app of newProtectedGateRouter into a stack with one member in the same environment.
+func webAsStack(t *testing.T, db *store.DB) {
+	t.Helper()
+	ctx := context.Background()
+	if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveApp(ctx, store.App{ID: "web", Name: "web", CreatedAt: "2026-08-20T00:00:00Z", UpdatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web-old", AppID: "web", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetServiceEnvironment(ctx, "web-old", "env_prod"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestComposeDeployProtectedHeld checks a compose deploy into a protected
 // environment becomes a pending approval instead of a write or a dead end.
 func TestComposeDeployProtectedHeld(t *testing.T) {
@@ -78,6 +96,7 @@ func TestComposeDeployProtectedHeld(t *testing.T) {
 	compose := "services:\n  api:\n    image: levelrail/api:2\n"
 	for _, protected := range []bool{true, false} {
 		rt, db, cookie := newProtectedGateRouter(t, protected)
+		webAsStack(t, db)
 		rt.deploySafety = db
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/compose", compose))
@@ -120,6 +139,7 @@ func TestHeldComposeVariablesSealedAndDropped(t *testing.T) {
 	const value = "held-variable-value"
 	ctx := context.Background()
 	rt, db, cookie := newProtectedGateRouter(t, true)
+	webAsStack(t, db)
 	rt.deploySafety = db
 	payload, _ := json.Marshal(map[string]any{
 		"compose_yaml": "services:\n  api:\n    image: levelrail/api:2\n    environment:\n      TOKEN: \"${TOKEN:?set it}\"\n",
@@ -593,7 +613,7 @@ func TestDeployGatedPushFreezeLookupFailureRollsBackHead(t *testing.T) {
 	if !found {
 		t.Fatal("no failed attempt recorded")
 	}
-	if state := rt.commitDeployState(ctx, "web", next); state != "" {
+	if state, err := rt.commitDeployState(ctx, "web", next); err != nil || state != "" {
 		t.Fatalf("commit state = %q, want none so the poll retries", state)
 	}
 }

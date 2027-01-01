@@ -81,7 +81,11 @@
     "ciDeploy": "CI deploy trust",
     "ciTemplates": "CI pipeline files",
     "healthProbe": "Health probe",
-    "sleep": "Sleep when idle"
+    "sleep": "Sleep when idle",
+    "startCommand": "Start command",
+    "publishedPorts": "Published ports",
+    "dnsNames": "Internal DNS names",
+    "processUser": "Process user"
   },
   "chips": {
     "on": "On",

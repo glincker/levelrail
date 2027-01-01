@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/glincker/levelrail/internal/platformimport/dokployextras"
 	"io"
 	"net"
 	"net/url"
@@ -11,6 +10,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/platformimport/dokployextras"
 
 	"github.com/glincker/levelrail/internal/platformimport"
 )

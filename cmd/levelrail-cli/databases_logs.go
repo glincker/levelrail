@@ -15,7 +15,7 @@ func runDatabasesLogs(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases logs", "print entries as a JSON array to stdout and nothing else", stderr)
 	var since, from, to, query, outFile string
 	var tail int
-	var follow bool
+	var follow, noFollow bool
 	fs.StringVar(&since, "since", "", "how far back to search, e.g. \"1h\", \"30m\" (default: 1h, the server's own default window; mutually exclusive with --from and --follow)")
 	fs.StringVar(&from, "from", "", "RFC3339 start of the search window (overrides --since; mutually exclusive with --follow)")
 	fs.StringVar(&to, "to", "", "RFC3339 end of the search window (default: now; mutually exclusive with --follow)")
@@ -24,6 +24,7 @@ func runDatabasesLogs(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&outFile, "file", "", "download the window as plain text into this new file (created 0600, never overwrites; mutually exclusive with --follow, --tail and --query)")
 	fs.BoolVar(&follow, "follow", false, "stream new log lines live, like \"docker logs -f\"; runs until Ctrl+C, ignores --since/--from/--to/--q/--tail/--query")
 	fs.BoolVar(&follow, "f", false, "shorthand for --follow")
+	fs.BoolVar(&noFollow, "no-follow", false, "print stored entries even on a terminal")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, databasesLogsUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -38,6 +39,15 @@ func runDatabasesLogs(prog string, args []string, stdout, stderr io.Writer, look
 		return exitUsage
 	}
 	name := rest[0]
+
+	// A terminal with no search flags wants the live tail; pipes and --json keep the stored entries.
+	searching := since != "" || from != "" || to != "" || query != "" || tail != 0 || outFile != "" || of.Query != ""
+	if !follow && !noFollow && !searching && !jsonOut && of.Format != outputJSON && stdoutIsTerminal(stdout) {
+		follow = true
+	}
+	if follow && noFollow {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--follow and --no-follow contradict each other"))
+	}
 
 	if follow {
 		if since != "" || from != "" || to != "" || query != "" || tail != 0 || of.Query != "" || outFile != "" {
@@ -116,7 +126,8 @@ func databasesLogsUsage(prog string) string {
   %[1]s databases logs <name> --follow [flags]
 
 Searches a managed database's already-stored log entries (historical
-search). Add --follow (or -f) to stream new lines live instead, the same
+search). On a terminal with no search flags it streams new lines live, the same
+as --follow (or -f); --no-follow keeps the historical search. This is the same
 SSE connection the dashboard's live log viewer uses; it runs until
 Ctrl+C and does not accept --since/--from/--to/--q/--tail/--query. A dropped
 stream is reopened for up to APP_LOG_FOLLOW_RETRY_WINDOW (default 2m, 0 is off).
@@ -132,6 +143,7 @@ Flags:
   --tail int                  only show the last N entries (client-side)
   --file string               download the window as plain text into a new file (0600, never overwrites)
   --follow, -f              stream new log lines live until Ctrl+C, instead of a historical search
+  --no-follow                print stored entries even on a terminal
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

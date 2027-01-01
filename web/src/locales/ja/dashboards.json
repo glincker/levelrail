@@ -124,7 +124,8 @@
     "submit": "ウィジェットを追加",
     "linkTitle": "タイトル",
     "linkTitlePlaceholder": "ランブック",
-    "linkUrl": "アドレス"
+    "linkUrl": "アドレス",
+    "noTargets": "この種類のリソースはまだありません。"
   },
   "template": {
     "label": "スターターダッシュボード",
@@ -190,7 +191,9 @@
       "description": "CPU、メモリ、ディスクの余裕と使用量の多いアプリ。"
     },
     "contents": "{{name}} のウィジェット",
-    "copyView": "この表示のコピー"
+    "copyView": "この表示のコピー",
+    "noApps": "アプリはまだありません。",
+    "goToApps": "アプリ一覧へ"
   },
   "empty": {
     "widgetsTitle": "このダッシュボードは空です",

@@ -427,7 +427,8 @@
     "actions": "Actions pour {{name}}",
     "healthLabel": "État de {{name}} : {{status}}",
     "healthPressure": "Sous charge",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Copier l’adresse de {{name}}"
   },
   "cordon": {
     "trigger": "Cordonner",
@@ -456,7 +457,9 @@
     "blockedTitle": "\"{{name}}\" exécute encore des charges",
     "blockedDescription": "Videz d'abord le serveur. Ces applications et bases de données y sont placées.",
     "blockedList": "Charges sur ce serveur",
-    "drainFirst": "Vider d'abord"
+    "drainFirst": "Vider d'abord",
+    "forceWarning": "Un nettoyage de répartition est encore en attente sur ce nœud. Forcer abandonne ces entrées : des conteneurs peuvent y rester.",
+    "forceConfirm": "Forcer la suppression"
   },
   "sshVerify": {
     "verifyButton": "Vérifier le serveur",
@@ -1167,7 +1170,10 @@
         "draining": "Vidage en cours",
         "offline": "Hors ligne"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} échec récent",
+    "recentFailed_many": "{{count}} échecs récents",
+    "recentFailed_other": "{{count}} échecs récents"
   },
   "installAgent": {
     "title": "Exécuter des builds et des apps sur une autre machine",
@@ -1481,7 +1487,8 @@
       },
       "script": "Script de premier démarrage",
       "scriptNone": "Aucun",
-      "scriptHint": "Un script d’amorçage enregistré, exécuté une fois sur le nouveau serveur."
+      "scriptHint": "Un script d’amorçage enregistré, exécuté une fois sur le nouveau serveur.",
+      "scriptError": "Impossible de charger les scripts enregistrés"
     },
     "ssh": {
       "title": "Connexion en SSH",
@@ -1642,5 +1649,11 @@
         "several": "Il y a plusieurs blocs Host, n'en collez qu'un."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "Ce nœud est hors ligne",
+    "lastSeen": "Vu pour la dernière fois : {{time}}.",
+    "lastSeenUnknown": "Aucune dernière connexion n'est enregistrée.",
+    "body": "Vérifiez que le serveur est allumé et peut joindre ce plan de contrôle, puis lisez le journal de l'agent. Si l'identité de l'agent est perdue, obtenez une nouvelle commande d'adhésion."
   }
 }

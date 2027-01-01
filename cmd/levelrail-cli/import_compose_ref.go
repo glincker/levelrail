@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/spec"
@@ -150,11 +150,7 @@ func printComposeRef(stdout, stderr io.Writer, stack string, files []platformimp
 		for _, ef := range files {
 			out.Files = append(out.Files, composeRefFile{Name: ef.Name, Content: string(ef.Content)})
 		}
-		if err := writeJSONValue(stdout, out); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitNetwork
-		}
-		return exitOK
+		return printJSONOrFail(stdout, stderr, out)
 	}
 	for _, ef := range files {
 		_, _ = fmt.Fprintf(stdout, "# ---- %s ----\n%s\n", ef.Name, ef.Content)
@@ -196,12 +192,8 @@ func validateEmitFiles(files []platformimport.EmitFile) error {
 }
 
 func envInt(lookupEnv func(string) (string, bool), key string, def int) int {
-	if v, ok := lookupEnv(key); ok {
-		if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n > 0 {
-			return n
-		}
-	}
-	return def
+	v, _ := lookupEnv(key)
+	return envnum.IntPos(strings.TrimSpace(v), def)
 }
 
 // scanComposeDir lists compose files under root. Symlinks and oversized files

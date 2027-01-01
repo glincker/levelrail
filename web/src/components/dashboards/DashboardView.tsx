@@ -20,6 +20,7 @@ import { AddWidgetDialog } from './AddWidgetDialog'
 import { DashboardGrid } from './DashboardGrid'
 import { DashboardToolbar, type Placement } from './DashboardToolbar'
 import { WidgetBody } from './WidgetBody'
+import { setVisibleInterval } from '../../lib/pageVisibility'
 
 /** One saved dashboard: range and refresh controls, widget grid and add dialog, with local edits until saved. Edit mode is driven by the tab menu. */
 export function DashboardView({
@@ -50,11 +51,11 @@ export function DashboardView({
 
   useEffect(() => {
     if (refreshSeconds <= 0) return
-    const id = window.setInterval(
+    const stop = setVisibleInterval(
       () => setNow(new Date()),
       refreshSeconds * 1000,
     )
-    return () => window.clearInterval(id)
+    return stop
   }, [refreshSeconds])
 
   const range = useMemo(

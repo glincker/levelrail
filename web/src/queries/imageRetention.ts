@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 // Matches internal/api's imageRetentionResource.
 export interface ImageRetention {
@@ -33,38 +33,25 @@ const key = (app: string) => ['image-retention', app] as const
 const path = (app: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/image-retention`
 
-async function json<T>(res: Response, what: string): Promise<T> {
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function useImageRetention(app: string) {
   return useQuery({
     queryKey: key(app),
     queryFn: async ({ signal }) =>
-      json<ImageRetention>(
-        await fetch(path(app), { signal }),
-        'fetch image retention',
-      ),
+      apiRequest<ImageRetention>(path(app), {
+        signal,
+        fallbackMessage: 'fetch image retention failed',
+      }),
   })
 }
 
 export function usePreviewImageRetention(app: string) {
   return useMutation({
     mutationFn: async (keep: number) =>
-      json<ImageRetentionPreview>(
-        await fetch(`${path(app)}/preview`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ keep }),
-        }),
-        'preview image retention',
-      ),
+      apiRequest<ImageRetentionPreview>(`${path(app)}/preview`, {
+        method: 'POST',
+        body: { keep },
+        fallbackMessage: 'preview image retention failed',
+      }),
   })
 }
 
@@ -72,14 +59,11 @@ export function useSetImageRetention(app: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (keep: number) =>
-      json<ImageRetention>(
-        await fetch(path(app), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ keep }),
-        }),
-        'save image retention',
-      ),
+      apiRequest<ImageRetention>(path(app), {
+        method: 'PUT',
+        body: { keep },
+        fallbackMessage: 'save image retention failed',
+      }),
     onSuccess: (data) => {
       qc.setQueryData(key(app), data)
       void qc.invalidateQueries({ queryKey: ['image-inventory'] })

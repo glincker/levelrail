@@ -76,6 +76,8 @@ type deployApprovalResource struct {
 	ComposePath      string   `json:"compose_path,omitempty"`
 	Profiles         []string `json:"profiles,omitzero"`
 	DeployedProfiles []string `json:"deployed_profiles,omitzero"`
+	// PortChoices are the port answers sent with a held compose deploy.
+	PortChoices []string `json:"port_choices,omitempty"`
 }
 
 func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
@@ -827,8 +829,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 			return deployApprovalDecisionResponse{}, rerr
 		}
 		target := *svc
+		var added, sensitive []string
 		if a.IncludeEnv {
-			if err := applyPromoteEnvSnapshot(&target, a.PromoteEnv); err != nil {
+			if added, sensitive, err = applyPromoteEnvSnapshot(&target, a.PromoteEnv); err != nil {
 				undo()
 				return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: read env snapshot failed: %w", err)
 			}
@@ -837,6 +840,10 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if refusal != "" {
 			undo()
 			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, refusal + "; the approval is still pending, fix the env and approve again"}
+		}
+		if err := rt.protectPromotedEnv(ctx, a.SourceServiceName, target.Name, added, sensitive); err != nil {
+			undo()
+			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: protect promoted env failed: %w", err)
 		}
 		if a.SourceServiceName == "" {
 			// Only the undo of a promotion has no source app.

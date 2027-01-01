@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 
 // Matches systemEndpoint in internal/api/system_endpoints.go.
 export interface SystemEndpoint {
@@ -16,14 +16,10 @@ export function useEndpointsCatalog() {
     queryKey: ['system-endpoints'],
     retry: false,
     queryFn: async (): Promise<SystemEndpoint[]> => {
-      const res = await fetch('/api/v1/system/endpoints')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch endpoints failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { endpoints?: SystemEndpoint[] }
+      const body = await apiRequest<{ endpoints?: SystemEndpoint[] }>(
+        '/api/v1/system/endpoints',
+        { fallbackMessage: 'fetch endpoints failed' },
+      )
       return body.endpoints ?? []
     },
   })

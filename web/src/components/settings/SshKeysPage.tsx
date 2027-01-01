@@ -20,6 +20,9 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { LoadError } from '@/components/LoadError'
+import { ListFilterInput } from '@/components/ListFilterInput'
+import { useListFilter } from '@/components/useListFilter'
+import { CopyButton } from '@/components/ui/copy-button'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -36,6 +39,10 @@ export function SshKeysPage() {
   const { data: keys, error, refetch } = useSshKeys()
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<SshKey | null>(null)
+  const filter = useListFilter(
+    keys ?? [],
+    (k) => `${k.name} ${k.key_type} ${k.fingerprint}`,
+  )
 
   return (
     <Card>
@@ -69,8 +76,15 @@ export function SshKeysPage() {
                 {t('add')}
               </Button>
             </RoleGate>
+            {filter.filterable || filter.query ? (
+              <ListFilterInput
+                value={filter.query}
+                onChange={filter.setQuery}
+                matched={filter.shown.length}
+              />
+            ) : null}
             <ul className="divide-y rounded-md border">
-              {(keys ?? []).map((k) => (
+              {filter.shown.map((k) => (
                 <li
                   key={k.id}
                   className="flex flex-wrap items-center justify-between gap-2 p-3"
@@ -79,6 +93,12 @@ export function SshKeysPage() {
                     <p className="font-medium">{k.name}</p>
                     <p className="break-all font-mono text-xs text-muted-foreground">
                       {k.key_type} {k.fingerprint}
+                      <CopyButton
+                        value={k.fingerprint}
+                        variant="ghost"
+                        className="ml-1 align-middle"
+                        aria-label={t('copyFingerprint', { name: k.name })}
+                      />
                     </p>
                   </div>
                   <RoleGate ability="root">

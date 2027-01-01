@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -206,6 +207,11 @@ func (rt *Router) auditBuildHookTrigger(r *http.Request, h store.BuildHook, stat
 func (rt *Router) runBuildHook(ctx context.Context, h store.BuildHook, p buildHookPayload) {
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(envInt(envBuildHookTimeout, defaultBuildHookTO))*time.Second)
 	defer cancel()
+	defer safego.RecoverThen("build hook", func() {
+		if err := rt.buildHooks.RecordBuildHookResult(context.Background(), h.ID, "failed: "+panicRunMessage); err != nil {
+			rt.logger.Warn("api: build hook: record result failed", slog.String("hook_id", h.ID), slog.String("error", err.Error()))
+		}
+	})
 	result := rt.executeBuildHook(ctx, h, p)
 	if err := rt.buildHooks.RecordBuildHookResult(ctx, h.ID, result); err != nil {
 		rt.logger.Warn("api: build hook: record result failed", slog.String("hook_id", h.ID), slog.String("error", err.Error()))

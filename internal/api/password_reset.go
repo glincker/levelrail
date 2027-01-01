@@ -105,5 +105,22 @@ func (rt *Router) handleResetPassword(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	// The owner is read before the link is spent, so a refused password leaves it usable.
+	owner, err := rt.libSessions.ResetTokenOwner(r.Context(), req.Token)
+	if err != nil {
+		rt.internalError(w, "api: reset password: token owner lookup failed", err)
+		return
+	}
+	if owner != "" {
+		user, err := rt.auth.GetUserByID(r.Context(), owner)
+		if err != nil {
+			rt.internalError(w, "api: reset password: load user failed", err)
+			return
+		}
+		if msg := rt.passwordProblem(r.Context(), "new password", req.NewPassword, user.Email, user.DisplayName); msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
+			return
+		}
+	}
 	rt.resetLibPassword(w, r, req)
 }

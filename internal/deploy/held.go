@@ -77,6 +77,8 @@ type HeldRequest struct {
 	CapGrants         map[string][]string `json:"cap_grants,omitempty"`
 	DropUngrantedCaps bool                `json:"drop_ungranted_caps,omitempty"`
 	AllowBindMounts   bool                `json:"allow_bind_mounts,omitempty"`
+	// PortChoices are the compose port answers sent with the held deploy, authorized when it was held.
+	PortChoices json.RawMessage `json:"port_choices,omitempty"`
 	// ComposeVariablesSealed holds the caller's ${VAR} values encrypted, so the approved file resolves the same
 	// way. The store removes it by this JSON name once the attempt is final.
 	ComposeVariablesSealed []byte `json:"compose_variables_sealed,omitempty"`

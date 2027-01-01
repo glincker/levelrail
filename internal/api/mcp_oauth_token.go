@@ -201,6 +201,7 @@ func (rt *Router) mcpCodeGrant(w http.ResponseWriter, r *http.Request, st mcpOAu
 		return
 	}
 	rt.mcpOAuthAudit(r.Context(), r, AuditActionMCPOAuthGrant, "token", tokenID, map[string]any{"client_id": client.ID, "grant_id": grantID, "scopes": scopes, "stage": "token_issued"})
+	rt.mailAccountChange(r.Context(), grant.UserID, accountEventTokenCreated)
 	writeMCPTokens(w, access, refresh, accessExp.Sub(now), scopes)
 }
 

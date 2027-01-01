@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { deployKeys, useDeployStatus } from '../queries/deploys'
 import { deployAttemptKeys, useDeployAttempts } from '../queries/deployAttempts'
 import { computeDeployStages } from '../lib/deployStages'
+import { setVisibleInterval } from '../lib/pageVisibility'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
 
@@ -53,13 +54,12 @@ export function useDeployProgress(appName: string): {
 
   useEffect(() => {
     if (!stillConverging) return
-    const id = setInterval(() => {
+    return setVisibleInterval(() => {
       void queryClient.refetchQueries({ queryKey: deployKeys.status(appName) })
       void queryClient.refetchQueries({
         queryKey: deployAttemptKeys.list(appName),
       })
     }, DEPLOY_PROGRESS_POLL_INTERVAL_MS)
-    return () => clearInterval(id)
   }, [appName, queryClient, stillConverging])
 
   return { attempts: attemptsQuery.data, conditions: conditionsQuery.data }

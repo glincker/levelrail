@@ -144,3 +144,17 @@ func TestStackSync_NewSyncNeedsRepoBranchPath(t *testing.T) {
 		t.Fatalf("set = %d %s %s", code, out, e)
 	}
 }
+
+func TestStackSync_SetStopsWhenTheCurrentConfigCannotBeRead(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut {
+			t.Error("PUT sent after a failed read")
+		}
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	code, out, e := runIaC([]string{"stack", "sync", "set", "infra", "--repo", "https://git.example.invalid/o/r.git", "--branch", "main", "--path", "s", "--api-url", srv.URL}, nil)
+	if code == exitOK {
+		t.Fatalf("set = %d %s %s", code, out, e)
+	}
+}

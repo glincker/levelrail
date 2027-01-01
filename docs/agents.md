@@ -68,9 +68,9 @@ The MCP server exposes a subset of its tools depending on the mode. Each mode lo
 | Mode | Tools | Use it for |
 | --- | --- | --- |
 | `agent-core` (a tool profile, `--tool-profile agent-core`) | 15 | Shipping and debugging one app. The default for `init`. |
-| `read-only` | 282 tools in on-demand toolsets | Observers that must not change anything. |
-| `standard` | 282 tools in on-demand toolsets | Read and mutating tools, no destructive ones. |
-| `full` | 282 tools in on-demand toolsets | Every tool, including destructive ones. |
+| `read-only` | Part of the 378, in on-demand toolsets | Observers that must not change anything. |
+| `standard` | Part of the 378, in on-demand toolsets | Read and mutating tools, no destructive ones. |
+| `full` | 378 tools in on-demand toolsets | Every tool, including destructive ones. |
 
 Exact per-toolset counts are in [MCP tool surface](/mcp-tool-surface); [Agent tooling audit](/agent-tooling-audit) explains how token costs are measured.
 

@@ -112,6 +112,7 @@ export function MaintenanceActions({
               type="button"
               size="xs"
               variant="ghost"
+              disabled={cancel.isPending}
               onClick={() => {
                 cancel.mutate(last.id)
               }}

@@ -14,6 +14,7 @@ const (
 	TargetBuildQueueHistory = "data.build_queue_history"
 	TargetRunHistory        = "data.run_history"
 	TargetUsedLinks         = "auth.used_links"
+	TargetTeamActivity      = "data.team_activity"
 )
 
 func historyDefs() []retentionDef {
@@ -28,14 +29,19 @@ func historyDefs() []retentionDef {
 			runtimesettings.KeyBuildQueueHistoryDays, CategoryData,
 			[]store.RetentionTable{store.RetentionBuildQueueEvents}, nil},
 		{TargetRunHistory, "Automation run history",
-			"Log archive, provider sync, domain automation and fix runs, closed forge deployments and summaries of deleted deploys. Running and newest rows are kept. An older domain run can no longer be undone.",
+			"Log archive, provider sync, domain automation, fix and server recovery runs, closed forge deployments and summaries of deleted deploys. Running and newest rows are kept. An older domain run can no longer be undone.",
 			runtimesettings.KeyRunHistoryDays, CategoryData,
 			[]store.RetentionTable{store.RetentionLogArchiveRuns, store.RetentionHubSyncRuns, store.RetentionDomainRuns,
-				store.RetentionForgeDeployments, store.RetentionFixitAttempts, store.RetentionDeploySummaries}, nil},
+				store.RetentionForgeDeployments, store.RetentionFixitAttempts, store.RetentionDeploySummaries,
+				store.RetentionRehydrateRuns}, nil},
 		{TargetUsedLinks, "Used sign-in links",
 			"Used, revoked or expired one-time sign-in links and activity rows of sessions that no longer exist. Open links are kept.",
 			runtimesettings.KeyUsedLinkDays, CategoryAuth,
 			[]store.RetentionTable{store.RetentionLoginLinks, store.RetentionSessionLinks, store.RetentionSessionActivity}, nil},
+		{TargetTeamActivity, "Team activity and ended silences",
+			"Team activity entries and alert silences that have ended. Silences still in force or with no end are kept. The audit log is not touched.",
+			runtimesettings.KeyTeamActivityDays, CategoryData,
+			[]store.RetentionTable{store.RetentionTeamEvents, store.RetentionSilences}, nil},
 	}
 }
 

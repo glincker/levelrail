@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import {
   Tooltip,
   TooltipContent,
@@ -19,8 +21,17 @@ const MARK: Record<ProbeSample['outcome'], string> = {
 /** Recent liveness and startup probe results, one mark each, oldest first. */
 export function ProbeStrip({ app }: Readonly<{ app: string }>) {
   const { t } = useTranslation('settingsKit')
-  const { data } = useAppProbes(app)
-  if (!data) return null
+  const { data, error, refetch } = useAppProbes(app)
+  if (!data) {
+    if (!error || isHiddenError(error)) return null
+    return (
+      <LoadError
+        title={t('healthPage.probeStrip.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   const label = (p: ProbeSample) =>
     t('healthPage.probeStrip.sample', {
       outcome: t(`healthPage.probeStrip.outcome.${p.outcome}`),

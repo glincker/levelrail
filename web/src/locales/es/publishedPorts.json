@@ -1,0 +1,26 @@
+{
+  "title": "Puertos publicados",
+  "tip": "Puertos adicionales del host para tráfico TCP o UDP sin pasar por el proxy.",
+  "interface": "Dirección de enlace",
+  "interfaceHint": "Dónde escuchan los puertos salvo que uno defina la suya.",
+  "ip": "Dirección IP",
+  "empty": "No hay puertos adicionales publicados.",
+  "host": "Puerto del host",
+  "container": "Puerto del contenedor",
+  "hostLabel": "Puerto del host {{n}}",
+  "containerLabel": "Puerto del contenedor {{n}}",
+  "protocolLabel": "Protocolo {{n}}",
+  "remove": "Quitar puerto {{n}}",
+  "add": "Añadir puerto",
+  "save": "Guardar puertos",
+  "saving": "Guardando",
+  "saved": "Puertos guardados.",
+  "portRange": "Introduce un puerto entre 1 y 65535.",
+  "duplicate": "Este puerto del host y protocolo ya están en la lista.",
+  "ipRequired": "Introduce una dirección IP.",
+  "bind": {
+    "private": "Privada",
+    "public": "Pública",
+    "custom": "IP concreta"
+  }
+}

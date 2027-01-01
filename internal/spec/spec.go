@@ -141,6 +141,12 @@ type Service struct {
 	// (internal/loadbalancer). Nil keeps the plain single-upstream route.
 	LoadBalancer *loadbalancer.Config `yaml:"loadbalancer,omitempty"`
 
+	// UpstreamProtocol is how the ingress reaches this service: "http" (default) or "h2c"
+	// for gRPC and other cleartext HTTP/2 servers. Empty keeps the saved value.
+	UpstreamProtocol string `yaml:"upstreamProtocol,omitempty"`
+	// MaxInFlight caps requests in flight per replica; 0 keeps the saved value.
+	MaxInFlight int `yaml:"maxInFlight,omitempty"`
+
 	// Budget caps this service's monthly egress and cost. Nil leaves any
 	// budget set from the dashboard or CLI alone.
 	Budget *Budget `yaml:"budget,omitempty"`

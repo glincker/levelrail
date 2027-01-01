@@ -72,7 +72,9 @@ export const Route = createFileRoute('/settings/audit-log')({
     q?: string
     failed?: boolean
     client?: string
+    view?: 'agents'
   } => ({
+    ...(search.view === 'agents' ? { view: 'agents' as const } : {}),
     ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
     ...(search.failed === true ? { failed: true } : {}),
     ...(typeof search.client === 'string' && search.client !== ''
@@ -169,6 +171,7 @@ function AuditLogSettingsPage() {
     q: queryFromLink,
     failed: failedFromLink,
     client: clientFromLink,
+    view: viewFromLink,
   } = Route.useSearch()
   const [activeClientKind, setClientKind] = useState(clientFromLink)
   const [filterLoading, setFilterLoading] = useState(false)
@@ -177,7 +180,7 @@ function AuditLogSettingsPage() {
   const [retryCount, setRetryCount] = useState(0)
   const [search, setSearch] = useState(queryFromLink ?? '')
   const [failedOnly, setFailedOnly] = useState(failedFromLink ?? false)
-  const [agentView, setAgentView] = useState(false)
+  const [agentView, setAgentView] = useState(viewFromLink === 'agents')
   const {
     agent: agentFromLink,
     agent_id: agentIdFromLink,
@@ -245,6 +248,7 @@ function AuditLogSettingsPage() {
         q: debouncedSearch || undefined,
         failed: failedOnly || undefined,
         client: activeClientKind,
+        view: agentView ? ('agents' as const) : undefined,
         ...linkFilterSearch({
           agent: agentFilter,
           agentId: agentIdFilter,
@@ -268,6 +272,7 @@ function AuditLogSettingsPage() {
     debouncedSearch,
     failedOnly,
     activeClientKind,
+    agentView,
   ])
 
   const activeSearch = debouncedSearch === '' ? undefined : debouncedSearch
@@ -298,7 +303,10 @@ function AuditLogSettingsPage() {
     setAgentIdFilter(undefined)
     setActionFilter(undefined)
     setPathFilter(undefined)
-    void navigate({ search: {}, replace: true })
+    void navigate({
+      search: agentView ? { view: 'agents' } : {},
+      replace: true,
+    })
   }
 
   // Server-driven: any filter change refetches the first page. The first

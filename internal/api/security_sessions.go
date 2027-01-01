@@ -1,7 +1,9 @@
 package api
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -23,6 +25,10 @@ type sessionResource struct {
 	LastSeenAt time.Time `json:"last_seen_at"`
 	ExpiresAt  time.Time `json:"expires_at"`
 	Current    bool      `json:"current"`
+	// Remembered marks a session kept with "Keep me signed in".
+	Remembered bool `json:"remembered"`
+	// EndsAt is when the session really ends if unused from now, team rules included.
+	EndsAt time.Time `json:"ends_at"`
 	// DeviceClass is desktop, tablet, mobile, cli or api.
 	DeviceClass string `json:"device_class,omitempty"`
 	// CanApprove is whether this session was used recently enough to count as
@@ -104,6 +110,10 @@ func (rt *Router) handleListSecuritySessions(w http.ResponseWriter, r *http.Requ
 			CanApprove: rt.codeLogin.approverFreshness <= 0 || now.Sub(v.LastSeenAt) <= rt.codeLogin.approverFreshness,
 			Binding:    sessionBindingView(v.ID, v.UserAgent, v.IP)})
 	}
+	if err := rt.setSessionEnds(ctx, target, out.Sessions, now); err != nil {
+		rt.internalError(w, "api: list sessions: read session limits failed", err, slog.String("user_id", target))
+		return
+	}
 	devices, err := rt.loginCodes.ListTrustedDevices(ctx, target, now)
 	if err != nil {
 		rt.internalError(w, "api: list sessions: trusted devices failed", err, slog.String("user_id", target))
@@ -125,6 +135,34 @@ func (rt *Router) handleListSecuritySessions(w http.ResponseWriter, r *http.Requ
 		}
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// setSessionEnds fills remembered and ends_at under userID's own rules, not the viewer's.
+func (rt *Router) setSessionEnds(ctx context.Context, userID string, sessions []sessionResource, now time.Time) error {
+	if rt.accessPolicy == nil {
+		for i := range sessions {
+			sessions[i].EndsAt = sessions[i].ExpiresAt.UTC()
+		}
+		return nil
+	}
+	lim, err := rt.sessionLimits(ctx)
+	if err != nil {
+		return fmt.Errorf("session limits: %w", err)
+	}
+	rules, err := rt.effectiveRules(ctx, userID)
+	if err != nil {
+		return fmt.Errorf("session policy: %w", err)
+	}
+	for i := range sessions {
+		s := &sessions[i]
+		act, err := rt.accessPolicy.GetSessionActivity(ctx, s.ID)
+		if err != nil {
+			return fmt.Errorf("session activity: %w", err)
+		}
+		st := sessionStatusOf(now, s.ExpiresAt, act, rules.Tighten(lim.policy(act.Remembered)), lim.Notice)
+		s.Remembered, s.EndsAt = act.Remembered, st.EndsAt
+	}
+	return nil
 }
 
 // handleRevokeSecuritySession handles DELETE /api/v1/security/sessions/{id}.

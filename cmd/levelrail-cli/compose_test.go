@@ -32,6 +32,8 @@ func composeFakeServer(t *testing.T, reqs *[]recordedReq) *httptest.Server {
 			_, _ = io.WriteString(w, `{"app_id":"stack","restarted":["stack-web"]}`)
 		case strings.HasSuffix(r.URL.Path, "/revisions"):
 			_, _ = io.WriteString(w, `{"revisions":[{"revision":2,"source":"api","created_at":"2026-10-10T00:00:00Z"}]}`)
+		case r.URL.Path == "/api/v1/compose" && r.Method == http.MethodGet:
+			_, _ = io.WriteString(w, `{"stacks":[{"app_id":"shop","phase":"running","revision":4,"services":2}]}`)
 		case r.URL.Path == "/api/v1/compose/preview":
 			_, _ = io.WriteString(w, `{"valid":false,"errors":["service \"a\": privileged: true is not allowed"],"services":[{"key":"a","image":"x"}]}`)
 		case r.URL.Path == "/api/v1/service-templates/dozzle" && r.Method == http.MethodGet:
@@ -61,6 +63,7 @@ func TestRun_Compose(t *testing.T) {
 					t.Errorf("body = %q, want the compose file", body)
 				}
 			}},
+		{name: "list", args: []string{"compose", "list"}, wantReq: recordedReq{method: "GET", path: "/api/v1/compose"}, wantOut: "shop"},
 		{name: "status", args: []string{"compose", "status", "stack"}, wantReq: recordedReq{method: "GET", path: "/api/v1/apps/stack/compose"}, wantOut: "CreateFailed"},
 		{name: "revisions", args: []string{"compose", "revisions", "stack"}, wantReq: recordedReq{method: "GET", path: "/api/v1/apps/stack/compose/revisions"}, wantOut: "2"},
 		{name: "rollback to revision", args: []string{"compose", "rollback", "stack", "--revision", "1"}, wantReq: recordedReq{method: "POST", path: "/api/v1/apps/stack/compose/rollback"}, wantOut: "rolled back to revision 1",

@@ -29,11 +29,7 @@ func runRegistryCredentialsGet(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get registry credential %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, cred, func() { printRegistryCredentialHuman(stdout, cred) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, cred, func() { printRegistryCredentialHuman(stdout, cred) })
 }
 
 func printRegistryCredentialHuman(out io.Writer, c registryCredentialResource) {
@@ -42,6 +38,12 @@ func printRegistryCredentialHuman(out io.Writer, c registryCredentialResource) {
 	_, _ = fmt.Fprintf(out, "registry host:  %s\n", c.RegistryHost)
 	_, _ = fmt.Fprintf(out, "username:       %s\n", c.Username)
 	_, _ = fmt.Fprintf(out, "created:        %s\n", c.CreatedAt)
+	if c.LastRefreshedAt != nil {
+		_, _ = fmt.Fprintf(out, "last refresh:   %s\n", c.LastRefreshedAt.Format("2006-01-02T15:04:05Z07:00"))
+	}
+	if c.NextRefreshAt != nil {
+		_, _ = fmt.Fprintf(out, "next refresh:   %s\n", c.NextRefreshAt.Format("2006-01-02T15:04:05Z07:00"))
+	}
 	if c.LastRefreshError != "" {
 		_, _ = fmt.Fprintf(out, "refresh error:  %s\n", c.LastRefreshError)
 	}

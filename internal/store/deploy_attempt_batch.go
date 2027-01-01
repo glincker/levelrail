@@ -61,3 +61,24 @@ func (db *DB) ListDeployAttemptsLightByService(ctx context.Context, names []stri
 	}
 	return out, nil
 }
+
+type attemptLister interface {
+	ListDeployAttempts(ctx context.Context, serviceName string) ([]DeployAttempt, error)
+}
+
+type lightAttemptLister interface {
+	ListDeployAttemptsLightByService(ctx context.Context, names []string) (map[string][]DeployAttempt, error)
+}
+
+var _ lightAttemptLister = (*DB)(nil)
+
+// AttemptHistory returns name's attempts, newest first, without config snapshots when src can.
+// Reload an attempt with GetDeployAttempt before using its Snapshot.
+func AttemptHistory(ctx context.Context, src attemptLister, name string) ([]DeployAttempt, error) {
+	light, ok := src.(lightAttemptLister)
+	if !ok {
+		return src.ListDeployAttempts(ctx, name)
+	}
+	byName, err := light.ListDeployAttemptsLightByService(ctx, []string{name})
+	return byName[name], err
+}

@@ -31,11 +31,16 @@ func (rt *Router) applyMaskedPreviewSeed(ctx context.Context, previewID, preview
 	if !ok {
 		return seedEmpty(ready, "masked preview databases are not available on this control plane")
 	}
+	// Read before the branch row, so a database created after the check is never removed.
+	d, err := rt.databases.GetDesiredDatabase(ctx, db.DatabaseName)
+	if err != nil {
+		return seedEmpty(ready, "could not check whether "+db.DatabaseName+" is masked")
+	}
 	b, err := bs.GetDatabaseBranch(ctx, db.DatabaseName)
 	switch {
 	case errors.Is(err, store.ErrDatabaseBranchNotFound):
 		// Copied before the rules existed: it holds original values, so it is removed.
-		if cerr := rt.CleanupFailedBranchDatabase(ctx, db.DatabaseName); cerr != nil {
+		if cerr := rt.cleanupBranchInstance(ctx, db.DatabaseName, d.InstanceID); cerr != nil {
 			rt.logger.Error("api: remove unmasked preview database failed", slog.String("error", cerr.Error()), slog.String("database", db.DatabaseName))
 		}
 		return seedEmpty(ready, db.DatabaseName+" was copied before masking rules existed and was removed; reopen the pull request for a masked copy")
@@ -58,6 +63,10 @@ func (rt *Router) startMaskedSeed(ctx context.Context, previewID, source string,
 	if !ok || !cok {
 		return seedEmpty(wait, "masked preview databases are not available on this control plane, nothing was copied")
 	}
+	d, err := rt.databases.GetDesiredDatabase(ctx, db.DatabaseName)
+	if err != nil {
+		return seedEmpty(wait, "could not read "+db.DatabaseName+", nothing was copied")
+	}
 	id, err := newBranchID()
 	if err != nil {
 		return seedEmpty(wait, "could not start the masked seed, nothing was copied")
@@ -75,7 +84,7 @@ func (rt *Router) startMaskedSeed(ctx context.Context, previewID, source string,
 	cloner := &dbbranch.Cloner{
 		Store: cs, Fill: rt.restorePreviewBackup(source, db), Mask: rt.maskBranchCopy, Rebuild: rt.rebuildMaskedCopy,
 		WaitReady: func(context.Context, string) error { return nil },
-		Teardown:  rt.CleanupFailedBranchDatabase, Cleanup: rt.CleanupFailedBranchDatabase,
+		Cleanup:   rt.branchInstanceCleanup(d.InstanceID),
 		Container: databaseContainerName,
 		Timeout: func(context.Context) time.Duration {
 			return envDuration(envPreviewSeedTimeout, defaultPreviewSeedTimeout)

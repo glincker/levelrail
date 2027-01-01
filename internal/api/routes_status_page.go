@@ -13,12 +13,37 @@ func (rt *Router) registerStatusPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /public/status/incidents/{id}", rt.handlePublicStatusIncident)
 	mux.HandleFunc("GET /public/status/badge.svg", rt.handlePublicStatusBadge)
 
+	// The public HTML view of one status sub-page.
+	mux.HandleFunc("GET /public/status/p/{slug}", rt.statusSubPageHandler("html"))
+	// The status sub-page as JSON.
+	mux.HandleFunc("GET /public/status/p/{slug}/status.json", rt.statusSubPageHandler("json"))
+	// The status sub-page incidents as an RSS feed.
+	mux.HandleFunc("GET /public/status/p/{slug}/status.rss", rt.statusSubPageHandler("rss"))
+	// The status sub-page incidents as an Atom feed.
+	mux.HandleFunc("GET /public/status/p/{slug}/status.atom", rt.statusSubPageHandler("atom"))
+	// The incident history of one status sub-page.
+	mux.HandleFunc("GET /public/status/p/{slug}/history", rt.statusSubPageHandler("history"))
+	// One incident on a status sub-page.
+	mux.HandleFunc("GET /public/status/p/{slug}/incidents/{id}", rt.statusSubPageHandler("incident"))
+	// The status badge of one status sub-page.
+	mux.HandleFunc("GET /public/status/p/{slug}/badge.svg", rt.statusSubPageHandler("badge"))
+
 	mux.HandleFunc("POST /public/status/subscribe", rt.handlePublicStatusSubscribe)
 	mux.HandleFunc("GET /public/status/subscribe/confirm", rt.handlePublicStatusConfirm)
 	mux.HandleFunc("POST /public/status/subscribe/confirm", rt.handlePublicStatusConfirm)
 
 	mux.HandleFunc("GET /api/v1/status-page", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleGetStatusPage))
 	mux.HandleFunc("PUT /api/v1/status-page", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handlePutStatusPage))
+	// List status sub-pages.
+	mux.HandleFunc("GET /api/v1/status-page/pages", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleListStatusPages))
+	// Create a status sub-page.
+	mux.HandleFunc("POST /api/v1/status-page/pages", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleCreateStatusPage))
+	// Update a status sub-page.
+	mux.HandleFunc("PUT /api/v1/status-page/pages/{id}", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleUpdateStatusPage))
+	// Delete a status sub-page.
+	mux.HandleFunc("DELETE /api/v1/status-page/pages/{id}", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleDeleteStatusPage))
+	// Replace the components shown on a status sub-page.
+	mux.HandleFunc("PUT /api/v1/status-page/pages/{id}/components", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleSetStatusPageComponents))
 	mux.HandleFunc("GET /api/v1/status-page/domain", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleGetStatusPageDomain))
 	// DNS records and certificate removal use instance credentials, so both need root.
 	mux.HandleFunc("POST /api/v1/status-page/domain/dns", rt.requireAbilityForResource(AbilityRoot, statusPageResource, rt.handleStatusPageDomainDNS))

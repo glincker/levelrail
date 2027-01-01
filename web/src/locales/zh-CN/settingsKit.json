@@ -81,7 +81,11 @@
     "sleep": "空闲时休眠",
     "startAfter": "启动顺序",
     "identity": "工作负载身份",
-    "devices": "设备"
+    "devices": "设备",
+    "startCommand": "启动命令",
+    "publishedPorts": "发布端口",
+    "dnsNames": "内部 DNS 名称",
+    "processUser": "进程用户"
   },
   "chips": {
     "on": "开启",
