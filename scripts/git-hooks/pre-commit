@@ -110,7 +110,19 @@ hook_step "go vet + golangci-lint (changed packages, lint on new issues only)"
 vet_log="$(mktemp)"
 vet_pid=""
 lint_runs=0
-if [ -n "$go_pkg_dirs" ] && command -v golangci-lint >/dev/null; then
+# Linting a huge package takes about 10 minutes even for a one line change:
+# vet it here and leave its lint to CI.
+lint_max_files="${LEVELRAIL_HOOK_LINT_MAX_FILES:-2000}"
+lint_dirs=""
+big_dirs=""
+for d in $go_pkg_dirs; do
+	if [ "$(find "$d" -maxdepth 1 -name '*.go' | wc -l)" -gt "$lint_max_files" ]; then
+		big_dirs="$big_dirs $d"
+	else
+		lint_dirs="$lint_dirs $d"
+	fi
+done
+if [ -n "$lint_dirs" ] && command -v golangci-lint >/dev/null; then
 	lint_runs=1
 fi
 if [ "$lint_runs" -eq 0 ] && { [ -n "$go_pkg_dirs" ] || [ -n "$go_mod_staged" ]; }; then
@@ -119,12 +131,19 @@ if [ "$lint_runs" -eq 0 ] && { [ -n "$go_pkg_dirs" ] || [ -n "$go_mod_staged" ];
 	vet_pid=$!
 elif [ "$lint_runs" -eq 1 ]; then
 	echo "vet covered by golangci-lint"
+	if [ -n "$big_dirs" ]; then
+		# shellcheck disable=SC2086
+		( go vet $big_dirs ) >"$vet_log" 2>&1 &
+		vet_pid=$!
+	fi
 else
 	echo "no staged Go files, vet skipped"
 fi
 
 if [ -z "$go_pkg_dirs" ]; then
 	echo "no staged Go files, lint skipped"
+elif [ -z "$lint_dirs" ]; then
+	echo "lint left to CI for:$big_dirs (over $lint_max_files files)"
 elif command -v golangci-lint >/dev/null; then
 	# Parallel runners are allowed so agents never queue behind each other; the
 	# cache is shared across worktrees (its writes are atomic). If an older
@@ -147,7 +166,7 @@ elif command -v golangci-lint >/dev/null; then
 	lint_start="$(date +%s)"
 	while :; do
 		# shellcheck disable=SC2086
-		slot_run lint env GOLANGCI_LINT_CACHE="$lint_cache" golangci-lint run --timeout="$hook_lint_timeout" --allow-parallel-runners --new-from-rev=HEAD $go_pkg_dirs >"$lint_log" 2>&1
+		slot_run lint env GOLANGCI_LINT_CACHE="$lint_cache" golangci-lint run --timeout="$hook_lint_timeout" --allow-parallel-runners --new-from-rev=HEAD $lint_dirs >"$lint_log" 2>&1
 		lint_rc=$?
 		cat "$lint_log"
 		if [ "$lint_rc" -eq 0 ]; then
