@@ -176,6 +176,9 @@
     "websocket": "Laisser passer les mises à niveau WebSocket",
     "test": "Tester la cible",
     "testing": "Test en cours…",
+    "shadowed": "Cette règle ne s'exécute jamais : le redirecteur {{n}} prend toutes les requêtes auxquelles elle correspond.",
+    "shadowedSame": "Cette règle ne s'exécute jamais : elle correspond aux mêmes requêtes que le redirecteur {{n}}. Supprimez l'une des deux.",
+    "moveAbove": "Placer avant le redirecteur {{n}}",
     "add": "Ajouter un redirecteur",
     "headers": {
       "name": "En-tête",

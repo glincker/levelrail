@@ -5,10 +5,11 @@ import {
   PlusGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CheckboxField, FieldMessage, NativeSelect } from './PolicyShared'
-import { moveItem, splitList } from './policyUtils'
+import { moveItem, parseShadowWarning, splitList } from './policyUtils'
 import { HeaderMatchEditor } from './HeaderMatchEditor'
 import { ForwarderTest } from './ForwarderTest'
 import type { Forwarder } from '../../queries/domainPolicyTypes'
@@ -26,6 +27,7 @@ export function ForwarderEditor({
   maxValueLen = 0,
   target,
   direct = false,
+  warnings = [],
 }: {
   rules: Forwarder[]
   onChange: (rules: Forwarder[]) => void
@@ -37,10 +39,20 @@ export function ForwarderEditor({
   target?: { app: string; domain: string }
   // A direct route has no app behind it, only its target.
   direct?: boolean
+  // Server notes about rules that can never match, for these exact rules.
+  warnings?: string[]
 }) {
   const { t } = useTranslation('domainPolicies')
   const update = (i: number, patch: Partial<Forwarder>) =>
     onChange(rules.map((r, j) => (j === i ? { ...r, ...patch } : r)))
+
+  const shadowed = new Map<number, number>()
+  const otherWarnings: string[] = []
+  for (const w of warnings) {
+    const s = parseShadowWarning(w, rules.length)
+    if (s) shadowed.set(s.later, s.earlier)
+    else otherWarnings.push(w)
+  }
 
   return (
     <div className="space-y-2">
@@ -284,6 +296,14 @@ export function ForwarderEditor({
             {target && r.action === 'url' ? (
               <ForwarderTest {...target} rule={r} />
             ) : null}
+            {shadowed.has(i) ? (
+              <ShadowNotice
+                rules={rules}
+                later={i}
+                earlier={shadowed.get(i) ?? 0}
+                onChange={onChange}
+              />
+            ) : null}
             {errorsUnder(errors, `rules[${i}].`).map(([k, v]) => (
               <FieldMessage
                 key={k}
@@ -293,6 +313,11 @@ export function ForwarderEditor({
           </li>
         ))}
       </ol>
+      {otherWarnings.map((w) => (
+        <Alert key={w} variant="warning">
+          <AlertDescription>{w}</AlertDescription>
+        </Alert>
+      ))}
       <FieldMessage message={errors.rules} />
       <Button
         type="button"
@@ -310,5 +335,41 @@ export function ForwarderEditor({
         {t('forwarders.add')}
       </Button>
     </div>
+  )
+}
+
+function ShadowNotice({
+  rules,
+  later,
+  earlier,
+  onChange,
+}: {
+  rules: Forwarder[]
+  later: number
+  earlier: number
+  onChange: (rules: Forwarder[]) => void
+}) {
+  const { t } = useTranslation('domainPolicies')
+  // Moving cannot help when both rules match exactly the same requests.
+  const same =
+    JSON.stringify(rules[later]?.match) ===
+    JSON.stringify(rules[earlier]?.match)
+  const n = earlier + 1
+  return (
+    <Alert variant="warning">
+      <AlertDescription className="flex flex-wrap items-center gap-2">
+        {t(same ? 'forwarders.shadowedSame' : 'forwarders.shadowed', { n })}
+        {same ? null : (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => onChange(moveItem(rules, later, earlier))}
+          >
+            {t('forwarders.moveAbove', { n })}
+          </Button>
+        )}
+      </AlertDescription>
+    </Alert>
   )
 }

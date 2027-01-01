@@ -175,6 +175,9 @@
     "websocket": "Permitir actualizaciones a WebSocket",
     "test": "Probar destino",
     "testing": "Probando…",
+    "shadowed": "Esta regla nunca se ejecuta: el reenviador {{n}} se queda con todas las solicitudes que coinciden con ella.",
+    "shadowedSame": "Esta regla nunca se ejecuta: coincide con las mismas solicitudes que el reenviador {{n}}. Quita una de las dos.",
+    "moveAbove": "Mover encima del reenviador {{n}}",
     "add": "Agregar reenviador",
     "headers": {
       "name": "Cabecera",

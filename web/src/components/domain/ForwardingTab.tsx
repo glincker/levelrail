@@ -44,6 +44,7 @@ export function ForwardingTab({
             errors={ed.errors}
             apps={appNames}
             direct={direct}
+            warnings={ed.previewCurrent ? ed.preview.data?.warnings : []}
             max={policies.limits.max_forwarders}
             maxValueLen={policies.limits.max_regex_len}
           />

@@ -191,6 +191,7 @@ export interface PreviewResult {
   steps: PreviewStep[]
   hops?: PreviewHops[]
   errors?: FieldError[]
+  warnings?: string[]
 }
 
 export interface GeoStatus {

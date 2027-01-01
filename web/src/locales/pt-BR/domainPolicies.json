@@ -176,6 +176,9 @@
     "websocket": "Repassar upgrades de WebSocket",
     "test": "Testar destino",
     "testing": "Testando…",
+    "shadowed": "Esta regra nunca é executada: o encaminhador {{n}} fica com todas as requisições que correspondem a ela.",
+    "shadowedSame": "Esta regra nunca é executada: ela corresponde às mesmas requisições que o encaminhador {{n}}. Remova uma das duas.",
+    "moveAbove": "Mover para cima do encaminhador {{n}}",
     "add": "Adicionar encaminhador",
     "headers": {
       "name": "Cabeçalho",

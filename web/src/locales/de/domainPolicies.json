@@ -175,6 +175,9 @@
     "websocket": "WebSocket-Upgrades durchreichen",
     "test": "Ziel testen",
     "testing": "Test läuft…",
+    "shadowed": "Diese Regel wird nie ausgeführt: Weiterleitung {{n}} übernimmt alle Anfragen, auf die sie passt.",
+    "shadowedSame": "Diese Regel wird nie ausgeführt: Sie passt auf dieselben Anfragen wie Weiterleitung {{n}}. Entferne eine der beiden.",
+    "moveAbove": "Über Weiterleitung {{n}} verschieben",
     "add": "Weiterleitung hinzufügen",
     "headers": {
       "name": "Header",

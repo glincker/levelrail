@@ -175,6 +175,9 @@
     "websocket": "Pass WebSocket upgrades",
     "test": "Test target",
     "testing": "Testing…",
+    "shadowed": "This rule never runs: forwarder {{n}} takes every request it matches.",
+    "shadowedSame": "This rule never runs: it matches the same requests as forwarder {{n}}. Remove one of the two.",
+    "moveAbove": "Move above forwarder {{n}}",
     "add": "Add forwarder",
     "headers": {
       "name": "Header",
