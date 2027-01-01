@@ -415,7 +415,7 @@ export function LogTerminal({
             <p className="flex items-center gap-2 px-3 py-2 text-glinr-code-muted">
               <span
                 aria-hidden="true"
-                className={`size-1.5 rounded-full bg-glinr-code-muted ${emptyStatePulse ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+                className={`size-1.5 rounded-full bg-glinr-code-muted ${emptyStatePulse && !isFinished ? 'animate-pulse motion-reduce:animate-none' : ''}`}
               />
               {emptyStateMessage}
             </p>

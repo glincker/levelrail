@@ -11,8 +11,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/AddDomainsDialog.tsx': { max: 2, reason: 'revealable' },
   'components/AiChatHistoryMenu.tsx': { max: 1, reason: 'pending-wrap' },
   'components/AlertDefaultsPanel.tsx': { max: 1, reason: 'revealable' },
-  'components/AlertHistoryTable.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/AlertInboxPanel.tsx': { max: 1, reason: 'pending-wrap' },
   'components/AlertRulesPanel.tsx': { max: 1, reason: 'revealable' },
   'components/AppFilesCard.tsx': { max: 1, reason: 'revealable' },
   'components/AppImportImages.tsx': { max: 1, reason: 'revealable' },

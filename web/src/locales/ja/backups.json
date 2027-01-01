@@ -465,9 +465,6 @@
   },
   "firstRun": {
     "title": "バックアップを設定",
-    "description": "バックアップを安全に保管できる場所を接続すると、すべてのデータベースとアプリのボリュームを、そこから保護できます。",
-    "descriptionWithResources_one": "{{count}}件のリソースに、バックアップがありません。保管できる安全な場所を接続し、1ステップですべてを保護しましょう。",
-    "descriptionWithResources_other": "{{count}}件のリソースに、バックアップがありません。保管できる安全な場所を接続し、1ステップですべてを保護しましょう。",
     "step": {
       "destination": {
         "title": "保存先を追加",

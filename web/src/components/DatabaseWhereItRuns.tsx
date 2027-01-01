@@ -24,9 +24,9 @@ export function DatabaseWhereItRuns() {
   const groupId = useId()
   return (
     <div className="flex flex-col gap-2">
-      <h3 id={groupId} className="text-sm font-medium">
+      <h2 id={groupId} className="text-sm font-medium">
         {t('where.title')}
-      </h3>
+      </h2>
       {nodesFailed ? (
         <LoadError
           error={nodesQuery.error}

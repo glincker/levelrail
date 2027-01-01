@@ -41,7 +41,9 @@
   "unreadCount_other": "{{count}} sin leer",
   "empty": {
     "title": "Nada requiere tu atención",
-    "body": "Aquí aparecerán las nuevas alertas activadas y resueltas de nivel advertencia o superior. Baja la severidad mínima de abajo para ver más."
+    "body": "Aquí aparecerán las nuevas alertas activadas y resueltas de nivel advertencia o superior. Baja la severidad mínima de abajo para ver más.",
+    "unreadTitle": "No hay alertas sin leer",
+    "unreadBody": "Las alertas leídas están ocultas. Desactive «Solo no leídas» para verlas."
   },
   "event": {
     "fired": "activada",

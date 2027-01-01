@@ -470,10 +470,6 @@
   },
   "firstRun": {
     "title": "Configurer les sauvegardes",
-    "description": "Connectez un endroit sûr pour conserver les sauvegardes, et chaque base de données et volume d'app pourra être protégé à partir de là.",
-    "descriptionWithResources_one": "{{count}} ressource n'a pas de sauvegarde. Connectez un endroit sûr pour la conserver, puis protégez-la en une étape.",
-    "descriptionWithResources_other": "{{count}} ressources n'ont pas de sauvegarde. Connectez un endroit sûr pour les conserver, puis protégez-les toutes en une étape.",
-    "descriptionWithResources_many": "{{count}} ressources n'ont pas de sauvegarde. Connectez un endroit sûr pour les conserver, puis protégez-les toutes en une étape.",
     "step": {
       "destination": {
         "title": "Ajouter une destination",

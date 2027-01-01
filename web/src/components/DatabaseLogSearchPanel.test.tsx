@@ -23,14 +23,28 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+vi.mock('@tanstack/react-virtual', () => ({
+  useVirtualizer: ({ count }: { count: number }) => ({
+    getTotalSize: () => count * 22,
+    measureElement: () => undefined,
+    getVirtualItems: () =>
+      Array.from({ length: count }, (_, index) => ({
+        key: index,
+        index,
+        start: index * 22,
+      })),
+  }),
+}))
+
 const result = vi.hoisted(() => ({
+  data: [] as { timestamp: string; stream: string; message: string }[],
   error: null as Error | null,
   refetch: vi.fn(),
 }))
 
 vi.mock('../queries/databaseLogs', () => ({
   useDatabaseLogSearch: () => ({
-    data: [],
+    data: result.data,
     isLoading: false,
     error: result.error,
     refetch: result.refetch,
@@ -62,6 +76,26 @@ describe('DatabaseLogSearchPanel', () => {
       expect(href).toContain('q=boom')
       expect(href).toContain('from=')
     })
+  })
+
+  it('puts a clipped line in the tab order so it can be read in full', () => {
+    const width = vi
+      .spyOn(Element.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(500)
+    result.data = [
+      {
+        timestamp: '2026-01-01T00:00:00Z',
+        stream: 'stdout',
+        message: 'a very long log line',
+      },
+    ]
+    render(<Harness />)
+    expect(screen.getByText('a very long log line')).toHaveAttribute(
+      'tabindex',
+      '0',
+    )
+    result.data = []
+    width.mockRestore()
   })
 
   it('retries a failed search', async () => {

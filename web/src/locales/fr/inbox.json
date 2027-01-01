@@ -42,7 +42,9 @@
   "unreadCount_many": "{{count}} non lues",
   "empty": {
     "title": "Rien ne vous attend",
-    "body": "Les nouveaux déclenchements et résolutions de niveau avertissement ou supérieur apparaîtront ici. Abaissez la gravité minimale ci-dessous pour en voir davantage."
+    "body": "Les nouveaux déclenchements et résolutions de niveau avertissement ou supérieur apparaîtront ici. Abaissez la gravité minimale ci-dessous pour en voir davantage.",
+    "unreadTitle": "Aucune alerte non lue",
+    "unreadBody": "Les alertes lues sont masquées. Désactivez « Non lues uniquement » pour les afficher."
   },
   "event": {
     "fired": "déclenchée",

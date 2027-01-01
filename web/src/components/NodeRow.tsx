@@ -96,7 +96,7 @@ export function NodeRow({
         <Link
           to="/nodes/$id"
           params={{ id: node.id }}
-          className="truncate text-sm font-medium text-foreground max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0"
+          className="truncate text-sm font-medium text-foreground max-sm:break-all max-sm:whitespace-normal max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0"
         >
           <ClipReveal text={node.name} />
           {node.name}
@@ -135,7 +135,7 @@ export function NodeRow({
             <TruncatedText
               as="span"
               text={node.address ?? ''}
-              className="min-w-0 font-mono text-xs text-muted-foreground"
+              className="min-w-0 font-mono text-xs break-all whitespace-normal text-muted-foreground"
             />
             <AddressCopy node={node} />
           </span>

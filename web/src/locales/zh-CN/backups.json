@@ -448,9 +448,6 @@
   },
   "firstRun": {
     "title": "设置备份",
-    "description": "连接一个安全的地方来保存备份，之后每个数据库和应用卷都可以从那里受到保护。",
-    "descriptionWithResources_one": "有 {{count}} 个资源没有备份。请连接一个安全的地方来保存它们，然后一步保护全部。",
-    "descriptionWithResources_other": "有 {{count}} 个资源没有备份。请连接一个安全的地方来保存它们，然后一步保护全部。",
     "step": {
       "destination": {
         "title": "添加目标位置",

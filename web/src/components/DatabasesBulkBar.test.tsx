@@ -53,8 +53,16 @@ describe('DatabasesBulkBar', () => {
     )
   })
 
+  it('adds scroll room only while the bar shows', () => {
+    const { container } = renderBar([db({ name: 'a' })])
+    expect(
+      container.querySelector('div[aria-hidden="true"].h-16'),
+    ).not.toBeNull()
+  })
+
   it('renders no bar when nothing is selected', () => {
-    renderBar([])
+    const { container } = renderBar([])
+    expect(container.querySelector('div[aria-hidden="true"].h-16')).toBeNull()
     expect(screen.queryByRole('region')).toBeNull()
   })
 

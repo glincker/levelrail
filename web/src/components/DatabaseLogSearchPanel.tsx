@@ -14,6 +14,7 @@ import { Button, buttonVariants } from './ui/button'
 import { Input } from './ui/input'
 import { LogSearchEmptyState } from './LogSearchEmptyState'
 import { Skeleton } from './ui/skeleton'
+import { TruncatedText } from './ui/TruncatedText'
 import {
   DEFAULT_TIME_RANGE_KEY,
   resolveTimeRange,
@@ -260,7 +261,7 @@ export function DatabaseLogSearchPanel({
                       }}
                       className="flex items-baseline gap-2 truncate px-3"
                     >
-                      <span className="shrink-0 text-glinr-code-log-timestamp">
+                      <span className="shrink-0 text-glinr-code-log-timestamp tabular-nums">
                         {formatTime(new Date(entry.timestamp))}
                       </span>
                       <span
@@ -277,13 +278,10 @@ export function DatabaseLogSearchPanel({
                           json
                         </span>
                       ) : null}
-                      <span
-                        className={`truncate whitespace-pre ${
-                          TONE_CLASS[tone]
-                        }`}
-                      >
-                        {text}
-                      </span>
+                      <TruncatedText
+                        text={text}
+                        className={`whitespace-pre focus-visible:ring-inset ${TONE_CLASS[tone]}`}
+                      />
                     </div>
                   )
                 })}

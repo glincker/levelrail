@@ -23,6 +23,9 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 export const PROJECT_LIST_GRID =
   'grid grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,1fr)_auto] items-center gap-3'
 
+// Rows only (not the header): phones drop a column and stack the date under the name.
+const PHONE_ROW_GRID = 'max-sm:grid-cols-[2rem_minmax(0,1fr)_auto]'
+
 function formatProjectDate(iso: string): string {
   return formatDateTime(new Date(iso))
 }
@@ -41,23 +44,25 @@ export function ProjectRow({
   const PinIcon = pinned ? PinGlassIcon : PinGlassOutlineIcon
   return (
     <div
-      className={`${PROJECT_LIST_GRID} h-full w-full border-b border-border px-4 py-3`}
+      className={`${PROJECT_LIST_GRID} ${PHONE_ROW_GRID} h-full w-full border-b border-border px-4 py-3`}
     >
       <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
         <FolderGlassIcon className="size-5" aria-hidden="true" />
       </span>
 
-      <TruncatedText
-        as="span"
-        text={project.name}
-        className="min-w-0 truncate text-sm font-medium text-foreground"
-      />
+      <span className="flex min-w-0 flex-col sm:contents">
+        <TruncatedText
+          as="span"
+          text={project.name}
+          className="min-w-0 truncate text-sm font-medium text-foreground"
+        />
 
-      <TruncatedText
-        as="span"
-        text={formatProjectDate(project.created_at)}
-        className="min-w-0 truncate text-xs text-muted-foreground"
-      />
+        <TruncatedText
+          as="span"
+          text={formatProjectDate(project.created_at)}
+          className="min-w-0 truncate text-xs text-muted-foreground"
+        />
+      </span>
 
       <span className="flex shrink-0 items-center gap-2 justify-self-end">
         {onTogglePin ? (
@@ -102,12 +107,14 @@ export function ProjectRow({
 export function RowSkeleton() {
   return (
     <div
-      className={`${PROJECT_LIST_GRID} border-b border-border px-4 py-3`}
+      className={`${PROJECT_LIST_GRID} ${PHONE_ROW_GRID} border-b border-border px-4 py-3`}
       aria-hidden="true"
     >
       <div className="size-8 animate-pulse motion-reduce:animate-none rounded-md bg-muted" />
-      <div className="h-4 w-32 animate-pulse motion-reduce:animate-none rounded bg-muted" />
-      <div className="h-4 w-24 animate-pulse motion-reduce:animate-none rounded bg-muted" />
+      <div className="flex min-w-0 flex-col gap-1 sm:contents">
+        <div className="h-4 w-32 animate-pulse motion-reduce:animate-none rounded bg-muted" />
+        <div className="h-4 w-24 animate-pulse motion-reduce:animate-none rounded bg-muted" />
+      </div>
       <div className="h-6 w-28 animate-pulse motion-reduce:animate-none justify-self-end rounded bg-muted" />
     </div>
   )

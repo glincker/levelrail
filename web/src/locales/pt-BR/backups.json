@@ -453,10 +453,6 @@
   },
   "firstRun": {
     "title": "Configurar backups",
-    "description": "Conecte um lugar seguro para guardar os backups, e todos os bancos de dados e volumes de apps poderão ser protegidos a partir dele.",
-    "descriptionWithResources_one": "{{count}} recurso não tem backup. Conecte um lugar seguro para guardá-lo e depois proteja-o em um passo.",
-    "descriptionWithResources_many": "{{count}} recursos não têm backup. Conecte um lugar seguro para guardá-los e depois proteja todos em um passo.",
-    "descriptionWithResources_other": "{{count}} recursos não têm backup. Conecte um lugar seguro para guardá-los e depois proteja todos em um passo.",
     "step": {
       "destination": {
         "title": "Adicione um destino",

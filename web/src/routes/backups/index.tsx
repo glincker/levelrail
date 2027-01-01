@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
-import { Display } from '@/components/ui/typography'
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -28,6 +27,7 @@ import {
 import { restorableApps } from '../../components/backups/coverageHelpers'
 import { NotBackedUpCard } from '../../components/backups/NotBackedUpCard'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
+import backupsArt from '@/brand-assets/backups.webp'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
 import { OfflineDriveCard } from '../../components/backups/OfflineDriveCard'
 import { TodayTab } from '../../components/backups/today/TodayTab'
@@ -160,6 +160,7 @@ function BackupsPage() {
             descriptionKey="backups:banner.description"
             action={actions}
             illustration={<LazyBackupsDiagram size="hero" />}
+            art={backupsArt}
             size="hero"
           />
         ) : undefined
@@ -196,10 +197,7 @@ function BackupsPage() {
         </div>
       ) : firstRun && tab !== 'destinations' ? (
         <>
-          <Display as="h2" size="section" id="readiness-title">
-            {t('readiness.title')}
-          </Display>
-          <FirstRunSetup unprotected={data.summary.total} />
+          <FirstRunSetup />
           <NotBackedUpCard coverage={data} onProtectAll={protect} />
           <OfflineDriveCard />
           <OrphanedDataPanel />

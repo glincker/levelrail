@@ -10,8 +10,10 @@ import {
 } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
+import { EmptyArt } from '@/components/ui/empty-art'
 import { GlassTile } from '@/components/ui/glass-tile'
 import { PageHero } from '@/components/ui/page-hero'
+import domainsArt from '@/brand-assets/domains.webp'
 import { useBrand } from '@/hooks/useBrand'
 import { cliCommand } from '../../lib/cliCommand'
 import { firstRunSteps, type FirstRunStepId } from '../../lib/domainsFirstRun'
@@ -82,53 +84,56 @@ export function DomainsFirstRun({
   }
 
   return (
-    <PageHero>
-      <div className="space-y-4">
-        {heading}
-        <ol
-          aria-label={t('firstRun.label')}
-          className="flex flex-col gap-4 @3xl/hero:flex-row"
-        >
-          {steps.map((step) => {
-            const Icon = step.done ? CircleCheckGlassIcon : STEP_ICON[step.id]
-            return (
-              <li
-                key={step.id}
-                aria-current={step.current ? 'step' : undefined}
-                className="flex min-w-0 flex-1 items-start gap-3"
-              >
-                <GlassTile
-                  tone={
-                    step.done ? 'success' : step.current ? 'accent' : 'muted'
-                  }
+    <PageHero bands>
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1 space-y-4">
+          {heading}
+          <ol
+            aria-label={t('firstRun.label')}
+            className="flex flex-col gap-4 @3xl/hero:flex-row"
+          >
+            {steps.map((step) => {
+              const Icon = step.done ? CircleCheckGlassIcon : STEP_ICON[step.id]
+              return (
+                <li
+                  key={step.id}
+                  aria-current={step.current ? 'step' : undefined}
+                  className="flex min-w-0 flex-1 items-start gap-3"
                 >
-                  <Icon />
-                </GlassTile>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h2 className="text-sm font-medium text-foreground">
-                    {t(`firstRun.${step.id}.title`)}
-                    {step.done ? (
-                      <span className="sr-only">{`, ${t('firstRun.done')}`}</span>
-                    ) : null}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {t(step.bodyKey)}
-                  </p>
-                  {action(step.id, step.done)}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-        <div className="space-y-2 text-xs">
-          <p className="text-muted-foreground">{tu('guidedEmpty.viaCli')}</p>
-          <CodeBlock
-            className="w-full max-w-xl text-left"
-            code={cliCommand(brand, DOMAINS_CLI_ARGS)}
-            language="bash"
-            label={tu('guidedEmpty.cliLabel')}
-          />
+                  <GlassTile
+                    tone={
+                      step.done ? 'success' : step.current ? 'accent' : 'muted'
+                    }
+                  >
+                    <Icon />
+                  </GlassTile>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h2 className="text-sm font-medium text-foreground">
+                      {t(`firstRun.${step.id}.title`)}
+                      {step.done ? (
+                        <span className="sr-only">{`, ${t('firstRun.done')}`}</span>
+                      ) : null}
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      {t(step.bodyKey)}
+                    </p>
+                    {action(step.id, step.done)}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="space-y-2 text-xs">
+            <p className="text-muted-foreground">{tu('guidedEmpty.viaCli')}</p>
+            <CodeBlock
+              className="w-full max-w-xl text-left"
+              code={cliCommand(brand, DOMAINS_CLI_ARGS)}
+              language="bash"
+              label={tu('guidedEmpty.cliLabel')}
+            />
+          </div>
         </div>
+        <EmptyArt src={domainsArt} />
       </div>
     </PageHero>
   )

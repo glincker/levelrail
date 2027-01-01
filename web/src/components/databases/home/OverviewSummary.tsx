@@ -86,7 +86,10 @@ export function ServiceSummary({ database }: { database: DatabaseResource }) {
                   key={r.key}
                   className="border-t border-border first:border-t-0"
                 >
-                  <th scope="row" className="py-2 pr-3 text-left font-medium">
+                  <th
+                    scope="row"
+                    className="sticky left-0 bg-card py-2 pr-3 text-left font-medium"
+                  >
                     {t(`home.overview.rows.${r.key}`)}
                   </th>
                   <td className="py-2 pr-3 text-muted-foreground">

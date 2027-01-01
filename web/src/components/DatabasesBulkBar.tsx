@@ -182,6 +182,8 @@ export function DatabasesBulkBar({
       <p role="status" aria-live="polite" className="sr-only">
         {count > 0 ? t('bulk.selected', { count }) : ''}
       </p>
+      {/* Extra scroll room so the fixed bar never covers the last row. */}
+      {count > 0 ? <div aria-hidden="true" className="h-16" /> : null}
       {count > 0 || fanoutOpen ? (
         <div
           role="region"

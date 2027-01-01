@@ -448,9 +448,6 @@
   },
   "firstRun": {
     "title": "Configura los respaldos",
-    "description": "Conecta un lugar seguro donde guardar los respaldos y podrás proteger desde ahí cada base de datos y volumen de aplicación.",
-    "descriptionWithResources_one": "{{count}} recurso no tiene respaldo. Conecta un lugar seguro donde guardarlo y luego protégelo en un solo paso.",
-    "descriptionWithResources_other": "{{count}} recursos no tienen respaldo. Conecta un lugar seguro donde guardarlos y luego protégelos todos en un solo paso.",
     "step": {
       "destination": {
         "title": "Añade un destino",

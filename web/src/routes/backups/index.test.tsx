@@ -275,7 +275,7 @@ describe('backups page', () => {
     renderPage()
 
     expect(
-      await screen.findByRole('heading', { name: 'Set up backups' }),
+      await screen.findByRole('region', { name: 'Set up backups' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('radiogroup', { name: 'Provider' }),

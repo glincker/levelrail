@@ -453,9 +453,6 @@
   },
   "firstRun": {
     "title": "Set up backups",
-    "description": "Connect somewhere safe to keep backups, and every database and app volume can be protected from there.",
-    "descriptionWithResources_one": "{{count}} resource has no backup. Connect somewhere safe to keep them, then protect it in one step.",
-    "descriptionWithResources_other": "{{count}} resources have no backups. Connect somewhere safe to keep them, then protect them all in one step.",
     "step": {
       "destination": {
         "title": "Add a destination",

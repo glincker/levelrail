@@ -37,6 +37,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { RecentChanges } from './RecentChanges'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LogsAroundLink } from './LogsAroundLink'
 import { useAlertHistoryPages } from '../queries/alertNoise'
 import type {
@@ -205,9 +206,12 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
           </Badge>
         </TableCell>
         <TableCell
-          className={`${CARD_CELL} max-w-[22rem] truncate text-xs text-muted-foreground max-md:max-w-full max-md:basis-full max-md:overflow-visible max-md:break-words`}
+          className={`${CARD_CELL} text-xs text-muted-foreground max-md:basis-full`}
         >
-          {detail || '-'}
+          <TruncatedText
+            text={detail || '-'}
+            className="max-w-[22rem] max-md:max-w-full max-md:break-words max-md:whitespace-normal"
+          />
           {entry.outcome === 'failed' && entry.channel_id ? (
             <FailedChannelLink />
           ) : null}

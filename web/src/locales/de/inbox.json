@@ -41,7 +41,9 @@
   "unreadCount_other": "{{count}} ungelesen",
   "empty": {
     "title": "Nichts erfordert Ihre Aufmerksamkeit",
-    "body": "Neue Auslösungen und Auflösungen ab Warnstufe erscheinen hier. Senken Sie unten den Mindestschweregrad, um mehr zu sehen."
+    "body": "Neue Auslösungen und Auflösungen ab Warnstufe erscheinen hier. Senken Sie unten den Mindestschweregrad, um mehr zu sehen.",
+    "unreadTitle": "Keine ungelesenen Warnungen",
+    "unreadBody": "Gelesene Warnungen sind ausgeblendet. Deaktivieren Sie „Nur ungelesene“, um sie zu sehen."
   },
   "event": {
     "fired": "ausgelöst",

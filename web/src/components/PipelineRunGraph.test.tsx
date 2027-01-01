@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { PipelineJob } from '../types/pipelines'
 import { PipelineRunGraph } from './PipelineRunGraph'
@@ -52,6 +52,24 @@ describe('PipelineRunGraph', () => {
     expect(document.activeElement).toBe(b)
     fireEvent.keyDown(b, { key: 'Enter' })
     expect(onSelect).toHaveBeenCalledWith('b')
+  })
+
+  it('reveals a clipped job name on keyboard focus', async () => {
+    const name = 'integration-tests-against-postgres'
+    render(
+      <PipelineRunGraph
+        jobs={[job(name, 'succeeded')]}
+        selected=""
+        onSelect={() => undefined}
+      />,
+    )
+    expect(screen.queryByText(name)).toBeNull()
+    act(() => {
+      screen.getByRole('button').focus()
+    })
+    expect(
+      await screen.findByText(name, { selector: 'div' }),
+    ).toBeInTheDocument()
   })
 
   it('stacks matrix jobs in one node with a button per member', () => {

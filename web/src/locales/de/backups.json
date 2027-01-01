@@ -465,9 +465,6 @@
   },
   "firstRun": {
     "title": "Backups einrichten",
-    "description": "Verbinden Sie einen sicheren Ort für Backups, und von dort aus lässt sich jede Datenbank und jedes App-Volume schützen.",
-    "descriptionWithResources_one": "{{count}} Ressource hat kein Backup. Verbinden Sie einen sicheren Ort dafür und schützen Sie sie dann in einem Schritt.",
-    "descriptionWithResources_other": "{{count}} Ressourcen haben keine Backups. Verbinden Sie einen sicheren Ort dafür und schützen Sie sie dann alle in einem Schritt.",
     "step": {
       "destination": {
         "title": "Ein Ziel hinzufügen",

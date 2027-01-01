@@ -89,10 +89,13 @@ const STEP_TONE: Record<FirstRunStepState, GlassTileTone> = {
 function StepItem({
   index,
   step,
+  active,
   children,
 }: {
   index: number
   step: FirstRunStep
+  /** The step needing the user now shows its whole description. */
+  active: boolean
   children?: ReactNode
 }) {
   const { t } = useTranslation('getStarted')
@@ -111,7 +114,12 @@ function StepItem({
           {index}. {t(`strip.steps.${step.id}.title`)}
           {step.state === 'todo' ? null : <StateIcon state={step.state} />}
         </p>
-        <p className="line-clamp-2 text-xs text-muted-foreground">
+        <p
+          className={cn(
+            'text-xs wrap-anywhere text-muted-foreground',
+            !active && 'line-clamp-2',
+          )}
+        >
           {step.detail || t(`strip.steps.${step.id}.${step.state}`)}
         </p>
         {children}
@@ -198,7 +206,7 @@ export function FirstRunStrip({
 
   return (
     <section aria-label={t('strip.title')}>
-      <PageHero>
+      <PageHero bands>
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-foreground">
@@ -225,7 +233,15 @@ export function FirstRunStrip({
           </div>
           <ol className="flex flex-col gap-4 md:flex-row">
             {model.steps.map((step, i) => (
-              <StepItem key={step.id} index={i + 1} step={step}>
+              <StepItem
+                key={step.id}
+                index={i + 1}
+                step={step}
+                active={
+                  step.id === model.primary ||
+                  (step.state !== 'done' && step.state !== 'todo')
+                }
+              >
                 {step.id === 'server' &&
                 step.state !== 'done' &&
                 step.state !== 'todo' ? (
