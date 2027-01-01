@@ -26,6 +26,7 @@ jobs:
   analyze-go:
     name: analyze (go)
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       security-events: write
       contents: read
@@ -34,7 +35,12 @@ jobs:
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: go
-      - uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+          # Autobuild runs the default make target, which starves the hosted runner.
+          build-mode: manual
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - run: go build ./...
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   analyze-js:
