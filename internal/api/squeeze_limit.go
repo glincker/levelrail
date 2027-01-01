@@ -299,7 +299,7 @@ func (rt *Router) revertSqueezeLimit(ctx context.Context, name string) (res sque
 // checkSqueezeHistory refuses on thin data, a recent OOM kill or a peak above limit.
 func (rt *Router) checkSqueezeHistory(ctx context.Context, name string, limit int64, p squeeze.LimitPolicy, now time.Time) error {
 	if rt.telemetry == nil {
-		return squeezeRefusal("not enough data: metrics are not available")
+		return squeezeRefusal("not enough data, metrics are not available")
 	}
 	// An hour of slack so a full window can be covered.
 	samples, err := rt.telemetry.QueryMetrics(ctx, resourceIDForApp(name), appsleep.MetricUsageMemory, now.Add(-p.MinData-time.Hour), now)
@@ -314,7 +314,7 @@ func (rt *Router) checkSqueezeHistory(ctx context.Context, name string, limit in
 		peak = max(peak, s.Value)
 	}
 	if len(samples) < squeeze.MinLimitSamples || now.Sub(earliest) < p.MinData {
-		return squeezeRefusal(fmt.Sprintf("not enough data: %s of memory history is needed", p.MinData))
+		return squeezeRefusal(fmt.Sprintf("not enough data, %s of memory history is needed", p.MinData))
 	}
 	if int64(peak) > limit {
 		return squeezeRefusal(fmt.Sprintf("memory peaked at %d bytes, above the new limit %d; use a larger margin", int64(peak), limit))

@@ -274,7 +274,7 @@ func TestLeftoverSources_CoverEveryHostSetting(t *testing.T) {
 		"ingress.unmatched_redirect_url", "domainconnect.signer_url", "providers.hostinger.api_base_url", "ingress.lan_domain",
 		"ingress.lan_address", "previews.domain", "doctor.reachability_dialback_url", "alerting.self_heartbeat_url",
 		"updates.fallback_release_base_url", "ups.host", "mqtt.host", "git.submodules_credential_hosts", "git.lfs_hosts",
-		"projects.clone_placeholder_domain", "cloud.engine_deny_addresses", "downloads.mirror_url",
+		"projects.clone_placeholder_domain", "cloud.engine_deny_addresses", "downloads.mirror_url", "telemetry.install_ping_url",
 	}
 	hostLike := regexp.MustCompile(`(host|hosts|url|domain|address|addresses|endpoint|origin|alias)$`)
 	for _, d := range runtimesettings.Definitions() {

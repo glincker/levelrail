@@ -365,9 +365,9 @@ jobs:
       && needs.changes.outputs.draft != 'true'
       && needs.plan.outputs.has_tests == 'true'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    # 5 min above the docker/rest lanes' own -timeout=27m (scripts/ci-go-plan.sh):
-    # enough slack for checkout/setup/teardown/upload around go test's own budget.
-    timeout-minutes: 32
+    # Well above the lanes' -timeout (scripts/ci-go-plan.sh): the internal/api lanes compile unoptimized.
+    # go test itself is still bounded by that flag.
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
