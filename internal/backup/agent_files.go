@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/url"
 	"path"
 	"strings"
@@ -430,7 +431,7 @@ func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error)
 	rep := TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}
 	if dest.IsLocal() {
 		if dir, err := r.localPath(dest, ""); err == nil {
-			if free, ok := freeBytes(dir); ok {
+			if free, ok := freeBytes(dir); ok && free <= math.MaxInt64 {
 				n := int64(free)
 				rep.FreeBytes = &n
 			}

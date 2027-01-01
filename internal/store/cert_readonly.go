@@ -37,7 +37,7 @@ func OpenReadOnlyCertStore(path string) (*ReadOnlyCertStore, error) {
 	q.Set("busy_timeout", "5000")
 	for name, v := range q {
 		// A damaged file fails here too; mode=ro still holds, so reads report the fault themselves.
-		_, _ = conn.Exec("PRAGMA " + name + " = " + v[0])
+		_, _ = conn.ExecContext(context.Background(), "PRAGMA "+name+" = "+v[0])
 	}
 	return &ReadOnlyCertStore{db: &DB{DB: conn}}, nil
 }

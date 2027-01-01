@@ -1,6 +1,6 @@
 package runtimesettings
 
-// Registered key for the database OOM killer bias.
+// KeyDatabaseOomScoreAdj is the setting key for the database OOM killer bias.
 const KeyDatabaseOomScoreAdj = "databases.oom_score_adj"
 
 func init() {

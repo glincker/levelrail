@@ -160,7 +160,7 @@ func TestSafeModeServesNothingItShouldNot(t *testing.T) {
 
 func writeAttempts(t *testing.T, dir, content string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, safeModeRoutesMarker), []byte(content), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, safeModeRoutesMarker), []byte(content), 0o600); err != nil { //nolint:gosec // path under t.TempDir
 		t.Fatal(err)
 	}
 }
@@ -173,7 +173,7 @@ func TestSafeModeRoutesRetryAfterUncleanEnd(t *testing.T) {
 
 	status, stop := startSafeModeRoutes(context.Background(), quietBootLogger())
 	body, err := fetchRoute(url)
-	running, readErr := os.ReadFile(filepath.Join(dir, safeModeRoutesMarker))
+	running, readErr := os.ReadFile(filepath.Join(dir, safeModeRoutesMarker)) //nolint:gosec // path under t.TempDir
 	stop()
 	if !status.Serving || err != nil || body != "saved route" {
 		t.Fatalf("after one unclean end: status=%+v body=%q err=%v", status, body, err)

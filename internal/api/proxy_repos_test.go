@@ -164,14 +164,14 @@ func (e *proxyRepoEnv) age(t *testing.T) {
 }
 
 // connected returns the saved repository after giving it a webhook secret.
-func (e *proxyRepoEnv) connected(t *testing.T, secret string) proxyrepo.Repo {
+func (e *proxyRepoEnv) connected(t *testing.T) proxyrepo.Repo {
 	t.Helper()
 	e.connect(t)
 	repo, ok, err := e.db.GetProxyRepo(t.Context(), "edge")
 	if err != nil || !ok {
 		t.Fatalf("load = %v %v", ok, err)
 	}
-	if err := e.secrets.SetValue(t.Context(), proxyRepoSecretsKey(repo.ID), proxyRepoWebhookSecretKey, secret); err != nil {
+	if err := e.secrets.SetValue(t.Context(), proxyRepoSecretsKey(repo.ID), proxyRepoWebhookSecretKey, "s1"); err != nil {
 		t.Fatal(err)
 	}
 	return repo
@@ -179,7 +179,7 @@ func (e *proxyRepoEnv) connected(t *testing.T, secret string) proxyrepo.Repo {
 
 func TestRunningCheckIsNotRepeated(t *testing.T) {
 	env := newProxyRepoEnv(t)
-	repo := env.connected(t, "s1")
+	repo := env.connected(t)
 	svc := env.rt.proxyRepos().service
 	check := func() *httptest.ResponseRecorder {
 		return env.call(t, env.root, http.MethodPost, "/api/v1/proxy-repos/edge/check", "")
@@ -196,7 +196,7 @@ func TestRunningCheckIsNotRepeated(t *testing.T) {
 	}
 	release()
 	for _, id := range []string{"x", "y"} {
-		defer func(release func(), err error) { release() }(svc.Reserve(t.Context(), id))
+		defer func(release func(), _ error) { release() }(svc.Reserve(t.Context(), id))
 	}
 	if rec := check(); rec.Code != http.StatusTooManyRequests {
 		t.Fatalf("check over the limit = %d", rec.Code)
@@ -208,7 +208,7 @@ func TestRunningCheckIsNotRepeated(t *testing.T) {
 
 func TestSkippedPushCanBeSentAgain(t *testing.T) {
 	env := newProxyRepoEnv(t)
-	repo := env.connected(t, "s1")
+	repo := env.connected(t)
 	if err := env.db.SetProxyRepoChecked(t.Context(), repo.ID, "", "", time.Now()); err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +264,7 @@ func TestDueChecksRunAFewAtATimeAndBackOff(t *testing.T) {
 
 func TestShutdownEndsRunningProxyChecks(t *testing.T) {
 	env := newProxyRepoEnv(t)
-	env.connected(t, "s1")
+	env.connected(t)
 	ended := make(chan struct{})
 	env.rt.proxyRepos().service.Fetch = func(ctx context.Context, _ proxyrepo.Repo) (proxyrepo.Checkout, error) {
 		<-ctx.Done()
@@ -293,7 +293,7 @@ func (failingDeleteSecrets) DeleteAll(context.Context, string) error { return er
 
 func TestDeleteProxyRepoRemovesItsSecret(t *testing.T) {
 	env := newProxyRepoEnv(t)
-	repo := env.connected(t, "s1")
+	repo := env.connected(t)
 	if err := env.secrets.SetValue(t.Context(), proxyRepoSecretsKey("other"), proxyRepoWebhookSecretKey, "s2"); err != nil {
 		t.Fatal(err)
 	}
