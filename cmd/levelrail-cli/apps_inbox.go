@@ -85,15 +85,16 @@ func printInboxRefusal(ctx context.Context, client *apiclient.Client, stdout io.
 // runAppsInbox implements "apps inbox ...".
 func runAppsInbox(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	label := "apps inbox"
-	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
+	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appsInboxUsage(prog))
-		if len(args) == 0 {
-			return exitUsage
-		}
-		return exitOK
+		return exitUsage
 	}
 	sub, rest := args[0], args[1:]
-	if sub == "listen" {
+	switch sub {
+	case "-h", "--help":
+		_, _ = fmt.Fprint(stderr, appsInboxUsage(prog))
+		return exitOK
+	case "listen":
 		return runAppsInboxListen(prog, rest, stdout, stderr, lookupEnv)
 	}
 	want := map[string]int{"list": 1, "create": 2, "update": 2, "enable": 2, "disable": 2, "delete": 2, "test": 2, "deliveries": 2, "show": 3, "replay": 3}[sub]

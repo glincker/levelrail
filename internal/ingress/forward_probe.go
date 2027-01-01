@@ -8,9 +8,11 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/trafficpolicy"
@@ -82,7 +84,7 @@ func ProbeForwarder(ctx context.Context, p ForwardProbe) ForwardProbeResult {
 		DisableKeepAlives: true,
 		TLSClientConfig:   &tls.Config{ServerName: t.ServerName, MinVersion: tls.VersionTLS12},
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, network, t.Dial())
+			return guardedDialer(p.Guard).DialContext(ctx, network, t.Dial())
 		},
 	}
 	start := time.Now()
@@ -104,6 +106,17 @@ func ProbeForwarder(ctx context.Context, p ForwardProbe) ForwardProbeResult {
 	}
 	res.Message = probeMessage(res, f, t, p.Domain)
 	return res
+}
+
+// guardedDialer rechecks the address being connected to, so nothing past CheckTarget reaches a refused one.
+func guardedDialer(g trafficpolicy.EgressGuard) *net.Dialer {
+	return &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
+		ap, err := netip.ParseAddrPort(address)
+		if err != nil {
+			return fmt.Errorf("%w: %s", trafficpolicy.ErrBlockedTarget, address)
+		}
+		return g.Check(ap.Addr())
+	}}
 }
 
 func hostOf(raw string) string {

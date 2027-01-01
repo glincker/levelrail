@@ -62,7 +62,7 @@ type Options struct {
 func DefaultOptions(c Credentials) Options {
 	return Options{
 		Credentials:      c,
-		MaxAttempts:      int(envnum.Int64Pos(os.Getenv("APP_AWSX_MAX_ATTEMPTS"), 3)),
+		MaxAttempts:      envnum.IntPos(os.Getenv("APP_AWSX_MAX_ATTEMPTS"), 3),
 		BaseDelay:        time.Duration(envnum.Int64Pos(os.Getenv("APP_AWSX_BASE_DELAY_MS"), 200)) * time.Millisecond,
 		MaxResponseBytes: envnum.Int64Pos(os.Getenv("APP_AWSX_MAX_RESPONSE_BYTES"), 8<<20),
 	}

@@ -722,6 +722,7 @@ var DispatchedVerbs = []string{
 	"lint-migration",
 	"list",
 	"list-all",
+	"listen",
 	"listening-ports",
 	"load",
 	"load-check",

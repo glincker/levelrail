@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"crypto/sha256"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -131,5 +132,22 @@ func TestStatusPage_OverlappingSaveKeepsThePassword(t *testing.T) {
 	}
 	if got.PasswordHash == "" {
 		t.Fatal("an overlapping save removed the page password")
+	}
+}
+
+func TestStatusPasswordCacheKeyIsKeyedPerProcess(t *testing.T) {
+	var a, b statusPasswordGate
+	key := a.cacheKey("hash", "correct horse")
+	if key != a.cacheKey("hash", "correct horse") {
+		t.Error("same input gave two keys, so the cache never hits")
+	}
+	if key == a.cacheKey("hash", "wrong horse") || key == a.cacheKey("other hash", "correct horse") {
+		t.Error("different input gave the same key")
+	}
+	if key == b.cacheKey("hash", "correct horse") {
+		t.Error("key does not depend on a per process secret")
+	}
+	if key == sha256.Sum256([]byte("hash\x00correct horse")) {
+		t.Error("key is a bare digest of the password")
 	}
 }

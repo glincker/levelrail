@@ -1,6 +1,8 @@
 package api
 
 import (
+	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"net/http"
@@ -25,6 +27,7 @@ const (
 type statusPasswordGate struct {
 	mu       sync.Mutex
 	accepted map[string][sha256.Size]byte // by page ID, "" for the default page
+	secret   []byte                       // per process, so a cached key is useless for guessing offline
 	attempts *apiRateLimiter
 }
 
@@ -36,6 +39,19 @@ func (g *statusPasswordGate) limiter() *apiRateLimiter {
 		g.attempts = newAPIRateLimiter(statusPasswordPerMinute)
 	}
 	return g.attempts
+}
+
+// cacheKey identifies an already verified password. It is not how a password is checked.
+func (g *statusPasswordGate) cacheKey(hash, password string) [sha256.Size]byte {
+	g.mu.Lock()
+	if g.secret == nil {
+		g.secret = make([]byte, sha256.Size)
+		_, _ = rand.Read(g.secret) // never returns an error, it crashes instead
+	}
+	mac := hmac.New(sha256.New, g.secret)
+	g.mu.Unlock()
+	_, _ = mac.Write([]byte(hash + "\x00" + password))
+	return [sha256.Size]byte(mac.Sum(nil))
 }
 
 // statusAccess applies the public page password with HTTP Basic auth, which
@@ -58,8 +74,8 @@ func (rt *Router) statusPasswordAccess(w http.ResponseWriter, r *http.Request, p
 	}
 	_, password, sent := r.BasicAuth()
 	if sent {
-		key := sha256.Sum256([]byte(hash + "\x00" + password))
 		g := &rt.statusHost.gate
+		key := g.cacheKey(hash, password)
 		g.mu.Lock()
 		last, seen := g.accepted[pageID]
 		known := seen && subtle.ConstantTimeCompare(last[:], key[:]) == 1

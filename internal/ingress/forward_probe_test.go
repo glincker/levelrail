@@ -2,6 +2,7 @@ package ingress
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net"
 	"net/http"
@@ -161,4 +162,32 @@ func TestProbeForwarder_Failures(t *testing.T) {
 			t.Fatalf("result = %+v", res)
 		}
 	})
+}
+
+func TestProbeForwarder_DialGuard(t *testing.T) {
+	private := trafficpolicy.EgressGuard{AllowPrivate: true}
+	tests := []struct {
+		name    string
+		guard   trafficpolicy.EgressGuard
+		address string
+		blocked bool
+	}{
+		{"cloud metadata", private, "169.254.169.254:80", true},
+		{"link local v6", private, "[fe80::1]:443", true},
+		{"metadata inside private v6", private, "[fd20:ce::254]:80", true},
+		{"mapped metadata", private, "[::ffff:169.254.169.254]:80", true},
+		{"loopback without opt in", private, "127.0.0.1:80", true},
+		{"not an ip", private, "example.com:80", true},
+		{"public", trafficpolicy.EgressGuard{}, "93.184.216.34:443", false},
+		{"private with opt in", private, "10.0.0.5:80", false},
+		{"loopback with opt in", loopbackOK, "127.0.0.1:80", false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := guardedDialer(tc.guard).Control("tcp", tc.address, nil)
+			if got := errors.Is(err, trafficpolicy.ErrBlockedTarget); got != tc.blocked {
+				t.Errorf("%s: blocked = %v (err %v), want %v", tc.address, got, err, tc.blocked)
+			}
+		})
+	}
 }

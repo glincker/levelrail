@@ -318,7 +318,8 @@ func (rt *Router) proxyRepoTarget(w http.ResponseWriter, r *http.Request) (*prox
 		rt.internalError(w, "api: load proxy repository failed", err)
 		return nil, proxyrepo.Repo{}, false
 	}
-	if !found {
+	// The access rule names the raw path value, so a repo id must not stand in for the name.
+	if !found || repo.Name != r.PathValue("name") {
 		writeError(w, http.StatusNotFound, "proxy repository not found")
 		return nil, proxyrepo.Repo{}, false
 	}

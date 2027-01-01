@@ -217,10 +217,12 @@ service-map static-sites status-page status-reasons stops storage storage-env-ke
 proxmox release-groups wallboards device-configs
 overview client-capabilities provider-status mqtt syslog host-config outages reverse-dns
 log-alerts attention client server-context agent-report time-machine terminal-recordings
+proxy-repos alert-coverage platform-receipt reliability-report
 `)
 
 // orgInstanceRoutes are instance only routes outside /api/v1, named one by one.
 var orgInstanceRoutes = map[string]string{
+	"GET /api/v1/sleep/reclaimable":       "closed to non-default teams; apps limited to the caller's readable apps",
 	"POST /ofrep/v1/evaluate/flags":       "refused to non-default teams",
 	"POST /ofrep/v1/evaluate/flags/{key}": "refused to non-default teams",
 }

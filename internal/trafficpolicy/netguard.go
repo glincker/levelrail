@@ -11,6 +11,8 @@ import (
 	"slices"
 	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // Environment switches that let forwarders reach non-public addresses.
@@ -121,6 +123,10 @@ func (g EgressGuard) Check(addr netip.Addr) error {
 		if pre.Contains(addr) {
 			return fmt.Errorf("%w: %s is an IPv6 transition address", ErrBlockedTarget, addr)
 		}
+	}
+	// The shared list adds metadata addresses that sit inside private ranges.
+	if netguard.NeverAllowed(addr) {
+		return fmt.Errorf("%w: %s is a metadata or link-local address", ErrBlockedTarget, addr)
 	}
 	if addr.IsLoopback() {
 		if g.AllowLoopback {

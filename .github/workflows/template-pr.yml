@@ -23,6 +23,7 @@ concurrency:
 env:
   TRIVY_IMAGE: aquasec/trivy:0.58.1@sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
   KEV_URL: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+  KEV_EXCEPTIONS: .github/template-kev-exceptions.txt
   MAX_IMAGE_GB: '2'
   SMOKE_SETTLE: 30s
 
@@ -146,12 +147,22 @@ jobs:
       - name: Known-exploited and secret scan
         run: |
           curl -fsSL "$KEV_URL" | jq -r '.vulnerabilities[].cveID' | sort -u > out/kev.txt
+          [ -s out/kev.txt ] || { echo "::error::could not load the known-exploited list"; exit 1; }
+          fail=0
+          today="$(date -u +%F)"
           while read -r ref _digest; do
             name="$(echo "$ref" | tr '/:' '__')"
             docker run --rm -v "$PWD/out:/out" "$TRIVY_IMAGE" image --scanners vuln,secret --format json --output "/out/trivy-$name.json" "$ref"
             jq -r '[.Results[]?.Vulnerabilities[]?.VulnerabilityID] | unique[]' "out/trivy-$name.json" | sort -u > "out/cves-$name.txt"
             if hits="$(comm -12 out/kev.txt "out/cves-$name.txt")" && [ -n "$hits" ]; then
-              echo "::warning::$ref has known-exploited vulnerabilities (not blocking): $(echo "$hits" | tr '\n' ' ')"
+              for cve in $hits; do
+                # An exception names one image tag and one CVE, and stops applying after its date.
+                if awk -v r="$ref" -v c="$cve" -v d="$today" '$1==r && $2==c && $3>=d {ok=1} END {exit !ok}' "$KEV_EXCEPTIONS"; then
+                  echo "::warning::$ref has known-exploited $cve, allowed until the date in $KEV_EXCEPTIONS"
+                else
+                  echo "::error::$ref has known-exploited vulnerability $cve"; fail=1
+                fi
+              done
             fi
             secrets="$(bash scripts/template-secret-count.sh "$ref" "out/trivy-$name.json")"
             # Upstream image contents: reported for review, not blocking.
@@ -159,6 +170,7 @@ jobs:
             fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "") != "")] | length' "out/trivy-$name.json")"
             if [ "$fixable" -gt 0 ]; then echo "::warning::$ref has critical findings with a fix available (not blocking)"; fi
           done < out/refs.txt
+          exit "$fail"
 
       - name: Upload admission artifacts
         if: always()

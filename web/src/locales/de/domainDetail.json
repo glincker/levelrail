@@ -191,7 +191,7 @@
     },
     "dns_drift": {
       "title": "DNS-Einträge wurden geändert",
-      "hint": "Die veröffentlichten Einträge weichen von den erwarteten ab."
+      "hint": "Die veröffentlichten Einträge weichen von dem ab, was Levelrail erwartet."
     },
     "dns_not_proxied": {
       "title": "Der Verkehr läuft nicht über den Proxy",

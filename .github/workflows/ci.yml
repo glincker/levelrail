@@ -258,7 +258,10 @@ jobs:
     # regen builds its generators with -trimpath; the same flag on every go call
     # here (go test and go run too) lets one saved cache serve all of them.
     env:
-      GOFLAGS: -trimpath
+      # Unoptimized internal/api, as in the test lanes: optimized it runs the runner out of memory.
+      GOFLAGS: >-
+        -trimpath
+        '-gcflags=github.com/glincker/levelrail/internal/api=-N -l'
     steps:
       - name: Planning passed
         if: needs.plan.result != 'success'
@@ -752,6 +755,9 @@ jobs:
           # Trade CPU for memory: runners have been shut down mid-lint.
           GOGC: '50'
           GOMEMLIMIT: 12GiB
+          # Loading packages compiles internal/api; optimized, that alone exhausts the runner.
+          GOFLAGS: >-
+            '-gcflags=github.com/glincker/levelrail/internal/api=-N -l'
         run: |
           args=(-v --concurrency=2)
           if [ "$LINT" = changed ]; then
