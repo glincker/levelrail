@@ -69,12 +69,14 @@ func composeReport(p *DeploymentPlan, text string) []importreport.Finding {
 		if n.Key != "" || n.Level != compose.NoticeLevelWarning {
 			continue
 		}
-		path := "networks"
-		if svc := firstQuoted(n.Message); svc != "" {
+		path, fix := "networks", "rely on the shared app network, or split the stack into separate apps"
+		if n.Service != "" && strings.HasPrefix(n.Message, "ports:") {
+			path, fix = svcPath(n.Service, "ports"), "list each port you need under x-levelrail-published-ports"
+		} else if svc := firstQuoted(n.Message); svc != "" {
 			path = svcPath(svc, "restart")
 		}
 		out = append(out, importreport.Finding{Kind: kind, Path: path, Severity: importreport.SeverityChangesBehavior, Reason: n.Message,
-			Fix: "rely on the shared app network, or split the stack into separate apps"})
+			Fix: fix})
 	}
 	for _, u := range p.Unsupported {
 		out = append(out, importreport.Finding{Kind: kind, Path: svcPath(u.Service, u.Feature), Severity: unsupportedSeverity(u.Feature), Reason: u.Reason, Fix: u.Alternative})

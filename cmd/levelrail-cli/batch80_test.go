@@ -81,8 +81,8 @@ func TestBatch80FailedCertificate(t *testing.T) {
 
 func TestBatch80ProvisionWaitFails(t *testing.T) {
 	code, out, errb := batch80Run(t, map[string]string{
-		"POST /api/v1/nodes/provision":    `{"id":"p1","status":"creating"}`,
-		"GET /api/v1/nodes/provisions/p1": `{"id":"p1","status":"failed","failure_reason":"quota exceeded"}`,
+		"POST /api/v1/nodes/provision":   `{"id":"p1","status":"creating"}`,
+		"GET /api/v1/node-provisions/p1": `{"id":"p1","status":"failed","failure_reason":"quota exceeded"}`,
 	}, "nodes", "provision", "--provider", "hetzner", "--region", "r", "--size", "s", "--name", "n", "--control-plane-addr", "cp:9443", "--wait", "--poll-interval", "1ms")
 	if code != exitDeployFailed {
 		t.Fatalf("exit = %d stderr %s", code, errb)

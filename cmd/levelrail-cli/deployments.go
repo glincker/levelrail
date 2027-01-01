@@ -123,7 +123,8 @@ func deploymentFailureReason(d apiclient.DeploymentResource) string {
 	default:
 		why = d.Reason
 	}
-	return errorCell(sanitizeServerText(why))
+	// Flatten first: sanitizing drops newlines and would join words.
+	return errorCell(sanitizeServerText(flattenCell(why)))
 }
 
 func printDeploymentsTable(out io.Writer, list apiclient.DeploymentList) {
