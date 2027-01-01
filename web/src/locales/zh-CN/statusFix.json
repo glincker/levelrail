@@ -252,5 +252,19 @@
     "button": "重试",
     "label": "重试 {{name}} 滞留的邮件",
     "sent_other": "已重新发送 {{count}} 封邮件"
+  },
+  "drainCredential": {
+    "button": "更新凭据",
+    "label": "更新 {{name}} 的日志转发凭据",
+    "title": "更新 {{name}} 的日志转发凭据",
+    "destination": "类型 {{type}}，目标 {{target}}",
+    "header": "请求头 {{name}}",
+    "user": "用户 {{name}}",
+    "replaces": "已存储的凭据将被替换，且无法显示。其他设置保持不变。",
+    "field": "新凭据",
+    "none": "此日志转发没有已存储的凭据。请在应用的“集成”标签页中修改设置。",
+    "changed": "打开此窗口后日志转发设置已更改。请检查后重新保存。",
+    "save": "保存凭据",
+    "saved": "凭据已保存"
   }
 }

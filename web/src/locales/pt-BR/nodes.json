@@ -1402,12 +1402,10 @@
     "fallback": "O provisionamento falhou."
   },
   "empty": {
-    "title": "Conecte seu primeiro servidor",
     "body": "Conecte uma máquina, uma conta de nuvem ou um cluster e coloque apps nele.",
     "connect": "Conectar",
     "riderLabel": "Conectar {{brand}}",
     "sceneLabel": "Órbita dos tipos de servidor que você pode conectar",
-    "add": "Adicionar servidor",
     "cloudLink": "Conectar uma nuvem",
     "tilesLabel": "Formas de conectar um servidor",
     "tile": {
@@ -1691,5 +1689,13 @@
       "logs": "logs",
       "build_cache": "cache de build"
     }
+  },
+  "temporaryBoxes": {
+    "title": "Caixas temporárias",
+    "count_one": "{{count}} caixa sandbox em execução",
+    "count_many": "{{count}} caixas sandbox em execução",
+    "count_other": "{{count}} caixas sandbox em execução",
+    "expiry": "Próxima expiração {{when}}",
+    "open": "Abrir sandboxes"
   }
 }

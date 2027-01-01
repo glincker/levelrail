@@ -256,5 +256,19 @@
     "label": "Hängende E-Mails von {{name}} erneut senden",
     "sent_one": "{{count}} Nachricht erneut gesendet",
     "sent_other": "{{count}} Nachrichten erneut gesendet"
+  },
+  "drainCredential": {
+    "button": "Zugangsdaten aktualisieren",
+    "label": "Zugangsdaten des Log-Drains von {{name}} aktualisieren",
+    "title": "Zugangsdaten des Log-Drains von {{name}} aktualisieren",
+    "destination": "Typ {{type}}, Ziel {{target}}",
+    "header": "Header {{name}}",
+    "user": "Benutzer {{name}}",
+    "replaces": "Die gespeicherten Zugangsdaten werden ersetzt und können nicht angezeigt werden. Alle anderen Einstellungen bleiben.",
+    "field": "Neue Zugangsdaten",
+    "none": "Dieser Drain hat keine gespeicherten Zugangsdaten. Ändern Sie die Einstellungen im Tab Integrationen der App.",
+    "changed": "Die Drain-Einstellungen wurden seit dem Öffnen geändert. Prüfen Sie sie und speichern Sie erneut.",
+    "save": "Zugangsdaten speichern",
+    "saved": "Zugangsdaten gespeichert"
   }
 }

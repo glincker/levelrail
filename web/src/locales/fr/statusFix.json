@@ -260,5 +260,19 @@
     "sent_one": "{{count}} message renvoyé",
     "sent_many": "{{count}} messages renvoyés",
     "sent_other": "{{count}} messages renvoyés"
+  },
+  "drainCredential": {
+    "button": "Mettre à jour le secret",
+    "label": "Mettre à jour le secret du transfert de logs de {{name}}",
+    "title": "Mettre à jour le secret du transfert de logs de {{name}}",
+    "destination": "Type {{type}}, destination {{target}}",
+    "header": "En-tête {{name}}",
+    "user": "Utilisateur {{name}}",
+    "replaces": "Le secret enregistré est remplacé et ne peut pas être affiché. Les autres réglages sont conservés.",
+    "field": "Nouveau secret",
+    "none": "Ce transfert n'a aucun secret enregistré. Modifiez ses réglages dans l'onglet Intégrations de l'application.",
+    "changed": "Les réglages du transfert ont changé depuis l'ouverture. Vérifiez-les puis enregistrez à nouveau.",
+    "save": "Enregistrer le secret",
+    "saved": "Secret enregistré"
   }
 }

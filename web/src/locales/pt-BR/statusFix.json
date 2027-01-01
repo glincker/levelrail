@@ -260,5 +260,19 @@
     "sent_one": "{{count}} mensagem enviada novamente",
     "sent_many": "{{count}} mensagens enviadas novamente",
     "sent_other": "{{count}} mensagens enviadas novamente"
+  },
+  "drainCredential": {
+    "button": "Atualizar credencial",
+    "label": "Atualizar a credencial do dreno de logs de {{name}}",
+    "title": "Atualizar a credencial do dreno de logs de {{name}}",
+    "destination": "Tipo {{type}}, destino {{target}}",
+    "header": "Cabeçalho {{name}}",
+    "user": "Usuário {{name}}",
+    "replaces": "A credencial armazenada é substituída e não pode ser exibida. As outras configurações são mantidas.",
+    "field": "Nova credencial",
+    "none": "Este dreno não tem credencial armazenada. Altere as configurações na aba Integrações do app.",
+    "changed": "As configurações do dreno mudaram desde que você abriu isto. Confira e salve novamente.",
+    "save": "Salvar credencial",
+    "saved": "Credencial salva"
   }
 }

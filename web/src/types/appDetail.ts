@@ -95,6 +95,9 @@ export interface LogDrain {
 export interface LogDrainInput extends LogDrain {
   header_value?: string
   token?: string
+  // Refuse the write when the stored drain is no longer the one shown.
+  expected_type?: string
+  expected_target?: string
 }
 
 // Matches internal/api/apps.go's appResource exactly. `domains` and

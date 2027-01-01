@@ -1386,12 +1386,10 @@
     "fallback": "The provision failed."
   },
   "empty": {
-    "title": "Connect your first server",
     "body": "Link a machine, a cloud account or a cluster and place apps on it.",
     "connect": "Connect",
     "riderLabel": "Connect {{brand}}",
     "sceneLabel": "Orbit of server types you can connect",
-    "add": "Add server",
     "cloudLink": "Connect a cloud",
     "tilesLabel": "Ways to connect a server",
     "tile": {
@@ -1675,5 +1673,12 @@
       "logs": "logs",
       "build_cache": "build cache"
     }
+  },
+  "temporaryBoxes": {
+    "title": "Temporary boxes",
+    "count_one": "{{count}} sandbox box running",
+    "count_other": "{{count}} sandbox boxes running",
+    "expiry": "Nearest expiry {{when}}",
+    "open": "Open sandboxes"
   }
 }

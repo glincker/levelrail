@@ -1402,12 +1402,10 @@
     "fallback": "Le provisionnement a échoué."
   },
   "empty": {
-    "title": "Connectez votre premier serveur",
     "body": "Reliez une machine, un compte cloud ou un cluster et placez-y des apps.",
     "connect": "Connecter",
     "riderLabel": "Connecter {{brand}}",
     "sceneLabel": "Orbite des types de serveur que vous pouvez connecter",
-    "add": "Ajouter un serveur",
     "cloudLink": "Connecter un cloud",
     "tilesLabel": "Façons de connecter un serveur",
     "tile": {
@@ -1691,5 +1689,13 @@
       "logs": "journaux",
       "build_cache": "cache de build"
     }
+  },
+  "temporaryBoxes": {
+    "title": "Boîtes temporaires",
+    "count_one": "{{count}} boîte sandbox en cours",
+    "count_many": "{{count}} boîtes sandbox en cours",
+    "count_other": "{{count}} boîtes sandbox en cours",
+    "expiry": "Prochaine expiration {{when}}",
+    "open": "Ouvrir les sandboxes"
   }
 }

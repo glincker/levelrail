@@ -260,5 +260,19 @@
     "sent_one": "{{count}} mensaje enviado de nuevo",
     "sent_many": "{{count}} mensajes enviados de nuevo",
     "sent_other": "{{count}} mensajes enviados de nuevo"
+  },
+  "drainCredential": {
+    "button": "Actualizar credencial",
+    "label": "Actualizar la credencial del drenaje de registros de {{name}}",
+    "title": "Actualizar la credencial del drenaje de registros de {{name}}",
+    "destination": "Tipo {{type}}, destino {{target}}",
+    "header": "Cabecera {{name}}",
+    "user": "Usuario {{name}}",
+    "replaces": "La credencial guardada se sustituye y no se puede mostrar. Los demás ajustes se mantienen.",
+    "field": "Nueva credencial",
+    "none": "Este drenaje no tiene ninguna credencial guardada. Cambia sus ajustes en la pestaña Integraciones de la app.",
+    "changed": "Los ajustes del drenaje cambiaron desde que abriste esto. Revísalos y guarda de nuevo.",
+    "save": "Guardar credencial",
+    "saved": "Credencial guardada"
   }
 }

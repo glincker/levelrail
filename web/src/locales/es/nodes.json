@@ -1388,12 +1388,10 @@
     "fallback": "Falló el aprovisionamiento."
   },
   "empty": {
-    "title": "Conecta tu primer servidor",
     "body": "Enlaza una máquina, una cuenta en la nube o un clúster y coloca apps en él.",
     "connect": "Conectar",
     "riderLabel": "Conectar {{brand}}",
     "sceneLabel": "Órbita de los tipos de servidor que puedes conectar",
-    "add": "Añadir servidor",
     "cloudLink": "Conectar una nube",
     "tilesLabel": "Formas de conectar un servidor",
     "tile": {
@@ -1677,5 +1675,13 @@
       "logs": "registros",
       "build_cache": "caché de compilación"
     }
+  },
+  "temporaryBoxes": {
+    "title": "Cajas temporales",
+    "count_one": "{{count}} caja sandbox en ejecución",
+    "count_many": "{{count}} cajas sandbox en ejecución",
+    "count_other": "{{count}} cajas sandbox en ejecución",
+    "expiry": "Próxima expiración {{when}}",
+    "open": "Abrir sandboxes"
   }
 }

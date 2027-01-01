@@ -26,3 +26,21 @@ func TestIdleAppSaving(t *testing.T) {
 		t.Fatalf("non-idle finding priced: %v", usd)
 	}
 }
+
+func TestCanSleepFinding(t *testing.T) {
+	holding := func(have string) advisorAccess {
+		return advisorAccess{canWrite: func(_ resourceadvisor.Ref, need string) bool { return need == have }}
+	}
+	db := resourceadvisor.Finding{Kind: resourceadvisor.KindIdleDatabase, Resource: resourceadvisor.Ref{Kind: resourceadvisor.ResourceDatabase, Name: "pg"}}
+	if !canSleepFinding(db, holding(AbilityWriteSensitive)) {
+		t.Fatal("write:sensitive caller not offered sleep")
+	}
+	if canSleepFinding(db, holding(AbilityWrite)) {
+		t.Fatal("caller without write:sensitive offered sleep")
+	}
+	other := db
+	other.Kind = resourceadvisor.KindMemoryLimitMissing
+	if canSleepFinding(other, holding(AbilityWriteSensitive)) {
+		t.Fatal("sleep offered on a finding that is not an idle database")
+	}
+}

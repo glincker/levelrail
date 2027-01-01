@@ -1367,12 +1367,10 @@
     "fallback": "预配失败。"
   },
   "empty": {
-    "title": "连接你的第一台服务器",
     "body": "连接一台机器、云账号或集群，然后在上面部署应用。",
     "connect": "连接",
     "riderLabel": "连接 {{brand}}",
     "sceneLabel": "可连接的服务器类型轨道",
-    "add": "添加服务器",
     "cloudLink": "连接云",
     "tilesLabel": "连接服务器的方式",
     "tile": {
@@ -1656,5 +1654,11 @@
       "logs": "日志",
       "build_cache": "构建缓存"
     }
+  },
+  "temporaryBoxes": {
+    "title": "临时盒子",
+    "count_other": "{{count}} 个沙盒盒子运行中",
+    "expiry": "最近到期时间：{{when}}",
+    "open": "打开沙盒"
   }
 }

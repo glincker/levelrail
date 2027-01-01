@@ -341,3 +341,37 @@ func TestLogDrainElasticsearch_CredentialStoredNeverEchoedAndRulesHold(t *testin
 		t.Fatalf("username on splunk = %d, want 400", rec.Code)
 	}
 }
+
+func TestLogDrainCredentialRefusesADrainThatChanged(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithSecrets(t, setter)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	put := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/log-drain?keep_unset=true", body))
+		return rec
+	}
+	if rec := put(`{"token":"t","expected_type":"splunk"}`); rec.Code != http.StatusConflict {
+		t.Fatalf("no drain yet = %d, want 409", rec.Code)
+	}
+	if rec := put(`{"type":"splunk","target":"https://h.example.com:8088","enabled":true,"token":"first"}`); rec.Code != http.StatusOK {
+		t.Fatalf("seed = %d %s", rec.Code, rec.Body.String())
+	}
+	setter.existsValues = map[string]bool{"logdrain:web/header": true}
+	before := len(setter.sets)
+	for name, body := range map[string]string{
+		"type":   `{"token":"t","expected_type":"elasticsearch","expected_target":"https://h.example.com:8088"}`,
+		"target": `{"token":"t","expected_type":"splunk","expected_target":"https://old.example.com:8088"}`,
+	} {
+		if rec := put(body); rec.Code != http.StatusConflict {
+			t.Errorf("stale %s = %d %s, want 409", name, rec.Code, rec.Body.String())
+		}
+	}
+	if len(setter.sets) != before {
+		t.Fatalf("a credential was written for a drain the caller did not see: %+v", setter.sets)
+	}
+	if rec := put(`{"token":"second","expected_type":"splunk","expected_target":"https://h.example.com:8088"}`); rec.Code != http.StatusOK {
+		t.Fatalf("matching = %d %s", rec.Code, rec.Body.String())
+	}
+}

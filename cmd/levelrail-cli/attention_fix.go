@@ -209,6 +209,8 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionRecreateCopy(ctx, c, prog, stderr, it, f)
 	case attention.KindResourceAdvice:
 		return attentionApplyAdvice(ctx, c, prog, stderr, it, f)
+	default:
+		return attentionFixParity(ctx, c, prog, stderr, it, f)
 	}
 	return noAttentionFix(it, it.Command)
 }

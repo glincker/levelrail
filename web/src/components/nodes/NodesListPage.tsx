@@ -37,6 +37,7 @@ import { ZoneSpreadCard } from '../../components/nodes/ZoneSpreadCard'
 import { ResilienceCard } from '../../components/nodes/ResilienceCard'
 import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
 import { PageBanner } from '../PageBanner'
+import serversArt from '@/brand-assets/servers.webp'
 import { HelpLink } from '../HelpLink'
 import { NODE_PROVIDER_REGISTRY } from '../../lib/nodeProviders/registry'
 import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
@@ -58,6 +59,7 @@ import { DataTableCard } from '../../components/ui/data-table-card'
 import { LoadMore } from '../../components/ui/load-more'
 
 const PatchServersDialog = lazy(() => import('./PatchServersDialog'))
+const TemporaryBoxesStrip = lazy(() => import('./TemporaryBoxesStrip'))
 const NodesBulkDialog = lazy(() => import('./NodesBulkDialog'))
 
 // Column labels match NODE_LIST_GRID so the header never drifts from the rows.
@@ -135,57 +137,31 @@ function EmptyHero({
     else run('wizard', RIDER_PRESELECT[brand])
   }
   return (
-    <section className="@container">
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:gap-10">
-        <div className="flex min-w-0 flex-col gap-4">
-          <OrbitScene onPick={pick} className="max-w-70 @3xl:max-w-xl" />
-          <ul
-            aria-label={t('empty.tilesLabel')}
-            className="flex flex-wrap justify-center gap-2"
-          >
-            {QUICK_TILES.map((tile) => (
-              <li key={tile.id}>
-                <button
-                  type="button"
-                  onClick={() => run(tile.action, tile.preselect)}
-                  className="flex items-center gap-2 rounded-full bg-card py-1 pr-3 pl-1 text-sm text-foreground shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
-                >
-                  <span className="flex size-7 items-center justify-center rounded-full bg-muted">
-                    {tile.brand ? (
-                      <BrandIcon name={tile.brand} className="size-4" />
-                    ) : (
-                      <TerminalGlassIcon
-                        className="size-4"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </span>
-                  {t(`empty.tile.${tile.id}`)}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex min-w-0 flex-col items-start gap-3">
-          <h2 className="text-2xl font-semibold text-foreground">
-            {t('empty.title')}
-          </h2>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            {t('empty.body')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button aria-haspopup="dialog" onClick={() => onAdd()}>
-              {t('empty.add')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => onNavigate?.('/settings/node-providers')}
+    <section className="flex min-w-0 flex-col gap-4">
+      <OrbitScene onPick={pick} className="max-w-70 sm:max-w-md" />
+      <ul
+        aria-label={t('empty.tilesLabel')}
+        className="flex flex-wrap justify-center gap-2"
+      >
+        {QUICK_TILES.map((tile) => (
+          <li key={tile.id}>
+            <button
+              type="button"
+              onClick={() => run(tile.action, tile.preselect)}
+              className="flex items-center gap-2 rounded-full bg-card py-1 pr-3 pl-1 text-sm text-foreground shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
             >
-              {t('empty.cloudLink')}
-            </Button>
-          </div>
-        </div>
-      </div>
+              <span className="flex size-7 items-center justify-center rounded-full bg-muted">
+                {tile.brand ? (
+                  <BrandIcon name={tile.brand} className="size-4" />
+                ) : (
+                  <TerminalGlassIcon className="size-4" aria-hidden="true" />
+                )}
+              </span>
+              {t(`empty.tile.${tile.id}`)}
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -218,6 +194,7 @@ export function NodeListView({
   onNavigate?: (to: ServersNavTarget) => void
 }) {
   const { t } = useTranslation(['nodes', 'nodeSkew'])
+  const empty = total === 0 && nodes.length === 0
   const solo = nodes.every((n) => n.is_local)
   const {
     setContainer: setListContainer,
@@ -301,7 +278,11 @@ export function NodeListView({
           icon={<ServerGlassIcon size="1.4em" />}
           titleKey="nodes:list.title"
           descriptionKey={
-            solo ? 'nodes:banner.description' : 'nodes:list.description'
+            nodes.length === 0
+              ? 'nodes:empty.body'
+              : solo
+                ? 'nodes:banner.description'
+                : 'nodes:list.description'
           }
           action={
             <>
@@ -357,12 +338,27 @@ export function NodeListView({
                 <PlusGlassIcon size="1.4em" />
                 {t('list.addServer')}
               </Button>
+              {nodes.length === 0 ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onNavigate?.('/settings/node-providers')}
+                >
+                  {t('empty.cloudLink')}
+                </Button>
+              ) : null}
             </>
           }
-          size="compact"
+          art={empty ? serversArt : undefined}
+          size={empty ? 'hero' : 'compact'}
         />
       </div>
       <UnsettledServersCard />
+      {isRoot ? (
+        <Suspense fallback={null}>
+          <TemporaryBoxesStrip />
+        </Suspense>
+      ) : null}
       {nodes.length === 0 ? (
         <EmptyHero
           onAdd={openWizard}

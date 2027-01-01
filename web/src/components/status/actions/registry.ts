@@ -55,6 +55,7 @@ import { RunBucketExpiryAction } from './RunBucketExpiryAction'
 import { RetryFunctionQueueAction } from './RetryFunctionQueueAction'
 import { ApprovePipelineAction } from './ApprovePipelineAction'
 import { RetryMailAction } from './RetryMailAction'
+import { UpdateLogDrainAction } from './UpdateLogDrainAction'
 import type { FixActionProps } from './shared'
 
 /** One in-place fix per attention feed kind (internal/attention). */
@@ -124,6 +125,7 @@ export const FIX_ACTIONS: Partial<
   log_budget_near: RaiseLogBudgetAction,
   host_pressure: AddSwapAction,
   log_drain_missed: SendMissedLogsAction,
+  log_drain_failing: UpdateLogDrainAction,
   backup_verify_failed: VerifyBackupAction,
   sql_schedule_failing: RunSqlScheduleAction,
   schedule_failing: RunScheduleAction,

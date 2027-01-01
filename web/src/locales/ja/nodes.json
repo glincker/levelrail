@@ -1367,12 +1367,10 @@
     "fallback": "プロビジョニングに失敗しました。"
   },
   "empty": {
-    "title": "最初のサーバーを接続",
     "body": "マシン、クラウドアカウント、クラスターを接続して、アプリを配置します。",
     "connect": "接続",
     "riderLabel": "{{brand}} を接続",
     "sceneLabel": "接続できるサーバーの種類の軌道",
-    "add": "サーバーを追加",
     "cloudLink": "クラウドを接続",
     "tilesLabel": "サーバーの接続方法",
     "tile": {
@@ -1656,5 +1654,11 @@
       "logs": "ログ",
       "build_cache": "ビルドキャッシュ"
     }
+  },
+  "temporaryBoxes": {
+    "title": "一時ボックス",
+    "count_other": "実行中のサンドボックス {{count}} 件",
+    "expiry": "次の期限: {{when}}",
+    "open": "サンドボックスを開く"
   }
 }

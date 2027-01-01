@@ -48,6 +48,20 @@ type setLogDrainRequest struct {
 	Index string `json:"index,omitempty"`
 	// Username switches an elasticsearch drain to basic auth, with Token as the password.
 	Username string `json:"username,omitempty"`
+	// ExpectedType and ExpectedTarget are what the caller was shown; a stored drain that differs refuses the write.
+	ExpectedType   store.LogDrainType `json:"expected_type,omitempty"`
+	ExpectedTarget string             `json:"expected_target,omitempty"`
+}
+
+// logDrainAsExpected compares against the target as this caller sees it, which may be redacted.
+func (rt *Router) logDrainAsExpected(r *http.Request, req setLogDrainRequest, d *store.LogDrain) bool {
+	if req.ExpectedType == "" && req.ExpectedTarget == "" {
+		return true
+	}
+	if d == nil || (req.ExpectedType != "" && req.ExpectedType != d.Type) {
+		return false
+	}
+	return req.ExpectedTarget == "" || req.ExpectedTarget == rt.notifyTargetFor(r, "", d.Target)
 }
 
 // usesDrainToken is true for the sinks whose credential is the write only token.
@@ -167,6 +181,10 @@ func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set app log drain failed", err, slog.String("name", name))
+		return
+	}
+	if !rt.logDrainAsExpected(r, req, svc.LogDrain) {
+		writeError(w, http.StatusConflict, "the log drain changed since it was read, reload and try again")
 		return
 	}
 	if r.URL.Query().Get(queryKeepUnset) == "true" {

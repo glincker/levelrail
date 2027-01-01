@@ -469,6 +469,9 @@ type SetLogDrainRequest struct {
 	Token    string `json:"token,omitempty"`
 	Index    string `json:"index,omitempty"`
 	Username string `json:"username,omitempty"`
+	// ExpectedType and ExpectedTarget refuse the write when the stored drain differs.
+	ExpectedType   string `json:"expected_type,omitempty"`
+	ExpectedTarget string `json:"expected_target,omitempty"`
 }
 
 // BuildTriggerRequest mirrors internal/api's triggerBuildRequest
