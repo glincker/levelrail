@@ -48,7 +48,7 @@ const preview: ComposePreview = {
     {
       code: 'old_proxy',
       message: 'Take over the old proxy',
-      command: 'levelrail import takeover plan',
+      command: 'levelrail-cli import takeover plan',
     },
   ],
 }
@@ -75,7 +75,7 @@ describe('ComposeCheckReport', () => {
     report()
     expect(screen.getByRole('status').textContent).toMatch(/blocked/i)
     expect(screen.getByText(/local network is not available/)).toBeTruthy()
-    expect(screen.getByText('levelrail import takeover plan')).toBeTruthy()
+    expect(screen.getByText('levelrail-cli import takeover plan')).toBeTruthy()
     expect(screen.queryByRole('option', { name: /lan/i })).toBeNull()
   })
 
