@@ -40,7 +40,7 @@
   },
   "candidates": {
     "title": "Schlafen bei Leerlauf",
-    "intro": "Apps, die schlafen könnten, und Apps mit aktivem Schlafmodus, die es nicht können.",
+    "intro": "Wählen Sie Apps, die ohne Nutzung stoppen sollen. Sie geben Speicher frei und wachen bei der nächsten Anfrage auf.",
     "could": "Könnte schlafen",
     "blocked": "Kann nicht schlafen",
     "error": "Schlafkandidaten konnten nicht geladen werden: {{message}}",
@@ -61,6 +61,19 @@
       "dependency_of_other_apps": "Andere Dienste hängen davon ab, sie bleibt wach, solange diese wach sind.",
       "stateful_image": "Das sieht nach einer Datenbank aus. Stoppen kann offene Verbindungen trennen.",
       "last_wake_failed": "Das letzte Aufwecken ist fehlgeschlagen."
-    }
+    },
+    "selectAll": "Alle auswählen",
+    "select": "{{name}} auswählen",
+    "idleAfter": "Schlafen nach",
+    "minutes": "{{count}} Min.",
+    "turnOn": "Ruhezustand aktivieren ({{count}})",
+    "turnOnBody": "Jede App stoppt nach {{minutes}} Minuten ohne Anfragen und wacht bei der nächsten auf.",
+    "turnOnConfirm": "Aktivieren",
+    "sharedNote": "Gilt für alle:",
+    "settings": "Einstellungen",
+    "showAll": "Alle {{count}} anzeigen",
+    "showFewer": "Weniger anzeigen",
+    "enabled": "Ruhezustand bei Leerlauf aktiviert für {{count}}.",
+    "failed": "{{name}}: {{message}}"
   }
 }

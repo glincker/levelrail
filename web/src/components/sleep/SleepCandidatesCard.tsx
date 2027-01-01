@@ -19,33 +19,9 @@ import {
   type MatchedFix,
   type SleepCandidate,
 } from '../../queries/sleepCandidates'
+import { CouldSleepList } from './CouldSleepList'
 
 const LIST_LIMIT = 8
-
-// internal/appsleep's warning codes.
-const WARNING_CODES = new Set([
-  'no_domain',
-  'direct_traffic_only',
-  'background_work_invisible',
-  'trial_deployment',
-  'multiple_replicas',
-  'dependency_of_other_apps',
-  'stateful_image',
-  'last_wake_failed',
-])
-
-function Warnings({ codes }: Readonly<{ codes: string[] }>) {
-  const { t } = useTranslation('sleepBulk')
-  const known = codes.filter((c) => WARNING_CODES.has(c))
-  if (known.length === 0) return null
-  return (
-    <ul className="list-disc pl-4 text-xs text-tone-warning">
-      {known.map((c) => (
-        <li key={c}>{t(`candidates.warnings.${c}`)}</li>
-      ))}
-    </ul>
-  )
-}
 
 type Request = Extract<MatchedFix, { kind: 'request' }>
 
@@ -229,24 +205,14 @@ export default function SleepCandidatesCard() {
             {t('candidates.intro')}
           </p>
         </div>
+        {could.length > 0 ? (
+          <CouldSleepList apps={could} canAct={canAct} />
+        ) : null}
         <Rows
           title={t('candidates.blocked')}
           apps={blocked}
           render={(a) => (
             <BlockedRow key={a.name} name={a.name} canAct={canAct} />
-          )}
-        />
-        <Rows
-          title={t('candidates.could')}
-          apps={could}
-          render={(a) => (
-            <li key={a.name} className="space-y-1 py-1.5">
-              <div className="flex items-center justify-between gap-3">
-                <span className="min-w-0 text-sm break-all">{a.name}</span>
-                <SettingsLink name={a.name} />
-              </div>
-              <Warnings codes={a.warning_codes ?? []} />
-            </li>
           )}
         />
       </CardContent>
