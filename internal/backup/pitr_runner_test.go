@@ -31,6 +31,7 @@ type fakePITRHistoryStore struct {
 
 	getBaseBackupErr error
 	suspendErr       error
+	restores         []store.PITRRestoreHistory
 }
 
 func (f *fakePITRHistoryStore) GetOldestSucceededBaseBackup(_ context.Context, _ string) (store.BaseBackupHistory, bool, error) {
@@ -76,6 +77,10 @@ func (f *fakePITRHistoryStore) UpdateDatabaseSuspended(_ context.Context, _ stri
 	return nil
 }
 
+func (f *fakePITRHistoryStore) ListPITRRestoreHistory(_ context.Context, _ string) ([]store.PITRRestoreHistory, error) {
+	return f.restores, nil
+}
+
 // fakePITRRestorer records the arguments Restore was called with rather
 // than doing anything real to a volume.
 type fakePITRRestorer struct {
@@ -85,7 +90,7 @@ type fakePITRRestorer struct {
 	err       error
 }
 
-func (f *fakePITRRestorer) Restore(_ context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time) error {
+func (f *fakePITRRestorer) Restore(_ context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time, _ string) error {
 	f.gotVolume = dataVolumeName
 	b, _ := io.ReadAll(baseBackup)
 	f.gotBody = string(b)
@@ -176,6 +181,28 @@ func newTestPITRRunner(st *fakePITRHistoryStore, restorer *fakePITRRestorer, rt 
 		TeardownTimeout: 200 * time.Millisecond,
 		StartupTimeout:  200 * time.Millisecond,
 		PromoteTimeout:  200 * time.Millisecond,
+	}
+}
+
+func TestPITRRunner_RunPITRRestore_UnreachableTimelineTouchesNothing(t *testing.T) {
+	st := &fakePITRHistoryStore{
+		baseBackups: map[string]store.BaseBackupHistory{
+			"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", Status: store.BackupStatusSucceeded, StartedAt: "2026-08-14T01:00:00Z"},
+		},
+		restores: []store.PITRRestoreHistory{
+			{Status: store.BackupStatusSucceeded, FinishedAt: "2026-08-14T02:00:00Z"},
+			{Status: store.BackupStatusSucceeded, FinishedAt: "2026-08-14T08:00:00Z"},
+		},
+	}
+	restorer := &fakePITRRestorer{}
+	r := newTestPITRRunner(st, restorer, &fakePITRRuntime{}, nil)
+
+	err := r.RunPITRRestore(context.Background(), "pitr_1", "mydb", "db-mydb", "db-mydb-data", "bbh_1", time.Date(2026, 8, 14, 6, 0, 0, 0, time.UTC))
+	if err == nil || !strings.Contains(err.Error(), "cannot reach") {
+		t.Fatalf("RunPITRRestore() error = %v, want a timeline refusal", err)
+	}
+	if restorer.gotVolume != "" || len(st.suspendCalls) != 0 {
+		t.Errorf("restore touched the database: volume %q, suspends %v", restorer.gotVolume, st.suspendCalls)
 	}
 }
 

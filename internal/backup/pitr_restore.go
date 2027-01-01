@@ -28,7 +28,7 @@ const pitrConfFile = "postgresql.pitr.conf"
 // never touches a running container; dataVolumeName's container must
 // already be stopped (PITRRunner's job).
 type PITRRestorer interface {
-	Restore(ctx context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time) error
+	Restore(ctx context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time, timeline string) error
 }
 
 // ContainerPITRRestorer is the real PITRRestorer: the wipe-then-extract-
@@ -39,7 +39,7 @@ type ContainerPITRRestorer struct {
 }
 
 // Restore implements PITRRestorer.
-func (r *ContainerPITRRestorer) Restore(ctx context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time) error {
+func (r *ContainerPITRRestorer) Restore(ctx context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time, timeline string) error {
 	baseBackup, err := requireTar(baseBackup)
 	if err != nil {
 		return fmt.Errorf("backup: pitr restore volume %q: %w", dataVolumeName, err)
@@ -65,7 +65,7 @@ func (r *ContainerPITRRestorer) Restore(ctx context.Context, dataVolumeName stri
 		return fmt.Errorf("backup: pitr restore volume %q: extract base backup: %w", dataVolumeName, drainErr)
 	}
 
-	if err := r.writeRecoveryConfig(ctx, id, targetTime); err != nil {
+	if err := r.writeRecoveryConfig(ctx, id, targetTime, timeline); err != nil {
 		return fmt.Errorf("backup: pitr restore volume %q: %w", dataVolumeName, err)
 	}
 	return nil
@@ -88,17 +88,17 @@ var pitrWipeAndExtractCmd = []string{"sh", "-c", fmt.Sprintf(
 // error), a smaller risk than a more elaborate shell command on this
 // path. Postgres deletes recovery.signal itself once recovery
 // completes.
-func (r *ContainerPITRRestorer) writeRecoveryConfig(ctx context.Context, helperID string, targetTime time.Time) error {
-	return writePITRRecoveryFiles(ctx, r.Runtime, helperID, pitrRecoveryConf(postgresWALArchivePath, targetTime))
+func (r *ContainerPITRRestorer) writeRecoveryConfig(ctx context.Context, helperID string, targetTime time.Time, timeline string) error {
+	return writePITRRecoveryFiles(ctx, r.Runtime, helperID, pitrRecoveryConf(postgresWALArchivePath, targetTime, timeline))
 }
 
 // pitrRecoveryConf renders the recovery settings reading WAL from walDir.
-func pitrRecoveryConf(walDir string, targetTime time.Time) string {
+func pitrRecoveryConf(walDir string, targetTime time.Time, timeline string) string {
 	// "+00", not "Z": the exact format Postgres's own now() prints and
 	// accepts back for recovery_target_time.
 	return fmt.Sprintf(
-		"restore_command = 'cp %s/%%f %%p'\nrecovery_target_time = '%s+00'\nrecovery_target_action = 'promote'\nrecovery_target_timeline = 'latest'\n",
-		walDir, targetTime.UTC().Format("2006-01-02 15:04:05.999999"),
+		"restore_command = 'cp %s/%%f %%p'\nrecovery_target_time = '%s+00'\nrecovery_target_action = 'promote'\nrecovery_target_timeline = '%s'\n",
+		walDir, targetTime.UTC().Format("2006-01-02 15:04:05.999999"), timeline,
 	)
 }
 

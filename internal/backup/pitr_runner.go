@@ -23,6 +23,7 @@ type PITRHistoryStore interface {
 	StartPITRRestoreHistory(ctx context.Context, h store.PITRRestoreHistory) error
 	FinishPITRRestoreHistory(ctx context.Context, id, status, errMsg, finishedAt string) error
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
+	ListPITRRestoreHistory(ctx context.Context, databaseName string) ([]store.PITRRestoreHistory, error)
 }
 
 const (
@@ -165,6 +166,11 @@ func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataV
 		return fmt.Errorf("target time %s is before base backup %q finished at %s", targetTime.UTC().Format(time.RFC3339), baseBackupHistoryID, bh.FinishedAt)
 	}
 
+	timeline, err := r.timelineFor(ctx, bh, targetTime)
+	if err != nil {
+		return err
+	}
+
 	dest, err := resolveTargetDestination(ctx, r.Store, r.Secrets, bh.TargetID)
 	if err != nil {
 		return err
@@ -188,13 +194,21 @@ func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataV
 		_ = tar.Close()
 	}()
 
-	return r.destructivePhase(ctx, databaseName, containerName, dataVolumeName, tar, targetTime)
+	return r.destructivePhase(ctx, databaseName, containerName, dataVolumeName, tar, targetTime, timeline)
+}
+
+func (r *PITRRunner) timelineFor(ctx context.Context, bh store.BaseBackupHistory, target time.Time) (string, error) {
+	history, err := r.Store.ListPITRRestoreHistory(ctx, bh.DatabaseName)
+	if err != nil {
+		return "", fmt.Errorf("list earlier restores of %q: %w", bh.DatabaseName, err)
+	}
+	return recoveryTimeline(history, bh, target)
 }
 
 // destructivePhase suspends, waits for teardown, restores, then
 // unconditionally clears Suspended again (defer): a failed attempt must
 // not leave the database suspended forever (ADR 016).
-func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time) error {
+func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time, timeline string) error {
 	if err := r.Store.UpdateDatabaseSuspended(ctx, databaseName, true); err != nil {
 		return fmt.Errorf("suspend database %q: %w", databaseName, err)
 	}
@@ -220,7 +234,7 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 	}
 	defer safety.remove()
 
-	restoreErr := r.applyRestore(ctx, databaseName, containerName, dataVolumeName, tar, targetTime)
+	restoreErr := r.applyRestore(ctx, databaseName, containerName, dataVolumeName, tar, targetTime, timeline)
 	if restoreErr == nil {
 		return nil
 	}
@@ -232,8 +246,8 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 	return fmt.Errorf("%w (the data from before the restore was put back)", restoreErr)
 }
 
-func (r *PITRRunner) applyRestore(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time) error {
-	if err := r.Restorer.Restore(ctx, dataVolumeName, tar, targetTime); err != nil {
+func (r *PITRRunner) applyRestore(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time, timeline string) error {
+	if err := r.Restorer.Restore(ctx, dataVolumeName, tar, targetTime, timeline); err != nil {
 		return fmt.Errorf("restore data volume %q: %w", dataVolumeName, err)
 	}
 

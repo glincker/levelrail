@@ -34,7 +34,7 @@ func TestVolumeRestoreRefusesNonArchiveBeforeWiping(t *testing.T) {
 
 func TestPITRRestoreRefusesNonArchiveBeforeWiping(t *testing.T) {
 	rt := &fakeSafetyRuntime{}
-	err := (&ContainerPITRRestorer{Runtime: rt}).Restore(context.Background(), "db-data", strings.NewReader("not a tar"), time.Now())
+	err := (&ContainerPITRRestorer{Runtime: rt}).Restore(context.Background(), "db-data", strings.NewReader("not a tar"), time.Now(), timelineLatest)
 	if err == nil || len(rt.scripts) != 0 {
 		t.Errorf("Restore() error = %v, scripts run = %q, want a refusal that runs nothing", err, rt.scripts)
 	}

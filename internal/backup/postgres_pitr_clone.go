@@ -65,7 +65,7 @@ func (r *PITRRunner) RunPITRCloneRestore(ctx context.Context, historyID, sourceN
 
 	runErr := r.clone(ctx, historyID, pitrClone{sourceName, newName, baseBackupHistoryID, sourceContainer, newContainer, target})
 
-	status, errMsg := store.BackupStatusSucceeded, ""
+	status, errMsg := store.BackupStatusSucceeded, cloneNote(newName, cloneDone)
 	if runErr != nil {
 		status, errMsg = store.BackupStatusFailed, runErr.Error()+cloneLeftover(newName)
 	}
@@ -96,6 +96,11 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 	}
 	if c.target.Before(settled) {
 		return fmt.Errorf("target time %s is before base backup %q finished at %s", c.target.UTC().Format(time.RFC3339), bh.ID, settled.UTC().Format(time.RFC3339))
+	}
+
+	timeline, err := r.timelineFor(ctx, bh, c.target)
+	if err != nil {
+		return err
 	}
 
 	dataVolume := "db-" + c.newName + "-data"
@@ -185,7 +190,7 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 		return fmt.Errorf("create volume %q: %w", dataVolume, err)
 	}
 	created = append(created, dataVolume)
-	if err := r.populateClone(ctx, mounts, tar, c.target); err != nil {
+	if err := r.populateClone(ctx, mounts, tar, c.target, timeline); err != nil {
 		return fmt.Errorf("fill data volume %q: %w", dataVolume, err)
 	}
 
@@ -239,7 +244,7 @@ var cloneFillCmd = []string{"sh", "-c", fmt.Sprintf(
 	volumeMountPath, cloneWALDir, cloneRemoteWALMount, cloneLocalWALMount, postgresContainerUID, postgresContainerGID,
 )}
 
-func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMount, tar io.Reader, target time.Time) error {
+func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMount, tar io.Reader, target time.Time, timeline string) error {
 	suffix, err := randomHelperSuffix()
 	if err != nil {
 		return fmt.Errorf("generate helper container name: %w", err)
@@ -267,7 +272,7 @@ func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMo
 		return fmt.Errorf("extract base backup: %w", err)
 	}
 	// The clone never archives, so it cannot add to any WAL history.
-	return writePITRRecoveryFiles(ctx, r.Runtime, id, pitrRecoveryConf(cloneWALDir, target)+"archive_mode = 'off'\n")
+	return writePITRRecoveryFiles(ctx, r.Runtime, id, pitrRecoveryConf(cloneWALDir, target, timeline)+"archive_mode = 'off'\n")
 }
 
 // cloneRecoveryCheck connects as the source's role: the new one does not exist yet.
