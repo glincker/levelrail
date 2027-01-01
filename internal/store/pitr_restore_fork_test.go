@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -83,4 +84,47 @@ func TestOpenPITRFork_MarksNothingWithoutTheDatabase(t *testing.T) {
 	if err := db.HoldPITRRestore(ctx, "p1", "v", "s"); !errors.Is(err, ErrPITRRestoreHistoryNotFound) {
 		t.Errorf("hold for a deleted database: error = %v, want ErrPITRRestoreHistoryNotFound", err)
 	}
+}
+
+func TestHeldPITRRestoreBlocksTheDatabase(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	seedPITRRestore(t, db, "pg", "p1")
+	seedPITRRestore(t, db, "other", "p2")
+	must := func(errs ...error) {
+		t.Helper()
+		for _, err := range errs {
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	suspended := func() bool {
+		t.Helper()
+		d, err := db.GetDesiredDatabase(ctx, "pg")
+		must(err)
+		return d.Suspended
+	}
+	must(db.UpdateDatabaseSuspended(ctx, "pg", true), db.UpdateDatabaseSuspended(ctx, "other", true),
+		db.HoldPITRRestore(ctx, "p1", "db-pg-data", "db-pg-data-safety-1"),
+		db.FinishPITRRestoreHistory(ctx, "p1", BackupStatusFailed, "restart", "2999-01-01T00:01:00Z"))
+
+	err := db.StartDatabaseUnlessUpgrading(ctx, "pg")
+	if !errors.Is(err, ErrDatabaseRestoreHeld) || !strings.Contains(err.Error(), "db-pg-data-safety-1") || !suspended() {
+		t.Fatalf("start of a held database: error %v, stopped %v, want a refusal naming the copy", err, suspended())
+	}
+	must(db.StartDatabaseUnlessUpgrading(ctx, "other"))
+	if err := db.StartMajorUpgrade(ctx, MajorUpgrade{ID: "mu_1", DatabaseName: "pg", StartedAt: "2999-01-01T00:02:00Z"}); !errors.Is(err, ErrDatabaseRestoreActive) {
+		t.Errorf("major upgrade of a held database: error = %v, want ErrDatabaseRestoreActive", err)
+	}
+
+	// Once it ran on the new data the volume is whole, so a person may stop and start it.
+	must(db.OpenPITRFork(ctx, "p1", "pg", "t1"), db.UpdateDatabaseSuspended(ctx, "pg", true), db.StartDatabaseUnlessUpgrading(ctx, "pg"))
+	must(db.UndoPITRFork(ctx, "p1", "pg", "t2"))
+	if err := db.StartDatabaseUnlessUpgrading(ctx, "pg"); !errors.Is(err, ErrDatabaseRestoreHeld) {
+		t.Errorf("start during the rollback: error = %v, want ErrDatabaseRestoreHeld", err)
+	}
+
+	must(db.DeleteDesiredDatabase(ctx, "pg"), db.SaveDesiredDatabase(ctx, DesiredDatabase{Name: "pg", Engine: "postgres", Version: "16"}),
+		db.UpdateDatabaseSuspended(ctx, "pg", true), db.StartDatabaseUnlessUpgrading(ctx, "pg"))
 }

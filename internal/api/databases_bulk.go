@@ -333,6 +333,9 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
 			res.Status, res.Message = bulkStatusSkipped, databaseUpgradingMessage
 			return res
+		} else if errors.Is(err, store.ErrDatabaseRestoreHeld) {
+			res.Status, res.Message = bulkStatusSkipped, err.Error()
+			return res
 		} else if err != nil {
 			return fail(req.Action, err)
 		}

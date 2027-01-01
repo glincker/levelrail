@@ -60,7 +60,7 @@ type interruptedWorkStore interface {
 	EndInterruptedRestores(ctx context.Context, app, volume, note string) error
 	VolumeWorkRunning(ctx context.Context, app string) (bool, error)
 	VolumeWorkStartHold(ctx context.Context, app string) (string, error)
-	ListUnfinishedVolumeRestores(ctx context.Context) ([]store.UnfinishedVolumeRestore, error)
+	backup.UnsettledRestoreLister
 	ListServiceVolumeRestoreHistory(ctx context.Context, serviceName, volumeName string) ([]store.RestoreHistory, error)
 }
 

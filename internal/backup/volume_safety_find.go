@@ -22,6 +22,7 @@ const (
 	restoreHelperPrefix = "volrestore-"
 	putBackHelperPrefix = "volputback-"
 	wipeHelperPrefix    = "volwipe-"
+	pitrHelperName      = "pitrrestore"
 
 	safetyStartedFile  = "copy-started.json"
 	safetyCompleteFile = "copy-complete.json"
@@ -217,7 +218,7 @@ func writerKey(volume string) string {
 // EndVolumeWriters removes the containers that a process which is gone left writing into volumes: they live on without
 // it. Only call it while no restore or move of these volumes runs. ids are further containers known to belong to them.
 func EndVolumeWriters(ctx context.Context, rt docker.Runtime, volumes []string, ids ...string) error {
-	for _, prefix := range []string{restoreHelperPrefix, safetyHelperPrefix, putBackHelperPrefix, wipeHelperPrefix} {
+	for _, prefix := range []string{restoreHelperPrefix, safetyHelperPrefix, putBackHelperPrefix, wipeHelperPrefix, pitrHelperName + "-"} {
 		states, err := rt.ListByPrefix(ctx, prefix)
 		if err != nil {
 			return fmt.Errorf("list helper containers: %w", err)
@@ -242,14 +243,27 @@ type UnfinishedRestoreLister interface {
 	ListUnfinishedVolumeRestores(ctx context.Context) ([]store.UnfinishedVolumeRestore, error)
 }
 
+// UnsettledRestoreLister also lists the point-in-time restores of databases that are not settled.
+type UnsettledRestoreLister interface {
+	UnfinishedRestoreLister
+	ListHeldPITRRestores(ctx context.Context) ([]store.PITRRestoreHistory, error)
+}
+
 // UnfinishedRestorePatterns returns the name patterns of the safety copies that no cleanup may take, in the form
 // store.VolumeListed reads: a restore that runs or waits for a decision may still need them.
-func UnfinishedRestorePatterns(ctx context.Context, st UnfinishedRestoreLister) ([]string, error) {
+func UnfinishedRestorePatterns(ctx context.Context, st UnsettledRestoreLister) ([]string, error) {
 	open, err := st.ListUnfinishedVolumeRestores(ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]string, 0, len(open))
+	held, err := st.ListHeldPITRRestores(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(open)+len(held))
+	for _, h := range held {
+		out = append(out, SafetyCopyPattern(h.HeldVolume))
+	}
 	for _, u := range open {
 		out = append(out, SafetyCopyPattern(store.ServiceVolumeName(u.App, u.VolumeName)))
 	}

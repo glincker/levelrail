@@ -69,6 +69,52 @@ func (db *DB) SettlePITRRestore(ctx context.Context, id, at string) error {
 	return pitrRowChanged(res, err, "settle", id)
 }
 
+// databaseDataHeld is true while a restore may have left the data volume incomplete. With an open fork
+// the volume was whole and the database ran on it. It takes the database name once.
+const databaseDataHeld = `EXISTS (SELECT 1 FROM pitr_restore_history WHERE database_name = ? AND held_volume <> '' AND fork_state <> '` + PITRForkOpen + `')`
+
+// DatabaseRestoreHeldError names the volume that still has the data from before the restore.
+type DatabaseRestoreHeldError struct{ SafetyVolume string }
+
+func (e *DatabaseRestoreHeldError) Error() string {
+	return fmt.Sprintf("a point-in-time restore of this database was interrupted, so its data may be incomplete. The data from before the restore is safe in volume %q. Restart Levelrail to put it back", e.SafetyVolume)
+}
+
+func (e *DatabaseRestoreHeldError) Unwrap() error { return ErrDatabaseRestoreHeld }
+
+func (db *DB) databaseHoldError(ctx context.Context, name string) error {
+	held, err := db.listHeldPITRRestores(ctx, `database_name = ? AND fork_state <> ?`, name, PITRForkOpen)
+	if err != nil || len(held) == 0 {
+		return err
+	}
+	return &DatabaseRestoreHeldError{SafetyVolume: held[0].SafetyVolume}
+}
+
+// ListHeldPITRRestores returns every in-place restore whose data volume is not settled, whatever its status.
+func (db *DB) ListHeldPITRRestores(ctx context.Context) ([]PITRRestoreHistory, error) {
+	return db.listHeldPITRRestores(ctx, `1 = 1`)
+}
+
+func (db *DB) listHeldPITRRestores(ctx context.Context, where string, args ...any) ([]PITRRestoreHistory, error) {
+	rows, err := db.QueryContext(ctx, `SELECT `+pitrRestoreColumns+` FROM pitr_restore_history WHERE held_volume <> '' AND `+where, args...)
+	if err != nil {
+		return nil, fmt.Errorf("store: list held pitr restores: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []PITRRestoreHistory
+	for rows.Next() {
+		h, err := scanPITRRestore(rows.Scan)
+		if err != nil {
+			return nil, fmt.Errorf("store: scan held pitr restore: %w", err)
+		}
+		out = append(out, h)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate held pitr restores: %w", err)
+	}
+	return out, nil
+}
+
 func pitrRowChanged(res sql.Result, err error, what, id string) error {
 	if err != nil {
 		return fmt.Errorf("store: %s pitr restore %q: %w", what, id, err)

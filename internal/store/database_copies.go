@@ -43,6 +43,8 @@ var (
 	ErrDatabaseHasCopies = errors.New("store: the database has copies and cannot be moved")
 	// ErrDatabaseUpgradeActive means a version upgrade is still running on the database.
 	ErrDatabaseUpgradeActive = errors.New("store: an upgrade is running on this database")
+	// ErrDatabaseRestoreHeld means a cut off restore may have left the data volume incomplete.
+	ErrDatabaseRestoreHeld = errors.New("store: an interrupted restore left the data of this database incomplete")
 	// ErrDatabaseMoving means the database is being moved to another node, so nothing else may rewrite its data.
 	ErrDatabaseMoving = errors.New("store: the database is being moved to another server")
 	// ErrDatabaseFenceUnproven means nothing says the old writer can no longer write.

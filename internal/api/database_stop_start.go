@@ -222,6 +222,9 @@ func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
 		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 		return
+	} else if errors.Is(err, store.ErrDatabaseRestoreHeld) {
+		writeError(w, http.StatusConflict, err.Error())
+		return
 	} else if err != nil {
 		rt.logger.Error("api: start database failed", slog.String("error", err.Error()), slog.String("name", name))
 		writeError(w, http.StatusInternalServerError, "internal error")

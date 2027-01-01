@@ -44,7 +44,7 @@ func (r *ContainerPITRRestorer) Restore(ctx context.Context, dataVolumeName stri
 	if err != nil {
 		return fmt.Errorf("backup: pitr restore volume %q: %w", dataVolumeName, err)
 	}
-	id, err := createVolumeHelper(ctx, r.Runtime, dataVolumeName, "pitrrestore", false)
+	id, err := createVolumeHelper(ctx, r.Runtime, dataVolumeName, pitrHelperName, false)
 	if err != nil {
 		return fmt.Errorf("backup: pitr restore volume %q: %w", dataVolumeName, err)
 	}

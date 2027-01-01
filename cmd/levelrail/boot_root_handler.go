@@ -374,6 +374,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			bootCtx = context.Background()
 		}
 		pitrRunner.RecoverInterruptedClones(bootCtx, logger, func(name string) string { return "db-" + name })
+		pitrRunner.RecoverHeldRestores(bootCtx, logger, func(name string) string { return "db-" + name })
 		opts = append(opts,
 			api.WithBackupSecrets(secretsManager),
 			// Registry credentials (build.type: image's optional
