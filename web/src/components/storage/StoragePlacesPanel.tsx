@@ -5,12 +5,11 @@ import { ServerGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { RoleGate } from '@/components/ui/RoleGate'
-import { BrandTile } from '../BrandLogoBadge'
+import { StoragePresetTile } from '../BackupProviderTile'
 import { CreateStorageDestinationDialog } from '../CreateStorageDestinationDialog'
 import { TestButton } from '../StorageDestinationTable'
 import { useStorageDestinationsOptional } from '../../queries/storage'
 import { formatSize } from '../../lib/format'
-import { storagePresetBrand } from '../../lib/providerBrands'
 import { STORAGE_PRESET_LABEL } from '../../lib/storageProviders'
 
 const SHOWN = 4
@@ -64,10 +63,9 @@ export default function StoragePlacesPanel() {
               {d.preset === 'agent' ? (
                 <ServerGlassIcon className="size-5" aria-hidden="true" />
               ) : (
-                <BrandTile
-                  name={storagePresetBrand(d.preset)}
+                <StoragePresetTile
+                  preset={d.preset}
                   label={STORAGE_PRESET_LABEL[d.preset]}
-                  size="xs"
                 />
               )}
               <div className="min-w-0 flex-1">

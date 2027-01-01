@@ -1,6 +1,19 @@
 import type { AppUrls } from '../../queries/appUrls'
 import type { MailCheckReport } from '@/queries/mailDns'
 import { isMailUp, type MailStatus } from '@/queries/mailStatus'
+import type { MailDomain } from '../../queries/mailMailboxes'
+
+// Each checked domain costs a live DNS lookup.
+export const MAX_CHECKED_DOMAINS = 6
+
+/** Every mail domain, the install domain first. Only the first few are checked. */
+export function mailDomainNames(
+  s: MailStatus,
+  domains: MailDomain[],
+): string[] {
+  const names = [s.domain, ...domains.map((d) => d.domain)]
+  return [...new Set(names.filter((d): d is string => !!d))]
+}
 
 type StepKey = 'install' | 'fix' | 'wait' | 'dns' | 'verify'
 

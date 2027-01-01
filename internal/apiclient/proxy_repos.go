@@ -69,9 +69,7 @@ func proxyRepoPath(name string) string { return proxyReposPath + "/" + url.PathE
 // ListProxyRepos calls GET /api/v1/proxy-repos.
 func (c *Client) ListProxyRepos(ctx context.Context) ([]ProxyRepo, error) {
 	// ref: 81d233a21e0f
-	var out []ProxyRepo
-	err := c.do(ctx, http.MethodGet, proxyReposPath, nil, &out)
-	return out, err
+	return getJSON[[]ProxyRepo](ctx, c, proxyReposPath)
 }
 
 // ConnectProxyRepo calls POST /api/v1/proxy-repos.
@@ -83,9 +81,7 @@ func (c *Client) ConnectProxyRepo(ctx context.Context, req ProxyRepoRequest) (Pr
 
 // GetProxyRepo calls GET /api/v1/proxy-repos/{name}.
 func (c *Client) GetProxyRepo(ctx context.Context, name string) (ProxyRepo, error) {
-	var out ProxyRepo
-	err := c.do(ctx, http.MethodGet, proxyRepoPath(name), nil, &out)
-	return out, err
+	return getJSON[ProxyRepo](ctx, c, proxyRepoPath(name))
 }
 
 // DisconnectProxyRepo calls DELETE /api/v1/proxy-repos/{name}.
@@ -104,7 +100,5 @@ func (c *Client) CheckProxyRepo(ctx context.Context, name string) (ProxyRelease,
 
 // ListProxyReleases calls GET /api/v1/proxy-repos/{name}/releases.
 func (c *Client) ListProxyReleases(ctx context.Context, name string) ([]ProxyRelease, error) {
-	var out []ProxyRelease
-	err := c.do(ctx, http.MethodGet, proxyRepoPath(name)+"/releases", nil, &out)
-	return out, err
+	return getJSON[[]ProxyRelease](ctx, c, proxyRepoPath(name)+"/releases")
 }

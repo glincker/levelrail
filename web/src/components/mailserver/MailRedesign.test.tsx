@@ -315,6 +315,20 @@ describe('Overview all set', () => {
     )
   })
 
+  it('never says all set while a domain has DNS problems', async () => {
+    mockApi({
+      backups: true,
+      dnsItems: [
+        { id: 'spf', name: '', type: 'TXT', value: '', status: 'fail' },
+      ],
+    })
+    renderPage({ tab: 'overview' })
+    expect(
+      await screen.findByRole('heading', { name: en.next.step.verify }),
+    ).toBeTruthy()
+    expect(screen.queryByText('All set')).toBeNull()
+  })
+
   it('keeps asking for the next step while no backup exists', async () => {
     mockApi()
     renderPage({ tab: 'overview' })

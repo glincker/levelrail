@@ -1555,15 +1555,13 @@
     "table": {
       "label": "Backup targets",
       "name": "Name",
-      "provider": "Provider",
       "bucket": "Bucket",
-      "region": "Region / endpoint",
       "connected": "Connected",
       "test": "Test connection",
       "testing": "Testing...",
       "testOk": "\"{{name}}\" connected successfully.",
       "testFailed": "\"{{name}}\" failed to connect.",
-      "encryption": "Dump encryption",
+      "protection": "Protection",
       "drill": "Restore drill",
       "drilling": "Drilling...",
       "drillOk": "\"{{name}}\" passed the restore drill.",
@@ -1572,7 +1570,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\": these credentials can erase backups",
       "drillDeleteDenied": "The drill sample could not be deleted, so these credentials may not be able to erase backups.",
       "storage": "Storage",
-      "incremental": "Volume backups"
+      "actions": "Actions"
     },
     "encryption": {
       "on": "Encrypted",

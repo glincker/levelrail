@@ -29,8 +29,8 @@ import {
 } from '../../queries/mailSystemEmail'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { Reason } from './mailPanelUi'
+import { MAX_CHECKED_DOMAINS, mailDomainNames } from './mailSetup'
 
-const MAX_DOMAINS = 6
 const CERT_WARN_DAYS = 14
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -66,14 +66,8 @@ export function MailDailyPanel({
   const up = isMailUp(status)
   const canWrite = useCanWriteSensitive()
   const invalidate = useInvalidateMail()
-  const names = [
-    ...new Set(
-      [status.domain, ...domains.map((d) => d.domain)].filter(
-        (d): d is string => !!d,
-      ),
-    ),
-  ]
-  const shown = names.slice(0, MAX_DOMAINS)
+  const names = mailDomainNames(status, domains)
+  const shown = names.slice(0, MAX_CHECKED_DOMAINS)
   const checks = useMailDnsChecks(shown)
   const delivery = useMailDelivery([], up)
   const cert = useMailCert(up).data

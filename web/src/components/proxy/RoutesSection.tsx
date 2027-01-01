@@ -11,7 +11,7 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
-import { formatDate } from '@/lib/format'
+import { formatDate } from '@/lib/formatDate'
 import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import type { CertificateStatus } from '../../queries/certificates'
 import { needsAttention, type RouteRow } from './proxyModel'
@@ -77,7 +77,7 @@ export function RoutesSection({
             to="/domains/$domain"
             params={{ domain: row.domain }}
             search={{ app: scopeOf(row) }}
-            className="font-mono text-sm font-medium break-all hover:underline"
+            className="font-mono text-sm font-medium break-words hover:underline"
           >
             {row.domain}
           </Link>
@@ -107,7 +107,7 @@ export function RoutesSection({
               {cert?.not_after ? (
                 <span className="text-xs text-muted-foreground">
                   {t('routes.expires', {
-                    date: formatDate(cert.not_after, ''),
+                    date: formatDate(cert.not_after),
                   })}
                 </span>
               ) : null}

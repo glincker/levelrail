@@ -594,11 +594,9 @@
     "table": {
       "bucket": "Bucket",
       "connected": "Conectado",
-      "encryption": "Cifrado de volcados",
+      "protection": "Protección",
       "label": "Destinos de copias de seguridad",
       "name": "Nombre",
-      "provider": "Proveedor",
-      "region": "Región / endpoint",
       "test": "Probar conexión",
       "testFailed": "\"{{name}}\" no pudo conectarse.",
       "testOk": "\"{{name}}\" se conectó correctamente.",
@@ -611,7 +609,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciales pueden borrar copias de seguridad",
       "drillDeleteDenied": "No se pudo eliminar la muestra de la prueba, así que quizá estas credenciales no puedan borrar copias de seguridad.",
       "storage": "Almacenamiento",
-      "incremental": "Copias de volúmenes"
+      "actions": "Acciones"
     },
     "title": "Destinos de copias de seguridad",
     "incremental": {

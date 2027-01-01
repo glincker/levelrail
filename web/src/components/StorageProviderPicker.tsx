@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { SelectedMark, selectableCardClass } from './ui/selectable-card'
-import { BrandTile } from './BrandLogoBadge'
+import { StoragePresetTile } from './BackupProviderTile'
 import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
-import { storagePresetBrand } from '../lib/providerBrands'
 import type { StorageProvider, StoragePreset } from '../types/storage'
 
 // Radio-style grid of provider presets, each with its brand mark.
@@ -39,8 +38,8 @@ export function StorageProviderPicker({
             )}
           >
             <SelectedMark selected={selected} />
-            <BrandTile
-              name={storagePresetBrand(p.id)}
+            <StoragePresetTile
+              preset={p.id}
               label={STORAGE_PRESET_LABEL[p.id] || p.label}
               size="sm"
             />

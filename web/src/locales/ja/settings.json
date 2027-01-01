@@ -1553,15 +1553,13 @@
     "table": {
       "label": "バックアップ先",
       "name": "名前",
-      "provider": "プロバイダー",
       "bucket": "バケット",
-      "region": "リージョン / エンドポイント",
       "connected": "接続済み",
       "test": "接続をテスト",
       "testing": "テスト中...",
       "testOk": "「{{name}}」への接続に成功しました。",
       "testFailed": "「{{name}}」への接続に失敗しました。",
-      "encryption": "ダンプの暗号化",
+      "protection": "保護",
       "drill": "復元ドリル",
       "drilling": "ドリル実行中...",
       "drillOk": "「{{name}}」は復元ドリルに合格しました。",
@@ -1570,7 +1568,7 @@
       "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
       "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
       "storage": "ストレージ",
-      "incremental": "ボリュームバックアップ"
+      "actions": "操作"
     },
     "encryption": {
       "on": "暗号化済み",

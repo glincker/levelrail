@@ -1557,15 +1557,13 @@
     "table": {
       "label": "Cibles de sauvegarde",
       "name": "Nom",
-      "provider": "Fournisseur",
       "bucket": "Compartiment",
-      "region": "Région / point de terminaison",
       "connected": "Connecté",
       "test": "Tester la connexion",
       "testing": "Test...",
       "testOk": "« {{name}} » connecté avec succès.",
       "testFailed": "« {{name}} » n'a pas pu se connecter.",
-      "encryption": "Chiffrement des exports",
+      "protection": "Protection",
       "drill": "Exercice de restauration",
       "drilling": "Exercice en cours...",
       "drillOk": "\"{{name}}\" a réussi l'exercice de restauration.",
@@ -1574,7 +1572,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\" : ces identifiants peuvent effacer des sauvegardes",
       "drillDeleteDenied": "L'échantillon de test n'a pas pu être supprimé, ces identifiants ne peuvent donc peut-être pas effacer de sauvegardes.",
       "storage": "Stockage",
-      "incremental": "Sauvegardes de volumes"
+      "actions": "Actions"
     },
     "encryption": {
       "on": "Chiffré",

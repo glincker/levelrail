@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '@/test/allI18n'
 import StoragePlacesPanel from './StoragePlacesPanel'
 
+const preset = vi.hoisted(() => ({ value: 'minio' }))
+
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children?: React.ReactNode }) => <a>{children}</a>,
 }))
@@ -21,7 +23,7 @@ vi.mock('../../queries/storage', () => ({
     data: Array.from({ length: 5 }, (_, i) => ({
       id: `d${i}`,
       name: `store-${i}`,
-      preset: 'minio',
+      preset: preset.value,
       kind: 's3',
       bucket: 'logs',
       used_bytes: 0,
@@ -41,5 +43,16 @@ describe('StoragePlacesPanel', () => {
     expect(screen.queryByText('store-4')).toBeNull()
     expect(screen.getAllByRole('button', { name: 'Test' })).toHaveLength(4)
     expect(screen.getByText(/1 more/)).toBeTruthy()
+  })
+
+  it('shows a glyph, not a bare initial, for a preset with no brand mark', () => {
+    preset.value = 'custom'
+    render(
+      <AllI18n>
+        <StoragePlacesPanel />
+      </AllI18n>,
+    )
+    expect(screen.queryByText('S')).toBeNull()
+    preset.value = 'minio'
   })
 })

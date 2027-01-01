@@ -1574,15 +1574,13 @@
     "table": {
       "label": "Destinos de backup",
       "name": "Nome",
-      "provider": "Provedor",
       "bucket": "Bucket",
-      "region": "Região / endpoint",
       "connected": "Conectado",
       "test": "Testar conexão",
       "testing": "Testando...",
       "testOk": "\"{{name}}\" conectou com sucesso.",
       "testFailed": "\"{{name}}\" falhou ao conectar.",
-      "encryption": "Criptografia de dumps",
+      "protection": "Proteção",
       "drill": "Simulação de restauração",
       "drilling": "Executando simulação...",
       "drillOk": "\"{{name}}\" passou na simulação de restauração.",
@@ -1591,7 +1589,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciais podem apagar backups",
       "drillDeleteDenied": "A amostra do teste não pôde ser excluída, então talvez estas credenciais não consigam apagar backups.",
       "storage": "Armazenamento",
-      "incremental": "Backups de volume"
+      "actions": "Ações"
     },
     "encryption": {
       "on": "Criptografado",

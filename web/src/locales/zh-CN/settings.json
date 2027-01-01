@@ -1553,15 +1553,13 @@
     "table": {
       "label": "备份目标",
       "name": "名称",
-      "provider": "提供商",
       "bucket": "存储桶",
-      "region": "区域 / 端点",
       "connected": "已连接",
       "test": "测试连接",
       "testing": "测试中...",
       "testOk": "“{{name}}”连接成功。",
       "testFailed": "“{{name}}”连接失败。",
-      "encryption": "转储加密",
+      "protection": "保护",
       "drill": "恢复演练",
       "drilling": "演练中...",
       "drillOk": "“{{name}}”通过了恢复演练。",
@@ -1570,7 +1568,7 @@
       "drillDeleteAllowedTitle": "“{{name}}”：此凭据可以删除备份",
       "drillDeleteDenied": "无法删除测试样本，因此此凭据可能无法删除备份。",
       "storage": "存储",
-      "incremental": "卷备份"
+      "actions": "操作"
     },
     "encryption": {
       "on": "已加密",

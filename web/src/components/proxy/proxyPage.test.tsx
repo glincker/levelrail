@@ -356,13 +356,40 @@ describe('ProxyPageView', () => {
     fireEvent.change(within(dialog).getByLabelText('Hostname'), {
       target: { value: 'new.example.com' },
     })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Next' }))
+    const next = within(dialog).getByRole('button', { name: 'Next' })
+    await waitFor(() => expect(next).toHaveProperty('disabled', false))
+    fireEvent.click(next)
     fireEvent.click(within(dialog).getByRole('radio', { name: /url/i }))
     fireEvent.change(within(dialog).getByRole('textbox'), {
       target: { value: 'https://up.test' },
     })
     return dialog
   }
+
+  it('names a bad hostname on the address step', async () => {
+    withRecord({
+      'POST /api/v1/domains/standalone/validate': () =>
+        jsonResponse({
+          domain_error: 'that is not a hostname',
+          assessment: {},
+        }),
+    })
+    await mount()
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: 'Add route' }))[0]!,
+    )
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Hostname'), {
+      target: { value: 'bad host' },
+    })
+    expect(
+      await within(dialog).findByText('that is not a hostname'),
+    ).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: 'Next' })).toHaveProperty(
+      'disabled',
+      true,
+    )
+  })
 
   it('does not let a rejected destination be saved', async () => {
     const fetch = withRecord({
@@ -393,7 +420,8 @@ describe('ProxyPageView', () => {
     const fetch = withRecord()
     const base = fetch.getMockImplementation()!
     fetch.mockImplementation((...args) =>
-      String(args[0]).endsWith('/standalone/validate')
+      String(args[0]).endsWith('/standalone/validate') &&
+      String(args[1]?.body).includes('up.test')
         ? new Promise<Response>((resolve) => (answer = resolve))
         : base(...args),
     )
@@ -429,6 +457,7 @@ describe('ProxyPageView', () => {
       name: 'Save route',
     })
     const confirm = await within(dialog).findByRole('checkbox')
+    expect(within(dialog).getByText(/ --confirm$/)).toBeTruthy()
     expect(save).toHaveProperty('disabled', true)
     fireEvent.click(confirm)
     await waitFor(() => expect(save).toHaveProperty('disabled', false))

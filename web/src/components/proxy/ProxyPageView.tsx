@@ -176,8 +176,8 @@ export function ProxyPageView() {
       {empty ? (
         <SetupSteps />
       ) : (
-        <div className="grid min-w-0 items-start gap-(--glinr-page-gap) xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]">
-          <div className="min-w-0 xl:col-start-2 xl:row-start-1">
+        <div className="grid min-w-0 items-start gap-(--glinr-page-gap) min-[1360px]:grid-cols-[minmax(0,1fr)_20rem] min-[1360px]:grid-rows-[auto_1fr]">
+          <div className="min-w-0 min-[1360px]:col-start-2 min-[1360px]:row-start-1">
             <ProblemsSection
               rows={rows}
               fronted={fronted}
@@ -185,7 +185,7 @@ export function ProxyPageView() {
               onAction={act}
             />
           </div>
-          <div className="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+          <div className="min-w-0 min-[1360px]:col-start-1 min-[1360px]:row-span-2 min-[1360px]:row-start-1">
             <RoutesSection
               rows={rows}
               certificates={
@@ -207,7 +207,7 @@ export function ProxyPageView() {
           </div>
           <div
             id="proxy-logs"
-            className="min-w-0 xl:col-start-2 xl:row-start-2"
+            className="min-w-0 min-[1360px]:col-start-2 min-[1360px]:row-start-2"
           >
             <RecentRequests rows={rows} host={logHost} onHost={setLogHost} />
           </div>

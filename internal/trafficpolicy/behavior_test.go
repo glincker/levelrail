@@ -141,12 +141,12 @@ func TestExplain(t *testing.T) {
 		contains     []string
 	}{
 		{"GET", "/api/users", "proxied to app api as /v2/users", []string{"RU are stopped", "X-Env", "not cached"}},
-		{"GET", "/apix", "this domain's app", nil},
-		{"GET", "/assets/a.css", "this domain's app", []string{"cache rule 1"}},
+		{"GET", "/apix", "proxied to the route's target", nil},
+		{"GET", "/assets/a.css", "proxied to the route's target", []string{"cache rule 1"}},
 		{"GET", "/old", "302 redirect to https://x.org", nil},
 		{"GET", "/docs/", "308 redirect to /docs", nil},
 		{"OPTIONS", "/api/x", "preflight", nil},
-		{"POST", "/assets/a.css", "this domain's app", []string{"only GET and HEAD"}},
+		{"POST", "/assets/a.css", "proxied to the route's target", []string{"only GET and HEAD"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.method+" "+tt.path, func(t *testing.T) {

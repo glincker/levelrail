@@ -52,7 +52,10 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
     () => JSON.parse(debouncedKey) as StandaloneDomainInput,
     [debouncedKey],
   )
-  const validation = useValidateStandalone(debounced, Boolean(debounced.target))
+  const validation = useValidateStandalone(
+    debounced,
+    Boolean(debounced.domain || debounced.target),
+  )
   // Only a check of exactly what is on screen counts.
   const result = debouncedKey === key ? validation.data : undefined
   const target = targetString(draft)
@@ -62,16 +65,21 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
   const confirmed = confirmedFor === key
   const domainError = domain.trim() ? result?.domain_error : undefined
   const passed = Boolean(result && !result.domain_error && !result.target_error)
+  const command = addRouteCommand(
+    input.domain ?? '',
+    target,
+    reasons.length > 0,
+  )
   const canSave =
     passed && (reasons.length === 0 || confirmed) && !create.isPending
 
+  // Wait for the check of what is typed, so a bad value is named on its own step.
+  const checked =
+    debouncedKey === key && (validation.isError || Boolean(result))
   const canNext =
     step === 0
-      ? Boolean(domain.trim()) && !domainError
-      : // Wait for the check of what is typed, so a bad host is named here.
-        Boolean(target) &&
-        debouncedKey === key &&
-        (validation.isError || Boolean(result && !result.target_error))
+      ? Boolean(domain.trim()) && checked && !domainError
+      : Boolean(target) && checked && !result?.target_error
 
   const save = () => {
     create.mutate(
@@ -171,7 +179,7 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
             <>
               <StandaloneTargetPicker draft={draft} onChange={setDraft} />
               <div aria-live="polite" className="text-sm">
-                {result?.target_error ? (
+                {target && result?.target_error ? (
                   <p className="text-destructive">{result.target_error}</p>
                 ) : target && !result && !validation.isError ? (
                   <p className="text-muted-foreground">{t('add.checking')}</p>
@@ -219,11 +227,9 @@ export default function AddRouteModal({ onClose }: { onClose: () => void }) {
               ) : null}
               <div className="flex items-center gap-2 rounded-lg bg-muted py-1 pr-1 pl-3">
                 <code className="min-w-0 flex-1 font-mono text-xs break-all">
-                  {addRouteCommand(input.domain ?? '', target)}
+                  {command}
                 </code>
-                <CopyButton
-                  value={addRouteCommand(input.domain ?? '', target)}
-                />
+                <CopyButton value={command} />
               </div>
               {create.error &&
               !(create.error instanceof StandaloneConfirmationError) ? (

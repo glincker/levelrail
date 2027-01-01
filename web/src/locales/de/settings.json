@@ -1555,15 +1555,13 @@
     "table": {
       "label": "Backup-Ziele",
       "name": "Name",
-      "provider": "Anbieter",
       "bucket": "Bucket",
-      "region": "Region / Endpunkt",
       "connected": "Verbunden",
       "test": "Verbindung testen",
       "testing": "Wird getestet...",
       "testOk": "\"{{name}}\" erfolgreich verbunden.",
       "testFailed": "Verbindung zu \"{{name}}\" fehlgeschlagen.",
-      "encryption": "Verschlüsselung der Dumps",
+      "protection": "Schutz",
       "drill": "Wiederherstellungsübung",
       "drilling": "Übung läuft...",
       "drillOk": "\"{{name}}\" hat die Wiederherstellungsübung bestanden.",
@@ -1572,7 +1570,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\": Diese Zugangsdaten können Backups löschen",
       "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen.",
       "storage": "Speicher",
-      "incremental": "Volume-Backups"
+      "actions": "Aktionen"
     },
     "encryption": {
       "on": "Verschlüsselt",

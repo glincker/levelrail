@@ -9,8 +9,13 @@ export function shellQuote(value: string): string {
     : `'${value.replaceAll("'", `'\\''`)}'`
 }
 
-export function addRouteCommand(domain: string, target: string): string {
-  return `${CLI} domains standalone add ${shellQuote(domain)} --target ${shellQuote(target)}`
+export function addRouteCommand(
+  domain: string,
+  target: string,
+  needsConfirm: boolean,
+): string {
+  const confirm = needsConfirm ? ' --confirm' : ''
+  return `${CLI} domains standalone add ${shellQuote(domain)} --target ${shellQuote(target)}${confirm}`
 }
 
 // App routes can be explained by the server; others only get a header check.

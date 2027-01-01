@@ -17,7 +17,7 @@ import {
   useStorageProviders,
   useTestStorageDestination,
 } from '../queries/storage'
-import { BrandTile } from './BrandLogoBadge'
+import { StoragePresetTile } from './BackupProviderTile'
 import { SavedConnectionTest } from './SavedConnectionTest'
 import { useSavedKey } from '../queries/backupTargets'
 import { SavedKeyPicker } from './backups/SavedKeyPicker'
@@ -175,7 +175,7 @@ export function CreateStorageDestinationDialog({
       id,
       label,
       caption: tx(`storage.caption.${id}`, { defaultValue: '' }),
-      icon: <BrandTile name={storagePresetBrand(id)} label={label} size="xs" />,
+      icon: <StoragePresetTile preset={id} label={label} />,
     }
   }
   const available = new Set(providers.map((p) => p.id))

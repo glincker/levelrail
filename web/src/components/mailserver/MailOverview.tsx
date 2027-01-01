@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import type { MailCheckReport } from '@/queries/mailDns'
+import { useMailDnsChecks, type MailCheckReport } from '@/queries/mailDns'
 import { isMailUp, type MailStatus } from '@/queries/mailStatus'
 import { useMailBackups } from '../../queries/mailBackup'
 import {
@@ -12,7 +12,7 @@ import {
 } from '../../queries/mailMailboxes'
 import { MailChecklist } from './MailChecklist'
 import { MailNextStep } from './MailNextStep'
-import { nextStepOf } from './mailSetup'
+import { MAX_CHECKED_DOMAINS, mailDomainNames, nextStepOf } from './mailSetup'
 import { MailPortsCard } from './MailPortsCard'
 import type { MailTab } from './mailTabs'
 import { formatDate } from '@/lib/formatDate'
@@ -58,7 +58,20 @@ export function MailOverview({
           backups: backups.backups?.length ?? 0,
         }
       : undefined
-  const done = up && nextStepOf(status, report, facts) === null
+  // Same live checks as the daily panel, so both agree on DNS problems.
+  const checks = useMailDnsChecks(
+    up
+      ? mailDomainNames(status, domains ?? []).slice(0, MAX_CHECKED_DOMAINS)
+      : [],
+  )
+  const failing = checks.find((q) =>
+    q.data?.items.some((i) => i.status === 'fail' || i.status === 'warn'),
+  )?.data
+  const shownReport = failing ?? report
+  const done =
+    up &&
+    !checks.some((q) => q.isPending) &&
+    nextStepOf(status, shownReport, facts) === null
   const last = backups?.backups?.[0]
   return (
     <div className="space-y-3">
@@ -102,7 +115,7 @@ export function MailOverview({
           </div>
           {details ? (
             <>
-              <MailChecklist report={report} status={status} />
+              <MailChecklist report={shownReport} status={status} />
               <MailPortsCard />
               {up ? (
                 <Suspense fallback={null}>
@@ -116,11 +129,11 @@ export function MailOverview({
         <>
           <MailNextStep
             status={status}
-            report={report}
+            report={shownReport}
             domain={domain}
             onPreview={onPreview}
           />
-          <MailChecklist report={report} status={status} />
+          <MailChecklist report={shownReport} status={status} />
           <MailPortsCard />
           {up ? (
             <Suspense fallback={null}>
