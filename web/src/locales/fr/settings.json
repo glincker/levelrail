@@ -3688,11 +3688,15 @@
     },
     "backdrop": {
       "title": "Arrière-plan",
-      "description": "Marque ajoute une légère teinte de couleur derrière l'application. Uni garde le fond entièrement sombre ou clair.",
+      "description": "Choisissez un fond pour le style verre. Le style sobre conserve un fond uni.",
       "branded": "Aux couleurs de la marque",
       "brandedHint": "Voile de couleur doux",
       "plain": "Uni",
-      "plainHint": "Sans voile, fond uni"
+      "plainHint": "Sans voile, fond uni",
+      "horizon": "Horizon",
+      "horizonHint": "Couleur en bas",
+      "bloom": "Halo",
+      "bloomHint": "Lumière douce en haut"
     },
     "radius": {
       "title": "Arrondi des coins",

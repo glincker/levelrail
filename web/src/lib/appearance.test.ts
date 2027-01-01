@@ -35,6 +35,19 @@ describe('appearance', () => {
     )
   })
 
+  it.each(['horizon', 'bloom'] as const)(
+    'restores and resets the %s backdrop',
+    (backdrop) => {
+      setAppearance({ backdrop })
+      expect(root.dataset.backdrop).toBe(backdrop)
+      expect(parseAppearance(localStorage.getItem(STORAGE_KEY)).backdrop).toBe(
+        backdrop,
+      )
+      resetAppearance()
+      expect(root.dataset.backdrop).toBeUndefined()
+    },
+  )
+
   it('falls back per field on invalid stored values', () => {
     const parsed = parseAppearance(
       JSON.stringify({ darkBase: 'neon', font: 'mono', textSize: 7 }),

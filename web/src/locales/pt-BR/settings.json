@@ -3722,11 +3722,15 @@
     },
     "backdrop": {
       "title": "Plano de fundo",
-      "description": "Branded adiciona um degradê suave de cor atrás do app. Plain mantém o fundo totalmente escuro ou claro.",
+      "description": "Escolha um fundo para o estilo de vidro. O estilo discreto usa um fundo sólido.",
       "branded": "Branded",
       "brandedHint": "Degradê suave de cor",
       "plain": "Plain",
-      "plainHint": "Sem degradê, fundo sólido"
+      "plainHint": "Sem degradê, fundo sólido",
+      "horizon": "Horizonte",
+      "horizonHint": "Cor na borda inferior",
+      "bloom": "Brilho",
+      "bloomHint": "Luz suave no topo"
     },
     "radius": {
       "title": "Arredondamento dos cantos",

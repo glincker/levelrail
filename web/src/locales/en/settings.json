@@ -3674,11 +3674,15 @@
     },
     "backdrop": {
       "title": "Background",
-      "description": "Branded adds a soft colour wash behind the app. Plain keeps the background fully dark or light.",
+      "description": "Choose a background for the glass look. Restrained uses a solid background.",
       "branded": "Branded",
       "brandedHint": "Soft colour wash",
       "plain": "Plain",
-      "plainHint": "No wash, solid background"
+      "plainHint": "No wash, solid background",
+      "horizon": "Horizon",
+      "horizonHint": "Accent along the bottom",
+      "bloom": "Bloom",
+      "bloomHint": "Soft light at the top"
     },
     "radius": {
       "title": "Corner roundness",

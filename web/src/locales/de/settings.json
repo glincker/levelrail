@@ -3674,11 +3674,15 @@
     },
     "backdrop": {
       "title": "Hintergrund",
-      "description": "Markenbetont legt einen sanften Farbverlauf hinter die App. Schlicht hält den Hintergrund vollständig dunkel oder hell.",
+      "description": "Wähle einen Hintergrund für die Glasoptik. Der dezente Stil bleibt einfarbig.",
       "branded": "Mit Markenfarbe",
       "brandedHint": "Weicher Farbschleier",
       "plain": "Schlicht",
-      "plainHint": "Kein Schleier, einfarbiger Hintergrund"
+      "plainHint": "Kein Schleier, einfarbiger Hintergrund",
+      "horizon": "Horizont",
+      "horizonHint": "Akzent am unteren Rand",
+      "bloom": "Lichtschein",
+      "bloomHint": "Sanftes Licht oben"
     },
     "radius": {
       "title": "Eckenrundung",

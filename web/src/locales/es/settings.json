@@ -3677,11 +3677,15 @@
     },
     "backdrop": {
       "title": "Fondo",
-      "description": "De marca añade un suave degradado de color detrás de la app. Liso mantiene el fondo totalmente oscuro o claro.",
+      "description": "Elige un fondo para el estilo de cristal. El estilo sobrio usa un fondo liso.",
       "branded": "De marca",
       "brandedHint": "Degradado suave",
       "plain": "Liso",
-      "plainHint": "Sin degradado, fondo sólido"
+      "plainHint": "Sin degradado, fondo sólido",
+      "horizon": "Horizonte",
+      "horizonHint": "Color en el borde inferior",
+      "bloom": "Resplandor",
+      "bloomHint": "Luz suave arriba"
     },
     "radius": {
       "title": "Redondez de esquinas",

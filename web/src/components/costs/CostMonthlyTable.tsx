@@ -52,12 +52,16 @@ export function CostMonthlyTable() {
           <p className="text-sm text-muted-foreground">{t('monthly.empty')}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table aria-label={t('monthly.title')} className="w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
-                  <th className="py-1 font-medium">{t('monthly.project')}</th>
-                  <th className="py-1 font-medium">{t('monthly.resource')}</th>
-                  <th className="py-1 text-right font-medium">
+                  <th scope="col" className="py-2 font-medium">
+                    {t('monthly.project')}
+                  </th>
+                  <th scope="col" className="py-2 font-medium">
+                    {t('monthly.resource')}
+                  </th>
+                  <th scope="col" className="py-2 text-right font-medium">
                     {t('monthly.cost')}
                   </th>
                 </tr>
@@ -88,18 +92,23 @@ function ProjectRows({
 }) {
   return (
     <>
-      <tr className="border-t border-border font-medium">
-        <td className="py-1">{p.project}</td>
-        <td />
-        <td className="py-1 text-right tabular-nums">
+      <tr className="border-t border-border bg-muted/40 font-medium">
+        <th
+          scope="row"
+          colSpan={2}
+          className="py-2 pr-3 text-left font-medium wrap-anywhere"
+        >
+          {p.project}
+        </th>
+        <td className="py-2 text-right whitespace-nowrap tabular-nums">
           {formatMoney(p.total, currency)}
         </td>
       </tr>
       {p.apps.map((a) => (
         <tr key={`${a.kind}:${a.name}`} className="text-muted-foreground">
           <td />
-          <td className="py-0.5">{a.name}</td>
-          <td className="py-0.5 text-right tabular-nums">
+          <td className="py-1.5 pr-3 wrap-anywhere">{a.name}</td>
+          <td className="py-1.5 text-right whitespace-nowrap tabular-nums">
             {formatMoney(a.total, currency)}
           </td>
         </tr>

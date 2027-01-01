@@ -3671,11 +3671,15 @@
     },
     "backdrop": {
       "title": "背景",
-      "description": "品牌色会在应用背后添加柔和的色彩渐变。纯色则让背景保持完全深色或浅色。",
+      "description": "选择玻璃风格的背景。简约风格使用纯色背景。",
       "branded": "品牌色",
       "brandedHint": "柔和的色彩渐变",
       "plain": "纯色",
-      "plainHint": "无渐变，纯色背景"
+      "plainHint": "无渐变，纯色背景",
+      "horizon": "地平线",
+      "horizonHint": "底部点缀强调色",
+      "bloom": "柔光",
+      "bloomHint": "顶部柔和光晕"
     },
     "radius": {
       "title": "圆角",

@@ -549,6 +549,14 @@ export function AppearanceSettings({ hash = '' }: { hash?: string }) {
       value: v,
       label: t(`appearancePage.backdrop.${v}`),
       hint: t(`appearancePage.backdrop.${v}Hint`),
+      block: true,
+      sample: (
+        <span
+          aria-hidden="true"
+          data-backdrop-sample={v}
+          className="h-14 w-full rounded-inner border border-border bg-background"
+        />
+      ),
       isDefault: v === DEF.backdrop,
     }),
   )
