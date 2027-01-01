@@ -28,3 +28,5 @@ export function McpInstallButton({
     </div>
   )
 }
+
+// ref: 7bfcb71761d6

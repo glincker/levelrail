@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetAddonCache } from './addons'
@@ -40,6 +40,27 @@ function stubFetch(routes: Record<string, () => Response>) {
   )
   return calls
 }
+
+describe('bundled languages', () => {
+  it.each(folders)('loads its own file for %s', async (language) => {
+    const own = JSON.parse(
+      readFileSync(
+        join(__dirname, '..', 'locales', language, 'common.json'),
+        'utf8',
+      ),
+    ) as unknown
+    expect(await read(language, 'common')).toEqual({ err: null, data: own })
+  })
+
+  it('reports a namespace English does not have, other languages fall back', async () => {
+    const english = await read('en', 'no-such-namespace')
+    expect(String(english.err)).toContain('no-such-namespace')
+    expect(await read('de', 'no-such-namespace')).toEqual({
+      err: null,
+      data: {},
+    })
+  })
+})
 
 const listOf =
   (...ids: string[]) =>

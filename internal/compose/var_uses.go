@@ -37,6 +37,7 @@ func (f *File) Filled() map[FieldRef]Filled { return f.filled }
 // FilledWith resolves f with vars only to learn what each field produces; f is consumed. It is
 // nil when f cannot be resolved, so callers trust nothing.
 func (f *File) FilledWith(vars map[string]string) map[FieldRef]Filled {
+	// ref: dda9c34c578a
 	f.InterpVars = vars
 	_, _, err := ResolveMagicVars(f,
 		func(string, string, int) (string, error) { return "generated", nil },

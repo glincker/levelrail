@@ -1,3 +1,9 @@
 // One module per language keeps its file map out of the first-load chunk.
+// `base` keeps the map keys short, which keeps this chunk in budget.
+const files = import.meta.glob<{ default: object }>('./*.json', {
+  base: '../../locales/ru',
+})
+
 export const load = (namespace: string) =>
-  import(`../../locales/ru/${namespace}.json`)
+  files[`./${namespace}.json`]?.() ??
+  Promise.reject(new Error(`unknown namespace ${namespace}`))

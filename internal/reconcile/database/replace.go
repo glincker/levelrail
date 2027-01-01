@@ -30,6 +30,7 @@ type exitTimesReporter interface{ ReportsExitTimes() bool }
 type certSwap struct{ issue, undo func() error }
 
 func (s certSwap) restore() error {
+	// ref: c073857ee414
 	if s.undo == nil {
 		return nil
 	}
