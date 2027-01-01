@@ -2204,6 +2204,7 @@ Endpoints for:
 | POST | `/api/v1/domains/{domain}/firewall-fix` | AbilityRoot | handleDomainFirewallApply |
 | GET | `/api/v1/domains/{domain}/https-check` | AbilityRead | handleDomainHTTPSCheck |
 | GET | `/api/v1/domains/tls-report` | AbilityRead | handleDomainTLSReport |
+| POST | `/api/v1/backup-targets/check` | AbilityWriteSensitive | handleCheckBackupTarget |
 
 ## Built-in Container Registry
 

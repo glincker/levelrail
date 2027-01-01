@@ -6,7 +6,7 @@ import { ServerGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { SecretInput } from '@/components/ui/secret-input'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { BrandTile } from '../BrandLogoBadge'
@@ -19,9 +19,13 @@ import {
   backupTargetListQueryOptions,
   useCreateBackupTarget,
   useSavedKey,
+  useTestBackupTarget,
 } from '../../queries/backupTargets'
 import type { BackupTarget } from '../../types/backupTarget'
 import { SavedKeyPicker } from './SavedKeyPicker'
+import { DestinationActions } from './destination/DestinationActions'
+import { DestinationTest } from './destination/DestinationTest'
+import { useDestinationCheck } from './destination/useDestinationCheck'
 import {
   buildTargetRequest,
   presetBrand,
@@ -118,6 +122,21 @@ export function TargetSetupForm({
     setPicked,
   } = useSavedKey(presetStorage(presetId))
 
+  // A test needs no name, so a placeholder stands in until one is typed.
+  const draft = buildTargetRequest(
+    preset,
+    { ...values, name: values.name || 'check' },
+    useConnection,
+  )
+  const draftRequest = 'request' in draft ? draft.request : null
+  const check = useDestinationCheck(draftRequest)
+  const testTarget = useTestBackupTarget()
+
+  function runTest() {
+    if ('missing' in draft) setMissing(draft.missing)
+    else check.run()
+  }
+
   function set<K extends keyof TargetFormValues>(key: K, v: string) {
     setValues((prev) => ({ ...prev, [key]: v }))
     if (missing === key) setMissing(null)
@@ -165,14 +184,33 @@ export function TargetSetupForm({
       setMissing(built.missing)
       return
     }
+    // Enter on an untested form tests it instead of saving.
+    if (!check.passed) {
+      check.run()
+      return
+    }
+    save()
+  }
+
+  function save() {
+    const built = buildTargetRequest(preset, values, useConnection)
+    if ('missing' in built) {
+      setMissing(built.missing)
+      return
+    }
+    const untested = !check.passed
     create.mutate(built.request, {
       onSuccess: (target) => {
         void queryClient.invalidateQueries({
           queryKey: backupCoverageKeys.all,
         })
+        // Saving anyway records the failure on the destination, so it shows as not working.
+        if (untested) testTarget.mutate(target.id)
         toast.add({
-          title: t('target.connected', { name: target.name }),
-          type: 'success',
+          title: untested
+            ? t('destinationTest.savedBroken', { name: target.name })
+            : t('target.connected', { name: target.name }),
+          type: untested ? 'error' : 'success',
         })
         onCreated(target)
       },
@@ -316,6 +354,7 @@ export function TargetSetupForm({
         >
           <DescriptorFields
             fields={descriptors}
+            errors={check.fieldErrors}
             values={descriptorValues(values)}
             idPrefix="target"
             onChange={(key, v) => {
@@ -348,6 +387,7 @@ export function TargetSetupForm({
                       set('secretAccessKey', e.target.value)
                     }}
                   />
+                  <FieldError>{check.fieldErrors.secret_access_key}</FieldError>
                 </Field>
               )
             }}
@@ -373,14 +413,20 @@ export function TargetSetupForm({
         </p>
       ) : null}
 
-      {part === 'provider' ? null : (
-        <Button type="submit" disabled={create.isPending}>
-          {part === 'place'
-            ? guided?.nextLabel
-            : create.isPending
-              ? t('target.connecting')
-              : t('target.connect')}
-        </Button>
+      {showKeys ? <DestinationTest check={check} /> : null}
+
+      {part === 'provider' ? null : part === 'place' ? (
+        <Button type="submit">{guided?.nextLabel}</Button>
+      ) : (
+        <DestinationActions
+          check={check}
+          ready={draftRequest !== null}
+          onTest={runTest}
+          saving={create.isPending}
+          saveLabel={t('target.connect')}
+          savingLabel={t('target.connecting')}
+          onSaveAnyway={save}
+        />
       )}
     </form>
   )

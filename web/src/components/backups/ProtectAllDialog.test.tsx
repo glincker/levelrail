@@ -66,4 +66,41 @@ describe('ProtectAllDialog', () => {
       expect.objectContaining({ method: 'POST' }),
     )
   })
+
+  it('says an unreadable cron inline and asks for no plan', async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            applied: false,
+            target_id: 't1',
+            plan: [database],
+            sent: init?.body,
+          }),
+        ),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ProtectAllDialog
+          open
+          onOpenChange={() => undefined}
+          targets={[{ id: 't1', name: 'offsite', provider: 's3' }]}
+          defaults={{ schedule: '0 3 * * *', retain: 7, retain_days: 0 }}
+          scratchCount={0}
+        />
+      </QueryClientProvider>,
+    )
+    await screen.findByRole('button', { name: 'Protect 1 resource' })
+    const cron = screen.getByLabelText('Cron schedule')
+    await userEvent.clear(cron)
+    await userEvent.type(cron, 'abc')
+    expect(screen.getByRole('alert')).toHaveTextContent('not a cron schedule')
+    expect(cron).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('Working out the plan...')).toBeNull()
+    expect(screen.getByRole('button', { name: /^Protect/ })).toBeDisabled()
+    const sent = fetchMock.mock.calls.map((c) => c[1]?.body as string)
+    expect(sent.some((body) => body.includes('"abc"'))).toBe(false)
+  })
 })

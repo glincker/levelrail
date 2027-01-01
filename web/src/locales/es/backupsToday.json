@@ -1,0 +1,88 @@
+{
+  "tabs": {
+    "label": "Secciones de copias",
+    "today": "Hoy",
+    "destinations": "Destinos",
+    "history": "Historial",
+    "settings": "Ajustes"
+  },
+  "strip": "Últimos {{days}} días: {{good}} con copia correcta, {{failed}} con fallo",
+  "stripDay": "{{good}} correctas, {{failed}} fallidas",
+  "lastRun": "Última copia {{date}}",
+  "noRun": "Aún sin copia",
+  "status": {
+    "failing": "Con fallos",
+    "unprotected": "Sin protección",
+    "noBackup": "Sin copia",
+    "untested": "Sin probar",
+    "stale": "Prueba caducada",
+    "localOnly": "Solo copia local",
+    "proven": "Comprobado"
+  },
+  "proof": {
+    "failing": "La última copia o prueba de restauración falló.",
+    "unprotected": "No hay nada programado para estos datos.",
+    "noBackup": "Hay un horario, pero no se ha ejecutado ninguna copia.",
+    "untested": "Hay copias, pero ninguna se ha restaurado de prueba.",
+    "stale": "La última prueba de restauración es demasiado antigua.",
+    "localOnly": "Las copias están en un destino que las pruebas no pueden leer.",
+    "proven": "Una prueba de restauración pasó hace poco."
+  },
+  "verdict": {
+    "heading_one": "{{proven}} de {{count}} tiene una restauración comprobada.",
+    "heading_other": "{{proven}} de {{count}} tienen una restauración comprobada.",
+    "allGood": "Hoy no hay nada pendiente.",
+    "worst": {
+      "failing_one": "{{count}} está fallando.",
+      "failing_other": "{{count}} están fallando.",
+      "unprotected_one": "{{count}} no tiene horario.",
+      "unprotected_other": "{{count}} no tienen horario.",
+      "noBackup_one": "{{count}} aún no se ha ejecutado.",
+      "noBackup_other": "{{count}} aún no se han ejecutado.",
+      "untested_one": "{{count}} nunca se ha probado.",
+      "untested_other": "{{count}} nunca se han probado.",
+      "stale_one": "{{count}} necesita una prueba nueva.",
+      "stale_other": "{{count}} necesitan una prueba nueva.",
+      "localOnly_one": "{{count}} solo tiene copia local.",
+      "localOnly_other": "{{count}} solo tienen copia local."
+    }
+  },
+  "next": {
+    "title": "Siguiente",
+    "none": "No hay nada que hacer.",
+    "failing": "{{name}} está fallando. Haz una copia nueva.",
+    "protect": "{{name}} no tiene horario.",
+    "backupNow": "{{name}} nunca se ha copiado.",
+    "test_one": "{{count}} copia no se ha probado.",
+    "test_other": "{{count}} copias no se han probado.",
+    "testNow": "Probar restauración",
+    "testStarted_one": "{{count}} prueba iniciada",
+    "testStarted_other": "{{count}} pruebas iniciadas",
+    "testPartial": "Iniciadas {{started}} de {{total}} pruebas",
+    "controlPlane": "La base de datos de Levelrail no tiene copia.",
+    "sameDisk": "Todas las copias están en el disco de este servidor.",
+    "key": "La clave de cifrado no está guardada fuera del servidor.",
+    "addDestination": "Añadir destino",
+    "openSettings": "Abrir ajustes",
+    "more_one": "{{count}} tarea más en la lista",
+    "more_other": "{{count}} tareas más en la lista"
+  },
+  "map": {
+    "title": "Dónde están las copias",
+    "thisServer": "Este servidor",
+    "sameDisk": "mismo disco",
+    "level": {
+      "locked": "Bloqueado",
+      "versioned": "Con versiones"
+    },
+    "holds_one": "{{count}} recurso",
+    "holds_other": "{{count}} recursos",
+    "manage": "Gestionar y probar"
+  },
+  "panel": {
+    "encrypted": "Cifrado",
+    "backups": "Copias guardadas",
+    "places": "Ubicaciones",
+    "openPage": "Abrir la página del recurso"
+  }
+}

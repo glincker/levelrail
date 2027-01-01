@@ -2,7 +2,6 @@ import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
@@ -188,14 +187,14 @@ export function BackupTargetTable({
       header: t('backupTargetsPage.table.provider'),
       priority: 2,
       cell: (target) => (
-        <Badge variant="outline" className="gap-1.5">
+        <span className="flex items-center gap-2">
           <BackupProviderTile
             provider={target.provider}
             endpoint={target.endpoint}
             label={labelOf(PROVIDER_LABEL, target.provider)}
           />
           {labelOf(PROVIDER_LABEL, target.provider)}
-        </Badge>
+        </span>
       ),
     },
     {

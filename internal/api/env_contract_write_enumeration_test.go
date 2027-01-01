@@ -60,6 +60,7 @@ var envContractGuardCalls = map[string]bool{
 // envWriteExempt keys are "file:Receiver.Func" (receiver empty for a plain function), each with the reason.
 // Entries marked "reviewed safe" were judged against the contract and need no guard.
 var envWriteExempt = map[string]string{ //nolint:gosec // function names and reasons, not credentials
+	"shared_env_secrets.go:Router.eraseUnmarkedSharedSecret":        "reviewed safe: only erases the sealed value of a key that is not marked secret, after a failed mark; a marked key is kept",
 	"preview_fork_data.go:Router.detachForkPreview":                 "only removes a fork preview's links to databases not created empty for it, refusing would leave untrusted code on production data",
 	"trace_switch.go:traceSwitchCall.rollback":                      "reviewed safe: undoes only the switch's own untouched env change after a refused redeploy",
 	"apps_clone_data.go:Router.saveClone":                           "reviewed safe: creates a new app only, the insert-only save refuses an existing row, so no contracted env is touched",

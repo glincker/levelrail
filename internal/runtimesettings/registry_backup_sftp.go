@@ -4,13 +4,15 @@ import "time"
 
 // SFTP backup target tunables. Env vars only seed the defaults; a saved value applies to the next connection.
 const (
-	KeyBackupSFTPAllowPrivate   = "backup.sftp_allow_private_networks" //nolint:gosec // setting key, not a credential
-	KeyBackupSFTPConnectTimeout = "backup.sftp_connect_timeout"        //nolint:gosec // setting key, not a credential
-	KeyBackupSFTPIdleTimeout    = "backup.sftp_idle_timeout"           //nolint:gosec // setting key, not a credential
-	KeyBackupSFTPMaxEntries     = "backup.sftp_max_entries"            //nolint:gosec // setting key, not a credential
-	KeyBackupSFTPMaxDepth       = "backup.sftp_max_depth"              //nolint:gosec // setting key, not a credential
-	KeyBackupSFTPMaxConns       = "backup.sftp_max_connections"        //nolint:gosec // setting key, not a credential
-	KeyBackupSFTPScanPerMinute  = "backup.sftp_scan_per_minute"        //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPAllowPrivate     = "backup.sftp_allow_private_networks" //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPConnectTimeout   = "backup.sftp_connect_timeout"        //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPIdleTimeout      = "backup.sftp_idle_timeout"           //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPMaxEntries       = "backup.sftp_max_entries"            //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPMaxDepth         = "backup.sftp_max_depth"              //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPMaxConns         = "backup.sftp_max_connections"        //nolint:gosec // setting key, not a credential
+	KeyBackupSFTPScanPerMinute    = "backup.sftp_scan_per_minute"        //nolint:gosec // setting key, not a credential
+	KeyBackupS3AllowPrivate       = "backup.s3_allow_private_networks"
+	KeyBackupTargetCheckPerMinute = "backup.target_check_per_minute"
 )
 
 func init() {
@@ -49,5 +51,16 @@ func init() {
 		Key: KeyBackupSFTPScanPerMinute, Category: CategoryDeploys, Default: "10", Env: "APP_BACKUP_SFTP_SCAN_PER_MINUTE", Apply: ApplyLive,
 		Title:       "SFTP host key scans per minute",
 		Description: "Most SFTP host key scans one caller may start per minute. Between 1 and 600.",
+	}, 1, 600)
+	Register(Definition{
+		Key: KeyBackupS3AllowPrivate, Category: CategorySecurity, Kind: KindBool, Default: "false",
+		Env: "APP_BACKUP_S3_ALLOW_PRIVATE_NETWORKS", Apply: ApplyLive, Risk: RiskWeakensSecurity,
+		Title:       "S3 destination test on private networks",
+		Description: "Lets the test of an unsaved S3 destination reach private and loopback addresses. Metadata and link-local addresses stay refused.",
+	})
+	registerLimit(Definition{
+		Key: KeyBackupTargetCheckPerMinute, Category: CategoryDeploys, Default: "10", Env: "APP_BACKUP_TARGET_CHECK_PER_MINUTE", Apply: ApplyLive,
+		Title:       "Destination tests per minute",
+		Description: "Most unsaved backup destination tests one caller may start per minute. Between 1 and 600.",
 	}, 1, 600)
 }

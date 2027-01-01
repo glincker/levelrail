@@ -416,6 +416,8 @@
       "weekly": "毎週日曜 03:00"
     },
     "cron": "cronスケジュール",
+    "cronInvalid": "cron 形式のスケジュールではありません。0 3 * * * のように 5 つのフィールドで指定してください。",
+    "fixToContinue": "続行するには、スケジュールまたは保持するバックアップ数を修正してください。",
     "retain": "保持するバックアップ数",
     "includeScratch_one": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
     "includeScratch_other": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
@@ -1076,9 +1078,25 @@
       "label": "ローカルディレクトリ",
       "caption": "このサーバー上"
     },
-    "more": {
-      "label": "その他のプロバイダー",
-      "caption": "SFTP、NAS、その他の S3"
+    "custom": {
+      "label": "S3 互換",
+      "caption": "MinIO、B2、Spaces など"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "ストレージアカウント"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud など"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "任意の SSH サーバー"
+    },
+    "share": {
+      "label": "NAS 共有",
+      "caption": "NFS または SMB"
     }
   },
   "restoreCompare": {
@@ -1315,5 +1333,30 @@
     "verification": "検証",
     "deletedTarget": "削除済みの保存先",
     "title": "バックアップ"
+  },
+  "destinationTest": {
+    "testing": "保存先をテストしています...",
+    "stale": "入力内容が変わりました。もう一度テストしてください。",
+    "passed": "すべて正常です ({{ms}} ms)。テストファイルは削除されました。",
+    "failed": "テストに失敗しました。",
+    "steps": {
+      "reach": "サーバーに接続",
+      "sign_in": "サインイン",
+      "write": "テストファイルを書き込み",
+      "read_back": "読み戻し",
+      "delete": "削除"
+    },
+    "status": {
+      "ok": "成功",
+      "failed": "失敗",
+      "skipped": "未実行"
+    },
+    "test": "テスト",
+    "saveAnyway": "このまま保存",
+    "needPass": "失敗した項目を直して再テストするか、動作しない保存先として保存してください。",
+    "needTest": "保存する前に保存先をテストしてください。",
+    "savedBroken": "{{name}} は動作しない保存先として保存されました。",
+    "cloudDrive": "Google Drive、Dropbox、OneDrive をお使いですか?",
+    "otherTypes": "その他の保存先"
   }
 }

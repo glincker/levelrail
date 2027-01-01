@@ -1195,6 +1195,7 @@ export const operations = {
   handleRecheckAWSHub: ["POST","/api/v1/aws/recheck",1,0],
   handleListBackupTargets: ["GET","/api/v1/backup-targets",0,0],
   handleCreateBackupTarget: ["POST","/api/v1/backup-targets",1,0],
+  handleCheckBackupTarget: ["POST","/api/v1/backup-targets/check",1,0],
   handleStartCloudConnect: ["POST","/api/v1/backup-targets/cloud/connect",1,0],
   handleFinishCloudConnect: ["POST","/api/v1/backup-targets/cloud/connect/{session}",1,0],
   handleGetBackupTargetFields: ["GET","/api/v1/backup-targets/field-descriptors",0,0],

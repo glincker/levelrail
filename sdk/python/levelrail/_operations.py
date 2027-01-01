@@ -464,6 +464,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCheckAppShares": Operation("POST", "/api/v1/apps/{name}/shares/check", True, False),
     "handleCheckAppType": Operation("POST", "/api/v1/app-types/{name}/check", True, False),
     "handleCheckAuditAnchors": Operation("POST", "/api/v1/audit-log/anchor-check", True, False),
+    "handleCheckBackupTarget": Operation("POST", "/api/v1/backup-targets/check", True, False),
     "handleCheckBaseImage": Operation("POST", "/api/v1/apps/{name}/base-image/check", True, False),
     "handleCheckCloudflareTunnelHostname": Operation("POST", "/api/v1/settings/cloudflare-tunnel/check", True, False),
     "handleCheckDeployPolicy": Operation("POST", "/api/v1/deploy-policies/check", True, False),

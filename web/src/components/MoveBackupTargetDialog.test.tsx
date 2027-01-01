@@ -60,8 +60,8 @@ describe('MoveBackupTargetDialog', () => {
       </QueryClientProvider>,
     )
     await user.click(screen.getByRole('button', { name: 'Move schedules' }))
-    await screen.findByRole('option', { name: 'new bucket' })
-    await user.selectOptions(screen.getByRole('combobox'), 'new')
+    await user.click(screen.getByRole('combobox'))
+    await user.click(await screen.findByRole('option', { name: 'new bucket' }))
     expect(await screen.findByText(/oplog capture/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Move' }))
     await waitFor(() => {
@@ -103,8 +103,8 @@ describe('MoveBackupTargetDialog', () => {
       </QueryClientProvider>,
     )
     await user.click(screen.getByRole('button', { name: 'Move schedules' }))
-    await screen.findByRole('option', { name: 'new bucket' })
-    await user.selectOptions(screen.getByRole('combobox'), 'new')
+    await user.click(screen.getByRole('combobox'))
+    await user.click(await screen.findByRole('option', { name: 'new bucket' }))
     await screen.findByText(/oplog capture/)
     const confirm = screen.getByRole('button', { name: 'Move' })
     await user.click(confirm)

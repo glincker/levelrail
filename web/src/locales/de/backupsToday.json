@@ -1,0 +1,88 @@
+{
+  "tabs": {
+    "label": "Bereiche der Backups",
+    "today": "Heute",
+    "destinations": "Ziele",
+    "history": "Verlauf",
+    "settings": "Einstellungen"
+  },
+  "strip": "Letzte {{days}} Tage: {{good}} mit gutem Backup, {{failed}} mit Fehler",
+  "stripDay": "{{good}} erfolgreich, {{failed}} fehlgeschlagen",
+  "lastRun": "Letztes Backup {{date}}",
+  "noRun": "Noch kein Backup",
+  "status": {
+    "failing": "Fehlerhaft",
+    "unprotected": "Nicht geschützt",
+    "noBackup": "Kein Backup",
+    "untested": "Nicht getestet",
+    "stale": "Nachweis veraltet",
+    "localOnly": "Nur lokale Kopie",
+    "proven": "Nachgewiesen"
+  },
+  "proof": {
+    "failing": "Das letzte Backup oder der letzte Wiederherstellungstest ist fehlgeschlagen.",
+    "unprotected": "Für diese Daten ist nichts geplant.",
+    "noBackup": "Ein Zeitplan besteht, aber es lief noch kein Backup.",
+    "untested": "Es gibt Backups, aber keines wurde testweise wiederhergestellt.",
+    "stale": "Der letzte Wiederherstellungstest ist zu alt.",
+    "localOnly": "Die Kopien liegen auf einem Ziel, das Tests nicht lesen können.",
+    "proven": "Ein Wiederherstellungstest war kürzlich erfolgreich."
+  },
+  "verdict": {
+    "heading_one": "{{proven}} von {{count}} hat eine nachgewiesene Wiederherstellung.",
+    "heading_other": "{{proven}} von {{count}} haben eine nachgewiesene Wiederherstellung.",
+    "allGood": "Heute ist nichts zu tun.",
+    "worst": {
+      "failing_one": "{{count}} ist fehlerhaft.",
+      "failing_other": "{{count}} sind fehlerhaft.",
+      "unprotected_one": "{{count}} hat keinen Zeitplan.",
+      "unprotected_other": "{{count}} haben keinen Zeitplan.",
+      "noBackup_one": "{{count}} lief noch nie.",
+      "noBackup_other": "{{count}} liefen noch nie.",
+      "untested_one": "{{count}} wurde nie testweise wiederhergestellt.",
+      "untested_other": "{{count}} wurden nie testweise wiederhergestellt.",
+      "stale_one": "{{count}} braucht einen neuen Test.",
+      "stale_other": "{{count}} brauchen einen neuen Test.",
+      "localOnly_one": "{{count}} hat nur eine lokale Kopie.",
+      "localOnly_other": "{{count}} haben nur eine lokale Kopie."
+    }
+  },
+  "next": {
+    "title": "Als Nächstes",
+    "none": "Gerade nichts zu tun.",
+    "failing": "{{name}} schlägt fehl. Neues Backup starten.",
+    "protect": "{{name}} hat keinen Zeitplan.",
+    "backupNow": "{{name}} wurde noch nie gesichert.",
+    "test_one": "{{count}} Backup wurde nicht testweise wiederhergestellt.",
+    "test_other": "{{count}} Backups wurden nicht testweise wiederhergestellt.",
+    "testNow": "Wiederherstellung testen",
+    "testStarted_one": "{{count}} Test gestartet",
+    "testStarted_other": "{{count}} Tests gestartet",
+    "testPartial": "{{started}} von {{total}} Tests gestartet",
+    "controlPlane": "Die Datenbank von Levelrail selbst wird nicht gesichert.",
+    "sameDisk": "Alle Kopien liegen auf der Festplatte dieses Servers.",
+    "key": "Der Schlüssel ist nicht außerhalb dieses Servers gespeichert.",
+    "addDestination": "Ziel hinzufügen",
+    "openSettings": "Einstellungen öffnen",
+    "more_one": "{{count}} weitere Aufgabe in der Liste",
+    "more_other": "{{count}} weitere Aufgaben in der Liste"
+  },
+  "map": {
+    "title": "Wo Kopien liegen",
+    "thisServer": "Dieser Server",
+    "sameDisk": "gleiche Festplatte",
+    "level": {
+      "locked": "Gesperrt",
+      "versioned": "Versioniert"
+    },
+    "holds_one": "{{count}} Ressource",
+    "holds_other": "{{count}} Ressourcen",
+    "manage": "Verwalten und testen"
+  },
+  "panel": {
+    "encrypted": "Verschlüsselt",
+    "backups": "Aufbewahrte Backups",
+    "places": "Speicherorte",
+    "openPage": "Ressourcenseite öffnen"
+  }
+}

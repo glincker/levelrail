@@ -1,3 +1,5 @@
+import type { BackupDay } from '../queries/databaseInsights'
+
 export type CoverageState =
   'verified' | 'unverified' | 'never_ran' | 'failing' | 'unprotected'
 
@@ -25,7 +27,18 @@ export interface CoverageRow {
   last_drill_status?: 'passed' | 'failed'
   copies?: number
   places?: CoveragePlace[]
+  proof_state?: CoverageProofState
+  /** Apps attached to a database row. */
+  proof_apps?: string[]
+  /** Database rows only. */
+  engine?: string
+  /** Per day attempt counts, only when asked for with ?days. */
+  days?: BackupDay[]
 }
+
+/** not_applicable marks data whose targets a restore test cannot read back. */
+export type CoverageProofState =
+  'failing' | 'never' | 'stale' | 'proven' | 'not_applicable'
 
 export interface CoveragePlace {
   target_id: string

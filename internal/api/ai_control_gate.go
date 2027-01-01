@@ -210,6 +210,7 @@ var (
 		"tracking.allow_private_networks",
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
 		// Opt-ins that let backups and SSH host key scans reach private addresses.
+		"backup.s3_allow_private_networks",
 		"backup.sftp_allow_private_networks",
 		"backup.webdav_allow_private_networks",
 		"backup.azure_allow_private_networks",

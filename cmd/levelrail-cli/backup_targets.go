@@ -21,6 +21,8 @@ func runBackupTargets(prog string, args []string, stdout, stderr io.Writer, look
 		return runBackupTargetsGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runBackupTargetsCreate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "check":
+		return runBackupTargetsCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "forecast":
 		return runBackupTargetsForecast(prog, args[1:], stdout, stderr, lookupEnv)
 	case "connect-drive":
@@ -63,6 +65,7 @@ func backupTargetsUsage(prog string) string {
   %[1]s backup-targets list [flags]                                                              list connected backup targets
   %[1]s backup-targets get <id> [flags]                                                           show one backup target
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]   connect a new backup target
+  %[1]s backup-targets check [--provider PROVIDER --bucket BUCKET ...]                            test a destination before saving it (create's flags)
   %[1]s backup-targets connect-drive --provider gdrive|dropbox|onedrive --name NAME --client-id ID [flags]  sign in to a cloud drive and connect it
   %[1]s backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [flags]        update a backup target, optionally rotating its credentials
   %[1]s backup-targets delete <id> [flags]                                                        disconnect a backup target

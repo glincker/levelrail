@@ -399,6 +399,8 @@
       "weekly": "Weekly, Sunday 03:00"
     },
     "cron": "Cron schedule",
+    "cronInvalid": "This is not a cron schedule: use 5 fields, for example 0 3 * * *.",
+    "fixToContinue": "Fix the schedule or the number of backups to keep to continue.",
     "retain": "Backups to keep",
     "includeScratch_one": "Also protect {{count}} scratch resource (previews and canaries)",
     "includeScratch_other": "Also protect {{count}} scratch resources (previews and canaries)",
@@ -1076,9 +1078,25 @@
       "label": "Local directory",
       "caption": "On this server"
     },
-    "more": {
-      "label": "More providers",
-      "caption": "SFTP, NAS, other S3"
+    "custom": {
+      "label": "S3 compatible",
+      "caption": "MinIO, B2, Spaces and more"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "Storage account"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud and others"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "Any SSH server"
+    },
+    "share": {
+      "label": "NAS share",
+      "caption": "NFS or SMB"
     }
   },
   "restoreCompare": {
@@ -1315,5 +1333,30 @@
     "verification": "Verification",
     "deletedTarget": "Deleted target",
     "title": "Backups"
+  },
+  "destinationTest": {
+    "testing": "Testing the destination...",
+    "stale": "The details changed. Test again.",
+    "passed": "Everything works ({{ms}} ms). The test file was removed.",
+    "failed": "The test failed.",
+    "steps": {
+      "reach": "Reach the server",
+      "sign_in": "Sign in",
+      "write": "Write a test file",
+      "read_back": "Read it back",
+      "delete": "Delete it"
+    },
+    "status": {
+      "ok": "passed",
+      "failed": "failed",
+      "skipped": "not run"
+    },
+    "test": "Test",
+    "saveAnyway": "Save anyway",
+    "needPass": "Fix what failed and test again, or save it as not working.",
+    "needTest": "Test the destination before saving it.",
+    "savedBroken": "{{name}} was saved, marked as not working.",
+    "cloudDrive": "Using Google Drive, Dropbox or OneDrive?",
+    "otherTypes": "Other destination types"
   }
 }

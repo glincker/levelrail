@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
-import { useProtectAll } from '../../queries/backupCoverage'
+import { backupCoverageKeys, useProtectAll } from '../../queries/backupCoverage'
 import { useStartBackupDrill } from '../../queries/backupProtection'
 import { useTriggerBackup } from '../../queries/backupHistory'
 import { useTriggerVolumeBackup } from '../../queries/volumeBackupHistory'
@@ -68,8 +69,10 @@ export function ProtectButton({
 
 function useBackupNowCallbacks(name: string) {
   const { t } = useTranslation('backups')
+  const queryClient = useQueryClient()
   return {
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: backupCoverageKeys.all })
       toast.add({ title: t('row.backupStarted', { name }), type: 'success' })
     },
     onError: (err: Error) => {
@@ -213,6 +216,7 @@ export function CoverageRowActions({
               <Link
                 to="/databases/$name/overview"
                 params={{ name: row.name }}
+                hash="backups"
               />
             }
             nativeButton={false}

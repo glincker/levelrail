@@ -1,0 +1,88 @@
+{
+  "tabs": {
+    "label": "备份分区",
+    "today": "今天",
+    "destinations": "存储位置",
+    "history": "历史",
+    "settings": "设置"
+  },
+  "strip": "最近 {{days}} 天: {{good}} 天备份成功, {{failed}} 天出现失败",
+  "stripDay": "成功 {{good}}, 失败 {{failed}}",
+  "lastRun": "上次备份 {{date}}",
+  "noRun": "尚无备份",
+  "status": {
+    "failing": "失败中",
+    "unprotected": "未保护",
+    "noBackup": "无备份",
+    "untested": "未测试",
+    "stale": "验证已过期",
+    "localOnly": "仅本地副本",
+    "proven": "已验证"
+  },
+  "proof": {
+    "failing": "最近一次备份或恢复测试失败。",
+    "unprotected": "这些数据没有任何计划。",
+    "noBackup": "已有计划,但还没有运行过备份。",
+    "untested": "已有备份,但从未做过恢复测试。",
+    "stale": "上次恢复测试时间过久。",
+    "localOnly": "副本所在位置无法用于恢复测试。",
+    "proven": "近期恢复测试已通过。"
+  },
+  "verdict": {
+    "heading_one": "共 {{count}} 项,其中 {{proven}} 项恢复已验证。",
+    "heading_other": "共 {{count}} 项,其中 {{proven}} 项恢复已验证。",
+    "allGood": "今天无需处理。",
+    "worst": {
+      "failing_one": "{{count}} 项正在失败。",
+      "failing_other": "{{count}} 项正在失败。",
+      "unprotected_one": "{{count}} 项没有备份计划。",
+      "unprotected_other": "{{count}} 项没有备份计划。",
+      "noBackup_one": "{{count}} 项尚未运行。",
+      "noBackup_other": "{{count}} 项尚未运行。",
+      "untested_one": "{{count}} 项从未做过恢复测试。",
+      "untested_other": "{{count}} 项从未做过恢复测试。",
+      "stale_one": "{{count}} 项需要重新测试。",
+      "stale_other": "{{count}} 项需要重新测试。",
+      "localOnly_one": "{{count}} 项只有本地副本。",
+      "localOnly_other": "{{count}} 项只有本地副本。"
+    }
+  },
+  "next": {
+    "title": "下一步",
+    "none": "目前没有待办。",
+    "failing": "{{name}} 备份失败,请重新备份。",
+    "protect": "{{name}} 没有计划。",
+    "backupNow": "{{name}} 从未备份过。",
+    "test_one": "{{count}} 个备份未做恢复测试。",
+    "test_other": "{{count}} 个备份未做恢复测试。",
+    "testNow": "测试恢复",
+    "testStarted_one": "已启动 {{count}} 个恢复测试",
+    "testStarted_other": "已启动 {{count}} 个恢复测试",
+    "testPartial": "已启动 {{started}}/{{total}} 个恢复测试",
+    "controlPlane": "Levelrail 自身的数据库没有备份。",
+    "sameDisk": "所有副本都在本服务器磁盘上。",
+    "key": "加密密钥未保存到服务器之外。",
+    "addDestination": "添加存储位置",
+    "openSettings": "打开设置",
+    "more_one": "列表中还有 {{count}} 项",
+    "more_other": "列表中还有 {{count}} 项"
+  },
+  "map": {
+    "title": "副本存放位置",
+    "thisServer": "本服务器",
+    "sameDisk": "同一磁盘",
+    "level": {
+      "locked": "已锁定",
+      "versioned": "版本控制"
+    },
+    "holds_one": "{{count}} 个资源",
+    "holds_other": "{{count}} 个资源",
+    "manage": "管理和测试"
+  },
+  "panel": {
+    "encrypted": "已加密",
+    "backups": "保留的备份",
+    "places": "副本位置",
+    "openPage": "打开资源页面"
+  }
+}

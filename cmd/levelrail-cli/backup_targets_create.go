@@ -14,7 +14,16 @@ import (
 
 // Unlike update, the access key and secret are required here.
 func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets create", "print the created backup target as JSON to stdout and nothing else", stderr)
+	return runBackupTargetsCreateOrCheck(context.Background(), false, prog, args, stdout, stderr, lookupEnv)
+}
+
+// runBackupTargetsCreateOrCheck shares the flags, so "check" tests exactly what "create" would save.
+func runBackupTargetsCreateOrCheck(ctx context.Context, check bool, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	verb, jsonHelp := "backup-targets create", "print the created backup target as JSON to stdout and nothing else"
+	if check {
+		verb, jsonHelp = "backup-targets check", "print the test result as JSON to stdout and nothing else"
+	}
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, verb, jsonHelp, stderr)
 	var targetType, useConnection string
 	fs.StringVar(&useConnection, "use-connection", "", "take the key from this saved connection (its ref) instead of --access-key-id and --secret-access-key")
 	var trustNewHostKey, incremental bool
@@ -24,7 +33,13 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	// Flags come from the field descriptors so a new field needs no edit here.
 	descFlags := registerDescriptorFlags(fs, fielddesc.BackupTarget)
 	val := func(flagName string) string { return *descFlags[flagName] }
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupTargetsCreateUsage(prog)) }
+	fs.Usage = func() {
+		if check {
+			_, _ = fmt.Fprintf(stderr, "Usage:\n  %s backup-targets check [bucket url] [create flags]\n\nWrites, reads back and deletes one test object with these details. Nothing is saved.\nTakes the same flags as \"backup-targets create\"; --name is optional.\n", prog)
+			return
+		}
+		_, _ = fmt.Fprint(stderr, backupTargetsCreateUsage(prog))
+	}
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -37,8 +52,11 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	if provider == "" {
 		provider = targetType
 	}
-	if err := readBucketAddress("backup-targets create", fs.Args(), func(b bucketURL) string { return b.provider }, stderr, &provider, &endpoint, &bucket, &region, &name); err != nil {
+	if err := readBucketAddress(verb, fs.Args(), func(b bucketURL) string { return b.provider }, stderr, &provider, &endpoint, &bucket, &region, &name); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if check && name == "" {
+		name = "check"
 	}
 	if (provider == "sftp" || provider == "share") && bucket == "" {
 		bucket = localPath
@@ -79,10 +97,15 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if useConnection != "" {
-		return createBackupTargetFromConnection(client, prog, apiclient.ConnectionBackupTargetRequest{
+		req := apiclient.ConnectionBackupTargetRequest{
 			Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket,
 			IncrementalVolumes: incremental, UseConnection: useConnection,
-		}, stdout, stderr, jsonOut, of)
+		}
+		if check {
+			res, err := client.CheckBackupTargetFromConnection(ctx, req)
+			return printBackupTargetCheck(res, err, stdout, stderr, jsonOut, of)
+		}
+		return createBackupTargetFromConnection(client, prog, req, stdout, stderr, jsonOut, of)
 	}
 
 	caBundle := ""
@@ -102,20 +125,25 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 		privateKey = string(raw)
 	}
 	if trustNewHostKey {
-		scan, serr := client.ScanSFTPHostKey(context.Background(), endpoint)
+		scan, serr := client.ScanSFTPHostKey(ctx, endpoint)
 		if serr != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("scan sftp host key: %w", serr))
 		}
 		_, _ = fmt.Fprintf(stderr, "pinning host key %s\n", scan.HostKey)
 		hostKey = scan.HostKey
 	}
-	created, err := client.CreateBackupTarget(context.Background(), createBackupTargetRequest{
+	req := createBackupTargetRequest{
 		Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket,
 		AccessKeyID: accessKeyID, SecretAccessKey: secretAccessKey, CABundle: caBundle,
 		PrivateKey: privateKey, PrivateKeyPassphrase: passphrase, HostKey: hostKey,
 		IncrementalVolumes: incremental,
 		ShareID:            val("share"),
-	})
+	}
+	if check {
+		res, err := client.CheckBackupTarget(ctx, req)
+		return printBackupTargetCheck(res, err, stdout, stderr, jsonOut, of)
+	}
+	created, err := client.CreateBackupTarget(ctx, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create backup target %q: %w", name, err))
 	}

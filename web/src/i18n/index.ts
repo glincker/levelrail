@@ -168,6 +168,7 @@ export const NAMESPACES = [
   'deployContexts',
   'backups',
   'backupGaps',
+  'backupsToday',
   'backupPins',
   'restoreProof',
   'recoveryRehearsal',

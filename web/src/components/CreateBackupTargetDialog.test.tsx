@@ -89,15 +89,31 @@ const fields: FieldDescriptor[] = [
   },
 ]
 
+const checkReport = vi.hoisted(() => ({ ok: true }))
+
 beforeEach(() => {
+  checkReport.ok = true
   vi.stubGlobal(
     'fetch',
-    vi.fn<typeof fetch>(() =>
-      Promise.resolve({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ name: 'backup-targets', fields }),
-      } as unknown as Response),
+    vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            url.endsWith('/backup-targets/check')
+              ? {
+                  ok: checkReport.ok,
+                  steps: [
+                    {
+                      name: 'sign_in',
+                      status: checkReport.ok ? 'ok' : 'failed',
+                    },
+                  ],
+                }
+              : { name: 'backup-targets', fields },
+          ),
+          { headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
     ),
   )
 })
@@ -126,13 +142,26 @@ function set(id: string, value: string) {
   fireEvent.change(el, { target: { value } })
 }
 
-function submitForm() {
+function saveButton(): HTMLElement {
   const submit = screen
     .getAllByText('Connect bucket')
     .map((el) => el.closest('button'))
     .find((b) => b?.getAttribute('type') === 'submit')
   if (!submit) throw new Error('submit missing')
-  fireEvent.click(submit)
+  return submit
+}
+
+function runTest() {
+  fireEvent.click(screen.getByRole('button', { name: 'Test' }))
+}
+
+// Tests first when the form is complete, then saves.
+async function submitForm() {
+  runTest()
+  await waitFor(() => {
+    expect(saveButton()).toBeEnabled()
+  })
+  fireEvent.click(saveButton())
 }
 
 async function sentRequest() {
@@ -153,7 +182,7 @@ describe('CreateBackupTargetDialog presets', () => {
     set('s3-bucket', 'bk')
     set('s3-access_key_id', 'AKID')
     set('s3-secret_access_key', 'shh')
-    submitForm()
+    await submitForm()
     const sent = await sentRequest()
     expect(sent.provider).toBe('aws')
     expect(sent).not.toHaveProperty('use_connection')
@@ -176,7 +205,7 @@ describe('CreateBackupTargetDialog test after create', () => {
     set('s3-bucket', 'bk')
     set('s3-access_key_id', 'AKID')
     set('s3-secret_access_key', 'shh')
-    submitForm()
+    await submitForm()
     await waitFor(() => {
       expect(toastAdd).toHaveBeenCalledTimes(2)
     })
@@ -204,7 +233,7 @@ describe('CreateBackupTargetDialog next step', () => {
     set('s3-bucket', 'bk')
     set('s3-access_key_id', 'AKID')
     set('s3-secret_access_key', 'shh')
-    submitForm()
+    await submitForm()
     await waitFor(() => {
       expect(toastAdd).toHaveBeenCalledTimes(2)
     })
@@ -231,7 +260,7 @@ describe('CreateBackupTargetDialog saved keys', () => {
     ).toBeNull()
     set('name', 'nightly')
     set('s3-bucket', 'bk')
-    submitForm()
+    await submitForm()
     expect(await sentRequest()).toMatchObject({
       use_connection: 'cloudaccount:prod',
       access_key_id: '',
@@ -247,14 +276,14 @@ describe('CreateBackupTargetDialog saved keys', () => {
     )
     set('name', 'nightly')
     set('s3-bucket', 'bk')
-    submitForm()
+    runTest()
     expect(
       await screen.findByText('Access key ID is required'),
     ).toBeInTheDocument()
     expect(createMutate).not.toHaveBeenCalled()
     set('s3-access_key_id', 'AKID')
     set('s3-secret_access_key', 'shh')
-    submitForm()
+    await submitForm()
     const sent = await sentRequest()
     expect(sent.access_key_id).toBe('AKID')
     expect(sent).not.toHaveProperty('use_connection')
@@ -273,18 +302,47 @@ describe('CreateBackupTargetDialog webdav', () => {
       show_when: [{ field: 'provider', equals: ['webdav'] }],
     })
     await openDialog()
-    fireEvent.click(
-      screen.getByRole('radio', { name: /providerPresets\.more\.label/ }),
+    await userEvent.click(
+      screen.getByRole('radio', { name: /providerPresets\.webdav\.label/ }),
     )
-    const user = userEvent.setup()
-    await user.click(document.querySelector('#backup-target-provider')!)
-    await user.click(await screen.findByRole('option', { name: /WebDAV/ }))
     set('webdav-ca_bundle', 'not a certificate')
-    submitForm()
+    runTest()
     expect(
       await screen.findByText(/one or more PEM certificates/),
     ).toBeInTheDocument()
     expect(createMutate).not.toHaveBeenCalled()
     fields.pop()
+  })
+})
+
+describe('CreateBackupTargetDialog test before save', () => {
+  async function fill() {
+    await openDialog()
+    set('name', 'nightly')
+    set('s3-bucket', 'bk')
+    set('s3-access_key_id', 'AKID')
+    set('s3-secret_access_key', 'shh')
+  }
+
+  it('keeps Save off until a test passes and again after an edit', async () => {
+    await fill()
+    expect(saveButton()).toBeDisabled()
+    runTest()
+    await waitFor(() => {
+      expect(saveButton()).toBeEnabled()
+    })
+    set('s3-bucket', 'other')
+    expect(saveButton()).toBeDisabled()
+    expect(createMutate).not.toHaveBeenCalled()
+  })
+
+  it('saves a failed destination only through Save anyway', async () => {
+    checkReport.ok = false
+    await fill()
+    runTest()
+    const anyway = await screen.findByRole('button', { name: 'Save anyway' })
+    expect(saveButton()).toBeDisabled()
+    fireEvent.click(anyway)
+    expect((await sentRequest()).bucket).toBe('bk')
   })
 })

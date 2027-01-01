@@ -400,6 +400,8 @@
       "weekly": "Semanalmente, domingo às 03:00"
     },
     "cron": "Agendamento cron",
+    "cronInvalid": "Isto não é um agendamento cron: use 5 campos, por exemplo 0 3 * * *.",
+    "fixToContinue": "Corrija o agendamento ou o número de backups a manter para continuar.",
     "retain": "Backups a manter",
     "includeScratch_one": "Proteger também {{count}} recurso temporário (previews e canários)",
     "includeScratch_many": "Proteger também {{count}} recursos temporários (previews e canários)",
@@ -1083,9 +1085,25 @@
       "label": "Diretório local",
       "caption": "Neste servidor"
     },
-    "more": {
-      "label": "Mais provedores",
-      "caption": "SFTP, NAS, outro S3"
+    "custom": {
+      "label": "Compatível com S3",
+      "caption": "MinIO, B2, Spaces e outros"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "Conta de armazenamento"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud e outros"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "Qualquer servidor SSH"
+    },
+    "share": {
+      "label": "Compartilhamento NAS",
+      "caption": "NFS ou SMB"
     }
   },
   "restoreCompare": {
@@ -1322,5 +1340,30 @@
     "verification": "Verificação",
     "deletedTarget": "Destino excluído",
     "title": "Backups"
+  },
+  "destinationTest": {
+    "testing": "Testando o destino...",
+    "stale": "Os dados mudaram. Teste novamente.",
+    "passed": "Tudo funciona ({{ms}} ms). O arquivo de teste foi removido.",
+    "failed": "O teste falhou.",
+    "steps": {
+      "reach": "Alcançar o servidor",
+      "sign_in": "Entrar",
+      "write": "Gravar um arquivo de teste",
+      "read_back": "Ler de volta",
+      "delete": "Excluir"
+    },
+    "status": {
+      "ok": "ok",
+      "failed": "falhou",
+      "skipped": "não executado"
+    },
+    "test": "Testar",
+    "saveAnyway": "Salvar mesmo assim",
+    "needPass": "Corrija a falha e teste novamente, ou salve como não funcionando.",
+    "needTest": "Teste o destino antes de salvar.",
+    "savedBroken": "{{name}} foi salvo e marcado como não funcionando.",
+    "cloudDrive": "Usa Google Drive, Dropbox ou OneDrive?",
+    "otherTypes": "Outros tipos de destino"
   }
 }

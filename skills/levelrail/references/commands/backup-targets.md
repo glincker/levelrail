@@ -11,6 +11,7 @@ Usage:
   levelrail-cli backup-targets list [flags]                                                              list connected backup targets
   levelrail-cli backup-targets get <id> [flags]                                                           show one backup target
   levelrail-cli backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]   connect a new backup target
+  levelrail-cli backup-targets check [--provider PROVIDER --bucket BUCKET ...]                            test a destination before saving it (create's flags)
   levelrail-cli backup-targets connect-drive --provider gdrive|dropbox|onedrive --name NAME --client-id ID [flags]  sign in to a cloud drive and connect it
   levelrail-cli backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [flags]        update a backup target, optionally rotating its credentials
   levelrail-cli backup-targets delete <id> [flags]                                                        disconnect a backup target

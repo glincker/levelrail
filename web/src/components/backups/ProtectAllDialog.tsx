@@ -69,6 +69,7 @@ export function ProtectAllDialog({
   const effectiveSchedule = schedule || defaults.schedule
   const retainValue = retain === '' ? defaults.retain : Number(retain)
   const retainValid = Number.isInteger(retainValue) && retainValue >= 0
+  const cronValid = parseCron(effectiveSchedule) !== null
   const request = {
     target_id: effectiveTarget,
     schedule: effectiveSchedule,
@@ -76,10 +77,11 @@ export function ProtectAllDialog({
     include_scratch: includeScratch,
   }
 
+  const canPlan = effectiveTarget !== '' && retainValid && cronValid
   const plan = useQuery({
     queryKey: [...backupCoverageKeys.all, 'plan', request],
     queryFn: () => postProtectAll({ ...request, apply: false }),
-    enabled: open && !adding && effectiveTarget !== '' && retainValid,
+    enabled: open && !adding && canPlan,
     staleTime: 0,
   })
 
@@ -275,10 +277,23 @@ export function ProtectAllDialog({
                     id="protect-cron"
                     className="font-mono"
                     value={effectiveSchedule}
+                    aria-invalid={!cronValid}
+                    aria-describedby={
+                      cronValid ? undefined : 'protect-cron-error'
+                    }
                     onChange={(e) => {
                       setSchedule(e.target.value)
                     }}
                   />
+                  {cronValid ? null : (
+                    <p
+                      id="protect-cron-error"
+                      role="alert"
+                      className="text-xs text-destructive"
+                    >
+                      {t('protectAll.cronInvalid')}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="protect-retain">
@@ -296,7 +311,7 @@ export function ProtectAllDialog({
                 </div>
               </div>
               {/* New schedules get no zone, which the scheduler reads as UTC. */}
-              {parseCron(effectiveSchedule) ? (
+              {cronValid ? (
                 <CronPreview cron={effectiveSchedule} timezone="UTC" />
               ) : null}
               {scratchCount > 0 ? (
@@ -316,49 +331,51 @@ export function ProtectAllDialog({
               ) : null}
             </section>
 
-            <section className="space-y-2" aria-labelledby="protect-plan">
-              <h3 id="protect-plan" className="text-sm font-medium">
-                {t('protectAll.plan')}
-              </h3>
-              {plan.isError ? (
-                <LoadError
-                  error={plan.error}
-                  onRetry={() => void plan.refetch()}
-                />
-              ) : plan.isPending ? (
-                <p className="text-sm text-muted-foreground">
-                  {t('protectAll.planning')}
-                </p>
-              ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t('protectAll.nothingToDo')}
-                </p>
-              ) : (
-                <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
-                  {items.map((item) => (
-                    <li
-                      key={`${item.kind}:${itemLabel(item)}`}
-                      className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1"
-                    >
-                      <TruncatedText
-                        as="span"
-                        text={itemLabel(item)}
-                        className="font-medium"
-                      />
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {t(`protectAll.kind.${item.kind}`)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {failedSchedules}
-              {apply.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {apply.error.message}
-                </p>
-              ) : null}
-            </section>
+            {canPlan ? (
+              <section className="space-y-2" aria-labelledby="protect-plan">
+                <h3 id="protect-plan" className="text-sm font-medium">
+                  {t('protectAll.plan')}
+                </h3>
+                {plan.isError ? (
+                  <LoadError
+                    error={plan.error}
+                    onRetry={() => void plan.refetch()}
+                  />
+                ) : plan.isPending ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t('protectAll.planning')}
+                  </p>
+                ) : items.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t('protectAll.nothingToDo')}
+                  </p>
+                ) : (
+                  <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
+                    {items.map((item) => (
+                      <li
+                        key={`${item.kind}:${itemLabel(item)}`}
+                        className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1"
+                      >
+                        <TruncatedText
+                          as="span"
+                          text={itemLabel(item)}
+                          className="font-medium"
+                        />
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {t(`protectAll.kind.${item.kind}`)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {failedSchedules}
+                {apply.isError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {apply.error.message}
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
           </>
         ) : null}
 
@@ -368,7 +385,13 @@ export function ProtectAllDialog({
           }}
         />
 
-        <ModalFooter>
+        <ModalFooter
+          status={
+            !isDone && !(cronValid && retainValid)
+              ? t('protectAll.fixToContinue')
+              : undefined
+          }
+        >
           {isDone ? (
             <>
               <Button
@@ -410,7 +433,7 @@ export function ProtectAllDialog({
                   apply.isPending ||
                   plan.isPending ||
                   items.length === 0 ||
-                  !retainValid
+                  !canPlan
                 }
                 onClick={run}
               >

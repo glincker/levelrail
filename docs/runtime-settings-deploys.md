@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 735 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 736 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -99,6 +99,7 @@ description: The 735 runtime settings in the Deploys area, with defaults, ranges
 | `backup.sftp_max_depth` | `8` | Deepest folder level a recursive SFTP listing walks. Between 1 and 64. | int; value must be between 1 and 64; seed `APP_BACKUP_SFTP_MAX_DEPTH` |
 | `backup.sftp_max_entries` | `20000` | Most directory entries one recursive SFTP listing may read. Between 100 and 1000000. | int; value must be between 100 and 1000000; seed `APP_BACKUP_SFTP_MAX_ENTRIES` |
 | `backup.sftp_scan_per_minute` | `10` | Most SFTP host key scans one caller may start per minute. Between 1 and 600. | int; value must be between 1 and 600; seed `APP_BACKUP_SFTP_SCAN_PER_MINUTE` |
+| `backup.target_check_per_minute` | `10` | Most unsaved backup destination tests one caller may start per minute. Between 1 and 600. | int; value must be between 1 and 600; seed `APP_BACKUP_TARGET_CHECK_PER_MINUTE` |
 | `backup.webdav_header_timeout` | `30s` | How long a WebDAV server may take to start answering, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_BACKUP_WEBDAV_HEADER_TIMEOUT` |
 | `backup.webdav_idle_timeout` | `1m` | Longest stall between body reads before a WebDAV transfer is cancelled, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_BACKUP_WEBDAV_IDLE_TIMEOUT` |
 | `backup.webdav_max_depth` | `8` | Deepest folder level a recursive WebDAV listing walks. Between 1 and 64. | int; value must be between 1 and 64; seed `APP_BACKUP_WEBDAV_MAX_DEPTH` |

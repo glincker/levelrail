@@ -417,6 +417,8 @@
       "weekly": "Chaque semaine, le dimanche à 03:00"
     },
     "cron": "Calendrier cron",
+    "cronInvalid": "Ce n'est pas une planification cron : utilisez 5 champs, par exemple 0 3 * * *.",
+    "fixToContinue": "Corrigez la planification ou le nombre de sauvegardes à conserver pour continuer.",
     "retain": "Sauvegardes à conserver",
     "includeScratch_one": "Protéger aussi {{count}} ressource temporaire (aperçus et canaries)",
     "includeScratch_other": "Protéger aussi {{count}} ressources temporaires (aperçus et canaries)",
@@ -1083,9 +1085,25 @@
       "label": "Dossier local",
       "caption": "Sur ce serveur"
     },
-    "more": {
-      "label": "Autres fournisseurs",
-      "caption": "SFTP, NAS, autre S3"
+    "custom": {
+      "label": "Compatible S3",
+      "caption": "MinIO, B2, Spaces et autres"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "Compte de stockage"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud et autres"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "Tout serveur SSH"
+    },
+    "share": {
+      "label": "Partage NAS",
+      "caption": "NFS ou SMB"
     }
   },
   "restoreCompare": {
@@ -1322,5 +1340,30 @@
     "verification": "Vérification",
     "deletedTarget": "Destination supprimée",
     "title": "Sauvegardes"
+  },
+  "destinationTest": {
+    "testing": "Test de la destination...",
+    "stale": "Les informations ont changé. Relancez le test.",
+    "passed": "Tout fonctionne ({{ms}} ms). Le fichier de test a été supprimé.",
+    "failed": "Le test a échoué.",
+    "steps": {
+      "reach": "Joindre le serveur",
+      "sign_in": "Se connecter",
+      "write": "Écrire un fichier de test",
+      "read_back": "Le relire",
+      "delete": "Le supprimer"
+    },
+    "status": {
+      "ok": "réussi",
+      "failed": "échoué",
+      "skipped": "non exécuté"
+    },
+    "test": "Tester",
+    "saveAnyway": "Enregistrer quand même",
+    "needPass": "Corrigez l'erreur et relancez le test, ou enregistrez-la comme non fonctionnelle.",
+    "needTest": "Testez la destination avant de l'enregistrer.",
+    "savedBroken": "{{name}} a été enregistrée comme non fonctionnelle.",
+    "cloudDrive": "Vous utilisez Google Drive, Dropbox ou OneDrive ?",
+    "otherTypes": "Autres types de destination"
   }
 }

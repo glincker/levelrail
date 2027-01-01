@@ -9,7 +9,13 @@ import { CoverageList } from './CoverageList'
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }))
-vi.mock('./CoverageRowActions', () => ({ CoverageRowActions: () => null }))
+vi.mock('./CoverageRowActions', () => ({
+  CoverageRowActions: () => null,
+  ProtectButton: () => null,
+  DatabaseBackupNow: () => null,
+  VolumeBackupNow: () => null,
+  ProveRestoreButton: () => null,
+}))
 vi.mock('./drillRefusal', () => ({
   useDrillRefusedTargetIds: () => new Set<string>(),
 }))

@@ -101,6 +101,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUTH_SIGN_IN_LINK_PER_HOUR` | [`auth.sign_in_link_per_hour`](/runtime-settings-security#auth) | `10` |
 | `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` | [`auth.sign_in_link_ttl_seconds`](/runtime-settings-security#auth) | `120` |
 | `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` | [`backup.azure_allow_private_networks`](/runtime-settings-security#backup) | `false` |
+| `APP_BACKUP_S3_ALLOW_PRIVATE_NETWORKS` | [`backup.s3_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` | [`backup.webdav_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BASE_IMAGE_AUTO_REBUILD_GAP_HOURS` | [`base_images.auto_rebuild_gap_hours`](/runtime-settings-security#base_images) | `20` |
@@ -639,6 +640,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_SFTP_MAX_DEPTH` | [`backup.sftp_max_depth`](/runtime-settings-deploys#backup) | `8` |
 | `APP_BACKUP_SFTP_MAX_ENTRIES` | [`backup.sftp_max_entries`](/runtime-settings-deploys#backup) | `20000` |
 | `APP_BACKUP_SFTP_SCAN_PER_MINUTE` | [`backup.sftp_scan_per_minute`](/runtime-settings-deploys#backup) | `10` |
+| `APP_BACKUP_TARGET_CHECK_PER_MINUTE` | [`backup.target_check_per_minute`](/runtime-settings-deploys#backup) | `10` |
 | `APP_BACKUP_WEBDAV_HEADER_TIMEOUT` | [`backup.webdav_header_timeout`](/runtime-settings-deploys#backup) | `30s` |
 | `APP_BACKUP_WEBDAV_IDLE_TIMEOUT` | [`backup.webdav_idle_timeout`](/runtime-settings-deploys#backup) | `1m` |
 | `APP_BACKUP_WEBDAV_MAX_DEPTH` | [`backup.webdav_max_depth`](/runtime-settings-deploys#backup) | `8` |

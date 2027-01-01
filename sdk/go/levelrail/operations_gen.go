@@ -456,6 +456,7 @@ var Operations = map[string]Operation{
 	"handleCheckAppShares":                       {Method: "POST", Path: "/api/v1/apps/{name}/shares/check", HasBody: true, Stream: false},
 	"handleCheckAppType":                         {Method: "POST", Path: "/api/v1/app-types/{name}/check", HasBody: true, Stream: false},
 	"handleCheckAuditAnchors":                    {Method: "POST", Path: "/api/v1/audit-log/anchor-check", HasBody: true, Stream: false},
+	"handleCheckBackupTarget":                    {Method: "POST", Path: "/api/v1/backup-targets/check", HasBody: true, Stream: false},
 	"handleCheckBaseImage":                       {Method: "POST", Path: "/api/v1/apps/{name}/base-image/check", HasBody: true, Stream: false},
 	"handleCheckCloudflareTunnelHostname":        {Method: "POST", Path: "/api/v1/settings/cloudflare-tunnel/check", HasBody: true, Stream: false},
 	"handleCheckDeployPolicy":                    {Method: "POST", Path: "/api/v1/deploy-policies/check", HasBody: true, Stream: false},
