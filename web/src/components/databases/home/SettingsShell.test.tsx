@@ -21,6 +21,13 @@ vi.mock('../../DeleteDatabaseDialog', () => ({
   DeleteDatabaseDialog: () => null,
 }))
 
+vi.mock('../../BackupsSection', () => ({
+  BackupsSection: () => <p>backup schedule card</p>,
+}))
+vi.mock('../../databaseUpgrades/UpgradesPanel', () => ({
+  UpgradesPanel: () => null,
+}))
+
 const RAW_KEY = /^[a-z]+(\.[a-zA-Z]+){2,}$/
 
 async function setup() {
@@ -57,5 +64,15 @@ describe('database home pages', () => {
       expect(texts(container).filter((s) => RAW_KEY.test(s))).toEqual([])
       unmount()
     }
+  })
+
+  it('shows the backup settings under Backups and upgrades', async () => {
+    const inst = await setup()
+    const { findByText } = render(
+      <I18nextProvider i18n={inst}>
+        <SettingsShell name="main" section="backups" />
+      </I18nextProvider>,
+    )
+    expect(await findByText('backup schedule card')).toBeTruthy()
   })
 })
