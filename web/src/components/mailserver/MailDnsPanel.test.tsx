@@ -41,4 +41,36 @@ describe('MailDnsPanel applied records', () => {
       ),
     ).toBeTruthy()
   })
+
+  it('explains a failed load and offers a retry instead of the raw error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              error: 'store: query: sql: database is locked',
+            }),
+            { status: 500 },
+          ),
+        ),
+      ),
+    )
+    render(
+      <I18nextProvider i18n={i18n}>
+        <QueryClientProvider
+          client={
+            new QueryClient({ defaultOptions: { queries: { retry: false } } })
+          }
+        >
+          <MailDnsPanel
+            onReport={() => undefined}
+            defaults={{ domain: 'example.com', hostname: '' }}
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(screen.queryByText(/Could not load the applied records/)).toBeNull()
+  })
 })

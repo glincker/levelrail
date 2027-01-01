@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '@/lib/apiError'
+import { useErrorText } from '@/lib/errorText'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
@@ -86,16 +87,15 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
     password: string
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   const onError = useCallback(
     (e: unknown) =>
       setError(
         e instanceof ApiError && e.status === 403
           ? t('mbx.actionForbidden')
-          : e instanceof Error
-            ? e.message
-            : t('mailboxes.failed'),
+          : errorText(e).message,
       ),
-    [t],
+    [t, errorText],
   )
   const gate = useStepUpGate(onError)
 
@@ -344,13 +344,13 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
               {shown.map((m) => (
                 <li
                   key={m.address}
-                  className="group flex items-center gap-2 px-2 py-1.5 hover:bg-muted/50"
+                  className="group flex flex-wrap items-center gap-1 px-2 py-1 hover:bg-muted/50"
                 >
                   <button
                     type="button"
                     onClick={() => setOpen(m.address)}
                     aria-label={t('mbx.details') + ': ' + m.address}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-1 py-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
+                    className="flex min-w-52 flex-1 items-center gap-3 rounded-md px-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <span
                       aria-hidden="true"
@@ -373,6 +373,26 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                     </span>
                     {chips(m)}
                   </button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={!canWrite}
+                    title={writeWhy}
+                    aria-label={`${t('mailboxes.reset')}: ${m.address}`}
+                    onClick={() => void reset(m)}
+                  >
+                    {t('mailboxes.reset')}
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={!canWrite}
+                    title={writeWhy}
+                    aria-label={`${t(m.suspended ? 'mailboxes.resume' : 'mailboxes.suspend')}: ${m.address}`}
+                    onClick={() => void toggle(m)}
+                  >
+                    {t(m.suspended ? 'mailboxes.resume' : 'mailboxes.suspend')}
+                  </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
@@ -388,20 +408,6 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => setOpen(m.address)}>
                         {t('mbx.details')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={!canWrite}
-                        onClick={() => void reset(m)}
-                      >
-                        {t('mailboxes.reset')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={!canWrite}
-                        onClick={() => void toggle(m)}
-                      >
-                        {m.suspended
-                          ? t('mailboxes.resume')
-                          : t('mailboxes.suspend')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         disabled={!isRoot}

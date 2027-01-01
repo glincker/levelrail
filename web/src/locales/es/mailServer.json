@@ -1,6 +1,5 @@
 {
   "title": "Correo",
-  "description": "Tu propio servidor de correo: buzones, DNS, respaldos.",
   "eyebrow": "Experimental",
   "install": {
     "title": "Instalar un servidor de correo",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "Buzones",
-    "failed": "La solicitud de correo falló.",
     "noUser": "Ninguno",
     "needsWrite": "Requiere la habilidad write:sensitive.",
     "needsRoot": "Solo un usuario root puede hacerlo.",
@@ -235,8 +233,6 @@
     "next": "Próxima copia {{when}}",
     "off": "Sin programación de copias",
     "loading": "Cargando la programación...",
-    "loadFailed": "No se pudo cargar la programación",
-    "saveFailed": "No se pudo guardar la programación",
     "last": {
       "running": "Copia programada en curso desde {{when}}",
       "succeeded": "La última copia programada se completó, {{when}}",
@@ -254,7 +250,6 @@
     "usage": "{{used}} de {{cap}} usados",
     "usageLabel": "Espacio de respaldo usado",
     "notEncrypted": "Los respaldos están desactivados hasta que el servidor tenga una clave de cifrado, porque contendrían correo sin cifrar.",
-    "failed": "El respaldo falló",
     "jobFailed": "El último trabajo falló: {{error}}",
     "verified": "Verificado",
     "unverified": "Sin verificar",
@@ -471,7 +466,6 @@
   "applied": {
     "title": "Registros DNS que Levelrail añadió para {{domain}}",
     "loading": "Cargando registros...",
-    "failed": "No se pudieron cargar los registros: {{message}}",
     "none": "Levelrail no añadió registros para este dominio.",
     "by": "{{when}} por {{actor}} en {{provider}}"
   }

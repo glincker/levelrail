@@ -4,12 +4,12 @@ import { ArchiveGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { formatAge } from '@/lib/format'
-import { formatDateTime } from '@/lib/formatDate'
 import { formatBytes } from '@/lib/modelPreflight'
+import { useErrorText } from '@/lib/errorText'
+import { shortError } from '@/lib/plainError'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import {
   useMailBackups,
-  useMailBackupSchedule,
   useMailStorage,
   useRunMailBackup,
   type MailBackupJob,
@@ -31,7 +31,7 @@ export function MailBackupLine({ app, onStorage }: Props) {
   const { t } = useTranslation('mailServer')
   const q = useMailBackups(app)
   const storage = useMailStorage(app).data
-  const schedule = useMailBackupSchedule(app).data
+  const errorText = useErrorText()
   const canWrite = useCanWriteSensitive()
   const run = useRunMailBackup(app)
   const [history, setHistory] = useState(false)
@@ -97,15 +97,6 @@ export function MailBackupLine({ app, onStorage }: Props) {
           </Button>
         </Reason>
       </div>
-      {schedule ? (
-        <p className="text-xs text-muted-foreground">
-          {schedule.enabled && schedule.next_run_at
-            ? t('schedule.next', {
-                when: formatDateTime(new Date(schedule.next_run_at)),
-              })
-            : t('schedule.off')}
-        </p>
-      ) : null}
       {running ? (
         <Progress value={pct} aria-label={t('backup.progressLabel')} />
       ) : null}
@@ -113,13 +104,13 @@ export function MailBackupLine({ app, onStorage }: Props) {
         <p className="text-xs text-tone-warning">{t('backup.notEncrypted')}</p>
       )}
       {job?.state === 'failed' && (
-        <p role="alert" className="text-xs text-tone-danger">
-          {t('backup.jobFailed', { error: job.error ?? '' })}
+        <p role="alert" title={job.error} className="text-xs text-tone-danger">
+          {t('backup.jobFailed', { error: shortError(job.error ?? '') })}
         </p>
       )}
       {run.isError && (
         <p role="alert" className="text-xs text-tone-danger">
-          {run.error instanceof Error ? run.error.message : t('backup.failed')}
+          {errorText(run.error).message}
         </p>
       )}
       <MailBackupHistorySheet

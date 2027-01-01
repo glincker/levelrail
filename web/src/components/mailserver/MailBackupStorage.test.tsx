@@ -163,3 +163,39 @@ describe('MailStoragePanel', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('MailBackupLine errors', () => {
+  const chain = 'backup: copy: put object: write tcp: connection reset by peer'
+
+  it('shows the cause of a failed run, with the full chain on hover', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url.includes('/mail/backups')
+                ? {
+                    ...list,
+                    job: {
+                      id: 'j2',
+                      kind: 'backup',
+                      state: 'failed',
+                      step: 'copy',
+                      error: chain,
+                      started_at: '',
+                    },
+                  }
+                : {},
+            ),
+          ),
+        ),
+      ),
+    )
+    wrap(<MailBackupLine app="mail" onStorage={() => {}} />)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain('connection reset by peer')
+    expect(alert.textContent).not.toContain('put object')
+    expect(alert.getAttribute('title')).toBe(chain)
+  })
+})

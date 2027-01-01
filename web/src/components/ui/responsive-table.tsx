@@ -416,6 +416,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                 className={cn(
                   'text-xs font-medium text-muted-foreground',
                   c.align === 'end' && 'text-right',
+                  !horizontalScroll && 'whitespace-normal',
                   c.width,
                   columnClass(c.priority, choices[c.id]),
                 )}

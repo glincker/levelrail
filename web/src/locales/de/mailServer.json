@@ -1,6 +1,5 @@
 {
   "title": "E-Mail",
-  "description": "Ihr eigener Mailserver: Postfächer, DNS, Backups.",
   "eyebrow": "Experimentell",
   "install": {
     "title": "Mailserver installieren",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "Postfächer",
-    "failed": "Die Mail-Anfrage ist fehlgeschlagen.",
     "noUser": "Keine",
     "needsWrite": "Benötigt die Berechtigung write:sensitive.",
     "needsRoot": "Das kann nur ein Root-Benutzer tun.",
@@ -235,8 +233,6 @@
     "next": "Nächste Sicherung {{when}}",
     "off": "Kein Sicherungszeitplan",
     "loading": "Zeitplan wird geladen...",
-    "loadFailed": "Zeitplan konnte nicht geladen werden",
-    "saveFailed": "Zeitplan konnte nicht gespeichert werden",
     "last": {
       "running": "Geplante Sicherung läuft seit {{when}}",
       "succeeded": "Letzte geplante Sicherung erfolgreich, {{when}}",
@@ -254,7 +250,6 @@
     "usage": "{{used}} von {{cap}} belegt",
     "usageLabel": "Belegter Backup-Platz",
     "notEncrypted": "Backups sind aus, bis der Server einen Verschlüsselungsschlüssel hat, weil sie unverschlüsselte E-Mails enthalten würden.",
-    "failed": "Backup fehlgeschlagen",
     "jobFailed": "Der letzte Job ist fehlgeschlagen: {{error}}",
     "verified": "Verifiziert",
     "unverified": "Nicht verifiziert",
@@ -471,7 +466,6 @@
   "applied": {
     "title": "Von Levelrail angelegte DNS-Einträge für {{domain}}",
     "loading": "Einträge werden geladen...",
-    "failed": "Einträge konnten nicht geladen werden: {{message}}",
     "none": "Levelrail hat für diese Domain keine Einträge angelegt.",
     "by": "{{when}} von {{actor}} bei {{provider}}"
   }

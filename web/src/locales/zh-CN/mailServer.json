@@ -1,6 +1,5 @@
 {
   "title": "邮件",
-  "description": "你自己的邮件服务器:邮箱、DNS、备份。",
   "eyebrow": "实验性",
   "install": {
     "title": "安装邮件服务器",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "邮箱",
-    "failed": "邮件请求失败。",
     "noUser": "无",
     "needsWrite": "需要 write:sensitive 权限。",
     "needsRoot": "只有 root 用户可以执行此操作。",
@@ -234,8 +232,6 @@
     "next": "下次备份 {{when}}",
     "off": "没有备份计划",
     "loading": "正在加载计划...",
-    "loadFailed": "无法加载计划",
-    "saveFailed": "无法保存计划",
     "last": {
       "running": "计划备份自 {{when}} 起正在运行",
       "succeeded": "上次计划备份成功，{{when}}",
@@ -253,7 +249,6 @@
     "usage": "已使用 {{used}} / {{cap}}",
     "usageLabel": "已使用的备份空间",
     "notEncrypted": "在服务器拥有加密密钥之前备份处于关闭状态,因为它们会包含未加密的邮件。",
-    "failed": "备份失败",
     "jobFailed": "上次作业失败:{{error}}",
     "verified": "已验证",
     "unverified": "未验证",
@@ -469,7 +464,6 @@
   "applied": {
     "title": "Levelrail 为 {{domain}} 添加的 DNS 记录",
     "loading": "正在加载记录...",
-    "failed": "无法加载记录:{{message}}",
     "none": "Levelrail 没有为此域名添加任何记录。",
     "by": "{{when}},{{actor}},{{provider}}"
   }

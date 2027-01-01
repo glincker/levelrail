@@ -31,6 +31,7 @@ import {
 } from '../../queries/mailMailboxes'
 import { teamListQueryOptions } from '../../queries/teams'
 import { MailBackupLine } from './MailBackupLine'
+import { MailBackupScheduleCard } from './MailBackupScheduleCard'
 import { MailDailyPanel } from './MailDailyPanel'
 import { MailDemoBadge } from './MailDemoBadge'
 import { MailDnsPanel } from './MailDnsPanel'
@@ -124,59 +125,11 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
       eyebrow={t('eyebrow')}
       icon={<MailGlassIcon size="1.6em" />}
       title={t('title')}
-      description={t('description')}
-      actions={
-        status?.installed ? (
-          <div className="flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
-            <MailWebmailButton app={status.app} />
-            {up ? (
-              <span title={canWrite ? undefined : t('mailboxes.needsWrite')}>
-                <Button
-                  size="sm"
-                  className="gap-1.5"
-                  disabled={!canWrite}
-                  onClick={startAdd}
-                >
-                  <PlusGlassIcon size="1.1em" />
-                  {t('shell.addMailbox')}
-                </Button>
-              </span>
-            ) : null}
-          </div>
-        ) : (
-          <Link
-            to="/templates"
-            search={{ deploy: 'mail-mox' }}
-            className={cn(buttonVariants({ variant: 'outline' }), 'gap-1.5')}
-            title={t('install.body')}
-          >
-            <RocketGlassIcon size="1.2em" />
-            {t('install.action')}
-          </Link>
-        )
-      }
-    >
-      <div className="space-y-4">
-        {status?.demo ? <MailDemoBadge /> : null}
-        {status?.maintenance_hold ? (
-          <MailHoldBanner hold={status.maintenance_hold} />
-        ) : null}
-        {statusQ.isError && !status ? (
-          <LoadError
-            error={statusQ.error}
-            onRetry={() => void statusQ.refetch()}
-          />
-        ) : null}
-        {domainsQ.isError && !domainsQ.data ? (
-          <LoadError
-            error={domainsQ.error}
-            onRetry={() => void domainsQ.refetch()}
-          />
-        ) : null}
+      status={
         <div
           role="status"
           aria-label={t('shell.statusLabel')}
-          className="flex min-h-8 flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-2"
         >
           {status ? (
             <>
@@ -202,23 +155,71 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
                   {t('shell.queueChip', { count: queued })}
                 </button>
               ) : null}
-              {up ? (
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  className="ml-auto"
-                  aria-label={t('shell.settings')}
-                  title={t('shell.settings')}
-                  onClick={() => setSettings(true)}
-                >
-                  <SettingsGlassIcon size="1.3em" />
-                </Button>
-              ) : null}
             </>
           ) : statusQ.isError ? null : (
             <Skeleton aria-label={t('shell.skeleton')} className="h-6 w-48" />
           )}
         </div>
+      }
+      actions={
+        status?.installed ? (
+          <div className="flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
+            <MailWebmailButton app={status.app} />
+            {up ? (
+              <span title={canWrite ? undefined : t('mailboxes.needsWrite')}>
+                <Button
+                  size="sm"
+                  className="gap-1.5"
+                  disabled={!canWrite}
+                  onClick={startAdd}
+                >
+                  <PlusGlassIcon size="1.1em" />
+                  {t('shell.addMailbox')}
+                </Button>
+              </span>
+            ) : null}
+            {up ? (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t('shell.settings')}
+                title={t('shell.settings')}
+                onClick={() => setSettings(true)}
+              >
+                <SettingsGlassIcon size="1.3em" />
+              </Button>
+            ) : null}
+          </div>
+        ) : (
+          <Link
+            to="/templates"
+            search={{ deploy: 'mail-mox' }}
+            className={cn(buttonVariants({ variant: 'outline' }), 'gap-1.5')}
+            title={t('install.body')}
+          >
+            <RocketGlassIcon size="1.2em" />
+            {t('install.action')}
+          </Link>
+        )
+      }
+    >
+      <div className="space-y-3">
+        {status?.demo ? <MailDemoBadge /> : null}
+        {status?.maintenance_hold ? (
+          <MailHoldBanner hold={status.maintenance_hold} />
+        ) : null}
+        {statusQ.isError && !status ? (
+          <LoadError
+            error={statusQ.error}
+            onRetry={() => void statusQ.refetch()}
+          />
+        ) : null}
+        {domainsQ.isError && !domainsQ.data ? (
+          <LoadError
+            error={domainsQ.error}
+            onRetry={() => void domainsQ.refetch()}
+          />
+        ) : null}
         {status?.installed ? (
           <MailDailyPanel
             status={status}
@@ -322,10 +323,13 @@ export function MailPage({ tab, onTab, add, queue, onHandled }: Props = {}) {
         ) : null}
         {active === 'backups' ? (
           up && status?.app ? (
-            <MailBackupLine
-              app={status.app}
-              onStorage={() => setSettings(true)}
-            />
+            <div className="space-y-3">
+              <MailBackupLine
+                app={status.app}
+                onStorage={() => setSettings(true)}
+              />
+              <MailBackupScheduleCard app={status.app} />
+            </div>
           ) : (
             <p className="text-sm text-muted-foreground">{t('mbx.notUp')}</p>
           )

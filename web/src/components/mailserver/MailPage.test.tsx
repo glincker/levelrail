@@ -18,15 +18,18 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({
     title,
+    status,
     actions,
     children,
   }: {
     title: string
+    status?: React.ReactNode
     actions: React.ReactNode
     children: React.ReactNode
   }) => (
     <div>
       <h1>{title}</h1>
+      {status}
       {actions}
       {children}
     </div>

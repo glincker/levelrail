@@ -46,7 +46,6 @@
     "setUp": "设置平台邮件后即可发送测试",
     "needsRoot": "只有 root 用户可以发送测试",
     "invalid": "请输入完整的邮箱地址",
-    "failed": "无法发送测试邮件",
     "lastOk": "上次测试已送达 {{to}}",
     "lastFail": "上次发送到 {{to}} 的测试失败:{{message}}"
   }

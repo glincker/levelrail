@@ -46,7 +46,6 @@
     "setUp": "Set up platform email to send a test",
     "needsRoot": "Only a root user can send a test",
     "invalid": "Enter a full email address",
-    "failed": "The test could not be sent",
     "lastOk": "Last test reached {{to}}",
     "lastFail": "Last test to {{to}} failed: {{message}}"
   }

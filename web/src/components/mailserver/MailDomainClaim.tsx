@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useErrorText } from '@/lib/errorText'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import {
   claimMailDomain,
@@ -29,10 +30,10 @@ export function MailDomainClaim({ domains, teams, isRoot }: Props) {
   const [domain, setDomain] = useState('')
   const [team, setTeam] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   const onError = useCallback(
-    (e: unknown) =>
-      setError(e instanceof Error ? e.message : t('mailboxes.failed')),
-    [t],
+    (e: unknown) => setError(errorText(e).message),
+    [errorText],
   )
   const gate = useStepUpGate(onError)
   const value = domain || prefill

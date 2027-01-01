@@ -23,13 +23,16 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }))
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({
+    status,
     actions,
     children,
   }: {
+    status: React.ReactNode
     actions: React.ReactNode
     children: React.ReactNode
   }) => (
     <div>
+      {status}
       {actions}
       {children}
     </div>
@@ -91,6 +94,14 @@ function mockApi(
         ])
       if (url.includes('/mail/dns/check'))
         return json({ items: opts.dnsItems ?? [] })
+      if (url.includes('/mail/backup-schedule'))
+        return json({
+          app: 'mail',
+          enabled: false,
+          cron: '0 3 * * *',
+          keep: 7,
+          max_keep: 30,
+        })
       if (url.includes('/mail/backups'))
         return json({
           app: 'mail',
@@ -239,6 +250,31 @@ describe('Mailbox list', () => {
     )
     const confirm = await screen.findByRole('button', { name: 'Delete' })
     expect(confirm.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('resets a password and suspends from the row without opening a menu', async () => {
+    mockApi()
+    renderPage({ tab: 'mailboxes' })
+    expect(
+      await screen.findByRole('button', {
+        name: 'Suspend: jo@example.com',
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Resume: ann@example.com' }),
+    ).toBeTruthy()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Reset password: jo@example.com' }),
+    )
+    expect(await screen.findByText('NewPw123')).toBeTruthy()
+  })
+
+  it('sets the backup schedule on the Backups tab itself', async () => {
+    mockApi()
+    renderPage({ tab: 'backups' })
+    expect(
+      await screen.findByRole('button', { name: 'Save schedule' }),
+    ).toBeTruthy()
   })
 
   it('adds a mailbox from the on-demand row with the install domain as a chip', async () => {

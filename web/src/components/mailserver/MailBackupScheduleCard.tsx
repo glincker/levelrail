@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import { formatDateTime } from '@/lib/formatDate'
+import { useErrorText } from '@/lib/errorText'
+import { shortError } from '@/lib/plainError'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
   useMailBackupSchedule,
@@ -12,6 +14,7 @@ import {
   type MailBackupSchedule,
 } from '../../queries/mailBackup'
 import { CronPreview } from '../CronPreview'
+import { LoadError } from '../LoadError'
 import { PanelCard, Reason } from './mailPanelUi'
 
 /** Scheduled mail backups: on or off, when (UTC), how many to keep, and the next run. */
@@ -23,11 +26,7 @@ export function MailBackupScheduleCard({ app }: { app: string }) {
       {q.data?.cron ? (
         <ScheduleForm key={app} schedule={q.data} />
       ) : q.isError ? (
-        <p role="alert" className="text-xs text-tone-danger">
-          {q.error instanceof Error
-            ? q.error.message
-            : t('schedule.loadFailed')}
-        </p>
+        <LoadError error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <p className="text-xs text-muted-foreground">{t('schedule.loading')}</p>
       )}
@@ -41,6 +40,7 @@ function ScheduleForm({ schedule }: { schedule: MailBackupSchedule }) {
   const canWrite = useIsRoot()
   const tf = useActionFeedbackT()
   const save = useSaveMailBackupSchedule()
+  const errorText = useErrorText()
   const [enabled, setEnabled] = useState(schedule.enabled)
   const [cron, setCron] = useState(schedule.cron)
   const [keep, setKeep] = useState(String(schedule.keep))
@@ -133,13 +133,13 @@ function ScheduleForm({ schedule }: { schedule: MailBackupSchedule }) {
         </p>
       ) : null}
       {schedule.last_error ? (
-        <p className="text-xs text-tone-danger">{schedule.last_error}</p>
+        <p title={schedule.last_error} className="text-xs text-tone-danger">
+          {shortError(schedule.last_error)}
+        </p>
       ) : null}
       {save.isError ? (
         <p role="alert" className="text-xs text-tone-danger">
-          {save.error instanceof Error
-            ? save.error.message
-            : t('schedule.saveFailed')}
+          {errorText(save.error).message}
         </p>
       ) : null}
     </form>

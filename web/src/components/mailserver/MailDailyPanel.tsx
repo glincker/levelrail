@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { useErrorText } from '@/lib/errorText'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
@@ -172,7 +173,7 @@ export function MailDailyPanel({
   return (
     <section
       aria-label={t('title')}
-      className="space-y-3 rounded-lg border border-border bg-card p-3"
+      className="space-y-2 rounded-lg border border-border bg-card p-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -199,16 +200,17 @@ export function MailDailyPanel({
         {steps.map((s) => (
           <li
             key={s.id}
-            className="flex flex-col items-start gap-1 rounded-md border border-border p-2 text-xs"
+            className="flex min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs"
           >
-            <span className="flex items-center gap-1.5 font-medium">
-              <span
-                aria-hidden="true"
-                className={cn('size-2 rounded-full', dot[s.state])}
-              />
-              {t(`step.${s.id}`)}
-            </span>
-            <span className="text-muted-foreground">
+            <span
+              aria-hidden="true"
+              className={cn('size-2 shrink-0 rounded-full', dot[s.state])}
+            />
+            <span className="shrink-0 font-medium">{t(`step.${s.id}`)}</span>
+            <span
+              className="min-w-0 flex-1 truncate text-muted-foreground"
+              title={t(`state.${s.state}`)}
+            >
               {t(`state.${s.state}`)}
             </span>
             {s.action ? (
@@ -227,12 +229,12 @@ export function MailDailyPanel({
       {rows.length ? (
         <ul
           aria-label={t('domains')}
-          className="max-h-32 divide-y divide-border overflow-y-auto text-xs"
+          className="max-h-24 divide-y divide-border overflow-y-auto text-xs"
         >
           {rows.map((r) => (
             <li
               key={r.domain}
-              className="flex flex-wrap items-center gap-2 py-1.5"
+              className="flex flex-wrap items-center gap-2 py-0.5"
             >
               <span className="font-medium break-all">{r.domain}</span>
               {r.q?.isFetching ? (
@@ -288,9 +290,10 @@ function SendTest({ onSettings }: { onSettings: () => void }) {
   const [to, setTo] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   const onError = useCallback(
-    (e: unknown) => setError(e instanceof Error ? e.message : t('test.failed')),
-    [t],
+    (e: unknown) => setError(errorText(e).message),
+    [errorText],
   )
   const gate = useStepUpGate(onError)
   const address = to.trim()

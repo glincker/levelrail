@@ -46,7 +46,6 @@
     "setUp": "Configurez l’e-mail de la plateforme pour envoyer un test",
     "needsRoot": "Seul un utilisateur root peut envoyer un test",
     "invalid": "Saisissez une adresse e-mail complète",
-    "failed": "Le test n’a pas pu être envoyé",
     "lastOk": "Le dernier test a atteint {{to}}",
     "lastFail": "Le dernier test vers {{to}} a échoué : {{message}}"
   }
