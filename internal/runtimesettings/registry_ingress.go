@@ -35,6 +35,8 @@ const (
 	KeyIngressAutoDNS01DelegationTTL    = "ingress.auto_dns01_delegation_ttl"
 	KeyIngressAutoDNS01DelegationRetry  = "ingress.auto_dns01_delegation_retry"
 	KeyIngressAutoDNS01DelegationBudget = "ingress.auto_dns01_delegation_budget"
+	// KeyIngressForwarderTestsPerMin caps one caller's "test this target" requests.
+	KeyIngressForwarderTestsPerMin = "ingress.forwarder_tests_per_minute"
 	// FallbackCertsEager and FallbackCertsLazy are the accepted ingress.fallback_certs values.
 	FallbackCertsEager         = "eager"
 	FallbackCertsLazy          = "lazy"
@@ -57,6 +59,11 @@ const (
 )
 
 func init() {
+	registerLimit(Definition{
+		Key: KeyIngressForwarderTestsPerMin, Category: CategoryNetworking, Default: "20", Apply: ApplyLive,
+		Title:       "Forwarder target tests per minute",
+		Description: "How many external forwarder targets one user or token may test per minute, each test being one outbound request. From 1 to 600.",
+	}, 1, 600)
 	Register(Definition{
 		Key: KeyIngressAutoDNS01NATTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",
 		Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),

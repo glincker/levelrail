@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3892 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3893 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any route registration in internal/api and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1516,6 +1516,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/domains/{domain}/forwarders", Ability: "AbilityDeploy", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDeleteDomainPolicy", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/forwarders", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetDomainPolicy", Description: "Ordered path forwarders to another app, an external URL, or a redirect."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/domains/{domain}/forwarders", Ability: "AbilityDeploy", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleSetDomainPolicy", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/domains/{domain}/forwarders/test", Ability: "AbilityDeploy", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleTestDomainForwarder", Description: "One request to an external rule's target before saving it; nothing is stored."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/domains/{domain}/geo", Ability: "AbilityDeploy", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDeleteDomainPolicy", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/geo", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetDomainPolicy", Description: "Country allow or deny list."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/domains/{domain}/geo", Ability: "AbilityDeploy", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleSetDomainPolicy", Description: ""},

@@ -170,6 +170,8 @@
     "timeout": "超时（秒）",
     "stripPrefix": "去除匹配的前缀",
     "websocket": "透传 WebSocket 升级",
+    "test": "测试目标",
+    "testing": "测试中…",
     "add": "添加转发器",
     "headers": {
       "name": "请求头",

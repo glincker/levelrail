@@ -300,6 +300,20 @@
                         "docs.example.org"
                       ]
                     }
+                  },
+                  "response": {
+                    "replace": {
+                      "Location": [
+                        {
+                          "search_regexp": "^/base(?:\\t*[/\\\\][/\\\\\\t]*|([?#]|$))",
+                          "replace": "/$1"
+                        },
+                        {
+                          "search_regexp": "^(?i:(?:https?:)?//docs\\.example\\.org(?::443|:80)?)/base(?:\\t*[/\\\\][/\\\\\\t]*|([?#]|$))",
+                          "replace": "/$1"
+                        }
+                      ]
+                    }
                   }
                 }
               }

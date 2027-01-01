@@ -2063,6 +2063,7 @@ Endpoints for:
 | DELETE | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}` | AbilityRoot | handleRevokeDomainAPIKey |
 | POST | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}/rotate` | AbilityRoot | handleRotateDomainAPIKey |
 | GET | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}/usage` | AbilityRead | handleDomainAPIKeyUsage |
+| POST | `/api/v1/apps/{name}/domains/{domain}/forwarders/test` | AbilityDeploy | handleTestDomainForwarder |
 
 </Accordion>
 

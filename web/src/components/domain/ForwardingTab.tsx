@@ -35,6 +35,7 @@ export function ForwardingTab({
         >
           <ForwarderEditor
             rules={ed.draft.rules}
+            target={{ app, domain }}
             onChange={(rules) => ed.setDraft({ rules })}
             errors={ed.errors}
             apps={appNames}

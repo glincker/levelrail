@@ -200,11 +200,17 @@ func (rt *Router) forwardAppProblem(r *http.Request, source, domain, app string)
 	return "", nil
 }
 
+// forwarderGuard is the egress guard with this server's own addresses filled in.
+func (rt *Router) forwarderGuard(ctx context.Context) trafficpolicy.EgressGuard {
+	own := append(rt.serverAddressOverrideIPs(ctx), rt.publicHost, rt.advertisedPublicHost(ctx))
+	return trafficpolicy.EgressGuardFromEnv(rt.domainPolicy.env, own...)
+}
+
 // checkForwarderTargets checks every target app, and runs the egress guard on
 // every external URL so a rule pointing at a private or metadata address is
 // refused at save time. The reconciler repeats the address and project checks.
 func (rt *Router) checkForwarderTargets(r *http.Request, source, domain string, fw *trafficpolicy.Forwarders) error {
-	guard := trafficpolicy.EgressGuardFromEnv(rt.domainPolicy.env)
+	guard := rt.forwarderGuard(r.Context())
 	var fields []trafficpolicy.FieldError
 	for i, f := range fw.Rules {
 		if f.Action == trafficpolicy.ActionApp {
@@ -223,7 +229,13 @@ func (rt *Router) checkForwarderTargets(r *http.Request, source, domain string, 
 		_, err := guard.CheckTarget(cctx, rt.domainPolicy.dns(), f.URL)
 		cancel()
 		if err != nil {
-			fields = append(fields, trafficpolicy.FieldError{Field: fmt.Sprintf("rules[%d].url", i), Message: err.Error()})
+			rt.logger.WarnContext(r.Context(), "api: forwarder target refused",
+				slog.String("domain", domain), slog.Int("rule", i), slog.String("error", err.Error()))
+			msg := "the host does not resolve"
+			if errors.Is(err, trafficpolicy.ErrBlockedTarget) {
+				msg = "the host " + trafficpolicy.BlockedTargetMessage
+			}
+			fields = append(fields, trafficpolicy.FieldError{Field: fmt.Sprintf("rules[%d].url", i), Message: msg})
 		}
 	}
 	if len(fields) > 0 {

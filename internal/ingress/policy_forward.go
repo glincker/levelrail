@@ -18,7 +18,8 @@ type rewriteHandler struct {
 
 // forwardProxyHeaders is reverse_proxy's headers block with delete support.
 type forwardProxyHeaders struct {
-	Request *policyHeaderOps `json:"request,omitempty"`
+	Request  *policyHeaderOps    `json:"request,omitempty"`
+	Response *forwardResponseOps `json:"response,omitempty"`
 }
 
 // forwardProxyHandler is reverse_proxy for one forwarder target.
@@ -105,23 +106,15 @@ func (p *RoutePolicy) forwardHandle(f trafficpolicy.Forwarder, streamCloseDelay 
 			return []any{forwardUnavailable("The address this path forwards to is blocked by the egress policy or could not be resolved.")}
 		}
 		dial, serverName = t.Dial(), t.ServerName
-		upstreamHost = t.Host
-		if (t.Scheme == "https" && t.Port != "443") || (t.Scheme == "http" && t.Port != "80") {
-			upstreamHost = t.Host + ":" + t.Port
-		}
+		upstreamHost = upstreamHostPort(t)
 	}
 
 	var handle []any
-	if f.StripPrefix && f.Match.Kind == trafficpolicy.MatchPrefix {
-		if prefix := strings.TrimSuffix(f.Match.Path, "/"); prefix != "" {
-			handle = append(handle, rewriteHandler{Handler: "rewrite", StripPathPrefix: prefix})
-		}
+	prefix, strip := forwardPaths(f, p.Targets[f.URL].BasePath)
+	if strip != "" {
+		handle = append(handle, rewriteHandler{Handler: "rewrite", StripPathPrefix: strip})
 	}
-	prefix := f.RewritePrefix
-	if prefix == "" && f.Action == trafficpolicy.ActionURL {
-		prefix = p.Targets[f.URL].BasePath
-	}
-	if prefix = strings.TrimSuffix(prefix, "/"); prefix != "" {
+	if prefix != "" {
 		handle = append(handle, rewriteHandler{Handler: "rewrite", URI: escapePlaceholders(prefix) + "{http.request.uri}"})
 	}
 
@@ -151,10 +144,30 @@ func (p *RoutePolicy) forwardHandle(f trafficpolicy.Forwarder, streamCloseDelay 
 	if !f.WebSocketEnabled() {
 		ops.Delete = []string{"Upgrade"}
 	}
+	headers := forwardProxyHeaders{}
 	if ops.Set != nil || ops.Delete != nil {
-		rp.Headers = &forwardProxyHeaders{Request: ops}
+		headers.Request = ops
+	}
+	if f.Action == trafficpolicy.ActionURL {
+		headers.Response = locationRewrite(f, p.Targets[f.URL], prefix, strip)
+	}
+	if headers.Request != nil || headers.Response != nil {
+		rp.Headers = &headers
 	}
 	return append(handle, rp)
+}
+
+// forwardPaths is what a rule does to a request path: strip is removed from
+// the front, then prefix is put there. The target test uses the same two.
+func forwardPaths(f trafficpolicy.Forwarder, basePath string) (prefix, strip string) {
+	if f.StripPrefix && f.Match.Kind == trafficpolicy.MatchPrefix {
+		strip = strings.TrimSuffix(f.Match.Path, "/")
+	}
+	prefix = f.RewritePrefix
+	if prefix == "" && f.Action == trafficpolicy.ActionURL {
+		prefix = basePath
+	}
+	return strings.TrimSuffix(prefix, "/"), strip
 }
 
 func durationString(d time.Duration) string {

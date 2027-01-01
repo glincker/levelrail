@@ -65,6 +65,13 @@ export interface Forwarder {
   timeout_seconds?: number
 }
 
+export interface ForwarderTestResult {
+  ok: boolean
+  message: string
+  url?: string
+  host?: string
+}
+
 export interface ForwardersSpec {
   rules: Forwarder[]
 }

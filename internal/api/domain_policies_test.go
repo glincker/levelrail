@@ -57,6 +57,26 @@ func TestDomainPolicies_HeadersRoundTrip(t *testing.T) {
 	}
 }
 
+func TestDomainPolicies_ForwarderRefusalHidesTheAddress(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedAppWithDomains(t, db, "app.example.com")
+	cookie := loginTestSession(t, rt, db)
+	rt.publicHost = "198.51.100.7"
+	rt.domainPolicy.resolver = policyDNS{
+		"private.example.org": {netip.MustParseAddr("10.1.2.3")},
+		"self.example.org":    {netip.MustParseAddr("198.51.100.7")},
+	}
+	for _, host := range []string{"private.example.org", "self.example.org"} {
+		rec := doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/apps/web/domains/app.example.com/forwarders",
+			`{"rules":[{"match":{"kind":"prefix","path":"/x"},"action":"url","url":"http://`+host+`:9100"}]}`)
+		body := rec.Body.String()
+		if rec.Code != 400 || !strings.Contains(body, "the host resolves to an address that is not allowed") ||
+			strings.Contains(body, "10.1.2.3") || strings.Contains(body, "198.51.100.7") {
+			t.Errorf("%s = %d %s", host, rec.Code, body)
+		}
+	}
+}
+
 func TestDomainPolicies_Validation(t *testing.T) {
 	rt, db := newTestRouter(t)
 	seedAppWithDomains(t, db, "app.example.com")

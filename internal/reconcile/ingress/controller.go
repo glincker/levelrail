@@ -1807,7 +1807,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 
 	if c.servedHosts != nil {
 		if err := c.servedHosts.ReplaceServedHosts(ctx, ingress.ServedHosts(cfg)); err != nil {
-			slog.Warn("ingress: record served hosts failed", slog.String("error", err.Error()))
+			c.logger.Warn("ingress: record served hosts failed", slog.String("error", err.Error()))
 		}
 	}
 

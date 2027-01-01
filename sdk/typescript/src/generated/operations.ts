@@ -424,6 +424,7 @@ export const operations = {
   GetDomainPolicyGetapiv1appsnamedomainsdomainforwarders: ["GET","/api/v1/apps/{name}/domains/{domain}/forwarders",0,0],
   SetDomainPolicyPutapiv1appsnamedomainsdomainforwarders: ["PUT","/api/v1/apps/{name}/domains/{domain}/forwarders",1,0],
   DeleteDomainPolicyDeleteapiv1appsnamedomainsdomainforwarders: ["DELETE","/api/v1/apps/{name}/domains/{domain}/forwarders",0,0],
+  handleTestDomainForwarder: ["POST","/api/v1/apps/{name}/domains/{domain}/forwarders/test",1,0],
   GetDomainPolicyGetapiv1appsnamedomainsdomaingeo: ["GET","/api/v1/apps/{name}/domains/{domain}/geo",0,0],
   SetDomainPolicyPutapiv1appsnamedomainsdomaingeo: ["PUT","/api/v1/apps/{name}/domains/{domain}/geo",1,0],
   DeleteDomainPolicyDeleteapiv1appsnamedomainsdomaingeo: ["DELETE","/api/v1/apps/{name}/domains/{domain}/geo",0,0],

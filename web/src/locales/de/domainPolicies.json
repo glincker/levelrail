@@ -171,6 +171,8 @@
     "timeout": "Zeitlimit (s)",
     "stripPrefix": "Das passende Präfix entfernen",
     "websocket": "WebSocket-Upgrades durchreichen",
+    "test": "Ziel testen",
+    "testing": "Test läuft…",
     "add": "Weiterleitung hinzufügen",
     "headers": {
       "name": "Header",

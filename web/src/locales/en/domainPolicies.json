@@ -171,6 +171,8 @@
     "timeout": "Timeout (s)",
     "stripPrefix": "Strip the matched prefix",
     "websocket": "Pass WebSocket upgrades",
+    "test": "Test target",
+    "testing": "Testing…",
     "add": "Add forwarder",
     "headers": {
       "name": "Header",

@@ -3675,6 +3675,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleTestBuilder": Operation("POST", "/api/v1/builders/{id}/test", True, False),
     "handleTestDNSProvider": Operation("POST", "/api/v1/settings/dns-provider/test", True, False),
     "handleTestDNSTokenProvider": Operation("POST", "/api/v1/settings/dns-providers/{provider}/test", True, False),
+    "handleTestDomainForwarder": Operation("POST", "/api/v1/apps/{name}/domains/{domain}/forwarders/test", True, False),
     "handleTestEmail": Operation("POST", "/api/v1/settings/email/test", True, False),
     "handleTestEmailProvider": Operation("POST", "/api/v1/settings/email/providers/{id}/test", True, False),
     "handleTestEndpoint": Operation("POST", "/api/v1/models/{name}/endpoint/test", True, False),

@@ -696,7 +696,7 @@ Common flags:
 
 ## levelrail-cli apps build-hooks
 
-Subcommands: allow, create, list, revoke, rotate
+Subcommands: allow, create, list, requests, revoke, rotate, run-again
 
 ```
 Usage:
@@ -1007,7 +1007,7 @@ Usage:
   levelrail-cli apps container-files <name> [--param path=/]                 list a folder
   levelrail-cli apps container-files put <name> <path> --from <local-file>   upload or replace a file
   levelrail-cli apps container-files mkdir <name> <path>                     create a folder
-  levelrail-cli apps container-files rm <name> <path> [--recursive]          delete a file or folder
+  levelrail-cli apps container-files rm <name> <path> [--recursive] [--yes]  delete a file or folder (asks on a terminal)
 
 Every form also takes --api-url, --token, --profile, --json, --output and --query.
 ```

@@ -172,6 +172,8 @@
     "timeout": "Timeout (s)",
     "stripPrefix": "Remover o prefixo correspondente",
     "websocket": "Repassar upgrades de WebSocket",
+    "test": "Testar destino",
+    "testing": "Testando…",
     "add": "Adicionar encaminhador",
     "headers": {
       "name": "Cabeçalho",

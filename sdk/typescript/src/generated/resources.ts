@@ -1979,6 +1979,8 @@ export function createResources(op: Bind) {
       testAppEmail: op("handleTestAppEmail"),
       /** Sends one test event into the app's project. Requires `write:sensitive`. POST /api/v1/apps/{name}/tracking/{id}/test */
       testAppTracking: op("handleTestAppTracking"),
+      /** One request to an external rule's target before saving it; nothing is stored. Requires `deploy`. POST /api/v1/apps/{name}/domains/{domain}/forwarders/test */
+      testDomainForwarder: op("handleTestDomainForwarder"),
       /** Test Static Routes Requires `read`. POST /api/v1/apps/{name}/static-routes/test */
       testStaticRoutes: op("handleTestStaticRoutes"),
       /** Trigger Build Requires `deploy`. POST /api/v1/apps/{name}/builds */

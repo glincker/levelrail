@@ -72,7 +72,7 @@ func (p *planner) routesAllowed(r *Resource, app string) bool {
 func blockedRouteAddress(fields map[string]any) string {
 	section, _ := fields[sectionRoutes].(map[string]any)
 	rules, _ := section["rules"].([]any)
-	guard := trafficpolicy.EgressGuardFromEnv(os.Getenv)
+	guard := trafficpolicy.EgressGuardFromEnv(os.Getenv, os.Getenv("APP_PUBLIC_HOST"))
 	for _, raw := range rules {
 		rule, _ := raw.(map[string]any)
 		if rule["action"] != trafficpolicy.ActionURL {

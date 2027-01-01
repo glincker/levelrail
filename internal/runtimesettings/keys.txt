@@ -1212,6 +1212,7 @@ ingress.cloudflare_ips_refresh
 ingress.cloudflare_ips_timeout
 ingress.dns01_all_hosts
 ingress.fallback_certs
+ingress.forwarder_tests_per_minute
 ingress.geoip_database
 ingress.internal_suffixes
 ingress.issue_for_wildcard_dns_hosts

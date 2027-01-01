@@ -172,6 +172,8 @@
     "timeout": "Délai d'expiration (s)",
     "stripPrefix": "Retirer le préfixe correspondant",
     "websocket": "Laisser passer les mises à niveau WebSocket",
+    "test": "Tester la cible",
+    "testing": "Test en cours…",
     "add": "Ajouter un redirecteur",
     "headers": {
       "name": "En-tête",

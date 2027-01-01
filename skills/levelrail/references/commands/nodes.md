@@ -298,7 +298,7 @@ Flags:
 
 ## levelrail-cli nodes providers
 
-Subcommands: capabilities, connect, disconnect, list, modes, prepare, regions, servers, set-credential, sizes, test
+Subcommands: capabilities, connect, disconnect, hub, list, modes, prepare, readiness, regions, servers, set-credential, sizes, test
 
 ```
 Usage:

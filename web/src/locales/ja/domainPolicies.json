@@ -170,6 +170,8 @@
     "timeout": "タイムアウト(秒)",
     "stripPrefix": "一致したプレフィックスを取り除く",
     "websocket": "WebSocketのアップグレードを通す",
+    "test": "転送先をテスト",
+    "testing": "テスト中…",
     "add": "フォワーダーを追加",
     "headers": {
       "name": "ヘッダー",

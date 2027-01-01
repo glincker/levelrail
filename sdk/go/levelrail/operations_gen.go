@@ -3667,6 +3667,7 @@ var Operations = map[string]Operation{
 	"handleTestBuilder":                          {Method: "POST", Path: "/api/v1/builders/{id}/test", HasBody: true, Stream: false},
 	"handleTestDNSProvider":                      {Method: "POST", Path: "/api/v1/settings/dns-provider/test", HasBody: true, Stream: false},
 	"handleTestDNSTokenProvider":                 {Method: "POST", Path: "/api/v1/settings/dns-providers/{provider}/test", HasBody: true, Stream: false},
+	"handleTestDomainForwarder":                  {Method: "POST", Path: "/api/v1/apps/{name}/domains/{domain}/forwarders/test", HasBody: true, Stream: false},
 	"handleTestEmail":                            {Method: "POST", Path: "/api/v1/settings/email/test", HasBody: true, Stream: false},
 	"handleTestEmailProvider":                    {Method: "POST", Path: "/api/v1/settings/email/providers/{id}/test", HasBody: true, Stream: false},
 	"handleTestEndpoint":                         {Method: "POST", Path: "/api/v1/models/{name}/endpoint/test", HasBody: true, Stream: false},

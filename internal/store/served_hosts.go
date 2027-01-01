@@ -20,7 +20,8 @@ func (db *DB) ReplaceServedHosts(ctx context.Context, hosts []string) error {
 	}
 	_, err = db.ExecContext(ctx,
 		`INSERT INTO served_hosts_state (id, hosts, updated_at) VALUES (1, ?, ?)
-		 ON CONFLICT(id) DO UPDATE SET hosts = excluded.hosts, updated_at = excluded.updated_at`,
+		 ON CONFLICT(id) DO UPDATE SET hosts = excluded.hosts, updated_at = excluded.updated_at
+		 WHERE served_hosts_state.hosts IS NOT excluded.hosts`,
 		string(raw), time.Now().UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return fmt.Errorf("store: replace served hosts: %w", err)

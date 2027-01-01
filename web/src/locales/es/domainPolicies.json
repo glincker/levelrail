@@ -171,6 +171,8 @@
     "timeout": "Tiempo límite (s)",
     "stripPrefix": "Quitar el prefijo coincidente",
     "websocket": "Permitir actualizaciones a WebSocket",
+    "test": "Probar destino",
+    "testing": "Probando…",
     "add": "Agregar reenviador",
     "headers": {
       "name": "Cabecera",

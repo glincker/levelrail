@@ -81,6 +81,25 @@ func (c *Client) SetDomainForwarders(ctx context.Context, name, domain string, s
 	return out, err
 }
 
+// ForwarderTestResult is POST .../domains/{domain}/forwarders/test.
+type ForwarderTestResult struct {
+	OK             bool   `json:"ok"`
+	Message        string `json:"message"`
+	URL            string `json:"url,omitempty"`
+	Host           string `json:"host,omitempty"`
+	Status         int    `json:"status,omitempty"`
+	Location       string `json:"location,omitempty"`
+	PublicLocation string `json:"public_location,omitempty"`
+	LatencyMS      int64  `json:"latency_ms,omitempty"`
+}
+
+// TestDomainForwarder sends one request to an external rule's target without saving it.
+func (c *Client) TestDomainForwarder(ctx context.Context, name, domain string, rule trafficpolicy.Forwarder) (ForwarderTestResult, error) {
+	var out ForwarderTestResult
+	err := c.do(ctx, http.MethodPost, domainPolicyPath(name, domain, trafficpolicy.KindForwarders+"/test"), rule, &out)
+	return out, err
+}
+
 // ClearDomainForwarders calls DELETE .../domains/{domain}/forwarders.
 func (c *Client) ClearDomainForwarders(ctx context.Context, name, domain string) (ForwardersPolicyResource, error) {
 	var out ForwardersPolicyResource

@@ -97,6 +97,7 @@ func TestRun_DomainsPoliciesUsageErrors(t *testing.T) {
 	}{
 		{"forwarders two targets", []string{"forwarders", "add", "web", "a.example.com", "--path", "/x", "--app", "a", "--url", "https://b.example.org"}, "exactly one of --app, --url or --redirect"},
 		{"forwarders no path", []string{"forwarders", "add", "web", "a.example.com", "--app", "a"}, "--path is required"},
+		{"forwarders test without a url", []string{"forwarders", "test", "web", "a.example.com", "--app", "a"}, "--url"},
 		{"purge two scopes", []string{"cache", "purge", "web", "a.example.com", "--all", "--prefix", "/x"}, "exactly one of --url, --prefix or --all"},
 		{"force https bad value", []string{"redirects", "force-https", "web", "a.example.com", "maybe"}, "on or off"},
 		{"slash bad value", []string{"redirects", "slash", "web", "a.example.com", "sideways"}, "add, remove or off"},
@@ -114,6 +115,38 @@ func TestRun_DomainsPoliciesUsageErrors(t *testing.T) {
 			}
 			if !strings.Contains(stderr.String(), tt.want) {
 				t.Errorf("stderr = %q, want %q", stderr.String(), tt.want)
+			}
+		})
+	}
+}
+
+func TestRun_DomainsForwardersTest(t *testing.T) {
+	for _, tt := range []struct {
+		name, reply, want string
+		code              int
+	}{
+		{"passes", `{"ok":true,"message":"The target answered 200."}`, "The target answered 200.", exitOK},
+		{"fails the command", `{"ok":false,"message":"The target answered 502."}`, "The target answered 502.", exitCheckFailed},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var gotPath, gotBody string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				b, _ := io.ReadAll(r.Body)
+				gotPath, gotBody = r.Method+" "+r.URL.Path, string(b)
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(tt.reply))
+			}))
+			defer srv.Close()
+			var stdout, stderr bytes.Buffer
+			args := []string{"domains", "forwarders", "test", "web", "a.example.com", "--url", "https://docs.example.org", "--api-url", srv.URL}
+			if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != tt.code {
+				t.Fatalf("exit = %d, want %d (stderr=%q)", got, tt.code, stderr.String())
+			}
+			if gotPath != "POST /api/v1/apps/web/domains/a.example.com/forwarders/test" || !strings.Contains(gotBody, `"path":"/"`) {
+				t.Errorf("request = %s %s", gotPath, gotBody)
+			}
+			if !strings.Contains(stdout.String()+stderr.String(), tt.want) {
+				t.Errorf("output = %q, want %q", stdout.String()+stderr.String(), tt.want)
 			}
 		})
 	}

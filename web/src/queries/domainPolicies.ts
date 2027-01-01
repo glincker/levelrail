@@ -13,6 +13,8 @@ import type {
   DomainPorts,
   DomainRedirects,
   FieldError,
+  Forwarder,
+  ForwarderTestResult,
   GeoLookup,
   PolicyDraft,
   PolicyKind,
@@ -224,6 +226,18 @@ export function useSavePolicy<K extends PolicyKind>(
         `save ${kind} failed`,
       ),
     onSuccess: () => invalidate(),
+  })
+}
+
+// Sends one request to an external target without saving the rule.
+export function useTestForwarder(app: string, domain: string) {
+  return useMutation<ForwarderTestResult, PolicyApiError, Forwarder>({
+    mutationFn: (rule) =>
+      request<ForwarderTestResult>(
+        `${base(app, domain)}/forwarders/test`,
+        jsonInit('POST', rule),
+        'test target failed',
+      ),
   })
 }
 

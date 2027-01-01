@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { CheckboxField, FieldMessage, NativeSelect } from './PolicyShared'
 import { moveItem, splitList } from './policyUtils'
 import { HeaderMatchEditor } from './HeaderMatchEditor'
+import { ForwarderTest } from './ForwarderTest'
 import type { Forwarder } from '../../queries/domainPolicyTypes'
 
 function errorsUnder(errors: Record<string, string>, prefix: string) {
@@ -23,6 +24,7 @@ export function ForwarderEditor({
   apps,
   max,
   maxValueLen = 0,
+  target,
 }: {
   rules: Forwarder[]
   onChange: (rules: Forwarder[]) => void
@@ -30,6 +32,8 @@ export function ForwarderEditor({
   apps: string[]
   max: number
   maxValueLen?: number
+  // Set where a rule's external target can be tried before saving.
+  target?: { app: string; domain: string }
 }) {
   const { t } = useTranslation('domainPolicies')
   const update = (i: number, patch: Partial<Forwarder>) =>
@@ -272,6 +276,9 @@ export function ForwarderEditor({
                 update(i, { match: { ...r.match, headers } })
               }
             />
+            {target && r.action === 'url' ? (
+              <ForwarderTest {...target} rule={r} />
+            ) : null}
             {errorsUnder(errors, `rules[${i}].`).map(([k, v]) => (
               <FieldMessage
                 key={k}
