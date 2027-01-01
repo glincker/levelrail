@@ -307,6 +307,24 @@ func (d *Dir) restorePrevious(prev map[string][]byte) error {
 	return errors.Join(errs...)
 }
 
+// swapBackPrevious renames the saved copy of name over the live file.
+func (d *Dir) swapBackPrevious(name string) error {
+	if err := d.recheck(); err != nil {
+		return err
+	}
+	path, err := d.target(name)
+	if err != nil {
+		return err
+	}
+	if _, err := d.read(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	if err := os.Rename(filepath.Join(d.real, "."+name+prevSuffix), path); err != nil {
+		return fmt.Errorf("restore %s: %w", name, err)
+	}
+	return nil
+}
+
 func (d *Dir) dropPrevious() error {
 	prev, err := d.previous()
 	if err != nil {

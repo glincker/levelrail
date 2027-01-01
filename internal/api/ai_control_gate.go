@@ -203,6 +203,7 @@ var (
 		"ingress.shield_bot_agents", // the bot list of every shielded domain
 		"firewall.",                 // ports the host firewall keeps open
 		"security.",                 // the advisory feed and the key that signs it
+		"proxy.check_image_",        // the image a proxy configuration check runs
 		"networking.export_allow_",  // private network opt-ins of outbound requests
 		"networking.import_allow_",
 		"networking.notify_allow_",

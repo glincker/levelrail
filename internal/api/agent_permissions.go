@@ -64,9 +64,12 @@ var agentHostRoutes = []string{
 	"POST /api/v1/network/port-mapping",
 	"POST /api/v1/domains/{domain}/firewall-fix",
 	// Save a repository to fetch from, run its check in a container, and call a named address that is then saved.
-	"POST /api/v1/proxy-repos",
+	agentProxyRepoRoute,
 	"POST /api/v1/proxy-repos/{name}/check",
 	"POST /api/v1/system/proxy-integration/check",
+	// Start a container on the public ports, and rewrite a live route to ask for a certificate again.
+	agentProxyInstallRoute,
+	agentProxyVerifyRoute,
 	"POST /api/v1/reverse-dns",
 	"POST /api/v1/proxmox/backups",
 	// Commands, raw data writes and provider power actions; a scheduled command is exec too.
@@ -144,6 +147,33 @@ func (rt *Router) agentRunsSavedCommand(req agentRequest, r *http.Request) bool 
 		return false
 	}
 	return strings.TrimSpace(rehearsal.Command) == "" && rehearsal.Image == "" && rehearsal.DeployID == "" && len(rehearsal.SkipEnv) == 0
+}
+
+const (
+	agentProxyRepoRoute = "POST /api/v1/proxy-repos"
+	// agentProxyInstallRoute is held unless the body asks only for the plan.
+	agentProxyInstallRoute = "POST /api/v1/system/proxy-integration/install"
+	// agentProxyVerifyRoute is held only when it retries a certificate.
+	agentProxyVerifyRoute = "POST /api/v1/system/proxy-integration/verify"
+)
+
+// agentProxyUnchanged reports a proxy call that only plans or checks. A body it cannot read counts as a real change.
+func (rt *Router) agentProxyUnchanged(req agentRequest, r *http.Request) bool {
+	switch req.Pattern {
+	case agentProxyVerifyRoute:
+		return !proxyCertRetryAsked(r)
+	case agentProxyInstallRoute:
+		body, err := rt.peekBody(r)
+		if err != nil {
+			return false
+		}
+		var install proxyInstallRequest
+		if err := json.NewDecoder(bytes.NewReader(body)).Decode(&install); err != nil {
+			return false
+		}
+		return !install.Confirm
+	}
+	return false
 }
 
 // agentPreviewRoutes take dry_run in the body; the value is what a missing field means there.
@@ -272,7 +302,7 @@ func (rt *Router) agentNeedsApproval(ctx context.Context, rec *store.APIToken) (
 
 // agentDestructiveHold parks a destructive agent request until a person approves it. handled is false when it does not apply.
 func (rt *Router) agentDestructiveHold(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request) (bool, agentBudgetVerdict, error) {
-	if !isDestructiveAgentRequest(req) || rt.agentPreviewOnly(req, r) || rt.agentRunsSavedCommand(req, r) {
+	if !isDestructiveAgentRequest(req) || rt.agentPreviewOnly(req, r) || rt.agentRunsSavedCommand(req, r) || rt.agentProxyUnchanged(req, r) {
 		return false, agentBudgetVerdict{}, nil
 	}
 	needed, err := rt.agentNeedsApproval(ctx, rec)
@@ -289,6 +319,10 @@ func (rt *Router) agentDestructiveHold(ctx context.Context, rec *store.APIToken,
 	if kind == "" {
 		kind = agentKindDestructive
 	}
-	verdict, err := rt.holdOrRelease(ctx, rec, req, r, kind, "destructive action, a person must approve it")
+	reason := "destructive action, a person must approve it"
+	if req.Pattern == agentProxyRepoRoute {
+		reason += ". Once saved, later interval and webhook checks fetch this repository and run without further approval"
+	}
+	verdict, err := rt.holdOrRelease(ctx, rec, req, r, kind, reason)
 	return true, verdict, err
 }

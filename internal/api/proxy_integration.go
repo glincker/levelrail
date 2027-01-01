@@ -42,7 +42,7 @@ type proxyIntegrationDeps struct {
 	// proxyLogs returns recent proxy container output; nil when Docker is out of reach.
 	proxyLogs func(ctx context.Context, container string) (string, error)
 	// retryCert nudges the proxy into re-attempting a certificate request.
-	retryCert func(ctx context.Context, domain string) error
+	retryCert func(ctx context.Context, domain string, cooldown time.Duration) error
 	// routeRetryInterval spaces re-probes while the proxy has no route yet; tests shrink it.
 	routeRetryInterval time.Duration
 	// setupMu makes setup one at a time so two clicks cannot interleave.

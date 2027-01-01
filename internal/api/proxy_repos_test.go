@@ -432,6 +432,59 @@ func TestAgentProxyRepoChangesAreHeld(t *testing.T) {
 	}
 }
 
+func TestAgentProxyRepoApprovalNamesLaterChecks(t *testing.T) {
+	env := newProxyRepoEnv(t)
+	token := rootAgentUnderApproval(t, env.rt, env.db, env.root)
+	rec := gateDo(env.rt, http.MethodPost, "/api/v1/proxy-repos", token, proxyRepoBody)
+	var h heldActionResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &h); err != nil || !h.Held {
+		t.Fatalf("not held: %d %s", rec.Code, rec.Body.String())
+	}
+	a, err := env.db.GetDeployApproval(t.Context(), h.ApprovalID)
+	if err != nil || !strings.Contains(a.Reason, "later interval and webhook checks fetch this repository and run without further approval") {
+		t.Errorf("reason = %q, %v", a.Reason, err)
+	}
+}
+
+func TestAgentProxyInstallAndCertRetryAreHeld(t *testing.T) {
+	env := newProxyTestEnv(t)
+	token := rootAgentUnderApproval(t, env.rt, env.db, env.cookie)
+	retries := 0
+	env.rt.proxyIntegration.retryCert = func(context.Context, string, time.Duration) error { retries++; return nil }
+	const base = "/api/v1/system/proxy-integration"
+	if code, body := env.do(t, http.MethodPost, base+"/setup", `{"confirm":true}`); code != http.StatusOK {
+		t.Fatalf("setup: %d %s", code, body)
+	}
+	for _, c := range []struct {
+		path, body string
+		held       bool
+	}{
+		{"/install", `{"confirm":true}`, true},
+		{"/install", `{"CONFIRM":true}`, true},
+		{"/install", `{"confirm":false,"confirm":true}`, true},
+		{"/install", `{"confirm":"yes"}`, true},
+		{"/install", `not json`, true},
+		{"/install", ``, true},
+		{"/install", `{}`, false},
+		{"/install", `{"confirm":false}`, false},
+		{"/verify?retry=1", ``, true},
+		{"/verify?domain=app.example.com&retry=1", ``, true},
+		{"/verify?domain=app.example.com&retry=0", ``, false},
+		{"/verify?domain=app.example.com", ``, false},
+		{"/verify", ``, false},
+	} {
+		rec := gateDo(env.rt, http.MethodPost, base+c.path, token, c.body)
+		if held := rec.Code == http.StatusAccepted; held != c.held {
+			t.Errorf("%s %s: %d %s, want held %v", c.path, c.body, rec.Code, rec.Body.String(), c.held)
+		}
+	}
+	if retries != 0 {
+		t.Fatalf("held retries ran %d times", retries)
+	}
+	holdApproveRetry(t, env.rt, env.cookie, token, http.MethodPost, base+"/verify?domain=app.example.com&retry=1&again=1", "", http.StatusOK,
+		func() string { return fmt.Sprint(retries) })
+}
+
 func TestAgentProxyCheckIsHeld(t *testing.T) {
 	env, targets := newProxyCheckEnv(t, proxyroutes.ProbeResult{Reachable: true, StatusCode: 200, CertTrusted: true, Delivered: true})
 	token := rootAgentUnderApproval(t, env.rt, env.db, env.cookie)

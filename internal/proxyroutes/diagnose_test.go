@@ -2,6 +2,7 @@ package proxyroutes
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -173,7 +174,7 @@ func TestSyncerRetryNudgesThenRestores(t *testing.T) {
 			}
 		}
 	}()
-	if err := s.Retry(ctx, "a.example.com"); err != nil {
+	if err := s.Retry(ctx, "a.example.com", time.Minute); err != nil {
 		t.Fatal(err)
 	}
 	<-done
@@ -183,7 +184,67 @@ func TestSyncerRetryNudgesThenRestores(t *testing.T) {
 	if got, _ := os.ReadFile(file); string(got) != string(want) { //nolint:gosec // test temp path
 		t.Errorf("file not restored:\n%s", got)
 	}
-	if err := s.Retry(ctx, "missing.example.com"); err == nil {
+	if err := s.Retry(ctx, "missing.example.com", time.Minute); err == nil {
 		t.Error("unrouted domain accepted")
+	}
+	var wait *RetryCooldownError
+	if err := s.Retry(ctx, "a.example.com", time.Minute); !errors.As(err, &wait) || wait.Wait <= 0 || wait.Wait > time.Minute {
+		t.Errorf("second retry inside the cooldown: %v", err)
+	}
+	if err := s.Retry(ctx, "a.example.com", time.Nanosecond); err != nil {
+		t.Errorf("retry after the cooldown: %v", err)
+	}
+	if names := managedFiles(t, dir); len(names) != 1 {
+		t.Errorf("left behind: %v", names)
+	}
+}
+
+func TestSyncerRetryRestoresAfterAFailedWrite(t *testing.T) {
+	dir := t.TempDir()
+	st := newFakeSyncStore(dir)
+	st.services = []store.DesiredService{{Name: "web", Domains: []string{"locked.example.com"}}}
+	s := newTestSyncer(st)
+	s.RetryGap = 300 * time.Millisecond
+	ctx := context.Background()
+	if _, err := s.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "acme-managed-locked.example.com.yaml")
+	want, err := os.ReadFile(file) //nolint:gosec // test temp path
+	if err != nil {
+		t.Fatal(err)
+	}
+	lock := func() { _ = os.Chmod(dir, 0o555) }   //nolint:gosec // test temp path
+	unlock := func() { _ = os.Chmod(dir, 0o755) } //nolint:gosec // test temp path
+	t.Cleanup(unlock)
+
+	lock()
+	if os.Geteuid() > 0 {
+		if err := s.Retry(ctx, "locked.example.com", time.Minute); err == nil {
+			t.Error("nudged without a saved copy")
+		}
+		if !RetriedAt("locked.example.com").IsZero() {
+			t.Error("a retry that changed nothing started the cooldown")
+		}
+	}
+	unlock()
+
+	// The directory refuses writes from the nudge until after the first restore attempt.
+	done := make(chan error, 1)
+	go func() { done <- s.Retry(ctx, "locked.example.com", time.Minute) }()
+	for RetriedAt("locked.example.com").IsZero() {
+		select {
+		case err := <-done:
+			t.Fatalf("retry ended before the nudge: %v", err)
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+	lock()
+	time.AfterFunc(450*time.Millisecond, unlock)
+	if err := <-done; err != nil {
+		t.Errorf("retry: %v", err)
+	}
+	if got, _ := os.ReadFile(file); string(got) != string(want) { //nolint:gosec // test temp path
+		t.Errorf("the changed priority stayed:\n%s", got)
 	}
 }

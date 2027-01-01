@@ -15,6 +15,8 @@ const (
 	KeyProxyCheckCPUMillis      = "proxy.check_cpu_millis"
 	KeyProxyCheckImageNginx     = "proxy.check_image_nginx"
 	KeyProxyCheckImageHAProxy   = "proxy.check_image_haproxy"
+
+	KeyProxyCertRetryCooldownSecs = "proxy.cert_retry_cooldown_seconds"
 )
 
 func init() {
@@ -53,6 +55,8 @@ func init() {
 		"Memory limit in MB of the checker container, from 64 to 4096. The next check uses a changed value.")
 	num(KeyProxyCheckCPUMillis, "1000", "APP_PROXY_CHECK_CPU_MILLIS", 100, 8000, "Proxy config check CPU",
 		"CPU limit of the checker container in thousandths of a core, from 100 to 8000. The next check uses a changed value.")
+	num(KeyProxyCertRetryCooldownSecs, "300", "APP_PROXY_CERT_RETRY_COOLDOWN_SECONDS", 10, 86400, "Proxy certificate retry cooldown",
+		"Shortest gap in seconds between two certificate retries of one domain through the managed proxy, from 10 to 86400. The next retry uses a changed value.")
 	image(KeyProxyCheckImageNginx, "nginx:1.27-alpine", "APP_PROXY_CHECK_IMAGE_NGINX", "Nginx checker image",
 		"Image that runs nginx -t on a configuration repository. Use the tag or digest of the nginx that serves the configuration. The next check uses a changed value.")
 	image(KeyProxyCheckImageHAProxy, "haproxy:3.0-alpine", "APP_PROXY_CHECK_IMAGE_HAPROXY", "HAProxy checker image",

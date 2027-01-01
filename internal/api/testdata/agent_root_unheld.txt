@@ -280,8 +280,6 @@ POST /api/v1/system/encryption-keys/escrow-check
 POST /api/v1/system/images/integrity
 POST /api/v1/system/integrity/check
 POST /api/v1/system/private-access/revert
-POST /api/v1/system/proxy-integration/install
-POST /api/v1/system/proxy-integration/verify
 POST /api/v1/system/resilience/snapshot
 POST /api/v1/system/secrets/rebind
 POST /api/v1/system/telemetry/storage/preview

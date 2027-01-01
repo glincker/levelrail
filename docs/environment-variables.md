@@ -1076,6 +1076,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROJECT_IMPORT_MAX_BYTES` | [`projects.import_max_bytes`](/runtime-settings-deploys#projects) | `268435456` |
 | `APP_PROJECT_IMPORT_MAX_CONCURRENT` | [`projects.import_max_concurrent`](/runtime-settings-deploys#projects) | `2` |
 | `APP_PROJECT_IMPORT_MAX_CONCURRENT_GLOBAL` | [`projects.import_max_concurrent_global`](/runtime-settings-deploys#projects) | `8` |
+| `APP_PROXY_CERT_RETRY_COOLDOWN_SECONDS` | [`proxy.cert_retry_cooldown_seconds`](/runtime-settings-deploys#proxy) | `300` |
 | `APP_PROXY_CHECK_CPU_MILLIS` | [`proxy.check_cpu_millis`](/runtime-settings-deploys#proxy) | `1000` |
 | `APP_PROXY_CHECK_IMAGE_HAPROXY` | [`proxy.check_image_haproxy`](/runtime-settings-deploys#proxy) | `haproxy:3.0-alpine` |
 | `APP_PROXY_CHECK_IMAGE_NGINX` | [`proxy.check_image_nginx`](/runtime-settings-deploys#proxy) | `nginx:1.27-alpine` |

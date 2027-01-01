@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 736 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 737 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -842,6 +842,7 @@ description: The 736 runtime settings in the Deploys area, with defaults, ranges
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `proxy.cert_retry_cooldown_seconds` | `300` | Shortest gap in seconds between two certificate retries of one domain through the managed proxy, from 10 to 86400. The next retry uses a changed value. | int; value must be between 10 and 86400; seed `APP_PROXY_CERT_RETRY_COOLDOWN_SECONDS` |
 | `proxy.check_cpu_millis` | `1000` | CPU limit of the checker container in thousandths of a core, from 100 to 8000. The next check uses a changed value. | int; value must be between 100 and 8000; seed `APP_PROXY_CHECK_CPU_MILLIS` |
 | `proxy.check_image_haproxy` | `haproxy:3.0-alpine` | Image that runs haproxy -c on a configuration repository. Use the tag or digest of the HAProxy that serves the configuration. The next check uses a changed value. | string; any valid string; seed `APP_PROXY_CHECK_IMAGE_HAPROXY` |
 | `proxy.check_image_nginx` | `nginx:1.27-alpine` | Image that runs nginx -t on a configuration repository. Use the tag or digest of the nginx that serves the configuration. The next check uses a changed value. | string; any valid string; seed `APP_PROXY_CHECK_IMAGE_NGINX` |

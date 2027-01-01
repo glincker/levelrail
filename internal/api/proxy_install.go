@@ -157,14 +157,14 @@ func (rt *Router) proxyInstallFix() fixit.Fix {
 		},
 		Run: func(ctx context.Context, _ fixit.Input) error {
 			inst, ok := rt.proxyInstaller()
-			if !ok {
+			if !ok || rt.proxyIntegration == nil {
 				return fixit.ErrCannotFixHere
 			}
 			in, err := rt.proxyInstallInput(ctx, proxyinstall.ProviderTraefik)
 			if err != nil {
 				return err
 			}
-			if _, err := inst.Apply(ctx, in); err != nil {
+			if err := rt.applyProxyInstall(ctx, inst, in); err != nil {
 				var ref *proxyinstall.Refusal
 				if errors.As(err, &ref) {
 					return errors.Join(fixit.ErrCannotFixHere, err)
@@ -174,6 +174,18 @@ func (rt *Router) proxyInstallFix() fixit.Fix {
 			return nil
 		},
 	}
+}
+
+// applyProxyInstall pulls before taking the setup lock, so a slow download
+// does not block setup. Apply plans again under the lock.
+func (rt *Router) applyProxyInstall(ctx context.Context, inst *proxyinstall.Installer, in proxyinstall.Input) error {
+	if err := inst.PullImage(ctx, in); err != nil {
+		return err
+	}
+	rt.proxyIntegration.setupMu.Lock()
+	defer rt.proxyIntegration.setupMu.Unlock()
+	_, err := inst.Apply(ctx, in)
+	return err
 }
 
 func (rt *Router) managedProxySaved(ctx context.Context) bool {
@@ -212,8 +224,6 @@ func (rt *Router) handleInstallProxy(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "proxy install: input", err)
 		return
 	}
-	deps.setupMu.Lock()
-	defer deps.setupMu.Unlock()
 	plan, err := inst.Plan(ctx, in)
 	if err != nil {
 		rt.internalError(w, "proxy install: plan", err)

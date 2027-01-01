@@ -223,6 +223,9 @@ func (rt *Router) handleApplyProxyIntegration(w http.ResponseWriter, r *http.Req
 	rt.respondProxyIntegration(r.Context(), w, deps, rt.detectProxy(r.Context()))
 }
 
+// proxyCertRetryAsked is shared with the agent gate, so both read the same request.
+func proxyCertRetryAsked(r *http.Request) bool { return r.URL.Query().Get("retry") == "1" }
+
 // handleVerifyProxyIntegration handles POST /api/v1/system/proxy-integration/verify[?domain=].
 func (rt *Router) handleVerifyProxyIntegration(w http.ResponseWriter, r *http.Request) {
 	deps, ok := rt.proxyIntegrationReady(w)
@@ -231,8 +234,14 @@ func (rt *Router) handleVerifyProxyIntegration(w http.ResponseWriter, r *http.Re
 	}
 	det := rt.detectProxy(r.Context())
 	domain := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("domain")))
-	if r.URL.Query().Get("retry") == "1" && domain != "" {
-		if err := rt.retryProxyCert(r.Context(), deps, domain); err != nil {
+	if proxyCertRetryAsked(r) && domain != "" {
+		err := rt.retryProxyCert(r.Context(), deps, domain)
+		var wait *proxyroutes.RetryCooldownError
+		if errors.As(err, &wait) {
+			writeRateLimited(w, wait.Wait)
+			return
+		}
+		if err != nil {
 			writeJSON(w, http.StatusConflict, proxyConflict{Code: proxyCodeRetryFailed, Error: err.Error()})
 			return
 		}
