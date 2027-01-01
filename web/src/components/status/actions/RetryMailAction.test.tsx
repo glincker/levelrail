@@ -15,10 +15,11 @@ vi.mock('@/hooks/useAbilities', () => ({
 }))
 vi.mock('./useRefreshFeed', () => ({ useRefreshFeed: () => vi.fn() }))
 
-const retry = vi.fn(
-  (..._args: [string, string, number[] | undefined, boolean]) =>
-    Promise.resolve({ changed: 2 }),
-)
+const retry = vi.fn<
+  (
+    ...args: [string, string, number[] | undefined, boolean]
+  ) => Promise<{ changed: number }>
+>(() => Promise.resolve({ changed: 2 }))
 vi.mock('@/queries/mailDelivery', () => ({
   useMailDelivery: () => ({ data: { can_act: true } }),
   retryMailCause: (...args: [string, string, number[] | undefined, boolean]) =>

@@ -95,9 +95,7 @@ export default function ProxyStage({
   const internet = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const slots = useRef<(HTMLLIElement | null)[]>([])
-  const [adding, setAdding] = useState<'map.app' | 'map.external' | null>(
-    null,
-  )
+  const [adding, setAdding] = useState<'map.app' | 'map.external' | null>(null)
   const nodes = useRef(new Map<string, HTMLLIElement>())
 
   const layout = buildLayout(targets, activeId, narrow)

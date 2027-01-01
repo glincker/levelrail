@@ -421,7 +421,7 @@ describe('ProxyPageView', () => {
     const base = fetch.getMockImplementation()!
     fetch.mockImplementation((...args) =>
       String(args[0]).endsWith('/standalone/validate') &&
-      String(args[1]?.body).includes('up.test')
+      (args[1]?.body as string | undefined)?.includes('up.test')
         ? new Promise<Response>((resolve) => (answer = resolve))
         : base(...args),
     )

@@ -125,9 +125,7 @@ export function TrafficMap({
   const empty = shown.length === 0
   const gap = shown.length > 1 ? Math.min(110, 204 / (shown.length - 1)) : 0
   const ys = shown.map((_, i) => MID + (i - (shown.length - 1) / 2) * gap)
-  const [adding, setAdding] = useState<'map.app' | 'map.external' | null>(
-    null,
-  )
+  const [adding, setAdding] = useState<'map.app' | 'map.external' | null>(null)
   const bad = targets.filter((x) => x.health === 'problem').length
   const proxyHealth: RouteHealth = targets.length === 0 ? 'unknown' : 'ok'
 

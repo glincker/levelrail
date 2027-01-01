@@ -334,7 +334,12 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     <RestoreGlassIcon size="1.4em" />,
     '/deploy-timeline',
   ),
-  nav('nav-releases', 'Releases', <RocketGlassIcon size="1.4em" />, '/releases'),
+  nav(
+    'nav-releases',
+    'Releases',
+    <RocketGlassIcon size="1.4em" />,
+    '/releases',
+  ),
   nav(
     'nav-deploy-calendar',
     'Deploy calendar',

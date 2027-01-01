@@ -46,7 +46,9 @@ export function StandaloneDomainForm({
   const editing = initial !== undefined
   const [domain, setDomain] = useState(initial?.domain ?? '')
   const [draft, setDraft] = useState<TargetDraft>(
-    initial ? draftFromTarget(initial.target) : { ...EMPTY_TARGET, mode: initialMode ?? EMPTY_TARGET.mode },
+    initial
+      ? draftFromTarget(initial.target)
+      : { ...EMPTY_TARGET, mode: initialMode ?? EMPTY_TARGET.mode },
   )
   const [adv, setAdv] = useState<AdvancedDraft>(
     initial ? advancedFrom(initial) : DEFAULT_ADVANCED,
