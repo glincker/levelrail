@@ -171,3 +171,45 @@ func TestRetentionSweepsOrphanedAttemptRows(t *testing.T) {
 	assertAttemptRows(t, db, "orphan-new", true)
 	assertAttestationKept(t, db, "orphan-old")
 }
+
+// Which log branch a restore follows is read from these rows, so they last as long as a base backup they matter for.
+func TestRetentionKeepsRestoresThatDecideTheTimeline(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	target := seedBackupTarget(t, db)
+	seedSucceeded(t, db, target.ID, "b1", "2026-01-10T00:00:00Z")
+	for _, r := range []struct{ id, database, day, status, note, fork, held string }{
+		{"after the backup", "mydb", "11", BackupStatusSucceeded, "", "", ""},
+		{"promoted but failed", "mydb", "12", BackupStatusFailed, "restart", PITRForkKept, ""},
+		{"rolled back", "mydb", "05", BackupStatusFailed, "boom", PITRForkUndone, ""},
+		{"not settled", "gone", "05", BackupStatusFailed, "restart", PITRForkOpen, ""},
+		{"held", "gone", "05", BackupStatusFailed, "restart", "", "vol"},
+		{"x before the backup", "mydb", "05", BackupStatusSucceeded, "", "", ""},
+		{"x clone", "mydb", "11", BackupStatusSucceeded, PITRCloneNotePrefix + "copy", "", ""},
+		{"x plain failure", "mydb", "11", BackupStatusFailed, "boom", "", ""},
+		{"x no backup left", "gone", "11", BackupStatusSucceeded, "", "", ""},
+		{"x rolled back, no backup left", "gone", "11", BackupStatusFailed, "boom", PITRForkUndone, ""},
+	} {
+		at := "2026-01-" + r.day + "T00:00:00Z"
+		if _, err := db.ExecContext(ctx, `INSERT INTO pitr_restore_history
+			(id, database_name, base_backup_history_id, target_timestamp, status, error, started_at, finished_at, fork_state, forked_at, held_volume)
+			VALUES (?1, ?2, 'b1', ?3, ?4, ?5, ?3, ?3, ?6, CASE WHEN ?6 = '' THEN '' ELSE ?3 END, ?7)`,
+			r.id, r.database, at, r.status, r.note, r.fork, r.held); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cutoff := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	if n, err := db.RetentionCountOlder(ctx, RetentionPITRRestore, cutoff); err != nil || n != 5 {
+		t.Errorf("count = %d, %v, want 5", n, err)
+	}
+	if n, err := db.RetentionDeleteOlder(ctx, RetentionPITRRestore, cutoff, 100); err != nil || n != 5 {
+		t.Errorf("deleted = %d, %v, want 5", n, err)
+	}
+	var left string
+	if err := db.QueryRowContext(ctx, `SELECT group_concat(id, ', ') FROM (SELECT id FROM pitr_restore_history ORDER BY id)`).Scan(&left); err != nil {
+		t.Fatal(err)
+	}
+	if want := "after the backup, held, not settled, promoted but failed, rolled back"; left != want {
+		t.Errorf("kept %q, want %q", left, want)
+	}
+}

@@ -123,6 +123,15 @@ func parseDay(s string) (time.Time, error) { return time.Parse(usageCostDayLayou
 const restoreHistoryOld = `status != 'running' AND started_at < ? AND NOT EXISTS (SELECT 1 FROM restore_history w JOIN desired_services s ON s.name = w.service_name
 	WHERE w.service_name = restore_history.service_name AND w.volume_name = restore_history.volume_name AND restore_history.resource_kind = 'volume' AND ` + waitingRestoreRow + `)`
 
+// pitrRestoreOld keeps the rows that tell a later restore which log branch to follow: the ones that are not settled,
+// the rolled back ones while their database has a base backup, and the ones that took while it has one from before them.
+const pitrRestoreOld = `status <> 'running' AND started_at < ? AND held_volume = '' AND fork_state <> '` + PITRForkOpen + `'
+	AND NOT (fork_state = '` + PITRForkUndone + `' AND EXISTS (SELECT 1 FROM base_backup_history b
+		WHERE b.database_name = pitr_restore_history.database_name AND b.status = 'succeeded'))
+	AND NOT ((status = 'succeeded' OR fork_state = '` + PITRForkKept + `') AND instr(error, '` + PITRCloneNotePrefix + `') <> 1
+		AND EXISTS (SELECT 1 FROM base_backup_history b WHERE b.database_name = pitr_restore_history.database_name AND b.status = 'succeeded'
+			AND b.started_at <= COALESCE(NULLIF(pitr_restore_history.forked_at, ''), pitr_restore_history.finished_at)))`
+
 // appEventsOverCap selects the events ranked beyond the newest ?2 of their app.
 const appEventsOverCap = `SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY app_name ORDER BY created_at DESC, id DESC) AS rn FROM app_events) WHERE rn > ?2`
 
@@ -204,8 +213,8 @@ var retentionTables = map[RetentionTable]retentionSpec{
 	RetentionPITRRestore: {
 		arg: argRFC3339, parse: parseDriverTime,
 		stats:       `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM pitr_restore_history`,
-		countOlder:  `SELECT COUNT(*) FROM pitr_restore_history WHERE status != 'running' AND started_at < ?`,
-		deleteOlder: `DELETE FROM pitr_restore_history WHERE id IN (SELECT id FROM pitr_restore_history WHERE status != 'running' AND started_at < ? LIMIT ?)`,
+		countOlder:  `SELECT COUNT(*) FROM pitr_restore_history WHERE ` + pitrRestoreOld,
+		deleteOlder: `DELETE FROM pitr_restore_history WHERE id IN (SELECT id FROM pitr_restore_history WHERE ` + pitrRestoreOld + ` LIMIT ?)`,
 	},
 	RetentionFailedBackups: {
 		arg: argRFC3339, parse: parseDriverTime,
