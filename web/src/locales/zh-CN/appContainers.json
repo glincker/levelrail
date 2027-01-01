@@ -164,6 +164,7 @@
     "gateway": "网关",
     "address": "固定地址",
     "aliases": "别名",
+    "detached": "未加入",
     "blocked": "发布被阻止：{{reason}}",
     "status": {
       "applied": "已应用",

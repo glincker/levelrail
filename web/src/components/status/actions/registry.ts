@@ -50,6 +50,8 @@ import { RunSleepScheduleAction } from './RunSleepScheduleAction'
 import { AddSwapAction } from './AddSwapAction'
 import { RaiseLogBudgetAction } from './RaiseLogBudgetAction'
 import { SendMissedLogsAction } from './SendMissedLogsAction'
+import { SyncPipelineAction } from './SyncPipelineAction'
+import { RunBucketExpiryAction } from './RunBucketExpiryAction'
 import type { FixActionProps } from './shared'
 
 /** One in-place fix per attention feed kind (internal/attention). */
@@ -122,6 +124,8 @@ export const FIX_ACTIONS: Partial<
   backup_verify_failed: VerifyBackupAction,
   sql_schedule_failing: RunSqlScheduleAction,
   schedule_failing: RunScheduleAction,
+  pipeline_sync_failing: SyncPipelineAction,
+  bucket_expiry_failing: RunBucketExpiryAction,
 }
 
 // ref: cead6c4a7e89

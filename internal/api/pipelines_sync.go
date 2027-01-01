@@ -63,7 +63,7 @@ func (rt *Router) pipelineSyncStatusFor(ctx context.Context, app string) (pipeli
 	if err != nil {
 		return pipelineSyncStatus{}, err
 	}
-	out := pipelineSyncStatus{RepoIsTruth: st.RepoIsTruth, LastSHA: st.LastSHA, LastError: st.LastError}
+	out := pipelineSyncStatus{RepoIsTruth: st.RepoIsTruth, LastSHA: st.LastSHA, LastError: pipeline.RedactSyncError(st.LastError)}
 	if !st.LastSyncAt.IsZero() {
 		at := st.LastSyncAt
 		out.LastSyncedAt = &at

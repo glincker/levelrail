@@ -493,6 +493,14 @@
   "test_status",
   "tested_at"
  ],
+ "create_monitor": [
+  "enabled",
+  "id",
+  "interval_seconds",
+  "kind",
+  "name",
+  "target"
+ ],
  "create_preview": [
   "domain",
   "pr_number",

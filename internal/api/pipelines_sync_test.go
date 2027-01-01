@@ -149,6 +149,21 @@ func TestPipelineSyncStatusSettingsAndRun(t *testing.T) {
 	}
 }
 
+// Rows saved before sync errors were redacted may still hold a credential.
+func TestPipelineSyncStatusHidesCredentialInSavedError(t *testing.T) {
+	rt, db := newSyncRouter(t, &fakeSyncer{})
+	cookie := loginTestSession(t, rt, db)
+	seedScheduledTaskApp(t, db, "web")
+	if err := db.SavePipelineSync(context.Background(), store.PipelineSync{AppName: "web", LastError: "Get https://s3cr3tvalue@example.test/r.git: connection refused"}); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/pipeline-sync", ""))
+	if body := rec.Body.String(); rec.Code != http.StatusOK || strings.Contains(body, "s3cr3tvalue") || !strings.Contains(body, "connection refused") {
+		t.Fatalf("status: %d %s", rec.Code, body)
+	}
+}
+
 func TestPipelineSyncNotConfigured(t *testing.T) {
 	rt, db, _ := newPipelineRouter(t)
 	cookie := loginTestSession(t, rt, db)

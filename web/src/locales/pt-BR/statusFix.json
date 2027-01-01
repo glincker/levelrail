@@ -224,5 +224,15 @@
     "descriptionNoHost_one": "{{count}} linha será enviada ao destino de logs. Algumas linhas podem chegar duas vezes.",
     "descriptionNoHost_many": "{{count}} linhas serão enviadas ao destino de logs. Algumas linhas podem chegar duas vezes.",
     "descriptionNoHost_other": "{{count}} linhas serão enviadas ao destino de logs. Algumas linhas podem chegar duas vezes."
+  },
+  "pipelineSync": {
+    "button": "Sincronizar novamente",
+    "label": "Sincronizar novamente os pipelines de {{name}}"
+  },
+  "bucketExpiry": {
+    "button": "Executar expiração agora",
+    "label": "Executar a expiração de {{name}} agora",
+    "title": "Executar a expiração de {{name}} agora?",
+    "description": "Objetos mais antigos que a regra de expiração serão excluídos. Não é possível desfazer."
   }
 }

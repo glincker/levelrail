@@ -70,6 +70,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerPreviewReplayTools(server, client)
 	registerFunctionPreviewTools(server, client)
 	registerAlertTools(server, client)
+	registerMonitorCreateTools(server, client)
 	registerAlertNoiseTools(server, client)
 	registerReadConfigTools(server, client)
 	registerDashboardTools(server, client)

@@ -27,6 +27,8 @@ type appNetworkAttachment struct {
 	Container string   `json:"container"`
 	IP        string   `json:"ip"`
 	Aliases   []string `json:"aliases"`
+	// Detached marks a container still running off this network while a change to it is blocked.
+	Detached bool `json:"detached,omitempty"`
 }
 
 type appNetworkResource struct {
@@ -69,7 +71,7 @@ func (rt *Router) handleListAppNetworks(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
-	containers, readable := rt.declaredNetworkContainers(r.Context(), svc)
+	containers, readable := rt.declaredNetworkContainers(r.Context(), svc, out.BlockedReason != "")
 	prefix := ""
 	if rt.brand != nil {
 		prefix = rt.brand.ShortName
@@ -88,6 +90,8 @@ func (rt *Router) handleListAppNetworks(w http.ResponseWriter, r *http.Request) 
 			i := slices.IndexFunc(c.Networks, func(a appContainerNetwork) bool { return a.Name == dockerName })
 			if i >= 0 {
 				res.Attachments = append(res.Attachments, appNetworkAttachment{Container: c.Name, IP: c.Networks[i].IP, Aliases: c.Networks[i].Aliases})
+			} else if out.BlockedReason != "" {
+				res.Attachments = append(res.Attachments, appNetworkAttachment{Container: c.Name, Aliases: []string{}, Detached: true})
 			}
 		}
 		switch {
@@ -116,9 +120,9 @@ func userNetworkDockerName(ctx context.Context, prefix, appID string, n spec.Ser
 	return "", err
 }
 
-// declaredNetworkContainers reads the running containers of the current release.
-// readable is false when the app's node cannot be asked.
-func (rt *Router) declaredNetworkContainers(parent context.Context, svc *store.DesiredService) ([]appContainerResource, bool) {
+// declaredNetworkContainers reads the running containers of the current release,
+// or of any release when blocked, since the previous one keeps serving. readable is false when the app's node cannot be asked.
+func (rt *Router) declaredNetworkContainers(parent context.Context, svc *store.DesiredService, blocked bool) ([]appContainerResource, bool) {
 	lister, err := rt.exposureLister(svc.NodeID)
 	if err != nil || lister == nil {
 		return nil, false
@@ -133,7 +137,11 @@ func (rt *Router) declaredNetworkContainers(parent context.Context, svc *store.D
 	current := application.ContainerName(svc.Name, application.NameImage(*svc), svc.RestartNonce)
 	running := make([]docker.ContainerState, 0, len(states))
 	for _, s := range states {
-		if s.Running && (s.Name == current || strings.HasPrefix(s.Name, current+"-r")) {
+		serving := s.Name == current || strings.HasPrefix(s.Name, current+"-r")
+		if blocked {
+			serving = application.OwnsContainer(svc.Name, s.Name)
+		}
+		if s.Running && serving {
 			running = append(running, s)
 		}
 	}

@@ -224,5 +224,15 @@
     "descriptionNoHost_one": "Se enviará {{count}} línea al destino de logs. Algunas líneas pueden llegar dos veces.",
     "descriptionNoHost_many": "Se enviarán {{count}} líneas al destino de logs. Algunas líneas pueden llegar dos veces.",
     "descriptionNoHost_other": "Se enviarán {{count}} líneas al destino de logs. Algunas líneas pueden llegar dos veces."
+  },
+  "pipelineSync": {
+    "button": "Sincronizar de nuevo",
+    "label": "Sincronizar de nuevo los pipelines de {{name}}"
+  },
+  "bucketExpiry": {
+    "button": "Ejecutar caducidad ahora",
+    "label": "Ejecutar ahora la caducidad de {{name}}",
+    "title": "¿Ejecutar ahora la caducidad de {{name}}?",
+    "description": "Se eliminarán los objetos más antiguos que la regla de caducidad. No se puede deshacer."
   }
 }

@@ -164,6 +164,7 @@
     "gateway": "ゲートウェイ",
     "address": "固定アドレス",
     "aliases": "エイリアス",
+    "detached": "未参加",
     "blocked": "リリースがブロックされています: {{reason}}",
     "status": {
       "applied": "適用済み",

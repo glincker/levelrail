@@ -32,6 +32,8 @@ func casebook() []struct {
 		{"volume not writable", Input{RecentLogLines: logs("Error: EACCES: permission denied, open '/data/db.sqlite'")}, []string{CausePermissionDenied}},
 		{"missing binary", Input{RecentLogLines: logs(`exec: "gunicorn": executable file not found in $PATH`)}, []string{CauseCommandNotFound}},
 		{"missing image tag", Input{Attempt: &AttemptInput{Status: "failed", Error: "manifest for nginx:nope not found: manifest unknown"}}, []string{CauseImagePullFailed}},
+		{"refused network", Input{Conditions: []ConditionInput{{Type: "Ready", Status: "False", Reason: "EnsureNetworkFailed",
+			Message: "networks.lan: network refused: ipv4_address 172.28.5.10 is already used, pick another address"}}}, []string{CauseNetworkRefused}},
 		{"stale lockfile", Input{RecentLogLines: logs("ERR_PNPM_OUTDATED_LOCKFILE Cannot install with frozen-lockfile"), Facts: build}, []string{CauseLockfileOutdated}},
 		{"dependency conflict", Input{RecentLogLines: logs("npm error code ERESOLVE\nnpm error ERESOLVE unable to resolve dependency tree"), Facts: build}, []string{CauseDependencyConflict}},
 		{"windows line endings", Input{RecentLogLines: logs("/bin/sh^M: bad interpreter: No such file or directory")}, []string{CauseScriptLineEndings}},

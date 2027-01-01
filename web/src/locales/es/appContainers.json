@@ -172,6 +172,7 @@
     "gateway": "Puerta de enlace",
     "address": "Dirección fija",
     "aliases": "Alias",
+    "detached": "no conectado",
     "blocked": "Versión bloqueada: {{reason}}",
     "status": {
       "applied": "Aplicada",

@@ -224,5 +224,15 @@
     "descriptionNoHost_one": "{{count}} ligne sera envoyée à la destination des journaux. Certaines lignes peuvent arriver deux fois.",
     "descriptionNoHost_many": "{{count}} lignes seront envoyées à la destination des journaux. Certaines lignes peuvent arriver deux fois.",
     "descriptionNoHost_other": "{{count}} lignes seront envoyées à la destination des journaux. Certaines lignes peuvent arriver deux fois."
+  },
+  "pipelineSync": {
+    "button": "Synchroniser à nouveau",
+    "label": "Synchroniser à nouveau les pipelines de {{name}}"
+  },
+  "bucketExpiry": {
+    "button": "Lancer l'expiration",
+    "label": "Lancer maintenant l'expiration de {{name}}",
+    "title": "Lancer maintenant l'expiration de {{name}} ?",
+    "description": "Les objets plus anciens que la règle d'expiration seront supprimés. Cette action est irréversible."
   }
 }

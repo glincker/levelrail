@@ -220,5 +220,15 @@
     "title": "发送 {{name}} 缺失的日志行?",
     "description_other": "将向 {{host}} 发送 {{count}} 行。部分行可能会重复到达。",
     "descriptionNoHost_other": "将向日志接收端发送 {{count}} 行。部分行可能会重复到达。"
+  },
+  "pipelineSync": {
+    "button": "重新同步",
+    "label": "重新同步 {{name}} 的流水线"
+  },
+  "bucketExpiry": {
+    "button": "立即执行过期清理",
+    "label": "立即执行 {{name}} 的过期清理",
+    "title": "现在执行 {{name}} 的过期清理？",
+    "description": "早于过期规则的对象将被删除，且无法撤销。"
   }
 }

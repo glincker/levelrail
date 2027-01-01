@@ -220,5 +220,15 @@
     "title": "{{name}} の未送信の行を送りますか?",
     "description_other": "{{count}} 行を {{host}} に送信します。一部の行は重複して届くことがあります。",
     "descriptionNoHost_other": "{{count}} 行をログドレインに送信します。一部の行は重複して届くことがあります。"
+  },
+  "pipelineSync": {
+    "button": "再同期",
+    "label": "{{name}} のパイプラインを再同期"
+  },
+  "bucketExpiry": {
+    "button": "今すぐ期限切れ処理",
+    "label": "{{name}} の期限切れ処理を今すぐ実行",
+    "title": "{{name}} の期限切れ処理を今すぐ実行しますか？",
+    "description": "期限切れルールより古いオブジェクトは削除されます。元に戻せません。"
   }
 }

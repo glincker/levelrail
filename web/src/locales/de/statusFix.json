@@ -222,5 +222,15 @@
     "description_other": "{{count}} Zeilen werden an {{host}} gesendet. Manche Zeilen können doppelt ankommen.",
     "descriptionNoHost_one": "{{count}} Zeile wird an das Log-Ziel gesendet. Manche Zeilen können doppelt ankommen.",
     "descriptionNoHost_other": "{{count}} Zeilen werden an das Log-Ziel gesendet. Manche Zeilen können doppelt ankommen."
+  },
+  "pipelineSync": {
+    "button": "Erneut synchronisieren",
+    "label": "Pipelines von {{name}} erneut synchronisieren"
+  },
+  "bucketExpiry": {
+    "button": "Ablauf jetzt ausführen",
+    "label": "Ablauf für {{name}} jetzt ausführen",
+    "title": "Ablauf für {{name}} jetzt ausführen?",
+    "description": "Objekte, die älter als die Ablaufregel sind, werden gelöscht. Das lässt sich nicht rückgängig machen."
   }
 }

@@ -222,5 +222,15 @@
     "description_other": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
     "descriptionNoHost_one": "{{count}} line will be sent to the drain. Some lines may arrive twice.",
     "descriptionNoHost_other": "{{count}} lines will be sent to the drain. Some lines may arrive twice."
+  },
+  "pipelineSync": {
+    "button": "Sync again",
+    "label": "Sync the pipelines of {{name}} again"
+  },
+  "bucketExpiry": {
+    "button": "Run expiry now",
+    "label": "Run expiry now for {{name}}",
+    "title": "Run expiry for {{name}} now?",
+    "description": "Objects older than the expiry rule will be deleted. This cannot be undone."
   }
 }

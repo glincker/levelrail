@@ -14,8 +14,8 @@
   "full": {
     "tools": 21,
     "tokens": 2600,
-    "allTools": 421,
-    "allTokens": 46500
+    "allTools": 422,
+    "allTokens": 46700
   },
   "incident": {
     "tools": 21,
@@ -38,7 +38,7 @@
   "standard": {
     "tools": 19,
     "tokens": 2300,
-    "allTools": 391,
-    "allTokens": 42600
+    "allTools": 392,
+    "allTokens": 42800
   }
 }

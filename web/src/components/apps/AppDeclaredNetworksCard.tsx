@@ -53,7 +53,8 @@ function NetworkRow({ network }: Readonly<{ network: DeclaredNetwork }>) {
         <ul className="space-y-1 text-sm">
           {network.attachments.map((a) => (
             <li key={a.container} className="break-all font-mono">
-              {a.container}: {a.ip}
+              {a.container}:{' '}
+              {a.detached ? t('declaredNetworks.detached') : a.ip}
             </li>
           ))}
         </ul>

@@ -3,6 +3,7 @@ package pipeline
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -229,6 +230,25 @@ func TestSyncRecordsFetchError(t *testing.T) {
 	}
 	if _, err := h.syn.Sync(context.Background(), "nogit"); !errors.Is(err, ErrNoRepo) {
 		t.Fatalf("no git source err = %v", err)
+	}
+}
+
+func TestSyncErrorHidesRepoCredentials(t *testing.T) {
+	for _, userinfo := range []string{"s3cr3tvalue", "s3cr3tvalue:xxxxx", "git:s3cr3tvalue", "git:p@s3cr3tvalue"} {
+		t.Run(userinfo, func(t *testing.T) {
+			h := newSyncHarness(t, "main")
+			h.fx.err = fmt.Errorf("%w: Get \"https://%s@example.test/r.git/info/refs\": connection refused", ErrSHAUnavailable, userinfo)
+			_, err := h.syn.Sync(context.Background(), "web")
+			if !errors.Is(err, ErrSHAUnavailable) {
+				t.Fatalf("err = %v, want ErrSHAUnavailable kept", err)
+			}
+			state, _ := h.db.GetPipelineSync(context.Background(), "web")
+			for _, got := range []string{err.Error(), state.LastError} {
+				if strings.Contains(got, "s3cr3tvalue") || !strings.Contains(got, "https://example.test/r.git/info/refs") || !strings.Contains(got, "connection refused") {
+					t.Errorf("error = %q, want the address and cause without credentials", got)
+				}
+			}
+		})
 	}
 }
 

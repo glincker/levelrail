@@ -427,6 +427,7 @@ var Tools = map[string]Meta{
 	"cordon_node":                           {clsM, "nodes", 0},
 	"drain_node":                            {clsD, "nodes", 0},
 	"create_alert_rule":                     {clsM, "alerts", 0},
+	"create_monitor":                        {clsM, "alerts", outb},
 	"list_event_webhooks":                   {clsR, "webhooks", 0},
 	"test_event_webhook":                    {clsM, "webhooks", outb},
 	"run_scheduled_task":                    {clsD, "scheduled", 0},
