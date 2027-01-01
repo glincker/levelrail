@@ -50,6 +50,21 @@ describe('AnnouncementsPage', () => {
     ).toBeNull()
   })
 
+  it('explains a failed fetch instead of showing its code', async () => {
+    mockApi({
+      [LIST]: {
+        items: [],
+        status: { ...status('all'), last_error: 'fetch_status' },
+      },
+      [SETTINGS]: settings(true),
+    })
+    await renderInRouter(<AnnouncementsPage />)
+    expect(
+      await screen.findByText(/server is not serving the feed/i),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/fetch_status/)).toBeNull()
+  })
+
   it('marks an item read through the API', async () => {
     const { calls } = mockApi({
       [LIST]: { items: [ann()], status: status('all') },

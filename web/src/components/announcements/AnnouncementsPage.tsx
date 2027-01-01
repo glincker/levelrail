@@ -152,7 +152,10 @@ export function AnnouncementsPage() {
         <div className="space-y-6">
           {status?.last_error ? (
             <p role="status" className="text-sm text-tone-warning">
-              {t('page.lastError', { message: status.last_error })}
+              {t([
+                `page.fetchError.${status.last_error}`,
+                'page.fetchError.fetch_failed',
+              ])}
             </p>
           ) : null}
           {status && !status.trust_configured && !off ? (
