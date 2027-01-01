@@ -133,7 +133,9 @@
     "freeSpace": "ディスク容量を確保",
     "snapshotSettings": "スナップショット設定を開く",
     "imageSigning": "イメージ署名ポリシーを確認",
-    "retry": "デプロイを再試行"
+    "retry": "デプロイを再試行",
+    "raiseMemory": "メモリを {{value}} に増やして再デプロイ",
+    "raisingMemory": "増やしています"
   },
   "fromCache": {
     "action": "キャッシュからデプロイ",

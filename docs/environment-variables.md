@@ -2379,6 +2379,7 @@ The control plane heartbeat variables (`APP_HEARTBEAT_URL`, `APP_HEARTBEAT_FAIL_
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_CERT_EXPIRY_WARNING_WINDOW` | `336h` (14 days) | How close to expiry a certificate must be before it counts as expiring, for both the certificate expiry alert rules and the API. Control plane. |
+| `APP_CERT_PARSE_CACHE_MAX` | `2048` | How many parsed certificates the control plane keeps in memory for certificate status reads. `0` turns the cache off. Control plane. |
 | `APP_CERT_FAIL_DAYS` | `14` | Days left below which an auto-renewed certificate makes the doctor's certificate check fail (and raises an attention item). Control plane. |
 | `APP_CERT_FAIL_LIFETIME_RATIO` | `0.2` | For short lived certificates the failing window is this share of the certificate's lifetime when that is shorter than `APP_CERT_FAIL_DAYS`. Above 0 and below 1. Control plane. |
 | `APP_CERT_WATCHDOG_INTERVAL` | `10m` | How often the renewal watchdog looks for stuck or failing renewals. Control plane. |

@@ -133,7 +133,9 @@
     "freeSpace": "Festplattenplatz freigeben",
     "snapshotSettings": "Snapshot-Einstellungen öffnen",
     "imageSigning": "Richtlinie zur Image-Signatur prüfen",
-    "retry": "Deploy wiederholen"
+    "retry": "Deploy wiederholen",
+    "raiseMemory": "Speicher auf {{value}} erhöhen und neu deployen",
+    "raisingMemory": "Wird erhöht"
   },
   "fromCache": {
     "action": "Aus dem Cache deployen",

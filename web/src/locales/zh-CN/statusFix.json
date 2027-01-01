@@ -230,5 +230,27 @@
     "label": "立即执行 {{name}} 的过期清理",
     "title": "现在执行 {{name}} 的过期清理？",
     "description": "早于过期规则的对象将被删除，且无法撤销。"
+  },
+  "functionQueue": {
+    "button": "重试",
+    "label": "重试 {{name}} 失败的调用",
+    "queued_other": "已将 {{count}} 个调用重新加入队列"
+  },
+  "approval": {
+    "approve": "批准",
+    "reject": "拒绝",
+    "approveLabel": "批准 {{name}} 的第 {{number}} 次运行",
+    "rejectLabel": "拒绝 {{name}} 的第 {{number}} 次运行",
+    "approveTitle": "批准 {{pipeline}} 的第 {{number}} 次运行？",
+    "rejectTitle": "拒绝 {{pipeline}} 的第 {{number}} 次运行？",
+    "approveBody": "{{name}} 的运行将通过此关卡继续。",
+    "rejectBody": "{{name}} 的运行将在此关卡停止。",
+    "approved": "已批准",
+    "rejected": "已拒绝"
+  },
+  "mail": {
+    "button": "重试",
+    "label": "重试 {{name}} 滞留的邮件",
+    "sent_other": "已重新发送 {{count}} 封邮件"
   }
 }

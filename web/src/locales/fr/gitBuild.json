@@ -133,7 +133,9 @@
     "freeSpace": "Libérer de l'espace disque",
     "snapshotSettings": "Ouvrir les réglages d'instantané",
     "imageSigning": "Vérifier la politique de signature des images",
-    "retry": "Relancer le deploy"
+    "retry": "Relancer le deploy",
+    "raiseMemory": "Augmenter la mémoire à {{value}} et redéployer",
+    "raisingMemory": "Augmentation"
   },
   "fromCache": {
     "action": "Deployer depuis le cache",

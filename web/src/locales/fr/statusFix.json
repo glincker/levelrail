@@ -234,5 +234,31 @@
     "label": "Lancer maintenant l'expiration de {{name}}",
     "title": "Lancer maintenant l'expiration de {{name}} ?",
     "description": "Les objets plus anciens que la règle d'expiration seront supprimés. Cette action est irréversible."
+  },
+  "functionQueue": {
+    "button": "Réessayer",
+    "label": "Réessayer les appels échoués de {{name}}",
+    "queued_one": "{{count}} appel remis en file",
+    "queued_many": "{{count}} appels remis en file",
+    "queued_other": "{{count}} appels remis en file"
+  },
+  "approval": {
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "approveLabel": "Approuver l’exécution {{number}} de {{name}}",
+    "rejectLabel": "Rejeter l’exécution {{number}} de {{name}}",
+    "approveTitle": "Approuver l’exécution {{number}} de {{pipeline}} ?",
+    "rejectTitle": "Rejeter l’exécution {{number}} de {{pipeline}} ?",
+    "approveBody": "L’exécution de {{name}} continue après ce contrôle.",
+    "rejectBody": "L’exécution de {{name}} s’arrête à ce contrôle.",
+    "approved": "Approuvée",
+    "rejected": "Rejetée"
+  },
+  "mail": {
+    "button": "Réessayer",
+    "label": "Réessayer les e-mails bloqués de {{name}}",
+    "sent_one": "{{count}} message renvoyé",
+    "sent_many": "{{count}} messages renvoyés",
+    "sent_other": "{{count}} messages renvoyés"
   }
 }

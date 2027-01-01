@@ -181,6 +181,34 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionRunSleepSchedule(ctx, c, prog, stderr, it, f)
 	case attention.KindErrorsAfterDeploy:
 		return attentionRollbackErrors(ctx, c, prog, stderr, it, f)
+	case attention.KindWebhookSilent:
+		return attentionRegisterWebhook(ctx, c, prog, stderr, it, f)
+	case attention.KindForcedStop:
+		return attentionFixStops(ctx, c, prog, stderr, it, f)
+	case attention.KindLogArchiveFailing:
+		return attentionDumpLogs(ctx, c, stderr, it, f)
+	case attention.KindImageGone:
+		return attentionKeepImage(ctx, c, stderr, it, f)
+	case attention.KindScheduleFailing:
+		return attentionRunSchedule(ctx, c, stderr, it, f)
+	case attention.KindSQLScheduleFailing:
+		return attentionRunSQLSchedule(ctx, c, prog, stderr, it, f)
+	case attention.KindPipelineSyncFailing:
+		return attentionSyncPipelines(ctx, c, stderr, it, f)
+	case attention.KindBucketExpiryFailing:
+		return attentionSweepBucket(ctx, c, stderr, it, f)
+	case attention.KindBackupVerifyFailed:
+		return attentionVerifyBackup(ctx, c, prog, stderr, it, f)
+	case "backup_recovery_rehearsal":
+		return attentionRehearse(ctx, c, prog, stderr, it, f)
+	case attention.KindSelfUpgradeFailed:
+		return attentionRetryUpgrade(ctx, c, stderr, it, f)
+	case attention.KindDatabaseCollation:
+		return attentionRebuildIndexes(ctx, c, prog, stderr, it, f)
+	case attention.KindDatabaseCopyBroken:
+		return attentionRecreateCopy(ctx, c, prog, stderr, it, f)
+	case attention.KindResourceAdvice:
+		return attentionApplyAdvice(ctx, c, prog, stderr, it, f)
 	}
 	return noAttentionFix(it, it.Command)
 }

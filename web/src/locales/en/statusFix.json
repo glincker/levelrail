@@ -232,5 +232,29 @@
     "label": "Run expiry now for {{name}}",
     "title": "Run expiry for {{name}} now?",
     "description": "Objects older than the expiry rule will be deleted. This cannot be undone."
+  },
+  "functionQueue": {
+    "button": "Retry",
+    "label": "Retry the failed calls of {{name}}",
+    "queued_one": "{{count}} call queued again",
+    "queued_other": "{{count}} calls queued again"
+  },
+  "approval": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveLabel": "Approve run {{number}} of {{name}}",
+    "rejectLabel": "Reject run {{number}} of {{name}}",
+    "approveTitle": "Approve run {{number}} of {{pipeline}}?",
+    "rejectTitle": "Reject run {{number}} of {{pipeline}}?",
+    "approveBody": "The run of {{name}} continues past this gate.",
+    "rejectBody": "The run of {{name}} stops at this gate.",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "mail": {
+    "button": "Retry",
+    "label": "Retry the stuck mail of {{name}}",
+    "sent_one": "{{count}} message sent again",
+    "sent_other": "{{count}} messages sent again"
   }
 }

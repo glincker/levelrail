@@ -193,6 +193,7 @@ func (s mailAttention) items(hidden map[string]bool, before time.Time) []attenti
 	if total > 0 {
 		add(attentionMailStuck, s.app, fmt.Sprintf("%d messages are stuck in the mail queue", total),
 			"Most common cause: "+maildelivery.Summary(top)+".", "See why and fix it", total)
+		out[len(out)-1].Params["cause"] = top
 	}
 	// Without a memory of better times, as after a restart, a wrong record still counts when its mail is stuck.
 	broken := map[string]bool{}

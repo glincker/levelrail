@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"errors"
+	"strconv"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -31,6 +32,23 @@ func TestDatabaseOomScoreAdj(t *testing.T) {
 			}
 			if rt.createCalls != created {
 				t.Errorf("creates = %d, want %d", rt.createCalls, created)
+			}
+		})
+	}
+}
+
+func TestDatabaseOomScoreAdjSetting(t *testing.T) {
+	for setting, want := range map[int]int{-700: -700, 0: 0, -900: -400, 500: -400} {
+		t.Run(strconv.Itoa(setting), func(t *testing.T) {
+			t.Setenv(EnvOomScoreAdj, "-100")
+			rt := newFakeRuntime()
+			desired := &store.DesiredDatabase{Name: "main", Engine: store.EngineRedis, Version: "7"}
+			c := New("main", &fakeStore{db: desired}, rt, WithOomScoreAdj(func() int { return setting }))
+			if _, err := c.Reconcile(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if got := rt.lastCreateSpec.OomScoreAdj; got != want {
+				t.Errorf("OomScoreAdj = %d, want %d", got, want)
 			}
 		})
 	}

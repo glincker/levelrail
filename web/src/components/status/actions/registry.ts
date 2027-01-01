@@ -52,6 +52,9 @@ import { RaiseLogBudgetAction } from './RaiseLogBudgetAction'
 import { SendMissedLogsAction } from './SendMissedLogsAction'
 import { SyncPipelineAction } from './SyncPipelineAction'
 import { RunBucketExpiryAction } from './RunBucketExpiryAction'
+import { RetryFunctionQueueAction } from './RetryFunctionQueueAction'
+import { ApprovePipelineAction } from './ApprovePipelineAction'
+import { RetryMailAction } from './RetryMailAction'
 import type { FixActionProps } from './shared'
 
 /** One in-place fix per attention feed kind (internal/attention). */
@@ -126,6 +129,9 @@ export const FIX_ACTIONS: Partial<
   schedule_failing: RunScheduleAction,
   pipeline_sync_failing: SyncPipelineAction,
   bucket_expiry_failing: RunBucketExpiryAction,
+  function_queue: RetryFunctionQueueAction,
+  pipeline_approval: ApprovePipelineAction,
+  mail_stuck: RetryMailAction,
 }
 
 // ref: cead6c4a7e89

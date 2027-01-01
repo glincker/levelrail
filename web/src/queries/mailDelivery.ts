@@ -138,7 +138,7 @@ export const checkMailDelivery = (app: string) =>
 export const retryMailCause = (
   app: string,
   cause: MailCause,
-  ids: number[],
+  ids: number[] | undefined,
   includeLastTry: boolean,
   senderDomain?: string,
 ) =>

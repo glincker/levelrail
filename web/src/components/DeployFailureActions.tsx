@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { DeployFailure } from '../types/deployFailure'
@@ -7,7 +8,10 @@ import {
   fixActionFor,
   isUnknownFailure,
 } from '../lib/failureActions'
+import { formatBytes } from '../lib/format'
 import { useRedeployApp } from '../hooks/useRedeployApp'
+import { appDetailQueryOptions, useUpdateApp } from '../queries/apps'
+import { useResourceRecommendation } from '../queries/resourceRecommendation'
 import { useGitSource } from '../queries/gitSources'
 import { useRebuildApp } from '../queries/rebuildApp'
 import { HealthCheckFix } from './HealthCheckFix'
@@ -63,6 +67,57 @@ function DiskFix({
         )
       }}
     />
+  )
+}
+
+// The suggested limit comes from the server's advisor; no button without a raise.
+function MemoryFix({
+  appName,
+  image,
+  deployId,
+}: {
+  appName: string
+  image: string
+  deployId: string
+}) {
+  const { t } = useTranslation('gitBuild')
+  const { data: app } = useQuery(appDetailQueryOptions(appName))
+  const { data: advice } = useResourceRecommendation(appName)
+  const update = useUpdateApp(appName)
+  const redeploy = useRedeployApp(appName, image, { rerunOf: deployId })
+  const memory = advice?.memory
+  if (
+    !app ||
+    memory?.action !== 'raise' ||
+    memory.suggested_limit <= memory.current_limit
+  ) {
+    return null
+  }
+  const pending = update.isPending || redeploy.isPending
+  return (
+    <Button
+      type="button"
+      size="xs"
+      disabled={pending}
+      onClick={() => {
+        update.mutate(
+          {
+            name: app.name,
+            resources: {
+              ...app.resources,
+              memory_bytes: memory.suggested_limit,
+            },
+          },
+          { onSuccess: redeploy.redeploy },
+        )
+      }}
+    >
+      {pending
+        ? t('failureActions.raisingMemory')
+        : t('failureActions.raiseMemory', {
+            value: formatBytes(memory.suggested_limit),
+          })}
+    </Button>
   )
 }
 
@@ -127,6 +182,13 @@ export function DeployFailureActions({
         <Suspense fallback={null}>
           <DiskFix appName={appName} image={image} failure={failure} />
         </Suspense>
+      ) : null}
+      {failure.code === 'oom_killed' && image ? (
+        <MemoryFix
+          appName={appName}
+          image={image}
+          deployId={failure.deploy_id}
+        />
       ) : null}
       <HealthCheckFix
         code={failure.code}

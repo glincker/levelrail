@@ -133,7 +133,9 @@
     "freeSpace": "释放磁盘空间",
     "snapshotSettings": "打开快照设置",
     "imageSigning": "检查镜像签名策略",
-    "retry": "重试部署"
+    "retry": "重试部署",
+    "raiseMemory": "将内存提高到 {{value}} 并重新部署",
+    "raisingMemory": "正在提高"
   },
   "fromCache": {
     "action": "从缓存部署",

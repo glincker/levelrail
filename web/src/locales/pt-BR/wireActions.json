@@ -28,6 +28,7 @@
     "target": "Abrir destinos de backup",
     "disk": "Expandir disco",
     "scale": "Abrir escalonamento",
-    "promote": "Abrir app"
+    "promote": "Abrir app",
+    "mail": "Abrir e-mail"
   }
 }

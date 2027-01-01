@@ -759,6 +759,7 @@ databases.migration_lint_concurrency
 databases.migration_lint_max_bytes
 databases.migration_lint_max_findings
 databases.migration_lint_mode
+databases.oom_score_adj
 databases.params_max_connections
 databases.params_max_memory_mb
 databases.password_command_timeout_seconds

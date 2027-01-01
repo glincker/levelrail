@@ -100,6 +100,8 @@ type policyPreviewResponse struct {
 	Steps  []trafficpolicy.Step       `json:"steps"`
 	Hops   []policyPreviewHops        `json:"hops,omitempty"`
 	Errors []trafficpolicy.FieldError `json:"errors,omitempty"`
+	// Warnings name forwarders that can never match.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 const maxPreviewURLs = 6
@@ -139,7 +141,10 @@ func (rt *Router) handlePreviewDomainPolicies(w http.ResponseWriter, r *http.Req
 			merged.Shield = d.Shield
 		}
 	}
-	resp := policyPreviewResponse{Steps: trafficpolicy.Explain(merged, strings.ToUpper(req.Method), req.Path)}
+	resp := policyPreviewResponse{
+		Steps:    trafficpolicy.Explain(merged, strings.ToUpper(req.Method), req.Path),
+		Warnings: trafficpolicy.ShadowWarnings(merged.Forwarders),
+	}
 	if pctx, err := rt.policyContext(r.Context(), domain); err == nil {
 		canRead := rt.callerCan(r, AbilityRead)
 		pctx.AppAvailable = func(app string) bool { return rt.proxyAppExists(r.Context(), app) && canRead(app) }

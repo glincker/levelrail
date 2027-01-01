@@ -234,6 +234,10 @@ func TestDomainPolicies_SummaryPreviewPurgeGeo(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &pre); err != nil || rec.Code != 200 || len(pre.Hops) != 1 || !strings.Contains(pre.Steps[len(pre.Steps)-1].Outcome, "app web") {
 		t.Fatalf("preview = %d %s", rec.Code, rec.Body.String())
 	}
+	rec = doPolicy(t, rt, cookie, http.MethodPost, base+"policies/preview", `{"policy":{"forwarders":{"rules":[{"match":{"kind":"prefix","path":"/api"},"action":"app","app":"web"},{"match":{"kind":"exact","path":"/api/x"},"action":"app","app":"web"}]}}}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &pre); err != nil || len(pre.Warnings) != 1 || !strings.Contains(pre.Warnings[0], "forwarder 2") {
+		t.Fatalf("shadow warnings = %s", rec.Body.String())
+	}
 	rec = doPolicy(t, rt, cookie, http.MethodPost, base+"policies/preview", `{"policy":{"geo":{"mode":"x"}}}`)
 	if err := json.Unmarshal(rec.Body.Bytes(), &pre); err != nil || len(pre.Errors) == 0 || !strings.HasPrefix(pre.Errors[0].Field, "geo.") {
 		t.Fatalf("preview errors = %s", rec.Body.String())

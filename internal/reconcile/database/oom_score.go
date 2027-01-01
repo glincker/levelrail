@@ -22,6 +22,31 @@ const minOomScoreAdj = -899
 
 var oomRejectedLog, oomRefusedLog sync.Once
 
+// WithOomScoreAdj supplies the live setting, which the environment variable only seeds.
+func WithOomScoreAdj(fn func() int) Option {
+	return func(c *Controller) { c.oomScore = fn }
+}
+
+func (c *Controller) oomScoreAdj() int {
+	if c.oomScore == nil {
+		return oomScoreAdj()
+	}
+	// An environment seed is not range checked by the settings service.
+	return boundedOomScore(c.oomScore())
+}
+
+func boundedOomScore(n int) int {
+	if n < minOomScoreAdj || n > 0 {
+		oomRejectedLog.Do(func() { warnOomScoreRejected(strconv.Itoa(n)) })
+		return defaultOomScoreAdj
+	}
+	return n
+}
+
+func warnOomScoreRejected(raw string) {
+	slog.Warn("database: OOM score rejected, using the default", slog.String("env", EnvOomScoreAdj), slog.String("value", raw), slog.Int("min", minOomScoreAdj), slog.Int("max", 0), slog.Int("default", defaultOomScoreAdj))
+}
+
 func oomScoreAdj() int {
 	// ref: 64e6388207a5
 	raw := strings.TrimSpace(os.Getenv(EnvOomScoreAdj))
@@ -29,13 +54,11 @@ func oomScoreAdj() int {
 		return defaultOomScoreAdj
 	}
 	n, err := strconv.Atoi(raw)
-	if err != nil || n < minOomScoreAdj || n > 0 {
-		oomRejectedLog.Do(func() {
-			slog.Warn("database: OOM score rejected, using the default", slog.String("env", EnvOomScoreAdj), slog.String("value", raw), slog.Int("min", minOomScoreAdj), slog.Int("max", 0), slog.Int("default", defaultOomScoreAdj))
-		})
+	if err != nil {
+		oomRejectedLog.Do(func() { warnOomScoreRejected(raw) })
 		return defaultOomScoreAdj
 	}
-	return n
+	return boundedOomScore(n)
 }
 
 // oomScoreRefused reports a runtime that may not lower the score, such as an unprivileged LXC.

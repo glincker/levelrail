@@ -216,6 +216,8 @@ type PolicyPreviewResponse struct {
 	Steps  []trafficpolicy.Step       `json:"steps"`
 	Hops   []PolicyPreviewHops        `json:"hops,omitempty"`
 	Errors []trafficpolicy.FieldError `json:"errors,omitempty"`
+	// Warnings name forwarders that can never match.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // PreviewDomainPolicies calls POST .../domains/{domain}/policies/preview.

@@ -234,5 +234,31 @@
     "label": "Ejecutar ahora la caducidad de {{name}}",
     "title": "¿Ejecutar ahora la caducidad de {{name}}?",
     "description": "Se eliminarán los objetos más antiguos que la regla de caducidad. No se puede deshacer."
+  },
+  "functionQueue": {
+    "button": "Reintentar",
+    "label": "Reintentar las llamadas fallidas de {{name}}",
+    "queued_one": "{{count}} llamada puesta en cola de nuevo",
+    "queued_many": "{{count}} llamadas puestas en cola de nuevo",
+    "queued_other": "{{count}} llamadas puestas en cola de nuevo"
+  },
+  "approval": {
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approveLabel": "Aprobar la ejecución {{number}} de {{name}}",
+    "rejectLabel": "Rechazar la ejecución {{number}} de {{name}}",
+    "approveTitle": "¿Aprobar la ejecución {{number}} de {{pipeline}}?",
+    "rejectTitle": "¿Rechazar la ejecución {{number}} de {{pipeline}}?",
+    "approveBody": "La ejecución de {{name}} continúa después de este control.",
+    "rejectBody": "La ejecución de {{name}} se detiene en este control.",
+    "approved": "Aprobada",
+    "rejected": "Rechazada"
+  },
+  "mail": {
+    "button": "Reintentar",
+    "label": "Reintentar el correo atascado de {{name}}",
+    "sent_one": "{{count}} mensaje enviado de nuevo",
+    "sent_many": "{{count}} mensajes enviados de nuevo",
+    "sent_other": "{{count}} mensajes enviados de nuevo"
   }
 }

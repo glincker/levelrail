@@ -227,6 +227,7 @@ func ClickHouseIdent(name string) string {
 // volume-backed container.
 type Controller struct {
 	chownTimeout    func() time.Duration
+	oomScore        func() int
 	dbName          string
 	homeNode        *string // nil means unchecked, see WithHomeNode
 	store           Store
@@ -784,7 +785,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		Volumes: []docker.VolumeMount{{Name: volName, ContainerPath: dataPath}},
 		Labels:  map[string]string{pitrLabelKey: pitrLabelValue(captureLabel)},
 		// Not compared against running containers, so changing it never recreates one.
-		OomScoreAdj: oomScoreAdj(),
+		OomScoreAdj: c.oomScoreAdj(),
 	}
 	if dataPath == "" {
 		// No persistence (Memcached): no data volume to create or mount.

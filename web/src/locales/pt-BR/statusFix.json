@@ -234,5 +234,31 @@
     "label": "Executar a expiração de {{name}} agora",
     "title": "Executar a expiração de {{name}} agora?",
     "description": "Objetos mais antigos que a regra de expiração serão excluídos. Não é possível desfazer."
+  },
+  "functionQueue": {
+    "button": "Tentar novamente",
+    "label": "Tentar novamente as chamadas com falha de {{name}}",
+    "queued_one": "{{count}} chamada recolocada na fila",
+    "queued_many": "{{count}} chamadas recolocadas na fila",
+    "queued_other": "{{count}} chamadas recolocadas na fila"
+  },
+  "approval": {
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "approveLabel": "Aprovar a execução {{number}} de {{name}}",
+    "rejectLabel": "Rejeitar a execução {{number}} de {{name}}",
+    "approveTitle": "Aprovar a execução {{number}} de {{pipeline}}?",
+    "rejectTitle": "Rejeitar a execução {{number}} de {{pipeline}}?",
+    "approveBody": "A execução de {{name}} continua após este controle.",
+    "rejectBody": "A execução de {{name}} para neste controle.",
+    "approved": "Aprovada",
+    "rejected": "Rejeitada"
+  },
+  "mail": {
+    "button": "Tentar novamente",
+    "label": "Tentar novamente os e-mails presos de {{name}}",
+    "sent_one": "{{count}} mensagem enviada novamente",
+    "sent_many": "{{count}} mensagens enviadas novamente",
+    "sent_other": "{{count}} mensagens enviadas novamente"
   }
 }

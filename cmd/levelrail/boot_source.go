@@ -865,6 +865,11 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 			}
 			return 0
 		}))
+		if svc := deps.settingsService(); svc != nil {
+			dbOpts = append(dbOpts, database.WithOomScoreAdj(func() int {
+				return svc.Int(context.Background(), runtimesettings.KeyDatabaseOomScoreAdj)
+			}))
+		}
 		dbOpts = append(dbOpts, database.WithCrashLoopSettings(func() (int, time.Duration) {
 			svc := deps.settingsService()
 			if svc == nil {

@@ -232,5 +232,29 @@
     "label": "Ablauf für {{name}} jetzt ausführen",
     "title": "Ablauf für {{name}} jetzt ausführen?",
     "description": "Objekte, die älter als die Ablaufregel sind, werden gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "functionQueue": {
+    "button": "Erneut versuchen",
+    "label": "Fehlgeschlagene Aufrufe von {{name}} erneut senden",
+    "queued_one": "{{count}} Aufruf wieder eingereiht",
+    "queued_other": "{{count}} Aufrufe wieder eingereiht"
+  },
+  "approval": {
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "approveLabel": "Lauf {{number}} von {{name}} genehmigen",
+    "rejectLabel": "Lauf {{number}} von {{name}} ablehnen",
+    "approveTitle": "Lauf {{number}} von {{pipeline}} genehmigen?",
+    "rejectTitle": "Lauf {{number}} von {{pipeline}} ablehnen?",
+    "approveBody": "Der Lauf von {{name}} geht nach dieser Freigabe weiter.",
+    "rejectBody": "Der Lauf von {{name}} endet an dieser Freigabe.",
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt"
+  },
+  "mail": {
+    "button": "Erneut versuchen",
+    "label": "Hängende E-Mails von {{name}} erneut senden",
+    "sent_one": "{{count}} Nachricht erneut gesendet",
+    "sent_other": "{{count}} Nachrichten erneut gesendet"
   }
 }

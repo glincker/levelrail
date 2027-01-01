@@ -353,6 +353,7 @@ var Tree = map[string]*Node{
 		"backfill-base-domain": nil,
 		"base-wildcard":        nil,
 		"headers":              {Subs: map[string]*Node{"show": nil, "set": nil, "add": nil, "preset": nil, "clear": nil}},
+		"explain":              nil,
 		"forwarders":           {Subs: map[string]*Node{"show": nil, "set": nil, "add": nil, "remove": nil, "clear": nil}},
 		"geo":                  {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil, "lookup": nil}},
 		"shield":               {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil, "under-attack": nil, "stand-down": nil, "bots": nil, "recommend": nil}},

@@ -28,6 +28,7 @@
     "target": "Open backup targets",
     "disk": "Grow disk",
     "scale": "Open scaling",
-    "promote": "Open app"
+    "promote": "Open app",
+    "mail": "Open mail"
   }
 }

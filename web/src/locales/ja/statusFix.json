@@ -230,5 +230,27 @@
     "label": "{{name}} の期限切れ処理を今すぐ実行",
     "title": "{{name}} の期限切れ処理を今すぐ実行しますか？",
     "description": "期限切れルールより古いオブジェクトは削除されます。元に戻せません。"
+  },
+  "functionQueue": {
+    "button": "再試行",
+    "label": "{{name}} の失敗した呼び出しを再試行",
+    "queued_other": "{{count}} 件の呼び出しを再びキューに入れました"
+  },
+  "approval": {
+    "approve": "承認",
+    "reject": "却下",
+    "approveLabel": "{{name}} の実行 {{number}} を承認",
+    "rejectLabel": "{{name}} の実行 {{number}} を却下",
+    "approveTitle": "{{pipeline}} の実行 {{number}} を承認しますか？",
+    "rejectTitle": "{{pipeline}} の実行 {{number}} を却下しますか？",
+    "approveBody": "{{name}} の実行はこのゲートから先に進みます。",
+    "rejectBody": "{{name}} の実行はこのゲートで停止します。",
+    "approved": "承認しました",
+    "rejected": "却下しました"
+  },
+  "mail": {
+    "button": "再試行",
+    "label": "{{name}} の滞留メールを再試行",
+    "sent_other": "{{count}} 件のメールを再送しました"
   }
 }
