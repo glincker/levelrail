@@ -182,12 +182,13 @@
     "working": "En cours",
     "warn": "Ceci écrase ce qui existe.",
     "warnConnector": "Ce serveur passera aussi à un autre tunnel.",
-    "done": "Terminé. Vérification du DNS.",
-    "slow": "Terminé. Le DNS se propage encore.",
+    "done": "Enregistrement sauvegardé. En attente de la mise à jour DNS, cela peut prendre quelques minutes.",
+    "slow": "Sauvegardé, mais le DNS n'est pas encore à jour. Vérifiez à nouveau dans quelques minutes.",
     "exists": "L’enregistrement existe déjà. En attente du DNS.",
     "noProvider": "Aucun compte connecté ne peut écrire d'enregistrements dans cette zone.",
     "changed": "Le plan a changé depuis votre vérification. Vérifiez-le à nouveau.",
     "refused": "Non publié : {{reason}}",
-    "exposes": "Rend {{target}} accessible sur l’internet public."
+    "exposes": "Rend {{target}} accessible sur l’internet public.",
+    "checkNow": "Vérifier maintenant"
   }
 }

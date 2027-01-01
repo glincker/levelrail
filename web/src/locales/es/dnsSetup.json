@@ -176,12 +176,13 @@
     "working": "Procesando",
     "warn": "Esto sobrescribe lo que hay ahora.",
     "warnConnector": "Esto también cambia este servidor a otro túnel.",
-    "done": "Listo. Comprobando DNS.",
-    "slow": "Listo. El DNS aún se está actualizando.",
+    "done": "Registro guardado. Esperando a que se actualice el DNS, puede tardar unos minutos.",
+    "slow": "Guardado, pero el DNS aún no se ha actualizado. Vuelva a comprobar en unos minutos.",
     "exists": "El registro ya existe. Esperando al DNS.",
     "noProvider": "Ninguna cuenta conectada puede escribir registros en esta zona.",
     "changed": "El plan cambió desde que lo revisaste. Revísalo de nuevo.",
     "refused": "No publicado: {{reason}}",
-    "exposes": "Publica {{target}} en la internet pública."
+    "exposes": "Publica {{target}} en la internet pública.",
+    "checkNow": "Comprobar ahora"
   }
 }

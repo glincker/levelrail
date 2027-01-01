@@ -170,12 +170,13 @@
     "working": "处理中",
     "warn": "这会覆盖现有内容。",
     "warnConnector": "这也会将此服务器切换到另一条隧道。",
-    "done": "已完成。正在检查 DNS。",
-    "slow": "已完成。DNS 仍在更新。",
+    "done": "记录已保存。正在等待 DNS 更新，可能需要几分钟。",
+    "slow": "已保存，但 DNS 尚未更新。请几分钟后再检查。",
     "exists": "记录已存在。正在等待 DNS 生效。",
     "noProvider": "没有已连接的账户可以写入此区域的记录。",
     "changed": "计划在您查看后已更改。请重新查看。",
     "refused": "未发布：{{reason}}",
-    "exposes": "将 {{target}} 发布到公共互联网。"
+    "exposes": "将 {{target}} 发布到公共互联网。",
+    "checkNow": "立即检查"
   }
 }

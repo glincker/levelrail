@@ -134,7 +134,7 @@ describe('DomainDetailPage', () => {
       }),
     )
     await screen.findByText('Needs attention (1)')
-    expect(screen.getByText('DNS drifted')).toBeTruthy()
+    expect(screen.getByText('DNS records have changed')).toBeTruthy()
   })
 
   it('folds repeated DNS names into one expandable group', async () => {

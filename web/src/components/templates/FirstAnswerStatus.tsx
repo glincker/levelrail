@@ -43,7 +43,7 @@ export function FirstAnswerStatus({
         ) : gaveUp ? (
           <TriangleAlertGlassIcon />
         ) : (
-          <LoaderCircleGlassIcon className="animate-spin motion-reduce:animate-none" />
+          <LoaderCircleGlassIcon className="animate-pulse motion-reduce:animate-none" />
         )}
       </GlassTile>
       <p

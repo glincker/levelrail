@@ -179,5 +179,39 @@
     "failed": "DNS konnte nicht geprüft werden: {{message}}",
     "noRisks": "Diese Prüfung fand keine Failover-Risiken. Das beweist nicht, dass Failover funktioniert.",
     "ttlUnknown": "Die TTL des Eintrags ist unbekannt."
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} wird noch nicht aufgelöst",
+      "hint": "Besucher erreichen die Seite erst, wenn ein DNS-Eintrag auf diesen Server zeigt."
+    },
+    "unreachable": {
+      "title": "{{host}} antwortet nicht",
+      "hint": "Der Name wird aufgelöst, aber über HTTPS kam keine Antwort."
+    },
+    "dns_drift": {
+      "title": "DNS-Einträge wurden geändert",
+      "hint": "Die veröffentlichten Einträge weichen von den erwarteten ab."
+    },
+    "dns_not_proxied": {
+      "title": "Der Verkehr läuft nicht über den Proxy",
+      "hint": "Anfragen erreichen Ihren Server direkt."
+    },
+    "tunnel_unhealthy": {
+      "title": "Der Tunnel ist gestört",
+      "hint": "Verkehr über den Tunnel kann fehlschlagen."
+    },
+    "no_always_https": {
+      "title": "HTTP wird nicht auf HTTPS umgeleitet",
+      "hint": "Besucher können die Seite weiterhin unverschlüsselt laden."
+    },
+    "cert_expired": {
+      "title": "Das Zertifikat ist abgelaufen",
+      "hint": "Browser warnen Besucher, bis es erneuert ist."
+    },
+    "cert_expiring": {
+      "title": "Das Zertifikat läuft bald ab",
+      "hint": "Erneuern Sie es, bevor Browser warnen."
+    }
   }
 }

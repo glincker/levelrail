@@ -35,7 +35,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/BuildTrendCard.tsx': { max: 1, reason: 'revealable' },
   'components/CIDeployCard.tsx': { max: 3, reason: 'pending-wrap' },
   'components/CertificateCenterTable.tsx': { max: 1, reason: 'revealable' },
-  'components/CommandPalette.tsx': { max: 1, reason: 'revealable' },
   'components/ComposePreviewPanel.tsx': { max: 1, reason: 'revealable' },
   'components/ComposeSchedulesCard.tsx': { max: 1, reason: 'pending-wrap' },
   'components/ComposeSourceCard.tsx': { max: 3, reason: 'revealable' },
@@ -50,7 +49,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/CreateOrganizationDialog.tsx': { max: 1, reason: 'revealable' },
   'components/DatabaseCards.tsx': { max: 2, reason: 'pending-wrap' },
   'components/DatabaseLocationBadge.tsx': { max: 1, reason: 'revealable' },
-  'components/DatabaseLogSearchPanel.tsx': { max: 2, reason: 'pending-wrap' },
   'components/DatabasePoolerCard.tsx': { max: 1, reason: 'revealable' },
   'components/DatabaseRow.tsx': { max: 3, reason: 'static-label' },
   'components/DatabaseScopedSidebar.tsx': { max: 1, reason: 'revealable' },
@@ -928,10 +926,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/settings/SettingsHealthCard.tsx': {
     max: 1,
     reason: 'revealable',
-  },
-  'components/settings/appearance/AppearancePreview.tsx': {
-    max: 2,
-    reason: 'pending-wrap',
   },
   'components/settings/sso/OIDCPolicyList.tsx': {
     max: 1,

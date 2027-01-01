@@ -65,7 +65,9 @@ describe('DomainDnsFix', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Create DNS record' }),
     )
-    expect(await screen.findByText('Done. Checking DNS.')).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Waiting for DNS to update/),
+    ).toBeInTheDocument()
     expect(writes).toMatchObject([{ replace: false, plan_hash: 'h1' }])
   })
 
@@ -88,7 +90,9 @@ describe('DomainDnsFix', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Confirm replace' }),
     )
-    expect(await screen.findByText('Done. Checking DNS.')).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Waiting for DNS to update/),
+    ).toBeInTheDocument()
     expect(writes).toMatchObject([{ replace: true }])
   })
 
@@ -121,7 +125,9 @@ describe('DomainDnsFix', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Publish through tunnel' }),
     )
-    expect(await screen.findByText('Done. Checking DNS.')).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Waiting for DNS to update/),
+    ).toBeInTheDocument()
     expect(writes).toMatchObject([{ plan_hash: 't1' }])
   })
 

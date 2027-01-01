@@ -179,5 +179,39 @@
     "failed": "Impossible de vérifier le DNS : {{message}}",
     "noRisks": "Cette vérification n'a trouvé aucun risque de bascule. Cela ne prouve pas que la bascule fonctionne.",
     "ttlUnknown": "Le TTL de l'enregistrement est inconnu."
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} ne se résout pas encore",
+      "hint": "Les visiteurs ne pourront pas y accéder tant qu'un enregistrement DNS ne pointe pas vers ce serveur."
+    },
+    "unreachable": {
+      "title": "{{host}} ne répond pas",
+      "hint": "Le nom se résout, mais rien n'a répondu en HTTPS."
+    },
+    "dns_drift": {
+      "title": "Les enregistrements DNS ont changé",
+      "hint": "Ce qui est publié diffère de ce que Levelrail attend."
+    },
+    "dns_not_proxied": {
+      "title": "Le trafic ne passe pas par le proxy",
+      "hint": "Les requêtes atteignent directement votre serveur."
+    },
+    "tunnel_unhealthy": {
+      "title": "Le tunnel est défaillant",
+      "hint": "Le trafic passant par le tunnel peut échouer."
+    },
+    "no_always_https": {
+      "title": "HTTP n'est pas redirigé vers HTTPS",
+      "hint": "Les visiteurs peuvent encore charger le site sans chiffrement."
+    },
+    "cert_expired": {
+      "title": "Le certificat a expiré",
+      "hint": "Les navigateurs avertiront les visiteurs jusqu'à son renouvellement."
+    },
+    "cert_expiring": {
+      "title": "Le certificat expire bientôt",
+      "hint": "Renouvelez-le avant que les navigateurs n'avertissent les visiteurs."
+    }
   }
 }

@@ -26,8 +26,7 @@ export function CostMonthlyTable() {
   const [draft, setDraft] = useState(month)
   const valid = month === draft
   const errorId = useId()
-  const { data, isPending, isError, error, refetch } =
-    useCostMonthly(month)
+  const { data, isPending, isError, error, refetch } = useCostMonthly(month)
   const projects = data?.projects ?? []
 
   const [compare, setCompare] = useState(false)
