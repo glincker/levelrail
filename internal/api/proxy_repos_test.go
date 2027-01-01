@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +19,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/proxyrepo"
+	"github.com/glincker/levelrail/internal/proxyroutes"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -345,4 +348,93 @@ func TestWebhookReplayIgnored(t *testing.T) {
 	if !strings.Contains(latest.Body.String(), `"author":"Dana"`) || !strings.Contains(latest.Body.String(), `"trigger":"webhook"`) {
 		t.Fatalf("release = %s", latest.Body.String())
 	}
+}
+
+func TestProxyRepoCreateRefusesBadBodies(t *testing.T) {
+	env := newProxyRepoEnv(t)
+	for name, body := range map[string]string{
+		"unknown field":       strings.Replace(proxyRepoBody, `"target"`, `"nope":1,"target"`, 1),
+		"body over the limit": strings.Replace(proxyRepoBody, "office edge", strings.Repeat("a", 16<<10), 1),
+	} {
+		rec := env.call(t, env.root, http.MethodPost, "/api/v1/proxy-repos", body)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "invalid request body") {
+			t.Errorf("%s = %d %s", name, rec.Code, rec.Body.String())
+		}
+	}
+}
+
+// rootAgentUnderApproval mints a root agent whose destructive calls wait for admin, who has stepped up.
+func rootAgentUnderApproval(t *testing.T, rt *Router, db *store.DB, admin *http.Cookie) string {
+	t.Helper()
+	if err := db.UpdateAIControlSettings(t.Context(), store.AIControlModeAdmin, []string{"dev"}, "test"); err != nil {
+		t.Fatal(err)
+	}
+	setAgentSetting(t, rt, runtimesettings.KeyAgentDestructiveApproval, `true`)
+	token, _, err := MintAgentAPIToken(t.Context(), db, "proxy-agent", []string{AbilityRoot}, nil, agentIdentity{Name: "claude"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	grantApprovalStepUp(t, rt, admin, "")
+	return token
+}
+
+// holdApproveRetry checks that a call changes nothing until admin approves it, then runs exactly once.
+func holdApproveRetry(t *testing.T, rt *Router, admin *http.Cookie, token, method, path, body string, want int, state func() string) {
+	t.Helper()
+	held := func() heldActionResponse {
+		t.Helper()
+		rec := gateDo(rt, method, path, token, body)
+		var h heldActionResponse
+		if rec.Code != http.StatusAccepted || json.Unmarshal(rec.Body.Bytes(), &h) != nil || !h.Held || h.ApprovalID == "" {
+			t.Fatalf("%s %s was not held: %d %s", method, path, rec.Code, rec.Body.String())
+		}
+		return h
+	}
+	before := state()
+	h := held()
+	if got := state(); got != before {
+		t.Fatalf("%s %s changed state while held: %s, was %s", method, path, got, before)
+	}
+	if r := approveHold(t, rt, admin, h.ApprovalID); r.Code != http.StatusOK {
+		t.Fatalf("%s %s approve = %d %s", method, path, r.Code, r.Body.String())
+	}
+	if r := gateDo(rt, method, path, token, body); r.Code != want {
+		t.Fatalf("%s %s approved retry = %d %s, want %d", method, path, r.Code, r.Body.String(), want)
+	}
+	if got := state(); got == before {
+		t.Fatalf("%s %s approved retry did nothing", method, path)
+	}
+	if next := held(); next.ApprovalID == h.ApprovalID {
+		t.Fatalf("%s %s reused its approval", method, path)
+	}
+}
+
+func TestAgentProxyRepoChangesAreHeld(t *testing.T) {
+	env := newProxyRepoEnv(t)
+	token := rootAgentUnderApproval(t, env.rt, env.db, env.root)
+	state := func() string {
+		repos, err := env.db.ListProxyRepos(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprint(len(repos), env.fetches.Load(), env.secrets.setCalls)
+	}
+	for _, c := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{http.MethodPost, "/api/v1/proxy-repos", proxyRepoBody, http.StatusCreated},
+		{http.MethodPost, "/api/v1/proxy-repos/edge/check", "", http.StatusOK},
+		{http.MethodPost, "/api/v1/proxy-repos/edge/webhook-secret/rotate", "", http.StatusOK},
+		{http.MethodDelete, "/api/v1/proxy-repos/edge", "", http.StatusOK},
+	} {
+		holdApproveRetry(t, env.rt, env.root, token, c.method, c.path, c.body, c.want, state)
+	}
+}
+
+func TestAgentProxyCheckIsHeld(t *testing.T) {
+	env, targets := newProxyCheckEnv(t, proxyroutes.ProbeResult{Reachable: true, StatusCode: 200, CertTrusted: true, Delivered: true})
+	token := rootAgentUnderApproval(t, env.rt, env.db, env.cookie)
+	holdApproveRetry(t, env.rt, env.cookie, token, http.MethodPost, proxyCheckPath, `{"provider":"caddy","address":"edge.lan"}`, http.StatusOK,
+		func() string { return fmt.Sprint(len(*targets), inUseProxy(t, env).InUse != nil) })
 }

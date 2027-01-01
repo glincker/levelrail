@@ -63,6 +63,10 @@ var agentHostRoutes = []string{
 	"POST /api/v1/storage/buckets/{id}/copy",
 	"POST /api/v1/network/port-mapping",
 	"POST /api/v1/domains/{domain}/firewall-fix",
+	// Save a repository to fetch from, run its check in a container, and call a named address that is then saved.
+	"POST /api/v1/proxy-repos",
+	"POST /api/v1/proxy-repos/{name}/check",
+	"POST /api/v1/system/proxy-integration/check",
 	"POST /api/v1/reverse-dns",
 	"POST /api/v1/proxmox/backups",
 	// Commands, raw data writes and provider power actions; a scheduled command is exec too.

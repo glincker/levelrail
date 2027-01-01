@@ -44,6 +44,7 @@ func TestDomainForwarderTest(t *testing.T) {
 	}{
 		"not an external rule":  {path, `{"match":{"kind":"prefix","path":"/x"},"action":"redirect","url":"https://a.example"}`, 400},
 		"unknown field":         {path, `{"nope":1}`, 400},
+		"body over the limit":   {path, `{"url":"` + strings.Repeat("a", maxPolicyBody) + `"}`, 400},
 		"invalid rule":          {path, `{"match":{"kind":"prefix","path":"no-slash"},"action":"url","url":"` + target.URL + `"}`, 400},
 		"someone else's domain": {"/api/v1/apps/web/domains/other.example.com/forwarders/test", rule, 404},
 	} {

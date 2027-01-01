@@ -1,11 +1,7 @@
 package api
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"fmt"
-	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -49,16 +45,8 @@ func (rt *Router) handleTestDomainForwarder(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxPolicyBody))
-	if err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
-		return
-	}
-	var rule trafficpolicy.Forwarder
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&rule); err != nil {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("invalid forwarder rule: %v", err))
+	rule, ok := decodeJSON[trafficpolicy.Forwarder](w, r, maxPolicyBody, decodeStrict(), decodeMessage("invalid forwarder rule"))
+	if !ok {
 		return
 	}
 	if rule.Action != trafficpolicy.ActionURL {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -376,11 +375,8 @@ func (rt *Router) handleCreateProxyRepo(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	var req proxyRepoCreateRequest
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[proxyRepoCreateRequest](w, r, 16<<10, decodeStrict())
+	if !ok {
 		return
 	}
 	now := time.Now().UTC()
