@@ -207,10 +207,7 @@ export function MailDailyPanel({
               className={cn('size-2 shrink-0 rounded-full', dot[s.state])}
             />
             <span className="shrink-0 font-medium">{t(`step.${s.id}`)}</span>
-            <span
-              className="min-w-0 flex-1 truncate text-muted-foreground"
-              title={t(`state.${s.state}`)}
-            >
+            <span className="min-w-0 flex-1 text-muted-foreground">
               {t(`state.${s.state}`)}
             </span>
             {s.action ? (
