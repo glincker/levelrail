@@ -260,7 +260,7 @@ func TestPromotion_AddedKeysKeepSensitiveFlag(t *testing.T) {
 	stagingEnv := map[string]string{"NEW": "n", "KEPT": "k", "PLAIN": "p"}
 	seed := func(t *testing.T, db *store.DB, target string) {
 		t.Helper()
-		setAppImage(t, db, "web-staging", "levelrail/web:2", stagingEnv)
+		setAppImage(t, db, "levelrail/web:2", stagingEnv)
 		seedEnvSettings(t, db, "web-staging", map[string]bool{"NEW": true, "KEPT": true}, false)
 		seedEnvSettings(t, db, target, map[string]bool{"KEPT": false}, false)
 	}

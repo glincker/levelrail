@@ -36,7 +36,9 @@ export function AnnouncementsPanel() {
   const problem = off
     ? null
     : status.last_error
-      ? t('page.lastError', { message: status.last_error })
+      ? t(`page.fetchError.${status.last_error}`, {
+          defaultValue: t('page.fetchError.fetch_failed'),
+        })
       : !status.trust_configured
         ? t('page.noTrust')
         : status.stale

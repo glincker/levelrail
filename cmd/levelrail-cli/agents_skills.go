@@ -248,7 +248,10 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 	force := flags.Bool("force", false, "overwrite files that differ")
 	dryRun := flags.Bool("dry-run", false, "show what would change")
 	jsonOut := flags.Bool("json", false, "print the result as JSON")
-	rest, client := args[1:], "claude-code"
+	rest, client := args, "claude-code"
+	if len(rest) > 0 {
+		rest = rest[1:]
+	}
 	if len(rest) > 0 && !strings.HasPrefix(rest[0], "-") {
 		client, rest = rest[0], rest[1:]
 	}

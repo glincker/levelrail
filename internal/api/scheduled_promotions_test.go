@@ -50,8 +50,9 @@ func imageOf(t *testing.T, db *store.DB, app string) string {
 	return svc.Image
 }
 
-func setAppImage(t *testing.T, db *store.DB, app, image string, env map[string]string) {
+func setAppImage(t *testing.T, db *store.DB, image string, env map[string]string) {
 	t.Helper()
+	const app = "web-staging"
 	svc, err := db.GetDesiredService(context.Background(), app)
 	if err == nil {
 		svc.Image, svc.Env = image, env
@@ -114,7 +115,7 @@ func TestScheduledPromotionRunsPinnedRelease(t *testing.T) {
 	rt, db, cookie := scheduledPromotionRouter(t)
 	ctx := context.Background()
 	seedPromotionFixture(t, db)
-	setAppImage(t, db, "web-staging", "levelrail/web:2", map[string]string{"NEW_KEY": "from-request"})
+	setAppImage(t, db, "levelrail/web:2", map[string]string{"NEW_KEY": "from-request"})
 	d := scheduleStagingPromotion(t, rt, db, cookie, `,"include_env":true`)
 	if d.ServiceName != "web-prod" || d.SourceApp != "web-staging" || imageOf(t, db, "web-prod") != "levelrail/web:1" {
 		t.Fatalf("scheduling must only store the row: %+v, target runs %s", d, imageOf(t, db, "web-prod"))
@@ -125,7 +126,7 @@ func TestScheduledPromotionRunsPinnedRelease(t *testing.T) {
 	}
 
 	// The source moves on; the scheduled promotion must not.
-	setAppImage(t, db, "web-staging", "levelrail/web:3", map[string]string{"NEW_KEY": "later"})
+	setAppImage(t, db, "levelrail/web:3", map[string]string{"NEW_KEY": "later"})
 	out, err := rt.ExecuteScheduledDeploy(ctx, d)
 	if err != nil || out.ApprovalID != "" {
 		t.Fatalf("run = %+v, %v", out, err)
@@ -279,7 +280,7 @@ func TestScheduledPromotionSoakCountsOnlyForTheScheduledImage(t *testing.T) {
 	if _, err := rt.ExecuteScheduledDeploy(ctx, d); err == nil || !strings.Contains(err.Error(), "has not been healthy") {
 		t.Fatalf("same image err = %v, want the healthy time refusal", err)
 	}
-	setAppImage(t, db, "web-staging", "levelrail/web:3", nil)
+	setAppImage(t, db, "levelrail/web:3", nil)
 	if _, err := rt.ExecuteScheduledDeploy(ctx, d); err == nil || !strings.Contains(err.Error(), msgScheduledPromoteImage) {
 		t.Fatalf("source moved on err = %v, want %q", err, msgScheduledPromoteImage)
 	}
