@@ -4207,6 +4207,9 @@
     "testFirst": "Test the connection before saving (writes and deletes a probe object)",
     "connecting": "Connecting...",
     "connect": "Connect",
+    "test": "Test connection",
+    "testing": "Testing...",
+    "testPassed": "Connection works. Nothing is saved yet.",
     "cancel": "Cancel"
   },
   "githubCard": {

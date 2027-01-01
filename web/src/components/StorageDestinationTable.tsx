@@ -52,7 +52,7 @@ function describeProbe(result: StorageProbeResult): string {
     : `${result.message ?? i18n.t('settings:storageDestinations.probe.failed')} (${steps})`
 }
 
-function TestButton({ dest }: { dest: StorageDestination }) {
+export function TestButton({ dest }: { dest: StorageDestination }) {
   const { t } = useTranslation('settings')
   const test = useTestStorageDestination()
   const [failed, setFailed] = useState<StorageProbeResult | null>(null)

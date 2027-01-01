@@ -64,6 +64,14 @@
       "nothingToFree": "Nada a remover"
     }
   },
+  "places": {
+    "title": "Locais de armazenamento",
+    "manage": "Gerenciar",
+    "add": "Adicionar armazenamento",
+    "empty": "Nenhum armazenamento ainda. Adicione um bucket para backups e arquivos de logs.",
+    "overQuota": "Cota excedida",
+    "more": "mais {{count}}"
+  },
   "actions": {
     "terminal": "Executar em um terminal",
     "review": "Revisar limpeza"

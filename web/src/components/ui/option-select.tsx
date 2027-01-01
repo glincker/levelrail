@@ -19,6 +19,7 @@ export function OptionSelect({
   options,
   placeholder,
   className,
+  disabled,
   'aria-label': ariaLabel,
 }: Readonly<{
   id?: string
@@ -27,10 +28,12 @@ export function OptionSelect({
   options: Option[]
   placeholder?: string
   className?: string
+  disabled?: boolean
   'aria-label'?: string
 }>) {
   return (
     <Select
+      disabled={disabled}
       value={value || null}
       onValueChange={(next: string | null) => {
         onChange(next ?? '')

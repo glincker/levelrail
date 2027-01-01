@@ -4207,6 +4207,9 @@
     "testFirst": "Verbindung vor dem Speichern testen (schreibt und löscht ein Testobjekt)",
     "connecting": "Verbindung wird hergestellt...",
     "connect": "Verbinden",
+    "test": "Verbindung testen",
+    "testing": "Wird getestet...",
+    "testPassed": "Verbindung funktioniert. Noch nichts gespeichert.",
     "cancel": "Abbrechen"
   },
   "githubCard": {

@@ -58,6 +58,14 @@
       "nothingToFree": "没有可删除的内容"
     }
   },
+  "places": {
+    "title": "存储位置",
+    "manage": "管理",
+    "add": "添加存储",
+    "empty": "尚未添加存储。请添加用于备份和日志归档的存储桶。",
+    "overQuota": "超出配额",
+    "more": "另外 {{count}} 个"
+  },
   "actions": {
     "terminal": "在终端中运行",
     "review": "查看清理项"

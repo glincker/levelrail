@@ -4,7 +4,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { Switch } from '@/components/ui/switch'
 import {
   useBucketCopy,
@@ -86,22 +86,18 @@ export function BucketCopyDialog({
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor="bucket-copy-target">{t('copy.target')}</Label>
-          <NativeSelect
+          <OptionSelect
             id="bucket-copy-target"
+            className="w-full"
             value={to}
             disabled={copy.isPending}
-            onChange={(e) => {
-              setTo(e.target.value)
+            onChange={(next) => {
+              setTo(next)
               copy.reset()
             }}
-          >
-            <option value="">{t('copy.choose')}</option>
-            {targets.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </NativeSelect>
+            placeholder={t('copy.choose')}
+            options={targets.map((b) => ({ value: b.id, label: b.name }))}
+          />
         </div>
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="bucket-copy-overwrite">{t('copy.overwrite')}</Label>

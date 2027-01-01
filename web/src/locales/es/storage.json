@@ -61,6 +61,14 @@
       "nothingToFree": "Nada que quitar"
     }
   },
+  "places": {
+    "title": "Destinos de almacenamiento",
+    "manage": "Gestionar",
+    "add": "Añadir almacenamiento",
+    "empty": "Aún no hay almacenamiento. Añade un bucket para copias de seguridad y archivos de registros.",
+    "overQuota": "Cuota superada",
+    "more": "{{count}} más"
+  },
   "actions": {
     "terminal": "Ejecutar en una terminal",
     "review": "Revisar limpieza"

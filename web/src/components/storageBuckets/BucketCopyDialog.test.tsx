@@ -38,8 +38,8 @@ describe('BucketCopyDialog', () => {
     )
     renderWithQueryI18n(<BucketCopyDialog bucket={bucket} onClose={() => {}} />)
     const user = userEvent.setup()
-    await screen.findByRole('option', { name: 'archive' })
-    await user.selectOptions(screen.getByLabelText('Copy to'), 'b2')
+    await user.click(screen.getByLabelText('Copy to'))
+    await user.click(await screen.findByRole('option', { name: 'archive' }))
     await user.click(screen.getByRole('button', { name: 'Show plan' }))
     await user.click(await screen.findByRole('button', { name: 'Copy' }))
     expect(bodies).toEqual([

@@ -61,6 +61,14 @@
       "nothingToFree": "Nothing to remove"
     }
   },
+  "places": {
+    "title": "Storage places",
+    "manage": "Manage",
+    "add": "Add storage",
+    "empty": "No storage added yet. Add a bucket for backups and log archives.",
+    "overQuota": "Over quota",
+    "more": "{{count}} more"
+  },
   "actions": {
     "terminal": "Run in a terminal",
     "review": "Review cleanup"

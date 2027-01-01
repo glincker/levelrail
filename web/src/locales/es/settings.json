@@ -4210,6 +4210,9 @@
     "testFirst": "Probar la conexión antes de guardar (escribe y elimina un objeto de prueba)",
     "connecting": "Conectando...",
     "connect": "Conectar",
+    "test": "Probar conexión",
+    "testing": "Probando...",
+    "testPassed": "La conexión funciona. Aún no se ha guardado nada.",
     "cancel": "Cancelar"
   },
   "githubCard": {

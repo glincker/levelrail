@@ -4221,6 +4221,9 @@
     "testFirst": "Tester la connexion avant d’enregistrer (écrit puis supprime un objet de test)",
     "connecting": "Connexion...",
     "connect": "Connecter",
+    "test": "Tester la connexion",
+    "testing": "Test en cours...",
+    "testPassed": "La connexion fonctionne. Rien n’est encore enregistré.",
     "cancel": "Annuler"
   },
   "githubCard": {

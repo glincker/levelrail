@@ -10,7 +10,9 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '../lib/apiError'
+import { ProbeSteps } from './StorageTestResultDialog'
 import {
+  useCheckStorageDestination,
   useCreateStorageDestination,
   useStorageProviders,
   useTestStorageDestination,
@@ -94,6 +96,7 @@ export function CreateStorageDestinationDialog({
   const { data: providers } = useStorageProviders()
   const create = useCreateStorageDestination()
   const test = useTestStorageDestination()
+  const check = useCheckStorageDestination()
   const [saved, setSaved] = useState<{ id: string; name: string } | null>(null)
   const [testError, setTestError] = useState<string | null>(null)
   const provider = providers.find((p) => p.id === form.preset)
@@ -176,12 +179,10 @@ export function CreateStorageDestinationDialog({
     }
   }
   const available = new Set(providers.map((p) => p.id))
-  const primaryCards = PRIMARY_PRESETS.filter((id) => available.has(id)).map(
-    presetCard,
-  )
-  const moreCards = providers
-    .filter((p) => !PRIMARY_PRESETS.includes(p.id))
-    .map((p) => presetCard(p.id))
+  const cards = [
+    ...PRIMARY_PRESETS.filter((id) => available.has(id)),
+    ...providers.map((p) => p.id).filter((id) => !PRIMARY_PRESETS.includes(id)),
+  ].map(presetCard)
   const showRegion = Boolean(provider?.needs_region || provider?.default_region)
 
   function handleOpenChange(next: boolean) {
@@ -191,6 +192,7 @@ export function CreateStorageDestinationDialog({
       setForm(EMPTY)
       setAdvancedOpen(false)
       create.reset()
+      check.reset()
       setSaved(null)
       setTestError(null)
     }
@@ -227,32 +229,37 @@ export function CreateStorageDestinationDialog({
     })
   }
 
+  function request() {
+    return {
+      name: form.name.trim(),
+      preset: form.preset,
+      bucket: form.bucket.trim(),
+      ...(form.region.trim() ? { region: form.region.trim() } : {}),
+      ...(form.endpoint.trim() ? { endpoint: form.endpoint.trim() } : {}),
+      ...(form.accountId.trim() ? { account_id: form.accountId.trim() } : {}),
+      ...(form.virtualHosted ? { path_style: false } : {}),
+      ...(connection
+        ? { use_connection: connection }
+        : {
+            access_key_id: form.accessKeyId.trim(),
+            secret_access_key: form.secretAccessKey,
+          }),
+      verify: form.verify,
+    }
+  }
+
+  const checked =
+    check.variables &&
+    JSON.stringify(check.variables) === JSON.stringify(request())
+
   function submit() {
-    create.mutate(
-      {
-        name: form.name.trim(),
-        preset: form.preset,
-        bucket: form.bucket.trim(),
-        ...(form.region.trim() ? { region: form.region.trim() } : {}),
-        ...(form.endpoint.trim() ? { endpoint: form.endpoint.trim() } : {}),
-        ...(form.accountId.trim() ? { account_id: form.accountId.trim() } : {}),
-        ...(form.virtualHosted ? { path_style: false } : {}),
-        ...(connection
-          ? { use_connection: connection }
-          : {
-              access_key_id: form.accessKeyId.trim(),
-              secret_access_key: form.secretAccessKey,
-            }),
-        verify: form.verify,
+    create.mutate(request(), {
+      onSuccess: (created) => {
+        setSaved({ id: created.id, name: created.name })
+        onCreated?.(created.id)
+        runTest(created)
       },
-      {
-        onSuccess: (created) => {
-          setSaved({ id: created.id, name: created.name })
-          onCreated?.(created.id)
-          runTest(created)
-        },
-      },
-    )
+    })
   }
 
   const notConfigured =
@@ -332,12 +339,12 @@ export function CreateStorageDestinationDialog({
                 <>
                   <PresetCards
                     ariaLabel={tx('storage.label')}
-                    className="grid-cols-2 sm:grid-cols-5 lg:grid-cols-5"
+                    className="grid-cols-3 sm:grid-cols-5 lg:grid-cols-5"
                     value={form.preset}
                     onChange={(id) => {
                       handlePresetChange(id as StoragePreset)
                     }}
-                    cards={primaryCards}
+                    cards={cards}
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field>
@@ -471,6 +478,29 @@ export function CreateStorageDestinationDialog({
                       {t('storagePage.gcsHmacHint')}
                     </FieldDescription>
                   ) : null}
+                  <div aria-live="polite" className="space-y-1 empty:hidden">
+                    {checked && check.data ? (
+                      <>
+                        <p
+                          className={
+                            check.data.ok
+                              ? 'text-sm font-medium text-tone-success'
+                              : 'text-sm font-medium text-destructive'
+                          }
+                        >
+                          {check.data.ok
+                            ? t('createStorage.testPassed')
+                            : (check.data.message ?? check.data.reason)}
+                        </p>
+                        <ProbeSteps steps={check.data.steps} />
+                      </>
+                    ) : null}
+                    {checked && check.error ? (
+                      <p role="alert" className="text-sm text-destructive">
+                        {check.error.message}
+                      </p>
+                    ) : null}
+                  </div>
                   {notConfigured ? (
                     <Alert variant="destructive">
                       <AlertTitle>
@@ -489,17 +519,6 @@ export function CreateStorageDestinationDialog({
               }
               advanced={
                 <div className="space-y-3">
-                  {moreCards.length > 0 ? (
-                    <PresetCards
-                      ariaLabel={tx('storage.more')}
-                      className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-3"
-                      value={form.preset}
-                      onChange={(id) => {
-                        handlePresetChange(id as StoragePreset)
-                      }}
-                      cards={moreCards}
-                    />
-                  ) : null}
                   {showRegion && !provider?.needs_region ? (
                     <Field>
                       <FieldLabel htmlFor="storage-region">
@@ -553,6 +572,18 @@ export function CreateStorageDestinationDialog({
                     {create.isPending
                       ? t('createStorage.connecting')
                       : t('createStorage.connect')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={missing || check.isPending}
+                    onClick={() => {
+                      check.mutate(request())
+                    }}
+                  >
+                    {check.isPending
+                      ? t('createStorage.testing')
+                      : t('createStorage.test')}
                   </Button>
                   <Button
                     type="button"

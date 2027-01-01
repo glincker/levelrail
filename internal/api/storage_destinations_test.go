@@ -312,3 +312,47 @@ func TestStorageDestinationUpdateChecksCurrentEndpoint(t *testing.T) {
 		t.Fatalf("endpoint = %q %v, want %q", got.Endpoint, err, current)
 	}
 }
+
+func TestStorageDestinationCheckOnlySavesNothing(t *testing.T) {
+	e := newStorageEnv(t)
+	body := `{"name":"x","preset":"minio","endpoint":"` + e.srv.URL + `","bucket":"logs","access_key_id":"a","secret_access_key":"b","check_only":true}`
+	for _, reject := range []bool{false, true} {
+		e.srv.RejectAuth = reject
+		rec := e.do(t, http.MethodPost, "/api/v1/storage/destinations", body)
+		var probe objectstore.ProbeResult
+		_ = json.NewDecoder(rec.Body).Decode(&probe)
+		if rec.Code != http.StatusOK || probe.OK == reject || len(probe.Steps) == 0 {
+			t.Fatalf("reject=%v check = %d %+v", reject, rec.Code, probe)
+		}
+	}
+	targets, err := e.db.ListBackupTargets(context.Background())
+	if err != nil || len(targets) != 0 {
+		t.Fatalf("check_only saved %d targets, err %v", len(targets), err)
+	}
+}
+
+func TestStorageDestinationUpdateRefusesCheckOnly(t *testing.T) {
+	e := newStorageEnv(t)
+	d := e.createDestination(t, "")
+	body := `{"name":"renamed","preset":"minio","endpoint":"` + e.srv.URL + `","bucket":"logs","check_only":true}`
+	if rec := e.do(t, http.MethodPut, "/api/v1/storage/destinations/"+d.ID, body); rec.Code != http.StatusBadRequest {
+		t.Fatalf("update = %d, want 400: %s", rec.Code, rec.Body.String())
+	}
+	got, err := e.db.GetBackupTarget(context.Background(), d.ID)
+	if err != nil || got.Name != d.Name {
+		t.Fatalf("name = %q %v, want %q", got.Name, err, d.Name)
+	}
+}
+
+func TestStorageDestinationVerifyIsRateLimited(t *testing.T) {
+	e := newStorageEnv(t)
+	e.srv.RejectAuth = true
+	body := `{"name":"x","preset":"minio","endpoint":"` + e.srv.URL + `","bucket":"logs","access_key_id":"a","secret_access_key":"b","verify":true}`
+	var code int
+	for range 30 {
+		if code = e.do(t, http.MethodPost, "/api/v1/storage/destinations", body).Code; code == http.StatusTooManyRequests {
+			return
+		}
+	}
+	t.Fatalf("30 verified creates, last status %d, want 429", code)
+}

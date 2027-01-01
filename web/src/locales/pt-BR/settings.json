@@ -4255,6 +4255,9 @@
     "testFirst": "Testar a conexão antes de salvar (grava e exclui um objeto de teste)",
     "connecting": "Conectando...",
     "connect": "Conectar",
+    "test": "Testar conexão",
+    "testing": "Testando...",
+    "testPassed": "A conexão funciona. Nada foi salvo ainda.",
     "cancel": "Cancelar"
   },
   "githubCard": {

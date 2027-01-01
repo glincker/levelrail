@@ -61,6 +61,14 @@
       "nothingToFree": "Nichts zu entfernen"
     }
   },
+  "places": {
+    "title": "Speicherorte",
+    "manage": "Verwalten",
+    "add": "Speicher hinzufügen",
+    "empty": "Noch kein Speicher hinzugefügt. Füge einen Bucket für Backups und Log-Archive hinzu.",
+    "overQuota": "Kontingent überschritten",
+    "more": "{{count}} weitere"
+  },
   "actions": {
     "terminal": "In einem Terminal ausführen",
     "review": "Bereinigung prüfen"
