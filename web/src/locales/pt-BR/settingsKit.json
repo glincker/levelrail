@@ -258,7 +258,8 @@
       "retry": "Próxima tentativa em {{seconds}} s",
       "deploy": "O último deploy falhou",
       "log": "Erro nos logs",
-      "condition": "Não está pronto"
+      "condition": "Não está pronto",
+      "createFailedNext": "Corrija essa causa e reinicie o aplicativo."
     },
     "history": {
       "title": "Histórico de reinicializações",

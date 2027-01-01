@@ -251,7 +251,8 @@
       "retry": "Nächster Versuch in {{seconds}} s",
       "deploy": "Letztes Deployment fehlgeschlagen",
       "log": "Fehler in den Logs",
-      "condition": "Nicht bereit"
+      "condition": "Nicht bereit",
+      "createFailedNext": "Beheben Sie diese Ursache und starten Sie die App dann neu."
     },
     "history": {
       "title": "Neustartverlauf",

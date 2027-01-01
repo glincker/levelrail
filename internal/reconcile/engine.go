@@ -491,7 +491,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 		if due {
 			// A reconcile cut at its time limit leaves ctx dead; its failure must still be stored.
 			sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), e.statusWriteTimeout())
-			serr := e.store.UpsertConditions(sctx, c.Name(), result.Conditions)
+			serr := e.store.UpsertConditions(sctx, c.Name(), RedactConditions(result.Conditions))
 			cancel()
 			if serr != nil {
 				stored = false

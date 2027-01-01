@@ -101,6 +101,13 @@ func ForCondition(reason, message string) ConditionCause {
 	if c, ok := conditionCauses[reason]; ok {
 		return c
 	}
+	if reason == "CreateFailed" {
+		cause := "the container could not be created"
+		if line := Brief(message); line != "" {
+			cause += ": " + line
+		}
+		return ConditionCause{Cause: cause, FixLabel: "Fix the cause, then restart", FixTarget: TargetOverview}
+	}
 	cause := reason
 	if line := Brief(message); line != "" {
 		cause = strings.TrimPrefix(reason+": "+line, ": ")

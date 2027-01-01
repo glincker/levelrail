@@ -251,7 +251,8 @@
       "retry": "{{seconds}} 秒後に再試行",
       "deploy": "直近のデプロイが失敗",
       "log": "ログにエラー",
-      "condition": "準備できていません"
+      "condition": "準備できていません",
+      "createFailedNext": "この原因を修正してから、アプリを再起動してください。"
     },
     "history": {
       "title": "再起動の履歴",

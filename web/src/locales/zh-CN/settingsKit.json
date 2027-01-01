@@ -251,7 +251,8 @@
       "retry": "{{seconds}} 秒后重试",
       "deploy": "最近一次部署失败",
       "log": "日志中有错误",
-      "condition": "未就绪"
+      "condition": "未就绪",
+      "createFailedNext": "修复此原因，然后重启应用。"
     },
     "history": {
       "title": "重启历史",

@@ -251,7 +251,8 @@
       "retry": "Next retry in {{seconds}} s",
       "deploy": "Last deploy failed",
       "log": "Error in the logs",
-      "condition": "Not ready"
+      "condition": "Not ready",
+      "createFailedNext": "Fix this cause, then restart the app."
     },
     "history": {
       "title": "Restart history",

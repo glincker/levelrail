@@ -242,7 +242,7 @@ func (rt *Router) tunnelConfigChanged(ctx context.Context, enabled bool) {
 		if enabled {
 			cond.Reason, cond.Message = cloudflaretunnel.ReasonConnecting, "applying the new tunnel settings"
 		}
-		if err := st.UpsertConditions(ctx, cloudflaretunnel.ControllerName, []reconcile.Condition{cond}); err != nil {
+		if err := storeCondition(ctx, st, cloudflaretunnel.ControllerName, cond); err != nil {
 			rt.logger.Warn("api: reset cloudflare tunnel status failed", slog.String("error", err.Error()))
 		}
 	}

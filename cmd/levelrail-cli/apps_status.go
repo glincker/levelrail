@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -86,9 +87,18 @@ func runAppsStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(stdout, "\n%s\n", styleFor(stdout).paint(tone, line))
 		}
 		printStatusExtras(context.Background(), client, prog, name, stdout, conditions)
+		if createFailed(conditions) {
+			_, _ = fmt.Fprintf(stdout, "next: fix the cause in the Ready message, then run: %s apps restart %s\n", prog, name)
+		}
 		if failed {
 			_, _ = fmt.Fprintf(stdout, "next: %s apps diagnose %s --fix\n", prog, name)
 		}
+	})
+}
+
+func createFailed(conditions []conditionResource) bool {
+	return slices.ContainsFunc(conditions, func(c conditionResource) bool {
+		return c.Type == "Ready" && c.Status == "False" && c.Reason == "CreateFailed"
 	})
 }
 

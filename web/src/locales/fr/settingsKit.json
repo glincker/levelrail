@@ -258,7 +258,8 @@
       "retry": "Prochaine tentative dans {{seconds}} s",
       "deploy": "Le dernier déploiement a échoué",
       "log": "Erreur dans les journaux",
-      "condition": "Pas prête"
+      "condition": "Pas prête",
+      "createFailedNext": "Corrigez cette cause, puis redémarrez l’application."
     },
     "history": {
       "title": "Historique des redémarrages",
