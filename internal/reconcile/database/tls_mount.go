@@ -65,6 +65,10 @@ func certsVolumeName(dbName string) string { return "db-" + dbName + "-certs" }
 // volume is stable across replacements, so nothing here ever needs to
 // run again for the same database.
 func (c *Controller) provisionCerts(ctx context.Context, dbName, engine, version string, material *TLSMaterial) error {
+	return c.writeCerts(ctx, dbName, tlsOwner(engine, version), material)
+}
+
+func (c *Controller) writeCerts(ctx context.Context, dbName string, owner int, material *TLSMaterial) error {
 	volName := certsVolumeName(dbName)
 	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sleep", "300"})
 	if err != nil {
@@ -74,7 +78,7 @@ func (c *Controller) provisionCerts(ctx context.Context, dbName, engine, version
 		_ = docker.RemoveDetached(context.Background(), c.runtime, id)
 	}()
 
-	archive, err := tlsTarArchive(material, tlsOwner(engine, version))
+	archive, err := tlsTarArchive(material, owner)
 	if err != nil {
 		return fmt.Errorf("database/%s: provision tls certs: %w", dbName, err)
 	}

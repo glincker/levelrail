@@ -599,3 +599,25 @@ func TestMajorUpgradeWaitsForARestartingContainerToGo(t *testing.T) {
 		t.Fatal("a container that can still restart counted as gone")
 	}
 }
+
+// parkedRuntimeFake only holds the container a replace has set aside.
+type parkedRuntimeFake struct{ *upgradeRuntimeFake }
+
+func (parkedRuntimeFake) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
+	if name == "db-main.prev" {
+		return &docker.ContainerState{ID: name}, nil
+	}
+	return nil, nil
+}
+
+func TestTeardownWaitsForAParkedContainerToGo(t *testing.T) {
+	rt := parkedRuntimeFake{&upgradeRuntimeFake{}}
+	upgrade := &MajorUpgradeRunner{Runtime: rt, Wait: time.Nanosecond, Poll: time.Nanosecond}
+	if err := upgrade.waitContainerGone(context.Background(), "db-main"); err == nil {
+		t.Error("major upgrade: a parked container counted as gone")
+	}
+	restore := &PITRRunner{Runtime: rt, TeardownTimeout: time.Nanosecond, PollInterval: time.Nanosecond}
+	if err := restore.waitContainerGone(context.Background(), "db-main"); err == nil {
+		t.Error("point-in-time restore: a parked container counted as gone")
+	}
+}

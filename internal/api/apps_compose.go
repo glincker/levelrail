@@ -389,7 +389,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusConflict, msg)
 		return composeDeployResponse{}, false
 	}
-	keptRefs, ok := rt.fillComposeVariables(w, r, name, file, previousServices, opts)
+	keptRefs, reuse, ok := rt.fillComposeVariables(w, r, name, file, previousServices, opts)
 	if !ok {
 		return composeDeployResponse{}, false
 	}
@@ -450,6 +450,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	}
 	pending := &pendingComposeSecrets{rt: rt}
 	secretEnv, unresolved, err := compose.ResolveMagicVars(file, rt.generateComposeSecret(r.Context(), name, pending), rt.persistComposeSecret(r.Context(), name, pending))
+	// Before err and unresolved, which can quote what the variables filled in.
+	if refuseMovedValues(w, file, reuse) {
+		return composeDeployResponse{}, false
+	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false

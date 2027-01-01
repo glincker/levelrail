@@ -42,8 +42,8 @@ func (f *cloneFakeRuntime) Create(_ context.Context, s docker.ContainerSpec) (st
 }
 func (f *cloneFakeRuntime) Start(context.Context, string) error        { return nil }
 func (f *cloneFakeRuntime) Remove(context.Context, string, bool) error { return nil }
-func (f *cloneFakeRuntime) InspectByName(context.Context, string) (*docker.ContainerState, error) {
-	if f.running && !f.suspends["copy"] {
+func (f *cloneFakeRuntime) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
+	if f.running && !strings.HasSuffix(name, ".prev") && !f.suspends["copy"] {
 		return &docker.ContainerState{Running: true}, nil
 	}
 	return nil, nil

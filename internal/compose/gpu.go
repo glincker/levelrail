@@ -98,9 +98,12 @@ func replicasForService(svc Service, vars map[string]string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	raw, err := interpolateValue(string(svc.Scale), vars, func(string) {})
-	if err != nil {
-		return 0, fmt.Errorf("scale: %w", err)
+	raw := string(svc.Scale)
+	// Resolving already filled it; a value that looks like a reference is not expanded again.
+	if svc.scaleWritten == "" {
+		if raw, err = interpolateValue(raw, vars, func(string) {}); err != nil {
+			return 0, fmt.Errorf("scale: %w", err)
+		}
 	}
 	if raw = strings.TrimSpace(raw); raw == "" {
 		return replicas, nil

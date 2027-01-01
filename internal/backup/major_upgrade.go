@@ -758,11 +758,11 @@ func (r *MajorUpgradeRunner) wipeVolume(ctx context.Context, name string) error 
 func (r *MajorUpgradeRunner) waitContainerGone(ctx context.Context, name string) error {
 	deadline := time.Now().Add(r.wait())
 	for {
-		state, err := r.Runtime.InspectByName(ctx, name)
+		gone, err := ContainerGone(ctx, r.Runtime, name)
 		if err != nil {
-			return fmt.Errorf("inspect %q: %w", name, err)
+			return err
 		}
-		if state == nil { // A container that only stopped can still be restarted by Docker.
+		if gone { // A container that only stopped can still be restarted by Docker.
 			return nil
 		}
 		if !time.Now().Before(deadline) {

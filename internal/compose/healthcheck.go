@@ -82,7 +82,7 @@ func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, str
 		probe.Headers = headersFromArgv(argv)
 	} else {
 		if tcpOnlyPattern.MatchString(command) {
-			warning := fmt.Sprintf("service %q: healthcheck command %q is a bare TCP connect check, which has no readiness equivalent here; deploy it with an app.yaml health: block (HTTP path or exec) if one is needed", serviceKey, command)
+			warning := fmt.Sprintf("service %q: healthcheck is a bare TCP connect check, which has no readiness equivalent here; deploy it with an app.yaml health: block (HTTP path or exec) if one is needed", serviceKey)
 			return nil, warning, nil
 		}
 		probe = store.ServiceProbe{Exec: argv}

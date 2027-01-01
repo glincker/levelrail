@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -65,12 +66,10 @@ type composeReuse struct {
 	supplied map[string]bool
 	// saved are values only the base revision holds, so nothing current backs them.
 	saved map[string]string
-	base  *compose.File
-	// free skips the placement check: no caller to protect from, or one who may read secrets.
-	free    bool
-	missing []compose.MissingVar
 	// masked are the current env names reads hide.
 	masked map[string]bool
+	// ran is what the last revision's fields produced with the values it ran with.
+	ran map[compose.FieldRef]compose.Filled
 }
 
 // fillComposeSourced fills file and external secrets. On a redeploy only values
@@ -91,8 +90,9 @@ func fillComposeSourced(app string, file *compose.File, previous []store.Desired
 
 // fillComposeVariables sets file.InterpVars, current values over saved ones, and leaves alone what an
 // unchanged line already became: a rotated value stays and a converted one stays a secret. The kept
-// names are returned per service key. False means a response was written.
-func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, app string, file *compose.File, previous []store.DesiredService, opts composeDeployOpts) (map[string][]string, bool) {
+// names are returned per service key, with the check refuseMovedValues runs on the resolved file (nil
+// when nothing needs checking). False means a response was written.
+func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, app string, file *compose.File, previous []store.DesiredService, opts composeDeployOpts) (map[string][]string, *composeReuse, bool) {
 	current := appInterpVars(previous)
 	reuse := composeReuse{supplied: map[string]bool{}, saved: maps.Clone(opts.saved)}
 	for _, svc := range previous {
@@ -116,27 +116,27 @@ func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, a
 		reuse.supplied[k] = true
 	}
 	if len(previous) == 0 {
-		return nil, true
+		return nil, nil, true
 	}
-	var err error
-	if reuse.base, err = rt.latestComposeFile(r.Context(), app); err != nil {
+	base, revision, err := rt.latestComposeFile(r.Context(), app)
+	if err != nil {
 		rt.internalError(w, "api: compose: load the last revision failed", err, slog.String("app", app))
-		return nil, false
+		return nil, nil, false
 	}
-	reuse.free = opts.noCaller || opts.approved || opts.preview != nil || systemDeployFrom(r.Context())
-	if !reuse.free {
+	// No check when there is no caller to protect from, or one who may read secrets.
+	free := opts.noCaller || opts.approved || opts.preview != nil || systemDeployFrom(r.Context())
+	if !free {
 		denied, err := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(app)})
 		if err != nil {
 			rt.internalError(w, "api: compose: secret read check failed", err, slog.String("app", app))
-			return nil, false
+			return nil, nil, false
 		}
-		reuse.free = denied == nil
+		free = denied == nil
 	}
-	var overrides map[string]map[string]bool
-	if !reuse.free {
-		if reuse.masked, overrides, err = rt.maskedAppEnv(r.Context(), previous); err != nil {
+	if !free {
+		if reuse.masked, err = rt.maskedAppEnv(r.Context(), previous); err != nil {
 			rt.internalError(w, "api: compose: load env settings failed", err, slog.String("app", app))
-			return nil, false
+			return nil, nil, false
 		}
 	}
 	serviceKeys := slices.Sorted(maps.Keys(file.Services))
@@ -144,8 +144,8 @@ func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, a
 	for _, svc := range previous {
 		prevByKey[strings.TrimPrefix(svc.Name, app+"-")] = svc
 	}
-	if reuse.base != nil {
-		baseByKey = reuse.base.Services
+	if base != nil {
+		baseByKey = base.Services
 	}
 	kept, rotated := map[string][]string{}, map[string]string{}
 	for _, key := range serviceKeys {
@@ -160,7 +160,7 @@ func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, a
 			case composeKeepValue:
 				env[envKey] = strings.ReplaceAll(prev.Env[envKey], "$", "$$")
 				if m := wholeVarRe.FindStringSubmatch(text); m != nil {
-					rotated[m[1]] = prev.Env[envKey]
+					rotated[m[1]+m[2]] = prev.Env[envKey]
 				}
 			case composeKeepNothing:
 			}
@@ -169,49 +169,91 @@ func (rt *Router) fillComposeVariables(w http.ResponseWriter, r *http.Request, a
 	// Merged before the check, which has to see the values the deploy will really use. The revision being
 	// written then holds them too, so a later rollback to it brings the value in use back.
 	maps.Copy(file.InterpVars, rotated)
-	if reuse.free {
-		return kept, true
+	if free {
+		return kept, nil, true
 	}
-	for _, key := range serviceKeys {
-		svc, prev, base := file.Services[key], prevByKey[key], baseByKey[key]
-		for _, envKey := range slices.Sorted(maps.Keys(svc.Environment)) {
-			_, meta := envredact.Value(envKey, "", overrides[prev.Name])
-			reuse.check(file, key, envKey, svc.Environment[envKey], base.Environment[envKey], prev.Env[envKey], meta.Sensitive)
+	// Resolved last, as resolving consumes base.
+	if base != nil {
+		ran, err := rt.loadComposeVariables(r.Context(), app, revision)
+		if err != nil {
+			rt.internalError(w, "api: compose: load the last revision's variables failed", err, slog.String("app", app))
+			return nil, nil, false
 		}
-		reuse.check(file, key, "user", svc.User, base.User, prev.User, false)
-		reuse.check(file, key, "working_dir", svc.WorkingDir, base.WorkingDir, prev.WorkingDir, false)
-		reuse.check(file, key, "scale", string(svc.Scale), string(base.Scale), strconv.Itoa(prev.Replicas), false)
+		reuse.ran = base.FilledWith(ran)
 	}
-	if len(reuse.missing) > 0 {
-		names := make([]string, len(reuse.missing))
-		for i, m := range reuse.missing {
-			names[i] = m.Name + " (" + m.Message + ")"
-		}
-		writeJSON(w, http.StatusBadRequest, missingVariablesError{
-			apiError: apiError{Error: "a stored value cannot be moved to a new place without the read:sensitive ability, send the value again: " + strings.Join(names, ", "),
-				Code: errorCodeForStatus(http.StatusBadRequest), RequestID: w.Header().Get(requestIDHeader)},
-			MissingVariables: reuse.missing,
-		})
-		return nil, false
-	}
-	return kept, true
+	return kept, &reuse, true
 }
 
-// maskedAppEnv lists the env names reads hide on any of services, with each service's own overrides.
-func (rt *Router) maskedAppEnv(ctx context.Context, services []store.DesiredService) (map[string]bool, map[string]map[string]bool, error) {
-	masked, overrides := map[string]bool{}, map[string]map[string]bool{}
+// stored reports whether name fills a value the caller neither sent nor can read.
+func (u *composeReuse) stored(file *compose.File, name string) bool {
+	_, saved := u.saved[name]
+	return file.InterpVars[name] != "" && !u.supplied[name] && (saved || u.masked[name])
+}
+
+// refuseMovedValues answers true, with the response written, unless every field that reads a stored
+// value produced what the same field of the last revision did, with that value written there.
+func refuseMovedValues(w http.ResponseWriter, file *compose.File, u *composeReuse) bool {
+	if u == nil {
+		return false
+	}
+	moved := map[string]bool{}
+	for ref, now := range file.Filled() {
+		ran := u.ran[ref]
+		for name := range now.Reads {
+			if u.stored(file, name) && (now.Failed || !ran.Reads[name] || !slices.Equal(now.Text, ran.Text)) {
+				moved[name] = true
+			}
+		}
+	}
+	if len(moved) == 0 {
+		return false
+	}
+	// Every place reading a refused name is listed, so the answer never singles out a matching one.
+	var missing []compose.MissingVar
+	for ref, now := range file.Filled() {
+		at := ref.Key
+		switch ref.Field {
+		case compose.FieldEnv:
+		case compose.FieldLabels:
+			at = ref.Field + "." + ref.Key
+		default:
+			at = ref.Field
+		}
+		for name := range now.Reads {
+			if moved[name] {
+				missing = append(missing, compose.MissingVar{Name: name, Message: "used in " + ref.Service + "." + at})
+			}
+		}
+	}
+	slices.SortFunc(missing, func(a, b compose.MissingVar) int {
+		return cmp.Or(strings.Compare(a.Message, b.Message), strings.Compare(a.Name, b.Name))
+	})
+	names := make([]string, len(missing))
+	for i, m := range missing {
+		names[i] = m.Name + " (" + m.Message + ")"
+	}
+	writeJSON(w, http.StatusBadRequest, missingVariablesError{
+		apiError: apiError{Error: "a stored value cannot be moved to a new place without the read:sensitive ability, send the value again: " + strings.Join(names, ", "),
+			Code: errorCodeForStatus(http.StatusBadRequest), RequestID: w.Header().Get(requestIDHeader)},
+		MissingVariables: missing,
+	})
+	return true
+}
+
+// maskedAppEnv lists the env names reads hide on any of services.
+func (rt *Router) maskedAppEnv(ctx context.Context, services []store.DesiredService) (map[string]bool, error) {
+	masked := map[string]bool{}
 	for _, svc := range services {
 		settings, ok := rt.envSettingsFor(ctx, svc.Name)
 		if !ok {
-			return nil, nil, fmt.Errorf("env settings of %q are not readable", svc.Name)
+			return nil, fmt.Errorf("env settings of %q are not readable", svc.Name)
 		}
-		overrides[svc.Name] = settings.SensitiveOverrides
 		_, meta := envredact.Map(svc.Env, settings.SensitiveOverrides)
 		for k, m := range meta {
 			masked[k] = masked[k] || m.Sensitive
 		}
 	}
-	return masked, overrides, nil
+	return masked, nil
 }
 
 // composeBuildVars are the variables an uploaded file's build: blocks may read. A build arg ends up in
@@ -223,7 +265,7 @@ func (rt *Router) composeBuildVars(r *http.Request, app string, members []store.
 		return nil, nil, fmt.Errorf("secret read check: %w", err)
 	}
 	if denied != nil {
-		if withheld, _, err = rt.maskedAppEnv(r.Context(), members); err != nil {
+		if withheld, err = rt.maskedAppEnv(r.Context(), members); err != nil {
 			return nil, nil, err
 		}
 		maps.DeleteFunc(withheld, func(k string, hidden bool) bool { _, sent := supplied[k]; return !hidden || sent })
@@ -234,7 +276,7 @@ func (rt *Router) composeBuildVars(r *http.Request, app string, members []store.
 }
 
 // wholeVarRe matches a line that is one variable and nothing else, so its value is the variable's.
-var wholeVarRe = lazyre.New(`^\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?[-?][^${}]*)?\}$`)
+var wholeVarRe = lazyre.New(`^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?::?[-?][^${}]*)?\}|([A-Za-z_][A-Za-z0-9_]*))$`)
 
 type composeKeep int
 
@@ -259,22 +301,6 @@ func (u composeReuse) keep(file *compose.File, prev store.DesiredService, envKey
 		return composeKeepValue
 	}
 	return composeKeepNothing
-}
-
-// check records every stored value text would copy into a field that does not hold it yet. The last
-// revision using the variable in the same field counts only when reads mask that field.
-func (u *composeReuse) check(file *compose.File, svcKey, field, text, baseText, held string, masked bool) {
-	before := compose.VarRefs(baseText)
-	for _, name := range compose.VarRefs(text) {
-		value, set := file.InterpVars[name]
-		if !set || value == "" || u.supplied[name] || strings.Contains(held, value) || masked && slices.Contains(before, name) {
-			continue
-		}
-		if _, saved := u.saved[name]; !saved && !u.masked[name] {
-			continue
-		}
-		u.missing = append(u.missing, compose.MissingVar{Name: name, Message: "used in " + svcKey + "." + field})
-	}
 }
 
 // storedAsSecretRef reports whether svc gets name from a secret, a vault or a database, not plain env.
@@ -309,25 +335,25 @@ func carryKeptRefs(app string, services, previous []store.DesiredService, kept m
 	return secretNames
 }
 
-// latestComposeFile is the parsed newest revision, nil when there is none to compare with.
-func (rt *Router) latestComposeFile(ctx context.Context, app string) (*compose.File, error) {
+// latestComposeFile is the parsed newest revision and its number, nil when there is none to compare with.
+func (rt *Router) latestComposeFile(ctx context.Context, app string) (*compose.File, int, error) {
 	revs := rt.composeRevisionStore()
 	if revs == nil {
-		return nil, nil
+		return nil, 0, nil
 	}
 	rev, err := revs.GetComposeRevision(ctx, app, 0)
 	if errors.Is(err, store.ErrComposeRevisionNotFound) {
-		return nil, nil
+		return nil, 0, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("load compose revision: %w", err)
+		return nil, 0, fmt.Errorf("load compose revision: %w", err)
 	}
 	file, err := compose.Parse([]byte(rev.Compose))
 	if err != nil {
 		// Written by an older version; with no base every reuse counts as a new place.
-		return nil, nil
+		return nil, 0, nil
 	}
-	return file, nil
+	return file, rev.Revision, nil
 }
 
 // forgetComposeVariables removes what filled svc's env names from every saved revision, so an edit or a

@@ -109,6 +109,9 @@ type fakePITRRuntime struct {
 }
 
 func (f *fakePITRRuntime) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
+	if strings.HasSuffix(name, ".prev") {
+		return nil, nil
+	}
 	f.inspectCalls++
 	if f.inspectErr != nil {
 		return nil, f.inspectErr

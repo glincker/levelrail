@@ -7,6 +7,7 @@ import (
 	"maps"
 	"net/netip"
 	"slices"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -339,7 +340,12 @@ func planService(f *File, key string, chosen map[portRef]PortChoice, opts Choice
 		if svc.Node != "" {
 			return plan, "", fmt.Errorf("%w: ports cannot be kept on a service pinned to another node", ErrInvalidPortChoice)
 		}
-		replicas, err := replicasForService(svc, f.InterpVars)
+		counted := svc
+		// A variable scale: is filled and checked later; counting it here would answer questions about it.
+		if strings.Contains(string(counted.Scale), "$") {
+			counted.Scale = ""
+		}
+		replicas, err := replicasForService(counted, f.InterpVars)
 		if err != nil {
 			return plan, "", err
 		}

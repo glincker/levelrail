@@ -79,6 +79,7 @@ type File struct {
 	PromptedSealed func(serviceKey, key string) bool
 	// InterpWarnings collects names-only notes about unset variables.
 	InterpWarnings []string
+	filled         map[FieldRef]Filled
 }
 
 // Service is one entry under services:.
@@ -124,6 +125,9 @@ type Service struct {
 	Deploy *Deploy
 	// Scale is scale:, the short form of deploy.replicas.
 	Scale yamlScalarString
+	// scaleWritten and restartWritten are the text before variables filled the value: set means
+	// never expand it again, and messages quote this, never the value.
+	scaleWritten, restartWritten string
 	// Secrets/Configs are this service's own secrets:/configs: references
 	// (short string form or long {source, target,...} map form, either
 	// decodes fine into []any since only their presence matters here),

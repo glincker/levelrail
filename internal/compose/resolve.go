@@ -57,7 +57,7 @@ func resolveMagicVars(
 			newCommand := make(Command, len(svc.Command))
 			for i, entry := range svc.Command {
 				location := fmt.Sprintf("command[%d]", i)
-				entry, ierr := resolveArgv(f, svcKey, location, entry, interpolate)
+				entry, ierr := resolveArgv(f, FieldRef{Service: svcKey, Field: FieldCommand}, location, entry, interpolate)
 				if ierr != nil {
 					return nil, nil, ierr
 				}
@@ -76,7 +76,7 @@ func resolveMagicVars(
 			newEntry := make(Command, len(svc.Entrypoint))
 			for i, entry := range svc.Entrypoint {
 				location := fmt.Sprintf("entrypoint[%d]", i)
-				entry, ierr := resolveArgv(f, svcKey, location, entry, interpolate)
+				entry, ierr := resolveArgv(f, FieldRef{Service: svcKey, Field: FieldEntrypoint}, location, entry, interpolate)
 				if ierr != nil {
 					return nil, nil, ierr
 				}
@@ -104,11 +104,11 @@ func resolveMagicVars(
 		for _, field := range []struct {
 			key string
 			val *string
-		}{{"user", &svc.User}, {"working_dir", &svc.WorkingDir}} {
+		}{{FieldUser, &svc.User}, {FieldWorkingDir, &svc.WorkingDir}} {
 			if *field.val == "" {
 				continue
 			}
-			resolved, ferr := resolveScalarField(f, svcKey, field.key, *field.val, interpolate)
+			resolved, ferr := resolveScalarField(f, FieldRef{Service: svcKey, Field: field.key}, field.key, *field.val, interpolate)
 			if ferr != nil {
 				return nil, nil, ferr
 			}
@@ -148,11 +148,9 @@ func resolveMagicVars(
 			}
 			if interpolate {
 				var ierr error
-				value, ierr = interpolateValue(value, f.InterpVars, func(w string) {
-					f.InterpWarnings = append(f.InterpWarnings, fmt.Sprintf("service %q: env %q: %s", svcKey, envKey, w))
-				})
+				value, ierr = f.fill(FieldRef{Service: svcKey, Field: FieldEnv, Key: envKey}, fmt.Sprintf("env %q", envKey), value)
 				if ierr != nil {
-					return nil, nil, fmt.Errorf("service %q: env %q: %w", svcKey, envKey, ierr)
+					return nil, nil, ierr
 				}
 			}
 			vars := FindMagicVars(value)
@@ -262,11 +260,11 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 	return domain, true
 }
 
-// resolveServiceScalars interpolates image, labels and restart in place.
+// resolveServiceScalars interpolates image, labels, restart and scale in place.
 func resolveServiceScalars(f *File, svcKey string, svc *Service, interpolate bool) (bool, error) {
 	changed := false
 	if svc.Image != "" {
-		image, err := resolveScalarField(f, svcKey, "image", svc.Image, interpolate)
+		image, err := resolveScalarField(f, FieldRef{Service: svcKey, Field: FieldImage}, FieldImage, svc.Image, interpolate)
 		if err != nil {
 			return false, err
 		}
@@ -278,7 +276,7 @@ func resolveServiceScalars(f *File, svcKey string, svc *Service, interpolate boo
 	if len(svc.Labels) > 0 {
 		labels := make(map[string]string, len(svc.Labels))
 		for _, k := range slices.Sorted(maps.Keys(svc.Labels)) {
-			v, err := resolveScalarField(f, svcKey, "labels."+k, svc.Labels[k], interpolate)
+			v, err := resolveScalarField(f, FieldRef{Service: svcKey, Field: FieldLabels, Key: k}, "labels."+k, svc.Labels[k], interpolate)
 			if err != nil {
 				return false, err
 			}
@@ -287,29 +285,29 @@ func resolveServiceScalars(f *File, svcKey string, svc *Service, interpolate boo
 		svc.Labels, changed = labels, true
 	}
 	if svc.Restart != "" {
-		restart, err := resolveScalarField(f, svcKey, "restart", svc.Restart, interpolate)
+		restart, err := resolveScalarField(f, FieldRef{Service: svcKey, Field: FieldRestart}, FieldRestart, svc.Restart, interpolate)
 		if err != nil {
 			return false, err
 		}
-		svc.Restart, changed = restart, true
+		svc.restartWritten, svc.Restart, changed = svc.Restart, restart, true
+	}
+	if svc.Scale != "" {
+		scale, err := resolveScalarField(f, FieldRef{Service: svcKey, Field: FieldScale}, FieldScale, string(svc.Scale), interpolate)
+		if err != nil {
+			return false, err
+		}
+		svc.scaleWritten, svc.Scale, changed = string(svc.Scale), yamlScalarString(scale), true
 	}
 	return changed, nil
 }
 
 // resolveArgv interpolates one argv entry and leaves "$$" as the sentinel, so
 // the magic-var pass never reads an escaped dollar as the start of a token.
-func resolveArgv(f *File, svcKey, location, entry string, interpolate bool) (string, error) {
-	entry = strings.ReplaceAll(entry, "\x00", "")
+func resolveArgv(f *File, ref FieldRef, location, entry string, interpolate bool) (string, error) {
 	if !interpolate {
-		return strings.ReplaceAll(entry, "$$", dollarSentinel), nil
+		return strings.ReplaceAll(strings.ReplaceAll(entry, "\x00", ""), "$$", dollarSentinel), nil
 	}
-	v, err := interpolateValue(entry, f.InterpVars, func(w string) {
-		f.InterpWarnings = append(f.InterpWarnings, fmt.Sprintf("service %q: %s: %s", svcKey, location, w))
-	})
-	if err != nil {
-		return "", fmt.Errorf("service %q: %s: %w", svcKey, location, err)
-	}
-	return v, nil
+	return f.fill(ref, location, entry)
 }
 
 // resolveCommandEntry resolves every magic var in one Command entry the
@@ -407,13 +405,12 @@ func resolveGenerated(cache map[string]string, v MagicVar, generate func(kind, k
 
 // resolveScalarField expands ${VAR} and ${VAR:-default} in a single-value key
 // such as user:; an unset variable without a default is left for validation.
-func resolveScalarField(f *File, svcKey, key, value string, interpolate bool) (string, error) {
+func resolveScalarField(f *File, ref FieldRef, location, value string, interpolate bool) (string, error) {
+	svcKey := ref.Service
 	if interpolate {
-		v, err := interpolateValue(value, f.InterpVars, func(w string) {
-			f.InterpWarnings = append(f.InterpWarnings, fmt.Sprintf("service %q: %s: %s", svcKey, key, w))
-		})
+		v, err := f.fill(ref, location, value)
 		if err != nil {
-			return "", fmt.Errorf("service %q: %s: %w", svcKey, key, err)
+			return "", err
 		}
 		value = v
 	}

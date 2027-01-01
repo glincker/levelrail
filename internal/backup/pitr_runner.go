@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -390,11 +391,11 @@ var pgCommitMarkerCmd = []string{"sh", "-c", `exec psql --no-password -U "$POSTG
 func (r *PITRRunner) waitContainerGone(ctx context.Context, containerName string) error {
 	deadline := time.Now().Add(r.teardownTimeout())
 	for {
-		state, err := r.Runtime.InspectByName(ctx, containerName)
+		gone, err := ContainerGone(ctx, r.Runtime, containerName)
 		if err != nil {
-			return fmt.Errorf("inspect %q while waiting for teardown: %w", containerName, err)
+			return fmt.Errorf("waiting for teardown: %w", err)
 		}
-		if state == nil {
+		if gone {
 			return nil
 		}
 		if !time.Now().Before(deadline) {
@@ -406,6 +407,22 @@ func (r *PITRRunner) waitContainerGone(ctx context.Context, containerName string
 		case <-time.After(r.pollInterval()):
 		}
 	}
+}
+
+// ContainerGone also looks for the container under the name it holds during a replace. That name
+// is checked twice, since a rename between two looks would hide it.
+func ContainerGone(ctx context.Context, rt docker.Runtime, name string) (bool, error) {
+	parked := database.ParkedContainerName(name)
+	for _, n := range []string{parked, name, parked} {
+		state, err := rt.InspectByName(ctx, n)
+		if err != nil {
+			return false, fmt.Errorf("inspect %q: %w", n, err)
+		}
+		if state != nil {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // WALFetching is the WALFetcher surface PITRRunner needs.

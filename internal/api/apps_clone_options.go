@@ -156,8 +156,9 @@ func (rt *Router) copyFileSecrets(ctx context.Context, from, to string, files []
 
 // unclonedEnvironmentFields adds what this caller may not carry over to the fixed list.
 func (rt *Router) unclonedEnvironmentFields(r *http.Request, sources []store.DesiredService) ([]string, error) {
-	var noFiles, noDatabases bool
+	var noFiles, noDatabases, fixedNetworks bool
 	for _, svc := range sources {
+		fixedNetworks = fixedNetworks || hasFixedNetworks(svc)
 		w, err := rt.allowedCloneWiring(r, svc)
 		if err != nil {
 			return nil, err
@@ -171,6 +172,9 @@ func (rt *Router) unclonedEnvironmentFields(r *http.Request, sources []store.Des
 	}
 	if noFiles {
 		out = append(out, "files")
+	}
+	if fixedNetworks {
+		out = append(out, "network_addresses")
 	}
 	return out, nil
 }
@@ -265,6 +269,13 @@ func (rt *Router) rollbackCloneGuarded(reqCtx context.Context, name string, guar
 	}
 }
 
+// hasFixedNetworks reports addresses cloneRuntime drops.
+func hasFixedNetworks(svc store.DesiredService) bool {
+	return svc.Runtime != nil && slices.ContainsFunc(svc.Runtime.Networks, func(n spec.ServiceNetwork) bool {
+		return n.Subnet != "" || n.Gateway != "" || n.IPv4Address != ""
+	})
+}
+
 type clonePreviewResource struct {
 	Source      string   `json:"source"`
 	WillCopy    []string `json:"will_copy"`
@@ -324,6 +335,9 @@ func (rt *Router) handleClonePreview(w http.ResponseWriter, r *http.Request) {
 		} else {
 			res.WillNotCopy = append(res.WillNotCopy, "database connections (needs read:sensitive on the source app and write on the database)")
 		}
+	}
+	if hasFixedNetworks(*source) {
+		res.WillNotCopy = append(res.WillNotCopy, "fixed network subnets and addresses (the source holds them, set new ones on the copy)")
 	}
 	if len(source.DependsOn) > 0 {
 		res.WillNotCopy = append(res.WillNotCopy, "depends_on (the other services stay with the source stack)")

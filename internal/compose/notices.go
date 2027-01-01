@@ -47,12 +47,15 @@ func (f *File) Notices() []Notice {
 	var notices []Notice
 	for _, name := range sortedServiceNames(f) {
 		svc := f.Services[name]
-		// Notices can run before ResolveMagicVars, so restart is expanded here too.
-		restart, err := interpolateValue(svc.Restart, f.InterpVars, func(string) {})
-		if err != nil {
-			restart = svc.Restart
+		// Notices can run before ResolveMagicVars, so restart is expanded here when that has not.
+		restart, written := svc.Restart, svc.restartWritten
+		if written == "" {
+			written = restart
+			if expanded, err := interpolateValue(restart, f.InterpVars, func(string) {}); err == nil {
+				restart = unescapeDollar(expanded)
+			}
 		}
-		if n, ok := restartNotice(name, unescapeDollar(restart)); ok {
+		if n, ok := restartNotice(name, restart, written); ok {
 			notices = append(notices, n)
 		}
 		if n, ok := droppedPortsNotice(name, svc); ok {
@@ -141,16 +144,16 @@ func droppedPortsNotice(service string, svc Service) (Notice, bool) {
 
 // restartNotice explains what an explicit restart: value does here. always and
 // unless-stopped match the platform's own keep-running default, so they need none.
-func restartNotice(service, raw string) (Notice, bool) {
-	policy, err := spec.ParseRestartPolicy(raw)
+func restartNotice(service, value, written string) (Notice, bool) {
+	policy, err := spec.ParseRestartPolicy(value)
 	switch {
 	case err != nil:
-		return Notice{Level: NoticeLevelWarning, Message: fmt.Sprintf("service %q: restart: %q is not a recognized policy and is ignored; the service is kept running like restart: always", service, raw)}, true
+		return Notice{Level: NoticeLevelWarning, Message: fmt.Sprintf("service %q: restart: %q is not a recognized policy and is ignored; the service is kept running like restart: always", service, written)}, true
 	case policy == "" || policy == store.RestartPolicyAlways || policy == store.RestartPolicyUnlessStopped:
 		return Notice{}, false
 	case strings.HasPrefix(policy, store.RestartPolicyOnFailure+":"):
-		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff (N is accepted and ignored, there is no retry cap)", service, raw)}, true
+		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff (N is accepted and ignored, there is no retry cap)", service, written)}, true
 	default:
-		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff", service, raw)}, true
+		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff", service, written)}, true
 	}
 }

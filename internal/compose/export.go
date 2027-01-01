@@ -86,10 +86,10 @@ func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[s
 		body["entrypoint"] = escapeEntries(d.Entrypoint)
 	}
 	if d.User != "" {
-		body["user"] = d.User
+		body["user"] = escapeValue(d.User)
 	}
 	if d.WorkingDir != "" {
-		body["working_dir"] = d.WorkingDir
+		body["working_dir"] = escapeValue(d.WorkingDir)
 	}
 	for k, v := range d.Runtime.ComposeKeys() {
 		body[k] = v
@@ -120,7 +120,7 @@ func exportEnv(d store.DesiredService) map[string]string {
 	}
 	out := make(map[string]string, n)
 	for k, v := range d.Env {
-		out[k] = v
+		out[k] = escapeValue(v)
 	}
 	for _, ref := range d.SecretEnv {
 		out[ref.Name] = secretPlaceholder(ref.Name)
@@ -209,6 +209,11 @@ func escapeValues(in map[string]string) map[string]string {
 		out[k] = strings.ReplaceAll(v, "$", "$$")
 	}
 	return out
+}
+
+// escapeValue is escapeEntries for a single scalar.
+func escapeValue(v string) string {
+	return escapeEntries([]string{v})[0]
 }
 
 // escapeEntries re-applies Compose's "$$" escape so an exported argv resolves

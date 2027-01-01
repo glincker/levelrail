@@ -48,13 +48,15 @@ type rawService struct {
 	PullPolicy  string            `yaml:"pull_policy"`
 	Deploy      *Deploy           `yaml:"deploy"`
 	Scale       yamlScalarString  `yaml:"scale"`
-	Secrets     []any             `yaml:"secrets"`
-	Configs     []any             `yaml:"configs"`
-	Files       []spec.File       `yaml:"-"`
-	Profiles    []string          `yaml:"profiles"`
-	MemLimit    yamlScalarString  `yaml:"mem_limit"`
-	CPUs        yamlScalarString  `yaml:"cpus"`
-	ShmSize     yamlScalarString  `yaml:"shm_size"`
+	// Set by resolving, never parsed. They mirror Service, which this converts to.
+	scaleWritten, restartWritten string
+	Secrets                      []any            `yaml:"secrets"`
+	Configs                      []any            `yaml:"configs"`
+	Files                        []spec.File      `yaml:"-"`
+	Profiles                     []string         `yaml:"profiles"`
+	MemLimit                     yamlScalarString `yaml:"mem_limit"`
+	CPUs                         yamlScalarString `yaml:"cpus"`
+	ShmSize                      yamlScalarString `yaml:"shm_size"`
 	// Allowlisted runtime tuning keys, mapped by runtimeFromService.
 	Tmpfs           stringList             `yaml:"tmpfs"`
 	Ulimits         map[string]spec.Ulimit `yaml:"ulimits"`

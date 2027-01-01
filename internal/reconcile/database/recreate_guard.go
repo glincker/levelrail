@@ -99,6 +99,10 @@ func replaceFailure(dbName string, err error) (reconcile.Result, error) {
 		res.RequeueAfter = loop.wait
 		return res, nil
 	}
+	var held *heldReplaceError
+	if errors.As(err, &held) {
+		return notReady("ReplaceFailed", held), nil
+	}
 	var missing *dataVolumeMissingError
 	if errors.As(err, &missing) {
 		return notReady(reasonDataVolumeMissing, err), fmt.Errorf("database/%s: %w", dbName, err)
