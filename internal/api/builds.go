@@ -102,6 +102,8 @@ type triggerBuildBuildInput struct {
 // every call, rather than a one-time stored setting a later call could
 // omit.
 type triggerBuildRequest struct {
+	// Message says why, kept as the deploy's note.
+	Message string `json:"message,omitempty"`
 	// RepoURL is the git remote to clone, e.g.
 	// "https://github.com/org/app.git". Required for every build.type
 	// except image, which clones nothing (build.image is already a real,
@@ -148,6 +150,8 @@ type triggerBuildRequest struct {
 // GET .../deploys/{id}/logs for progress and outcome.
 type triggerBuildResponse struct {
 	ID string `json:"id,omitempty"`
+	// Warning says the deploy message was not kept.
+	Warning string `json:"warning,omitempty"`
 	// Status is "queued" when the build waits behind another deploy, with
 	// QueuePosition and WaitReason saying why; empty when it started at once.
 	Status        string `json:"status,omitempty"`
@@ -399,6 +403,10 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r = r.WithContext(withRerunOf(r.Context(), req.RerunOf))
+	r, ok := rt.withDeployMessage(w, r, req.Message)
+	if !ok {
+		return
+	}
 	freezeNote, ok := rt.freezeGate(w, r, name, req.freezeOverride)
 	if !ok {
 		return
@@ -600,6 +608,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 			rt.auditInlineSource(r, name, inline)
 			rt.auditPagesURLDeploy(r, name, stagedURL)
 			resp.GitSourceNote, resp.Webhook = gitNote, gitHook
+			resp.Warning = rt.recordDeployMessage(r.Context(), name, resp.ID)
 			contractDone()
 			writeJSON(w, http.StatusAccepted, resp)
 			return
@@ -620,7 +629,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	rt.auditInlineSource(r, name, inline)
 	rt.auditPagesURLDeploy(r, name, stagedURL)
 	contractDone()
-	writeJSON(w, http.StatusAccepted, triggerBuildResponse{ID: run.id, GitSourceNote: gitNote, Webhook: gitHook})
+	writeJSON(w, http.StatusAccepted, triggerBuildResponse{ID: run.id, GitSourceNote: gitNote, Webhook: gitHook, Warning: rt.recordDeployMessage(r.Context(), name, run.id)})
 }
 
 // specServiceFromDesired reconstructs the parts of a spec.Service that

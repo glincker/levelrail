@@ -46,6 +46,7 @@ type waitForDeployOutput struct {
 	PollAgain bool                            `json:"poll_again" jsonschema:"true when the deploy is still running: call again with the same deploy_id"`
 	DeployID  string                          `json:"deploy_id"`
 	App       string                          `json:"app"`
+	WebURL    string                          `json:"web_url,omitempty" jsonschema:"dashboard page"`
 	Failure   *apiclient.DeployFailure        `json:"failure,omitempty"`
 	Diagnosis *compactDiagnosis               `json:"diagnosis,omitempty"`
 	Deploy    apiclient.DeployAttemptResource `json:"deploy"`
@@ -72,7 +73,7 @@ func waitDeploy(ctx context.Context, client *apiclient.Client, name, deployID st
 		}
 		// WaitForDeploy gives up when its very first read fails, so retry that here.
 		if time.Until(deadline) <= interval {
-			return waitForDeployOutput{Status: deployStillRunning, PollAgain: true, DeployID: deployID, App: name}, nil
+			return waitForDeployOutput{Status: deployStillRunning, PollAgain: true, DeployID: deployID, App: name, WebURL: apiclient.AppWebURL(client.PublicURL(ctx), name)}, nil
 		}
 		select {
 		case <-ctx.Done():
@@ -87,6 +88,7 @@ func waitDeploy(ctx context.Context, client *apiclient.Client, name, deployID st
 	out := waitForDeployOutput{
 		Status: status, PollAgain: !res.Done, DeployID: res.Deploy.ID, App: res.Deploy.ServiceName,
 		Failure: res.Deploy.Failure, Deploy: res.Deploy,
+		WebURL: apiclient.DeployWebURL(client.PublicURL(ctx), res.Deploy.ID),
 	}
 	if status == deployOutcomeFailed {
 		out.Diagnosis = buildDiagnosis(ctx, client, name, res.Deploy.ID, res.Deploy.Failure)

@@ -78,7 +78,7 @@ func publicURLOf(prog, apiURLFlag, profileFlag string, lookupEnv func(string) (s
 	profile := resolveProfile(profileFlag, lookupEnv)
 	token := resolveToken("", lookupEnv, prog, profile)
 	if token == "" {
-		return strings.TrimRight(resolveAPIURL(apiURLFlag, lookupEnv, prog, profile), "/")
+		return NewClient(resolveAPIURL(apiURLFlag, lookupEnv, prog, profile), "").PublicURL(context.Background())
 	}
 	return apiClientFromFlags(prog, apiURLFlag, token, profileFlag, lookupEnv).PublicURL(context.Background())
 }

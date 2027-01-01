@@ -8,6 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -75,11 +76,13 @@ export function GitDeployPanel({
   const { t } = useTranslation('smartDeploy')
   const [branch, setBranch] = useState('')
   const [ack, setAck] = useState(false)
+  const [message, setMessage] = useState('')
   const query = useGitSourceCommits(app.name, branch, true)
   const protectedEnv = useProtectedEnvironment(app)
   const actions = useDeployActions({
     appName: app.name,
     source,
+    message,
     onDone: onClose,
   })
   const activeBranch = branch || source.branch
@@ -138,6 +141,18 @@ export function GitDeployPanel({
           {t('git.branchOther', { branch: source.branch })}
         </p>
       ) : null}
+
+      <label className="block space-y-1">
+        <span className="block text-xs font-medium text-muted-foreground">
+          {t('git.message')}
+        </span>
+        <Input
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value)
+          }}
+        />
+      </label>
 
       {query.isError ? (
         <Alert variant="destructive">

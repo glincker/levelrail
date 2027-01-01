@@ -1848,6 +1848,9 @@
         "image": {
           "type": "string"
         },
+        "message": {
+          "type": "string"
+        },
         "override_freeze": {
           "type": "boolean"
         },

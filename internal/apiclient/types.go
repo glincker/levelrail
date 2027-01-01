@@ -476,6 +476,8 @@ type SetLogDrainRequest struct {
 // rejects an empty one with 400), so every caller of TriggerBuild must
 // resolve a real ref before sending this, never leave it blank.
 type BuildTriggerRequest struct {
+	// Message says why, kept as the deploy's note.
+	Message   string                   `json:"message,omitempty"`
 	RepoURL   string                   `json:"repo_url"`
 	Ref       string                   `json:"ref"`
 	ImageRepo string                   `json:"image_repo,omitempty"`
@@ -530,6 +532,8 @@ type BuildTriggerRequestBuild struct {
 // a git-push-triggered deploy produces.
 type BuildTriggerResponse struct {
 	ID string `json:"id,omitempty"`
+	// Warning says the deploy message was not kept.
+	Warning string `json:"warning,omitempty"`
 	// Status is "queued" when the build waits behind another deploy.
 	Status        string `json:"status,omitempty"`
 	QueuePosition int    `json:"queue_position,omitempty"`
@@ -558,6 +562,8 @@ type BuildWebhookOutcome struct {
 // DeployTriggerRequest mirrors internal/api's deployTriggerRequest
 // (internal/api/deploys.go).
 type DeployTriggerRequest struct {
+	// Message says why, kept as the deploy's note.
+	Message string `json:"message,omitempty"`
 	Image   string `json:"image"`
 	Confirm bool   `json:"confirm,omitempty"`
 	// Pull re-resolves the tag and fails if the registry is unreachable.
@@ -593,6 +599,8 @@ type DeployTriggerResult struct {
 	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
 	// DeployID is the attempt this trigger created; empty from older servers.
 	DeployID string `json:"deploy_id,omitempty"`
+	// Warning is the server's note on an accepted deploy, such as a message it could not keep.
+	Warning string `json:"warning,omitempty"`
 	// Serving is "live" or "pending" for a Pages rollback; empty for other deploys.
 	Serving string `json:"serving,omitempty"`
 }

@@ -108,11 +108,11 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 		Name:        "deploy_app",
 		Description: "Deploy a new image tag. Async; wait=true returns outcome and diagnosis. Protected environments need confirm and another human's approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployAppWaitInput) (*mcp.CallToolResult, deployAppOutput, error) {
-		result, err := client.DeployApp(ctx, in.Name, in.Image, in.Confirm)
+		result, err := client.DeployAppWith(ctx, in.Name, apiclient.DeployTriggerRequest{Image: in.Image, Confirm: in.Confirm, Message: in.Message})
 		if err != nil {
 			return nil, deployAppOutput{}, fmt.Errorf("deploy app %q to image %q: %w", in.Name, in.Image, err)
 		}
-		out := deployAppOutput{DeployTriggerResult: result}
+		out := deployAppOutput{DeployTriggerResult: result, WebURL: deployWebURL(ctx, client, in.Name, result.DeployID)}
 		if in.Wait && result.PendingApproval == nil {
 			target := result.DeployID
 			if target == "" {
@@ -392,14 +392,25 @@ type deployAppInput struct {
 
 type deployAppWaitInput struct {
 	deployAppInput
-	Wait           bool `json:"wait,omitempty" jsonschema:"block for the outcome"`
-	MaxWaitSeconds int  `json:"max_wait_seconds,omitempty" jsonschema:"wait cap in seconds"`
+	Message        string `json:"message,omitempty" jsonschema:"say why in one line"`
+	Wait           bool   `json:"wait,omitempty" jsonschema:"block for the outcome"`
+	MaxWaitSeconds int    `json:"max_wait_seconds,omitempty" jsonschema:"wait cap in seconds"`
 }
 
 type deployAppOutput struct {
 	apiclient.DeployTriggerResult
 	Wait     *waitForDeployOutput `json:"wait,omitempty" jsonschema:"set when wait=true"`
 	WaitNote string               `json:"wait_note,omitempty"`
+	WebURL   string               `json:"web_url,omitempty" jsonschema:"dashboard page"`
+}
+
+// deployWebURL links the deploy, or the app when the server named none.
+func deployWebURL(ctx context.Context, client *apiclient.Client, app, deployID string) string {
+	base := client.PublicURL(ctx)
+	if link := apiclient.DeployWebURL(base, deployID); link != "" {
+		return link
+	}
+	return apiclient.AppWebURL(base, app)
 }
 
 type rollbackToDeployInput struct {

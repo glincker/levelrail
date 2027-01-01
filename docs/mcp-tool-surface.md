@@ -20,7 +20,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | canary | 4 | 368 |
 | dashboards | 2 | 108 |
 | databases | 28 | 1855 |
-| deploys | 59 | 5601 |
+| deploys | 59 | 5617 |
 | diagnostics | 6 | 480 |
 | domains | 24 | 1896 |
 | environments | 3 | 306 |
@@ -56,13 +56,13 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | teams | 2 | 75 |
 | templates | 2 | 129 |
 | webhooks | 4 | 226 |
-| **total** | **422** | **34120** |
+| **total** | **422** | **34136** |
 
 ## Default session (progressive disclosure)
 
 `levelrail-mcp` lists only a small core plus `list_toolsets`, `enable_toolset` and `disable_toolset`. Enabling a toolset adds its tools for the rest of the session and sends `tools/list_changed`; the table above is what each toolset costs. `--all` (or `APP_MCP_ALL=1`), `--toolsets` and `--tool-profile` keep the static listing for clients without `list_changed` support. The mode and the token's abilities bound every call either way.
 
-21 tools, 1744 estimated tokens (ratchet 3184, ceiling per toolset 7857).
+21 tools, 1760 estimated tokens (ratchet 3184, ceiling per toolset 7857).
 
 - `cancel_deploy`
 - `deploy_app`
@@ -90,7 +90,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 
 Select with `--tool-profile agent-core` or `APP_MCP_TOOL_PROFILE=agent-core`. It is an allowlist independent of the read-only, standard and full modes; the API token's abilities still apply.
 
-15 tools, 1421 estimated tokens (cap 4000).
+15 tools, 1437 estimated tokens (cap 4000).
 
 - `cancel_deploy`
 - `deploy_app`

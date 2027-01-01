@@ -115,6 +115,7 @@ func (rt *Router) saveComposeAttempt(ctx context.Context, name, commit, source s
 		rt.logger.Error("api: compose git source: save attempt failed", slog.String("error", err.Error()), slog.String("name", name))
 		return "", false
 	}
+	rt.recordDeployMessage(ctx, name, id)
 	return id, true
 }
 

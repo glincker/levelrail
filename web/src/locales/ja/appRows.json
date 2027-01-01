@@ -178,6 +178,7 @@
     "choose": "{{name}} のアイコンを選択",
     "label": "アプリのアイコン"
   },
+  "deployWarning": "デプロイの警告",
   "imageUnverified": "イメージを確認できません",
   "statusChips": {
     "filter": "ステータスで絞り込み",

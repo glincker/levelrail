@@ -82,6 +82,8 @@ export interface TriggerDeployInput {
   rerunOf?: string
   /** Let the deploy wait when the app's server is offline instead of refusing it. */
   queueWhileOffline?: boolean
+  /** Says why, kept as the deploy's note. */
+  message?: string
 }
 
 // TriggerDeployResult mirrors internal/api's deployTriggerResult
@@ -150,6 +152,7 @@ export async function triggerDeploy(
             }
           : {}),
         ...(input.rerunOf ? { rerun_of: input.rerunOf } : {}),
+        ...(input.message ? { message: input.message } : {}),
         ...(input.queueWhileOffline ? { queue_while_offline: true } : {}),
       },
       fallbackMessage: 'trigger deploy failed',
@@ -194,10 +197,13 @@ export function useTriggerDeploy(appName: string) {
   const { t } = useTranslation('appRows')
   return useMutation({
     mutationFn: (input: TriggerDeployInput) => triggerDeploy(appName, input),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
       applyTriggerDeployResult(queryClient, appName, result)
       for (const [key, description] of deployWarnings(result)) {
-        toast.add({ title: t(key), description, type: 'warning' })
+        // With a message sent, `warning` may be about the message, not the image.
+        const title =
+          key === 'imageUnverified' && input.message ? 'deployWarning' : key
+        toast.add({ title: t(title), description, type: 'warning' })
       }
     },
   })

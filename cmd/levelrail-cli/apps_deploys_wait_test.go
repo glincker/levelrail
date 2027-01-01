@@ -56,6 +56,9 @@ func TestRun_AppsDeploysWait(t *testing.T) {
 			if !strings.Contains(stdout.String(), tc.wantOut) {
 				t.Errorf("stdout %q missing %q", stdout.String(), tc.wantOut)
 			}
+			if want := "dashboard: " + srv.URL + "/deployments?d=dep_9"; !strings.Contains(stdout.String(), want) {
+				t.Errorf("stdout %q missing %q", stdout.String(), want)
+			}
 			// The fix lookup and the freeze check are app level; every other follow-up reads dep_9.
 			for _, p := range paths[min(1, len(paths)):] {
 				if !strings.HasSuffix(p, "/diagnose") && !strings.HasSuffix(p, "/deploy-freeze") && p != "/api/v1/apps/web" && !strings.HasPrefix(p, "/api/v1/apps/web/deploys/dep_9") {
@@ -230,5 +233,28 @@ func TestPrintDeploysWaitHuman_URLAndSmoke(t *testing.T) {
 				t.Errorf("%s: missing %q:\n%s", state, w, out.String())
 			}
 		}
+	}
+}
+
+func TestRun_AppsDeploysWait_MessageAndDashboardLink(t *testing.T) {
+	var sent apiclient.DeployTriggerRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodPost {
+			_ = json.NewDecoder(r.Body).Decode(&sent)
+			_, _ = w.Write([]byte(`{"name":"web","image":"img:2","deploy_id":"dep_9"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"name":"web","image":"img:1"}`))
+	}))
+	t.Cleanup(srv.Close)
+
+	var out, errb bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "deploy", "web", "--image", "img:2", "--message", "fix checkout", "--json", "--api-url", srv.URL}, &out, &errb, envMap())
+	if got != exitOK || sent.Message != "fix checkout" {
+		t.Fatalf("exit = %d, sent message %q (stderr %q)", got, sent.Message, errb.String())
+	}
+	if want := `/deployments?d=dep_9"`; !strings.Contains(out.String(), `"web_url"`) || !strings.Contains(out.String(), want) {
+		t.Errorf("stdout %q missing web_url ending %s", out.String(), want)
 	}
 }

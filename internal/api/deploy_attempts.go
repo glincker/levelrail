@@ -167,6 +167,7 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 		// A queued row has no order until it starts; a retry of this attempt needs it.
 		rt.recordAttemptSequence(ctx, id, seq)
 	}
+	rt.recordDeployMessage(ctx, req.ServiceName, id)
 	if note := freezeOverrideNoteFrom(ctx); note != "" && rt.deploySafety != nil {
 		if err := rt.deploySafety.SetDeployAttemptReason(ctx, id, note); err != nil {
 			rt.logger.Error("api: trigger build: record freeze override failed", slog.String("attempt_id", id), slog.String("error", err.Error()))

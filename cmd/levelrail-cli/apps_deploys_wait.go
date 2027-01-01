@@ -25,6 +25,8 @@ type deploysWaitResult struct {
 	CrashLoop string `json:"crash_loop,omitempty"`
 	// URL is the app's public address, set for a healthy deploy.
 	URL string `json:"url,omitempty"`
+	// WebURL is the deploy's dashboard page.
+	WebURL string `json:"web_url,omitempty"`
 	// Smoke is the deploy's smoke result, absent when the app has no checks.
 	Smoke *apiclient.DeploySmokeResource `json:"smoke,omitempty"`
 }
@@ -106,6 +108,9 @@ func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr i
 		frozenReason = activeFreezeReason(client, name)
 	}
 	out := deploysWaitResult{App: name, DeployID: res.Deploy.ID, Status: res.Deploy.Outcome, Failure: res.Deploy.Failure, Deploy: res.Deploy}
+	if out.DeployID != "" {
+		out.WebURL = deployLink(client, name, out.DeployID)
+	}
 	if !res.Done {
 		out.Status = "timeout"
 	}
@@ -272,6 +277,7 @@ func activeFreezeReason(client *Client, name string) string {
 func printDeploysWaitHuman(w io.Writer, r deploysWaitResult, timeout string) {
 	if r.Status == "timeout" {
 		_, _ = fmt.Fprintf(w, "timed out after %s waiting for deploy %s of %q\n", timeout, r.DeployID, r.App)
+		printDashboardLink(w, r.WebURL)
 		return
 	}
 	_, _ = fmt.Fprintf(w, "deploy %s of %q: %s\n", r.DeployID, r.App, r.Status)
@@ -290,6 +296,7 @@ func printDeploysWaitHuman(w io.Writer, r deploysWaitResult, timeout string) {
 	if r.URL != "" {
 		_, _ = fmt.Fprintf(w, "url: %s\n", r.URL)
 	}
+	printDashboardLink(w, r.WebURL)
 }
 
 func printWaitSmoke(w io.Writer, app string, s apiclient.DeploySmokeResource) {

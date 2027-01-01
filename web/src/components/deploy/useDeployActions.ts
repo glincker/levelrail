@@ -16,6 +16,7 @@ import type { GitSourceResource } from '../../types/gitSource'
 interface DeployActionsOptions {
   appName: string
   source?: GitSourceResource
+  message?: string
   onDone: () => void
 }
 
@@ -24,6 +25,7 @@ interface DeployActionsOptions {
 export function useDeployActions({
   appName,
   source,
+  message,
   onDone,
 }: DeployActionsOptions) {
   const { t } = useTranslation('smartDeploy')
@@ -58,12 +60,16 @@ export function useDeployActions({
         buildType: source.build_type,
         buildPath: source.build_path,
         baseDirectory: source.base_directory,
+        message: message?.trim(),
       },
       {
         onSuccess: (result) => {
           void queryClient.invalidateQueries({
             queryKey: ['git-source-commits', appName],
           })
+          if (result.warning) {
+            toast.add({ title: result.warning, type: 'warning' })
+          }
           if (result.waiting_for_node) {
             toastWaiting(result.waiting_for_node)
             return
@@ -99,6 +105,7 @@ export function useDeployActions({
         image,
         confirm: opts.confirm ?? false,
         pull: opts.pull ?? false,
+        message: message?.trim(),
         overridePolicyReason: opts.overridePolicyReason,
         overridePolicyCodes: opts.overridePolicyCodes,
         // The server refuses an override on a deploy that would wait for its node.

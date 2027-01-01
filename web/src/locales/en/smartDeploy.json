@@ -23,6 +23,7 @@
     "deployCommit": "Deploy commit {{sha}}",
     "redeploy": "Redeploy",
     "branch": "Branch",
+    "message": "Reason for this deploy (optional)",
     "branchOther": "Not the connected branch. Push deploys still follow {{branch}}.",
     "noMessage": "No commit message",
     "refresh": "Refresh commits",

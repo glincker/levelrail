@@ -181,6 +181,7 @@
     "choose": "Escolher o ícone de {{name}}",
     "label": "Ícone do app"
   },
+  "deployWarning": "Aviso do deploy",
   "imageUnverified": "Imagem não verificada",
   "statusChips": {
     "filter": "Filtrar por status",

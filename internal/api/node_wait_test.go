@@ -586,3 +586,44 @@ func TestCancelWinsOverABuildGoingBackToWaiting(t *testing.T) {
 		t.Fatalf("attempt = %q, want canceled", got.Status)
 	}
 }
+
+// noteFailStore accepts every deploy write but cannot save a note.
+type noteFailStore struct{ *store.DB }
+
+func (noteFailStore) SetDeployNote(context.Context, string, string, string, string) error {
+	return errors.New("disk full")
+}
+
+// A deploy that waits for its server must say when its message was lost, and keep waiting.
+func TestNodeWaitReportsALostDeployMessage(t *testing.T) {
+	for _, tc := range []struct{ kind, path, body string }{
+		{"image", "deploys", strings.TrimSuffix(queueWebV2, "}") + `,"message":"fix checkout"}`},
+		{"build", "builds", `{"repo_url":"https://example.com/web.git","ref":"main","message":"fix checkout"}`},
+	} {
+		for _, fails := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s/fails=%v", tc.kind, fails), func(t *testing.T) {
+				rt, db, cookie, _ := newQueueRouter(t)
+				placeWebOnOfflineNode(t, db)
+				want := ""
+				if fails {
+					rt.deployAttempts, want = noteFailStore{db}, deployMessageUnsaved
+				}
+				rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/"+tc.path, tc.body))
+				var res struct {
+					Warning        string            `json:"warning"`
+					WaitingForNode *nodeWaitResource `json:"waiting_for_node"`
+				}
+				if err := json.Unmarshal(rec.Body.Bytes(), &res); rec.Code != http.StatusAccepted || err != nil || res.WaitingForNode == nil {
+					t.Fatalf("deploy = %d %s, %v, want it to wait", rec.Code, rec.Body.String(), err)
+				}
+				if res.Warning != want {
+					t.Errorf("warning = %q, want %q", res.Warning, want)
+				}
+				list := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/deploy-attempts", "")).Body.String()
+				if saved := strings.Contains(list, `"note":"fix checkout"`); saved == fails {
+					t.Errorf("note saved = %v: %s", saved, list)
+				}
+			})
+		}
+	}
+}

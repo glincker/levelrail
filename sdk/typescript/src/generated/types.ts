@@ -33,7 +33,7 @@ export interface Schemas {
   "DeployExitResource": { "captured_at": string; "container": string; "deploy_id"?: string; "exit_code": number; "finished_at"?: string; "lines": Array<Schemas["FailureContextLine"]>; "message": string; "oom_killed"?: boolean; "reason": string; "started_at"?: string };
   "DeployPause": { "cause": string; "hold_seconds"?: number; "last_start_seconds"?: number };
   "DeployProvenanceResource": { "builder"?: string; "commit"?: string; "match"?: boolean; "source_uri"?: string };
-  "DeployTriggerRequest": { "confirm"?: boolean; "image": string; "override_freeze"?: boolean; "override_policy"?: boolean; "override_policy_codes"?: Array<string>; "override_policy_reason"?: string; "override_reason"?: string; "pull"?: boolean; "queue_while_offline"?: boolean; "release_id"?: string; "rerun_of"?: string; "rollback"?: boolean };
+  "DeployTriggerRequest": { "confirm"?: boolean; "image": string; "message"?: string; "override_freeze"?: boolean; "override_policy"?: boolean; "override_policy_codes"?: Array<string>; "override_policy_reason"?: string; "override_reason"?: string; "pull"?: boolean; "queue_while_offline"?: boolean; "release_id"?: string; "rerun_of"?: string; "rollback"?: boolean };
   "DeviceStartRequest": { "client_name": string; "profile"?: string };
   "DeviceTokenRequest": { "device_code": string };
   "DnsRecordResource": { "name": string; "status"?: string; "ttl_seconds": number; "type": string; "value": string };
