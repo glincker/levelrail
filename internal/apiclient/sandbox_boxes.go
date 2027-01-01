@@ -87,8 +87,9 @@ type SandboxBox struct {
 
 // SandboxBoxes is an account's boxes and the limit on boxes created here.
 type SandboxBoxes struct {
-	Boxes []SandboxBox `json:"boxes"`
-	Limit int          `json:"limit"`
+	Boxes              []SandboxBox `json:"boxes"`
+	Limit              int          `json:"limit"`
+	SnapshotPromptSecs int          `json:"snapshot_prompt_secs,omitempty"`
 }
 
 // SandboxExecResult is the outcome of one command.

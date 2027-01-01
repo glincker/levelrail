@@ -4,7 +4,8 @@
   "empty": {
     "title": "Aucun hook de réception",
     "turnOn": "La boîte de réception est désactivée par défaut. Un administrateur de l’instance doit d’abord activer le réglage webhook_inbox.enabled.",
-    "url": "Les expéditeurs doivent utiliser l’URL de réception obtenue à la création d’un hook, pas l’adresse de l’application."
+    "url": "Les expéditeurs doivent utiliser l’URL de réception obtenue à la création d’un hook, pas l’adresse de l’application.",
+    "openSetting": "Ouvrir le réglage"
   },
   "mode": {
     "github": "Signature GitHub",
@@ -63,5 +64,34 @@
     "title": "Nouveau secret pour {{name}}",
     "subtitle": "L’ancien secret cesse aussitôt de fonctionner.",
     "submit": "Enregistrer le secret"
+  },
+  "status": {
+    "pending": "En attente",
+    "delivered": "Livré"
+  },
+  "refusal": {
+    "line": "Dernier refus : {{reason}}. Nombre : {{count}}, {{when}}.",
+    "reason": {
+      "bad_signature": "signature non valide",
+      "headers_too_large": "en-têtes trop volumineux",
+      "body_too_large": "corps trop volumineux",
+      "rate_limited": "trop de requêtes",
+      "inbox_full": "boîte pleine",
+      "server_full": "stockage du serveur plein",
+      "secret_unavailable": "secret de signature indisponible"
+    }
+  },
+  "path": {
+    "change": "Modifier le chemin",
+    "title": "Chemin de {{name}}",
+    "subtitle": "Les renvois et les tests utilisent ce chemin.",
+    "submit": "Enregistrer le chemin"
+  },
+  "test": {
+    "send": "Envoyer un test",
+    "title": "Envoyer un test à {{name}} ?",
+    "description": "{{app}} reçoit un exemple signé et peut agir en conséquence.",
+    "ok": "L’application a répondu {{code}}",
+    "failed": "Échec du test"
   }
 }

@@ -92,6 +92,7 @@ The API answer carries InstaBox's `code`: `card_required` and `early_allowance_e
 | `instabox.max_boxes` | 3 | Boxes created here that can run at once, per account. Your InstaBox plan can allow fewer |
 | `instabox.calls_per_minute` | 60 | Calls to InstaBox, per account |
 | `instabox.max_concurrent_execs` | 4 | Commands running at once, per account |
+| `instabox.snapshot_prompt_secs` | 600 | Time before deletion at which the dashboard offers a snapshot, in seconds |
 
 ## Not yet available
 

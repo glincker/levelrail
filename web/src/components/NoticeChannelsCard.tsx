@@ -7,6 +7,7 @@ import {
   useRuntimeSettings,
   useSetRuntimeSetting,
 } from '@/queries/runtimeSettings'
+import ChannelTestButton from './ChannelTestButton'
 import { NoChannelsLink } from './NoChannelsLink'
 
 interface NoticeChannelsCardProps {
@@ -62,15 +63,20 @@ export function NoticeChannelsCard({
           </p>
         ) : (
           serverWide.map((c) => (
-            <label key={c.id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={chosen.includes(c.id)}
-                disabled={save.isPending}
-                onChange={() => toggle(c.id)}
-              />
-              {c.name}
-            </label>
+            <div key={c.id} className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(c.id)}
+                  disabled={save.isPending}
+                  onChange={() => toggle(c.id)}
+                />
+                {c.name}
+              </label>
+              {chosen.includes(c.id) ? (
+                <ChannelTestButton channelId={c.id} />
+              ) : null}
+            </div>
           ))
         )}
         {save.error ? (

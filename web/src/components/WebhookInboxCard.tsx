@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,16 +12,19 @@ import {
 } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
+import { formatRelativeTime } from '@/lib/relativeTime'
 import {
   useDeleteInboxHook,
   useInboxHooks,
   useSetInboxHookEnabled,
+  useTestInboxHook,
   type InboxHook,
 } from '../queries/webhookInbox'
 import { LoadError } from './LoadError'
 import { CreateInboxHookDialog } from './webhookInbox/CreateInboxHookDialog'
 import { InboxDeliveries } from './webhookInbox/InboxDeliveries'
 import { InboxSecretDialog } from './webhookInbox/InboxSecretDialog'
+import { InboxTargetPathDialog } from './webhookInbox/InboxTargetPathDialog'
 
 export function WebhookInboxCard({ appName }: { appName: string }) {
   const { t } = useTranslation('webhookInbox')
@@ -28,6 +32,9 @@ export function WebhookInboxCard({ appName }: { appName: string }) {
   const setEnabled = useSetInboxHookEnabled(appName)
   const remove = useDeleteInboxHook(appName)
   const [creating, setCreating] = useState(false)
+  const test = useTestInboxHook(appName)
+  const [testing, setTesting] = useState<InboxHook | null>(null)
+  const [pathing, setPathing] = useState<InboxHook | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const [rekeying, setRekeying] = useState<InboxHook | null>(null)
   const [deleting, setDeleting] = useState<InboxHook | null>(null)
@@ -48,6 +55,13 @@ export function WebhookInboxCard({ appName }: { appName: string }) {
             <p className="font-medium text-foreground">{t('empty.title')}</p>
             <p>{t('empty.turnOn')}</p>
             <p>{t('empty.url')}</p>
+            <Link
+              to="/settings/security-runtime"
+              search={{ q: 'webhook_inbox.enabled' }}
+              className="underline underline-offset-4"
+            >
+              {t('empty.openSetting')}
+            </Link>
           </div>
         ) : null}
         <ul className="space-y-3">
@@ -70,6 +84,25 @@ export function WebhookInboxCard({ appName }: { appName: string }) {
                     }}
                   >
                     {t('deliveries.show')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!h.enabled || test.isPending}
+                    onClick={() => {
+                      setTesting(h)
+                    }}
+                  >
+                    {t('test.send')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setPathing(h)
+                    }}
+                  >
+                    {t('path.change')}
                   </Button>
                   <Button
                     variant="outline"
@@ -104,6 +137,17 @@ export function WebhookInboxCard({ appName }: { appName: string }) {
                   </Button>
                 </div>
               </div>
+              {h.last_refusal ? (
+                <p className="text-xs text-destructive">
+                  {t('refusal.line', {
+                    reason: t(`refusal.reason.${h.last_refusal.reason}`, {
+                      defaultValue: h.last_refusal.reason,
+                    }),
+                    count: h.last_refusal.count,
+                    when: formatRelativeTime(h.last_refusal.at),
+                  })}
+                </p>
+              ) : null}
               {open === h.id ? (
                 <InboxDeliveries appName={appName} hookId={h.id} />
               ) : null}
@@ -135,6 +179,49 @@ export function WebhookInboxCard({ appName }: { appName: string }) {
           }}
         />
       ) : null}
+      {pathing ? (
+        <InboxTargetPathDialog
+          appName={appName}
+          hook={pathing}
+          onClose={() => {
+            setPathing(null)
+          }}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={testing !== null}
+        onOpenChange={(next) => {
+          if (!next) setTesting(null)
+        }}
+        title={t('test.title', { name: testing?.name })}
+        description={t('test.description', { app: appName })}
+        confirmLabel={t('test.send')}
+        pending={test.isPending}
+        onConfirm={() => {
+          if (!testing) return
+          test.mutate(testing.id, {
+            onSuccess: (r) => {
+              setTesting(null)
+              toast.add(
+                r.delivered
+                  ? {
+                      title: t('test.ok', { code: r.status_code }),
+                      type: 'success',
+                    }
+                  : {
+                      title: t('test.failed'),
+                      description: r.error,
+                      type: 'error',
+                    },
+              )
+            },
+            onError: (err: Error) => {
+              setTesting(null)
+              fail(err)
+            },
+          })
+        }}
+      />
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(next) => {

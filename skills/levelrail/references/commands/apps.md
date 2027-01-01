@@ -28,7 +28,7 @@ Usage:
   levelrail-cli apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   levelrail-cli apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
   levelrail-cli apps helpers <name> [--add|--remove init|sidecar --name N]   init steps and sidecars
-  levelrail-cli apps inbox list|create|delete|deliveries|show|replay <name> ...   receive signed webhooks and replay them
+  levelrail-cli apps inbox list|create|delete|test|deliveries|show|replay <name> ...   receive signed webhooks and replay them
   levelrail-cli apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   levelrail-cli apps restart-history <name>     when the container restarted, exit code, out of memory
   levelrail-cli apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
@@ -1644,7 +1644,7 @@ Run "levelrail-cli apps health <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps inbox
 
-Subcommands: create, delete, deliveries, disable, enable, list, replay, show, update
+Subcommands: create, delete, deliveries, disable, enable, list, replay, show, test, update
 
 ```
 Usage:
@@ -1654,6 +1654,7 @@ Usage:
   levelrail-cli apps inbox update <app-name> <hook-id> [--target-path /path] [--secret-file FILE|-]
   levelrail-cli apps inbox enable|disable <app-name> <hook-id> [flags]
   levelrail-cli apps inbox delete <app-name> <hook-id> [--yes]
+  levelrail-cli apps inbox test <app-name> <hook-id> [--yes]
   levelrail-cli apps inbox deliveries <app-name> <hook-id> [flags]
   levelrail-cli apps inbox show <app-name> <hook-id> <delivery-id> [flags]
   levelrail-cli apps inbox replay <app-name> <hook-id> <delivery-id> [--yes]
@@ -1669,7 +1670,7 @@ Flags:
   --mode string           signature scheme for create: github (default), timestamped, stripe, slack, gitlab or standard-webhooks
   --target-path string    path on the app a replay is sent to (default /)
   --secret-file string    read the signing secret from a file, or - for stdin (create: generate one)
-  --yes                   do not ask before delete or replay
+  --yes                   do not ask before delete, test or replay
   --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
   --api-url string        control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
   --profile string        named credentials profile to read

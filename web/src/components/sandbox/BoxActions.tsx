@@ -31,6 +31,7 @@ export function BoxActions({
   box,
   canWrite,
   busy,
+  expiring,
   onForked,
   children,
 }: {
@@ -38,6 +39,7 @@ export function BoxActions({
   box: InstaboxBox
   canWrite: boolean
   busy: boolean
+  expiring: boolean
   onForked: (box: InstaboxBox) => void
   children: ReactNode
 }) {
@@ -109,6 +111,24 @@ export function BoxActions({
         </Button>
       ))}
       {children}
+      {expiring ? (
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t('snapshotPrompt.text')}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            disabled={!canWrite || isChangingState(box.state)}
+            onClick={() => {
+              start('snapshot')
+            }}
+          >
+            <CameraGlassIcon aria-hidden="true" />
+            {t('snapshotPrompt.action')}
+          </Button>
+        </div>
+      ) : null}
       {power.error ? (
         <p role="alert" className="w-full text-sm text-destructive">
           {power.error.message}

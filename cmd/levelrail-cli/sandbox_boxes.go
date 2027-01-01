@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -208,9 +209,10 @@ func sandboxBoxCommands(prog string, stderr io.Writer, remote *int) map[string]a
 				out, err := c.ListSandboxBoxes(ctx, pos[0])
 				return out, func(w io.Writer) {
 					tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
-					_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATE\tOURS\tDELETES AT")
+					_, _ = fmt.Fprintln(tw, "ID\tNAME\tSTATE\tOURS\tTIME LEFT")
+					now := time.Now()
 					for _, b := range out.Boxes {
-						_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\n", b.ID, orDash(b.Name), b.State, b.Managed, orDash(b.DeleteAt))
+						_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\n", b.ID, orDash(b.Name), b.State, b.Managed, orDash(sandboxTimeLeft(b.DeleteAt, now)))
 					}
 					_ = tw.Flush()
 					_, _ = fmt.Fprintf(w, "limit on boxes created here: %d\n", out.Limit)

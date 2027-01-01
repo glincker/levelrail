@@ -30,6 +30,7 @@ export interface InstaboxBox {
 export interface InstaboxBoxList {
   boxes: InstaboxBox[]
   limit: number
+  snapshot_prompt_secs?: number
 }
 
 /** A saved copy of a box's disks. */

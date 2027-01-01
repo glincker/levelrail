@@ -15,5 +15,6 @@
   "proofNoData": "Ainda não há dados suficientes: nenhuma ativação antecipada concluída.",
   "proofCounts": "Aproveitadas: {{hits}}, perdidas: {{misses}}. Partidas a frio evitadas: {{avoided}}.",
   "saved": "Espera medida economizada: {{time}} (ativações cronometradas: {{measured}}).",
-  "savedNoData": "Espera economizada: dados insuficientes."
+  "savedNoData": "Espera economizada: dados insuficientes.",
+  "openSetting": "Abrir configuração"
 }

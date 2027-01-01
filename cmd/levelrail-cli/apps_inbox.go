@@ -19,6 +19,7 @@ func appsInboxUsage(prog string) string {
   %[1]s apps inbox update <app-name> <hook-id> [--target-path /path] [--secret-file FILE|-]
   %[1]s apps inbox enable|disable <app-name> <hook-id> [flags]
   %[1]s apps inbox delete <app-name> <hook-id> [--yes]
+  %[1]s apps inbox test <app-name> <hook-id> [--yes]
   %[1]s apps inbox deliveries <app-name> <hook-id> [flags]
   %[1]s apps inbox show <app-name> <hook-id> <delivery-id> [flags]
   %[1]s apps inbox replay <app-name> <hook-id> <delivery-id> [--yes]
@@ -34,7 +35,7 @@ Flags:
   --mode string           signature scheme for create: github (default), timestamped, stripe, slack, gitlab or standard-webhooks
   --target-path string    path on the app a replay is sent to (default /)
   --secret-file string    read the signing secret from a file, or - for stdin (create: generate one)
-  --yes                   do not ask before delete or replay
+  --yes                   do not ask before delete, test or replay
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read
@@ -61,6 +62,19 @@ func newInboxSecret(mode string) (string, error) {
 	return generateSecretValue("hex")
 }
 
+// printInboxRefusal is best effort: the delivery list must not fail because of it.
+func printInboxRefusal(ctx context.Context, client *apiclient.Client, stdout io.Writer, app, hookID string) {
+	hooks, err := client.ListWebhookInboxHooks(ctx, app)
+	if err != nil {
+		return
+	}
+	for _, h := range hooks {
+		if r := h.LastRefusal; h.ID == hookID && r != nil {
+			_, _ = fmt.Fprintf(stdout, "last refused: %s, %d times, at %s\n", strings.ReplaceAll(r.Reason, "_", " "), r.Count, r.At)
+		}
+	}
+}
+
 // runAppsInbox implements "apps inbox ...".
 func runAppsInbox(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	label := "apps inbox"
@@ -72,7 +86,7 @@ func runAppsInbox(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitOK
 	}
 	sub, rest := args[0], args[1:]
-	want := map[string]int{"list": 1, "create": 2, "update": 2, "enable": 2, "disable": 2, "delete": 2, "deliveries": 2, "show": 3, "replay": 3}[sub]
+	want := map[string]int{"list": 1, "create": 2, "update": 2, "enable": 2, "disable": 2, "delete": 2, "test": 2, "deliveries": 2, "show": 3, "replay": 3}[sub]
 	if want == 0 {
 		_, _ = fmt.Fprintf(stderr, "%s: unknown subcommand %q\n\n%s", label, sub, appsInboxUsage(prog))
 		return exitUsage
@@ -88,7 +102,7 @@ func runAppsInbox(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		fs.StringVar(&targetPath, "target-path", "", "path on the app a replay is sent to")
 		fs.StringVar(&secretFile, "secret-file", "", "read the signing secret from a file, or - for stdin")
 	}
-	if slices.Contains([]string{"delete", "replay"}, sub) {
+	if slices.Contains([]string{"delete", "test", "replay"}, sub) {
 		fs.BoolVar(&yes, "yes", false, "do not ask")
 	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsInboxUsage(prog)) }
@@ -190,12 +204,32 @@ func runAppsInbox(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return writeResult(stdout, stderr, of, map[string]string{"deleted": pos[1]}, func() {
 			_, _ = fmt.Fprintf(stdout, "deleted hook %s\n", pos[1])
 		})
+	case "test":
+		if err := confirmAction(stdinInput(), stderr, "Send a signed sample webhook to "+app, yes, "--yes"); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		res, err := client.TestWebhookInboxHook(ctx, app, pos[1])
+		if err != nil {
+			return fail(err)
+		}
+		code := writeResult(stdout, stderr, of, res, func() {
+			if res.Delivered {
+				_, _ = fmt.Fprintf(stdout, "the app answered HTTP %d\n", res.StatusCode)
+				return
+			}
+			_, _ = fmt.Fprintf(stdout, "test failed: %s\n", res.Error)
+		})
+		if code == exitOK && !res.Delivered {
+			return exitCheckFailed
+		}
+		return code
 	case "deliveries":
 		rows, err := client.ListWebhookInboxDeliveries(ctx, app, pos[1])
 		if err != nil {
 			return fail(err)
 		}
 		return writeResult(stdout, stderr, of, rows, func() {
+			printInboxRefusal(ctx, client, stdout, app, pos[1])
 			if len(rows) == 0 {
 				_, _ = fmt.Fprintln(stdout, "no webhooks received")
 				return

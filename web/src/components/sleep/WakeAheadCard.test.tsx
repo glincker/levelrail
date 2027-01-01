@@ -4,6 +4,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { WakeAheadCard } from './WakeAheadCard'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    search,
+    children,
+  }: {
+    to: string
+    search: { q: string }
+    children: string
+  }) => <a href={`${to}?q=${search.q}`}>{children}</a>,
+}))
+
 function renderCard(status: number, body: unknown) {
   const fetchMock = vi.fn(() =>
     Promise.resolve(new Response(JSON.stringify(body), { status })),
@@ -57,6 +69,20 @@ describe('WakeAheadCard', () => {
     expect(await screen.findByText(/Not enough data yet/)).toBeTruthy()
     expect(screen.getByText(/Used: 3, missed: 1/)).toBeTruthy()
     expect(screen.getByText(/4\.5 sec/)).toBeTruthy()
+  })
+
+  it('links to the setting that turns early waking on', async () => {
+    renderCard(200, {
+      status: 'no_pattern',
+      timezone: 'UTC',
+      recorded_days: 20,
+      needed_days: 7,
+      windows: [],
+    })
+    const link = await screen.findByRole('link', { name: 'Open setting' })
+    expect(link.getAttribute('href')).toBe(
+      '/settings/security-runtime?q=wake_ahead.enabled',
+    )
   })
 
   it('is hidden when the server has no report', async () => {

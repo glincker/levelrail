@@ -765,6 +765,7 @@ databases.migration_lint_mode
 databases.oom_score_adj
 databases.params_max_connections
 databases.params_max_memory_mb
+databases.params_staged_warn_days
 databases.password_command_timeout_seconds
 databases.pooler_default
 databases.pooler_image
@@ -1238,6 +1239,7 @@ instabox.calls_per_minute
 instabox.default_ttl_secs
 instabox.max_boxes
 instabox.max_concurrent_execs
+instabox.snapshot_prompt_secs
 janitor.node_images_budget_gb
 janitor.node_images_budget_overrides
 janitor.remote_execute
@@ -1814,6 +1816,7 @@ runtime.tmpfs_max_bytes
 runtime.ulimit_bytes_max
 runtime.ulimit_count_max
 sandboxes.default_ttl_seconds
+sandboxes.expiry_warn_seconds
 sandboxes.max_active_per_user
 sandboxes.max_active_total
 sandboxes.max_ttl_seconds
@@ -2207,6 +2210,7 @@ webhook_inbox.app_max_pending_bytes
 webhook_inbox.delivered_retention
 webhook_inbox.delivery_timeout
 webhook_inbox.enabled
+webhook_inbox.expiry_warn
 webhook_inbox.global_max_bytes
 webhook_inbox.max_body_bytes
 webhook_inbox.max_header_bytes

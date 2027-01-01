@@ -846,6 +846,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DATABASE_OOM_SCORE_ADJ` | [`databases.oom_score_adj`](/runtime-settings-deploys#databases) | `-400` |
 | `APP_DB_PARAMS_MAX_CONNECTIONS` | [`databases.params_max_connections`](/runtime-settings-deploys#databases) | `5000` |
 | `APP_DB_PARAMS_MAX_MEMORY_MB` | [`databases.params_max_memory_mb`](/runtime-settings-deploys#databases) | `4096` |
+| `APP_DB_PARAMS_STAGED_WARN_DAYS` | [`databases.params_staged_warn_days`](/runtime-settings-deploys#databases) | `7` |
 | `APP_DATABASES_POOLER_DEFAULT` | [`databases.pooler_default`](/runtime-settings-deploys#databases) | `off` |
 | `APP_PG_POOLER_IMAGE` | [`databases.pooler_image`](/runtime-settings-deploys#databases) | `edoburu/pgbouncer:v1.26.1-p0` |
 | `APP_DB_REPLICA_LAG_ALERT_SECONDS` | [`databases.replica_lag_alert_seconds`](/runtime-settings-deploys#databases) | `300` |
@@ -995,6 +996,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INSTABOX_DEFAULT_TTL_SECS` | [`instabox.default_ttl_secs`](/runtime-settings-deploys#instabox) | `3600` |
 | `APP_INSTABOX_MAX_BOXES` | [`instabox.max_boxes`](/runtime-settings-deploys#instabox) | `3` |
 | `APP_INSTABOX_MAX_CONCURRENT_EXECS` | [`instabox.max_concurrent_execs`](/runtime-settings-deploys#instabox) | `4` |
+| `APP_INSTABOX_SNAPSHOT_PROMPT_SECS` | [`instabox.snapshot_prompt_secs`](/runtime-settings-deploys#instabox) | `600` |
 | `APP_JOBS_FAILURE_ALERT_BATCH` | [`jobs.failure_alert_batch`](/runtime-settings-deploys#jobs) | `50` |
 | `APP_JOBS_FAILURE_ALERT_WINDOW_SECONDS` | [`jobs.failure_alert_window_seconds`](/runtime-settings-deploys#jobs) | `3600` |
 | `APP_JOBS_HTTP_TIMEOUT_SECONDS` | [`jobs.http_timeout_seconds`](/runtime-settings-deploys#jobs) | `30` |
@@ -1154,6 +1156,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUNTIME_ULIMIT_BYTES_MAX` | [`runtime.ulimit_bytes_max`](/runtime-settings-deploys#runtime) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_COUNT_MAX` | [`runtime.ulimit_count_max`](/runtime-settings-deploys#runtime) | `4194304` |
 | `APP_SANDBOXES_DEFAULT_TTL_SECONDS` | [`sandboxes.default_ttl_seconds`](/runtime-settings-deploys#sandboxes) | `28800` |
+| `APP_SANDBOXES_EXPIRY_WARN_SECONDS` | [`sandboxes.expiry_warn_seconds`](/runtime-settings-deploys#sandboxes) | `3600` |
 | `APP_SANDBOXES_MAX_ACTIVE_PER_USER` | [`sandboxes.max_active_per_user`](/runtime-settings-deploys#sandboxes) | `5` |
 | `APP_SANDBOXES_MAX_ACTIVE_TOTAL` | [`sandboxes.max_active_total`](/runtime-settings-deploys#sandboxes) | `50` |
 | `APP_SANDBOXES_MAX_TTL_SECONDS` | [`sandboxes.max_ttl_seconds`](/runtime-settings-deploys#sandboxes) | `604800` |
@@ -1264,6 +1267,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_WAKE_AHEAD` | [`wake_ahead.enabled`](/runtime-settings-deploys#wake_ahead) | `false` |
 | `APP_WAKE_AHEAD_LEAD` | [`wake_ahead.lead`](/runtime-settings-deploys#wake_ahead) | `2m` |
 | `APP_WAKE_AHEAD_MIN_SHARE` | [`wake_ahead.min_share`](/runtime-settings-deploys#wake_ahead) | `0.8` |
+| `APP_WEBHOOK_INBOX_EXPIRY_WARN` | [`webhook_inbox.expiry_warn`](/runtime-settings-deploys#webhook_inbox) | `48h` |
 | `APP_WEBHOOK_INBOX_WAKE_ENABLED` | [`webhook_inbox.wake_enabled`](/runtime-settings-deploys#webhook_inbox) | `false` |
 | `APP_ACCOUNTS_UNDO_WINDOW` | [`accounts.undo_window`](/runtime-settings-observability#accounts) | `5m` |
 | `APP_AGENT_FENCE_REQUIRED` | [`agent.fence_required`](/runtime-settings-observability#agent) | `false` |

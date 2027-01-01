@@ -5,6 +5,12 @@ import { WebhookInboxCard } from './WebhookInboxCard'
 import { jsonResponse } from '../test/newSurfacesI18n'
 import { renderWithQueryI18n } from '@/test/renderWithQuery'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ search }: { search: { q: string } }) => (
+    <a href={`/settings/security-runtime?q=${search.q}`}>setting</a>
+  ),
+}))
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -26,6 +32,10 @@ describe('WebhookInboxCard', () => {
     )
     renderWithQueryI18n(<WebhookInboxCard appName="web" />)
     expect(await screen.findByText(/webhook_inbox\.enabled/)).toBeVisible()
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/settings/security-runtime?q=webhook_inbox.enabled',
+    )
   })
 
   it('shows the inbox URL and secret after creating a hook', async () => {
@@ -54,6 +64,25 @@ describe('WebhookInboxCard', () => {
       await screen.findByText(/\/api\/v1\/hooks\/inbox\/h1\/tok$/),
     ).toBeVisible()
     expect(screen.getByText(/^[0-9a-f]{64}$/)).toBeVisible()
+  })
+
+  it('shows why the last sender was refused', async () => {
+    const refused = {
+      ...hook,
+      last_refusal: {
+        reason: 'bad_signature',
+        count: 14,
+        at: new Date().toISOString(),
+      },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse([refused], 200))),
+    )
+    renderWithQueryI18n(<WebhookInboxCard appName="web" />)
+    expect(
+      await screen.findByText(/Last refused: bad signature\. Times: 14/),
+    ).toBeVisible()
   })
 
   it('deletes only after the confirmation', async () => {

@@ -4,7 +4,8 @@
   "empty": {
     "title": "Nenhum hook de entrada ainda",
     "turnOn": "A caixa de entrada vem desativada. Um administrador da instância precisa ativar antes a configuração webhook_inbox.enabled.",
-    "url": "Os remetentes devem usar a URL de entrada recebida ao criar um hook, não o endereço do app."
+    "url": "Os remetentes devem usar a URL de entrada recebida ao criar um hook, não o endereço do app.",
+    "openSetting": "Abrir configuração"
   },
   "mode": {
     "github": "Assinatura do GitHub",
@@ -63,5 +64,34 @@
     "title": "Novo segredo para {{name}}",
     "subtitle": "O segredo antigo deixa de valer imediatamente.",
     "submit": "Salvar segredo"
+  },
+  "status": {
+    "pending": "Pendente",
+    "delivered": "Entregue"
+  },
+  "refusal": {
+    "line": "Última recusa: {{reason}}. Vezes: {{count}}, {{when}}.",
+    "reason": {
+      "bad_signature": "assinatura inválida",
+      "headers_too_large": "cabeçalhos grandes demais",
+      "body_too_large": "corpo grande demais",
+      "rate_limited": "solicitações demais",
+      "inbox_full": "caixa de entrada cheia",
+      "server_full": "armazenamento do servidor cheio",
+      "secret_unavailable": "segredo de assinatura indisponível"
+    }
+  },
+  "path": {
+    "change": "Editar caminho",
+    "title": "Caminho de {{name}}",
+    "subtitle": "Reenvios e testes usam este caminho.",
+    "submit": "Salvar caminho"
+  },
+  "test": {
+    "send": "Enviar teste",
+    "title": "Enviar um teste para {{name}}?",
+    "description": "{{app}} recebe um exemplo assinado e pode agir com base nele.",
+    "ok": "O app respondeu {{code}}",
+    "failed": "Falha no envio de teste"
   }
 }

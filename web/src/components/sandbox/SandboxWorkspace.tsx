@@ -33,7 +33,12 @@ import {
   useInstaboxPlan,
   type InstaboxBox,
 } from '../../queries/instabox'
-import { lifetime, lifetimeLabel, nextDeletion } from './boxLifetime'
+import {
+  lifetime,
+  lifetimeLabel,
+  nextDeletion,
+  snapshotDue,
+} from './boxLifetime'
 import { EXEC_TIMEOUT_SECONDS, TTL_SECONDS, TTLS, type Ttl } from './boxOptions'
 import { NEW_BOX, TargetList, TargetPicker } from './BoxTargets'
 import { BoxStateBadge } from './SandboxBadge'
@@ -403,6 +408,7 @@ export function SandboxWorkspace({
                 box={live}
                 canWrite={canWrite}
                 busy={exec.isPending && exec.variables.box === live.id}
+                expiring={snapshotDue(life, list.data?.snapshot_prompt_secs)}
                 onForked={openMade}
               >
                 <Button

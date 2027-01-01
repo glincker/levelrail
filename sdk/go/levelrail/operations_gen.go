@@ -3748,6 +3748,7 @@ var Operations = map[string]Operation{
 	"handleTestTrackingConnection":               {Method: "POST", Path: "/api/v1/tracking/connections/{id}/test", HasBody: true, Stream: false},
 	"handleTestTrafficExportSink":                {Method: "POST", Path: "/api/v1/settings/traffic-export/sinks/{id}/test", HasBody: true, Stream: false},
 	"handleTestTrustedSigners":                   {Method: "POST", Path: "/api/v1/deploy-policies/signers/test", HasBody: true, Stream: false},
+	"handleTestWebhookInboxHook":                 {Method: "POST", Path: "/api/v1/apps/{name}/inbox/{id}/test", HasBody: true, Stream: false},
 	"handleTimeMachineDiff":                      {Method: "GET", Path: "/api/v1/time-machine/{id}/diff", HasBody: false, Stream: false},
 	"handleTimeMachineGet":                       {Method: "GET", Path: "/api/v1/time-machine/{id}", HasBody: false, Stream: false},
 	"handleTimeMachineList":                      {Method: "GET", Path: "/api/v1/time-machine", HasBody: false, Stream: false},

@@ -227,5 +227,9 @@
     "restoreTitle": "Nova caixa a partir de {{name}}",
     "optionalName": "Nome (opcional)",
     "snapshotNameRule": "Letras, dígitos, '.', '_' ou '-', até 128. Sem começar com sn_ ou im_."
+  },
+  "snapshotPrompt": {
+    "text": "Esta máquina será excluída em breve. Salve um snapshot para manter os discos.",
+    "action": "Criar snapshot agora"
   }
 }

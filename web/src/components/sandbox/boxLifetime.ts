@@ -15,6 +15,15 @@ export function lifetime(box: InstaboxBox, now: number) {
   }
 }
 
+/** True while a live box has less than the server's threshold left. */
+export function snapshotDue(
+  life: ReturnType<typeof lifetime>,
+  thresholdSecs: number | undefined,
+): boolean {
+  if (!life || !thresholdSecs || life.minutes === 0) return false
+  return life.minutes * 60 < thresholdSecs
+}
+
 type Translate = (key: string, values?: Record<string, unknown>) => string
 
 export function lifetimeLabel(

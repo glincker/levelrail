@@ -312,3 +312,32 @@ func TestWebhookInboxReplayRespectsWakeHold(t *testing.T) {
 		t.Fatalf("attempts = %d, want 0", got.Attempts)
 	}
 }
+
+func TestWebhookInboxRefusals(t *testing.T) {
+	e := newInboxEnv(t)
+	h := e.createHook(t)
+	const sent = "a-different-signing-secret"
+	var signature string
+	for range 2 {
+		req := signedInboxRequest(h.URLPath, sent, `{"private":"payload"}`)
+		signature = req.Header.Get(webhookinbox.HeaderSignature)
+		if rec := e.do(req); rec.Code != http.StatusUnauthorized {
+			t.Fatalf("bad signature: %d", rec.Code)
+		}
+	}
+	e.do(signedInboxRequest(h.URLPath+"x", sent, `{}`))
+	e.do(signedInboxRequest("/api/v1/hooks/inbox/nope/tok", sent, `{}`))
+
+	list := e.do(authedRequest(t, e.cookie, http.MethodGet, "/api/v1/apps/web/inbox", "")).Body.String()
+	if !strings.Contains(list, `"reason":"bad_signature"`) || !strings.Contains(list, `"count":2`) {
+		t.Fatalf("refusal not listed: %s", list)
+	}
+	for _, leak := range []string{"payload", signature, inboxTestSecret, sent} {
+		if strings.Contains(list, leak) {
+			t.Fatalf("list carries refused content %q", leak)
+		}
+	}
+	if n := len(e.rt.hookInbox.refused.m); n != 1 {
+		t.Fatalf("records = %d, want 1 (existing hooks only)", n)
+	}
+}

@@ -227,5 +227,9 @@
     "restoreTitle": "Nouvelle box à partir de {{name}}",
     "optionalName": "Nom (facultatif)",
     "snapshotNameRule": "Lettres, chiffres, '.', '_' ou '-', 128 au maximum. Sans commencer par sn_ ni im_."
+  },
+  "snapshotPrompt": {
+    "text": "Cette machine sera bientôt supprimée. Enregistrez un instantané pour conserver ses disques.",
+    "action": "Créer un instantané maintenant"
   }
 }

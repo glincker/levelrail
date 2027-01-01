@@ -84,7 +84,7 @@ var Tree = map[string]*Node{
 		"start-after":             nil,
 		"identity":                nil,
 		"devices":                 nil,
-		"inbox":                   {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "enable": nil, "disable": nil, "delete": nil, "deliveries": nil, "show": nil, "replay": nil}},
+		"inbox":                   {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "enable": nil, "disable": nil, "delete": nil, "test": nil, "deliveries": nil, "show": nil, "replay": nil}},
 		"unprotect":               nil,
 		"lock":                    nil,
 		"maintenance":             {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil}},

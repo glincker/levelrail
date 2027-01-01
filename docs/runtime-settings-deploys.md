@@ -389,6 +389,7 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | `databases.oom_score_adj` | `-400` | How strongly the kernel avoids killing database containers when memory runs out, from -899 to 0. Lower is safer for the database and 0 turns it off. Applies when a database container is next created. | int; value must be between -899 and 0; seed `APP_DATABASE_OOM_SCORE_ADJ` |
 | `databases.params_max_connections` | `5000` | Highest max_connections, maxclients or maxConns a managed database may be tuned to, from 10 to 1000000. Applies to the next staged change. | int; value must be between 10 and 1000000; seed `APP_DB_PARAMS_MAX_CONNECTIONS` |
 | `databases.params_max_memory_mb` | `4096` | Highest memory size parameter, in MB, for a managed database with no memory limit, from 64 to 1048576. A database with a memory limit is capped at 75 percent of it instead. Applies when the database next restarts or a change is applied. | int; value must be between 64 and 1048576; seed `APP_DB_PARAMS_MAX_MEMORY_MB` |
+| `databases.params_staged_warn_days` | `7` | A staged parameter change not applied after this many days is listed under needs attention, from 0 to 365. 0 turns it off. | int; value must be between 0 and 365; seed `APP_DB_PARAMS_STAGED_WARN_DAYS` |
 | `databases.pooler_default` | `off` | When on, new Postgres databases get the connection pooler enabled at creation. Existing databases never change. Apps that rely on session features through the pooled url (prepared statements, SET, temp tables) should use direct_url. | string; one of off, on; seed `APP_DATABASES_POOLER_DEFAULT` |
 | `databases.pooler_image` | `edoburu/pgbouncer:v1.26.1-p0` | The pinned image tag or digest the connection pooler runs. It must speak the pgbouncer env contract. Applies to poolers created or reconciled after the change. | string; must pin a version tag or digest, not latest; seed `APP_PG_POOLER_IMAGE` |
 | `databases.promote_execute` | `false` | When on, an operator can run a recorded replica promotion request. When off, a request is only recorded. | bool; any valid bool |
@@ -681,6 +682,7 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | `instabox.default_ttl_secs` | `3600` | Seconds after which InstaBox deletes a box created here when no lifetime is given, from 60 to 86400. Every box gets a lifetime. | int; value must be between 60 and 86400; seed `APP_INSTABOX_DEFAULT_TTL_SECS` |
 | `instabox.max_boxes` | `3` | Most boxes created here that may exist at once on one InstaBox account, from 1 to 50. Guards spend. | int; value must be between 1 and 50; seed `APP_INSTABOX_MAX_BOXES` |
 | `instabox.max_concurrent_execs` | `4` | Most commands that may run at the same time on one InstaBox account, from 1 to 32. More are refused. | int; value must be between 1 and 32; seed `APP_INSTABOX_MAX_CONCURRENT_EXECS` |
+| `instabox.snapshot_prompt_secs` | `600` | Seconds before a box is deleted at which the dashboard offers to save a snapshot, from 60 to 86400. | int; value must be between 60 and 86400; seed `APP_INSTABOX_SNAPSHOT_PROMPT_SECS` |
 
 ## jobs
 
@@ -948,6 +950,7 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `sandboxes.default_ttl_seconds` | `28800` | Lifetime in seconds a new sandbox gets when the request names none. Capped by the maximum lifetime. | int; value must be between 60 and 2592000; seed `APP_SANDBOXES_DEFAULT_TTL_SECONDS` |
+| `sandboxes.expiry_warn_seconds` | `3600` | A sandbox that expires within this many seconds is listed under needs attention, from 0 to 2592000. 0 turns it off. | int; value must be between 0 and 2592000; seed `APP_SANDBOXES_EXPIRY_WARN_SECONDS` |
 | `sandboxes.max_active_per_user` | `5` | How many live sandboxes one user or token may own, from 0 to 10000. 0 means no per user limit. | int; value must be between 0 and 10000; seed `APP_SANDBOXES_MAX_ACTIVE_PER_USER` |
 | `sandboxes.max_active_total` | `50` | How many live sandboxes the control plane keeps at once, from 0 to 10000. 0 means no limit. | int; value must be between 0 and 10000; seed `APP_SANDBOXES_MAX_ACTIVE_TOTAL` |
 | `sandboxes.max_ttl_seconds` | `604800` | Longest lifetime in seconds a sandbox may have from now, at creation and on every extend, from 60 to 2592000. | int; value must be between 60 and 2592000; seed `APP_SANDBOXES_MAX_TTL_SECONDS` |
@@ -1155,4 +1158,5 @@ description: The 737 runtime settings in the Deploys area, with defaults, ranges
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `webhook_inbox.expiry_warn` | `48h` | An app is listed under needs attention when its oldest waiting webhook is dropped within this time. 0 turns it off. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_EXPIRY_WARN` |
 | `webhook_inbox.wake_enabled` | `false` | Let a replay wake a sleeping app. Off refuses the replay while the app sleeps. | bool; any valid bool; seed `APP_WEBHOOK_INBOX_WAKE_ENABLED` |

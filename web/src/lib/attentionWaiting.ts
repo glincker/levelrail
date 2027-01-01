@@ -308,6 +308,46 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
           }),
           detail: f.detail,
         }
+      case 'reclaim_limit_oom':
+        return {
+          ...base,
+          title: t('items.reclaimOomTitle', { name: p.app ?? f.subject }),
+          detail: t('items.reclaimOomDetail'),
+        }
+      case 'sandbox_expiring':
+        return {
+          ...base,
+          title: t('items.sandboxExpiringTitle', { name }),
+          detail: p.at
+            ? t('items.sandboxExpiringDetail', {
+                at: formatDateTime(new Date(p.at)),
+              })
+            : f.detail,
+        }
+      case 'webhook_inbox_expiring':
+        return {
+          ...base,
+          title: t('items.webhookExpiringTitle', {
+            name: p.app ?? f.subject,
+            count: Number.parseInt(p.count ?? '1', 10) || 1,
+          }),
+          detail: p.at
+            ? t('items.webhookExpiringDetail', {
+                at: formatDateTime(new Date(p.at)),
+              })
+            : f.detail,
+        }
+      case 'database_params_staged': {
+        return {
+          ...base,
+          title: t('items.paramsStagedTitle', {
+            name: p.database ?? f.subject,
+          }),
+          detail: p.at
+            ? t('items.paramsStagedDetail', { date: shortDate(p.at) })
+            : f.detail,
+        }
+      }
       case 'plugin_down':
         return {
           ...base,

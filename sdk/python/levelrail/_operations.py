@@ -3756,6 +3756,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleTestTrackingConnection": Operation("POST", "/api/v1/tracking/connections/{id}/test", True, False),
     "handleTestTrafficExportSink": Operation("POST", "/api/v1/settings/traffic-export/sinks/{id}/test", True, False),
     "handleTestTrustedSigners": Operation("POST", "/api/v1/deploy-policies/signers/test", True, False),
+    "handleTestWebhookInboxHook": Operation("POST", "/api/v1/apps/{name}/inbox/{id}/test", True, False),
     "handleTimeMachineDiff": Operation("GET", "/api/v1/time-machine/{id}/diff", False, False),
     "handleTimeMachineGet": Operation("GET", "/api/v1/time-machine/{id}", False, False),
     "handleTimeMachineList": Operation("GET", "/api/v1/time-machine", False, False),

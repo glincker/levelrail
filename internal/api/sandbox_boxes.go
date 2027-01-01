@@ -46,6 +46,8 @@ type sandboxBoxResource struct {
 type sandboxBoxList struct {
 	Boxes []sandboxBoxResource `json:"boxes"`
 	Limit int                  `json:"limit"`
+	// Seconds before deletion at which clients offer a snapshot.
+	SnapshotPromptSecs int `json:"snapshot_prompt_secs"`
 }
 
 type sandboxPlanResponse struct {
@@ -381,7 +383,8 @@ func (rt *Router) handleListSandboxBoxes(w http.ResponseWriter, r *http.Request)
 		rt.sandboxError(w, "api: list sandbox boxes", err)
 		return
 	}
-	out := sandboxBoxList{Boxes: make([]sandboxBoxResource, 0, len(boxes)), Limit: rt.sandboxBoxLimit(r.Context(), svc, r.PathValue("id"))}
+	out := sandboxBoxList{Boxes: make([]sandboxBoxResource, 0, len(boxes)), Limit: rt.sandboxBoxLimit(r.Context(), svc, r.PathValue("id")),
+		SnapshotPromptSecs: rt.sandboxSetting(r.Context(), runtimesettings.KeyInstaBoxSnapshotPrompt, 600)}
 	for _, b := range boxes {
 		out.Boxes = append(out.Boxes, sandboxBoxJSON(b))
 	}

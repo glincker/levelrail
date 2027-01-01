@@ -15,5 +15,6 @@
   "proofNoData": "Pas encore assez de données : aucun réveil anticipé terminé.",
   "proofCounts": "Utiles : {{hits}}, manqués : {{misses}}. Démarrages à froid évités : {{avoided}}.",
   "saved": "Attente mesurée évitée : {{time}} (réveils chronométrés : {{measured}}).",
-  "savedNoData": "Attente évitée : données insuffisantes."
+  "savedNoData": "Attente évitée : données insuffisantes.",
+  "openSetting": "Ouvrir le réglage"
 }

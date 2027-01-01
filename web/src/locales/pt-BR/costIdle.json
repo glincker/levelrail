@@ -10,5 +10,8 @@
   "sleepLabel": "Colocar {{name}} para dormir",
   "asleep": "Dormindo",
   "confirmTitle": "Colocar {{name}} para dormir?",
-  "confirmBody": "O banco para até você acordá-lo. Conexões de fora deste servidor não são medidas, então confirme que nada mais o usa."
+  "confirmBody": "O banco para até você acordá-lo. Conexões de fora deste servidor não são medidas, então confirme que nada mais o usa.",
+  "blockersTitle": "A suspensão está bloqueada:",
+  "checking": "Verificando se pode ser suspenso.",
+  "checkFailed": "Não foi possível verificar se pode ser suspenso: {{message}}"
 }

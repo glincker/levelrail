@@ -227,5 +227,9 @@
     "restoreTitle": "New box from {{name}}",
     "optionalName": "Name (optional)",
     "snapshotNameRule": "Letters, digits, '.', '_' or '-', up to 128. Not starting with sn_ or im_."
+  },
+  "snapshotPrompt": {
+    "text": "This box is deleted soon. Save a snapshot to keep its disks.",
+    "action": "Snapshot now"
   }
 }

@@ -176,6 +176,10 @@ var kindInfos = map[string]kindInfo{
 	KindMonitorPaused:           {"Monitor %s is paused", "Resume the monitor or delete it", linkStatus, false},
 	KindMonitorBlocked:          {"Monitor %s resolves only to private addresses", "Allow private networks on the control plane, or monitor a public name", linkStatus, false},
 	KindTaskDisabled:            {"A scheduled task of %s is turned off", "Open the task and enable it, or delete it", linkApps, true},
+	KindReclaimLimitOOM:         {"%s was OOM killed since its limit was lowered", "Open Servers and revert it on the Reclaimable memory card", linkNodes, false},
+	KindSandboxExpiring:         {"Sandbox %s expires soon", "Open Sandboxes and extend it", "/sandboxes", false},
+	KindWebhookInboxExpiring:    {"Webhooks waiting for %s are about to be dropped", "Open the webhook inbox and replay them", linkApps, true},
+	KindDBParamsStaged:          {"Parameter changes of %s were never applied", "Open the parameters card, then apply or discard them", linkDBs, true},
 }
 
 // newItem builds an item with its stable id, one-line title, next action and
@@ -364,6 +368,17 @@ func commandFor(it Item) string {
 		args = with("backup-targets test", it.Subject)
 	case KindRedisMemory:
 		args = with("databases redis-usage", it.Subject)
+	case KindReclaimLimitOOM:
+		args = with("apps reclaim-limit revert", it.Subject)
+	case KindSandboxExpiring:
+		args = with("sandboxes get", it.Subject)
+		if s := it.Params["extend_seconds"]; s != "" {
+			args = with("sandboxes extend", it.Subject) + with(" --ttl", s)
+		}
+	case KindWebhookInboxExpiring:
+		args = with("apps inbox list", it.Subject)
+	case KindDBParamsStaged:
+		args = with("databases params show", it.Subject)
 	case "app":
 		args = with("apps diagnose", it.Subject)
 	case KindErrorsAfterDeploy:

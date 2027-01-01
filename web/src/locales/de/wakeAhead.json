@@ -15,5 +15,6 @@
   "proofNoData": "Noch nicht genug Daten: kein abgeschlossenes vorzeitiges Aufwecken.",
   "proofCounts": "Genutzt: {{hits}}, verfehlt: {{misses}}. Vermiedene Kaltstarts: {{avoided}}.",
   "saved": "Gemessene eingesparte Wartezeit: {{time}} (gemessene Aufwachvorgänge: {{measured}}).",
-  "savedNoData": "Eingesparte Wartezeit: nicht genug Daten."
+  "savedNoData": "Eingesparte Wartezeit: nicht genug Daten.",
+  "openSetting": "Einstellung öffnen"
 }

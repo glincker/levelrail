@@ -227,5 +227,9 @@
     "restoreTitle": "Neue Box aus {{name}}",
     "optionalName": "Name (optional)",
     "snapshotNameRule": "Buchstaben, Ziffern, '.', '_' oder '-', bis zu 128. Nicht mit sn_ oder im_ beginnend."
+  },
+  "snapshotPrompt": {
+    "text": "Diese Box wird bald gelöscht. Speichern Sie einen Snapshot, um ihre Datenträger zu behalten.",
+    "action": "Jetzt Snapshot speichern"
   }
 }

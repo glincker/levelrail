@@ -15,5 +15,6 @@
   "proofNoData": "Aún no hay datos suficientes: ninguna activación anticipada finalizada.",
   "proofCounts": "Aprovechadas: {{hits}}, falladas: {{misses}}. Arranques en frío evitados: {{avoided}}.",
   "saved": "Espera medida ahorrada: {{time}} (activaciones cronometradas: {{measured}}).",
-  "savedNoData": "Espera ahorrada: datos insuficientes."
+  "savedNoData": "Espera ahorrada: datos insuficientes.",
+  "openSetting": "Abrir ajuste"
 }

@@ -4,7 +4,8 @@
   "empty": {
     "title": "Noch keine Eingangs-Hooks",
     "turnOn": "Der Eingang ist standardmäßig aus. Ein Instanzadministrator muss zuerst die Einstellung webhook_inbox.enabled aktivieren.",
-    "url": "Absender müssen die Eingangs-URL verwenden, die beim Erstellen eines Hooks angezeigt wird, nicht die Adresse der App."
+    "url": "Absender müssen die Eingangs-URL verwenden, die beim Erstellen eines Hooks angezeigt wird, nicht die Adresse der App.",
+    "openSetting": "Einstellung öffnen"
   },
   "mode": {
     "github": "GitHub-Signatur",
@@ -63,5 +64,34 @@
     "title": "Neues Geheimnis für {{name}}",
     "subtitle": "Das alte Geheimnis gilt sofort nicht mehr.",
     "submit": "Geheimnis speichern"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "delivered": "Zugestellt"
+  },
+  "refusal": {
+    "line": "Zuletzt abgelehnt: {{reason}}. Anzahl: {{count}}, {{when}}.",
+    "reason": {
+      "bad_signature": "ungültige Signatur",
+      "headers_too_large": "Header zu groß",
+      "body_too_large": "Inhalt zu groß",
+      "rate_limited": "zu viele Anfragen",
+      "inbox_full": "Eingang voll",
+      "server_full": "Serverspeicher voll",
+      "secret_unavailable": "Signaturgeheimnis nicht verfügbar"
+    }
+  },
+  "path": {
+    "change": "Pfad bearbeiten",
+    "title": "Pfad für {{name}}",
+    "subtitle": "Wiederholungen und Testsendungen verwenden diesen Pfad.",
+    "submit": "Pfad speichern"
+  },
+  "test": {
+    "send": "Test senden",
+    "title": "Test an {{name}} senden?",
+    "description": "{{app}} erhält ein signiertes Beispiel und reagiert möglicherweise darauf.",
+    "ok": "Die App antwortete mit {{code}}",
+    "failed": "Testsendung fehlgeschlagen"
   }
 }

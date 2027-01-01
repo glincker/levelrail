@@ -46,6 +46,7 @@ type webhookInboxState struct {
 	perHook *apiRateLimiter
 	client  *http.Client
 	target  webhookInboxTarget // overrides the function queue's target
+	refused webhookInboxRefusals
 }
 
 const (
@@ -77,6 +78,8 @@ type webhookInboxHookResource struct {
 	CreatedAt  time.Time `json:"created_at"`
 	// URLPath is set only in the create response.
 	URLPath string `json:"url_path,omitempty"`
+	// LastRefusal is kept in memory only and is set in the list response.
+	LastRefusal *webhookInboxRefusal `json:"last_refusal,omitempty"`
 }
 
 type webhookInboxDeliveryResource struct {
@@ -192,7 +195,9 @@ func (rt *Router) handleListWebhookInboxHooks(w http.ResponseWriter, r *http.Req
 	}
 	out := make([]webhookInboxHookResource, 0, len(hooks))
 	for _, h := range hooks {
-		out = append(out, toWebhookInboxHook(h))
+		item := toWebhookInboxHook(h)
+		item.LastRefusal = rt.webhookInbox().refused.last(h.ID)
+		out = append(out, item)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -306,6 +311,9 @@ func (rt *Router) handleUpdateWebhookInboxHook(w http.ResponseWriter, r *http.Re
 	if in.Secret != nil && !rt.sealWebhookInboxSecret(w, r, h.ID, *in.Secret) {
 		return
 	}
+	if in.Secret != nil {
+		rt.webhookInbox().refused.forget(h.ID)
+	}
 	if in.TargetPath != nil {
 		h.TargetPath = *in.TargetPath
 	}
@@ -330,6 +338,7 @@ func (rt *Router) handleDeleteWebhookInboxHook(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: webhook inbox: delete hook failed", err)
 		return
 	}
+	rt.webhookInbox().refused.forget(h.ID)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -536,6 +545,7 @@ func (rt *Router) handleWebhookInboxIntake(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if allowed, retry := state.perHook.allow(h.ID); !allowed {
+		state.refused.record(h.ID, inboxRefusedRate)
 		writeRateLimited(w, retry)
 		return
 	}
@@ -544,6 +554,7 @@ func (rt *Router) handleWebhookInboxIntake(w http.ResponseWriter, r *http.Reques
 
 func (rt *Router) storeWebhookInbox(w http.ResponseWriter, r *http.Request, inbox WebhookInboxStore, h store.WebhookInboxHook) {
 	ctx := r.Context()
+	refused := func(reason string) { rt.webhookInbox().refused.record(h.ID, reason) }
 	secret := ""
 	var err error
 	if rt.gitSourceSecrets != nil {
@@ -551,16 +562,19 @@ func (rt *Router) storeWebhookInbox(w http.ResponseWriter, r *http.Request, inbo
 	}
 	if err != nil || secret == "" {
 		rt.logger.Error("api: webhook inbox: signing secret unavailable, webhook refused", slog.String("hook_id", h.ID))
+		refused(inboxRefusedSecret)
 		writeError(w, http.StatusServiceUnavailable, "webhook intake is unavailable")
 		return
 	}
 	if webhookinbox.HeaderBytes(r.Header) > rt.runtimeSettings.Int(ctx, runtimesettings.KeyWebhookInboxMaxHeaderBytes) {
+		refused(inboxRefusedHeaders)
 		writeError(w, http.StatusRequestHeaderFieldsTooLarge, "request headers too large")
 		return
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, int64(rt.runtimeSettings.Int(ctx, runtimesettings.KeyWebhookInboxMaxBodyBytes))))
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
+		refused(inboxRefusedBody)
 		writeError(w, http.StatusRequestEntityTooLarge, "request body too large")
 		return
 	}
@@ -573,6 +587,7 @@ func (rt *Router) storeWebhookInbox(w http.ResponseWriter, r *http.Request, inbo
 	dedupe, ok := webhookinbox.Verify(h.Mode, []byte(secret), r.Header, body, now,
 		rt.runtimeSettings.Duration(ctx, runtimesettings.KeyWebhookInboxSignatureTolerance))
 	if !ok {
+		refused(inboxRefusedSignature)
 		writeError(w, http.StatusUnauthorized, "bad signature")
 		return
 	}
@@ -591,8 +606,10 @@ func (rt *Router) storeWebhookInbox(w http.ResponseWriter, r *http.Request, inbo
 	})
 	switch {
 	case errors.Is(err, store.ErrWebhookInboxAppFull):
+		refused(inboxRefusedAppFull)
 		writeError(w, http.StatusTooManyRequests, "inbox full")
 	case errors.Is(err, store.ErrWebhookInboxGlobalFull):
+		refused(inboxRefusedFull)
 		writeError(w, http.StatusServiceUnavailable, "inbox full")
 	case errors.Is(err, store.ErrWebhookInboxNotFound):
 		writeError(w, http.StatusNotFound, webhookInboxNotFound)

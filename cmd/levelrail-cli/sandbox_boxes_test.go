@@ -135,3 +135,17 @@ func TestSandboxBoxRunDeletesTheBoxUnlessKept(t *testing.T) {
 		})
 	}
 }
+
+func TestSandboxBoxesListShowsTimeLeft(t *testing.T) {
+	deleteAt := time.Now().Add(150 * time.Minute).UTC().Format(time.RFC3339)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"boxes":[{"id":"b1","state":"running","delete_at":"` + deleteAt + `"},{"id":"b2","state":"running"}],"limit":3}`))
+	}))
+	t.Cleanup(srv.Close)
+	var stdout, stderr strings.Builder
+	code := run("levelrail-cli-test", []string{"sandbox", "box", "list", "acc", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	out := stdout.String()
+	if code != exitOK || !strings.Contains(out, "TIME LEFT") || !strings.Contains(out, "2h29m left") {
+		t.Fatalf("exit %d, output %q, stderr %s", code, out, stderr.String())
+	}
+}

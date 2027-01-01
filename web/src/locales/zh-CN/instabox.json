@@ -227,5 +227,9 @@
     "restoreTitle": "由 {{name}} 新建沙盒",
     "optionalName": "名称（可选）",
     "snapshotNameRule": "字母、数字、'.'、'_' 或 '-'，最多 128 个字符。不能以 sn_ 或 im_ 开头。"
+  },
+  "snapshotPrompt": {
+    "text": "此沙盒即将被删除。保存快照以保留其磁盘。",
+    "action": "立即保存快照"
   }
 }

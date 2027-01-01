@@ -15,5 +15,6 @@
   "proofNoData": "データがまだ足りません。完了した事前起動はありません。",
   "proofCounts": "利用あり: {{hits}}、空振り: {{misses}}。回避したコールドスタート: {{avoided}}。",
   "saved": "短縮できた待ち時間 (実測): {{time}} (計測した起動: {{measured}})。",
-  "savedNoData": "短縮できた待ち時間: データ不足です。"
+  "savedNoData": "短縮できた待ち時間: データ不足です。",
+  "openSetting": "設定を開く"
 }

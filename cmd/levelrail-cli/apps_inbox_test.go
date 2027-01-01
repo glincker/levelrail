@@ -32,7 +32,7 @@ func TestRun_AppsInboxCreate(t *testing.T) {
 }
 
 func TestRun_AppsInboxNeedsConfirm(t *testing.T) {
-	for _, args := range [][]string{{"delete", "web", "h1"}, {"replay", "web", "h1", "d1"}} {
+	for _, args := range [][]string{{"delete", "web", "h1"}, {"test", "web", "h1"}, {"replay", "web", "h1", "d1"}} {
 		calls := 0
 		srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { calls++ }))
 		var stdout, stderr bytes.Buffer
@@ -41,5 +41,23 @@ func TestRun_AppsInboxNeedsConfirm(t *testing.T) {
 		if code == exitOK || calls != 0 {
 			t.Errorf("%s without --yes: exit %d, %d requests", args[0], code, calls)
 		}
+	}
+}
+
+func TestRun_AppsInboxDeliveriesShowsRefusal(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/deliveries") {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
+		_ = json.NewEncoder(w).Encode([]apiclient.WebhookInboxHook{{ID: "h1", LastRefusal: &apiclient.WebhookInboxRefusal{Reason: "bad_signature", Count: 14}}})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "inbox", "deliveries", "web", "h1", "--api-url", srv.URL})
+
+	if !strings.Contains(stdout, "last refused: bad signature, 14 times") {
+		t.Errorf("stdout = %q", stdout)
 	}
 }

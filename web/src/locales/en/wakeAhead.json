@@ -15,5 +15,6 @@
   "proofNoData": "Not enough data yet: no finished early wake.",
   "proofCounts": "Used: {{hits}}, missed: {{misses}}. Cold starts avoided: {{avoided}}.",
   "saved": "Measured wait saved: {{time}} (timed wakes: {{measured}}).",
-  "savedNoData": "Wait saved: not enough data."
+  "savedNoData": "Wait saved: not enough data.",
+  "openSetting": "Open setting"
 }

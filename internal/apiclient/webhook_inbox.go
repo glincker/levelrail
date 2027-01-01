@@ -15,7 +15,22 @@ type WebhookInboxHook struct {
 	Enabled    bool   `json:"enabled"`
 	CreatedAt  string `json:"created_at"`
 	// URLPath is set only in the create response.
-	URLPath string `json:"url_path,omitempty"`
+	URLPath     string               `json:"url_path,omitempty"`
+	LastRefusal *WebhookInboxRefusal `json:"last_refusal,omitempty"`
+}
+
+// WebhookInboxRefusal says why a sender was last turned away.
+type WebhookInboxRefusal struct {
+	Reason string `json:"reason"`
+	Count  int    `json:"count"`
+	At     string `json:"at"`
+}
+
+// WebhookInboxTestResult is the app's answer to a signed sample.
+type WebhookInboxTestResult struct {
+	Delivered  bool   `json:"delivered"`
+	StatusCode int    `json:"status_code,omitempty"`
+	Error      string `json:"error,omitempty"`
 }
 
 // WebhookInboxHookInput creates or changes a hook.
@@ -73,6 +88,13 @@ func (c *Client) UpdateWebhookInboxHook(ctx context.Context, app, id string, in 
 // DeleteWebhookInboxHook removes a hook and what it stored.
 func (c *Client) DeleteWebhookInboxHook(ctx context.Context, app, id string) error {
 	return c.do(ctx, http.MethodDelete, webhookInboxHookPath(app, id), nil, nil)
+}
+
+// TestWebhookInboxHook sends a signed sample to the app.
+func (c *Client) TestWebhookInboxHook(ctx context.Context, app, id string) (WebhookInboxTestResult, error) {
+	var out WebhookInboxTestResult
+	err := c.do(ctx, http.MethodPost, webhookInboxHookPath(app, id)+"/test", nil, &out)
+	return out, err
 }
 
 // ListWebhookInboxDeliveries lists the stored webhooks of a hook.

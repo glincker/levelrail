@@ -1238,6 +1238,7 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
+| POST | `/api/v1/apps/{name}/inbox/{id}/test` | AbilityDeploy | handleTestWebhookInboxHook |
 
 </Accordion>
 

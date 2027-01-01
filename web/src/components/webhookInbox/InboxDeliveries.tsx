@@ -90,7 +90,9 @@ export function InboxDeliveries({ appName, hookId }: HookRef) {
         {(list.data ?? []).map((d) => (
           <li key={d.id} className="flex flex-wrap items-center gap-2 text-sm">
             <span>{formatDateTime(new Date(d.received_at))}</span>
-            <Badge variant="outline">{d.status}</Badge>
+            <Badge variant="outline">
+              {t(`status.${d.status}`, { defaultValue: d.status })}
+            </Badge>
             <span className="text-xs text-muted-foreground">
               {t('deliveries.attempts', { count: d.attempts })}
             </span>

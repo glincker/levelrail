@@ -562,7 +562,7 @@ func appsUsage(prog string) string {
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   %[1]s apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
   %[1]s apps helpers <name> [--add|--remove init|sidecar --name N]   init steps and sidecars
-  %[1]s apps inbox list|create|delete|deliveries|show|replay <name> ...   receive signed webhooks and replay them
+  %[1]s apps inbox list|create|delete|test|deliveries|show|replay <name> ...   receive signed webhooks and replay them
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule

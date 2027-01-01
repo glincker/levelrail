@@ -4,7 +4,8 @@
   "empty": {
     "title": "Aún no hay hooks de entrada",
     "turnOn": "La bandeja está desactivada por defecto. Un administrador de la instancia debe activar antes el ajuste webhook_inbox.enabled.",
-    "url": "Los remitentes deben usar la URL de la bandeja que recibes al crear un hook, no la dirección de la app."
+    "url": "Los remitentes deben usar la URL de la bandeja que recibes al crear un hook, no la dirección de la app.",
+    "openSetting": "Abrir ajuste"
   },
   "mode": {
     "github": "Firma de GitHub",
@@ -63,5 +64,34 @@
     "title": "Nuevo secreto para {{name}}",
     "subtitle": "El secreto anterior deja de funcionar de inmediato.",
     "submit": "Guardar secreto"
+  },
+  "status": {
+    "pending": "Pendiente",
+    "delivered": "Entregado"
+  },
+  "refusal": {
+    "line": "Último rechazo: {{reason}}. Veces: {{count}}, {{when}}.",
+    "reason": {
+      "bad_signature": "firma no válida",
+      "headers_too_large": "cabeceras demasiado grandes",
+      "body_too_large": "cuerpo demasiado grande",
+      "rate_limited": "demasiadas solicitudes",
+      "inbox_full": "bandeja llena",
+      "server_full": "almacenamiento del servidor lleno",
+      "secret_unavailable": "secreto de firma no disponible"
+    }
+  },
+  "path": {
+    "change": "Editar ruta",
+    "title": "Ruta de {{name}}",
+    "subtitle": "Los reenvíos y las pruebas usan esta ruta.",
+    "submit": "Guardar ruta"
+  },
+  "test": {
+    "send": "Enviar prueba",
+    "title": "¿Enviar una prueba a {{name}}?",
+    "description": "{{app}} recibe una muestra firmada y puede actuar en consecuencia.",
+    "ok": "La aplicación respondió {{code}}",
+    "failed": "La prueba falló"
   }
 }

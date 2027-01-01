@@ -107,6 +107,7 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/clusters/{name}/deployments",
 	"POST /api/v1/clusters/{name}/deployments/{app}/rollout/undo",
 	"POST /api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}/replay",
+	"POST /api/v1/apps/{name}/inbox/{id}/test",
 }
 
 // agentGitWriteRoutes write to a connected repository.

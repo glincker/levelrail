@@ -21,6 +21,19 @@ export interface InboxHook {
   enabled: boolean
   created_at: string
   url_path?: string
+  last_refusal?: InboxRefusal
+}
+
+export interface InboxRefusal {
+  reason: string
+  count: number
+  at: string
+}
+
+export interface InboxTestResult {
+  delivered: boolean
+  status_code?: number
+  error?: string
 }
 
 export interface InboxDelivery {
@@ -85,6 +98,30 @@ export function useSetInboxHookEnabled(app: string) {
         body: { enabled: v.enabled },
         fallbackMessage: 'update inbox hook failed',
       }),
+    invalidate: [hooksKey(app)],
+  })
+}
+
+export function useSetInboxHookPath(app: string) {
+  return useApiMutation({
+    fn: (v: { id: string; targetPath: string }) =>
+      apiRequest<InboxHook>(`${base(app)}/${encodeURIComponent(v.id)}`, {
+        method: 'PUT',
+        body: { target_path: v.targetPath },
+        fallbackMessage: 'update inbox path failed',
+      }),
+    invalidate: [hooksKey(app)],
+  })
+}
+
+export function useTestInboxHook(app: string) {
+  return useApiMutation({
+    fn: (id: string) =>
+      apiRequest<InboxTestResult>(
+        `${base(app)}/${encodeURIComponent(id)}/test`,
+        { method: 'POST', fallbackMessage: 'test send failed' },
+      ),
+    // A test send adds a delivery, which the hook card counts.
     invalidate: [hooksKey(app)],
   })
 }

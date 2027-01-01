@@ -15,5 +15,6 @@
   "proofNoData": "数据尚不足：还没有已完成的提前唤醒。",
   "proofCounts": "命中：{{hits}}，落空：{{misses}}。避免的冷启动：{{avoided}}。",
   "saved": "实测节省的等待时间：{{time}}（已计时的唤醒：{{measured}}）。",
-  "savedNoData": "节省的等待时间：数据不足。"
+  "savedNoData": "节省的等待时间：数据不足。",
+  "openSetting": "打开设置"
 }

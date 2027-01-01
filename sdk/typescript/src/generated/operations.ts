@@ -621,6 +621,7 @@ export const operations = {
   handleListWebhookInboxDeliveries: ["GET","/api/v1/apps/{name}/inbox/{id}/deliveries",0,0],
   handleGetWebhookInboxDelivery: ["GET","/api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}",0,0],
   handleReplayWebhookInboxDelivery: ["POST","/api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}/replay",1,0],
+  handleTestWebhookInboxHook: ["POST","/api/v1/apps/{name}/inbox/{id}/test",1,0],
   handleGetIncidentTimeline: ["GET","/api/v1/apps/{name}/incident-timeline",0,0],
   handleGetAppIngressLimits: ["GET","/api/v1/apps/{name}/ingress-limits",0,0],
   handlePutAppIngressLimits: ["PUT","/api/v1/apps/{name}/ingress-limits",1,0],

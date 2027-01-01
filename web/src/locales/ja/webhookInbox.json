@@ -4,7 +4,8 @@
   "empty": {
     "title": "受信フックはまだありません",
     "turnOn": "受信箱は初期状態でオフです。先にインスタンス管理者が webhook_inbox.enabled 設定をオンにする必要があります。",
-    "url": "送信元は、アプリのアドレスではなく、フック作成時に表示される受信 URL を使う必要があります。"
+    "url": "送信元は、アプリのアドレスではなく、フック作成時に表示される受信 URL を使う必要があります。",
+    "openSetting": "設定を開く"
   },
   "mode": {
     "github": "GitHub 署名",
@@ -63,5 +64,34 @@
     "title": "{{name}} の新しいシークレット",
     "subtitle": "古いシークレットはすぐに無効になります。",
     "submit": "シークレットを保存"
+  },
+  "status": {
+    "pending": "保留中",
+    "delivered": "配信済み"
+  },
+  "refusal": {
+    "line": "直近の拒否: {{reason}}。回数: {{count}}、{{when}}。",
+    "reason": {
+      "bad_signature": "署名が不正",
+      "headers_too_large": "ヘッダーが大きすぎます",
+      "body_too_large": "本文が大きすぎます",
+      "rate_limited": "リクエストが多すぎます",
+      "inbox_full": "受信箱が満杯",
+      "server_full": "サーバーの保存領域が満杯",
+      "secret_unavailable": "署名シークレットを利用できません"
+    }
+  },
+  "path": {
+    "change": "パスを編集",
+    "title": "{{name}} のパス",
+    "subtitle": "再送とテスト送信はこのパスを使います。",
+    "submit": "パスを保存"
+  },
+  "test": {
+    "send": "テスト送信",
+    "title": "{{name}} にテストを送信しますか？",
+    "description": "{{app}} は署名付きのサンプルを受け取り、処理する可能性があります。",
+    "ok": "アプリの応答: {{code}}",
+    "failed": "テスト送信に失敗しました"
   }
 }

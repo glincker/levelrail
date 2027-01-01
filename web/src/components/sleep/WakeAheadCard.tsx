@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { SunGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -148,7 +149,16 @@ export function WakeAheadCard({ appName }: Readonly<{ appName: string }>) {
             <ProofRow scope="proofFleet" proof={data.fleet_proof} />
           </ul>
         )}
-        <p className="text-xs text-muted-foreground">{t('readOnly')}</p>
+        <p className="text-xs text-muted-foreground">
+          {t('readOnly')}{' '}
+          <Link
+            to="/settings/security-runtime"
+            search={{ q: 'wake_ahead.enabled' }}
+            className="text-foreground underline underline-offset-2"
+          >
+            {t('openSetting')}
+          </Link>
+        </p>
       </CardContent>
     </Card>
   )

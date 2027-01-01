@@ -6,6 +6,7 @@ const (
 	KeyInstaBoxMaxBoxes       = "instabox.max_boxes"
 	KeyInstaBoxCallsPerMinute = "instabox.calls_per_minute"
 	KeyInstaBoxMaxExecs       = "instabox.max_concurrent_execs"
+	KeyInstaBoxSnapshotPrompt = "instabox.snapshot_prompt_secs"
 )
 
 func init() {
@@ -33,5 +34,11 @@ func init() {
 		Env: "APP_INSTABOX_MAX_CONCURRENT_EXECS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 32),
 		Title:       "Sandbox commands at once",
 		Description: "Most commands that may run at the same time on one InstaBox account, from 1 to 32. More are refused.",
+	})
+	Register(Definition{
+		Key: KeyInstaBoxSnapshotPrompt, Category: CategoryDeploys, Kind: KindInt, Default: "600",
+		Env: "APP_INSTABOX_SNAPSHOT_PROMPT_SECS", Apply: ApplyLive, CheckValue: intRangeCheck(60, 86400),
+		Title:       "Sandbox snapshot reminder",
+		Description: "Seconds before a box is deleted at which the dashboard offers to save a snapshot, from 60 to 86400.",
 	})
 }

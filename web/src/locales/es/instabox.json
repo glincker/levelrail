@@ -227,5 +227,9 @@
     "restoreTitle": "Nueva caja a partir de {{name}}",
     "optionalName": "Nombre (opcional)",
     "snapshotNameRule": "Letras, dígitos, '.', '_' o '-', hasta 128. Sin empezar por sn_ ni im_."
+  },
+  "snapshotPrompt": {
+    "text": "Esta máquina se eliminará pronto. Guarda una instantánea para conservar sus discos.",
+    "action": "Crear instantánea ahora"
   }
 }
