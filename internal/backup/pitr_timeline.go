@@ -62,6 +62,11 @@ func recoveryTimeline(history []store.PITRRestoreHistory, ownID string, backup s
 		if !done.After(taken) {
 			continue
 		}
+		// The database was stopped meanwhile, so neither branch has a write at that time to stop at.
+		if began, err := time.Parse(time.RFC3339, h.StartedAt); err == nil && !target.Before(began) && target.Before(done) {
+			return "", fmt.Errorf("nothing can be restored to %s: point-in-time restore %s was replacing the data at that time. Pick a time before %s or after %s",
+				target.UTC().Format(time.RFC3339), h.ID, began.UTC().Format(time.RFC3339), done.UTC().Format(time.RFC3339))
+		}
 		fork, forkErr := time.Parse(time.RFC3339, h.TargetTimestamp)
 		if done.After(target) {
 			// A later restore that forked at or past target keeps target on its branch.

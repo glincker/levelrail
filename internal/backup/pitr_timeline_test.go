@@ -23,6 +23,11 @@ func TestRecoveryTimeline(t *testing.T) {
 		return store.PITRRestoreHistory{Status: store.BackupStatusFailed, ForkState: state, ForkedAt: at(h).Format(time.RFC3339)}
 	}
 	kept, undone := store.PITRForkKept, store.PITRForkUndone
+	from := func(h int, r store.PITRRestoreHistory) store.PITRRestoreHistory {
+		r.StartedAt = at(h).Format(time.RFC3339)
+		return r
+	}
+	whileRestoring := "before 2027-01-01T11:00:00Z or after 2027-01-01T14:00:00Z"
 	own := store.PITRRestoreHistory{ID: "own", Status: store.BackupStatusRunning}
 	unsettled := "is not settled yet"
 	tests := []struct {
@@ -51,6 +56,12 @@ func TestRecoveryTimeline(t *testing.T) {
 		{"cut off and not settled", []store.PITRRestoreHistory{forked(14, store.PITRForkOpen)}, at(12), "", unsettled},
 		{"another restore still runs", []store.PITRRestoreHistory{{ID: "other", Status: store.BackupStatusRunning}}, at(12), "", unsettled},
 		{"rolled back at an unknown time", []store.PITRRestoreHistory{{ForkState: undone}}, at(12), "", "rolled back"},
+		{"target while a restore ran", []store.PITRRestoreHistory{from(11, row(14, ok, ""))}, at(12), "", whileRestoring},
+		{"target when a restore started", []store.PITRRestoreHistory{from(11, forked(14, kept))}, at(11), "", whileRestoring},
+		{"target when a restore was done", []store.PITRRestoreHistory{from(11, row(14, ok, ""))}, at(14), timelineLatest, ""},
+		{"target before a restore started", []store.PITRRestoreHistory{from(13, row(14, ok, ""))}, at(12), timelineCurrent, ""},
+		{"target while a clone ran", []store.PITRRestoreHistory{from(11, row(14, ok, cloneNote("x", cloneDone)))}, at(12), timelineLatest, ""},
+		{"target while a failed restore ran", []store.PITRRestoreHistory{from(11, row(14, store.BackupStatusFailed, "boom"))}, at(12), timelineLatest, ""},
 		{"the attempt itself", []store.PITRRestoreHistory{own}, at(12), timelineLatest, ""},
 	}
 	for _, tc := range tests {
