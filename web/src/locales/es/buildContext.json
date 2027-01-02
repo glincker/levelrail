@@ -1,4 +1,4 @@
 {
-  "title": "El contexto de compilación ocupa {{size}}, más de {{limit}}",
-  "hint": "Añade a .dockerignore las rutas que la compilación no necesita. Las mayores: {{paths}}"
+  "title": "Build context is {{size}}, over {{limit}}",
+  "hint": "Add paths the build does not need to .dockerignore. Largest: {{paths}}"
 }
