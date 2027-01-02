@@ -1,13 +1,13 @@
 {
-  "label": "Pestañas del inspector",
-  "summary": "Resumen",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "General",
-    "deploys": "Despliegues",
-    "logs": "Registros",
-    "environment": "Entorno",
-    "domains": "Dominios",
-    "metrics": "Métricas",
-    "deploy-settings": "Ajustes"
+    "overview": "Overview",
+    "deploys": "Deploys",
+    "logs": "Logs",
+    "environment": "Environment",
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }
