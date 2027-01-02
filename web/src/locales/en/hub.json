@@ -136,10 +136,10 @@
       "draining": "Draining",
       "pressure": "Under pressure"
     },
-    "jobs_one": "{{count}} pipeline job",
-    "jobs_other": "{{count}} pipeline jobs",
     "pressure": "Pressure: {{level}}",
-    "work": "Running on {{name}}"
+    "work": "Running on {{name}}",
+    "jobs_one": "{{count}} pipeline job",
+    "jobs_other": "{{count}} pipeline jobs"
   },
   "actions": {
     "logs": "Logs",
