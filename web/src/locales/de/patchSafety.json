@@ -1,5 +1,5 @@
 {
-  "label": "Datenbanken vor dem Patchen sichern",
-  "hint": "Ein Patchlauf startet nur, wenn jede Sicherung gelingt.",
-  "missing": "Kein Sicherungsziel: {{names}}. Patchen ist blockiert."
+  "label": "Back up databases before patching",
+  "hint": "A patch run does not start unless every backup succeeds.",
+  "missing": "No backup target: {{names}}. Patching is blocked."
 }
