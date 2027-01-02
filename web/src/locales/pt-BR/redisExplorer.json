@@ -1,55 +1,55 @@
 {
   "note": {
-    "locked": "Somente leitura. Desbloqueie a escrita acima para editar ou excluir uma chave.",
-    "unlocked": "A escrita está desbloqueada. As mudanças valem na hora e ficam no log de auditoria."
+    "locked": "Read only. Unlock writes above to edit or delete a key.",
+    "unlocked": "Writes are unlocked. Changes apply right away and are recorded in the audit log."
   },
   "clients": {
-    "title": "Clientes conectados",
-    "titleCount_one": "{{count}} cliente conectado",
-    "titleCount_other": "{{count}} clientes conectados",
-    "refresh": "Atualizar",
-    "note": "Os mais ociosos primeiro. Cada carga fica no log de auditoria porque mostra endereços.",
-    "empty": "Nenhum cliente conectado.",
+    "title": "Connected clients",
+    "refresh": "Refresh",
+    "note": "Longest idle first. Each load is recorded in the audit log because it shows client addresses.",
+    "empty": "No connected clients.",
     "seconds": "{{value}} s",
-    "truncated": "A lista foi cortada no limite de linhas.",
+    "truncated": "The list was cut at the row limit.",
     "col": {
-      "addr": "Endereço",
-      "user": "Usuário",
-      "db": "Banco",
-      "cmd": "Último comando",
-      "age": "Conectado",
-      "idle": "Ocioso",
-      "flags": "Sinalizadores"
-    }
+      "addr": "Address",
+      "user": "User",
+      "db": "Database",
+      "cmd": "Last command",
+      "age": "Connected",
+      "idle": "Idle",
+      "flags": "Flags"
+    },
+    "titleCount_one": "{{count}} connected client",
+    "titleCount_other": "{{count}} connected clients"
   },
   "expiry": {
-    "title": "Definir expiração",
-    "open": "Definir expiração",
-    "amount": "Expira em",
-    "unit": "Unidade",
+    "title": "Set expiry",
+    "open": "Set expiry",
+    "amount": "Expires in",
+    "unit": "Unit",
     "units": {
-      "seconds": "Segundos",
-      "minutes": "Minutos",
-      "hours": "Horas",
-      "days": "Dias"
+      "seconds": "Seconds",
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
     },
-    "note": "A chave é excluída quando esse tempo acaba.",
-    "remove": "Remover expiração",
-    "save": "Definir expiração"
+    "note": "The key is deleted when this time runs out.",
+    "remove": "Remove expiry",
+    "save": "Set expiry"
   },
   "edit": {
-    "title": "Editar valor",
-    "open": "Editar valor",
-    "label": "Valor",
-    "note": "A expiração não muda. O valor não é salvo se mudou desde que você o abriu.",
-    "cancel": "Cancelar",
-    "save": "Salvar valor",
-    "blocked": "Este valor não pode ser editado aqui porque está cortado, é binário ou usa quebras de linha do Windows."
+    "title": "Edit value",
+    "open": "Edit value",
+    "label": "Value",
+    "note": "The expiry stays as it is. Saving stops if the value changed since you opened it.",
+    "cancel": "Cancel",
+    "save": "Save value",
+    "blocked": "This value cannot be edited here because it is cut, binary or uses Windows line endings."
   },
   "delete": {
-    "title": "Excluir esta chave?",
-    "open": "Excluir chave",
-    "description": "{{key}} e o valor são removidos na hora. Não é possível desfazer.",
-    "confirm": "Excluir chave"
+    "title": "Delete this key?",
+    "open": "Delete key",
+    "description": "{{key}} and its value are removed right away. This cannot be undone.",
+    "confirm": "Delete key"
   }
 }
