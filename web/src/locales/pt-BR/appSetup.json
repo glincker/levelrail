@@ -1,78 +1,78 @@
 {
   "envHints": {
-    "title": "Variáveis de ambiente",
-    "help": "Este repositório documenta as variáveis de que precisa. Preencha cada uma antes do primeiro deploy.",
-    "scanning": "Lendo o arquivo de exemplo de ambiente do repositório...",
-    "missing_one": "{{count}} variável obrigatória está vazia.",
-    "missing_other": "{{count}} variáveis obrigatórias estão vazias.",
-    "secretHint": "Armazenado criptografado",
-    "valueLabel": "Valor de {{name}}"
+    "title": "Environment variables",
+    "help": "This repository documents variables it needs. Fill each one before the first deploy.",
+    "scanning": "Reading the repository's example env file...",
+    "secretHint": "Stored encrypted",
+    "valueLabel": "Value for {{name}}",
+    "missing_one": "{{count}} required variable is empty.",
+    "missing_other": "{{count}} required variables are empty."
   },
   "nextStep": {
-    "dismiss": "Dispensar esta sugestão",
+    "dismiss": "Dismiss this suggestion",
     "app_domain": {
-      "title": "Seu app está no ar. Adicione seu próprio domínio.",
-      "body": "Aponte para este app um nome de host seu para que as pessoas o acessem pelo nome.",
-      "cta": "Adicionar um domínio"
+      "title": "Your app is live. Add your own domain.",
+      "body": "Point a hostname you own at this app so people reach it by name.",
+      "cta": "Add a domain"
     },
     "first_backup": {
-      "title": "Ative os backups",
-      "body": "Faça um primeiro backup para que a perda de um disco não leve seus apps junto.",
-      "cta": "Configurar backups"
+      "title": "Turn on backups",
+      "body": "Take a first backup so a lost disk does not take your apps with it.",
+      "cta": "Set up backups"
     },
     "notifications": {
-      "title": "Adicione um monitor e um alerta",
-      "body": "Saiba de uma falha ou de uma verificação com erro antes dos seus usuários.",
-      "cta": "Configurar alertas"
+      "title": "Add a monitor and an alert",
+      "body": "Get told about a crash or a failing check before your users are.",
+      "cta": "Set up alerts"
     },
     "teammate": {
-      "title": "Convide um colega",
-      "body": "Dê acesso a uma segunda pessoa para que você não seja o único a fazer login.",
-      "cta": "Convidar alguém"
+      "title": "Invite a teammate",
+      "body": "Give a second person access so you are not the only login.",
+      "cta": "Invite someone"
     }
   },
   "launch": {
-    "title": "Seu app está no ar",
-    "body": "Abra ou escaneie o código para testar no celular.",
-    "copy": "Copiar URL",
-    "copied": "Copiado",
-    "share": "Copiar link de compartilhamento",
-    "shareText": "Experimente {{name}}:",
-    "dismiss": "Fechar",
-    "qrLabel": "QR code da URL ativa",
-    "qrLoading": "Carregando QR code"
+    "title": "Your app is live",
+    "body": "Open it, or scan the code to try it on your phone.",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "share": "Copy share link",
+    "shareText": "Try {{name}}:",
+    "dismiss": "Dismiss",
+    "qrLabel": "QR code for the live URL",
+    "qrLoading": "Loading QR code"
   },
   "nextSteps": {
-    "title": "Próximos passos",
-    "openUrl": "Abrir URL",
-    "addDomain": "Adicionar domínio",
-    "turnOnAlert": "Ativar alerta",
-    "setBackup": "Configurar backup",
-    "dismiss": "Dispensar próximos passos",
-    "alertName": "Reinícios de {{name}}"
+    "title": "Next steps",
+    "openUrl": "Open URL",
+    "addDomain": "Add domain",
+    "turnOnAlert": "Turn on alert",
+    "setBackup": "Set backup",
+    "dismiss": "Dismiss next steps",
+    "alertName": "{{name}} restarts"
   },
   "envRows": {
-    "help": "Defina o que o app precisa antes da primeira inicialização. Os valores secretos são armazenados criptografados.",
-    "add": "Adicionar variável",
-    "paste": "Colar .env",
-    "pasteLabel": "Cole as linhas do .env",
-    "pasteAdd": "Adicionar linhas",
-    "cancel": "Cancelar",
-    "unnamed": "variável {{row}}",
-    "nameLabel": "Nome da variável {{row}}",
-    "secret": "Segredo",
-    "secretLabel": "Armazenar {{name}} como segredo",
-    "remove": "Remover {{name}}",
-    "invalidName": "Use letras, números, sublinhados, pontos ou hifens, sem começar com número.",
-    "duplicate": "Este nome já está em uso.",
-    "secretsOff": "Este servidor não pode armazenar segredos porque não há chave mestra definida. Defina uma ou desative Segredo.",
-    "skipped_one": "{{count}} linha ignorada (linha {{lines}}).",
-    "skipped_other": "{{count}} linhas ignoradas (linhas {{lines}}).",
-    "repeated_one": "{{count}} nome aparece mais de uma vez, vale o último valor: {{keys}}.",
-    "repeated_other": "{{count}} nomes aparecem mais de uma vez, vale o último valor: {{keys}}."
+    "help": "Set what the app needs before its first start. Secret values are stored encrypted.",
+    "add": "Add variable",
+    "paste": "Paste .env",
+    "pasteLabel": "Paste .env lines",
+    "pasteAdd": "Add lines",
+    "cancel": "Cancel",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Name of variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Store {{name}} as a secret",
+    "remove": "Remove {{name}}",
+    "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
+    "duplicate": "This name is already used.",
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off.",
+    "skipped_one": "{{count}} line skipped, not KEY=value (line {{lines}}).",
+    "skipped_other": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "repeated_one": "{{count}} name is set more than once, the last value wins: {{keys}}.",
+    "repeated_other": "{{count}} names are set more than once, the last value wins: {{keys}}."
   },
   "nameCheck": {
-    "taken": "{{name}} já está instalado. Escolha outro nome.",
-    "installsAs": "Será instalado como {{name}}."
+    "taken": "{{name}} is already installed. Pick another name.",
+    "installsAs": "Installs as {{name}}."
   }
 }
