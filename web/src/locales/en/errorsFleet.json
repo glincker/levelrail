@@ -32,13 +32,13 @@
     "began": "First appeared from {{from}} to {{to}}",
     "openDatabase": "Open database {{name}}",
     "openApp": "Open errors of {{name}}",
-    "resolve_one": "Resolve {{count}}",
-    "resolve_other": "Resolve all {{count}}",
     "ignore": "Ignore all",
     "show": "Show errors",
     "hide": "Hide errors",
     "incomplete": "Some deploys or repositories could not be read, so a cause may be missing.",
-    "truncated": "Only the newest errors were grouped. Narrow the filters."
+    "truncated": "Only the newest errors were grouped. Narrow the filters.",
+    "resolve_one": "Resolve {{count}}",
+    "resolve_other": "Resolve all {{count}}"
   },
   "list": {
     "title": "All errors",
@@ -51,27 +51,27 @@
     "selectShown": "Select all shown",
     "selected": "Selected: {{selected}}",
     "returned": "Returned",
-    "count_one": "{{count}} event",
-    "count_other": "{{count}} events",
     "lastSeen": "Last seen {{when}}",
     "showMore": "Show more",
     "resolve": "Resolve",
     "ignore": "Ignore",
-    "reopen": "Reopen"
+    "reopen": "Reopen",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events"
   },
   "plan": {
     "title": "Review the change",
     "undoTitle": "Undoing the change",
     "failed": "Could not change errors: {{message}}",
+    "undo": "Undo",
+    "close": "Close",
+    "change": "{{from}} to {{to}}",
     "done_one": "{{count}} changed.",
     "done_other": "{{count}} changed.",
     "skipped_one": "{{count}} left as it is.",
     "skipped_other": "{{count}} left as they are.",
-    "undo": "Undo",
-    "close": "Close",
     "confirm_one": "Change {{count}}",
-    "confirm_other": "Change {{count}}",
-    "change": "{{from}} to {{to}}"
+    "confirm_other": "Change {{count}}"
   },
   "state": {
     "would": "Will change",
