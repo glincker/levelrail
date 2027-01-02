@@ -1,40 +1,40 @@
 {
   "cloudflare": {
-    "label": "訪問者のアドレスにCloudflareを信頼する",
-    "helper": "訪問者のアドレスをCF-Connecting-IPから読み取りますが、Cloudflareが公開している範囲からの接続に限ります。それ以外から送られた偽装ヘッダーは無視されます。Cloudflareのお客様はどなたでも、自分のプロキシ経由のレコードを通じてサーバーに到達できるため、これはリクエストがあなたのゾーン経由で届いたことの証明にはなりません。",
-    "ranges": "{{count}} 件の範囲({{source}})、{{interval}}ごとに更新。",
+    "label": "Trust Cloudflare for visitor addresses",
+    "helper": "Reads the visitor address from CF-Connecting-IP, but only for connections from Cloudflare's published ranges; a forged header from anywhere else is ignored. Any Cloudflare customer can reach your server through their own proxied record, so this does not prove a request came through your zone.",
+    "ranges": "{{count}} ranges ({{source}}), refreshed every {{interval}}.",
     "source": {
-      "embedded": "アプリに同梱",
-      "fetched": "Cloudflareから取得"
+      "embedded": "shipped with the app",
+      "fetched": "from Cloudflare"
     },
-    "lastRefresh": "最終更新: {{when}}。",
-    "neverRefreshed": "まだ更新されていません。同梱のリストを使用しています。",
-    "lastError": "前回の更新エラー: {{error}}",
-    "saved": "CloudflareのクライアントIPをオンにしました",
-    "savedOff": "CloudflareのクライアントIPをオフにしました",
-    "failed": "CloudflareのクライアントIP設定を変更できませんでした",
-    "hint": "Cloudflare の範囲からのみ CF-Connecting-IP の実 IP を使用。",
-    "rangesChip": "{{count}} 範囲、{{refreshed}}",
-    "refreshedAgo": "{{when}}に更新",
-    "notRefreshed": "同梱リスト"
+    "lastRefresh": "Last refresh: {{when}}.",
+    "neverRefreshed": "Not refreshed yet, using the shipped list.",
+    "lastError": "Last refresh error: {{error}}",
+    "saved": "Cloudflare client IP is on",
+    "savedOff": "Cloudflare client IP is off",
+    "failed": "Could not change the Cloudflare client IP setting",
+    "hint": "Real visitor IP from CF-Connecting-IP, only from Cloudflare ranges.",
+    "rangesChip": "{{count}} ranges, {{refreshed}}",
+    "refreshedAgo": "refreshed {{when}}",
+    "notRefreshed": "shipped list"
   },
   "fallbackCerts": {
-    "label": "自動アドレスの証明書",
-    "helper": "「即時」はルートが作成された時点で証明書を発注し、「遅延」は自動アドレスへの最初のアクセス時に発注します。ご自身で追加したドメインは常に即時です。",
+    "label": "Certificates for automatic addresses",
+    "helper": "Eager orders the certificate as soon as the route exists; lazy orders it at the first visit to the automatic address. Domains you add yourself are always eager.",
     "options": {
-      "eager": "即時",
-      "lazy": "遅延"
+      "eager": "Eager",
+      "lazy": "Lazy"
     },
     "source": {
-      "default": "デフォルト",
-      "env": "環境変数で設定",
-      "saved": "保存済み"
+      "default": "Default",
+      "env": "Set by environment",
+      "saved": "Saved"
     },
-    "envHint": "{{env}} から初期設定されています。ここで値を保存すると上書きされます。",
-    "reset": "デフォルトに戻す",
-    "resetDone": "フォールバック証明書をデフォルトに戻しました",
-    "saved": "フォールバック証明書のモードを保存しました",
-    "failed": "フォールバック証明書のモードを変更できませんでした",
-    "hint": "eager はすぐ発行、lazy は最初のアクセスまで待ちます。"
+    "envHint": "Seeded from {{env}}. Saving a value here overrides it.",
+    "reset": "Reset to default",
+    "resetDone": "Fallback certificates reset to default",
+    "saved": "Fallback certificate mode saved",
+    "failed": "Could not change the fallback certificate mode",
+    "hint": "Eager orders at once; lazy waits for the first visit to the automatic address."
   }
 }
