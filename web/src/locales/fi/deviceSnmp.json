@@ -1,0 +1,18 @@
+{
+  "title": "SNMP readings",
+  "setup": "Set up SNMP",
+  "edit": "SNMP settings",
+  "setupTitle": "SNMP for {{name}}",
+  "version": "Version",
+  "community": "Community",
+  "username": "Username",
+  "secret": "Authentication password",
+  "priv_secret": "Privacy password",
+  "save": "Save",
+  "failed": "Could not save",
+  "noAnswer": "The device did not answer. Check the address and the secrets.",
+  "summary": "Up {{days}} days, {{up}} of {{total}} ports up",
+  "unknown": "unknown",
+  "supplyHistory": "Lowest supply over time",
+  "tempHistory": "Highest temperature over time"
+}
