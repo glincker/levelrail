@@ -1,147 +1,144 @@
 {
-  "title": "スリープ履歴",
-  "description": "このアプリがスリープした時刻、起動のきっかけ、起動にかかった時間です。直近7日間を下に表示しています。",
-  "loading": "スリープ履歴を読み込み中",
-  "loadError": "スリープ履歴を読み込めませんでした。",
-  "retry": "再試行",
-  "asleepNow": "{{since}} からスリープ中",
-  "awakeNow": "稼働中",
-  "timelineLabel": "直近7日間の稼働とスリープ",
-  "timelineStart": "7日前",
-  "timelineEnd": "現在",
+  "title": "Sleep history",
+  "description": "When this app went to sleep, what woke it, and how long the wake took. The last 7 days are drawn below.",
+  "loading": "Loading sleep history",
+  "loadError": "Could not load sleep history.",
+  "retry": "Try again",
+  "asleepNow": "Asleep since {{since}}",
+  "awakeNow": "Awake",
+  "timelineLabel": "Awake and asleep over the last 7 days",
+  "timelineStart": "7 days ago",
+  "timelineEnd": "Now",
   "legend": {
-    "asleep": "スリープ中",
-    "awake": "稼働中"
+    "asleep": "Asleep",
+    "awake": "Awake"
   },
   "stats": {
-    "asleep7d": "スリープ時間、7日間",
-    "asleep30d": "スリープ時間、30日間",
-    "wakes7d": "起動回数、7日間",
-    "sleepsPerDay": "1日のスリープ回数",
-    "wakeP50P95": "起動時間 p50 / p95",
-    "lastSlept": "最後にスリープした時刻",
-    "lastWoke": "最後に起動した時刻",
-    "none": "まだありません"
+    "asleep7d": "Asleep, 7 days",
+    "asleep30d": "Asleep, 30 days",
+    "wakes7d": "Wakes, 7 days",
+    "sleepsPerDay": "Sleeps per day",
+    "wakeP50P95": "Wake time p50 / p95",
+    "lastSlept": "Last slept",
+    "lastWoke": "Last woke",
+    "none": "None yet"
   },
   "events": {
-    "title": "イベント",
-    "empty": "まだ何も記録されていません。アプリがスリープまたは起動すると、ここにイベントが表示されます。",
-    "emptyTitle": "スリープイベントはありません",
+    "title": "Events",
+    "empty": "Nothing recorded yet. Events appear here when the app sleeps or wakes.",
+    "emptyTitle": "No sleep events",
     "kind": {
-      "slept": "スリープしました",
-      "woke": "起動しました",
-      "enabled": "アイドル時のスリープをオンにしました",
-      "disabled": "アイドル時のスリープをオフにしました",
-      "wake_failed": "起動に失敗しました",
-      "changed": "スリープ設定が変更されました"
+      "slept": "Went to sleep",
+      "woke": "Woke up",
+      "enabled": "Sleep when idle turned on",
+      "disabled": "Sleep when idle turned off",
+      "wake_failed": "Wake failed",
+      "changed": "Sleep settings changed"
     },
     "reason": {
-      "idle_timeout": "アイドルタイムアウト",
-      "manual": "手動",
-      "request": "リクエスト",
-      "schedule": "スケジュール",
-      "deploy": "デプロイ",
+      "idle_timeout": "Idle timeout",
+      "manual": "Manual",
+      "request": "Request",
+      "schedule": "Schedule",
+      "deploy": "Deploy",
       "api": "API",
-      "port": "公開ポートへのトラフィック",
-      "stack": "スタックと一緒に"
+      "port": "Traffic on a published port",
+      "stack": "With its stack"
     },
     "columns": {
-      "when": "日時",
-      "event": "イベント",
-      "reason": "理由",
-      "measure": "継続時間 / レイテンシ",
-      "detail": "詳細"
+      "when": "When",
+      "event": "Event",
+      "reason": "Reason",
+      "measure": "Duration / latency",
+      "detail": "Detail"
     },
-    "sleptFor": "{{duration}} スリープ",
-    "readyIn": "{{duration}} で準備完了",
-    "idleAfter": "アイドル {{minutes}} 分後",
-    "fromSource": "{{source}} から",
-    "byActor": "実行者: {{actor}}"
+    "sleptFor": "Slept {{duration}}",
+    "readyIn": "Ready in {{duration}}",
+    "idleAfter": "After {{minutes}} min idle",
+    "fromSource": "from {{source}}",
+    "byActor": "by {{actor}}"
   },
   "disabled": {
-    "title": "アイドル時のスリープはオフです",
-    "body": "オンにすると、誰も使用していない間はこのアプリを停止し、スリープと起動の時刻をここで確認できます。",
-    "action": "アイドル時のスリープをオンにする",
-    "toastError": "アイドル時のスリープをオンにできませんでした"
+    "title": "Sleep when idle is off",
+    "body": "Turn it on to stop this app while nobody uses it and see when it slept and woke here.",
+    "action": "Turn on sleep when idle",
+    "toastError": "Could not turn on sleep when idle"
   },
   "badge": {
-    "title": "スリープ中です。次のリクエストで起動します",
-    "asleepFor": "{{duration}} スリープ中"
+    "title": "Asleep, wakes on the next request",
+    "asleepFor": "Asleep {{duration}}"
   },
   "savings": {
-    "saved7d": "節約量（7日間）",
-    "saved30d": "節約量（30日間）",
-    "asleepSince": "スリープ開始",
-    "awakeSince": "稼働開始",
-    "measuredUse": "直前のスリープ前の実測メモリ使用量は {{size}}",
-    "memory": "メモリ {{value}} GiB時間",
-    "cpu": "CPU {{value}} コア時間",
-    "line": "{{saved}}（スリープ {{asleep}}）",
-    "unknown": "不明（スリープ {{asleep}}、スリープ前の使用量サンプルなし）",
-    "partial": "うち {{measured}} が実測です。"
+    "saved7d": "Saved, 7 days",
+    "saved30d": "Saved, 30 days",
+    "asleepSince": "Asleep since",
+    "awakeSince": "Awake since",
+    "measuredUse": "Used {{size}} of memory, measured just before the last sleep",
+    "memory": "{{value}} GiB-hours of memory",
+    "cpu": "{{value}} CPU core-hours",
+    "line": "{{saved}} (asleep {{asleep}})",
+    "unknown": "Unknown (asleep {{asleep}}, no usage sample before sleep)",
+    "partial": "Measured for {{measured}} of that."
   },
   "overview": {
-    "title": "アイドル時にスリープ"
+    "title": "Sleep when idle"
   },
   "suggestion": {
-    "detail": "{{period}}リクエストがないまま {{size}} のメモリを使用しています。{{minutes}} 分間利用がないと停止し、次のリクエストで再開します。",
+    "detail": "No requests for {{period}} while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
     "period": {
-      "day_one": "{{count}} 日間",
-      "day_other": "{{count}} 日間",
-      "hour_one": "{{count}} 時間",
-      "hour_other": "{{count}} 時間",
-      "minute_one": "{{count}} 分間",
-      "minute_other": "{{count}} 分間"
+      "day_other": "{{count}} days",
+      "hour_other": "{{count}} hours",
+      "minute_other": "{{count}} minutes"
     }
   },
   "page": {
-    "on": "オン",
-    "off": "オフ",
-    "heroLabel": "スリープの状態",
+    "on": "On",
+    "off": "Off",
+    "heroLabel": "Sleep status",
     "state": {
-      "asleep": "スリープ中",
-      "awake": "起動中",
-      "off": "スリープはオフです",
-      "blocked": "まだスリープできません"
+      "asleep": "Asleep",
+      "awake": "Awake",
+      "off": "Sleep is off",
+      "blocked": "Cannot sleep yet"
     },
-    "asleepBody": "メモリも CPU も使っていません。次のリクエストで起動します。",
-    "awakeBody": "{{minutes}} 分間アクセスがないと停止し、次のリクエストで再び起動します。",
-    "offBody": "誰も使っていない間はこのアプリを停止します。次のリクエストで再び起動します。",
-    "blockedBody": "先に解決してください: {{titles}}",
-    "settings": "設定",
-    "settingsHint": "アイドル時間、リクエストの保留、ポートでの起動、除外パス。",
+    "asleepBody": "Using no memory or CPU. The next request starts it.",
+    "awakeBody": "Stops after {{minutes}} quiet minutes and starts again on the next request.",
+    "offBody": "Stop this app while nobody uses it. The next request starts it again.",
+    "blockedBody": "Fix this first: {{titles}}",
+    "settings": "Settings",
+    "settingsHint": "Idle time, request holding, port wake and ignored paths.",
     "cta": {
-      "error": "スリープを変更できませんでした",
-      "wakeHint": "リクエストを待たずに今すぐ起動します。",
-      "nowHint": "今すぐ停止します。次のリクエストで起動します。",
-      "turnOn": "{{minutes}} 分でオンにする",
-      "turnOnHint": "{{minutes}} 分間リクエストがないとアプリは停止します。いつでも変更やオフにできます。"
+      "error": "Could not change sleep",
+      "wakeHint": "Starts the app now instead of waiting for a request.",
+      "nowHint": "Stops the app now. The next request starts it.",
+      "turnOn": "Turn on at {{minutes}} min",
+      "turnOnHint": "The app stops after {{minutes}} minutes with no requests. You can change or turn this off any time."
     },
     "tiles": {
-      "unknown": "不明",
-      "memoryUnit": "GiB 時間",
-      "asleepFor": "スリープ {{duration}}",
-      "savedInfo": "スリープ直前に計測したメモリ量にスリープ時間を掛けた値です。推定は含みません。",
-      "share": "直近 7 日のスリープ",
-      "shareLabel": "直近 7 日の {{percent}}% がスリープ",
-      "shareInfo": "直近 7 日のうちアプリが停止していた割合です。",
-      "wake": "通常の起動時間",
-      "wakeInfo": "最近の起動で準備完了までにかかった時間の中央値です。",
-      "p95": "遅い方の 5%: {{value}}",
-      "samples_other": "直近 {{count}} 回の計測した起動の中央値"
+      "unknown": "Unknown",
+      "memoryUnit": "GiB-hours",
+      "asleepFor": "asleep {{duration}}",
+      "savedInfo": "Memory measured just before sleep, times the time asleep. Nothing is estimated.",
+      "share": "Asleep, last 7 days",
+      "shareLabel": "Asleep {{percent}}% of the last 7 days",
+      "shareInfo": "Share of the last 7 days this app was stopped.",
+      "wake": "Typical wake",
+      "wakeInfo": "Median time to ready across recent wakes.",
+      "p95": "Slowest 5%: {{value}}",
+      "samples_other": "Median of the last {{count}} timed wakes"
     },
-    "idleHelp": "リクエストがない状態が続くとアプリが停止するまでの時間",
-    "activity": "起動したままの理由",
-    "sheetHelp": "アイドル時間、リクエストの保留、ポートでの起動、トラフィックに数えないパス。",
-    "static": "静的サイトにはコンテナがないため、スリープさせるものはありません。",
-    "open": "スリープタブを開く",
-    "pointer": "誰も使っていない間このアプリを停止します。設定はスリープタブです。",
+    "idleHelp": "How long without requests before the app stops",
+    "activity": "What keeps it awake",
+    "sheetHelp": "Idle time, request holding, port wake and paths that do not count as traffic.",
+    "static": "A static site has no container, so there is nothing to put to sleep.",
+    "open": "Open Sleep tab",
+    "pointer": "Stop this app while nobody uses it, on the Sleep tab.",
     "hold": {
-      "title": "このアプリは今は起動できません",
-      "changesPending": "保存済みの変更があり、起動すると承認なしで反映される可能性があります。管理者に開始を依頼してください。",
-      "expired": "有効期限が切れています。期限を解除または延長してから開始してください。",
-      "moving": "移動中です。移動が終わると起動できます。",
-      "unchecked": "このアプリを起動できるか確認できませんでした。後でもう一度お試しください。"
+      "title": "This app cannot wake right now",
+      "changesPending": "It has saved changes, and waking it could release them without approval. Ask an administrator to start it.",
+      "expired": "It expired. Clear or extend its expiry, then start it.",
+      "moving": "It is being moved. It can wake when the move finishes.",
+      "unchecked": "Could not check whether this app may wake. Try again later."
     }
   }
 }
