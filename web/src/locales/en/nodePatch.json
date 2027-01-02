@@ -4,8 +4,6 @@
   "checking": "Checking...",
   "unknown": "Unknown, not checked",
   "upToDate": "Up to date",
-  "updates_one": "{{count}} update available",
-  "updates_other": "{{count}} updates available",
   "security": "{{count}} security",
   "checkedAt": "Checked {{time}}",
   "preview": "Preview updates",
@@ -21,8 +19,6 @@
   "historyEmpty": "No update runs yet. Preview updates to start one.",
   "historyFailed": "Could not load the run history.",
   "retry": "Retry",
-  "packagesCount_one": "{{count}} package",
-  "packagesCount_other": "{{count}} packages",
   "by": "by {{actor}}",
   "status": {
     "running": "Running",
@@ -102,13 +98,9 @@
     "mainLast": "Main server, goes last",
     "preview": "Preview",
     "previewing": "Checking packages",
-    "count_one": "{{count}} package: {{names}}",
-    "count_other": "{{count}} packages: {{names}}",
     "nothing": "Nothing to install, left out",
     "leftOut": "Left out: {{reason}}",
     "typeToConfirm": "Type APPLY to confirm",
-    "apply_one": "Update {{count}} server",
-    "apply_other": "Update {{count}} servers",
     "back": "Back",
     "close": "Close",
     "cancel": "Cancel",
@@ -133,6 +125,14 @@
       "failed": "Failed",
       "skipped": "Not started",
       "interrupted": "Interrupted"
-    }
-  }
+    },
+    "count_one": "{{count}} package: {{names}}",
+    "count_other": "{{count}} packages: {{names}}",
+    "apply_one": "Update {{count}} server",
+    "apply_other": "Update {{count}} servers"
+  },
+  "updates_one": "{{count}} update available",
+  "updates_other": "{{count}} updates available",
+  "packagesCount_one": "{{count}} package",
+  "packagesCount_other": "{{count}} packages"
 }
