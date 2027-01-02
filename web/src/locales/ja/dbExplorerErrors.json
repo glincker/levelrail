@@ -1,21 +1,21 @@
 {
   "stuck": {
-    "title": "データベースの応答を待っています",
-    "body": "データベースが停止しているか、再起動を繰り返している可能性があります。ログで最後のエラーを確認してから再試行してください。"
+    "title": "Still waiting for the database",
+    "body": "The database may not be running, or it keeps restarting. Check its logs for the last error, then try again."
   },
-  "retry": "再試行",
-  "logs": "ログを開く",
-  "overview": "概要を開く",
-  "clearFilters": "フィルターと並べ替えを解除",
+  "retry": "Retry",
+  "logs": "Open logs",
+  "overview": "Open overview",
+  "clearFilters": "Clear filters and sort",
   "deleteSaved": {
-    "title": "保存済みステートメント {{name}} を削除しますか？",
-    "body": "保存済みステートメントは削除され、復元できません。",
-    "watch": "その監視も削除され、アラートは停止します。",
-    "confirm": "ステートメントを削除"
+    "title": "Delete saved statement {{name}}?",
+    "body": "The saved statement is removed and cannot be restored.",
+    "watch": "Its watch is deleted too, so its alerts stop.",
+    "confirm": "Delete statement"
   },
   "clearHistory": {
-    "title": "クエリ履歴を消去しますか？",
-    "body": "このデータベースの最近のステートメントがすべて削除されます。",
-    "confirm": "履歴を消去"
+    "title": "Clear query history?",
+    "body": "All recent statements for this database are removed.",
+    "confirm": "Clear history"
   }
 }
