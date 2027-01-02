@@ -1,52 +1,52 @@
 {
-  "title": "E-Mail heute",
-  "path": "Weg einer Nachricht",
-  "domains": "DNS je Domain",
-  "showWhy": "Ursache anzeigen",
+  "title": "Mail today",
+  "path": "Path of a message",
+  "domains": "DNS by domain",
+  "showWhy": "Show why",
   "verdict": {
-    "down": "Der Mailserver läuft nicht",
-    "unknown": "Status der Warteschlange nicht verfügbar",
-    "stuck": "In der Warteschlange blockiert: {{total}}",
-    "blocked": "Ausgehender Port 25 ist blockiert",
-    "clear": "Keine E-Mail hängt in der Warteschlange"
+    "down": "The mail server is not running",
+    "unknown": "Queue state not available",
+    "stuck": "Stuck in the queue: {{total}}",
+    "blocked": "Outbound port 25 is blocked",
+    "clear": "No mail is stuck in the queue"
   },
   "step": {
     "dns": "DNS",
-    "port25": "Port 25 ausgehend",
-    "certificate": "Zertifikat",
-    "inbox": "Posteingang"
+    "port25": "Port 25 out",
+    "certificate": "Certificate",
+    "inbox": "Inbox"
   },
   "state": {
-    "ok": "Funktioniert",
-    "bad": "Muss behoben werden",
-    "unknown": "Nicht geprüft"
+    "ok": "Working",
+    "bad": "Needs a fix",
+    "unknown": "Not checked"
   },
   "fix": {
-    "dns": "DNS beheben",
-    "port25": "Jetzt prüfen",
-    "checking": "Wird geprüft",
-    "certificate": "Zertifikat beheben",
-    "inbox": "Postfach hinzufügen"
+    "dns": "Fix DNS",
+    "port25": "Check now",
+    "checking": "Checking",
+    "certificate": "Fix certificate",
+    "inbox": "Add mailbox"
   },
   "dns": {
-    "checking": "Wird geprüft",
+    "checking": "Checking",
     "ok": "DNS ok",
-    "problems": "Probleme: {{total}}",
-    "unknown": "Nicht geprüft",
-    "open": "Öffnen",
-    "openFor": "DNS für {{domain}} öffnen",
-    "recheck": "Erneut prüfen",
-    "recheckFor": "DNS für {{domain}} erneut prüfen",
-    "more": "Weitere Domains: {{total}}"
+    "problems": "Problems: {{total}}",
+    "unknown": "Not checked",
+    "open": "Open",
+    "openFor": "Open DNS for {{domain}}",
+    "recheck": "Check again",
+    "recheckFor": "Check DNS again for {{domain}}",
+    "more": "More domains: {{total}}"
   },
   "test": {
-    "to": "Test senden an",
+    "to": "Send a test to",
     "placeholder": "you@example.com",
-    "send": "Test senden",
-    "setUp": "Plattform-E-Mail einrichten, um einen Test zu senden",
-    "needsRoot": "Nur ein Root-Benutzer kann einen Test senden",
-    "invalid": "Vollständige E-Mail-Adresse eingeben",
-    "lastOk": "Letzter Test hat {{to}} erreicht",
-    "lastFail": "Letzter Test an {{to}} fehlgeschlagen: {{message}}"
+    "send": "Send test",
+    "setUp": "Set up platform email to send a test",
+    "needsRoot": "Only a root user can send a test",
+    "invalid": "Enter a full email address",
+    "lastOk": "Last test reached {{to}}",
+    "lastFail": "Last test to {{to}} failed: {{message}}"
   }
 }
