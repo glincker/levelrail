@@ -1,11 +1,11 @@
 {
-  "title": "Après l'installation : {{name}}",
-  "dismiss": "Ignorer",
+  "title": "After install: {{name}}",
+  "dismiss": "Dismiss",
   "steps": {
-    "open_admin": "Ouvrir la page d'administration",
-    "create_login": "Créer votre compte administrateur à la première visite",
-    "change_default_login": "Se connecter avec l'accès par défaut (admin / umami), puis changer le mot de passe",
-    "point_domain": "Faire pointer votre domaine vers cette application"
+    "open_admin": "Open the admin page",
+    "create_login": "Create your admin login on first visit",
+    "change_default_login": "Sign in with the default login (admin / umami), then change the password",
+    "point_domain": "Point your domain at this app"
   },
-  "domainsLink": "Ajouter un domaine"
+  "domainsLink": "Add a domain"
 }
