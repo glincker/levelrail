@@ -1,653 +1,653 @@
 {
   "page": {
-    "title": "设置你的仪表盘"
+    "title": "Set up your dashboard"
   },
   "rail": {
-    "label": "设置步骤",
-    "progress": "第 {{current}} 步,共 {{total}} 步:{{name}}",
-    "done": "已完成",
+    "label": "Setup steps",
+    "progress": "Step {{current}} of {{total}}: {{name}}",
+    "done": "done",
     "groups": {
-      "you": "您",
-      "server": "服务器",
-      "app": "应用",
-      "finish": "完成",
-      "connect": "连接",
-      "protect": "保护",
-      "team": "更多",
-      "extras": "附加项"
+      "you": "You",
+      "server": "Server",
+      "app": "App",
+      "finish": "Finish",
+      "connect": "Connect",
+      "protect": "Protect",
+      "team": "More",
+      "extras": "Extras"
     },
-    "open": "未设置"
+    "open": "not set up"
   },
   "steps": {
     "usage": {
-      "label": "使用方式",
-      "title": "你打算如何使用 Levelrail？",
-      "description": "这只改变内容的先后顺序。"
+      "label": "Usage",
+      "title": "How will you use Levelrail?",
+      "description": "This only changes what comes first."
     },
     "profile": {
-      "label": "个人资料",
-      "title": "你的个人资料",
-      "description": "你的名称和头像在团队中的显示方式。"
+      "label": "Profile",
+      "title": "Your profile",
+      "description": "How your name and picture show up for your team."
     },
     "preferences": {
-      "label": "偏好",
-      "title": "Levelrail 对你的外观",
-      "description": "更改会立即保存。"
+      "label": "Preferences",
+      "title": "How Levelrail looks for you",
+      "description": "Changes save as you make them."
     },
     "finish": {
-      "label": "完成",
-      "title": "设置完成",
-      "description": "正在运行的内容，以及还可以添加的内容。"
+      "label": "Finish",
+      "title": "You are set up",
+      "description": "What is running, and what you can still add."
     },
     "server": {
-      "label": "服务器",
-      "title": "服务器检查",
-      "description": "部署第一个应用之前服务器需要的内容。"
+      "label": "Server",
+      "title": "Server check",
+      "description": "What the server needs before the first app."
     },
     "timezone": {
-      "label": "时区",
-      "title": "设置服务器时区",
-      "description": "更新会在该时区的夜间安装。"
+      "label": "Time zone",
+      "title": "Set the server's time zone",
+      "description": "Updates install at night in this zone."
     },
     "address": {
-      "label": "地址",
-      "title": "地址和 HTTPS",
-      "description": "别人如何访问你的应用。"
+      "label": "Address",
+      "title": "Address and HTTPS",
+      "description": "How people reach your apps."
     },
     "signin": {
-      "label": "登录",
-      "title": "登录提供方",
-      "description": "让团队使用身份提供方登录。"
+      "label": "Sign-in",
+      "title": "Sign-in providers",
+      "description": "Let your team sign in with an identity provider."
     },
     "email": {
-      "label": "邮件",
-      "title": "发件邮件",
-      "description": "用于邀请、重置和告警。"
+      "label": "Email",
+      "title": "Outgoing email",
+      "description": "Used for invites, resets and alerts."
     },
     "backups": {
-      "label": "备份",
-      "title": "备份存储",
-      "description": "选择备份的存放位置。"
+      "label": "Backups",
+      "title": "Backup storage",
+      "description": "Pick where your backups are kept."
     },
     "tour": {
-      "label": "导览",
-      "title": "简短导览",
-      "description": "在哪里找到功能。"
+      "label": "Tour",
+      "title": "A short tour",
+      "description": "Where to find things."
     },
     "intent": {
-      "label": "开始",
-      "title": "你想运行什么？",
-      "description": "我们只询问你的选择所需的内容。"
+      "label": "Start",
+      "title": "What do you want to run?",
+      "description": "We only ask what your choice needs."
     },
     "app": {
-      "label": "你的应用",
-      "title": "让你的第一个应用上线",
-      "description": "我们自动检测设置，你只需点击部署。"
+      "label": "Your app",
+      "title": "Put your first app online",
+      "description": "We detect the settings. You press deploy."
     },
     "bring": {
-      "label": "迁入",
-      "title": "迁入你已托管的服务",
-      "description": "选择它目前运行的位置。在你确认之前，不会停止或更改任何内容。"
+      "label": "Move in",
+      "title": "Bring what you already host",
+      "description": "Pick where it runs today. Nothing is stopped or changed until you say so."
     },
     "extensions": {
-      "label": "扩展",
-      "title": "添加扩展",
-      "description": "批准后即可继续，安装会在后台进行。"
+      "label": "Extensions",
+      "title": "Add extensions",
+      "description": "Approve one and keep going. It installs in the background."
     },
     "git": {
       "label": "Git",
-      "title": "连接 Git 托管服务",
-      "description": "从列表中选择仓库，每次推送自动部署。"
+      "title": "Connect your Git host",
+      "description": "Pick repositories from a list and deploy on every push."
     },
     "twofactor": {
-      "label": "双重验证",
-      "title": "保护您的账户",
-      "description": "除密码外，再输入手机上的验证码。"
+      "label": "Two-factor",
+      "title": "Protect your account",
+      "description": "A code from your phone, next to your password."
     },
     "notifications": {
-      "label": "通知",
-      "title": "在哪里通知您？",
-      "description": "连接聊天工具、邮箱或 Webhook。"
+      "label": "Notifications",
+      "title": "Where should we reach you?",
+      "description": "Connect a chat, an email address or a webhook."
     },
     "updates": {
-      "label": "更新",
-      "title": "让服务器保持最新",
-      "description": "新版本可以在您休息时自动安装。"
+      "label": "Updates",
+      "title": "Keep this server up to date",
+      "description": "New releases can install themselves while you sleep."
     },
     "invite": {
-      "label": "团队",
-      "title": "邀请您的团队",
-      "description": "发送邀请链接，并为每个人指定所需角色。"
+      "label": "Team",
+      "title": "Invite your team",
+      "description": "Send an invite link with the role each person needs."
     },
     "agent": {
-      "label": "AI 工具",
-      "title": "连接您的 AI 工具",
-      "description": "为您的编程助手提供专用的受限令牌。"
+      "label": "AI tool",
+      "title": "Connect your AI tool",
+      "description": "Give your coding assistant its own limited token."
     },
     "cli": {
-      "label": "命令行",
-      "title": "也可以使用终端",
-      "description": "在您自己的电脑上部署、查看日志和管理应用。"
+      "label": "Command line",
+      "title": "Use your terminal too",
+      "description": "Deploy, read logs and manage apps from your own computer."
     },
     "live": {
-      "label": "应用上线",
-      "title": "您的应用正在启动",
-      "description": "响应后可在此打开。"
+      "label": "Live app",
+      "title": "Your app is on its way",
+      "description": "Where to open it once it answers."
     },
     "extras": {
-      "label": "附加项",
-      "title": "保护与扩展",
-      "description": "全部可选。现在选择需要的,其余的随时可以添加。"
+      "label": "Extras",
+      "title": "Protect and extend",
+      "description": "All optional. Pick what you need now and add the rest whenever you like."
     }
   },
   "footer": {
-    "back": "上一步",
-    "skip": "稍后完成",
-    "continue": "继续",
-    "finish": "打开控制台",
-    "dismiss": "不再显示",
-    "skipStep": "稍后再做",
-    "finishSetup": "完成设置",
-    "backToInvite": "返回邀请",
-    "done": "完成"
+    "back": "Back",
+    "skip": "Finish later",
+    "continue": "Continue",
+    "finish": "Open the dashboard",
+    "dismiss": "Do not show this again",
+    "skipStep": "Do this later",
+    "finishSetup": "Finish setup",
+    "backToInvite": "Back to invites",
+    "done": "Done"
   },
   "moment": {
-    "ready": "控制台已为您准备就绪。",
-    "line": "已就绪，此处无需操作。",
-    "change": "查看或更改",
-    "summary": "查看您的设置"
+    "ready": "The dashboard is ready for you.",
+    "line": "Already in place. Nothing to do here.",
+    "change": "Review or change",
+    "summary": "See your setup"
   },
   "profile": {
-    "name": "显示名称",
-    "gravatar": "使用 Gravatar",
-    "gravatarHint": "你的浏览器会连接 gravatar.com。",
-    "nameEmpty": "填写名称，方便团队认出你。",
-    "useName": "使用 {{name}}",
-    "photoHint": "您以 {{username}} 登录。点击图片即可更换。"
+    "name": "Display name",
+    "gravatar": "Use Gravatar",
+    "gravatarHint": "Your browser contacts gravatar.com.",
+    "nameEmpty": "Add a name so your team knows who you are.",
+    "useName": "Use {{name}}",
+    "photoHint": "You sign in as {{username}}. Click the picture to change it."
   },
   "preferences": {
-    "darkOrOled": "深色更护眼。OLED 为纯黑，可在 OLED 屏幕上省电。"
+    "darkOrOled": "Dark is easy on the eyes. OLED is true black and saves power on OLED screens."
   },
   "finish": {
-    "guide": "设置指南",
-    "set": "已设置",
-    "noApp": "目前还没有运行任何应用。准备好后即可上线第一个应用。",
-    "summary": "您的设置",
-    "summaryCount": "已设置 {{n}} / {{total}} 项附加功能",
-    "add": "添加",
-    "attention": "您的服务器需要处理",
-    "attentionLine": "设置已保存，但在修复此问题之前，应用可能无法运行。",
-    "fixServer": "查看并修复"
+    "guide": "Follow the setup guide",
+    "set": "Set up",
+    "noApp": "Nothing is running yet. Put a first app online whenever you are ready.",
+    "summary": "Your setup",
+    "summaryCount": "{{n}} of {{total}} extras set up",
+    "add": "Add",
+    "attention": "Your server needs attention",
+    "attentionLine": "Setup is saved, but apps may not run until this is fixed.",
+    "fixServer": "Review and fix"
   },
   "card": {
-    "title": "设置你的仪表盘",
-    "body": "选择名称、外观和语言。大约需要 5 分钟。",
-    "start": "开始",
-    "resumeTitle": "完成设置",
-    "resumeBody": "你停在了第 {{current}} 步,共 {{total}} 步。",
-    "resume": "继续",
-    "dismiss": "不再显示"
+    "title": "Set up your dashboard",
+    "body": "Pick your name, look and language. It takes about 5 minutes.",
+    "start": "Start",
+    "resumeTitle": "Finish setting up",
+    "resumeBody": "You stopped at step {{current}} of {{total}}.",
+    "resume": "Continue",
+    "dismiss": "Do not show again"
   },
   "closed": {
-    "body": "设置已完成。你可以随时重新运行。",
-    "restart": "重新运行设置",
-    "dashboard": "前往仪表盘"
+    "body": "Setup is finished. You can run it again whenever you like.",
+    "restart": "Run setup again",
+    "dashboard": "Go to the dashboard"
   },
   "unavailable": {
-    "body": "此服务器不支持引导式设置。"
+    "body": "Guided setup is not available on this server."
   },
   "errors": {
-    "save": "无法保存你的进度。请重试。",
-    "transition": "当前不允许该操作。请刷新页面后重试。",
-    "step": "此步骤无法加载。请跳过,稍后在设置中配置。",
-    "role": "无法检查你的账户角色。",
-    "retry": "重试"
+    "save": "Could not save your progress. Try again.",
+    "transition": "That move is not allowed right now. Reload the page and try again.",
+    "step": "This step could not load. Skip it and set it up later in Settings.",
+    "role": "Could not check your account role.",
+    "retry": "Try again"
   },
   "sample": {
-    "starting": "正在启动 {{name}}...",
-    "view": "查看应用"
+    "starting": "Starting {{name}}...",
+    "view": "View app"
   },
   "first": {
-    "title": "部署你的第一个应用",
-    "next": "下一步",
-    "back": "返回",
-    "copy": "复制地址",
-    "copied": "地址已复制",
-    "unknownError": "出现了问题",
+    "title": "Deploy your first app",
+    "next": "Next",
+    "back": "Back",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "unknownError": "Something went wrong",
     "steps": {
-      "source": "来源",
-      "domain": "域名",
-      "deploy": "部署"
+      "source": "Source",
+      "domain": "Domain",
+      "deploy": "Deploy"
     },
     "source": {
-      "title": "应用来自哪里?",
-      "kind": "来源类型",
-      "template": "入门模板",
-      "image": "Docker 镜像",
-      "git": "Git 仓库",
-      "templateHint": "一个小型网页服务器,约一分钟即可运行。随时可以替换。",
-      "imageLabel": "镜像",
+      "title": "Where does your app come from?",
+      "kind": "Source type",
+      "template": "Starter",
+      "image": "Docker image",
+      "git": "Git repo",
+      "templateHint": "A small web server that runs in about a minute. Replace it any time.",
+      "imageLabel": "Image",
       "imagePlaceholder": "ghcr.io/org/app:latest",
-      "gitLabel": "公开仓库地址",
+      "gitLabel": "Public repo URL",
       "gitPlaceholder": "https://github.com/org/app",
-      "port": "端口",
-      "name": "应用名称"
+      "port": "Port",
+      "name": "App name"
     },
     "domain": {
-      "title": "应用部署在哪里?",
-      "label": "域名(可选)",
-      "placeholder": "留空则使用端口地址",
-      "invalid": "请输入有效的域名,例如 app.example.com",
-      "generated": "由本服务器的应用域名生成。可编辑或清空。",
-      "plain": "未设置应用域名,将通过本服务器的端口访问。",
-      "templateHint": "模板将在本服务器地址上打开。之后可以在应用中添加域名。"
+      "title": "Where should it live?",
+      "label": "Domain (optional)",
+      "placeholder": "Leave empty for a plain port URL",
+      "invalid": "Enter a valid domain, for example app.example.com",
+      "generated": "Generated from this server's apps domain. Edit or clear it.",
+      "plain": "No apps domain is set, so it opens on this server's port.",
+      "templateHint": "The starter opens on this server's address. Add a domain later from the app."
     },
     "deploy": {
-      "title": "准备部署",
-      "summary": "{{name}} 将在 {{where}} 打开。",
-      "portUrl": "本服务器的端口地址",
-      "cta": "部署",
-      "running": "正在部署...",
-      "retry": "重试",
-      "failed": "无法开始部署:{{message}}"
+      "title": "Ready to deploy",
+      "summary": "{{name}} will open at {{where}}.",
+      "portUrl": "this server's port URL",
+      "cta": "Deploy",
+      "running": "Deploying...",
+      "retry": "Try again",
+      "failed": "Could not start the deploy: {{message}}"
     }
   },
   "server": {
-    "checking": "正在检查服务器...",
-    "failed": "检查未及时响应,请重试。",
-    "allGood": "所有检查均通过。",
-    "recheck": "重新检查",
-    "free": "可用 {{size}}",
-    "busy": "已使用 {{percent}}%",
-    "cores": "{{n}} 核",
-    "factsLabel": "此服务器",
+    "checking": "Checking the server...",
+    "failed": "The check did not answer in time. Try again.",
+    "allGood": "All checks pass.",
+    "recheck": "Check again",
+    "free": "{{size}} free",
+    "busy": "{{percent}}% in use",
+    "cores": "Cores: {{n}}",
+    "factsLabel": "This server",
     "fact": {
-      "system": "系统",
-      "engine": "容器引擎",
+      "system": "System",
+      "engine": "Container engine",
       "cpu": "CPU",
-      "memory": "内存",
-      "disk": "磁盘"
+      "memory": "Memory",
+      "disk": "Disk"
     },
-    "pass": "通过",
-    "notChecked": "未检查",
-    "toReview": "需要查看：{{n}} 项",
-    "passed": "{{total}} 项检查中有 {{passed}} 项通过",
-    "showLess": "收起",
-    "noProblems": "无需修复任何内容。",
-    "empty": "服务器未返回检查结果，请重试。",
-    "healthy": "无需处理：{{n}} 项检查",
-    "showChecks": "显示检查项",
-    "showProblems": "显示所有待查看项（{{n}}）",
-    "ready": "已可部署第一个应用",
-    "later": "稍后设置：{{step}}"
+    "pass": "Passed",
+    "notChecked": "Not checked",
+    "toReview": "Worth a look: {{n}}",
+    "passed": "{{passed}} of {{total}} checks pass",
+    "showLess": "Show fewer",
+    "noProblems": "Nothing needs fixing.",
+    "empty": "The server returned no checks. Try again.",
+    "healthy": "Nothing to do here: {{n}} checks",
+    "showChecks": "Show checks",
+    "showProblems": "Show everything to review ({{n}})",
+    "ready": "Ready for your first app",
+    "later": "Comes later: {{step}}"
   },
   "address": {
     "appsExample": "apps.example.com",
     "dashboardExample": "panel.example.com",
-    "lan": "无需域名即可通过 {{host}} 访问应用。",
-    "tunnelHint": "尚未公开。请先建立隧道，再打开 http://127.0.0.1:{{port}}。",
-    "tunnelLabel": "SSH 隧道命令",
+    "lan": "Apps work at {{host}} without a domain.",
+    "tunnelHint": "Not public yet. Tunnel in, then open http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "SSH tunnel command",
     "tunnelHost": "<server-ip>",
     "tunnelUser": "<user>",
-    "method": "仪表板的发布方式",
-    "domain": "域名",
+    "method": "How to publish the dashboard",
+    "domain": "Domain",
     "tunnel": "Cloudflare Tunnel",
-    "recommended": "推荐",
-    "nat": "此服务器位于路由器或 NAT 之后，使用隧道无需端口转发。",
-    "domainHint": "每个应用都会获得其下的名称",
-    "free": "免费地址",
-    "freeHint": "由服务器 IP 生成，无需设置 DNS",
-    "freeBody": "启用 HTTPS 后，可通过此名称访问仪表板：",
-    "tunnelPick": "无需开放端口，路由器后也可用"
+    "recommended": "Recommended",
+    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding.",
+    "domainHint": "Every app gets a name under it",
+    "free": "Free address",
+    "freeHint": "Made from the server IP, no DNS to set",
+    "freeBody": "The dashboard is reachable at this name once HTTPS is on:",
+    "tunnelPick": "No open ports, works behind a router"
   },
   "backups": {
-    "provider": "备份存放在哪里？",
-    "providerHint": "存放在服务器之外，即使服务器丢失也能保留。",
-    "place": "使用哪个存储桶？",
-    "placeHint": "请使用仅存放备份的空的私有位置。",
-    "keys": "粘贴访问密钥",
-    "keysHint": "只需对该存储桶的读取、写入和删除权限。",
-    "done": "您的备份存储",
-    "doneHint": "检查此服务器能否写入。",
-    "test": "检查访问",
-    "testing": "正在检查...",
-    "reachable": "此服务器可以使用它。",
-    "protect": "保护我的数据",
-    "unprotected": "未设置备份计划：{{total}} 项"
+    "provider": "Where should backups go?",
+    "providerHint": "Storage away from this server survives losing it.",
+    "place": "Which bucket?",
+    "placeHint": "Use an empty private one that only holds backups.",
+    "keys": "Paste an access key",
+    "keysHint": "It needs to read, write and delete in that bucket only.",
+    "done": "Your backup storage",
+    "doneHint": "Check that this server can write to it.",
+    "test": "Check access",
+    "testing": "Checking...",
+    "reachable": "This server can use it.",
+    "protect": "Protect my data",
+    "unprotected": "Without a backup schedule: {{total}}"
   },
   "tour": {
-    "apps": "应用和数据库位于侧边栏。",
-    "search": "按 Cmd 或 Ctrl 加 K 搜索或跳转。",
-    "help": "帮助和文档在侧边栏底部。",
-    "logs": "打开应用即可查看其部署、日志和指标。",
-    "templates": "模板中有现成的应用，从博客到照片库。",
-    "settings": "个人资料、主题和语言都在“设置”中。"
+    "apps": "Your apps and databases are in the sidebar.",
+    "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
+    "help": "Help and docs are a click away in the sidebar footer.",
+    "logs": "Open an app to see its deploys, logs and metrics.",
+    "templates": "Templates hold ready made apps, from blogs to photo libraries.",
+    "settings": "Your profile, theme and language live in Settings."
   },
   "intent": {
-    "recommended": "推荐",
+    "recommended": "Recommended",
     "code": {
-      "title": "我的代码",
-      "hint": "选择一个仓库，每次推送都会上线。"
+      "title": "My code",
+      "hint": "Pick a repository. Every push goes live."
     },
     "ready": {
-      "title": "现成的应用",
-      "hint": "网站、照片、媒体等，一键即可。"
+      "title": "A ready made app",
+      "hint": "Websites, photos, media and more in one click."
     },
     "hosted": {
-      "title": "我已托管的服务",
-      "hint": "从其他平台或本服务器迁入。"
+      "title": "Something I already host",
+      "hint": "Move it from another platform or this server."
     },
     "look": {
-      "title": "随便看看",
-      "hint": "了解各项功能的位置，稍后再部署。"
+      "title": "Just look around",
+      "hint": "See where things are. Deploy later."
     },
-    "path": "您的设置步骤",
-    "optional": "之后是可跳过的附加项"
+    "path": "Your setup, step by step",
+    "optional": "then extras you can skip"
   },
   "ready": {
-    "groupLabel": "应用类型",
-    "appLabel": "应用",
+    "groupLabel": "Kind of app",
+    "appLabel": "App",
     "group": {
-      "web": "网站",
-      "home": "家庭",
-      "developer": "开发"
+      "web": "Website",
+      "home": "Home",
+      "developer": "Developer"
     },
-    "sample": "示例页面",
+    "sample": "Sample page",
     "hint": {
-      "wordpress": "网站和博客",
-      "ghost": "通讯和文章",
-      "umami": "注重隐私的网站分析",
-      "jellyfin": "电影、剧集和音乐",
-      "immich": "照片和视频备份",
-      "vaultwarden": "密码管理器",
-      "n8n": "工作流自动化",
-      "gitea": "自己的 Git 托管",
-      "uptime-kuma": "可用性监控",
-      "nginx": "大约一分钟即可运行"
+      "wordpress": "Sites and blogs",
+      "ghost": "Newsletters and posts",
+      "umami": "Private web analytics",
+      "jellyfin": "Films, series and music",
+      "immich": "Photo and video backup",
+      "vaultwarden": "Password manager",
+      "n8n": "Workflow automation",
+      "gitea": "Your own git host",
+      "uptime-kuma": "Uptime checks",
+      "nginx": "Running in about a minute"
     },
-    "deploy": "部署 {{name}}",
-    "deploying": "正在启动 {{name}}...",
-    "retry": "重试",
-    "failed": "无法开始部署：{{message}}",
-    "configure": "设置 {{name}}",
-    "configureHint": "需要先填写几项内容。",
-    "all": "查看所有应用",
+    "deploy": "Deploy {{name}}",
+    "deploying": "Starting {{name}}...",
+    "retry": "Try again",
+    "failed": "Could not start the deploy: {{message}}",
+    "configure": "Set up {{name}}",
+    "configureHint": "It needs a few answers first.",
+    "all": "See every app",
     "fact": {
-      "memory": "建议内存 {{size}}",
-      "volume": "数据保存在卷中",
-      "database": "使用数据库",
-      "license": "许可证：{{name}}"
+      "memory": "{{size}} memory recommended",
+      "volume": "Keeps its data on a volume",
+      "database": "Uses a database",
+      "license": "License: {{name}}"
     }
   },
   "app": {
-    "useReady": "改用现成的应用",
-    "useCode": "改用我自己的代码"
+    "useReady": "Use a ready made app instead",
+    "useCode": "Use my own code instead"
   },
   "bring": {
-    "where": "您的应用目前运行在哪里？",
-    "found": "已发现：{{n}}",
+    "where": "Where do your apps run today?",
+    "found": "Found: {{n}}",
     "platform": {
-      "label": "在其他平台上",
-      "hint": "导入应用、设置和域名。",
-      "title": "哪个平台？"
+      "label": "On another platform",
+      "hint": "Import apps, settings and domains.",
+      "title": "Which platform?"
     },
     "containers": {
-      "label": "在此服务器的容器中",
-      "hint": "保持运行，并在此处显示。",
-      "title": "已在此服务器上运行"
+      "label": "In containers on this server",
+      "hint": "Keep them running and see them here.",
+      "title": "Already running on this server"
     },
     "folder": {
-      "label": "在 Compose 文件夹中",
-      "hint": "指定路径并选择项目。",
-      "title": "哪个文件夹？"
+      "label": "In a folder of Compose files",
+      "hint": "Point to it and pick the projects.",
+      "title": "Which folder?"
     }
   },
   "live": {
-    "qrLabel": "打开 {{name}} 的二维码",
-    "qrHint": "扫码在手机上打开",
-    "gone": "{{name}} 已不在此服务器上。",
-    "starting": "正在启动 {{name}}",
-    "wait": "继续下一步也不会中断，底部会显示进度。",
-    "ready": "正在您自己的服务器上运行。"
+    "qrLabel": "QR code that opens {{name}}",
+    "qrHint": "Scan to open it on your phone",
+    "gone": "{{name}} is no longer on this server.",
+    "starting": "Starting {{name}}",
+    "wait": "It keeps going if you continue. The footer tells you how it does.",
+    "ready": "Running on your own server."
   },
   "return": {
-    "label": "设置",
-    "body": "你的设置还未完成。",
-    "back": "返回设置"
+    "label": "Setup",
+    "body": "Your setup is waiting.",
+    "back": "Back to setup"
   },
   "field": {
-    "clear": "清除"
+    "clear": "Clear"
   },
   "appsDomain": {
-    "label": "应用使用的域名",
-    "hint": "每个新应用都有自己的名称，例如 {{example}}。",
-    "invalid": "请输入域名，例如 apps.example.com。",
-    "checking": "正在检查 DNS...",
-    "checkFailed": "无法检查 DNS，但仍可保存。",
-    "connected": "DNS 已指向此服务器。",
-    "elsewhere": "DNS 指向其他服务器，请将记录改为：",
-    "missing": "尚无 DNS 记录，请在 DNS 服务商处添加：",
-    "save": "保存",
-    "saved": "已保存",
-    "watching": "我们会持续检查。保存域名后即可继续。",
+    "label": "Domain for your apps",
+    "hint": "Each new app gets its own name, like {{example}}.",
+    "invalid": "Enter a domain such as apps.example.com.",
+    "checking": "Checking DNS...",
+    "checkFailed": "DNS could not be checked. You can still save.",
+    "connected": "DNS points to this server.",
+    "elsewhere": "DNS points to another server. Change the record to this:",
+    "missing": "No DNS record yet. Add this at your DNS provider:",
+    "save": "Save",
+    "saved": "Saved",
+    "watching": "We keep checking. Save the domain and move on.",
     "record": {
-      "type": "类型",
-      "name": "名称",
-      "value": "值"
+      "type": "Type",
+      "name": "Name",
+      "value": "Value"
     },
-    "copyValue": "复制 {{value}}"
+    "copyValue": "Copy {{value}}"
   },
   "story": {
-    "live": "{{name}} 已上线"
+    "live": "{{name}} is live"
   },
   "extensions": {
-    "installed": "已安装",
-    "installing": "正在安装",
-    "add": "添加",
-    "addName": "添加 {{name}}",
-    "noneTitle": "暂无可显示的扩展",
-    "noneBody": "在“设置”的“插件”中添加目录来源，其扩展就会显示在这里。",
-    "safe": "批准前，您可以看到扩展能访问哪些内容。"
+    "installed": "Installed",
+    "installing": "Installing",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "noneTitle": "No extensions to show yet",
+    "noneBody": "Add a catalog source under Settings, Plugins. Its extensions then show up here.",
+    "safe": "You see what an extension may access before you approve it."
   },
   "tray": {
-    "title": "后台任务",
-    "app": "部署 {{name}}",
-    "dns": "{{domain}} 的 DNS",
-    "https": "HTTPS 证书",
-    "extension": "安装 {{name}}",
-    "running": "{{n}} 项进行中",
-    "failed": "需要处理",
+    "title": "In the background",
+    "app": "Deploy {{name}}",
+    "dns": "DNS for {{domain}}",
+    "https": "HTTPS certificate",
+    "extension": "Install {{name}}",
+    "running": "{{n}} running",
+    "failed": "Needs attention",
     "state": {
-      "running": "进行中",
-      "done": "已完成",
-      "failed": "失败"
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
     }
   },
   "git": {
-    "noDomain": "多数托管服务会在登录后跳转回此服务器，因此需要先设置公共域名。使用令牌则不需要。",
-    "toAddress": "设置域名",
-    "needsDomain": "需要先设置公共域名。",
-    "accountsError": "无法读取您的 Git 账户"
+    "noDomain": "Most hosts send you back to this server after you sign in, so it needs a public domain first. A token works without one.",
+    "toAddress": "Set a domain",
+    "needsDomain": "Needs a public domain first.",
+    "accountsError": "Could not read your Git accounts"
   },
   "notifications": {
-    "connected": "已连接",
-    "pick": "选择服务",
-    "test": "发送测试",
-    "sent": "测试已发送，请确认是否收到。",
-    "destination": "设置 {{service}}",
-    "guide": "在 {{service}} 中的查找位置",
-    "connect": "连接",
-    "fieldsFailed": "无法加载表单。",
-    "sendAll": "将其他所有告警发送到 {{name}}",
-    "sendingAllHere": "没有其他路由的告警会发送到 {{name}}。"
+    "connected": "Connected",
+    "pick": "Pick a service",
+    "test": "Send test",
+    "sent": "Test sent. Check that it arrived.",
+    "destination": "Set up {{service}}",
+    "guide": "Where to find this in {{service}}",
+    "connect": "Connect",
+    "fieldsFailed": "The form could not be loaded.",
+    "sendAll": "Send all other alerts to {{name}}",
+    "sendingAllHere": "Alerts with no other route go to {{name}}."
   },
   "updates": {
-    "current": "当前运行 {{version}}",
-    "available": "{{version}} 可用",
-    "lastCheck": "上次检查",
-    "neverChecked": "尚未检查",
-    "checkNow": "立即检查",
-    "checking": "正在检查...",
+    "current": "Running {{version}}",
+    "available": "{{version}} is available",
+    "lastCheck": "Last checked",
+    "neverChecked": "Not checked yet",
+    "checkNow": "Check now",
+    "checking": "Checking...",
     "levelHint": {
-      "patch": "仅修复",
-      "any": "修复和新功能"
+      "patch": "Fixes only",
+      "any": "Fixes and new features"
     },
-    "startIn": "开始（{{zone}}）",
-    "turnOn": "启用自动更新",
-    "turnOff": "关闭",
-    "save": "保存更改",
-    "on": "自动更新已启用",
-    "next": "下一个窗口：{{when}}",
-    "backupTitle": "先进行备份",
-    "backupHint": "保存此控制平面的设置和数据。",
-    "backupNow": "立即备份",
-    "backingUp": "正在备份...",
-    "backupDone": "备份已保存（{{size}}）。"
+    "startIn": "Start ({{zone}})",
+    "turnOn": "Turn on automatic updates",
+    "turnOff": "Turn off",
+    "save": "Save changes",
+    "on": "Automatic updates are on",
+    "next": "Next window: {{when}}",
+    "backupTitle": "Take a backup first",
+    "backupHint": "Saves settings and data of this control plane.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up...",
+    "backupDone": "Backup saved ({{size}})."
   },
   "invite": {
-    "pending": "等待接受",
-    "listError": "无法加载之前的邀请。"
+    "pending": "Waiting for an answer",
+    "listError": "Could not load earlier invites."
   },
   "cli": {
-    "waiting": "等待您的终端",
-    "agent": "让编程助手通过 MCP 使用此服务器。",
-    "toAgent": "去设置",
-    "names": "{{long}} 和 {{short}} 都可以使用。",
-    "installDocs": "CLI 指南",
-    "agentDocs": "AI 工具指南"
+    "waiting": "Waiting for your terminal",
+    "agent": "Let a coding assistant work with this server over MCP.",
+    "toAgent": "Set it up",
+    "names": "{{long}} and {{short}} both work.",
+    "installDocs": "CLI guide",
+    "agentDocs": "AI tool guide"
   },
   "wizard": {
-    "back": "上一个问题",
-    "progress": "第 {{current}} 个问题，共 {{total}} 个",
-    "suggested": "推荐",
-    "connected": "已连接",
-    "advanced": "高级",
-    "next": "下一步",
-    "saveNext": "保存并测试",
-    "another": "再添加一个"
+    "back": "Previous question",
+    "progress": "Question {{current}} of {{total}}",
+    "suggested": "Suggested",
+    "connected": "Connected",
+    "advanced": "Advanced",
+    "next": "Next",
+    "saveNext": "Save and test",
+    "another": "Add another"
   },
   "email": {
-    "provider": "用什么服务发送邮件？",
-    "providerHint": "选择您已有的服务，连接信息由我们填写。",
-    "credential": "粘贴密钥",
-    "sender": "以谁的名义发送？",
-    "test": "给自己发一封测试邮件",
-    "to": "测试收件地址",
-    "change": "更改",
+    "provider": "Who sends your email?",
+    "providerHint": "Pick the service you already have. We fill in its connection details.",
+    "credential": "Paste its key",
+    "sender": "Who should it come from?",
+    "test": "Send yourself a test",
+    "to": "Send the test to",
+    "change": "Change",
     "short": {
       "ses": "Amazon SES",
       "gmail": "Google",
-      "gmailHint": "Workspace 或 Gmail",
-      "smtp": "其他 SMTP"
+      "gmailHint": "Workspace or Gmail",
+      "smtp": "Other SMTP"
     },
     "way": {
-      "ses": "使用 IAM 密钥的 API",
-      "ses_smtp": "SMTP 凭据"
+      "ses": "API with an IAM key",
+      "ses_smtp": "SMTP credentials"
     }
   },
   "signin": {
-    "provider": "您的团队已经在用哪种账号？",
-    "register": "在 {{provider}} 登记此服务器",
-    "registerHint": "在 {{provider}} 创建 OAuth 应用，并将此地址填为回调 URL。",
-    "console": "打开 {{provider}}",
-    "registered": "我已拿到密钥",
-    "keys": "粘贴来自 {{provider}} 的密钥",
-    "turnOn": "启用登录",
-    "done": "您的团队可以使用以下方式登录"
+    "provider": "Which account does your team already have?",
+    "register": "Tell {{provider}} about this server",
+    "registerHint": "Create an OAuth app at {{provider}} and paste this address as its callback URL.",
+    "console": "Open {{provider}}",
+    "registered": "I have the keys",
+    "keys": "Paste the keys from {{provider}}",
+    "turnOn": "Turn on sign-in",
+    "done": "Your team can sign in with"
   },
   "agent": {
-    "tool": "您使用哪个 AI 工具？",
-    "access": "允许 {{tool}} 做什么？",
-    "accessHint": "它会获得专用令牌，您可以随时撤销。",
-    "copied": "我已复制令牌",
-    "connect": "添加到 {{tool}}",
-    "connectHint": "在您使用该工具的地方运行。此页面会检测到首次调用。",
-    "byHand": "改为手动添加"
+    "tool": "Which AI tool do you use?",
+    "access": "What may {{tool}} do?",
+    "accessHint": "It gets its own token, which you can revoke at any time.",
+    "copied": "I copied the token",
+    "connect": "Add it to {{tool}}",
+    "connectHint": "Run this where you use the tool. This page notices the first call.",
+    "byHand": "Add it by hand instead"
   },
   "dashboardName": {
-    "label": "此仪表板的地址",
-    "email": "证书通知邮箱",
-    "hint": "DNS 指向此服务器后会自动申请证书。"
+    "label": "Address of this dashboard",
+    "email": "Email for certificate notices",
+    "hint": "The certificate is requested on its own once DNS points here."
   },
   "move": {
-    "title": "正在检查 {{host}}",
-    "titleTunnel": "正在等待公共主机名",
-    "ready": "{{host}} 可用",
-    "arrived": "你正在使用 {{host}}",
+    "title": "Checking {{host}}",
+    "titleTunnel": "Waiting for a public hostname",
+    "ready": "{{host}} works",
+    "arrived": "You are on {{host}}",
     "stage": {
-      "tunnel": "隧道",
-      "route": "主机名",
+      "tunnel": "Tunnel",
+      "route": "Hostname",
       "dns": "DNS",
-      "certificate": "证书",
-      "answers": "地址响应"
+      "certificate": "Certificate",
+      "answers": "Address answers"
     },
     "state": {
-      "done": "就绪",
-      "busy": "检查中",
-      "failed": "需要处理",
-      "waiting": "等待中"
+      "done": "Ready",
+      "busy": "Checking",
+      "failed": "Needs a fix",
+      "waiting": "Waiting"
     },
-    "addRecord": "请在 DNS 提供商处添加此记录：",
-    "addRoute": "在 Cloudflare 中为此隧道添加公共主机名，并指向下方显示的仪表板服务 URL。",
-    "pickRoute": "隧道的主机名都没有指向仪表板。请在 Cloudflare 中添加或选择一个主机名，并指向下方显示的仪表板服务 URL。",
+    "addRecord": "Add this record at your DNS provider:",
+    "addRoute": "In Cloudflare, add a public hostname to this tunnel and point it at the dashboard service URL below.",
+    "pickRoute": "None of the tunnel hostnames leads to the dashboard. In Cloudflare, add one or pick one and point it at the dashboard service URL below.",
     "reason": {
-      "dns_missing": "此名称还没有 DNS 记录。我们会继续检查。",
-      "not_public": "此名称指向私有地址，无法从这里检查。",
-      "unreachable": "尚无安全响应。可能是证书或防火墙的问题。我们会继续检查。",
-      "no_route": "隧道还没有此名称的路由。请在 Cloudflare 中添加公共主机名。",
-      "connector_down": "Cloudflare 未发现此名称的运行中连接器。",
-      "origin_unreachable": "隧道无法访问仪表板。请检查该主机名的服务 URL。",
-      "other_server": "在此名称上响应的不是此服务器。"
+      "dns_missing": "There is no DNS record for this name yet. We keep checking.",
+      "not_public": "This name leads to a private address, so it cannot be checked from here.",
+      "unreachable": "No secure answer yet. The certificate or a firewall may still be in the way. We keep checking.",
+      "no_route": "The tunnel has no route for this name yet. Add the public hostname in Cloudflare.",
+      "connector_down": "Cloudflare sees no running connector for this name.",
+      "origin_unreachable": "The tunnel cannot reach the dashboard. Check the service URL of the hostname.",
+      "other_server": "Something else answers at this name, not this server."
     },
     "failed": {
-      "save": "无法保存你的进度，因此你仍留在这里。请重试。",
-      "check": "新地址已停止响应。我们会继续检查。",
-      "link": "无法创建登录链接。请打开该地址并使用密码登录。"
+      "save": "Your progress could not be saved, so you stay here. Try again.",
+      "check": "The new address stopped answering. We keep checking.",
+      "link": "The sign-in link could not be made. Open the address and sign in there with your password."
     },
-    "go": "在新地址继续",
-    "moving": "正在切换...",
-    "retry": "重新检查",
-    "open": "打开并在那里登录",
-    "stay": "你可以在这里继续设置，稍后再切换。",
-    "signInNote": "在新地址确认一次登录后，设置会从此步骤继续。留在这里也可以。",
-    "keep": "今后使用此地址",
-    "keepHint": "链接和登录将使用此地址，并关闭明文 HTTP 登录。如果此地址日后失效，请通过连接到 localhost 的 SSH 隧道在服务器上登录，或在服务器上设置 APP_ALLOW_INSECURE_LOGIN=true 并重启。",
-    "kept": "这是你的仪表板地址。"
+    "go": "Continue on the new address",
+    "moving": "Moving...",
+    "retry": "Check again",
+    "open": "Open and sign in there",
+    "stay": "You can continue setup here and move later.",
+    "signInNote": "You confirm the sign-in once there, then setup goes on at this step. Staying here works too.",
+    "keep": "Use this address from now on",
+    "keepHint": "Links and sign-in then use this address, and sign-in over plain HTTP is turned off. If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart.",
+    "kept": "This is the address of your dashboard."
   },
   "zone": {
-    "label": "时区",
-    "hour": "更新时间",
-    "common": "常用",
-    "all": "所有时区",
-    "search": "搜索时区",
-    "empty": "没有匹配的时区",
-    "now": "{{zone}} 现在是 {{time}}",
-    "preview": "更新大约在 {{zone}} {{time}} 安装(UTC {{utc}})",
-    "custom": "此服务器使用自定义计划。请在设置的更新页面修改时间。",
-    "off": "自动更新已关闭。开启后将使用此时间。",
-    "scope": "该时区属于此服务器,对所有登录用户相同。",
-    "save": "保存时区",
-    "saved": "时区已保存",
-    "offer": "更新在 UTC {{time}} 运行。改为 {{zone}} {{time}} 运行吗?",
-    "use": "使用 {{zone}}"
+    "label": "Time zone",
+    "hour": "Update time",
+    "common": "Common",
+    "all": "All time zones",
+    "search": "Search time zones",
+    "empty": "No time zone matches",
+    "now": "It is {{time}} in {{zone}}",
+    "preview": "Updates install around {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "This server uses a custom schedule. Change its hours in Settings, Updates.",
+    "off": "Automatic updates are off. This time applies once you turn them on.",
+    "scope": "This zone belongs to this server, so it is the same for everyone who signs in.",
+    "save": "Save time zone",
+    "saved": "Time zone saved",
+    "offer": "Updates run at {{time}} UTC. Run them at {{time}} {{zone}} instead?",
+    "use": "Use {{zone}}"
   },
   "extras": {
     "state": {
-      "done": "已完成",
-      "running": "进行中",
-      "failed": "失败",
-      "open": "未设置",
-      "checking": "正在检查"
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "open": "Not set up",
+      "checking": "Checking"
     }
   },
   "whatsNew": {
-    "title": "查看新功能并完成设置",
-    "body": "备份、告警、登录等,每项都有引导页面。已设置的内容会标记为已完成。",
-    "open": "去看看"
+    "title": "See what's new and finish your setup",
+    "body": "Backups, alerts, sign-in and more, one guided screen each. What you already set up is marked as done.",
+    "open": "Take a look"
   },
   "settings": {
-    "title": "引导式设置",
-    "body": "重新进行设置,或补上尚未完成的部分。",
-    "open": "打开"
+    "title": "Guided setup",
+    "body": "Go through setup again, or add what is still missing.",
+    "open": "Open"
   }
 }
