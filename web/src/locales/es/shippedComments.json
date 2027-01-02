@@ -1,6 +1,6 @@
 {
-  "title": "Avisar en los pull requests fusionados de que ya está en producción",
-  "help": "Tras un despliegue correcto en producción, comenta en el pull request fusionado y en las issues que cierra, y de nuevo en caso de rollback. Los comentarios son públicos en su repositorio.",
-  "label": "Comentar cuando los cambios pasen a producción",
-  "error": "No se pudo cambiar el ajuste."
+  "title": "Say it is live on merged pull requests",
+  "help": "After a healthy production deploy, comments on the merged pull request and the issues it closes, and again on rollback. Comments are public on your repository.",
+  "label": "Comment when changes go live",
+  "error": "Could not change the setting."
 }
