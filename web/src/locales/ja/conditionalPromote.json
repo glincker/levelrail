@@ -1,8 +1,8 @@
 {
-  "title": "正常な状態が続く場合のみ、後で昇格",
-  "when": "日時",
-  "healthy": "正常な状態が続く最短時間 (分)",
-  "submit": "予約",
-  "done": "予約しました。アプリが異常になるか再デプロイされた場合は、キャンセルされて通知されます。",
-  "past": "未来の時刻を選択してください。"
+  "title": "Promote later, only if it stays healthy",
+  "when": "When",
+  "healthy": "Healthy for at least (minutes)",
+  "submit": "Schedule",
+  "done": "Scheduled. It is canceled and reported if the app turns unhealthy or is redeployed.",
+  "past": "Pick a time in the future."
 }
