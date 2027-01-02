@@ -1,9 +1,9 @@
 {
-  "intro": "Programadas. La primera copia se ejecuta según la programación, o iníciela ahora.",
-  "runNow": "Hacer copia ahora",
-  "starting": "Iniciando...",
-  "started": "Copia iniciada",
-  "waiting": "Aún sin iniciar",
-  "retry": "Reintentar las fallidas",
-  "close": "Listo"
+  "intro": "Scheduled. The first backup runs on the schedule, or start it now.",
+  "runNow": "Back up now",
+  "starting": "Starting...",
+  "started": "Backup started",
+  "waiting": "Not started yet",
+  "retry": "Retry failed",
+  "close": "Done"
 }
