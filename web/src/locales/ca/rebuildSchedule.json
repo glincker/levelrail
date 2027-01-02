@@ -1,0 +1,4 @@
+{
+    "label": "Rebuild every week (no cache)",
+    "next": "Next rebuild {{when}}"
+}
