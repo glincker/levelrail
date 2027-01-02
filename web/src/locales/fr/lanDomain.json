@@ -1,25 +1,25 @@
 {
-  "title": "HTTPS de confiance sur votre réseau local",
-  "description": "Les applications et le tableau de bord sous un même nom obtiennent un certificat reconnu publiquement et pointent vers l'adresse privée de ce serveur. Aucun port n'a besoin d'être ouvert sur internet.",
-  "domainLabel": "Domaine LAN",
+  "title": "Trusted HTTPS on your local network",
+  "description": "Apps and the dashboard under one name get a publicly trusted certificate and resolve to this server's private address. No ports need to be open to the internet.",
+  "domainLabel": "LAN domain",
   "domainPlaceholder": "home.example.com",
-  "addressLabel": "Adresse privée",
-  "preview": "Prévisualiser l'enregistrement",
-  "plan": "{{type}} {{name}} pointe vers {{value}}",
-  "existing": "Enregistrement existant : {{type}} {{name}} pointe vers {{value}}",
-  "confirm": "Le créer et activer",
-  "replace": "Remplacer l'enregistrement existant",
-  "loading": "Chargement du domaine LAN",
-  "readOnly": "Seul un compte disposant de la capacité root peut modifier le domaine LAN.",
-  "rebindingNote": "Si les noms ne sont pas résolus chez vous, votre routeur bloque peut-être les réponses DNS publiques contenant des adresses privées (protection contre le DNS rebinding). Autorisez ce domaine dans les réglages du routeur.",
+  "addressLabel": "Private address",
+  "preview": "Preview record",
+  "plan": "{{type}} {{name}} points to {{value}}",
+  "existing": "Existing record: {{type}} {{name}} points to {{value}}",
+  "confirm": "Create it and turn on",
+  "replace": "Replace the existing record",
+  "loading": "Loading LAN domain",
+  "readOnly": "Only an account with the root ability can change the LAN domain.",
+  "rebindingNote": "If names do not resolve at home, your router may block public DNS answers with private addresses (DNS rebinding protection). Allow this domain in the router settings.",
   "on": {
-    "record": "*.{{domain}} pointe vers {{address}}",
-    "disable": "Désactiver"
+    "record": "*.{{domain}} points to {{address}}",
+    "disable": "Turn off"
   },
   "certificate": {
-    "ok": "Certificat valide",
-    "failing": "Certificat en échec",
-    "unknown": "Certificat en attente",
-    "not_applicable": "Aucun certificat"
+    "ok": "Certificate ok",
+    "failing": "Certificate failing",
+    "unknown": "Certificate pending",
+    "not_applicable": "No certificate"
   }
 }
