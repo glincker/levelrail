@@ -31,10 +31,10 @@
     "noExecute": "Left out: could move running apps. Add it in Taints."
   },
   "cancel": "Cancel",
+  "copying": "Copying...",
+  "failed": "{{section}} was not saved: {{message}}",
   "apply_one": "Copy {{count}} setting",
   "apply_other": "Copy {{count}} settings",
-  "copying": "Copying...",
   "done_one": "Copied {{count}} setting to {{name}}",
-  "done_other": "Copied {{count}} settings to {{name}}",
-  "failed": "{{section}} was not saved: {{message}}"
+  "done_other": "Copied {{count}} settings to {{name}}"
 }
