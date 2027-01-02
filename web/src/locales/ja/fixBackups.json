@@ -1,17 +1,17 @@
 {
   "backup": {
-    "button": "今すぐバックアップ",
-    "label": "{{name}} を今すぐバックアップ"
+    "button": "Back up now",
+    "label": "Back up {{name}} now"
   },
   "drill": {
-    "button": "訓練を再実行",
-    "label": "{{name}} の復元訓練を再実行"
+    "button": "Run drill again",
+    "label": "Run the restore drill of {{name}} again"
   },
   "task": {
-    "button": "再実行",
-    "label": "{{name}} のタスクを再実行",
-    "confirmTitle": "このタスクを再実行しますか？",
-    "confirmBody": "{{name}} のタスクを今すぐ 1 回実行します。データが変更される場合があります。",
-    "confirm": "タスクを実行"
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "confirmTitle": "Run this task again?",
+    "confirmBody": "The task of {{name}} runs once now. It may change data.",
+    "confirm": "Run task"
   }
 }
