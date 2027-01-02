@@ -1,8 +1,6 @@
 {
   "title": "Extensions",
   "postgresOnly": "Extensions are available for PostgreSQL databases only.",
-  "installedCount_one": "{{count}} installed",
-  "installedCount_other": "{{count}} installed",
   "search": "Search",
   "searchPlaceholder": "vector, pg_trgm, uuid...",
   "onlyInstalled": "Installed only",
@@ -23,5 +21,7 @@
   "cascadeBody": "Columns, indexes, views or functions that use this extension are dropped together with it.",
   "cascadeConsequence": "Every dependent object in this database is dropped too.",
   "cascadeIrreversible": "Data stored in dropped columns is lost. Restore from a backup to get it back.",
-  "cascadeConfirm": "Drop with dependents"
+  "cascadeConfirm": "Drop with dependents",
+  "installedCount_one": "{{count}} installed",
+  "installedCount_other": "{{count}} installed"
 }
