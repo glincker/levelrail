@@ -1,13 +1,13 @@
 {
-  "label": "インスペクタータブ",
-  "summary": "概要",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "オーバービュー",
-    "deploys": "デプロイ",
-    "logs": "ログ",
-    "environment": "環境",
-    "domains": "ドメイン",
-    "metrics": "メトリクス",
-    "deploy-settings": "設定"
+    "overview": "Overview",
+    "deploys": "Deploys",
+    "logs": "Logs",
+    "environment": "Environment",
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }
