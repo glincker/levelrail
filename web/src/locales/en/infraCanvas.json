@@ -54,15 +54,15 @@
     "fit": "Fit to view",
     "resetLayout": "Reset layout",
     "infra": "Infra",
-    "hidden_one": "{{count}} more outside the view",
-    "hidden_other": "{{count}} more outside the view",
     "zoomBar": "Zoom",
     "zoomReset": "Reset zoom to 100 percent",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
-    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again."
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again.",
+    "hidden_one": "{{count}} more outside the view",
+    "hidden_other": "{{count}} more outside the view"
   },
   "tray": {
     "label": "Volumes mounted by {{name}}",
@@ -149,10 +149,10 @@
       "internal": "Internal CA",
       "proxy": "Proxy"
     },
-    "daysLeft_one": "{{count}} day left",
-    "daysLeft_other": "{{count}} days left",
     "nextRun": "Next {{time}}",
-    "lastRunAt": "Last run {{time}}"
+    "lastRunAt": "Last run {{time}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left"
   },
   "menu": {
     "label": "Actions for {{name}}",
@@ -253,10 +253,10 @@
     "exit": "Exit wall"
   },
   "group": {
-    "members_one": "{{count}} member",
-    "members_other": "{{count}} members",
     "collapse": "Collapse group {{name}}",
-    "expand": "Expand group {{name}}, {{members}}, {{status}}"
+    "expand": "Expand group {{name}}, {{members}}, {{status}}",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
   },
   "focus": {
     "open": "Open",
@@ -325,14 +325,14 @@
     },
     "showEmpty": "Show empty",
     "latency": "Request latency",
-    "chip_one": "{{count}} hidden",
-    "chip_other": "{{count}} hidden",
-    "chipFailing_one": "{{count}} hidden, {{failing}} failing",
-    "chipFailing_other": "{{count}} hidden, {{failing}} failing",
     "chipAction": "{{label}}. Show them",
     "buttonHidden": "Layers, {{hidden}} hidden",
     "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "chip_one": "{{count}} hidden",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_one": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing"
   },
   "latency": {
     "pill": "p95 {{ms}} ms",
