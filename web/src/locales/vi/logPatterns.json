@@ -1,0 +1,7 @@
+{
+  "title": "New since the last deploy",
+  "alert": "Alert me",
+  "mute": "Mute",
+  "failed": "Could not mute",
+  "count_other": "{{count}} lines"
+}
