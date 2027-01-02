@@ -1,25 +1,25 @@
 {
-  "title": "Бренд",
-  "description": "Название, акцентные цвета, логотип и ссылки, которые показывает эта панель. Для пустого поля используется файл бренда.",
+  "title": "Brand",
+  "description": "The name, accent colors, logo and links this dashboard shows. An empty field uses the brand file.",
   "fields": {
-    "name": "Название продукта",
-    "supportUrl": "Ссылка на поддержку",
-    "supportEmail": "Эл. почта поддержки",
-    "docsUrl": "Ссылка на документацию",
-    "discussionsUrl": "Ссылка на сообщество",
-    "primaryColor": "Акцентный цвет",
-    "primaryColorDark": "Акцентный цвет в тёмной теме",
-    "logoSvg": "Логотип (SVG)"
+    "name": "Product name",
+    "supportUrl": "Support link",
+    "supportEmail": "Support email",
+    "docsUrl": "Documentation link",
+    "discussionsUrl": "Community link",
+    "primaryColor": "Accent color",
+    "primaryColorDark": "Accent color in dark mode",
+    "logoSvg": "Logo (SVG)"
   },
-  "logoHint": "Простой элемент <svg>. Скрипты отклоняются.",
-  "invalidColor": "Укажите шесть шестнадцатеричных цифр, например #107292.",
-  "save": "Сохранить бренд",
-  "saving": "Сохранение...",
-  "reset": "Вернуть из файла бренда",
-  "saved": "Бренд сохранён.",
+  "logoHint": "A plain <svg> element. Scripts are refused.",
+  "invalidColor": "Use six hex digits, like #107292.",
+  "save": "Save brand",
+  "saving": "Saving...",
+  "reset": "Reset to brand file",
+  "saved": "Brand saved.",
   "resetConfirm": {
-    "title": "Сбросить брендинг?",
-    "description": "Все свои названия, цвета, логотипы и ссылки будут удалены."
+    "title": "Reset branding?",
+    "description": "Every custom name, color, logo and link is removed."
   },
-  "pickColor": "Выбрать: {{field}}"
+  "pickColor": "Pick: {{field}}"
 }
