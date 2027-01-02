@@ -1,11 +1,11 @@
 {
-  "title": "После установки: {{name}}",
-  "dismiss": "Скрыть",
+  "title": "After install: {{name}}",
+  "dismiss": "Dismiss",
   "steps": {
-    "open_admin": "Откройте страницу администратора",
-    "create_login": "Создайте логин администратора при первом входе",
-    "change_default_login": "Войдите с логином по умолчанию (admin / umami), затем смените пароль",
-    "point_domain": "Направьте свой домен на это приложение"
+    "open_admin": "Open the admin page",
+    "create_login": "Create your admin login on first visit",
+    "change_default_login": "Sign in with the default login (admin / umami), then change the password",
+    "point_domain": "Point your domain at this app"
   },
-  "domainsLink": "Добавить домен"
+  "domainsLink": "Add a domain"
 }
