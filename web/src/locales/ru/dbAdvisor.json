@@ -1,32 +1,32 @@
 {
-  "setUpPooling": "Настроить пул соединений",
-  "title": "Замечания советника",
-  "openConsole": "Открыть в консоли",
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
   "maintenance": {
     "action": {
-      "vacuum_analyze": "Vacuum и analyze",
+      "vacuum_analyze": "Vacuum and analyze",
       "analyze": "Analyze",
-      "reindex": "Переиндексировать",
+      "reindex": "Reindex",
       "vacuum_full": "Vacuum full"
     },
     "state": {
-      "running": "Выполняется",
-      "succeeded": "Завершено",
-      "failed": "Ошибка",
-      "cancelled": "Отменено"
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     },
-    "cancel": "Отменить",
-    "failed": "Не удалось выполнить запрос обслуживания",
-    "fullTitle": "Vacuum full для {{table}}?",
-    "fullWarning": "Таблица будет заблокирована для чтения и записи до завершения и потребует свободного места для копии."
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
   },
-  "empty": "Замечаний нет. Советник не нашел, что менять.",
-  "noAccess": "Чтобы увидеть замечания, нужен доступ на выполнение запросов к этой базе данных.",
-  "error": "Не удалось запустить советника: {{message}}",
-  "truncated": "Замечаний больше, чем настроенный лимит.",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
   "severity": {
-    "info": "Информация",
-    "warn": "Предупреждение",
-    "critical": "Критично"
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
   }
 }
