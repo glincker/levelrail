@@ -1,6 +1,6 @@
 {
-  "title": "Vérifications requises",
-  "loading": "Chargement des vérifications...",
-  "empty": "Aucune pipeline ne signale encore un statut de pull request.",
-  "hint": "Marque-les comme requises dans la protection de branche pour qu'une pull request attende la CI."
+  "title": "Required checks",
+  "loading": "Loading checks...",
+  "empty": "No pipeline reports a pull request status yet.",
+  "hint": "Mark these as required in branch protection so a pull request waits for CI."
 }
