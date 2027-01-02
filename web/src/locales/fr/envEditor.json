@@ -1,256 +1,256 @@
 {
   "removeScoped": {
-    "title": "Supprimer {{key}} ?",
-    "previewBody": "{{key}} est retirée des surcharges d'aperçu. Les nouveaux aperçus utilisent la valeur héritée.",
-    "branchBody": "{{key}} est supprimée pour les branches correspondant à {{branch}}. Les aperçus créés à partir de celles-ci utilisent la valeur héritée. Une valeur secrète est irrécupérable.",
-    "prBody": "{{key}} est supprimée de l'aperçu de la PR #{{number}} et s'applique au prochain déploiement. Une valeur secrète est irrécupérable.",
-    "confirm": "Supprimer la variable"
+    "title": "Remove {{key}}?",
+    "previewBody": "{{key}} is removed from preview overrides. New previews use the inherited value.",
+    "branchBody": "{{key}} is removed for branches matching {{branch}}. Previews created from them use the inherited value. A secret value cannot be recovered.",
+    "prBody": "{{key}} is removed from the preview of PR #{{number}} and applies on the next deploy. A secret value cannot be recovered.",
+    "confirm": "Remove variable"
   },
-  "title": "Environnement",
-  "description": "Variables que votre app lit au démarrage. Les valeurs sensibles restent masquées partout ; en révéler une vous demande de confirmer votre identité et est enregistré dans le journal d'audit.",
-  "guide": "Guide des secrets",
+  "title": "Environment",
+  "description": "Variables your app reads at start. Sensitive values stay masked everywhere; revealing one asks you to confirm it's you and is recorded in the audit log.",
+  "guide": "Secrets guide",
   "columns": {
-    "key": "Clé",
-    "value": "Valeur",
+    "key": "Key",
+    "value": "Value",
     "type": "Type",
-    "scope": "Portée",
+    "scope": "Scope",
     "actions": "Actions"
   },
   "types": {
-    "plain": "Simple",
+    "plain": "Plain",
     "secret": "Secret",
     "vault": "Vault"
   },
   "scope": {
-    "own": "Valeur propre",
-    "inherited": "Depuis {{tier}}",
-    "overrides": "Remplace {{tier}}",
+    "own": "Own value",
+    "inherited": "From {{tier}}",
+    "overrides": "Overrides {{tier}}",
     "tiers": {
-      "organization": "l'organisation",
-      "project": "le projet",
-      "environment": "l'environnement"
+      "organization": "organization",
+      "project": "project",
+      "environment": "environment"
     }
   },
   "value": {
-    "masked": "Valeur masquée",
-    "secretStored": "Chiffrée, stockée",
-    "secretNew": "Nouvelle valeur",
-    "empty": "Vide",
-    "vaultPath": "Chemin Vault",
-    "vaultKey": "Champ",
-    "hidesIn": "Se masque dans {{seconds}} s",
-    "replacePlaceholder": "Nouvelle valeur",
-    "valuePlaceholder": "Valeur",
-    "retype": "Saisissez à nouveau la valeur",
-    "retypeBlocked": "Avant la vérification, saisissez à nouveau la valeur ou retirez la variable : {{keys}}."
+    "masked": "Hidden value",
+    "secretStored": "Encrypted, stored",
+    "secretNew": "New value",
+    "empty": "Empty",
+    "vaultPath": "Vault path",
+    "vaultKey": "Field",
+    "hidesIn": "Hides in {{seconds}}s",
+    "replacePlaceholder": "New value",
+    "valuePlaceholder": "Value",
+    "retype": "Type the value again",
+    "retypeBlocked": "Before review, type the value again or remove it: {{keys}}."
   },
   "sensitive": {
-    "badge": "Sensible",
-    "convertHint": "Ressemble à un identifiant stocké en texte clair"
+    "badge": "Sensitive",
+    "convertHint": "Looks like a credential stored as plain text"
   },
   "actions": {
-    "reveal": "Révéler",
-    "hide": "Masquer",
-    "copy": "Copier",
-    "copied": "Copié dans le presse-papiers",
-    "replace": "Remplacer",
-    "cancelReplace": "Conserver l'actuelle",
-    "remove": "Supprimer",
-    "undoRemove": "Annuler la suppression",
-    "override": "Remplacer la valeur",
-    "rowMenu": "Actions pour {{key}}",
-    "markSensitive": "Marquer comme sensible",
-    "markPlain": "Afficher la valeur aux lecteurs",
-    "useAutomatic": "Utiliser la détection automatique",
-    "convert": "Convertir en secret",
-    "rename": "Renommer"
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied to clipboard",
+    "replace": "Replace",
+    "cancelReplace": "Keep current",
+    "remove": "Remove",
+    "undoRemove": "Undo remove",
+    "override": "Override",
+    "rowMenu": "Actions for {{key}}",
+    "markSensitive": "Mark as sensitive",
+    "markPlain": "Show value to readers",
+    "useAutomatic": "Use automatic detection",
+    "convert": "Convert to secret",
+    "rename": "Rename"
   },
   "drop": {
-    "hint": "Faites glisser un fichier d'environnement sur cette carte pour examiner ses variables avant l'enregistrement.",
-    "release": "Relâchez pour examiner les variables de ce fichier.",
-    "tooLarge": "Ce fichier est trop volumineux pour être importé.",
-    "noVariables": "Aucune variable n'a été trouvée dans ce fichier."
+    "hint": "Drag an env file onto this card to review its variables before saving.",
+    "release": "Release to review the variables in this file.",
+    "tooLarge": "That file is too large to import.",
+    "noVariables": "No variables found in that file."
   },
   "toolbar": {
-    "add": "Ajouter une variable",
-    "bulk": "Modifier en .env",
-    "table": "Modifier en tableau",
-    "import": "Importer un fichier .env",
-    "export": "Exporter",
-    "exportMasked": "Exporter avec les valeurs masquées",
-    "exportFull": "Exporter toutes les valeurs (.env)",
-    "exportFullJson": "Exporter toutes les valeurs (JSON)",
-    "review": "Examiner les changements",
-    "discard": "Abandonner",
+    "add": "Add variable",
+    "bulk": "Edit as .env",
+    "table": "Edit as table",
+    "import": "Import .env file",
+    "export": "Export",
+    "exportMasked": "Export with values masked",
+    "exportFull": "Export all values (.env)",
+    "exportFullJson": "Export all values (JSON)",
+    "review": "Review changes",
+    "discard": "Discard",
     "protection": "Protection"
   },
   "add": {
-    "keyLabel": "Nom de la nouvelle variable",
-    "valueLabel": "Valeur de la nouvelle variable",
-    "typeLabel": "Type de variable",
-    "suggestSecret": "Ce nom semble sensible. Stockez-le comme Secret pour que la valeur soit chiffrée au repos.",
-    "add": "Ajouter",
-    "cancel": "Annuler",
-    "duplicate": "{{key}} existe déjà",
-    "invalidKey": "Utilisez des lettres, des chiffres et des tirets bas, sans commencer par un chiffre",
-    "secretsOff": "Les secrets nécessitent une clé maître sur le control plane"
+    "keyLabel": "New variable name",
+    "valueLabel": "New variable value",
+    "typeLabel": "Variable type",
+    "suggestSecret": "This name looks sensitive. Store it as a Secret so the value is encrypted at rest.",
+    "add": "Add",
+    "cancel": "Cancel",
+    "duplicate": "{{key}} already exists",
+    "invalidKey": "Use letters, digits and underscores, not starting with a digit",
+    "secretsOff": "Secrets need a master key on the control plane"
   },
   "bulk": {
-    "label": "Variables en texte .env, une ligne CLÉ=valeur par ligne",
-    "hint": "Les valeurs masquées (••••••••) conservent ce qui est stocké. Supprimez une ligne pour retirer une variable. Les variables Vault se modifient dans le tableau.",
-    "apply": "Appliquer au tableau"
+    "label": "Variables as .env text, one KEY=value per line",
+    "hint": "Masked values (••••••••) keep what is stored. Delete a line to remove a variable. Vault variables are edited in the table.",
+    "apply": "Apply to table"
   },
   "review": {
-    "title": "Examiner les changements",
-    "description": "Rien n'est enregistré tant que vous ne confirmez pas. Les valeurs sensibles ne sont jamais affichées ici.",
-    "added": "Ajoutées",
-    "changed": "Modifiées",
-    "removed": "Supprimées",
-    "hiddenValue": "valeur masquée",
-    "none": "Aucun changement à enregistrer.",
-    "save": "Enregistrer les changements",
-    "saving": "Enregistrement...",
-    "back": "Retour à l'édition",
-    "rebuildNeeded": "Ces clés demandent une reconstruction, pas seulement un redémarrage : {{keys}}",
+    "title": "Review changes",
+    "description": "Nothing is saved until you confirm. Sensitive values are never shown here.",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "hiddenValue": "value hidden",
+    "none": "No changes to save.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "back": "Back to editing",
+    "rebuildNeeded": "These keys need a rebuild, not only a restart: {{keys}}",
     "scan": {
-      "title": "Ces valeurs ressemblent à des identifiants",
-      "description": "Les variables simples sont visibles par toute personne pouvant lire cette app. Stockez-les comme Secrets pour qu'elles restent chiffrées.",
-      "finding": "{{key}} : {{rule}}",
-      "makeSecret": "Stocker comme secrets"
+      "title": "These values look like credentials",
+      "description": "Plain variables are visible to anyone who can read this app. Store them as Secrets so they stay encrypted.",
+      "finding": "{{key}}: {{rule}}",
+      "makeSecret": "Store as secrets"
     }
   },
-  "saved": "Environnement enregistré.",
+  "saved": "Environment saved.",
   "redeploy": {
-    "title": "Redéploiement nécessaire",
-    "description": "Le conteneur en cours d'exécution a encore les anciennes valeurs. Redémarrez l'app pour les appliquer.",
-    "restart": "Redémarrer maintenant",
-    "restarting": "Redémarrage de {{name}}."
+    "title": "Redeploy needed",
+    "description": "The running container still has the old values. Restart the app to apply them.",
+    "restart": "Restart now",
+    "restarting": "Restarting {{name}}."
   },
   "inherited": {
-    "title": "Variables héritées",
-    "description": "Définies sur l'organisation, le projet ou l'environnement. Remplacez-en une pour donner à cette app sa propre valeur."
+    "title": "Inherited variables",
+    "description": "Set on the organization, project or environment. Override one to give this app its own value."
   },
   "empty": {
-    "title": "Aucune variable pour l'instant",
-    "description": "Ajoutez une variable ou importez un fichier .env. Les valeurs qui ressemblent à des identifiants sont masquées automatiquement."
+    "title": "No variables yet",
+    "description": "Add a variable or import a .env file. Values that look like credentials are masked automatically."
   },
   "stepUp": {
-    "title": "Confirmez que c'est vous",
-    "descriptionReveal": "Révéler {{key}} sur {{app}} est enregistré dans le journal d'audit. On ne vous le redemandera pas pendant {{minutes}} minutes.",
-    "descriptionExport": "Exporter toutes les valeurs de {{app}} est enregistré dans le journal d'audit.",
-    "descriptionManage": "Rendre des valeurs visibles ou révéler des secrets sur {{app}} nécessite une nouvelle confirmation.",
-    "password": "Mot de passe",
-    "code": "Code d'authentification",
-    "codeHint": "Votre compte utilise l'authentification à deux facteurs, saisissez donc aussi le code à 6 chiffres.",
-    "confirm": "Confirmer",
-    "confirming": "Vérification...",
-    "passkey": "Utiliser une passkey",
-    "or": "ou",
-    "invalid": "Ce mot de passe ou ce code est incorrect.",
-    "locked": "Trop de tentatives. Attendez quelques minutes et réessayez.",
-    "noMethods": "Ce compte n'a ni mot de passe ni passkey pour confirmer. Définissez d'abord un mot de passe dans les paramètres de votre compte."
+    "title": "Confirm it's you",
+    "descriptionReveal": "Revealing {{key}} on {{app}} is recorded in the audit log. You won't be asked again for {{minutes}} minutes.",
+    "descriptionExport": "Exporting every value of {{app}} is recorded in the audit log.",
+    "descriptionManage": "Making values visible or revealing secrets on {{app}} needs a fresh confirmation.",
+    "password": "Password",
+    "code": "Authenticator code",
+    "codeHint": "Your account uses two-factor authentication, so enter the 6 digit code too.",
+    "confirm": "Confirm",
+    "confirming": "Checking...",
+    "passkey": "Use a passkey",
+    "or": "or",
+    "invalid": "That password or code is not correct.",
+    "locked": "Too many attempts. Wait a few minutes and try again.",
+    "noMethods": "This account has no password or passkey to confirm with. Set a password in your account settings first."
   },
   "policy": {
-    "disabledTitle": "Les valeurs des secrets sont en écriture seule sur ce serveur",
-    "disabledBody": "Le serveur s'exécute avec APP_SECRET_REVEAL=disabled, personne ne peut donc relire une valeur stockée. Un administrateur peut le définir sur step_up pour autoriser les révélations confirmées.",
-    "allowTitle": "La révélation sans confirmation est activée",
-    "allowBody": "APP_SECRET_REVEAL=allow permet à toute personne ayant read:sensitive de voir les valeurs sans mot de passe. Utilisez step_up en dehors d'un laboratoire à admin unique.",
-    "writeOnlyTitle": "Les secrets sont en écriture seule pour cette app",
-    "writeOnlyBody": "Le propriétaire de l'app a verrouillé les révélations et les exports complets. Vous pouvez toujours remplacer les valeurs.",
-    "writeOnlyToggle": "Les secrets sont en écriture seule pour cette app",
-    "writeOnlyToggleHint": "Bloque toute révélation et tout export complet des valeurs de cette app. Le désactiver vous demande de confirmer votre identité.",
-    "invalidTitle": "La politique de révélation n'est pas reconnue",
-    "invalidBody": "APP_SECRET_REVEAL a une valeur inconnue, les révélations restent donc désactivées jusqu'à correction."
+    "disabledTitle": "Secret values are write-only on this server",
+    "disabledBody": "The server runs with APP_SECRET_REVEAL=disabled, so no one can read a stored value back. An administrator can set it to step_up to allow confirmed reveals.",
+    "allowTitle": "Reveal without confirmation is on",
+    "allowBody": "APP_SECRET_REVEAL=allow lets anyone with read:sensitive see values without a password. Use step_up outside a single admin lab.",
+    "writeOnlyTitle": "Secrets are write-only for this app",
+    "writeOnlyBody": "The app owner locked reveals and full exports. You can still replace values.",
+    "writeOnlyToggle": "Secrets are write-only for this app",
+    "writeOnlyToggleHint": "Blocks every reveal and full export of this app's values. Turning it off asks you to confirm it's you.",
+    "invalidTitle": "Reveal policy is not recognized",
+    "invalidBody": "APP_SECRET_REVEAL has an unknown value, so reveals stay off until it is fixed."
   },
   "convert": {
-    "title": "Convertir {{key}} en secret ?",
-    "description": "La valeur passe dans le stockage chiffré du serveur et est retirée des variables simples. Elle ne transite jamais par votre navigateur.",
-    "consequence": "L'app en cours d'exécution conserve l'ancienne variable jusqu'à ce que vous la redémarriez ou la redéployiez.",
-    "confirm": "Convertir",
-    "pending": "Conversion...",
-    "done": "{{key}} est maintenant un secret."
+    "title": "Convert {{key}} to a secret?",
+    "description": "The value moves into encrypted storage on the server and is removed from plain variables. It never passes through your browser.",
+    "consequence": "The running app keeps the old variable until you restart or redeploy.",
+    "confirm": "Convert",
+    "pending": "Converting...",
+    "done": "{{key}} is now a secret."
   },
   "rename": {
-    "title": "Renommer {{key}}",
-    "description": "La valeur reste la même et est déplacée sur le serveur. Elle n'est jamais affichée.",
-    "label": "Nouveau nom",
-    "consequence": "L'app en cours d'exécution conserve l'ancien nom jusqu'à ce que vous la redémarriez ou la redéployiez. Mettez à jour le code qui le lit.",
-    "cancel": "Annuler",
-    "confirm": "Renommer",
-    "pending": "Renommage...",
-    "done": "{{from}} s'appelle maintenant {{to}}.",
-    "locked": "Ce secret est verrouillé. Le renommer quand même ? Il garde sa valeur et reste verrouillé.",
-    "confirmLocked": "Renommer le secret verrouillé"
+    "title": "Rename {{key}}",
+    "description": "The value stays as it is and is moved on the server. It is never shown.",
+    "label": "New name",
+    "consequence": "The running app keeps the old name until you restart or redeploy. Update the code that reads it.",
+    "cancel": "Cancel",
+    "confirm": "Rename",
+    "pending": "Renaming...",
+    "done": "{{from}} is now {{to}}.",
+    "locked": "This secret is locked. Rename it anyway? It keeps its value and stays locked.",
+    "confirmLocked": "Rename locked secret"
   },
   "errors": {
-    "revealDisabled": "La révélation est désactivée sur ce serveur.",
-    "writeOnly": "Les secrets de cette app sont en écriture seule.",
-    "importFailed": "Impossible de lire ce fichier."
+    "revealDisabled": "Reveal is turned off on this server.",
+    "writeOnly": "This app's secrets are write-only.",
+    "importFailed": "Could not read that file."
   },
   "advanced": {
-    "title": "Aperçu, branche et comparaison d'environnements",
-    "description": "Valeurs utilisées uniquement par les déploiements d'aperçu et les builds par branche, ainsi qu'une comparaison avec d'autres environnements.",
-    "counts": "Remplacements d'aperçu : {{preview}}. Remplacements par branche : {{branch}}.",
-    "show": "Afficher les remplacements",
-    "hide": "Masquer les remplacements"
+    "title": "Preview, branch and environment comparison",
+    "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments.",
+    "counts": "Preview overrides: {{preview}}. Branch overrides: {{branch}}.",
+    "show": "Show overrides",
+    "hide": "Hide overrides"
   },
   "runLocally": {
-    "title": "Exécuter en local",
-    "description": "Exécute une commande sur votre ordinateur avec les variables de cette application. Remplacez npm run dev par votre commande.",
-    "withDatabases": "Exécute une commande sur votre ordinateur avec les variables de cette application et ouvre un port local vers chaque base de données liée jusqu'à la fin. Remplacez npm run dev par votre commande.",
-    "secrets": "Les valeurs secrètes sont omises. Activez-les une fois avec levelrail-cli env run --enable-secrets, puis ajoutez --include-secrets. Votre mot de passe est demandé et rien n'est écrit sur le disque."
+    "title": "Run locally",
+    "description": "Runs a command on your computer with this app's variables. Replace npm run dev with your own command.",
+    "withDatabases": "Runs a command on your computer with this app's variables and opens a local port to each linked database until it ends. Replace npm run dev with your own command.",
+    "secrets": "Secret values are left out. Turn them on once with levelrail-cli env run --enable-secrets, then add --include-secrets. You are asked for your password and nothing is written to disk."
   },
   "bound": {
-    "title": "Ressources connectées",
-    "description": "Variables injectées au démarrage du conteneur à partir des liens de bases de données et des liaisons de buckets. En lecture seule ici ; modifiez-les sur la base de données ou le bucket.",
-    "key": "Clé",
+    "title": "Connected resources",
+    "description": "Variables injected at container start from database links and bucket bindings. Read only here; change them on the database or bucket.",
+    "key": "Key",
     "source": "Source",
-    "value": "Valeur",
-    "database": "Base de données {{name}} ({{field}})",
+    "value": "Value",
+    "database": "Database {{name}} ({{field}})",
     "bucket": "Bucket {{name}}",
-    "masked": "Masquée",
-    "loadFailed": "Impossible de charger les ressources connectées.",
-    "retry": "Réessayer"
+    "masked": "Masked",
+    "loadFailed": "Could not load connected resources.",
+    "retry": "Retry"
   },
   "health": {
-    "title": "Santé des variables",
-    "description": "Problèmes trouvés dans les variables de cette app, et quelles variables ont été ajoutées, modifiées ou supprimées. Les valeurs ne sont jamais enregistrées.",
-    "recheck": "Revérifier",
-    "loading": "Vérification des variables...",
-    "clean": "Aucun problème trouvé.",
-    "loadFailed": "Impossible de vérifier les variables. Revérifiez pour réessayer.",
-    "fixed": "{{key}} corrigée",
-    "historyTitle": "Changements récents",
-    "historyEmpty": "Aucun changement enregistré pour l'instant. Les modifications à partir de maintenant apparaissent ici.",
-    "byActor": "par {{actor}}",
+    "title": "Variable health",
+    "description": "Problems found in this app's variables, and which variables were added, changed or removed. Values are never recorded.",
+    "recheck": "Re-check",
+    "loading": "Checking variables...",
+    "clean": "No problems found.",
+    "loadFailed": "Could not check the variables. Re-check to try again.",
+    "fixed": "Fixed {{key}}",
+    "historyTitle": "Recent changes",
+    "historyEmpty": "No changes recorded yet. Edits from now on appear here.",
+    "byActor": "by {{actor}}",
     "kinds": {
-      "empty_value": "Valeur vide. Supprimez-la ou donnez-lui une valeur.",
-      "shadowed": "Un secret ou une liaison de base de données portant le même nom l'emporte, cette valeur simple n'est donc jamais utilisée.",
-      "case_duplicate": "Noms qui ne diffèrent que par la casse : {{detail}}. La plupart des programmes les traitent comme des variables différentes.",
-      "missing_secret": "Un secret requis n'a pas encore de valeur. Définissez-la dans la section des secrets.",
-      "dangling_database": "Liée à la base de données {{detail}}, qui n'existe plus."
+      "empty_value": "Empty value. Remove it or give it a value.",
+      "shadowed": "A secret or database binding with the same name wins, so this plain value is never used.",
+      "case_duplicate": "Names that differ only by case: {{detail}}. Most programs treat these as different variables.",
+      "missing_secret": "A required secret has no value yet. Set it in the secrets section.",
+      "dangling_database": "Bound to database {{detail}}, which no longer exists."
     },
     "fixes": {
-      "remove_key": "Supprimer la variable",
-      "remove_database_ref": "Supprimer la liaison",
-      "set_secret": "Définir une valeur ci-dessus",
-      "rename": "Renommer l'une d'elles"
+      "remove_key": "Remove variable",
+      "remove_database_ref": "Remove binding",
+      "set_secret": "Set a value above",
+      "rename": "Rename one of them"
     },
     "actions": {
-      "added": "Ajoutée",
-      "changed": "Modifiée",
-      "removed": "Supprimée"
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
     }
   },
   "buildTime": {
-    "badge": "Au build",
-    "tooltip": "Intégrée au build. La modifier nécessite un nouveau build.",
-    "noticeTitle": "Nouveau build nécessaire",
-    "noticeDescription": "{{keys}} est intégrée au build. Reconstruisez l'app pour appliquer le changement.",
-    "rebuild": "Reconstruire maintenant",
-    "started": "Reconstruction de \"{{name}}\" depuis les sources.",
-    "view": "Voir le build",
-    "noGitSource": "Aucune source git n'est connectée. Exécutez {{cliName}} deploy depuis le dossier de votre projet pour appliquer ce changement, ou reconstruisez l'image là où elle est construite, car la valeur est intégrée à l'image."
+    "badge": "Build time",
+    "tooltip": "Baked into the build. Changing it needs a rebuild.",
+    "noticeTitle": "Rebuild needed",
+    "noticeDescription": "{{keys}} is baked into the build. Rebuild the app to apply the change.",
+    "rebuild": "Rebuild now",
+    "started": "Rebuilding \"{{name}}\" from source.",
+    "view": "View build",
+    "noGitSource": "No git source is connected. Run {{cliName}} deploy from your project folder to apply this change, or rebuild the image where it is built, because the value is baked into the image."
   },
   "conflict": {
     "title": "The environment changed while you were editing",
@@ -265,188 +265,187 @@
     "restartNeeded": "Restart needed for the running app to pick this up."
   },
   "revisions": {
-    "title": "Versions précédentes",
+    "title": "Earlier versions",
     "version": "Version {{rev}}",
-    "count_one": "{{count}} variable",
-    "count_many": "{{count}} variables",
-    "count_other": "{{count}} variables",
-    "restore": "Restaurer",
-    "restoreVersion": "Restaurer la version {{rev}}",
-    "restoring": "Restauration...",
-    "restored": "Version {{rev}} restaurée",
-    "confirmTitle": "Restaurer la version {{rev}} ?",
-    "confirmBody": "Les variables non secrètes sont remplacées par cet ensemble enregistré, et l'application les prend en compte. L'historique est conservé.",
-    "comparing": "Comparaison...",
-    "same": "Mêmes variables que la dernière version.",
-    "hidden": "Les valeurs modifiées sont masquées tant que vous ne confirmez pas que c'est vous.",
-    "showChanged": "Afficher les noms modifiés",
-    "unreadable": "Les valeurs enregistrées n'ont pas pu être lues, les noms modifiés ne sont donc pas listés.",
-    "stepUp": "Confirmez que c'est vous pour comparer les valeurs enregistrées de {{app}}.",
+    "restore": "Restore",
+    "restoreVersion": "Restore version {{rev}}",
+    "restoring": "Restoring...",
+    "restored": "Restored version {{rev}}",
+    "confirmTitle": "Restore version {{rev}}?",
+    "confirmBody": "The plain variables are replaced with this saved set and the app picks them up. History is kept.",
+    "comparing": "Comparing...",
+    "same": "Same variables as the latest version.",
+    "hidden": "Changed values are hidden until you confirm it is you.",
+    "showChanged": "Show changed names",
+    "unreadable": "Saved values could not be read, so changed names are not listed.",
+    "stepUp": "Confirm it is you to compare saved values of {{app}}.",
     "diff": {
-      "added": "Ajouté",
-      "removed": "Supprimé",
-      "changed": "Modifié"
-    }
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "count_one": "{{count}} variable",
+    "count_other": "{{count}} variables"
   },
   "previewExclude": {
-    "label": "Exclure des aperçus",
-    "exclude": "Exclure",
-    "excluded": "{{key}} reste exclu des nouveaux aperçus",
-    "included": "{{key}} est copié dans les nouveaux aperçus",
-    "hint": "S'applique aux aperçus créés à partir de maintenant. Retirez un nom pour le copier à nouveau.",
-    "current": "Exclues actuellement :",
-    "none": "Chaque variable est copiée dans les nouveaux aperçus."
+    "label": "Keep out of previews",
+    "exclude": "Keep out",
+    "excluded": "{{key}} stays out of new previews",
+    "included": "{{key}} is copied to new previews",
+    "hint": "Applies to previews created from now on. Remove a name to copy it again.",
+    "current": "Kept out now:",
+    "none": "Every variable is copied to new previews."
   },
   "quickAdd": {
-    "label": "Ajout rapide",
-    "chip": "Ajouter la clé {{key}}"
+    "label": "Quick add",
+    "chip": "Add key {{key}}"
   },
   "filter": {
-    "label": "Filtrer par nom",
-    "none": "Aucun nom de variable ne contient « {{query}} »."
+    "label": "Filter by name",
+    "none": "No variable name contains \"{{query}}\"."
   },
   "note": {
-    "add": "Ajouter une note",
-    "edit": "Modifier la note",
-    "title": "Note sur {{key}}",
+    "add": "Add note",
+    "edit": "Edit note",
+    "title": "Note on {{key}}",
     "label": "Note",
-    "placeholder": "À quoi elle sert et où la trouver",
-    "hint": "Toute personne qui voit cette application peut lire la note. N'y mettez pas la valeur. Effacez le texte pour supprimer la note.",
-    "save": "Enregistrer la note",
-    "saving": "Enregistrement...",
-    "cancel": "Annuler"
+    "placeholder": "What it is and where to get it",
+    "hint": "Everyone who can see this app can read the note. Do not put the value here. Clear the text to remove the note.",
+    "save": "Save note",
+    "saving": "Saving...",
+    "cancel": "Cancel"
   },
   "requireRef": {
-    "title": "Cet environnement exige des références de secrets",
-    "make": "Rendre secret",
-    "makeFor": "Rendre {{key}} secret"
+    "title": "This environment requires secret references",
+    "make": "Make secret",
+    "makeFor": "Make {{key}} a secret"
   },
   "codeScan": {
-    "title": "Variables lues par votre code",
-    "description": "Comparez le dépôt avec ce que contient cette application.",
-    "scan": "Analyser le code",
-    "scanning": "Analyse...",
-    "clean": "Le code et l'application concordent.",
-    "truncated": "Le dépôt est trop volumineux pour être analysé entièrement, les variables inutilisées ne sont pas listées.",
-    "missing": "non définie",
-    "unused": "inutilisée",
-    "value": "Valeur pour {{key}}",
-    "add": "Ajouter",
-    "remove": "Retirer"
+    "title": "Variables your code reads",
+    "description": "Compare the repository with what this app has.",
+    "scan": "Scan the code",
+    "scanning": "Scanning...",
+    "clean": "The code and the app agree.",
+    "truncated": "The repository is too large to scan fully, unused variables are not listed.",
+    "missing": "not set",
+    "unused": "not used",
+    "value": "Value for {{key}}",
+    "add": "Add",
+    "remove": "Remove"
   },
   "appRefs": {
-    "title": "Pointer vers une autre application",
-    "name": "Nom de la variable",
-    "target": "Choisissez une adresse d'application",
-    "add": "Ajouter"
+    "title": "Point at another app",
+    "name": "Variable name",
+    "target": "Pick an app address",
+    "add": "Add"
   },
   "cli": {
-    "title": "Commandes CLI pour les variables",
-    "export": "Exporter dans un fichier",
-    "import": "Importer un fichier",
-    "edit": "Modifier dans votre éditeur",
-    "history": "Voir l’historique des modifications"
+    "title": "CLI commands for variables",
+    "export": "Export to a file",
+    "import": "Import a file",
+    "edit": "Edit in your editor",
+    "history": "See change history"
   },
   "check": {
-    "quotes": "Les guillemets font partie de la valeur.",
-    "whitespace": "Les espaces ou retours à la ligne au début ou à la fin font partie de la valeur.",
-    "localhost": "Dans le conteneur, c'est l'application elle-même. Utilisez l'adresse de l'autre service ou liez une base de données gérée.",
-    "port": "L'application est configurée pour le port {{port}}, ce PORT ne correspond pas.",
-    "placeholder": "Cela ressemble à un texte à remplacer qui ne l’a pas été.",
-    "clean": "Nettoyer",
-    "url_unencoded": "Le mot de passe de cette URL doit être encodé en pourcentage.",
-    "encode": "Encoder l’URL"
+    "quotes": "Quotes are part of the value.",
+    "whitespace": "Leading or trailing spaces or newlines are part of the value.",
+    "localhost": "Inside the container this is the app itself. Use the other service's address, or link a managed database.",
+    "port": "The app is configured for port {{port}}, so this PORT does not match.",
+    "placeholder": "This looks like a placeholder that was not filled in.",
+    "clean": "Clean up",
+    "url_unencoded": "The password in this URL needs percent-encoding.",
+    "encode": "Encode URL"
   },
   "delivery": {
-    "label": "Fournir comme",
-    "env": "Variable d’environnement",
-    "file": "Fichier",
-    "path": "Chemin du fichier :",
-    "variable": "{{variable}} contient ce chemin, sauf si vous la définissez vous-même.",
-    "nextDeployFile": "À partir du prochain déploiement ou redémarrage, {{key}} n’est plus dans l’environnement. L’app doit lire le fichier.",
-    "nextDeployEnv": "À partir du prochain déploiement ou redémarrage, {{key}} redevient une variable d’environnement.",
-    "requirements": "Le déploiement échoue si le serveur n’a pas de tmpfs accessible en écriture pour les fichiers secrets, si l’app tourne sur un serveur distant ou si Docker est rootless ou utilise des espaces de noms utilisateur. L’erreur de déploiement indique la cause.",
-    "docs": "À propos des secrets fournis en fichiers"
+    "label": "Deliver as",
+    "env": "Environment variable",
+    "file": "File",
+    "path": "File path:",
+    "variable": "{{variable}} holds this path, unless you set it yourself.",
+    "nextDeployFile": "From the next deploy or restart, {{key}} is no longer in the environment. The app must read the file.",
+    "nextDeployEnv": "From the next deploy or restart, {{key}} is an environment variable again.",
+    "requirements": "The deploy fails if the server has no writable tmpfs for secret files, the app runs on a remote server, or Docker is rootless or uses user namespaces. The deploy error names the cause.",
+    "docs": "About secrets delivered as files"
   },
   "warning": {
-    "title": "Enregistré avec des avertissements",
-    "loopback_host": "Adresse de bouclage. {{message}}",
-    "placeholder": "Cela ressemble à un texte à remplacer. Il est enregistré tel quel.",
-    "quoted": "Entouré de guillemets. Ils sont enregistrés dans la valeur.",
-    "url_unencoded": "Le mot de passe de cette URL doit être encodé en pourcentage."
+    "title": "Saved with warnings",
+    "loopback_host": "Loopback address. {{message}}",
+    "placeholder": "This looks like a placeholder. It is stored as is.",
+    "quoted": "Wrapped in quotes. They are stored as part of the value.",
+    "url_unencoded": "The password in this URL needs percent-encoding."
   },
   "lock": {
-    "badge": "Verrouillé",
-    "lock": "Verrouiller",
-    "unlock": "Déverrouiller",
-    "confirmTitle": "Déverrouiller {{key}} ?",
-    "confirmDescription": "Il pourra ensuite être remplacé ou supprimé sans confirmation supplémentaire.",
-    "confirm": "Déverrouiller le secret",
-    "pending": "Déverrouillage..."
+    "badge": "Locked",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "confirmTitle": "Unlock {{key}}?",
+    "confirmDescription": "It can then be replaced or deleted without an extra confirmation.",
+    "confirm": "Unlock secret",
+    "pending": "Unlocking..."
   },
   "vaultRef": {
-    "open": "Depuis Vault",
-    "saveFirst": "Enregistrez ou annulez d'abord vos modifications",
-    "title": "Variable depuis Vault",
-    "description": "La valeur est lue dans Vault au démarrage de l'application. Seuls le chemin et le champ sont enregistrés ici.",
-    "name": "Nom de la variable",
-    "checking": "Vérification de la connexion à Vault...",
-    "notConnected": "Vault n'est pas connecté.",
-    "connect": "Connecter Vault",
-    "saving": "Ajout...",
-    "done": "{{key}} est désormais lue depuis Vault.",
-    "removeTitle": "Retirer la référence Vault de {{key}} ?",
-    "removeDescription": "L'application ne recevra plus cette variable après un redémarrage ou un redéploiement. Rien ne change dans Vault.",
-    "removeConfirm": "Retirer la référence",
-    "removing": "Retrait..."
+    "open": "From Vault",
+    "saveFirst": "Save or discard your changes first",
+    "title": "Variable from Vault",
+    "description": "The value is read from Vault when the app starts. Only the path and field are stored here.",
+    "name": "Variable name",
+    "checking": "Checking the Vault connection...",
+    "notConnected": "Vault is not connected.",
+    "connect": "Connect Vault",
+    "saving": "Adding...",
+    "done": "{{key}} now reads from Vault.",
+    "removeTitle": "Remove the Vault reference for {{key}}?",
+    "removeDescription": "The app no longer gets this variable after a restart or redeploy. Nothing changes in Vault.",
+    "removeConfirm": "Remove reference",
+    "removing": "Removing..."
   },
   "overrideForm": {
-    "envVar": "Variable d’environnement",
-    "value": "Valeur",
-    "save": "Enregistrer",
-    "saving": "Enregistrement...",
-    "keyRequired": "La clé est obligatoire",
-    "valueRequired": "La valeur est obligatoire"
+    "envVar": "Env var",
+    "value": "Value",
+    "save": "Save",
+    "saving": "Saving...",
+    "keyRequired": "Key is required",
+    "valueRequired": "Value is required"
   },
   "branchOverrides": {
-    "title": "Surcharges de variables par branche",
-    "description": "Remplace la valeur d’une variable uniquement quand un aperçu est créé depuis une branche correspondant à un motif ci-dessous (nom exact ou glob shell comme <code>release/*</code>), avec priorité sur les variables de l’app et sur toute surcharge d’aperçu générale. Le déploiement en cours n’est jamais modifié et les autres branches héritent normalement.",
-    "hidden": "masqué",
-    "removeAria": "Retirer {{key}} pour {{branch}}",
-    "pattern": "Branche ou motif",
-    "patternRequired": "Le motif de branche est obligatoire",
-    "valuePlaceholder": "valeur propre à la branche",
-    "secret": "Stocker chiffré (secret) ; jamais réaffiché après enregistrement",
-    "saved": "Surcharge de branche enregistrée."
+    "title": "Branch env overrides",
+    "description": "Replaces one env var's value only when a preview is created from a branch matching a pattern below (an exact branch name, or a shell glob like <code>release/*</code>), winning over both this app's own env and any unscoped preview env override. Never touches this app's own running deploy, and a non-matching branch inherits normally.",
+    "hidden": "hidden",
+    "removeAria": "Remove {{key}} for {{branch}}",
+    "pattern": "Branch or pattern",
+    "patternRequired": "Branch pattern is required",
+    "valuePlaceholder": "branch-specific value",
+    "secret": "Store encrypted (secret); never shown again once saved",
+    "saved": "Branch env override saved."
   },
   "previewOverrides": {
-    "title": "Surcharges de variables d’aperçu",
-    "description": "Remplace la valeur d’une variable uniquement quand un environnement d’aperçu est créé pour une pull request, sans toucher au déploiement en cours. Les autres variables sont héritées normalement.",
-    "removeAria": "Retirer {{key}}",
-    "value": "Valeur réservée aux aperçus",
-    "saved": "Surcharge d’aperçu enregistrée."
+    "title": "Preview env overrides",
+    "description": "Replaces one env var's value only when a preview environment is created for a pull request, never touching this app's own running deploy. Every other env var still inherits normally.",
+    "removeAria": "Remove {{key}}",
+    "value": "Preview-only value",
+    "saved": "Preview env override saved."
   },
   "sharedChanged": {
-    "message": "Ces variables ont changé depuis leur ouverture. Rechargez, puis enregistrez à nouveau.",
-    "reload": "Recharger"
+    "message": "These variables changed since you opened them. Reload, then save again.",
+    "reload": "Reload"
   },
   "form": {
-    "variableName": "Nom de la variable",
-    "variableValue": "Valeur de la variable",
-    "valuePlaceholder": "valeur",
-    "removeVariable": "Supprimer la variable",
-    "inherited": "Héritées d’un niveau partagé, ne font pas partie des variables propres à cette application",
-    "addVariable": "Ajouter une variable",
-    "sharedAria": "Référencer une variable partagée",
-    "sharedPlaceholder": "Référencer une variable partagée...",
+    "variableName": "Variable name",
+    "variableValue": "Variable value",
+    "valuePlaceholder": "value",
+    "removeVariable": "Remove variable",
+    "inherited": "Inherited from a shared tier, not part of this app's own variables",
+    "addVariable": "Add variable",
+    "sharedAria": "Reference a shared variable",
+    "sharedPlaceholder": "Reference shared variable...",
     "sharedSecret": ", secret",
-    "save": "Enregistrer les variables"
+    "save": "Save variables"
   },
   "shared": {
-    "title": "Variables d’environnement partagées",
-    "empty": "Aucune variable d’environnement partagée.",
-    "organization": "Héritées par tous les projets de cette organisation et donc par toutes leurs applications. Un projet ou une application qui déclare la même clé remplace la valeur définie ici.",
-    "project": "Héritées par toutes les applications de ce projet, elles remplacent les variables partagées de l’organisation. Un environnement ou une application qui déclare la même clé remplace la valeur définie ici.",
-    "environment": "Héritées par toutes les applications associées à cet environnement, elles remplacent les variables partagées du projet. Une application qui déclare la même clé remplace la valeur définie ici."
+    "title": "Shared env vars",
+    "empty": "No shared env vars set.",
+    "organization": "Inherited by every project filed under this organization, and by extension every app in those projects. A project or app declaring the same key overrides the value set here.",
+    "project": "Inherited by every app filed under this project, overriding the owning organization's own shared env vars. An environment or app declaring the same key overrides the value set here.",
+    "environment": "Inherited by every app tagged with this environment, overriding the owning project's own shared env vars. An app declaring the same key overrides the value set here."
   }
 }
