@@ -1,22 +1,22 @@
 {
-  "header": "Prüfung",
-  "none": "Nicht geprüft",
-  "pass": "Geprüft",
-  "fail": "Fehlgeschlagen",
+  "header": "Verification",
+  "none": "Not verified",
+  "pass": "Verified",
+  "fail": "Failed",
   "checksum": {
-    "matched": "Prüfsumme stimmt",
-    "mismatch": "Prüfsumme weicht ab",
-    "unchecked": "Prüfsumme nicht geprüft"
+    "matched": "Checksum matched",
+    "mismatch": "Checksum mismatch",
+    "unchecked": "Checksum not checked"
   },
-  "probe": "{{tables}} Tabellen, ca. {{rows}} Zeilen",
-  "noProbe": "Keine Stichprobe",
+  "probe": "{{tables}} tables, ~{{rows}} rows",
+  "noProbe": "No probe",
   "duration": "{{ms}} ms",
   "load": {
-    "restores": "Wiederherstellungsverlauf konnte nicht geladen werden: {{error}}",
-    "clones": "Wiederherstellungen in neue Datenbanken konnten nicht geladen werden: {{error}}",
-    "pitr": "Zeitpunkt-Wiederherstellungen konnten nicht geladen werden: {{error}}",
-    "baseBackups": "Basissicherungen konnten nicht geladen werden: {{error}}",
-    "status": "Ob die Zeitpunkt-Wiederherstellung aktiv ist, konnte nicht geprüft werden: {{error}}",
-    "retry": "Erneut versuchen"
+    "restores": "Could not load restore history: {{error}}",
+    "clones": "Could not load restores into new databases: {{error}}",
+    "pitr": "Could not load point-in-time restores: {{error}}",
+    "baseBackups": "Could not load base backups: {{error}}",
+    "status": "Could not check whether point-in-time restore is on: {{error}}",
+    "retry": "Try again"
   }
 }
