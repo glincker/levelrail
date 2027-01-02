@@ -1,11 +1,11 @@
 {
-  "title": "コンテナを使わないアプリ",
-  "hint": "旧サーバーの PM2 と systemd のアプリを SSH で読み取ります。サーバー側は変更されず、変数の値は表示されません。",
-  "host": "ホスト",
-  "user": "SSH ユーザー",
-  "fingerprint": "ホスト鍵のフィンガープリント (SHA256:...)",
-  "key": "秘密鍵",
-  "scan": "サーバーをスキャン",
-  "scanning": "スキャン中...",
-  "found": "{{count}} 件のアプリが見つかりました"
+  "title": "Apps running without containers",
+  "hint": "Read the PM2 and systemd apps of an old server over SSH. Nothing there changes and variable values are never shown.",
+  "host": "Host",
+  "user": "SSH user",
+  "fingerprint": "Host key fingerprint (SHA256:...)",
+  "key": "Private key",
+  "scan": "Scan server",
+  "scanning": "Scanning...",
+  "found": "{{count}} apps found"
 }
