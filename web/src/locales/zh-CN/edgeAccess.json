@@ -1,24 +1,24 @@
 {
-  "title": "请求",
-  "subtitle": "此应用经过边缘的最近请求,最新的在前。仅保存在内存中,重启后会清空。",
+  "title": "Requests",
+  "subtitle": "The most recent requests through the edge for this app, newest first. Kept in memory, so a restart clears them.",
   "filters": {
-    "minMs": "慢于(ms)",
-    "path": "路径开头为",
-    "errorsOnly": "仅服务器错误"
+    "minMs": "Slower than (ms)",
+    "path": "Path starts with",
+    "errorsOnly": "Server errors only"
   },
   "list": {
-    "empty": "暂无匹配的请求。向此应用的任一域名发送流量,几秒内即会显示在这里。",
-    "loadError": "无法加载请求:{{message}}",
-    "upstream": "上游错误",
-    "emptyTitle": "暂无请求",
-    "emptyAction": "检查域名"
+    "empty": "No matching requests yet. Send traffic to one of this app's domains and they appear here within seconds.",
+    "loadError": "Could not load requests: {{message}}",
+    "upstream": "Upstream error",
+    "emptyTitle": "No requests yet",
+    "emptyAction": "Check domains"
   },
   "actions": {
-    "logs": "日志",
-    "logsFor": "{{request}} 前后的日志",
-    "trace": "链路",
-    "traceFor": "{{request}} 的链路",
-    "copyId": "复制请求 ID",
-    "copied": "已复制"
+    "logs": "Logs",
+    "logsFor": "Logs around {{request}}",
+    "trace": "Trace",
+    "traceFor": "Trace for {{request}}",
+    "copyId": "Copy request ID",
+    "copied": "Copied"
   }
 }
