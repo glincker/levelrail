@@ -1,22 +1,22 @@
 {
   "memory": {
-    "button": "提升到 {{size}} MiB 并重新部署",
-    "title": "要提升 {{app}} 的内存吗？",
-    "description": "内存上限将从 {{from}} MiB 改为 {{to}} MiB，应用会重新部署。",
-    "confirm": "提升并重新部署",
-    "pending": "提升中",
-    "done": "内存已提升到 {{size}} MiB，正在重新部署"
+    "button": "Raise to {{size}} MiB and redeploy",
+    "title": "Raise memory for {{app}}?",
+    "description": "The memory limit goes from {{from}} MiB to {{to}} MiB and the app redeploys.",
+    "confirm": "Raise and redeploy",
+    "pending": "Raising",
+    "done": "Memory raised to {{size}} MiB, redeploying"
   },
   "watch": {
-    "button_other": "监控 {{count}} 个域名",
-    "title_other": "要监控 {{count}} 个域名吗？",
-    "description": "将为每个域名添加一个 HTTPS 监控：",
-    "confirm": "添加监控",
-    "pending": "添加中",
-    "done_other": "已添加 {{count}} 个监控",
-    "auto": "监控新域名",
-    "autoFailed": "监控已添加，但无法开启新域名监控：{{message}}",
-    "failed": "在 {{name}} 处停止：{{message}}",
-    "previews": "已跳过（预览）：{{names}}"
+    "description": "An HTTPS monitor is added for each:",
+    "confirm": "Add monitors",
+    "pending": "Adding",
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}",
+    "button_other": "Watch {{count}} domains",
+    "title_other": "Watch {{count}} domains?",
+    "done_other": "{{count}} monitors added"
   }
 }
