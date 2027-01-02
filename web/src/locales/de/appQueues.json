@@ -1,106 +1,106 @@
 {
-  "title": "Warteschlangen",
-  "unknown": "unbekannt",
-  "pausedUnknown": "Pausiert: unbekannt",
-  "addWorker": "Worker hinzufügen",
-  "declare": "Um einen Worker hinzuzufügen, deklarieren Sie ihn unter processes in der App-Datei.",
+  "title": "Queues",
+  "unknown": "unknown",
+  "pausedUnknown": "Paused: unknown",
+  "addWorker": "Add a worker",
+  "declare": "To add a worker, declare it under processes in the app file.",
   "count": {
-    "waiting": "Wartend: {{value}}",
-    "active": "Aktiv: {{value}}",
-    "delayed": "Verzögert: {{value}}",
-    "failed": "Fehlgeschlagen: {{value}}",
-    "waiting_children": "Wartet auf Unterjobs: {{value}}",
-    "kept_completed": "Behaltene erledigte: {{value}}",
-    "workers": "Worker: {{value}}",
-    "oldest": "Ältester wartender: {{value}}"
+    "waiting": "Waiting: {{value}}",
+    "active": "Active: {{value}}",
+    "delayed": "Delayed: {{value}}",
+    "failed": "Failed: {{value}}",
+    "waiting_children": "Waiting on children: {{value}}",
+    "kept_completed": "Kept completed: {{value}}",
+    "workers": "Workers: {{value}}",
+    "oldest": "Oldest waiting: {{value}}"
   },
   "status": {
-    "paused": "Pausiert, es wird kein Job angenommen.",
-    "no_worker": "Kein Worker ist aktiv.",
-    "not_processing": "Es wird kein Job bearbeitet.",
-    "has_failures": "Einige Jobs sind fehlgeschlagen."
+    "paused": "Paused, so no job is taken.",
+    "no_worker": "No worker is active.",
+    "not_processing": "No job is being worked on.",
+    "has_failures": "Some jobs have failed."
   },
   "state": {
-    "partial": "Nur ein Teil der Schlüssel wurde gelesen, Warteschlangen oder Zahlen können fehlen.",
-    "suspended": "Die Datenbank ist ausgesetzt, ihre Warteschlangen werden nicht gelesen.",
-    "unreachable": "Die Datenbank war nicht erreichbar.",
-    "unreadable": "Die Warteschlangen konnten nicht gelesen werden.",
-    "no_access": "Sie haben keinen Zugriff auf diese Datenbank.",
-    "external": "Dies ist eine externe Datenbank, ihre Warteschlangen werden nicht gelesen."
+    "partial": "Only part of the keys were read, some queues or numbers may be missing.",
+    "suspended": "The database is suspended, its queues are not read.",
+    "unreachable": "The database could not be reached.",
+    "unreadable": "The queues could not be read.",
+    "no_access": "You do not have access to this database.",
+    "external": "This is an external database, its queues are not read."
   },
   "failures": {
-    "title": "Fehlgeschlagene Jobs in {{queue}}",
-    "none": "Keine fehlgeschlagenen Jobs.",
-    "hidden": "Sie dürfen die Fehlerdetails nicht sehen.",
-    "noReason": "Grund unbekannt",
-    "meta": "Versuche: {{attempts}}, fehlgeschlagen: {{when}}"
+    "title": "Failed jobs in {{queue}}",
+    "none": "No failed jobs.",
+    "hidden": "You do not have permission to see failure details.",
+    "noReason": "Reason unknown",
+    "meta": "Attempts: {{attempts}}, failed: {{when}}"
   },
-  "failedKept_one": "{{count}} fehlgeschlagener Job aufbewahrt",
-  "failedKept_other": "{{count}} fehlgeschlagene Jobs aufbewahrt",
   "picker": {
-    "label": "Warteschlange",
-    "choose": "Warteschlange wählen",
-    "none": "Diese App hat noch keine Warteschlange zur Auswahl."
+    "label": "Queue",
+    "choose": "Choose a queue",
+    "none": "This app has no queue to choose yet."
   },
   "actions": {
-    "scale": "Nach dieser Warteschlange skalieren",
-    "scaleNamed": "Nach Warteschlange {{queue}} skalieren",
-    "scaleSaved": "Skalierung gespeichert",
-    "alert": "Benachrichtigen",
-    "alertNamed": "Über Warteschlange {{queue}} benachrichtigen"
+    "scale": "Scale on this queue",
+    "scaleNamed": "Scale on queue {{queue}}",
+    "scaleSaved": "Scaling saved",
+    "alert": "Alert me",
+    "alertNamed": "Alert me about queue {{queue}}"
   },
   "alert": {
     "queue_backlog": {
-      "threshold": "Wartende Jobs über",
-      "duration": "So lange"
+      "threshold": "Waiting jobs above",
+      "duration": "For this long"
     },
     "queue_failures": {
-      "threshold": "Neue fehlgeschlagene Jobs über",
-      "duration": "Gezählt innerhalb"
+      "threshold": "New failed jobs above",
+      "duration": "Counted within"
     }
   },
   "retry": {
-    "all": "Fehlgeschlagene wiederholen",
-    "allNamed": "Fehlgeschlagene Jobs in {{queue}} wiederholen",
-    "one": "Wiederholen",
-    "oneNamed": "Job {{id}} wiederholen",
-    "titleOne": "Job {{id}} wiederholen",
-    "titleAll": "Fehlgeschlagene Jobs in {{queue}} wiederholen",
-    "subtitle": "Der Befehl unten läuft in einer einmaligen Kopie der App. Ohne Bestätigung passiert nichts.",
-    "cap": "Wiederholt höchstens {{count}} fehlgeschlagene Jobs pro Lauf.",
-    "env": "Verbindungsvariablen: {{names}}",
-    "command": "Befehl",
-    "cancel": "Abbrechen",
-    "close": "Schließen",
-    "confirm": "Wiederholung starten",
-    "running": "Wiederholung läuft...",
-    "run": "Lauf {{id}}",
-    "numbers": "Wiederholt: {{retried}}. Fehler: {{errors}}. Weiter fehlgeschlagen: {{remaining}}.",
+    "all": "Retry failed",
+    "allNamed": "Retry failed jobs in {{queue}}",
+    "one": "Retry",
+    "oneNamed": "Retry job {{id}}",
+    "titleOne": "Retry job {{id}}",
+    "titleAll": "Retry failed jobs in {{queue}}",
+    "subtitle": "This runs the command below in a one-off copy of the app. Nothing runs until you confirm.",
+    "cap": "Retries at most {{count}} failed jobs in one run.",
+    "env": "Connection variables: {{names}}",
+    "command": "Command",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Run retry",
+    "running": "Retry is running...",
+    "run": "Run {{id}}",
+    "numbers": "Retried: {{retried}}. Errors: {{errors}}. Still failed: {{remaining}}.",
     "result": {
-      "done": "Wiederholung abgeschlossen.",
-      "nothing_failed": "Es gab keine fehlgeschlagenen Jobs.",
-      "library_missing": "Das App-Image enthält keine Queue-Bibliothek; nichts wurde wiederholt.",
-      "job_not_found": "Der Job existiert nicht mehr.",
-      "job_not_failed": "Der Job ist nicht mehr fehlgeschlagen.",
-      "connect_failed": "Die App konnte sich nicht mit der Queue-Datenbank verbinden.",
-      "failed": "Die Wiederholung ist fehlgeschlagen.",
-      "unknown": "Der Lauf endete ohne Ergebnis. Prüfen Sie den Lauf vor einem neuen Versuch."
+      "done": "Retry finished.",
+      "nothing_failed": "There were no failed jobs.",
+      "library_missing": "The app image has no queue library, so nothing was retried.",
+      "job_not_found": "The job no longer exists.",
+      "job_not_failed": "The job is no longer in the failed state.",
+      "connect_failed": "The app could not connect to the queue database.",
+      "failed": "The retry failed.",
+      "unknown": "The run ended without a result. Check the run before trying again."
     }
   },
   "history": {
-    "title": "Verlauf",
-    "window": "Zeitraum",
+    "title": "History",
+    "window": "Time range",
     "windows": {
-      "1h": "1 Stunde",
-      "6h": "6 Stunden",
-      "24h": "24 Stunden",
-      "168h": "7 Tage"
+      "1h": "1 hour",
+      "6h": "6 hours",
+      "24h": "24 hours",
+      "168h": "7 days"
     },
-    "empty": "Noch keine Messwerte.",
-    "depth": "Jobs im Zeitverlauf",
-    "waiting": "Wartend",
-    "active": "Aktiv",
-    "failed": "Fehlgeschlagen",
-    "age": "Älteste Wartezeit (Sekunden)"
-  }
+    "empty": "No readings yet.",
+    "depth": "Jobs over time",
+    "waiting": "Waiting",
+    "active": "Active",
+    "failed": "Failed",
+    "age": "Oldest waiting (seconds)"
+  },
+  "failedKept_one": "{{count}} failed job kept",
+  "failedKept_other": "{{count}} failed jobs kept"
 }
