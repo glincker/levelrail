@@ -1,15 +1,15 @@
 {
   "action": {
-    "scale": "スケール",
-    "rollback": "ロールバック"
+    "scale": "Scale",
+    "rollback": "Roll back"
   },
   "value": {
-    "scale": "レプリカ数 (3) または最小-最大 (2-6)"
+    "scale": "Replicas (3) or min-max (2-6)"
   },
   "hint": {
-    "scale": "数値のみの場合はオートスケールなしのアプリのレプリカ数を設定します。範囲はオートスケールの最小値と最大値を設定します。別の種類のアプリはスキップされます。"
+    "scale": "A plain number sets replicas on apps without autoscale. A range sets the autoscale minimum and maximum. Apps of the other kind are skipped."
   },
   "warning": {
-    "rollback": "{{count}}個のアプリで、現在より1つ前のリリースを再デプロイします。以前のリリースがないアプリはスキップされ、保護環境のアプリは承認を待ちます。"
+    "rollback": "This redeploys the release before the current one on {{count}} apps. Apps without a previous release are skipped, and apps in a protected environment wait for approval."
   }
 }
