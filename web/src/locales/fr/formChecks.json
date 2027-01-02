@@ -1,148 +1,148 @@
 {
-  "cronValues": "L'expression cron contient une valeur hors limites ou un pas non valide",
+  "cronValues": "Cron expression has a value out of range or a bad step",
   "dbName": {
-    "format": "Utilisez de 1 à 63 lettres minuscules, chiffres et traits d'union, en commençant par une lettre.",
-    "canary": "Les noms se terminant par --canary sont réservés.",
-    "same": "Choisissez un nom différent de celui de la base de données source.",
-    "taken": "Une base de données portant ce nom existe déjà."
+    "format": "Use 1 to 63 lowercase letters, digits and hyphens, starting with a letter.",
+    "canary": "Names ending in --canary are reserved.",
+    "same": "Choose a name different from the source database.",
+    "taken": "A database with this name already exists."
   },
   "role": {
-    "length": "Utilisez de 3 à 40 caractères.",
-    "format": "Utilisez des lettres minuscules, des chiffres et des traits de soulignement, en commençant par une lettre.",
-    "prefix": "Les préfixes pg_ et tmp_ sont réservés.",
-    "reserved": "Ce nom est réservé.",
-    "taken": "Un rôle portant ce nom existe déjà."
+    "length": "Use 3 to 40 characters.",
+    "format": "Use lowercase letters, digits and underscores, starting with a letter.",
+    "prefix": "The pg_ and tmp_ prefixes are reserved.",
+    "reserved": "This name is reserved.",
+    "taken": "A role with this name already exists."
   },
   "form": {
-    "format": "Utilisez de 1 à 63 lettres minuscules, chiffres, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre.",
-    "taken": "Un formulaire portant ce nom existe déjà."
+    "format": "Use 1 to 63 lowercase letters, digits, dashes or underscores, starting with a letter or digit.",
+    "taken": "A form with that name already exists."
   },
   "tag": {
-    "format": "Utilisez key ou key:value avec des lettres, chiffres, . _ - (et / dans la valeur). Clé jusqu'à 32 caractères, valeur jusqu'à 64."
+    "format": "Use key or key:value with letters, digits, . _ - (and / in the value). Key up to 32, value up to 64 characters."
   },
   "bucket": {
-    "format": "Utilisez de 2 à 63 lettres minuscules, chiffres ou tirets, en commençant par une lettre ou un chiffre."
+    "format": "Use 2 to 63 lowercase letters, digits or dashes, starting with a letter or digit."
   },
   "pipeline": {
-    "format": "Utilisez de 1 à 64 lettres, chiffres, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre."
+    "format": "Use 1 to 64 letters, digits, dashes or underscores, starting with a letter or digit."
   },
   "modelKey": {
-    "format": "Utilisez de 1 à 48 lettres, chiffres, points, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre."
+    "format": "Use 1 to 48 letters, digits, dots, dashes or underscores, starting with a letter or digit."
   },
   "source": {
-    "format": "Utilisez de 1 à 40 lettres minuscules, chiffres ou tirets, sans tiret au début ni à la fin."
+    "format": "Use 1 to 40 lowercase letters, digits or dashes, not starting or ending with a dash."
   },
   "image": {
-    "format": "Utilisez nom[:tag] ou nom@sha256:digest, avec un nom de dépôt en minuscules, par exemple nginx:1.27."
+    "format": "Use name[:tag] or name@sha256:digest, with a lowercase repository name, for example nginx:1.27."
   },
   "branch": {
-    "format": "Nom de branche non valide. Retirez les espaces, \"..\", un \"-\" initial et les caractères ~ ^ : ? * [ \\"
+    "format": "Not a valid branch name. Remove spaces, \"..\", a leading \"-\" and the characters ~ ^ : ? * [ \\"
   },
   "envKey": {
-    "equals": "Saisissez seulement le nom, sans \"=\". La valeur va dans le champ valeur."
+    "equals": "Put only the name here, without \"=\". The value goes in the value field."
   },
   "repoUrl": {
-    "scheme": "Commencez par https:// (ou utilisez git@host:owner/repo pour SSH)."
+    "scheme": "Start with https:// (or use git@host:owner/repo for SSH)."
   },
   "host": {
-    "url": "Saisissez uniquement un nom d'hôte ou une adresse IP, sans http:// ni chemin.",
-    "user": "Retirez la partie utilisateur@ et saisissez l'utilisateur dans son champ.",
-    "port": "Retirez :port ici et utilisez le champ du port.",
-    "space": "Retirez les espaces de l'hôte."
+    "url": "Enter only a host name or IP address, without http:// or a path.",
+    "user": "Remove the user@ part and put the user in the username field.",
+    "port": "Remove :port here and use the port field.",
+    "space": "Remove the spaces from the host."
   },
   "sshUser": {
-    "format": "Un nom d'utilisateur ne peut pas contenir d'espaces, de \":\" ni de \"/\"."
+    "format": "Usernames cannot contain spaces, \":\" or \"/\"."
   },
   "s3": {
-    "endpoint": "Le point de terminaison doit commencer par https:// ou http://.",
-    "bucket": "Saisissez uniquement le nom du bucket, sans s3://, barres obliques ni espaces."
+    "endpoint": "Start the endpoint with https:// or http://.",
+    "bucket": "Enter only the bucket name, without s3://, slashes or spaces."
   },
   "cidr": {
-    "format": "Utilisez une plage comme 203.0.113.0/24 (ajoutez /32 pour une seule adresse)."
+    "format": "Use a range such as 203.0.113.0/24 (add /32 for one address)."
   },
   "dav": {
-    "pem": "Le bundle CA doit contenir un ou plusieurs certificats PEM"
+    "pem": "The CA bundle must be one or more PEM certificates"
   },
   "paste": {
-    "status": "Reconnu : {{what}}. Champs remplis : {{fields}}.",
-    "undo": "Annuler",
-    "fill": "Remplir",
-    "failed": "Non reconnu. Formats acceptés : {{accepts}}.",
-    "undone": "Annulé. Le formulaire est comme avant.",
+    "status": "Recognized: {{what}}. Filled {{fields}}.",
+    "undo": "Undo",
+    "fill": "Fill",
+    "failed": "Not recognized. Accepts {{accepts}}.",
+    "undone": "Undone. The form is as it was.",
     "field": {
-      "engine": "moteur",
-      "host": "hôte",
+      "engine": "engine",
+      "host": "host",
       "port": "port",
-      "user": "utilisateur",
-      "password": "mot de passe",
-      "database": "base de données",
-      "tls": "mode TLS",
-      "name": "nom",
+      "user": "user",
+      "password": "password",
+      "database": "database",
+      "tls": "TLS mode",
+      "name": "name",
       "url": "URL",
-      "kind": "genre",
+      "kind": "kind",
       "bucket": "bucket",
-      "region": "région",
-      "endpoint": "point de terminaison",
-      "provider": "fournisseur",
-      "accessKey": "clé d'accès",
-      "secretKey": "clé secrète",
-      "accountId": "ID de compte",
+      "region": "region",
+      "endpoint": "endpoint",
+      "provider": "provider",
+      "accessKey": "access key",
+      "secretKey": "secret key",
+      "accountId": "account ID",
       "type": "type",
       "ttl": "TTL",
-      "values": "valeurs",
+      "values": "values",
       "destination": "destination"
     },
     "db": {
-      "label": "Coller une chaîne de connexion",
-      "accepts": "URL postgres, mysql, mariadb, mongodb, mongodb+srv, redis et rediss",
-      "what": "chaîne de connexion {{engine}}",
-      "firstHost": "Seul le premier hôte de la liste a été utilisé.",
+      "label": "Paste a connection string",
+      "accepts": "postgres, mysql, mariadb, mongodb, mongodb+srv, redis and rediss URLs",
+      "what": "{{engine}} connection string",
+      "firstHost": "Only the first host of the list was used.",
       "why": {
-        "scheme": "Ce schéma ne correspond à aucune base de données prise en charge.",
-        "host": "L'hôte est illisible.",
-        "malformed": "L'URL n'est pas valide. Encodez en pourcentage les caractères spéciaux du mot de passe."
+        "scheme": "The scheme is not a supported database.",
+        "host": "The host could not be read.",
+        "malformed": "The URL is not valid. Percent-encode special characters in the password."
       }
     },
     "bucket": {
-      "label": "Coller une URL de bucket",
-      "accepts": "adresses s3:// et URL de bucket AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr ou MinIO",
-      "what": "URL de bucket {{provider}}",
-      "preview": "Fournisseur {{provider}}, point de terminaison {{endpoint}}, bucket {{bucket}}, région {{region}}",
-      "split": "Répartir dans les champs"
+      "label": "Paste a bucket URL",
+      "accepts": "s3:// addresses and bucket URLs from AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr or MinIO",
+      "what": "{{provider}} bucket URL",
+      "preview": "Provider {{provider}}, endpoint {{endpoint}}, bucket {{bucket}}, region {{region}}",
+      "split": "Split into fields"
     },
     "storage": {
-      "label": "Coller une URL de bucket ou des identifiants",
-      "accepts": "des lignes du type AWS_ACCESS_KEY_ID, un bloc d'identifiants AWS ou une URL de bucket d'un fournisseur proposé ici",
-      "what": "identifiants de stockage"
+      "label": "Paste a bucket URL or credentials",
+      "accepts": "AWS_ACCESS_KEY_ID style lines, an AWS credentials block or a bucket URL from a provider listed here",
+      "what": "storage credentials"
     },
     "monitor": {
-      "label": "Coller une adresse",
-      "accepts": "URL http et https, hôte:port, adresses tcp:// et tls://, noms d'hôte ou adresses IP",
-      "what": "cible {{kind}}",
-      "offer": "Ceci ressemble à une cible {{kind}}.",
-      "apply": "Utiliser"
+      "label": "Paste an address",
+      "accepts": "http and https URLs, host:port, tcp:// and tls:// addresses, and host names or IP addresses",
+      "what": "{{kind}} target",
+      "offer": "This looks like a {{kind}} target.",
+      "apply": "Use it"
     },
     "channel": {
-      "label": "Coller une URL de webhook",
-      "accepts": "URL de webhook Slack, Discord, Telegram, ntfy et autres",
-      "what": "webhook {{kind}}",
-      "whatUrl": "URL de webhook"
+      "label": "Paste a webhook URL",
+      "accepts": "Slack, Discord, Telegram, ntfy and other webhook URLs",
+      "what": "{{kind}} webhook",
+      "whatUrl": "webhook URL"
     },
     "dns": {
-      "label": "Coller un enregistrement",
-      "accepts": "une ligne de fichier de zone, une ligne de tableau copiée, une adresse IP ou une valeur SPF, DKIM ou de vérification",
-      "what": "enregistrement {{type}}",
+      "label": "Paste a record",
+      "accepts": "a zone file line, a copied table row, an IP address, or an SPF, DKIM or site verification value",
+      "what": "{{type}} record",
       "refused": {
-        "ttl": "Ce fournisseur n'accepte pas ce TTL, il est resté inchangé.",
-        "apexCname": "Ce fournisseur n'autorise pas de CNAME à la racine de la zone.",
-        "apexNs": "Les enregistrements NS à la racine de la zone ne sont pas modifiables."
+        "ttl": "The TTL is not allowed by this provider and was left as it was.",
+        "apexCname": "This provider does not allow a CNAME on the zone root.",
+        "apexNs": "NS records on the zone root cannot be edited."
       }
     }
   },
-  "cronFields": "L’expression cron requiert 5 champs : minute heure jour-du-mois mois jour-de-semaine",
-  "time": "Saisissez une heure valide",
-  "backupTarget": "Choisissez une destination de sauvegarde",
-  "retention": "La rétention doit être un entier supérieur ou égal à 0",
-  "keyRequired": "La clé est obligatoire",
-  "duplicateKey": "Clé en double"
+  "cronFields": "Cron expression needs 5 fields: minute hour day-of-month month day-of-week",
+  "time": "Enter a valid time",
+  "backupTarget": "Choose a backup target",
+  "retention": "Retention must be a whole number, 0 or more",
+  "keyRequired": "Key is required",
+  "duplicateKey": "Duplicate key"
 }
