@@ -46,9 +46,9 @@
       "hint": "Press / to search",
       "results": "Platform settings results",
       "empty": "No platform setting matches \"{{query}}\".",
+      "go": "Open {{title}} on the {{page}} page",
       "count_one": "{{count}} setting",
-      "count_other": "{{count}} settings",
-      "go": "Open {{title}} on the {{page}} page"
+      "count_other": "{{count}} settings"
     }
   },
   "pages": {
