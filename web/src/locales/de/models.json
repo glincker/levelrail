@@ -1,691 +1,691 @@
 {
   "deploy": {
-    "trigger": "Modell deployen",
-    "title": "Ein Modell deployen",
-    "description": "Führt eine Inferenz-Engine auf einem GPU-Node aus und stellt einen OpenAI-kompatiblen Endpunkt bereit, der durch einen API-Schlüssel geschützt ist.",
+    "trigger": "Deploy model",
+    "title": "Deploy a model",
+    "description": "Runs an inference engine on a GPU node and exposes an OpenAI-compatible endpoint protected by an API key.",
     "sections": {
-      "basics": "Was ausgeführt wird",
-      "placement": "Wo es ausgeführt wird",
-      "advanced": "Erweiterte Optionen",
-      "advancedHint": "GPUs, Kontextlänge, Ladeverhalten, Swap-Gruppe und Domain. Die Standardwerte passen für die meisten Modelle."
+      "basics": "What to run",
+      "placement": "Where to run it",
+      "advanced": "Advanced options",
+      "advancedHint": "GPUs, context length, residency, swap group and domain. The defaults suit most models."
     },
     "fields": {
       "name": "Name",
-      "nameHint": "Kleinbuchstaben, Ziffern und Bindestriche. Wird in der Endpunkt-URL verwendet.",
+      "nameHint": "Lowercase letters, digits and hyphens. Used in the endpoint URL.",
       "namePlaceholder": "chat",
       "engine": "Engine",
-      "model": "Modell",
-      "modelHint": "Eine Referenz, die die Engine laden kann. Wählen Sie einen Vorschlag oder fügen Sie Ihre eigene ein.",
-      "modelSuggestions": "Vorschläge für diese Engine",
+      "model": "Model",
+      "modelHint": "A reference the engine can pull. Pick a suggestion or paste your own.",
+      "modelSuggestions": "Suggestions for this engine",
       "node": "Node",
-      "localNode": "Dieser Host",
+      "localNode": "This host",
       "gpus": "GPUs",
-      "gpusHint": "Wie viele GPUs die Engine nutzen darf. \"all\" überlässt es der Engine.",
+      "gpusHint": "How many GPUs the engine may use. \"all\" leaves it to the engine.",
       "gpusPlaceholder": "all",
-      "context": "Kontextlänge",
-      "contextHint": "Maximale Tokens pro Anfrage. Leer lassen, um den Standard der Engine zu verwenden.",
-      "contextPlaceholder": "Standard der Engine",
-      "quantization": "Quantisierung",
-      "quantizationHint": "Optional. Zum Beispiel awq, gptq oder fp8.",
-      "residency": "Ladeverhalten",
-      "residencyAlways": "Immer geladen",
-      "residencyOnDemand": "Bei Bedarf",
-      "residencyHint": "Bei Bedarf stoppt die Engine im Leerlauf und startet bei der ersten Anfrage.",
-      "idleMinutes": "Leerlaufminuten",
-      "idleMinutesHint": "Wie lange die Engine ohne Anfragen geladen bleibt.",
-      "idlePlaceholder": "Plattformstandard",
-      "swapGroup": "Swap-Gruppe",
-      "swapGroupHint": "Modelle mit gleichem Namen auf derselben GPU wechseln sich ab: Das Aufwecken eines Modells stoppt das geladene, um VRAM freizugeben.",
-      "swapGroupPlaceholder": "keine",
+      "context": "Context length",
+      "contextHint": "Maximum tokens per request. Leave empty to use the engine default.",
+      "contextPlaceholder": "engine default",
+      "quantization": "Quantization",
+      "quantizationHint": "Optional. For example awq, gptq or fp8.",
+      "residency": "Residency",
+      "residencyAlways": "Always loaded",
+      "residencyOnDemand": "On demand",
+      "residencyHint": "On demand stops the engine when idle and starts it on the first request.",
+      "idleMinutes": "Idle minutes",
+      "idleMinutesHint": "How long the engine stays loaded without requests.",
+      "idlePlaceholder": "platform default",
+      "swapGroup": "Swap group",
+      "swapGroupHint": "Models sharing a name on the same GPU take turns: waking one stops the resident one to free VRAM.",
+      "swapGroupPlaceholder": "none",
       "domain": "Domain",
-      "domainHint": "Den Endpunkt unter Ihrem eigenen Hostnamen ausliefern.",
+      "domainHint": "Serve the endpoint on your own hostname.",
       "domainPlaceholder": "llm.example.com",
-      "hfToken": "HuggingFace-Token",
-      "hfTokenHint": "Nur für geschützte Modelle nötig. Verschlüsselt gespeichert und nie wieder angezeigt."
+      "hfToken": "HuggingFace token",
+      "hfTokenHint": "Only needed for gated models. Stored encrypted, never shown again."
     },
     "nodeOption": {
-      "freeVram": "{{free}} frei von {{total}}",
-      "noGpu": "Keine GPU gemeldet",
+      "freeVram": "{{free}} free of {{total}}",
+      "noGpu": "No GPU reported",
       "gpuCount_one": "{{count}} GPU",
       "gpuCount_other": "{{count}} GPUs"
     },
     "summary": {
-      "ready": "Erstellt {{name}}: {{engine}} liefert {{model}} auf {{node}} aus.",
-      "incomplete": "Benennen Sie das Modell und wählen Sie, was ausgeführt wird, um zu sehen, was erstellt wird."
+      "ready": "Creates {{name}}: {{engine}} serving {{model}} on {{node}}.",
+      "incomplete": "Name the model and choose what to run to see what will be created."
     },
     "errors": {
-      "name": "Verwenden Sie Kleinbuchstaben, Ziffern oder Bindestriche.",
-      "model": "Wählen Sie eine Modellreferenz oder geben Sie eine ein.",
-      "gpus": "Geben Sie \"all\" oder eine positive Zahl ein.",
-      "context": "Geben Sie eine positive Anzahl von Tokens ein.",
-      "idle": "Geben Sie eine positive Anzahl von Minuten ein.",
-      "swapGroup": "Verwenden Sie Kleinbuchstaben, Ziffern oder Bindestriche."
+      "name": "Use lowercase letters, digits or hyphens.",
+      "model": "Choose or enter a model reference.",
+      "gpus": "Enter \"all\" or a positive number.",
+      "context": "Enter a positive number of tokens.",
+      "idle": "Enter a positive number of minutes.",
+      "swapGroup": "Use lowercase letters, digits or hyphens."
     },
     "actions": {
-      "cancel": "Abbrechen",
-      "deploy": "Deployen",
-      "deploying": "Wird deployt..."
+      "cancel": "Cancel",
+      "deploy": "Deploy",
+      "deploying": "Deploying..."
     },
     "toast": {
-      "title": "\"{{name}}\" wird deployt.",
-      "description": "Die Engine lädt das Modell herunter und lädt es."
+      "title": "Deploying \"{{name}}\".",
+      "description": "The engine is downloading and loading the model."
     }
   },
   "empty": {
     "gpus": {
-      "title": "Noch hat kein GPU-Node gemeldet",
-      "description": "Nodes mit einer NVIDIA-GPU und einem Treiber erscheinen hier mit ihrem VRAM. Installieren Sie den NVIDIA-Treiber und nvidia-container-toolkit auf einem Ubuntu-Node, dann erscheint er innerhalb einer Minute."
+      "title": "No GPU node has reported in yet",
+      "description": "Nodes with an NVIDIA GPU and driver show up here with their VRAM. Install the NVIDIA driver and nvidia-container-toolkit on an Ubuntu node and it appears within a minute."
     },
     "models": {
-      "title": "Noch keine Modelle deployt",
-      "description": "Deployen Sie Ollama, vLLM oder llama.cpp auf einem GPU-Node und erhalten Sie einen OpenAI-kompatiblen Endpunkt mit eigenem API-Schlüssel."
+      "title": "No models deployed yet",
+      "description": "Deploy Ollama, vLLM or llama.cpp on a GPU node and get an OpenAI-compatible endpoint with its own API key."
     },
     "cache": {
-      "title": "Noch nichts im Cache",
-      "description": "Heruntergeladene Modellgewichte werden hier aufbewahrt, damit ein erneutes Deployment schnell startet. Deployen Sie ein Modell, um ihn zu füllen."
+      "title": "Nothing cached yet",
+      "description": "Downloaded model weights are kept here so a redeploy starts fast. Deploy a model to fill it."
     },
     "sample": {
       "modelName": "chat",
       "engine": "Ollama",
-      "placement": "Dieser Host",
-      "status": "Bereit",
+      "placement": "This host",
+      "status": "Ready",
       "vram": "24 GiB VRAM",
-      "cacheLabel": "Gecachte Gewichte"
+      "cacheLabel": "Cached weights"
     }
   },
   "cpu": {
     "switch": {
-      "legend": "Wo das Modell ausgeführt wird",
-      "gpu": "Auf einem GPU-Node",
-      "gpuHint": "Ollama, vLLM oder llama.cpp auf einer NVIDIA-GPU. Am besten für große Modelle.",
-      "cpu": "Auf der CPU ausführen",
-      "cpuHint": "Ein kleines Modell auf CPU und RAM dieses Servers, mit harten Limits. Keine GPU nötig."
+      "legend": "Where to run the model",
+      "gpu": "On a GPU node",
+      "gpuHint": "Ollama, vLLM or llama.cpp on an NVIDIA GPU. Best for large models.",
+      "cpu": "Run on CPU",
+      "cpuHint": "A small model on this server's CPU and RAM, with hard limits. No GPU needed."
     },
     "deploy": {
-      "description": "Führt ein kleines Modell auf der CPU dieses Servers mit harten CPU- und Arbeitsspeicher-Limits aus, samt OpenAI-kompatiblem Endpunkt, der durch einen API-Schlüssel geschützt ist.",
-      "pick": "Ein Modell wählen",
-      "catalogNote": "Kuratierte Liste, geprüft am {{date}}. Geschwindigkeiten und Arbeitsspeicher sind Schätzwerte. Ihr Server lädt die Gewichte beim Deployment direkt von Hugging Face herunter.",
-      "useCustom": "Ein anderes Hugging-Face-Repository verwenden",
+      "description": "Runs a small model on this server's CPU with hard CPU and memory limits, and an OpenAI-compatible endpoint protected by an API key.",
+      "pick": "Choose a model",
+      "catalogNote": "Curated list verified on {{date}}. Speeds and memory are estimates. Your server downloads the weights directly from Hugging Face when you deploy.",
+      "useCustom": "Use another Hugging Face repository",
       "customRepo": "Repository",
-      "customRepoHint": "Ein GGUF-Repository, optional mit einem Quantisierungs-Suffix.",
-      "customFile": "GGUF-Datei",
-      "customFileHint": "Optional, wenn das Quantisierungs-Suffix genau eine Datei auswählt.",
-      "unload": "Im Leerlauf entladen",
-      "unloadHint": "Stoppt die Engine nach einer Weile ohne Anfragen und gibt ihren Arbeitsspeicher frei. Die nächste Anfrage startet sie erneut.",
-      "warnTitle": "Dieses Modell teilt sich Ihren Server",
-      "warn": "Dies nutzt bis zu {{cpus}} CPUs und {{memory}} Arbeitsspeicher auf diesem Server sowie etwa {{disk}} Speicherplatz. Andere Apps behalten Vorrang.",
-      "diskUnknown": "einige GB",
-      "submit": "Auf der CPU deployen",
-      "toast": "Die Gewichte werden von Hugging Face heruntergeladen, danach wird das Modell geladen."
+      "customRepoHint": "A GGUF repository, optionally with a quantization suffix.",
+      "customFile": "GGUF file",
+      "customFileHint": "Optional when the quantization suffix picks exactly one file.",
+      "unload": "Unload when idle",
+      "unloadHint": "Stops the engine after a while without requests and frees its memory. The next request starts it again.",
+      "warnTitle": "This model shares your server",
+      "warn": "This uses up to {{cpus}} CPUs and {{memory}} of memory on this server and about {{disk}} of disk. Other apps keep priority.",
+      "diskUnknown": "some GB",
+      "submit": "Deploy on CPU",
+      "toast": "The weights are downloading from Hugging Face, then the model loads."
     },
     "license": {
-      "title": "Lizenz nicht geprüft",
-      "generic": "Dieses Repository steht nicht auf der kuratierten Liste, und seine Lizenz wurde nicht geprüft. Sie sind für deren Einhaltung verantwortlich.",
-      "ack": "Ich habe die Lizenz gelesen und übernehme die Verantwortung für die Nutzung dieses Modells.",
-      "required": "Bestätigen Sie die Lizenz, um fortzufahren."
+      "title": "Licence not reviewed",
+      "generic": "This repository is not on the curated list and its licence was not reviewed. You are responsible for complying with it.",
+      "ack": "I have read the licence and accept responsibility for using this model.",
+      "required": "Acknowledge the licence to continue."
     },
     "tier": {
-      "light": "Leicht",
-      "default": "Empfohlen",
+      "light": "Light",
+      "default": "Recommended",
       "plus": "Plus"
     },
     "verdict": {
-      "fits_comfortably": "Passt bequem",
-      "tight": "Knapp",
-      "wont_fit": "Passt nicht",
-      "unknown": "Unbekannt"
+      "fits_comfortably": "Fits comfortably",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
     },
     "card": {
-      "size": "{{params}} Mrd. Parameter, {{quant}}",
-      "licenseTitle": "Lizenz (SPDX)",
+      "size": "{{params}}B parameters, {{quant}}",
+      "licenseTitle": "Licence (SPDX)",
       "embedding": "Embeddings",
-      "resources": "{{download}} Download, benötigt etwa {{ram}} Arbeitsspeicher",
-      "estimate": "Etwa {{range}} Tokens pro Sekunde (Schätzung)",
-      "noEstimate": "Geschwindigkeit unbekannt"
+      "resources": "{{download}} download, needs about {{ram}} of memory",
+      "estimate": "About {{range}} tokens per second (estimate)",
+      "noEstimate": "Speed unknown"
     },
     "limits": {
-      "cpu": "CPU-Limit: {{value}}",
-      "cpuHint": "Eine harte Obergrenze. Das Modell erhält niedrige Priorität, wenn andere Apps die CPU brauchen.",
-      "memory": "Arbeitsspeicher-Limit: {{value}}",
-      "memoryHint": "Eine harte Obergrenze ohne Swap. Mindestens {{floor}} bleiben immer für andere Workloads frei."
+      "cpu": "CPU limit: {{value}}",
+      "cpuHint": "A hard cap. The model gets low priority when other apps need the CPU.",
+      "memory": "Memory limit: {{value}}",
+      "memoryHint": "A hard cap with no swap. At least {{floor}} always stays free for other workloads."
     },
     "fit": {
-      "speed": "Erwartete Geschwindigkeit: {{range}} Tokens pro Sekunde. Das ist eine Schätzung, führen Sie den Benchmark für den echten Wert aus.",
-      "disk": "Der Download benötigt etwa {{size}} Speicherplatz.",
-      "useSuggested": "Verwenden"
+      "speed": "Expected speed: {{range}} tokens per second. This is an estimate, run the benchmark for the real number.",
+      "disk": "The download needs about {{size}} of disk.",
+      "useSuggested": "Use it"
     },
     "download": {
-      "label": "Gewichte werden heruntergeladen",
-      "value": "{{done}} von {{total}} ({{percent}} %)"
+      "label": "Downloading weights",
+      "value": "{{done}} of {{total}} ({{percent}}%)"
     },
     "benchmark": {
       "title": "Benchmark",
-      "run": "Benchmark ausführen",
-      "running": "Wird gemessen...",
-      "done": "Benchmark abgeschlossen.",
-      "failed": "Der Benchmark ist fehlgeschlagen.",
-      "hint": "Führt einige kurze Prompts aus und stoppt nach einem Zeitlimit. Er nutzt die CPU, die Sie diesem Modell gegeben haben, und läuft nie von selbst.",
-      "notReady": "Laden Sie zuerst das Modell. Ein Benchmark startet nie ein gestopptes Modell.",
-      "measured": "Gemessene Generierung",
-      "estimated": "Schätzung",
-      "noEstimate": "keine",
-      "prompt": "Prompt-Verarbeitung",
-      "ttft": "Zeit bis zum ersten Token",
-      "tps": "{{value}} Tokens/s",
+      "run": "Run benchmark",
+      "running": "Measuring...",
+      "done": "Benchmark finished.",
+      "failed": "Benchmark failed.",
+      "hint": "Runs a few short prompts and stops after a time limit. It uses the CPU you gave this model and never runs by itself.",
+      "notReady": "Load the model first. A benchmark never starts a stopped model.",
+      "measured": "Measured generation",
+      "estimated": "Estimate",
+      "noEstimate": "none",
+      "prompt": "Prompt processing",
+      "ttft": "Time to first token",
+      "tps": "{{value}} tokens/s",
       "ms": "{{value}} ms",
-      "memory": "Spitzen-Arbeitsspeicher {{peak}} von {{limit}}.",
-      "truncated": "Am Zeitlimit gestoppt.",
-      "onlyEstimate": "Geschätzt {{range}} Tokens pro Sekunde. Noch nicht gemessen.",
-      "none": "Noch nicht gemessen."
+      "memory": "Peak memory {{peak}} of {{limit}}.",
+      "truncated": "Stopped at the time limit.",
+      "onlyEstimate": "Estimated {{range}} tokens per second. Not measured yet.",
+      "none": "Not measured yet."
     },
     "detail": {
-      "capsTitle": "Ressourcenlimits",
-      "caps": "Dieses Modell darf bis zu {{cpus}} CPUs und {{memory}} Arbeitsspeicher nutzen, ohne Swap und mit niedriger Priorität. Wird der Server knapp, wird dieses Modell vor Ihren Apps gestoppt.",
-      "idleExplain": "Entladen im Leerlauf: Beim Ladeverhalten Bei Bedarf stoppt die Engine nach der Leerlaufzeit und gibt Arbeitsspeicher und CPU frei. Die heruntergeladenen Gewichte bleiben auf dem Datenträger, sodass die nächste Anfrage nur auf das erneute Laden des Modells wartet."
+      "capsTitle": "Resource limits",
+      "caps": "This model may use up to {{cpus}} CPUs and {{memory}} of memory, with no swap and low priority. If the server runs short, this model is stopped before your apps.",
+      "idleExplain": "Idle unload: with on demand residency the engine stops after the idle time and frees its memory and CPU. The downloaded weights stay on disk, so the next request only waits for the model to load again."
     }
   },
   "residencyCard": {
-    "title": "Ladeverhalten",
-    "alwaysLoaded": "Immer geladen",
-    "onDemand": "Bei Bedarf",
-    "stateAsleep": "Leerlauf, Engine gestoppt",
-    "stateWaking": "Wird geweckt",
-    "stateLoaded": "Geladen",
-    "aboutResidency": "Zum Ladeverhalten",
-    "aboutResidencyBody": "Bei Bedarf stoppt die Engine nach der Leerlaufzeit und gibt ihren VRAM frei und startet bei der ersten Anfrage, die wartet, während die Engine lädt (bis zu APP_MODEL_WAKE_WAIT, danach ein 503 mit Retry-After). Ollama hält Modelle dauerhaft geladen, daher wird der Container zum Entladen gestoppt.",
-    "mode": "Modus",
-    "idleMinutes": "Leerlaufminuten",
-    "idlePlaceholder": "{{minutes}} (Standard)",
-    "save": "Speichern",
-    "saved": "Ladeverhalten gespeichert.",
-    "saveFailed": "Das Ladeverhalten konnte nicht gespeichert werden.",
-    "wakeNow": "Jetzt wecken",
-    "wakeFailed": "Wecken nicht möglich.",
-    "sleepNow": "Jetzt schlafen legen",
-    "sleepFailed": "Schlafen legen nicht möglich.",
-    "notUsed": "Seit dem Leerlauf nicht genutzt.",
-    "swapGroup": "Swap-Gruppe",
-    "aboutSwap": "Zu Swap-Gruppen",
-    "aboutSwapBody": "Modelle mit diesem Namen auf demselben Node/derselben GPU können nicht beide geladen sein. Das Aufwecken eines Modells stoppt zuerst das aktuell geladene Modell der Gruppe, um VRAM freizugeben.",
-    "groupName": "Gruppenname",
-    "groupNone": "keine",
-    "swapSaved": "Swap-Gruppe gespeichert.",
-    "swapSaveFailed": "Die Swap-Gruppe konnte nicht gespeichert werden.",
-    "sharesGpu": "Teilt sich eine GPU mit:",
-    "lastUsedPrefix": "Zuletzt genutzt",
-    "stopsAfter": "Stoppt nach {{minutes}} Leerlaufminuten."
+    "title": "Residency",
+    "alwaysLoaded": "Always loaded",
+    "onDemand": "On demand",
+    "stateAsleep": "Idle, engine stopped",
+    "stateWaking": "Waking up",
+    "stateLoaded": "Loaded",
+    "aboutResidency": "About residency",
+    "aboutResidencyBody": "On demand stops the engine after the idle time, freeing its VRAM, and starts it on the first request, which waits while the engine loads (up to APP_MODEL_WAKE_WAIT, then a 503 with Retry-After). Ollama keeps models loaded forever, so the container is stopped to unload it.",
+    "mode": "Mode",
+    "idleMinutes": "Idle minutes",
+    "idlePlaceholder": "{{minutes}} (default)",
+    "save": "Save",
+    "saved": "Residency saved.",
+    "saveFailed": "Could not save residency.",
+    "wakeNow": "Wake now",
+    "wakeFailed": "Could not wake.",
+    "sleepNow": "Sleep now",
+    "sleepFailed": "Could not sleep.",
+    "notUsed": "Not used since it went idle.",
+    "swapGroup": "Swap group",
+    "aboutSwap": "About swap groups",
+    "aboutSwapBody": "Models sharing this name on the same node/GPU cannot both be resident. Waking one stops the group's current resident model first to free VRAM.",
+    "groupName": "Group name",
+    "groupNone": "none",
+    "swapSaved": "Swap group saved.",
+    "swapSaveFailed": "Could not save swap group.",
+    "sharesGpu": "Shares a GPU with:",
+    "lastUsedPrefix": "Last used",
+    "stopsAfter": "Stops after {{minutes}} idle minutes."
   },
   "endpoint": {
     "state": {
-      "unknown": "Nicht geprüft",
+      "unknown": "Not checked",
       "online": "Online",
-      "slow": "Langsam",
-      "unreachable": "Im Ruhezustand oder nicht erreichbar",
-      "auth_failed": "Zugangsdaten abgelehnt",
-      "error": "Fehler"
+      "slow": "Slow",
+      "unreachable": "Asleep or unreachable",
+      "auth_failed": "Credential rejected",
+      "error": "Error"
     },
     "stateWithLatency": "{{state}}, {{ms}} ms",
-    "recheck": "Erneut prüfen",
-    "testing": "Wird geprüft",
-    "recheckFailed": "Der Endpunkt konnte nicht erneut geprüft werden.",
-    "testResult": "Ergebnis des Verbindungstests",
-    "modelsFound_one": "{{count}} Modell gefunden",
-    "modelsFound_other": "{{count}} Modelle gefunden",
+    "recheck": "Re-check",
+    "testing": "Checking",
+    "recheckFailed": "Could not re-check the endpoint.",
+    "testResult": "Connection test result",
     "toast": {
-      "added": "Endpunkt {{name}} registriert."
+      "added": "Endpoint {{name}} registered."
     },
     "add": {
-      "trigger": "Endpunkt hinzufügen",
-      "title": "Einen Inferenz-Endpunkt hinzufügen",
-      "description": "Verwenden Sie einen Modellserver, den Sie selbst betreiben, etwa Ollama, LM Studio oder einen MLX-Server auf einem Mac. Anfragen laufen über das Gateway mit begrenzten Schlüsseln, Limits und Nutzungserfassung.",
-      "testConnection": "Verbindung testen",
-      "submit": "Endpunkt registrieren",
-      "adding": "Wird registriert",
-      "registerAnyway": "Sie können ihn trotzdem jetzt registrieren. Levelrail prüft weiter und zeigt an, wenn er online geht."
+      "trigger": "Add endpoint",
+      "title": "Add an inference endpoint",
+      "description": "Use a model server you run yourself, such as Ollama, LM Studio or an MLX server on a Mac. Requests go through the gateway with scoped keys, limits and usage tracking.",
+      "testConnection": "Test connection",
+      "submit": "Register endpoint",
+      "adding": "Registering",
+      "registerAnyway": "You can still register it now. Levelrail keeps checking and shows when it comes online."
     },
     "fields": {
-      "url": "Serveradresse",
-      "urlHint": "Von der Control Plane aus erreichbar, zum Beispiel eine Adresse im WireGuard-Mesh.",
+      "url": "Server address",
+      "urlHint": "Reachable from the control plane, for example a WireGuard mesh address.",
       "urlPlaceholder": "http://100.64.0.7:11434",
-      "apiType": "API-Typ",
+      "apiType": "API type",
       "name": "Name",
-      "nameHint": "Optional. Wird bei leerem Feld aus der Adresse übernommen.",
+      "nameHint": "Optional. Taken from the address when empty.",
       "namePlaceholder": "mac-mini",
-      "credential": "API-Schlüssel",
-      "credentialHint": "Optional. Verschlüsselt gespeichert.",
-      "credentialPlaceholder": "Leer lassen, wenn der Server keinen hat"
+      "credential": "API key",
+      "credentialHint": "Optional. Stored encrypted.",
+      "credentialPlaceholder": "Leave empty if the server has none"
     },
     "apiType": {
       "ollama": {
         "label": "Ollama",
-        "hint": "Modelle werden aus /api/tags aufgelistet."
+        "hint": "Models are listed from /api/tags."
       },
       "openai": {
-        "label": "OpenAI-kompatibel",
-        "hint": "LM Studio, MLX, vLLM, llama.cpp oder eine Cloud-API. Modelle werden aus /v1/models aufgelistet."
+        "label": "OpenAI-compatible",
+        "hint": "LM Studio, MLX, vLLM, llama.cpp or a cloud API. Models are listed from /v1/models."
       }
     },
     "errors": {
-      "url": "Geben Sie eine HTTP- oder HTTPS-Adresse ohne Benutzername oder Passwort ein.",
-      "name": "Verwenden Sie Kleinbuchstaben, Ziffern oder Bindestriche."
+      "url": "Enter an http or https address without a username or password.",
+      "name": "Use lowercase letters, digits or hyphens."
     },
     "health": {
-      "title": "Zustand",
-      "upstream": "Serveradresse",
-      "apiType": "API-Typ",
-      "lastChecked": "Zuletzt geprüft",
-      "privateOff": "Interne Ziele sind auf dieser Control Plane ausgeschaltet, daher sind nur öffentliche HTTPS-Server erreichbar."
+      "title": "Health",
+      "upstream": "Server address",
+      "apiType": "API type",
+      "lastChecked": "Last checked",
+      "privateOff": "Internal destinations are off on this control plane, so only public https servers can be reached."
     },
     "models": {
-      "title": "Modelle auf dem Server",
-      "none": "Noch keine Modelle aufgelistet."
+      "title": "Models on the server",
+      "none": "No models listed yet."
     },
     "credential": {
-      "title": "API-Schlüssel",
-      "set": "Ein Schlüssel ist gespeichert und wird bei jeder Anfrage an diesen Endpunkt mitgesendet.",
-      "notSet": "Es ist kein Schlüssel gespeichert. Anfragen werden ohne Zugangsdaten gesendet.",
-      "remove": "Schlüssel entfernen",
-      "removed": "Schlüssel entfernt.",
-      "saveFailed": "Der Schlüssel konnte nicht aktualisiert werden."
+      "title": "API key",
+      "set": "A key is stored and sent with every request to this endpoint.",
+      "notSet": "No key is stored. Requests are sent without credentials.",
+      "remove": "Remove key",
+      "removed": "Key removed.",
+      "saveFailed": "Could not update the key."
     },
     "routing": {
       "title": "Fallback",
-      "description": "Standardmäßig aus. Wenn aktiv, gehen Anfragen an ein anderes Modell, solange dieser Endpunkt ausgefallen oder langsamer als das Budget ist.",
-      "fallback": "Ausweichen auf",
-      "off": "Aus",
-      "modelId": "Modell-ID beim Fallback",
-      "modelIdPlaceholder": "Wie das Fallback-Modell",
-      "budget": "Latenzbudget (s)",
-      "budgetPlaceholder": "Kein Budget",
-      "save": "Speichern",
-      "saved": "Fallback gespeichert.",
-      "saveFailed": "Der Fallback konnte nicht gespeichert werden.",
-      "hint": "Das Budget ist die Zeit bis zu den ersten Antwort-Bytes. Ohne Budget lösen nur Fehler und ein nicht erreichbarer Endpunkt den Fallback aus.",
-      "used_one": "Bisher einmal verwendet.",
-      "used_other": "Bisher {{count}}-mal verwendet."
+      "description": "Off by default. When on, requests go to another model while this endpoint is down or slower than the budget.",
+      "fallback": "Fall back to",
+      "off": "Off",
+      "modelId": "Model id on the fallback",
+      "modelIdPlaceholder": "Same as the fallback model",
+      "budget": "Latency budget (s)",
+      "budgetPlaceholder": "No budget",
+      "save": "Save",
+      "saved": "Fallback saved.",
+      "saveFailed": "Could not save the fallback.",
+      "hint": "The budget is the time to the first response bytes. Without a budget, only errors and an unreachable endpoint trigger the fallback.",
+      "used_one": "Used once so far.",
+      "used_other": "Used {{count}} times so far."
     },
     "fix": {
-      "saveAndCheck": "Speichern und prüfen",
-      "ollamaBind": "Ollama lauscht standardmäßig nur auf localhost. Binden Sie es auf dem Server an die Netzwerkadresse:",
+      "saveAndCheck": "Save and check",
+      "ollamaBind": "Ollama only listens on localhost by default. On the server, bind it to the network address:",
       "check_port": {
-        "title": "Auf diesem Port hat nichts geantwortet",
-        "body": "Prüfen Sie den Port und ob der Server läuft. Ollama nutzt 11434, LM Studio 1234. Wählen Sie den passenden API-Typ und testen Sie erneut."
+        "title": "Nothing answered on that port",
+        "body": "Check the port and that the server is running. Ollama uses 11434, LM Studio 1234. Choose the matching API type and test again."
       },
       "check_network": {
-        "title": "Der Server hat nicht rechtzeitig geantwortet",
-        "body": "Der Rechner ist möglicherweise im Ruhezustand oder nicht im Netzwerk, oder eine Firewall blockiert diesen Port. Wecken Sie ihn, prüfen Sie die Mesh- oder LAN-Verbindung und die Firewall und prüfen Sie dann erneut."
+        "title": "The server did not answer in time",
+        "body": "The machine may be asleep, off the network, or a firewall may block this port. Wake it, check the mesh or LAN connection and the firewall, then re-check."
       },
       "check_host": {
-        "title": "Der Hostname wird nicht aufgelöst",
-        "body": "Prüfen Sie die Schreibweise oder verwenden Sie die IP-Adresse in Ihrem WireGuard-Mesh oder LAN und testen Sie dann erneut."
+        "title": "The host name does not resolve",
+        "body": "Check the spelling, or use the IP address on your WireGuard mesh or LAN, then test again."
       },
       "use_other_address": {
-        "title": "Diese Adresse ist nie erlaubt",
-        "body": "Link-Local- und Cloud-Metadaten-Adressen können nicht als Inferenz-Endpunkt verwendet werden. Verwenden Sie stattdessen die Mesh- oder LAN-Adresse des Rechners."
+        "title": "That address is never allowed",
+        "body": "Link-local and cloud metadata addresses cannot be used as an inference endpoint. Use the machine's mesh or LAN address instead."
       },
       "enable_internal": {
-        "title": "Interne Ziele sind ausgeschaltet",
-        "body": "Diese Adresse ist privat. Ein Operator muss interne Ziele auf der Control Plane mit {{env}} erlauben, sie neu starten und dann erneut prüfen."
+        "title": "Internal destinations are off",
+        "body": "This address is private. An operator must allow internal destinations on the control plane with {{env}}, restart it, then re-check."
       },
       "set_credential": {
-        "title": "Der Server hat die Zugangsdaten abgelehnt",
-        "body": "Geben Sie den API-Schlüssel des Servers ein. Er wird verschlüsselt gespeichert und nur an diesen Endpunkt gesendet."
+        "title": "The server rejected the credential",
+        "body": "Enter the server's API key. It is stored encrypted and sent only to this endpoint."
       },
       "check_api_type": {
-        "title": "Der Server antwortet nicht wie dieser API-Typ",
-        "body": "Wählen Sie den anderen API-Typ (Ollama oder OpenAI-kompatibel) und testen Sie erneut."
+        "title": "The server does not answer like this API type",
+        "body": "Pick the other API type (Ollama or OpenAI-compatible) and test again."
       },
       "use_http_or_trust": {
-        "title": "Dem TLS-Zertifikat wird nicht vertraut",
-        "body": "Verwenden Sie ein Zertifikat einer vertrauenswürdigen Stelle oder eine private HTTP-Adresse in Ihrem Mesh und prüfen Sie dann erneut."
+        "title": "The TLS certificate is not trusted",
+        "body": "Use a certificate from a trusted authority, or a private http address on your mesh, then re-check."
       },
       "pull_model": {
-        "title": "Der Server hat noch keine Modelle",
-        "body": "Laden Sie ein Modell auf dem Server herunter oder laden Sie es, und prüfen Sie dann erneut, um es aufzulisten."
+        "title": "The server has no models yet",
+        "body": "Pull or load a model on the server, then re-check to list it."
       },
       "check_server": {
-        "title": "Der Server hat einen Fehler gemeldet",
-        "body": "Sehen Sie sich das eigene Log des Servers an und prüfen Sie erneut, sobald er fehlerfrei ist."
+        "title": "The server reported an error",
+        "body": "Look at the server's own log, then re-check once it is healthy."
       }
-    }
+    },
+    "modelsFound_one": "{{count}} model found",
+    "modelsFound_other": "{{count}} models found"
   },
   "appCard": {
-    "title": "KI-Modelle",
-    "empty": "Keine Modelle verbunden. Verbinden Sie eines, damit die App Adresse, Name und Schlüssel als Umgebungsvariablen erhält.",
-    "attachLabel": "Modell verbinden",
-    "choose": "Modell wählen",
-    "prefixRule": "Mit einem Buchstaben beginnen; A bis Z, 0 bis 9 und _ verwenden (höchstens 40 Zeichen).",
-    "prefixLabel": "Präfix der Umgebungsvariablen",
-    "attach": "Verbinden",
-    "attaching": "Wird verbunden...",
-    "attached": "Modell verbunden.",
-    "attachedDescription": "Die App erhält {{vars}} beim nächsten Containerstart.",
-    "attachFailed": "Modell konnte nicht verbunden werden.",
-    "hint": "Fügt <PREFIX>_BASE_URL, <PREFIX>_NAME und <PREFIX>_API_KEY hinzu. Der Schlüssel wird als Secret gespeichert und nie angezeigt.",
-    "noModels": "Keine weiteren Modelle vorhanden. Stellen Sie eines auf der Seite KI-Modelle bereit.",
-    "noAccess": "Sie haben keinen Zugriff, um Modelle zu verbinden.",
-    "detach": "Trennen",
-    "detaching": "Wird getrennt...",
-    "detachTitle": "Dieses Modell trennen?",
-    "detachDescription": "Die App erhält die Umgebungsvariablen für {{model}} ab dem nächsten Containerstart nicht mehr, und der Schlüssel wird widerrufen.",
-    "detached": "Modell getrennt.",
-    "detachFailed": "Modell konnte nicht getrennt werden."
+    "title": "AI models",
+    "empty": "No models attached. Attach one to give this app its address, name and a key as env vars.",
+    "attachLabel": "Attach a model",
+    "choose": "Choose a model",
+    "prefixRule": "Start with a letter; use A to Z, 0 to 9 and _ (40 characters at most).",
+    "prefixLabel": "Env var prefix",
+    "attach": "Attach",
+    "attaching": "Attaching...",
+    "attached": "Model attached.",
+    "attachedDescription": "The app gets {{vars}} at its next container start.",
+    "attachFailed": "Could not attach the model.",
+    "hint": "Adds <PREFIX>_BASE_URL, <PREFIX>_NAME and <PREFIX>_API_KEY. The key is stored as a secret and never shown.",
+    "noModels": "No other models to attach. Deploy one from the AI models page.",
+    "noAccess": "You do not have access to attach models.",
+    "detach": "Detach",
+    "detaching": "Detaching...",
+    "detachTitle": "Detach this model?",
+    "detachDescription": "The app stops getting the env vars for {{model}} at its next container start, and its key is revoked.",
+    "detached": "Model detached.",
+    "detachFailed": "Could not detach the model."
   },
   "keyReveal": {
-    "title": "API-Schlüssel für „{{name}}“",
-    "description": "Kopieren Sie diesen Schlüssel jetzt. Er wird nicht erneut angezeigt; Sie können ihn später rotieren, um einen neuen zu erhalten.",
-    "copy": "Kopieren",
-    "keyCopied": "API-Schlüssel kopiert.",
-    "baseUrlCopied": "Basis-URL kopiert.",
-    "tryIt": "Ausprobieren",
-    "baseUrl": "OpenAI-kompatible Basis-URL:",
-    "noHostname": "Dieses Modell hat noch keinen öffentlichen Hostnamen. Legen Sie beim Deployment eine Domain fest oder setzen Sie APP_PUBLIC_HOST auf eine öffentliche IP, um ohne Konfiguration einen zu erhalten.",
-    "saved": "Ich habe den Schlüssel gespeichert"
+    "title": "API key for “{{name}}”",
+    "description": "Copy this key now. It is not shown again; you can rotate it later to get a new one.",
+    "copy": "Copy",
+    "keyCopied": "API key copied.",
+    "baseUrlCopied": "Base URL copied.",
+    "tryIt": "Try it",
+    "baseUrl": "OpenAI-compatible base URL:",
+    "noHostname": "This model has no public hostname yet. Set a domain when deploying, or set APP_PUBLIC_HOST to a public IP for a zero-config one.",
+    "saved": "I have saved the key"
   },
   "overview": {
     "engine": "Engine",
-    "model": "Modell",
-    "node": "Knoten",
-    "compute": "Rechenressource",
+    "model": "Model",
+    "node": "Node",
+    "compute": "Compute",
     "gpu": "GPU",
-    "contextLength": "Kontextlänge",
-    "engineDefault": "Engine-Standard",
-    "quantization": "Quantisierung",
-    "fromModel": "aus dem Modell",
-    "endpoint": "Endpunkt",
-    "copy": "Kopieren",
-    "copyEndpoint": "Endpunkt-URL kopieren",
-    "endpointCopied": "Endpunkt-URL kopiert.",
-    "copyCurl": "curl-Beispiel kopieren",
-    "curlCopied": "curl-Beispiel kopiert.",
-    "apiKeyHint": "Setzen Sie API_KEY auf einen der Schlüssel dieses Modells (Tab „Schlüssel“).",
-    "pending": "Der Endpunkt erscheint, sobald die Engine erreichbar ist.",
-    "deployed": "Bereitgestellt"
+    "contextLength": "Context length",
+    "engineDefault": "engine default",
+    "quantization": "Quantization",
+    "fromModel": "from model",
+    "endpoint": "Endpoint",
+    "copy": "Copy",
+    "copyEndpoint": "Copy endpoint URL",
+    "endpointCopied": "endpoint URL copied.",
+    "copyCurl": "Copy curl example",
+    "curlCopied": "curl example copied.",
+    "apiKeyHint": "Set API_KEY to one of this model's keys (Keys tab).",
+    "pending": "The endpoint appears once the engine is reachable.",
+    "deployed": "Deployed"
   },
   "hfTokenReplace": {
-    "open": "Hugging-Face-Token ersetzen",
-    "title": "Hugging-Face-Token ersetzen",
-    "label": "Neues Token",
-    "restarts": "Der Modellserver startet mit dem neuen Token neu. Das gespeicherte Token wird nie angezeigt.",
-    "submit": "Ersetzen und neu starten",
-    "cancel": "Abbrechen",
-    "saved": "Token ersetzt. Das Modell startet neu."
+    "open": "Replace Hugging Face token",
+    "title": "Replace Hugging Face token",
+    "label": "New token",
+    "restarts": "The model server restarts with the new token. The stored token is never shown.",
+    "submit": "Replace and restart",
+    "cancel": "Cancel",
+    "saved": "Token replaced. The model is restarting."
   },
   "list": {
-    "title": "KI-Modelle",
-    "gpuNodes": "GPU-Knoten",
-    "models": "Modelle",
-    "cache": "Modell-Cache",
+    "title": "AI models",
+    "gpuNodes": "GPU nodes",
+    "models": "Models",
+    "cache": "Model cache",
     "columns": {
-      "model": "Modell",
+      "model": "Model",
       "engine": "Engine",
-      "placement": "Platzierung",
+      "placement": "Placement",
       "status": "Status",
       "detail": "Detail"
     },
-    "search": "Modelle nach Name suchen",
-    "noMatch": "Kein Modell passt zu „{{term}}“."
+    "search": "Search models by name",
+    "noMatch": "No model matches \"{{term}}\"."
   },
   "row": {
-    "loaded": "Geladen",
-    "idle": "Inaktiv",
-    "deleting": "Wird gelöscht",
-    "keysUsage": "Schlüssel und Nutzung",
-    "keysUsageOf": "Schlüssel und Nutzung von {{name}}"
+    "loaded": "Loaded",
+    "idle": "Idle",
+    "deleting": "Deleting",
+    "keysUsage": "Keys and usage",
+    "keysUsageOf": "Keys and usage of {{name}}"
   },
   "detail": {
-    "backLink": "Zurück zu den KI-Modellen",
-    "gone": "Das Modell {{name}} wurde gelöscht.",
+    "backLink": "Back to AI models",
+    "gone": "Model {{name}} was deleted.",
     "tabs": {
-      "overview": "Übersicht",
-      "keys": "Schlüssel",
-      "usage": "Nutzung",
-      "logs": "Protokolle"
+      "overview": "Overview",
+      "keys": "Keys",
+      "usage": "Usage",
+      "logs": "Logs"
     }
   },
   "actions": {
-    "restart": "Neu starten",
-    "restartOf": "{{name}} neu starten",
-    "restarting": "{{name}} wird neu gestartet.",
-    "restartFailed": "Das Modell konnte nicht neu gestartet werden.",
-    "rotate": "API-Schlüssel erneuern",
-    "rotateOf": "API-Schlüssel von {{name}} erneuern",
-    "rotateTitle": "API-Schlüssel von {{name}} erneuern?",
-    "rotateNow": "Ein neuer Schlüssel wird ausgestellt und einmal angezeigt.",
-    "rotateClients": "Der aktuelle Schlüssel funktioniert sofort nicht mehr. Clients, die ihn nutzen, erhalten 401.",
-    "rotateNamed": "Benannte Schlüssel im Tab „Schlüssel“ funktionieren weiter.",
-    "rotateConfirm": "Schlüssel erneuern",
-    "rotating": "Wird erneuert..."
+    "restart": "Restart",
+    "restartOf": "Restart {{name}}",
+    "restarting": "Restarting {{name}}.",
+    "restartFailed": "Could not restart model.",
+    "rotate": "Rotate API key",
+    "rotateOf": "Rotate API key of {{name}}",
+    "rotateTitle": "Rotate the API key of {{name}}?",
+    "rotateNow": "A new key is issued and shown once.",
+    "rotateClients": "The current key stops working at once. Clients using it get 401.",
+    "rotateNamed": "Named keys on the Keys tab keep working.",
+    "rotateConfirm": "Rotate key",
+    "rotating": "Rotating..."
   },
   "keys": {
-    "title": "API-Schlüssel",
-    "about": "Über benannte Schlüssel",
-    "aboutText": "Jeder Client kann einen eigenen Schlüssel mit eigenen Limits und Ablaufdatum haben. Das Widerrufen eines Schlüssels betrifft die anderen nicht.",
+    "title": "API keys",
+    "about": "About named keys",
+    "aboutText": "Each client can have its own key with its own limits and expiry. Revoking one does not affect the others.",
     "name": "Name",
     "status": "Status",
-    "models": "Modelle",
+    "models": "Models",
     "limits": "Limits",
-    "lastUsed": "Zuletzt genutzt",
-    "expires": "Läuft ab",
-    "by": "von {{name}}",
-    "all": "Alle",
-    "never": "Nie",
-    "noLimits": "Keine Limits",
-    "perMin": "{{n}} Anfr./min",
-    "tokMin": "{{n}} Tok./min",
-    "tokDay": "{{n}} Tok./Tag",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "by": "by {{name}}",
+    "all": "All",
+    "never": "Never",
+    "noLimits": "No limits",
+    "perMin": "{{n}} req/min",
+    "tokMin": "{{n}} tok/min",
+    "tokDay": "{{n}} tok/day",
     "parallel": "{{n}} parallel",
-    "paths_one": "{{count}} Pfad",
-    "paths_other": "{{count}} Pfade",
-    "rotateOf": "Schlüssel {{name}} erneuern",
-    "rotateTitle": "Erneuern",
-    "revokeOf": "Schlüssel {{name}} widerrufen",
-    "revokeNow": "Widerrufen",
-    "revokeFailed": "Der Schlüssel konnte nicht widerrufen werden.",
-    "rotateFailed": "Der Schlüssel konnte nicht erneuert werden.",
+    "rotateOf": "Rotate key {{name}}",
+    "rotateTitle": "Rotate",
+    "revokeOf": "Revoke key {{name}}",
+    "revokeNow": "Revoke",
+    "revokeFailed": "Could not revoke the key.",
+    "rotateFailed": "Could not rotate the key.",
     "state": {
-      "active": "Aktiv",
-      "rotating": "Wird erneuert",
-      "expired": "Abgelaufen",
-      "revoked": "Widerrufen"
-    }
+      "active": "Active",
+      "rotating": "Rotating",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "paths_one": "{{count}} path",
+    "paths_other": "{{count}} paths"
   },
   "keyDialog": {
-    "rotateHeading": "Schlüssel „{{name}}“ erneuern?",
-    "revokeHeading": "Schlüssel „{{name}}“ widerrufen?",
-    "rotateText": "Ein neuer Schlüssel mit gleichem Namen und gleichen Limits wird ausgestellt. Clients müssen wechseln, bevor der alte Schlüssel ungültig wird.",
-    "revokeText": "Der Schlüssel funktioniert sofort nicht mehr und lässt sich nicht wiederherstellen. Clients, die ihn nutzen, erhalten 401.",
-    "keepOld": "Alten Schlüssel gültig lassen für",
-    "cancel": "Abbrechen",
-    "rotate": "Schlüssel erneuern",
-    "revoke": "Schlüssel widerrufen",
+    "rotateHeading": "Rotate key “{{name}}”?",
+    "revokeHeading": "Revoke key “{{name}}”?",
+    "rotateText": "A new key is issued with the same name and limits. Clients must switch to it before the old key stops.",
+    "revokeText": "The key stops working at once and cannot be restored. Clients using it get 401.",
+    "keepOld": "Keep the old key valid for",
+    "cancel": "Cancel",
+    "rotate": "Rotate key",
+    "revoke": "Revoke key",
     "grace": {
-      "none": "Gar nicht",
-      "hour": "1 Stunde",
-      "day": "24 Stunden",
-      "week": "7 Tage"
+      "none": "None",
+      "hour": "1 hour",
+      "day": "24 hours",
+      "week": "7 days"
     }
   },
   "keyForm": {
-    "trigger": "Neuer Schlüssel",
-    "title": "Neuer API-Schlüssel für „{{name}}“",
-    "description": "Leeres Feld bedeutet kein Limit. Der Schlüssel wird nur einmal angezeigt.",
+    "trigger": "New key",
+    "title": "New API key for “{{name}}”",
+    "description": "Leave a limit empty for no limit. The key is shown once.",
     "name": "Name",
-    "rpm": "Anfragen/min",
-    "rpmAbout": "Über Anfragen pro Minute",
-    "rpmHelp": "Hartes Limit. Eine Anfrage darüber erhält 429 mit Retry-After-Header. Leer bedeutet unbegrenzt.",
-    "tpm": "Token/min",
-    "tpmAbout": "Über Token pro Minute",
-    "tpmHelp": "Weiches Limit, gezählt aus abgeschlossenen Antworten. Die überschreitende Anfrage wird noch beendet, spätere erhalten 429, bis die Minute vorbei ist.",
-    "tpd": "Token/Tag",
-    "tpdAbout": "Über Token pro Tag",
-    "tpdHelp": "Weiches Tagesbudget in einem gleitenden 24-Stunden-Fenster, gezählt aus abgeschlossenen Antworten. Leer bedeutet unbegrenzt.",
+    "rpm": "Requests/min",
+    "rpmAbout": "About requests per minute",
+    "rpmHelp": "Hard limit. A request over it gets 429 with a Retry-After header. Empty means unlimited.",
+    "tpm": "Tokens/min",
+    "tpmAbout": "About tokens per minute",
+    "tpmHelp": "Soft limit, counted from finished responses. The request that crosses it still completes; later ones get 429 until the minute rolls over.",
+    "tpd": "Tokens/day",
+    "tpdAbout": "About tokens per day",
+    "tpdHelp": "Soft daily budget on a rolling 24 hour window, counted from finished responses. Empty means unlimited.",
     "parallel": "Parallel",
-    "parallelAbout": "Über parallele Anfragen",
-    "parallelHelp": "Höchstzahl gleichzeitiger Anfragen mit diesem Schlüssel.",
-    "softNote": "Token-Limits sind weich: Sie greifen anhand gemessener Antworten, daher kann eine Anfrage sie überschreiten.",
-    "expires": "Läuft ab in (Tage)",
-    "neverPlaceholder": "nie",
-    "paths": "Erlaubte Pfade",
-    "models": "Erlaubte Modellnamen",
-    "anyPlaceholder": "beliebig",
-    "submit": "Schlüssel erstellen",
+    "parallelAbout": "About parallel requests",
+    "parallelHelp": "Most requests this key may run at the same time.",
+    "softNote": "Token limits are soft: they are enforced from metered responses, so a request can overshoot them.",
+    "expires": "Expires in (days)",
+    "neverPlaceholder": "never",
+    "paths": "Allowed paths",
+    "models": "Allowed model names",
+    "anyPlaceholder": "any",
+    "submit": "Create key",
     "expiry": {
-      "never": "Nie",
-      "week": "7 Tage",
-      "month": "30 Tage",
-      "quarter": "90 Tage",
-      "year": "1 Jahr"
+      "never": "Never",
+      "week": "7 days",
+      "month": "30 days",
+      "quarter": "90 days",
+      "year": "1 year"
     }
   },
   "gpu": {
-    "nodeLabel": "GPU-Knoten {{name}}",
-    "thisHost": "dieser Host",
+    "nodeLabel": "GPU node {{name}}",
+    "thisHost": "this host",
+    "reserved": "{{n}} reserved",
+    "free": "{{n}} free",
+    "driver": "driver {{version}}",
+    "runtimeMissing": "nvidia runtime missing",
+    "ready": "ready",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
     "count_one": "{{count}} GPU",
     "count_other": "{{count}} GPUs",
-    "reserved": "{{n}} reserviert",
-    "free": "{{n}} frei",
-    "driver": "Treiber {{version}}",
-    "models_one": "{{count}} Modell",
-    "models_other": "{{count}} Modelle",
-    "runtimeMissing": "NVIDIA-Runtime fehlt",
-    "ready": "bereit",
-    "vram": "VRAM {{used}} von {{total}}",
-    "reservedBy": "Reserviert von"
+    "models_one": "{{count}} model",
+    "models_other": "{{count}} models"
   },
   "liveLog": {
-    "lines": "{{lines}} Zeilen (letzter Kontext, dann live)",
-    "waiting": "Warten auf Ausgabe der Engine..."
+    "lines": "{{lines}} lines (recent context, then live)",
+    "waiting": "Waiting for engine output..."
   },
   "usage": {
-    "title": "Nutzung",
-    "requests": "Anfragen",
-    "tokensInOut": "Token ein / aus",
-    "errorsLimited": "Fehler (gedrosselt)",
-    "avgFirstByte": "Ø erstes Byte",
-    "requestsAndErrors": "Anfragen und Fehler",
-    "errors": "Fehler",
-    "tokens": "Token",
-    "input": "Eingabe",
-    "output": "Ausgabe",
-    "firstByte": "Zeit bis zum ersten Byte",
-    "average": "Durchschnitt",
-    "key": "Schlüssel"
+    "title": "Usage",
+    "requests": "Requests",
+    "tokensInOut": "Tokens in / out",
+    "errorsLimited": "Errors (rate limited)",
+    "avgFirstByte": "Avg first byte",
+    "requestsAndErrors": "Requests and errors",
+    "errors": "Errors",
+    "tokens": "Tokens",
+    "input": "Input",
+    "output": "Output",
+    "firstByte": "Time to first byte",
+    "average": "Average",
+    "key": "Key"
   },
   "cache": {
     "state": {
-      "prunable": "Entfernbar",
-      "inUse": "In Verwendung",
-      "configured": "Konfiguriert",
-      "kept": "Behalten"
+      "prunable": "Prunable",
+      "inUse": "In use",
+      "configured": "Configured",
+      "kept": "Kept"
     },
-    "usedBy": "Modell {{model}}",
-    "noModel": "Von keinem Modell genutzt",
-    "duplicate": "gleiche Gewichte wie {{volume}}, einmal gezählt",
-    "sizeUnknown": "Größe unbekannt",
-    "used": "Genutzt",
-    "lastUseUnknown": "letzte Nutzung unbekannt",
-    "overDays": "über {{days}} Tage",
-    "totals": "{{total}} im Cache, {{unique}} einmalig",
-    "diskFree": "{{size}} Speicher frei",
-    "nodeEmpty": "Auf diesem Knoten sind keine Modellgewichte im Cache.",
-    "retry": "Erneut versuchen",
-    "unusedMeans": "Ungenutzt heißt seit {{days}} Tagen nicht verwendet.",
-    "measured": "So wird der Cache gemessen"
+    "usedBy": "Model {{model}}",
+    "noModel": "No model uses this",
+    "duplicate": "same weights as {{volume}}, counted once",
+    "sizeUnknown": "size unknown",
+    "used": "Used",
+    "lastUseUnknown": "last use unknown",
+    "overDays": "over {{days}} days",
+    "totals": "{{total}} cached, {{unique}} unique",
+    "diskFree": "{{size}} disk free",
+    "nodeEmpty": "No model weights cached on this node.",
+    "retry": "Retry",
+    "unusedMeans": "Unused means no use for {{days}} days.",
+    "measured": "How the cache is measured"
   },
   "prune": {
-    "trigger": "Ungenutzte entfernen",
-    "title": "Ungenutzte Modellgewichte entfernen?",
-    "description": "Entfernt Gewichte im Cache, die kein Modell nutzt und die seit über {{days}} Tagen ungenutzt sind. Gewichte bereitgestellter Modelle oder laufender Container werden nie entfernt. Entfernte Gewichte werden bei erneuter Bereitstellung wieder heruntergeladen.",
-    "removedToast_one": "{{count}} Cache-Volume entfernt.",
-    "removedToast_other": "{{count}} Cache-Volumes entfernt.",
-    "reclaimed": "{{size}} freigegeben.",
-    "outcome_one": "{{count}} Volume entfernt.",
-    "outcome_other": "{{count}} Volumes entfernt.",
-    "kept": "Behalten: {{count}}.",
-    "keptList": "Nicht entfernte Volumes",
-    "candidates": "Volumes, die entfernt würden",
-    "checking": "Es wird geprüft, was entfernt würde...",
-    "nothing": "Derzeit gibt es nichts zu entfernen.",
-    "close": "Schließen",
-    "cancel": "Abbrechen",
-    "removing": "Wird entfernt...",
-    "remove_one": "{{count}} Volume entfernen",
-    "remove_other": "{{count}} Volumes entfernen"
+    "trigger": "Prune unused",
+    "title": "Prune unused model weights?",
+    "description": "Removes cached weights that no model uses and that were unused for over {{days}} days. Weights of any deployed model, or mounted by a running container, are never removed. Removed weights download again if you deploy that model later.",
+    "reclaimed": "Reclaimed {{size}}.",
+    "kept": "Kept: {{count}}.",
+    "keptList": "Volumes that were not removed",
+    "candidates": "Volumes that would be removed",
+    "checking": "Checking what would be removed...",
+    "nothing": "Nothing to prune right now.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "removing": "Removing...",
+    "removedToast_one": "Removed {{count}} cached model volume.",
+    "removedToast_other": "Removed {{count}} cached model volumes.",
+    "outcome_one": "Removed {{count}} volume.",
+    "outcome_other": "Removed {{count}} volumes.",
+    "remove_one": "Remove {{count}} volume",
+    "remove_other": "Remove {{count}} volumes"
   },
   "preflight": {
-    "label": "Hugging-Face-Prüfung",
-    "checking": "Hugging Face wird geprüft",
-    "failed": "Die Prüfung ist fehlgeschlagen: {{error}}. Du kannst trotzdem deployen, die Engine lädt die Gewichte selbst.",
+    "label": "Hugging Face check",
+    "checking": "Checking Hugging Face",
+    "failed": "Could not run the check: {{error}}. You can still deploy; the engine downloads the weights itself.",
     "status": {
-      "ok": "Gefunden",
-      "gated": "Zugriffsbeschränkt",
-      "not_found": "Nicht gefunden",
-      "rate_limited": "Anfragelimit erreicht",
-      "unavailable": "Hub nicht erreichbar",
-      "unsupported": "Nicht auf Hugging Face"
+      "ok": "Found",
+      "gated": "Gated",
+      "not_found": "Not found",
+      "rate_limited": "Rate limited",
+      "unavailable": "Hub unreachable",
+      "unsupported": "Not on Hugging Face"
     },
-    "gated": "zugriffsbeschränkt",
-    "gatedAbout": "Was ist ein zugriffsbeschränktes Repository",
-    "gatedHelp": "Der Herausgeber verlangt, dass du vor dem Download eine Lizenz auf Hugging Face akzeptierst. Die Engine braucht dann ein Zugriffstoken eines Kontos, das sie akzeptiert hat.",
-    "license": "Lizenz: {{license}}",
-    "size_one": "{{size}} in {{count}} Datei",
-    "size_other": "{{size}} in {{count}} Dateien",
-    "retryIn": "Erneut versuchen in {{seconds}} s.",
-    "next": "Nächster Schritt: {{step}}",
-    "willDownload": "Wird heruntergeladen: {{label}}, {{size}}",
-    "recommendedNotSelected": "Empfohlen, noch nicht ausgewählt: {{label}}, {{size}}",
+    "gated": "gated",
+    "gatedAbout": "What is a gated repository",
+    "gatedHelp": "The publisher requires you to accept a license on Hugging Face before downloading. The engine then needs an access token from an account that accepted it.",
+    "license": "License: {{license}}",
+    "retryIn": "Retry in {{seconds}}s.",
+    "next": "Next: {{step}}",
+    "willDownload": "Will download {{label}}, {{size}}",
+    "recommendedNotSelected": "Recommended, not yet selected: {{label}}, {{size}}",
     "fit": {
-      "fits": "Passt",
-      "tight": "Knapp",
-      "wont_fit": "Passt nicht",
-      "unknown": "Unbekannt"
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Won't fit",
+      "unknown": "Unknown"
     },
-    "fitTitle": "Schätzung anhand des freien VRAM des Knotens",
-    "quant": "Quantisierung",
-    "quantAbout": "Was ist eine Quantisierung",
-    "quantHelp": "GGUF ist das Dateiformat, das llama.cpp und Ollama laden. Eine Quantisierung wie Q4_K_M speichert die Gewichte mit weniger Bits: kleiner und schneller, etwas ungenauer. Höhere Zahlen erhalten mehr Qualität und brauchen mehr Speicher.",
-    "recommended": "empfohlen",
+    "fitTitle": "Estimate against the node's free VRAM",
+    "quant": "Quantization",
+    "quantAbout": "What is a quantization",
+    "quantHelp": "GGUF is the file format llama.cpp and Ollama load. A quant such as Q4_K_M stores the weights in fewer bits: smaller and faster, slightly less accurate. Higher numbers keep more quality and need more memory.",
+    "recommended": "recommended",
     "disk": {
-      "ok": "Speicherplatz ok",
-      "tight": "Speicherplatz knapp",
-      "insufficient": "Speicherplatz zu klein",
-      "unknown": "Speicherplatz unbekannt"
+      "ok": "Disk ok",
+      "tight": "Disk tight",
+      "insufficient": "Disk too small",
+      "unknown": "Disk unknown"
     },
-    "diskNeeds": "Benötigt {{required}}, {{free}} frei."
+    "diskNeeds": "Needs {{required}}, {{free}} free.",
+    "size_one": "{{size}} in {{count}} file",
+    "size_other": "{{size}} in {{count}} files"
   },
   "fit": {
-    "title": "VRAM-Passung",
-    "perNode": "VRAM-Passung je Knoten",
+    "title": "VRAM fit",
+    "perNode": "VRAM fit per node",
     "verdict": {
-      "fits": "Passt",
-      "tight": "Knapp",
-      "wont_fit": "Passt nicht",
-      "unknown": "Unbekannt"
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
     },
-    "how": "So wurde {{name}} geschätzt",
+    "how": "How {{name}} was estimated",
     "source": {
-      "exact": "Gewichte aus exakten Dateigrößen.",
-      "estimated": "Gewichte aus dem Modellnamen geschätzt.",
-      "unknown": "Größe der Gewichte unbekannt."
+      "exact": "Weights from exact file sizes.",
+      "estimated": "Weights estimated from the model name.",
+      "unknown": "Weights size unknown."
     },
-    "contextAssumed": "Keine Kontextlänge gesetzt: {{tokens}} Tokens angenommen.",
-    "reserved": "Enthält VRAM, das für noch ladende Modelle auf diesem Knoten reserviert ist.",
-    "noNodes": "Noch kein GPU-Knoten hat sich gemeldet, daher ist keine Schätzung möglich.",
-    "current": "aktuell",
-    "notSchedulable": "nicht einplanbar",
-    "estimateOnly": "Nur eine Schätzung. {{note}}"
+    "contextAssumed": "No context length set: {{tokens}} tokens assumed.",
+    "reserved": "Includes VRAM reserved for models still loading on this node.",
+    "noNodes": "No GPU node has reported yet, so fit cannot be estimated.",
+    "current": "current",
+    "notSchedulable": "not schedulable",
+    "estimateOnly": "Estimate only. {{note}}"
   },
   "engine": {
-    "title": "Engine-Metriken",
-    "about": "Über die Engine-Metriken",
+    "title": "Engine metrics",
+    "about": "About engine metrics",
     "health": {
-      "ok": "Engine fehlerfrei",
-      "warn": "Braucht Aufmerksamkeit",
-      "unknown": "Noch keine Daten"
+      "ok": "Engine healthy",
+      "warn": "Needs attention",
+      "unknown": "No data yet"
     },
-    "unavailable": "Für {{engine}} nicht verfügbar",
-    "noData": "keine Daten",
-    "window": "Letzte Stunde, alle paar Sekunden von der Engine abgerufen."
+    "unavailable": "Not available for {{engine}}",
+    "noData": "no data",
+    "window": "Last hour, scraped from the engine every few seconds."
   }
 }
