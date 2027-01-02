@@ -1,28 +1,25 @@
 {
   "memory": {
-    "button": "Passer à {{size}} MiB et redéployer",
-    "title": "Augmenter la mémoire de {{app}} ?",
-    "description": "La limite mémoire passe de {{from}} MiB à {{to}} MiB et l’application est redéployée.",
-    "confirm": "Augmenter et redéployer",
-    "pending": "Augmentation",
-    "done": "Mémoire portée à {{size}} MiB, redéploiement en cours"
+    "button": "Raise to {{size}} MiB and redeploy",
+    "title": "Raise memory for {{app}}?",
+    "description": "The memory limit goes from {{from}} MiB to {{to}} MiB and the app redeploys.",
+    "confirm": "Raise and redeploy",
+    "pending": "Raising",
+    "done": "Memory raised to {{size}} MiB, redeploying"
   },
   "watch": {
-    "button_one": "Surveiller {{count}} domaine",
-    "button_other": "Surveiller {{count}} domaines",
-    "button_many": "Surveiller {{count}} domaines",
-    "title_one": "Surveiller {{count}} domaine ?",
-    "title_other": "Surveiller {{count}} domaines ?",
-    "title_many": "Surveiller {{count}} domaines ?",
-    "description": "Un moniteur HTTPS est ajouté pour chacun :",
-    "confirm": "Ajouter les moniteurs",
-    "pending": "Ajout",
-    "done_one": "{{count}} moniteur ajouté",
-    "done_other": "{{count}} moniteurs ajoutés",
-    "done_many": "{{count}} moniteurs ajoutés",
-    "auto": "Surveiller les nouveaux domaines",
-    "autoFailed": "Moniteurs ajoutés, mais la surveillance des nouveaux domaines n’a pas pu être activée : {{message}}",
-    "failed": "Arrêt à {{name}} : {{message}}",
-    "previews": "Ignorés (aperçu) : {{names}}"
+    "description": "An HTTPS monitor is added for each:",
+    "confirm": "Add monitors",
+    "pending": "Adding",
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}",
+    "button_one": "Watch {{count}} domain",
+    "button_other": "Watch {{count}} domains",
+    "title_one": "Watch {{count}} domain?",
+    "title_other": "Watch {{count}} domains?",
+    "done_one": "{{count}} monitor added",
+    "done_other": "{{count}} monitors added"
   }
 }
