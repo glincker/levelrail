@@ -1,24 +1,24 @@
 {
-  "button": "Presentar",
+  "button": "Present",
   "setup": {
-    "title": "Presentar paneles",
-    "description": "Pantalla completa, rotando por las pestañas elegidas. Pulsa Escape para salir.",
-    "tabs": "Pestañas a mostrar",
-    "interval": "Cambiar cada",
-    "seconds": "{{seconds}} segundos",
-    "pickOne": "Elige al menos una pestaña.",
-    "cancel": "Cancelar",
-    "start": "Iniciar presentación"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}} de {{total}}",
-    "rotating": "cambia cada {{seconds}} segundos",
-    "paused": "en pausa",
-    "reducedMotion": "rotación desactivada (movimiento reducido)",
-    "pause": "Pausa",
-    "previous": "Pestaña anterior",
-    "next": "Pestaña siguiente",
-    "exit": "Salir",
-    "empty": "Este panel no tiene widgets."
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
+    "pause": "Pause",
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }
