@@ -1,40 +1,40 @@
 {
-  "menu": "Einstellungen von einem Server kopieren",
-  "title": "Einstellungen nach {{name}} kopieren",
-  "subtitle": "Labels, Alarmschwellen und reservierte Kapazität. Was nur auf diesem Server existiert, wird nicht entfernt.",
-  "source": "Kopieren von",
-  "pick": "Server wählen",
-  "noOthers": "Es gibt keinen anderen Server zum Kopieren.",
-  "includeTaints": "Taints mitkopieren",
-  "changes": "Änderungen",
-  "same": "Die Server stimmen bereits überein.",
-  "none": "nicht gesetzt",
-  "default": "Standard",
-  "noValue": "kein Wert",
-  "change": "{{before}} wird {{after}}",
+  "menu": "Copy settings from a server",
+  "title": "Copy settings to {{name}}",
+  "subtitle": "Labels, alert thresholds and reserved room. Nothing that exists only on this server is removed.",
+  "source": "Copy from",
+  "pick": "Choose a server",
+  "noOthers": "There is no other server to copy from.",
+  "includeTaints": "Copy taints too",
+  "changes": "Changes",
+  "same": "These servers already match.",
+  "none": "not set",
+  "default": "default",
+  "noValue": "no value",
+  "change": "{{before}} to {{after}}",
   "reservation": "{{cpu}} CPU, {{memory}}",
   "section": {
     "labels": "Label",
-    "thresholds": "Schwelle",
-    "reservations": "Reserviert",
+    "thresholds": "Threshold",
+    "reservations": "Reserved",
     "taints": "Taint"
   },
   "threshold": {
     "cpu_percent": "CPU",
-    "memory_percent": "Arbeitsspeicher",
-    "disk_percent": "Festplatte"
+    "memory_percent": "Memory",
+    "disk_percent": "Disk"
   },
   "skip": {
-    "machine": "Ausgelassen: beschreibt einen einzelnen Server",
-    "autoscale": "Ausgelassen: erlaubt das Löschen eines ungenutzten Servers",
-    "pool": "Ausgelassen: dieser Server hat nicht vertrauenswürdige Pipelines ausgeführt",
-    "noExecute": "Ausgelassen: könnte laufende Apps verschieben. Unter Taints hinzufügen."
+    "machine": "Left out: describes one server",
+    "autoscale": "Left out: lets an idle server be destroyed",
+    "pool": "Left out: this server ran untrusted pipelines",
+    "noExecute": "Left out: could move running apps. Add it in Taints."
   },
-  "cancel": "Abbrechen",
-  "apply_one": "{{count}} Einstellung kopieren",
-  "apply_other": "{{count}} Einstellungen kopieren",
-  "copying": "Wird kopiert...",
-  "done_one": "{{count}} Einstellung nach {{name}} kopiert",
-  "done_other": "{{count}} Einstellungen nach {{name}} kopiert",
-  "failed": "{{section}} wurde nicht gespeichert: {{message}}"
+  "cancel": "Cancel",
+  "copying": "Copying...",
+  "failed": "{{section}} was not saved: {{message}}",
+  "apply_one": "Copy {{count}} setting",
+  "apply_other": "Copy {{count}} settings",
+  "done_one": "Copied {{count}} setting to {{name}}",
+  "done_other": "Copied {{count}} settings to {{name}}"
 }
