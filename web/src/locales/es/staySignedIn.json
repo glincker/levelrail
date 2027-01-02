@@ -1,15 +1,15 @@
 {
-  "title": "Mantener la sesión",
-  "toggle": "Mantener la sesión iniciada en este dispositivo",
-  "askAgain": "Se le pedirá iniciar sesión de nuevo el {{date}}.",
-  "askAgainIdle": "Se le pedirá iniciar sesión de nuevo el {{date}}, o antes tras {{idle}} sin uso.",
-  "teamIdle": "La política de su equipo cierra la sesión tras {{idle}} sin uso.",
-  "teamLifetime": "La política de su equipo cierra la sesión {{time}} después de iniciarla.",
-  "host": "Este inicio de sesión solo funciona en {{host}}.",
+  "title": "Staying signed in",
+  "toggle": "Keep me signed in on this device",
+  "askAgain": "You will be asked to sign in again on {{date}}.",
+  "askAgainIdle": "You will be asked to sign in again on {{date}}, or sooner after {{idle}} without use.",
+  "teamIdle": "Your team's policy signs you out after {{idle}} without use.",
+  "teamLifetime": "Your team's policy signs you out {{time}} after sign-in.",
+  "host": "This sign-in works only at {{host}}.",
   "confirm": {
-    "title": "¿Dejar de mantener la sesión en este dispositivo?",
-    "body": "Puede que esta sesión supere el límite normal, así que desactivarlo podría cerrarla ahora.",
-    "action": "Desactivar"
+    "title": "Stop keeping this device signed in?",
+    "body": "This session may be older than the normal limit, so turning this off may sign you out now.",
+    "action": "Turn off"
   },
-  "stepUp": "Confirme su identidad para mantener la sesión en este dispositivo."
+  "stepUp": "Confirm it is you to keep this device signed in."
 }
