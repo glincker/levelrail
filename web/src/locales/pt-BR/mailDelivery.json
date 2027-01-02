@@ -1,126 +1,126 @@
 {
-  "title": "Entrega",
-  "unreadable": "Não foi possível ler a fila de e-mail, então não se sabe se há mensagens presas.",
-  "readAgain": "Ler de novo",
-  "needsWrite": "Seu papel não pode agir na fila de e-mail.",
-  "needsRoot": "Só um administrador da instância pode alterar registros DNS aqui.",
-  "nothingStuck": "Nenhuma mensagem está presa.",
-  "stuck": "{{total}} presas, agrupadas por causa.",
-  "truncated": "Só as primeiras {{total}} mensagens foram lidas.",
-  "checkNow": "Verificar agora",
-  "checking": "Verificando",
-  "follow": "{{left}} saíram da fila, {{failed}} falharam de novo, {{open}} ainda em envio.",
-  "wentWrong": "{{target}} estava certo e agora está errado.",
-  "messages": "{{total}} presas",
-  "held": "{{total}} retidas",
-  "to": "Para {{domains}}.",
-  "since": "Esperando desde {{time}}.",
-  "lastTry": "Última tentativa para {{total}}: após outra falha, voltam ao remetente.",
-  "retryFrom": "Reenviado há pouco. Próxima tentativa a partir de {{time}}.",
-  "findFix": "Encontrar a solução",
-  "sendAgain": "Reenviar {{total}}",
-  "sendLastTry": "Enviar {{total}} pela última vez",
-  "sendAgainFor": "{{cause}}: reenviar {{total}}",
-  "giveUp": "Desistir de {{total}}",
-  "giveUpFor": "{{cause}}: desistir de {{total}}",
-  "answers": "Respostas dos servidores de destino",
-  "neverChecked": "Registros DNS, nome reverso e porta 25 ainda não foram verificados.",
-  "checkedAt": "Verificado {{time}}.",
-  "partial": "Nem todos os domínios de envio foram verificados.",
-  "fixDns": "Corrigir os registros DNS de {{domain}}",
-  "setReverse": "Defina o nome reverso de {{address}} como:",
-  "copy": "Copiar",
-  "close": "Fechar",
-  "cancel": "Cancelar",
-  "reading": "Lendo",
+  "title": "Delivery",
+  "unreadable": "The mail queue could not be read, so it is not known whether mail is stuck.",
+  "readAgain": "Read again",
+  "needsWrite": "Your role cannot act on the mail queue.",
+  "needsRoot": "Only an instance admin can change DNS records here.",
+  "nothingStuck": "No message is stuck.",
+  "stuck": "{{total}} stuck, grouped by cause.",
+  "truncated": "Only the first {{total}} queued messages were read.",
+  "checkNow": "Check now",
+  "checking": "Checking",
+  "follow": "{{left}} left the queue, {{failed}} failed again, {{open}} still being sent.",
+  "wentWrong": "{{target}} was right and is now wrong.",
+  "messages": "{{total}} stuck",
+  "held": "{{total}} on hold",
+  "to": "To {{domains}}.",
+  "since": "Waiting since {{time}}.",
+  "lastTry": "Last try for {{total}}: after one more failure they go back to the sender.",
+  "retryFrom": "Sent again a short while ago. Next retry from {{time}}.",
+  "findFix": "Find the fix",
+  "sendAgain": "Send {{total}} again",
+  "sendLastTry": "Send {{total}} one last time",
+  "sendAgainFor": "{{cause}}: send {{total}} again",
+  "giveUp": "Give up on {{total}}",
+  "giveUpFor": "{{cause}}: give up on {{total}}",
+  "answers": "Answers of the receiving servers",
+  "neverChecked": "DNS records, reverse name and port 25 have not been checked yet.",
+  "checkedAt": "Checked {{time}}.",
+  "partial": "Not every sending domain was checked.",
+  "fixDns": "Fix DNS records of {{domain}}",
+  "setReverse": "Set the reverse name of {{address}} to:",
+  "copy": "Copy",
+  "close": "Close",
+  "cancel": "Cancel",
+  "reading": "Reading",
   "cause": {
     "port_blocked": {
-      "title": "Servidor de destino inacessível",
-      "next": "Verifique a porta 25. Se estiver bloqueada, peça ao seu provedor para abrir."
+      "title": "Receiving server not reachable",
+      "next": "Check port 25. If it is blocked, ask your server host to open it."
     },
     "reverse_name": {
-      "title": "Nome reverso ausente ou errado",
-      "next": "Defina o nome DNS reverso na empresa que hospeda o servidor e reenvie."
+      "title": "Reverse name missing or wrong",
+      "next": "Set the reverse DNS name at the company that hosts the server, then send again."
     },
     "spf": {
-      "title": "Remetente não confirmado (SPF)",
-      "next": "O destino não conseguiu confirmar que este servidor pode enviar pelo domínio. Adicione os registros DNS que faltam e reenvie."
+      "title": "Sender not confirmed (SPF)",
+      "next": "The receiver could not confirm this server may send for the domain. Add the missing DNS records, then send again."
     },
     "dkim": {
-      "title": "Assinatura recusada (DKIM)",
-      "next": "Adicione o registro DKIM e reenvie."
+      "title": "Signature refused (DKIM)",
+      "next": "Add the DKIM record, then send again."
     },
     "dmarc": {
-      "title": "Regra do domínio não atendida (DMARC)",
-      "next": "Corrija SPF e DKIM do domínio de envio e reenvie."
+      "title": "Domain rule not met (DMARC)",
+      "next": "Fix SPF and DKIM of the sending domain, then send again."
     },
     "block_list": {
-      "title": "Endereço do servidor em uma lista de bloqueio",
-      "next": "Peça à lista citada na resposta para remover o endereço e reenvie."
+      "title": "Server address on a block list",
+      "next": "Ask the list named in the answer to remove the address, then send again."
     },
     "greylisting": {
-      "title": "O destino pede para voltar depois",
-      "next": "Nada a fazer: a próxima tentativa costuma funcionar."
+      "title": "Receiver asks to come back later",
+      "next": "Nothing to do: the next attempt normally goes through."
     },
     "unknown_address": {
-      "title": "O endereço não existe",
-      "next": "Confira o endereço com o remetente ou desista da mensagem."
+      "title": "Address does not exist",
+      "next": "Check the address with the sender, or give up on the message."
     },
     "mailbox_full": {
-      "title": "Caixa cheia",
-      "next": "Espere o destinatário liberar espaço ou desista da mensagem."
+      "title": "Mailbox full",
+      "next": "Wait until the recipient makes room, or give up on the message."
     },
     "certificate": {
-      "title": "Falha na conexão segura",
-      "next": "Leia a resposta: um certificado ou regra de criptografia não serve."
+      "title": "Secure connection failed",
+      "next": "Read the answer: a certificate or encryption rule of one side does not fit."
     },
     "rate_limit": {
-      "title": "O destino limita este servidor",
-      "next": "Envie menos e-mail por um tempo. O servidor de e-mail tenta de novo sozinho."
+      "title": "Receiver limits this server",
+      "next": "Send less mail for a while. The mail server tries again by itself."
     },
     "unknown": {
-      "title": "Outra resposta",
-      "next": "Leia a resposta do servidor de destino."
+      "title": "Other answer",
+      "next": "Read the answer of the receiving server."
     }
   },
   "drop": {
-    "title": "Desistir de mensagens",
-    "subtitle": "Isso não pode ser desfeito.",
-    "warning": "{{total}} mensagens são removidas da fila. Cada remetente recebe um aviso de falha.",
-    "skipped": "{{total}} não estão mais presas e ficam como estão.",
-    "done": "Desistiu de {{total}} mensagens. O servidor de e-mail avisa cada remetente."
+    "title": "Give up on messages",
+    "subtitle": "This cannot be undone.",
+    "warning": "{{total}} messages are removed from the queue. Each sender gets a failure notice.",
+    "skipped": "{{total}} are no longer stuck and stay as they are.",
+    "done": "Gave up on {{total}} messages. The mail server tells each sender."
   },
   "dns": {
-    "subtitle": "Compare os valores antigos e novos antes de aplicar.",
-    "apply": "Aplicar registros",
-    "applied": "{{total}} registros gravados. O DNS pode demorar a chegar aos destinos.",
-    "nothing": "Os registros da zona já estão certos.",
-    "old": "Antigo",
-    "new": "Novo",
-    "replace": "Substituir o valor antigo",
-    "undelegated": "Este domínio ainda não usa este provedor de DNS, então os registros não serão vistos.",
-    "sendDomain": "{{cause}}: reenviar o e-mail de {{domain}}",
+    "subtitle": "Compare the old and new values before you apply them.",
+    "apply": "Apply records",
+    "applied": "{{total}} records written. DNS can take a while to reach the receivers.",
+    "nothing": "The records in the zone are already right.",
+    "old": "Old",
+    "new": "New",
+    "replace": "Replace the old value",
+    "undelegated": "This domain does not use this DNS provider yet, so the records will not be seen.",
+    "sendDomain": "{{cause}}: send the mail of {{domain}} again",
     "action": {
-      "add": "Adicionar",
-      "unchanged": "Sem mudança",
-      "replace": "Substituir",
-      "refused": "Precisa do seu sim"
+      "add": "Add",
+      "unchanged": "Unchanged",
+      "replace": "Replace",
+      "refused": "Needs your yes"
     }
   },
   "status": {
     "pass": "OK",
-    "warn": "Verificar",
-    "fail": "Errado",
-    "unknown": "Não se sabe",
-    "skipped": "Ignorado"
+    "warn": "Check",
+    "fail": "Wrong",
+    "unknown": "Not known",
+    "skipped": "Skipped"
   },
   "check": {
-    "mx": "Registro MX",
-    "spf": "Registro SPF",
-    "dkim": "Registro DKIM",
-    "dmarc": "Registro DMARC",
-    "reverse_name": "Nome reverso",
-    "port25": "Porta 25",
-    "block_list": "Lista de bloqueio"
+    "mx": "MX record",
+    "spf": "SPF record",
+    "dkim": "DKIM record",
+    "dmarc": "DMARC record",
+    "reverse_name": "Reverse name",
+    "port25": "Port 25",
+    "block_list": "Block list"
   }
 }
