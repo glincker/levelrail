@@ -1,310 +1,310 @@
 {
-  "title": "Прокси",
-  "retry": "Повторить",
-  "cancel": "Отмена",
+  "title": "Proxy",
+  "retry": "Try again",
+  "cancel": "Cancel",
   "stats": {
-    "domains": "Домены",
-    "targets": "Назначения",
-    "problems": "Проблемы"
+    "domains": "Domains",
+    "targets": "Destinations",
+    "problems": "Problems"
   },
   "provider": {
-    "embedded": "Встроенный прокси",
+    "embedded": "Built-in proxy",
     "traefik": "Traefik",
     "nginx": "nginx",
     "caddy": "Caddy",
     "haproxy": "HAProxy"
   },
   "map": {
-    "label": "Карта трафика: интернет, {{proxy}}, назначений: {{count}}, с проблемами: {{problems}}",
-    "internet": "Интернет",
-    "ports": "Порты 80 и 443",
-    "problem": "Проблема",
-    "external": "Внешний сайт",
-    "domains": "Доменов: {{count}}",
-    "empty": "Назначений пока нет",
-    "more": "Ещё {{count}}",
-    "app": "Приложение"
+    "label": "Traffic map: internet to {{proxy}} to {{count}} destinations, {{problems}} with problems",
+    "internet": "Internet",
+    "ports": "Ports 80 and 443",
+    "problem": "Problem",
+    "external": "Outside site",
+    "domains": "Domains: {{count}}",
+    "empty": "No destinations yet",
+    "more": "+{{count}} more",
+    "app": "App"
   },
   "trace": {
-    "title": "Проследить запрос",
-    "method": "Метод",
+    "title": "Trace a request",
+    "method": "Method",
     "url": "URL",
-    "run": "Проследить",
-    "invalid": "Введите имя хоста или URL, например app.example.com/path.",
-    "noRoute": "Ни один маршрут не отвечает за {{host}}.",
-    "failed": "Сервер не смог объяснить этот запрос.",
-    "running": "Прослеживаем...",
+    "run": "Trace",
+    "invalid": "Enter a hostname or URL, such as app.example.com/path.",
+    "noRoute": "No route answers for {{host}}.",
+    "failed": "The server could not explain this request.",
+    "running": "Tracing...",
     "stage": {
-      "host": "Хост",
-      "shield": "Защита",
-      "redirects": "Перенаправления",
-      "geo": "Страны",
-      "headers": "Заголовки",
-      "cache": "Кэш",
-      "forwarders": "Пересылка"
+      "host": "Host",
+      "shield": "Shield",
+      "redirects": "Redirects",
+      "geo": "Countries",
+      "headers": "Headers",
+      "cache": "Cache",
+      "forwarders": "Forwarding"
     },
     "result": {
-      "target": "Попадает в",
-      "redirect": "Перенаправляет на",
-      "stopped": "Останавливается на прокси"
+      "target": "Lands on",
+      "redirect": "Redirects to",
+      "stopped": "Stops at the proxy"
     },
-    "try": "Примеры",
-    "request": "Запрос",
-    "matched": "Совпавший домен",
-    "copy": "Та же трассировка из CLI",
+    "try": "Try",
+    "request": "Request",
+    "matched": "Matched domain",
+    "copy": "Same trace from the CLI",
     "state": {
-      "pass": "Проходит",
-      "guard": "Может заблокировать",
-      "redirect": "Перенаправляет",
-      "block": "Останавливается здесь"
+      "pass": "Passes",
+      "guard": "Can block",
+      "redirect": "Redirects",
+      "block": "Stops here"
     },
-    "clear": "Очистить"
+    "clear": "Clear"
   },
   "actions": {
     "route": {
-      "title": "Добавить маршрут",
-      "text": "Направьте имя хоста на порт, адрес или приложение."
+      "title": "Add a route",
+      "text": "Send a hostname to a port, address or app."
     },
     "domain": {
-      "title": "Добавить домен",
-      "text": "Направьте имя хоста сюда с помощью подсказок DNS."
+      "title": "Add a domain",
+      "text": "Point a hostname here, with DNS help."
     },
     "certs": {
-      "title": "Сертификаты",
-      "text": "Смотрите сроки и загружайте свои."
+      "title": "Certificates",
+      "text": "See expiry dates and upload your own."
     }
   },
   "dialog": {
-    "route": "Направьте новое имя хоста на порт, адрес, URL или приложение.",
-    "added": "{{domain}} добавлен"
+    "route": "Point a new hostname at a port, address, URL or app.",
+    "added": "{{domain}} added"
   },
   "routes": {
-    "label": "Маршруты по доменам",
-    "domain": "Домен",
-    "target": "Цель",
-    "state": "Состояние",
-    "certificate": "Сертификат",
-    "emptyTitle": "Маршрутов пока нет",
-    "emptyText": "Добавьте домен, и он появится здесь с целью и состоянием.",
+    "label": "Routes by domain",
+    "domain": "Domain",
+    "target": "Target",
+    "state": "State",
+    "certificate": "Certificate",
+    "emptyTitle": "No routes yet",
+    "emptyText": "Add a domain and it shows up here with its target and state.",
     "type": {
-      "app": "Приложение",
-      "standalone": "Напрямую",
-      "dashboard": "Панель"
+      "app": "App",
+      "standalone": "Direct",
+      "dashboard": "Dashboard"
     },
     "health": {
-      "ok": "Доступен",
-      "problem": "Проблема",
-      "unknown": "Не проверен"
+      "ok": "Reachable",
+      "problem": "Problem",
+      "unknown": "Not checked"
     },
     "tls": {
-      "healthy": "Действителен",
-      "expiring_soon": "Скоро истечёт",
-      "expired": "Истёк",
-      "none": "Нет данных"
+      "healthy": "Valid",
+      "expiring_soon": "Expiring soon",
+      "expired": "Expired",
+      "none": "None reported"
     },
-    "add": "Добавить маршрут",
-    "expires": "Действует до {{date}}",
-    "search": "Поиск маршрутов",
-    "filter": "Фильтр маршрутов",
-    "all": "Все ({{count}})",
-    "onlyProblems": "Проблемы ({{count}})",
-    "noMatch": "Подходящих маршрутов нет.",
-    "actionsFor": "Действия для {{domain}}",
+    "add": "Add route",
+    "expires": "Expires {{date}}",
+    "search": "Search routes",
+    "filter": "Filter routes",
+    "all": "All ({{count}})",
+    "onlyProblems": "Problems ({{count}})",
+    "noMatch": "No route matches.",
+    "actionsFor": "Actions for {{domain}}",
     "menu": {
-      "open": "Открыть",
-      "test": "Проследить запрос",
-      "check": "Диагностика",
-      "edit": "Изменить",
-      "paths": "Правила путей",
-      "logs": "Показать запросы",
-      "retry": "Повторить выпуск сертификата",
-      "renew": "Обновить сертификат",
-      "cli": "Команды CLI",
-      "remove": "Удалить"
+      "open": "Open",
+      "test": "Trace a request",
+      "check": "Diagnose",
+      "edit": "Edit",
+      "paths": "Path rules",
+      "logs": "View requests",
+      "retry": "Retry certificate",
+      "renew": "Renew certificate",
+      "cli": "Copy CLI commands",
+      "remove": "Remove"
     }
   },
   "software": {
-    "title": "Прокси впереди",
-    "preview": "Показать изменения",
-    "verify": "Проверить маршруты",
-    "verified": "Отвечающие домены: {{live}}/{{count}}",
-    "verifyFailed": "Не удалось проверить маршруты",
-    "builtinText": "Levelrail снова займёт порты 80 и 443 и перестанет записывать эти настройки.",
+    "title": "Proxy in front",
+    "preview": "Show changes",
+    "verify": "Verify routes",
+    "verified": "Domains answering: {{live}}/{{count}}",
+    "verifyFailed": "Could not verify the routes",
+    "builtinText": "Levelrail takes ports 80 and 443 again and stops writing these settings.",
     "old": {
-      "provider": "Текущий прокси",
-      "directory": "Текущая папка маршрутов"
+      "provider": "Current proxy",
+      "directory": "Current route folder"
     },
-    "loadFailed": "Не удалось прочитать настройку прокси.",
-    "unavailable": "Этот сервер пока не поддерживает настройку прокси. Обновите Levelrail."
+    "loadFailed": "Could not read the proxy setup.",
+    "unavailable": "This server does not offer proxy setup yet. Update Levelrail to use it."
   },
   "problems": {
-    "title": "Требует внимания",
-    "none": "Все маршруты выглядят доступными.",
-    "unchecked": "Проблем не найдено. Ещё не проверено: {{total}}.",
-    "expired": "Срок сертификата истёк.",
-    "unreachable": "Прокси не может связаться с этим приложением.",
-    "expiring": "Сертификат скоро истекает",
-    "more": "И ещё {{count}}"
+    "title": "Needs attention",
+    "none": "Every route looks reachable.",
+    "unchecked": "No problems found. Not checked yet: {{total}}.",
+    "expired": "The certificate has expired.",
+    "unreachable": "The proxy cannot reach this app.",
+    "expiring": "Certificate expires soon",
+    "more": "And {{count}} more"
   },
   "hero": {
-    "nothing": "Пока ничего не маршрутизируется."
+    "nothing": "Nothing is routed yet."
   },
   "steps": {
-    "label": "Настройте первый маршрут",
+    "label": "Set up your first route",
     "domain": {
-      "title": "Добавьте имя хоста",
-      "text": "Выберите приложение, порт или сайт назначения."
+      "title": "Add a hostname",
+      "text": "Choose the app, port or site it should reach."
     },
     "dns": {
-      "title": "Направьте DNS сюда",
-      "text": "Создайте запись у вашего DNS-провайдера."
+      "title": "Point DNS here",
+      "text": "Create the record at your DNS provider."
     },
     "trace": {
-      "title": "Проследите запрос",
-      "text": "Проверьте, какие правила он проходит и куда попадает."
+      "title": "Trace a request",
+      "text": "Check which rules it passes and where it lands."
     }
   },
   "inFront": {
-    "active": "Активен",
+    "active": "Active",
     "does": {
-      "embedded": "Levelrail сам обслуживает трафик и сертификаты. Ничего устанавливать не нужно.",
-      "traefik": "Levelrail устанавливает Traefik и поддерживает маршруты в соответствии с доменами.",
-      "nginx": "Levelrail записывает конфигурацию сайтов nginx для ваших доменов. Сначала запустите nginx сами.",
-      "caddy": "Caddy запускаете вы. Levelrail даёт конфигурацию и проверяет, что она работает.",
-      "haproxy": "HAProxy запускаете вы. Levelrail даёт конфигурацию и проверяет, что она работает."
+      "embedded": "Levelrail serves traffic and certificates itself. Nothing to install.",
+      "traefik": "Levelrail installs Traefik and keeps its routes in step with your domains.",
+      "nginx": "Levelrail writes nginx site config for your domains. Start nginx yourself first.",
+      "caddy": "You run Caddy. Levelrail gives you the config and checks that it works.",
+      "haproxy": "You run HAProxy. Levelrail gives you the config and checks that it works."
     },
-    "setupTitle": "Настройка {{proxy}}",
-    "inUse": "Используется: {{proxy}}",
-    "switchBack": "Вернуться на встроенный Caddy",
-    "progress": "Ход выполнения",
+    "setupTitle": "Set up {{proxy}}",
+    "inUse": "In use: {{proxy}}",
+    "switchBack": "Switch back to built-in Caddy",
+    "progress": "Progress",
     "step": {
-      "preview": "Просмотр изменений",
-      "apply": "Применение",
-      "verify": "Проверка",
-      "detect": "Поиск"
+      "preview": "Preview changes",
+      "apply": "Apply",
+      "verify": "Verify",
+      "detect": "Detect"
     },
-    "change": "Изменить"
+    "change": "Change"
   },
   "cli": {
-    "title": "Команды CLI для {{domain}}"
+    "title": "CLI commands for {{domain}}"
   },
   "renew": {
-    "title": "Обновить сертификат {{domain}}",
-    "text": "Levelrail запросит новый сертификат в центре сертификации.",
-    "started": "Обновление запрошено. Состояние изменится после выпуска."
+    "title": "Renew the certificate for {{domain}}",
+    "text": "Levelrail will request a new certificate from the certificate authority.",
+    "started": "Renewal requested. The certificate state updates when it is issued."
   },
-  "close": "Закрыть",
+  "close": "Close",
   "retryCert": {
-    "title": "Повторить выпуск сертификата {{domain}}",
-    "text": "Levelrail проверит домен через прокси и снова запросит сертификат.",
-    "done": "Повтор отправлен. Результат смотрите в состоянии прокси."
+    "title": "Retry the certificate for {{domain}}",
+    "text": "Levelrail checks this domain through the proxy and asks for the certificate again.",
+    "done": "Retry sent. Check the proxy status for the result."
   },
   "remove": {
-    "title": "Удалить {{domain}}",
-    "appText": "Имя хоста будет отключено от {{app}}. Приложение продолжит работать.",
-    "standaloneText": "Маршрут к {{target}} будет удалён. Сама цель не изменится.",
-    "type": "Тип",
-    "changed": "Маршрут изменился после открытия окна. Закройте и проверьте снова.",
-    "done": "{{domain}} удалён."
+    "title": "Remove {{domain}}",
+    "appText": "This detaches the hostname from {{app}}. The app keeps running.",
+    "standaloneText": "This deletes the route to {{target}}. The target itself is not touched.",
+    "type": "Type",
+    "changed": "This route changed since you opened this. Close and check it again.",
+    "done": "{{domain}} was removed."
   },
   "edit": {
-    "current": "Текущая цель: {{target}}. Сохранение заменит её.",
-    "title": "Изменить {{domain}}",
-    "onDomainPage": "Этот маршрут принадлежит {{app}}. Измените его на странице домена.",
-    "open": "Открыть страницу домена"
+    "current": "Current target: {{target}}. Saving replaces it.",
+    "title": "Edit {{domain}}",
+    "onDomainPage": "This route belongs to {{app}}. Edit it on its domain page.",
+    "open": "Open domain page"
   },
   "add": {
-    "title": "Новый маршрут",
-    "subtitle": "Направьте имя хоста на приложение, порт сервера или внешний URL.",
+    "title": "Add a route",
+    "subtitle": "Send a hostname to an app, a port on a server or an outside URL.",
     "step": {
-      "address": "Адрес",
-      "destination": "Назначение",
-      "check": "Проверка и сохранение"
+      "address": "Address",
+      "destination": "Destination",
+      "check": "Check and save"
     },
-    "domain": "Имя хоста",
-    "dns": "У DNS-провайдера добавьте запись A (или AAAA) на этот сервер. Проверка ниже читает текущий ответ DNS.",
-    "back": "Назад",
-    "next": "Далее",
-    "save": "Сохранить маршрут",
-    "saved": "{{domain}} сохранён.",
-    "openDomain": "Открыть страницу домена",
-    "checking": "Проверка назначения...",
-    "checkFailed": "Проверка не выполнилась. Вернитесь и попробуйте снова.",
-    "checked": "Принято: {{domain}} ведёт на {{url}}",
-    "https": "HTTPS включён: Levelrail запросит сертификат, когда DNS будет указывать сюда.",
-    "noTest": "Проверяется, что назначение разрешено и корректно. Запрос не отправляется.",
-    "confirm": "Всё равно сохранить:"
+    "domain": "Hostname",
+    "dns": "At your DNS provider, add an A record (or AAAA) for this hostname that points at this server. The check below reads the live DNS answer.",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save route",
+    "saved": "{{domain}} is saved.",
+    "openDomain": "Open domain page",
+    "checking": "Checking the destination...",
+    "checkFailed": "The check could not run. Go back and try again.",
+    "checked": "Accepted: {{domain}} goes to {{url}}",
+    "https": "HTTPS is on: Levelrail requests the certificate once DNS points here.",
+    "noTest": "This checks that the destination is allowed and well formed. It does not send a request to it.",
+    "confirm": "Save anyway:"
   },
   "logs": {
-    "appsOnly": "Записываются только маршруты приложений. Трафик прямых маршрутов и панели здесь не отображается.",
-    "title": "Последние запросы",
-    "allDomains": "Все имена хостов",
-    "refresh": "Обновить",
-    "failed": "Не удалось прочитать запросы.",
-    "empty": "Запросов пока нет."
+    "appsOnly": "Only app routes are recorded. Traffic for direct and dashboard routes does not appear here.",
+    "title": "Recent requests",
+    "allDomains": "All hostnames",
+    "refresh": "Refresh",
+    "failed": "Could not read the requests.",
+    "empty": "No requests recorded yet."
   },
   "flow": {
-    "change": "Изменить",
-    "back": "Назад",
-    "again": "Проверить снова",
-    "pass": "Отвечает по HTTPS",
-    "fail": "Нет ответа",
-    "noDomain": "Сначала добавьте домен: {{proxy}} нужен хотя бы один для маршрутизации.",
+    "change": "Change",
+    "back": "Back",
+    "again": "Check again",
+    "pass": "Answering over HTTPS",
+    "fail": "No answer",
+    "noDomain": "Add a domain first: {{proxy}} needs at least one to route.",
     "errors": {
-      "required": "Заполните это поле.",
-      "absolute": "Укажите абсолютный путь, начинающийся с /.",
-      "dir": "В пути не должно быть пробелов и ..",
-      "host": "Укажите имя хоста или адрес без http://.",
-      "address": "Введите хост или хост:порт без http://."
+      "required": "Fill in this field.",
+      "absolute": "Enter an absolute path that starts with /.",
+      "dir": "No spaces or .. in the path.",
+      "host": "Enter a host name or address without http://.",
+      "address": "Enter a host or host:port without http://."
     },
     "manual": {
       "step": {
-        "where": "Где работает",
-        "config": "Конфигурация",
-        "verify": "Проверка"
+        "where": "Where it runs",
+        "config": "Config",
+        "verify": "Check"
       },
-      "show": "Показать конфигурацию",
-      "check": "Проверить сейчас",
-      "waiting": "Ожидание конфигурации",
-      "where": "Где работает {{proxy}}?",
+      "show": "Show config",
+      "check": "Check it now",
+      "waiting": "Waiting for the config",
+      "where": "Where does {{proxy}} run?",
       "place": {
-        "this": "На этом сервере",
-        "other": "На другом сервере",
-        "unsure": "Не знаю"
+        "this": "On this server",
+        "other": "On another server",
+        "unsure": "Not sure"
       },
-      "address": "Адрес этого сервера Levelrail",
-      "addressHint": "Так, как его видит другой сервер. Он заменит локальный адрес в конфигурации.",
-      "configLabel": "Конфигурация прокси",
-      "file": "Добавьте это в файл конфигурации {{proxy}}:",
-      "pathLabel": "Путь к файлу конфигурации",
-      "reload": "Затем перезагрузите:",
-      "reloadLabel": "Команда перезагрузки",
-      "usual": "Это обычные расположения. Levelrail не видит файлы вашего прокси.",
-      "empty": "Сервер не вернул конфигурацию для этих доменов.",
-      "limit": "Отправляет один запрос для одного из ваших доменов через {{proxy}} и проверяет, что он доходит до Levelrail. Конфигурация {{proxy}} не читается.",
+      "address": "Address of this Levelrail server",
+      "addressHint": "As the other server reaches it. It replaces the local address in the config.",
+      "configLabel": "Proxy config",
+      "file": "Add this to the {{proxy}} config file:",
+      "pathLabel": "Config file path",
+      "reload": "Then reload it:",
+      "reloadLabel": "Reload command",
+      "usual": "These are the usual locations. Levelrail cannot see your proxy's files.",
+      "empty": "The server returned no config for these domains.",
+      "limit": "This sends one request through {{proxy}} for one of your domains and checks that it reaches Levelrail. It does not read the config of {{proxy}}.",
       "trustProxy": {
-        "change": "Настройка «TLS завершает прокси перед сервером»: сейчас выключена, станет включённой. После этого сервер не запрашивает сертификаты. Это отключает автоматический HTTPS и перенаправление с HTTP на HTTPS для всех доменов на этом сервере.",
-        "button": "Отключить HTTPS для всех доменов и проверить снова"
+        "change": "Setting \"A proxy in front terminates TLS\": off now, on after this. This server then stops requesting certificates. This turns off automatic HTTPS and the HTTP to HTTPS redirect for every domain on this server.",
+        "button": "Turn off HTTPS for all domains and check again"
       },
       "noUpstream": {
-        "title": "Конфигурации пока нет",
-        "body": "Levelrail не может создать конфигурацию {{proxy}}, пока у {{proxy}} нет адреса для доступа к этому серверу. Сервер сообщил:"
+        "title": "No config yet",
+        "body": "Levelrail cannot write a {{proxy}} config until {{proxy}} has an address that reaches this server. The server reported:"
       },
-      "proxyAddress": "Адрес вашего {{proxy}}",
-      "proxyAddressHint": "Хост или хост:порт, по которому его видит этот сервер. Порт по умолчанию 443.",
-      "checkThrough": "Проверить через {{proxy}}",
-      "passed": "Проверка пройдена, сохранено как используемый",
-      "failed": "Пока не работает"
+      "proxyAddress": "Address of your {{proxy}}",
+      "proxyAddressHint": "Host or host:port, as this server reaches it. The port defaults to 443.",
+      "checkThrough": "Check through {{proxy}}",
+      "passed": "Passed and saved as in use",
+      "failed": "Not working yet"
     },
     "managed": {
-      "found": "{{proxy}} найден. Проверьте изменения до записи.",
-      "reviewFirst": "Перед применением откройте список изменений."
+      "found": "{{proxy}} was found. Review the changes before anything is written.",
+      "reviewFirst": "Show the changes before applying."
     },
     "builtin": {
-      "already": "Встроенный прокси уже используется. Ничего не изменится.",
-      "advanced": "Настройки встроенного прокси"
+      "already": "The built-in proxy is already in use. Nothing changes.",
+      "advanced": "Built-in proxy settings"
     },
-    "failFix": "Как исправить: направьте DNS этого домена на прокси, добавьте конфигурацию, перезагрузите прокси и проверьте снова.",
-    "failFixManaged": "Как исправить: направьте DNS этого домена на прокси и проверьте снова. Прокси сам читает файлы маршрутов."
+    "failFix": "To fix: point this domain's DNS at the proxy, add the config, reload the proxy, then check again.",
+    "failFixManaged": "To fix: point this domain's DNS at the proxy, then check again. The proxy reads the route files by itself."
   }
 }
