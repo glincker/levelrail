@@ -1,0 +1,43 @@
+{
+  "title": "Reliability",
+  "description": "Uptime, deploys, crash restarts, alerts and restore proofs for each app.",
+  "print": "Print",
+  "period": "{{from}} to {{to}} (UTC)",
+  "notMonitored": "Not on status page",
+  "atLeast": "At least {{count}}",
+  "oom": "{{count}} out of memory",
+  "empty": {
+    "title": "No apps to report on",
+    "description": "Deploy an app and its numbers show up here."
+  },
+  "tiles": {
+    "uptime": "Uptime",
+    "deploySuccess": "Deploy success",
+    "restarts": "Crash restarts",
+    "alerts": "Alerts",
+    "restores": "Restores proven"
+  },
+  "charts": {
+    "deploys": "Deploys per day",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "incidents": "Restarts and alerts per day",
+    "uptimeByApp": "Uptime by app",
+    "restoreProofs": "Restore proofs"
+  },
+  "state": {
+    "proven": "Proven",
+    "stale": "Out of date",
+    "never": "Never tested",
+    "failing": "Failing",
+    "none": "No data to restore"
+  },
+  "columns": {
+    "app": "App",
+    "deploys": "Deploys",
+    "restore": "Restore proof"
+  },
+  "days_one": "{{count}} day",
+  "days_few": "{{count}} days",
+  "days_other": "{{count}} days"
+}
