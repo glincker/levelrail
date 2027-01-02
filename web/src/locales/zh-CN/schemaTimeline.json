@@ -1,22 +1,22 @@
 {
-  "title": "结构变更",
-  "failed": "无法加载结构变更",
-  "none": "没有记录到变更。上次读取时间 {{when}}。",
-  "notRead": "尚未读取结构。",
-  "deploy": "{{app}} 部署之后",
+  "title": "Schema changes",
+  "failed": "Could not load schema changes",
+  "none": "No changes recorded. Last read {{when}}.",
+  "notRead": "The schema has not been read yet.",
+  "deploy": "after deploy of {{app}}",
   "kind": {
-    "added": "新增",
-    "removed": "删除",
-    "changed": "修改"
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed"
   },
   "object": {
-    "schema": "模式",
-    "table": "表",
-    "column": "列",
-    "index": "索引",
-    "constraint": "约束",
-    "view": "视图",
-    "sequence": "序列",
-    "enum": "枚举"
+    "schema": "schema",
+    "table": "table",
+    "column": "column",
+    "index": "index",
+    "constraint": "constraint",
+    "view": "view",
+    "sequence": "sequence",
+    "enum": "enum"
   }
 }
