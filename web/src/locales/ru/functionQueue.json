@@ -1,39 +1,39 @@
 {
-  "title": "Ожидающие вызовы",
-  "error": "Не удалось загрузить очередь: {{message}}",
-  "counts": "Ожидают: {{waiting}}, выполняются: {{running}}, отброшено за сутки: {{givenUp}}",
+  "title": "Waiting calls",
+  "error": "Could not load the queue: {{message}}",
+  "counts": "{{waiting}} waiting, {{running}} running, {{givenUp}} given up in the last day",
   "hold": {
-    "stopped": "{{name}} остановлена. Вызовы ждут и выполнятся после запуска.",
-    "spend_limit": "{{name}} приостановлена лимитом расходов. Вызовы ждут, пока лимит не позволит.",
-    "server_offline": "Сервер {{name}} не в сети. Вызовы ждут его возвращения.",
-    "deploying": "{{name}} развертывается. Вызовы ждут окончания.",
-    "timeouts": "{{name}} несколько раз подряд превысила время ожидания. Время от времени пробуется один вызов."
+    "stopped": "{{name}} is stopped. Its calls wait and run when it starts.",
+    "spend_limit": "{{name}} is paused by its spend limit. Its calls wait until the limit allows it.",
+    "server_offline": "The server of {{name}} is offline. Its calls wait until it is back.",
+    "deploying": "{{name}} is being deployed. Its calls wait until the deploy ends.",
+    "timeouts": "{{name}} timed out several times in a row. One call is tried from time to time."
   },
-  "heldNote": "Ожидающие вызовы не расходуют попытки. Хранится не более {{max}}.",
-  "oldest": "Самый старый вызов ждет с {{time}}",
-  "lastGivenUp": "Последний отброшенный: {{note}}",
-  "start": "Запустить функцию",
-  "send": "Отправить сейчас",
-  "retry": "Повторить отброшенные ({{n}})",
-  "skip": "Пропустить самый старый",
-  "drop": "Отбросить ожидающие",
+  "heldNote": "Waiting calls use no tries. Up to {{max}} are kept.",
+  "oldest": "Oldest call waiting since {{time}}",
+  "lastGivenUp": "Last given up: {{note}}",
+  "start": "Start function",
+  "send": "Send now",
+  "retry": "Retry given up ({{n}})",
+  "skip": "Skip oldest",
+  "drop": "Drop waiting",
   "confirm": {
-    "title": "Отбросить ожидающие вызовы ({{n}})?",
-    "body": "Они не будут отправлены в {{name}}. Они останутся среди неудачных, откуда их можно повторить."
+    "title": "Drop waiting calls ({{n}})?",
+    "body": "They are not sent to {{name}}. They stay in the dead letters, where you can retry them."
   },
   "done": {
-    "release": "Отправляется вызовов: {{n}}",
-    "retry": "Снова в очереди: {{n}}",
-    "skip": "Пропущено вызовов: {{n}}",
-    "drop": "Отброшено вызовов: {{n}}"
+    "release": "Sending calls: {{n}}",
+    "retry": "Calls queued again: {{n}}",
+    "skip": "Calls skipped: {{n}}",
+    "drop": "Calls dropped: {{n}}"
   },
   "confirmRetry": {
-    "title": "Отправить отброшенные вызовы снова ({{n}})?",
-    "body": "Они будут снова отправлены в {{name}}. Пропущенные или отброшенные человеком не включаются."
+    "title": "Send given up calls again ({{n}})?",
+    "body": "They are sent to {{name}} again. Calls a person skipped or dropped are left out."
   },
-  "left": "Отложено, очередь заполнена: {{n}}",
+  "left": "Calls left for later, the queue is full: {{n}}",
   "confirmSkip": {
-    "title": "Пропустить самый старый ожидающий вызов?",
-    "body": "Он не будет отправлен в {{name}}. Остальные вызовы продолжат ждать. Он останется в очереди недоставленных."
+    "title": "Skip the oldest waiting call?",
+    "body": "It is not sent to {{name}}. The other calls keep waiting. It stays in the dead letters."
   }
 }
