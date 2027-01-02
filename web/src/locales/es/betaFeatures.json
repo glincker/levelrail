@@ -1,97 +1,97 @@
 {
-  "title": "Funciones beta",
-  "description": "Todas las funciones que aún se están poniendo a prueba. Activa una aquí; si se conecta al arrancar, reinicia desde la misma tarjeta para aplicarla.",
+  "title": "Beta features",
+  "description": "Every feature that is still being proven. Switch one on here; if it is wired at startup, restart from the same card to apply it.",
   "groups": {
     "beta": "Beta",
     "experimental": "Experimental"
   },
   "banner": {
-    "title": "{{name}} es una función beta",
-    "body": "Actívala para continuar.",
-    "bodyRestart": "Actívala y luego reinicia para aplicarla.",
-    "ready": "{{name}} está activada.",
-    "takeMeThere": "Llévame allí",
-    "unknown": "Este servidor no conoce esa función."
+    "title": "{{name}} is a beta feature",
+    "body": "Turn it on to continue.",
+    "bodyRestart": "Turn it on, then restart to apply it.",
+    "ready": "{{name}} is on.",
+    "takeMeThere": "Take me there",
+    "unknown": "That feature is not known to this server."
   },
   "state": {
-    "on": "Activada",
-    "off": "Desactivada",
-    "onByEnv": "Activada por el ajuste del servidor",
-    "onBySetting": "Activada desde Ajustes"
+    "on": "On",
+    "off": "Off",
+    "onByEnv": "On through the server setting",
+    "onBySetting": "On from Settings"
   },
   "toggle": {
-    "label": "Activar {{name}}",
-    "on": "{{name}} activada",
-    "off": "{{name}} desactivada",
-    "error": "No se pudo cambiar {{name}}: {{message}}",
-    "lockedByEnv": "Activada por el ajuste del servidor, así que no se puede desactivar aquí."
+    "label": "Turn on {{name}}",
+    "on": "{{name}} turned on",
+    "off": "{{name}} turned off",
+    "error": "Could not change {{name}}: {{message}}",
+    "lockedByEnv": "Turned on by the server setting, so it cannot be switched off here."
   },
   "env": {
-    "copy": "Copiar",
-    "copied": "Copiado",
-    "line": "Línea de ajuste",
+    "copy": "Copy",
+    "copied": "Copied",
+    "line": "Setting line",
     "systemd": "systemd",
     "docker": "Docker"
   },
-  "docs": "Leer la documentación",
-  "error": "No se pudieron cargar las funciones beta: {{message}}",
-  "readOnly": "Solo un administrador puede activar o desactivar las funciones beta.",
+  "docs": "Read the docs",
+  "error": "Could not load beta features: {{message}}",
+  "readOnly": "Only an administrator can switch beta features.",
   "restart": {
-    "needed": "Guardado. Reinicia para aplicar este cambio. Los despliegues y los streams de logs en curso se interrumpen y se reanudan después.",
-    "now": "Reiniciar ahora",
-    "unsupported": "Esta instalación no puede reiniciarse sola porque no se detectó ningún supervisor de procesos. Reinicia el plano de control y vuelve a comprobar.",
-    "recheck": "Volver a comprobar",
-    "manual": "Reinicia desde el servidor",
-    "askAdmin": "Guardado. Un administrador debe reiniciar el plano de control para aplicarlo."
+    "needed": "Saved. Restart to apply this change. Deploys and log streams in progress are interrupted and resume afterwards.",
+    "now": "Restart now",
+    "unsupported": "This install cannot restart itself because no process supervisor was detected. Restart the control plane, then re-check.",
+    "recheck": "Re-check",
+    "manual": "Restart from the server instead",
+    "askAdmin": "Saved. An administrator needs to restart the control plane to apply it."
   },
   "options": {
-    "open": "Usar la CLI o la configuración del servidor",
-    "title": "Activar {{name}} de otra forma",
-    "description": "El interruptor de la tarjeta hace lo mismo. Usa esto si prefieres la línea de comandos o gestionas el servidor con configuración.",
+    "open": "Use the CLI or server config instead",
+    "title": "Turn on {{name}} another way",
+    "description": "The switch on the card does the same thing. Use these if you prefer the command line or manage the server by config.",
     "cli": "CLI",
-    "cliLine": "Comando de la CLI",
-    "cliRestartLine": "Comando de la CLI con reinicio",
-    "server": "Configuración del servidor",
-    "reload": "Recargar systemd",
-    "restartUnit": "Reiniciar la unidad",
-    "recreate": "Recrear el contenedor",
-    "restartNote": "Esta función se conecta al arrancar el servidor, así que un reinicio la aplica."
+    "cliLine": "CLI command",
+    "cliRestartLine": "CLI command with restart",
+    "server": "Server config",
+    "reload": "Reload systemd",
+    "restartUnit": "Restart the unit",
+    "recreate": "Recreate the container",
+    "restartNote": "This feature is wired when the server starts, so a restart applies it."
   },
   "profile": {
-    "title": "Perfil del servidor",
-    "description": "Decide qué partes opcionales del servidor arrancan. Cambiar de perfil nunca elimina datos. La mayor parte se conecta al arrancar, así que un reinicio aplica el cambio.",
+    "title": "Server profile",
+    "description": "Decides which optional parts of the server start. Moving between profiles never deletes data. Most of it is wired at startup, so a restart applies a change.",
     "names": {
-      "minimal": "Mínimo",
-      "standard": "Estándar",
+      "minimal": "Minimal",
+      "standard": "Standard",
       "suite": "Suite"
     },
     "summary": {
-      "minimal": "Un servidor lo más ligero posible. No se ejecuta nada que no hayas pedido.",
-      "standard": "La instalación por defecto. Todo lo que necesita un equipo pequeño.",
-      "suite": "Estándar más la malla, los plugins y todas las funciones experimentales."
+      "minimal": "One server as light as it gets. Nothing runs that you did not ask for.",
+      "standard": "The default install. Everything a small team needs.",
+      "suite": "Standard plus the mesh, plugins and every experimental feature."
     },
     "facts": {
-      "meshOn": "Malla activada",
-      "meshOff": "Malla desactivada",
-      "pluginsOn": "Plugins activados",
-      "pluginsOff": "Plugins desactivados",
-      "experimentalOn": "Todas las funciones experimentales activadas",
-      "experimentalOff": "Funciones experimentales desactivadas",
-      "retention": "Métricas y logs conservados {{days}} días",
-      "loopbackAgent": "Listener del agente en loopback hasta que se registre un nodo",
-      "lazyLoops": "Los bucles de copia de seguridad arrancan cuando se programa una copia",
-      "recommendations": "Copia de seguridad y rotación de claves se muestran como recomendaciones, no como elementos de la puntuación",
-      "sbom": "SBOM de compilación activados"
+      "meshOn": "Mesh on",
+      "meshOff": "Mesh off",
+      "pluginsOn": "Plugins on",
+      "pluginsOff": "Plugins off",
+      "experimentalOn": "All experimental features on",
+      "experimentalOff": "Experimental features off",
+      "retention": "Metrics and logs kept for {{days}} days",
+      "loopbackAgent": "Agent listener on loopback until a node enrolls",
+      "lazyLoops": "Backup loops start when a backup is scheduled",
+      "recommendations": "Backup and key rotation shown as recommendations, not score items",
+      "sbom": "Build SBOMs on"
     },
-    "current": "Actual",
-    "use": "Usar este perfil",
-    "confirm": "Confirmar y aplicar",
-    "saved": "Perfil {{name}} guardado",
-    "error": "No se pudo cambiar el perfil: {{message}}",
-    "recommended": "Esta máquina tiene poca memoria. El perfil {{name}} es el más ligero.",
-    "pinned": "Definido por el servidor",
-    "pinnedHelp": "{{env}} está definida en el servidor, así que decide el perfil. Quítala allí para elegir desde esta página.",
-    "neverDeletes": "Bajar de perfil detiene bucles y oculta rutas, pero nunca elimina filas. Se rechazan los cambios que dejarían huérfanos nodos registrados o plugins activados.",
-    "readOnly": "Solo un administrador puede cambiar el perfil del servidor."
+    "current": "Current",
+    "use": "Use this profile",
+    "confirm": "Confirm and apply",
+    "saved": "{{name}} profile saved",
+    "error": "Could not change the profile: {{message}}",
+    "recommended": "This machine has little memory. The {{name}} profile is the lightest fit.",
+    "pinned": "Set by the server",
+    "pinnedHelp": "{{env}} is set on the server, so it decides the profile. Remove it there to choose from this page.",
+    "neverDeletes": "Moving down stops loops and hides routes but never deletes rows. Moves that would orphan enrolled nodes or enabled plugins are refused.",
+    "readOnly": "Only an administrator can change the server profile."
   }
 }
