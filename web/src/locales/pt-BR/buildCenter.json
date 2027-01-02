@@ -1,191 +1,190 @@
 {
   "title": "Builds",
-  "subtitle": "A fila e o histórico de builds de todos os apps: o que está esperando, o que está rodando, quanto tempo os builds levam, quanto o cache ajuda e quão grandes são as imagens.",
-  "retry": "Tentar novamente",
+  "subtitle": "The build queue and history across every app: what is waiting, what is running, how long builds take, how much the cache helps and how big the images are.",
+  "retry": "Try again",
   "queueCancel": {
-    "action": "Cancelar",
-    "label": "Cancelar o build de {{app}}",
-    "title": "Cancelar o build de {{app}}?",
-    "description": "Este deploy será interrompido. A versão em execução continua no ar.",
-    "confirm": "Cancelar build",
-    "pending": "Cancelando",
-    "keep": "Continuar o build",
-    "done": "Build de {{app}} cancelado."
+    "action": "Cancel",
+    "label": "Cancel the build of {{app}}",
+    "title": "Cancel the build of {{app}}?",
+    "description": "This deploy stops. The version already running stays up.",
+    "confirm": "Cancel build",
+    "pending": "Canceling",
+    "keep": "Keep building",
+    "done": "Canceled the build of {{app}}."
   },
   "registryContents": {
-    "title": "Imagens neste registro",
-    "empty": "Nenhuma imagem enviada ainda.",
-    "noTags": "Sem tags.",
-    "copy": "Copiar a referência de {{tag}}",
-    "copied": "{{ref}} copiado",
-    "copyFailed": "Não foi possível copiar a referência.",
-    "deploy": "Implantar",
-    "deployLabel": "Implantar {{tag}}",
-    "filter": "Filtrar imagens",
-    "noMatch": "Nenhuma imagem corresponde."
+    "title": "Images in this registry",
+    "empty": "No images pushed yet.",
+    "noTags": "No tags.",
+    "copy": "Copy the reference for {{tag}}",
+    "copied": "Copied {{ref}}",
+    "copyFailed": "Could not copy the reference.",
+    "deploy": "Deploy",
+    "deployLabel": "Deploy {{tag}}",
+    "filter": "Filter images",
+    "noMatch": "No image matches."
   },
   "why": {
-    "action": "Por que falhou",
-    "copy": "Copiar erro",
-    "copied": "Erro copiado"
+    "action": "Why it failed",
+    "copy": "Copy error",
+    "copied": "Error copied"
   },
   "error": {
-    "title": "Não foi possível carregar os builds"
+    "title": "Could not load builds"
   },
   "node": {
     "label": "Node",
-    "local": "Este servidor"
+    "local": "This server"
   },
   "tiles": {
-    "queued": "Na fila",
-    "running": "Em execução",
-    "finished": "Concluídos",
-    "failed": "Com falha"
+    "queued": "Queued",
+    "running": "Running",
+    "finished": "Finished",
+    "failed": "Failed"
   },
   "limits": {
-    "perNode": "Até {{count}} builds rodam ao mesmo tempo em cada node, o restante espera na fila.",
-    "node": "{{node}}: {{running}} em execução, {{waiting}} esperando"
+    "perNode": "Up to {{count}} builds run at once on each node, the rest wait in the queue.",
+    "node": "{{node}}: {{running}} running, {{waiting}} waiting"
   },
   "platforms": {
-    "target": "Os builds visam {{platform}}, a plataforma do node de build.",
-    "singleOnly": "Builds multiplataforma ainda não são suportados."
+    "target": "Builds target {{platform}}, the platform of the build node.",
+    "singleOnly": "Multi-platform builds are not supported yet."
   },
   "columns": {
     "build": "Build",
     "status": "Status",
-    "duration": "Tempo",
+    "duration": "Time",
     "cache": "Cache",
-    "image": "Imagem",
-    "node": "Node e plataforma",
-    "actions": "Ações"
+    "image": "Image",
+    "node": "Node and platform",
+    "actions": "Actions"
   },
   "status": {
-    "queued": "Na fila",
-    "queuedAt": "Na fila, #{{position}}",
-    "held": "Retido",
-    "running": "Em execução",
-    "succeeded": "Bem-sucedido",
-    "failed": "Falhou",
-    "canceled": "Cancelado",
-    "superseded": "Substituído",
-    "stuck": "Pode estar travado"
+    "queued": "Queued",
+    "queuedAt": "Queued, #{{position}}",
+    "held": "Held",
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "superseded": "Superseded",
+    "stuck": "May be stuck"
   },
   "actions": {
     "logs": "Logs",
-    "cancel": "Cancelar",
-    "cancelStuck": "Cancelar build travado",
-    "cancelDone": "Build cancelado",
-    "cancelFailed": "Não foi possível cancelar o build",
-    "retry": "Tentar novamente",
-    "retryDone": "Build reiniciado a partir da branch conectada",
-    "retryFailed": "Não foi possível tentar o build novamente",
-    "freeCache": "Liberar cache de build"
+    "cancel": "Cancel",
+    "cancelStuck": "Cancel stuck build",
+    "cancelDone": "Build canceled",
+    "cancelFailed": "Could not cancel the build",
+    "retry": "Retry",
+    "retryDone": "Build restarted from the connected branch",
+    "retryFailed": "Could not retry the build",
+    "freeCache": "Free build cache"
   },
   "empty": {
-    "title": "Nenhum build ainda",
-    "description": "Os builds aparecem aqui quando um app faz deploy a partir de uma origem Git."
+    "title": "No builds yet",
+    "description": "Builds appear here when an app deploys from a git source."
   },
   "cacheFull": {
-    "title": "Um build ficou sem espaço em disco",
-    "description": "O cache de build ocioso pode ser removido com segurança. Builds em execução mantêm o cache deles."
+    "title": "A build ran out of disk space",
+    "description": "Idle build cache can be removed safely. Builds that are running keep their cache."
   },
   "cache": {
-    "title": "Cache de build",
-    "prune": "Liberar cache ocioso",
-    "total": "Tamanho do cache",
-    "inUse": "Em uso",
-    "reclaimable": "Pode ser liberado",
-    "records": "Registros",
-    "largest": "Maiores entradas do cache",
-    "errorTitle": "Não foi possível carregar o cache de build",
-    "unsupportedTitle": "Cache de build indisponível",
-    "unsupported": "Este node ainda não informa o cache de build."
+    "title": "Build cache",
+    "prune": "Free idle cache",
+    "total": "Cache size",
+    "inUse": "In use",
+    "reclaimable": "Can be freed",
+    "records": "Records",
+    "largest": "Largest cache entries",
+    "errorTitle": "Could not load the build cache",
+    "unsupportedTitle": "Build cache not available",
+    "unsupported": "This node does not report its build cache yet."
   },
   "prune": {
-    "title": "Liberar cache de build ocioso",
-    "loading": "Verificando o que pode ser liberado.",
-    "description": "{{count}} registros de cache estão ociosos há {{hours}} horas ou mais. Removê-los libera {{size}}.",
-    "consequences": "O próximo build de cada app pode demorar mais enquanto o cache dele é reconstruído.",
-    "confirm": "Liberar {{size}}",
-    "pending": "Liberando cache",
-    "done": "{{count}} registros de cache removidos, {{size}} liberados"
+    "title": "Free idle build cache",
+    "loading": "Checking what can be freed.",
+    "description": "{{count}} cache records have been idle for {{hours}} hours or more. Removing them frees {{size}}.",
+    "consequences": "The next build of each app may take longer while its cache is rebuilt.",
+    "confirm": "Free {{size}}",
+    "pending": "Freeing cache",
+    "done": "Removed {{count}} cache records, freed {{size}}"
   },
   "banner": {
-    "description": "Os builds transformam seu código-fonte em uma imagem executável. A fila, o histórico e o cache de todos os apps ficam aqui depois do primeiro deploy.",
+    "description": "Builds turn your source into a runnable image. Queue, history and cache for every app land here after the first deploy.",
     "diagram": {
-      "source": "código",
+      "source": "source",
       "build": "build",
-      "image": "imagem",
+      "image": "image",
       "cache": "cache"
     }
   },
   "quota": {
-    "title": "Cota de cache",
-    "errorTitle": "Não foi possível carregar a cota de cache",
-    "appQuota": "Cota por app",
-    "maxRecords": "Registros por recuperação",
-    "gib_one": "{{count}} GiB",
-    "gib_many": "{{count}} GiB",
-    "gib_other": "{{count}} GiB",
-    "off": "Desativada",
-    "restartNote": "A cota por app se aplica após o próximo build de cada app, pelo painel, pela CLI ou por um push. Altere em Configurações, em build.cache_app_quota_gb.",
-    "empty": "Nenhum cache foi recuperado ainda.",
+    "title": "Cache quota",
+    "errorTitle": "Could not load the cache quota",
+    "appQuota": "Per app quota",
+    "maxRecords": "Records per reclaim",
+    "off": "Off",
+    "restartNote": "The per app quota applies after the next build of each app, from the dashboard, the CLI or a push. Change it in Settings under build.cache_app_quota_gb.",
+    "empty": "No cache has been reclaimed yet.",
     "col": {
       "app": "App",
-      "trigger": "Gatilho",
-      "when": "Quando",
-      "freed": "Liberado",
-      "note": "Observação"
+      "trigger": "Trigger",
+      "when": "When",
+      "freed": "Freed",
+      "note": "Note"
     },
     "trigger": {
-      "auto": "Após um build",
+      "auto": "After a build",
       "manual": "Manual"
     },
     "note": {
-      "running": "Ignorado, um build estava em execução",
-      "bounded": "Limite de registros atingido, o restante segue no próximo build",
-      "partial": "Interrompido cedo, o que foi liberado é mantido"
-    }
+      "running": "Skipped, a build was running",
+      "bounded": "Record limit reached, the rest follows next build",
+      "partial": "Stopped early, what was freed is kept"
+    },
+    "gib_one": "{{count}} GiB",
+    "gib_other": "{{count}} GiB"
   },
   "farm": {
-    "title": "Farm de builds, últimas {{hours}} horas",
-    "builds": "{{count}} builds, {{perHour}} por hora",
-    "waitP50": "Espera na fila p50",
-    "waitP95": "Espera na fila p95",
-    "cache": "Taxa de acerto do cache",
-    "cacheUnknown": "Sem dados",
-    "peak": "Pico de slots em uso",
-    "slotsOf": "{{peak}} de {{total}} por nó",
-    "chart": "Slots em uso por hora, {{peak}} no pico",
+    "title": "Build farm, last {{hours}} hours",
+    "builds": "{{count}} builds, {{perHour}} per hour",
+    "waitP50": "Queue wait p50",
+    "waitP95": "Queue wait p95",
+    "cache": "Cache hit rate",
+    "cacheUnknown": "No data",
+    "peak": "Peak slots in use",
+    "slotsOf": "{{peak}} of {{total}} per node",
+    "chart": "Slots in use per hour, {{peak}} at the peak",
     "seconds": "{{value}} s",
-    "sizeHint": "Pico perto do limite de slots ou espera p95 longa indica que o farm precisa de outro nó ou mais slots."
+    "sizeHint": "Peak close to the slot limit or a long p95 wait means the farm needs another node or more slots."
   },
   "search": {
-    "label": "Buscar builds",
-    "placeholder": "App, branch, commit ou nó",
-    "chip": "Busca: {{value}}",
-    "none": "Nenhum build corresponde a esses filtros."
+    "label": "Search builds",
+    "placeholder": "App, branch, commit or node",
+    "chip": "Search: {{value}}",
+    "none": "No builds match these filters."
   },
   "commit": {
-    "copy": "Copiar commit {{sha}}",
-    "copied": "Commit copiado"
+    "copy": "Copy commit {{sha}}",
+    "copied": "Commit copied"
   },
   "logDiff": {
-    "action": "Comparar com o último build bem-sucedido",
-    "loading": "Comparando logs",
-    "identical": "Mesma saída do build {{id}}.",
-    "summary": "Comparado com o build {{id}}: {{added}} linhas novas, {{missing}} ausentes.",
-    "stage": "Primeira etapa diferente: {{stage}}",
-    "firstLine": "Primeira linha nova (linha {{line}})",
-    "packages": "Versões de pacotes alteradas",
-    "errors": "Novos erros",
-    "warnings": "Novos avisos"
+    "action": "Compare with last good build",
+    "loading": "Comparing logs",
+    "identical": "Same output as build {{id}}.",
+    "summary": "Compared with build {{id}}: {{added}} new lines, {{missing}} missing.",
+    "stage": "First stage that differs: {{stage}}",
+    "firstLine": "First new line (line {{line}})",
+    "packages": "Changed package versions",
+    "errors": "New errors",
+    "warnings": "New warnings"
   },
   "vulnFix": {
-    "action": "Corrigir dependências vulneráveis",
-    "loading": "Verificando o repositório",
-    "open": "Abrir pull request",
-    "opened": "Pull request #{{number}} aberto",
-    "major": "Mudança de versão principal, pode quebrar o comportamento."
+    "action": "Fix vulnerable dependencies",
+    "loading": "Checking the repository",
+    "open": "Open pull request",
+    "opened": "Pull request #{{number}} opened",
+    "major": "Major version change, it can break behaviour."
   }
 }
