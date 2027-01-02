@@ -1,29 +1,29 @@
 {
-  "trigger": "エクスポート",
-  "title": "プロジェクトをエクスポート",
-  "description": "このプロジェクトを持ち出せます。Dockerだけで動くプレーンなファイルが得られます。",
-  "includes": "docker-compose.yml、プレースホルダー入りの.env.example、ボリュームの一覧、READMEが含まれます。",
-  "gaps": "引き継がれないもの: 固定したホストポート、フック、ラベル、プローブ、レジストリのログイン情報、一部のリソース制限。このプロジェクトに該当する内容はREADMEに記載されます。",
+  "trigger": "Export",
+  "title": "Export project",
+  "description": "Take this project with you. You get plain files that run with Docker alone.",
+  "includes": "You get a docker-compose.yml, an .env.example with placeholders, a volumes list and a README.",
+  "gaps": "Not carried over: the pinned host port, hooks, labels, probes, registry logins, and some resource limits. The README lists what applies to this project.",
   "secrets": {
-    "title": "シークレットの値を含める",
-    "description": "実際のシークレットを含む.envファイルを追加します。既定ではオフです。",
-    "warning": "アーカイブには有効なシークレットが平文で含まれます。非公開の場所に保管し、使い終えたら削除してください。この操作は監査ログに記録されます。"
+    "title": "Include secret values",
+    "description": "Adds a .env file with real secrets. Off by default.",
+    "warning": "The archive will hold live secrets in plain text. Store it somewhere private and delete it when done. This action is recorded in the audit log."
   },
-  "download": "ダウンロード",
-  "downloading": "準備中...",
-  "done": "エクスポートをダウンロードしました。",
-  "cancel": "閉じる",
-  "stepUp": "{{app}}のシークレットの値をエクスポートするには、再確認が必要です。",
+  "download": "Download",
+  "downloading": "Preparing...",
+  "done": "Export downloaded.",
+  "cancel": "Close",
+  "stepUp": "Exporting secret values of {{app}} needs a fresh confirmation.",
   "archive": {
-    "hint": "別の Levelrail に移行しますか。移行先でインポートするプロジェクトアーカイブをダウンロードできます。シークレット値とボリュームデータは含まれません。",
-    "download": ".lrx をダウンロード"
+    "hint": "Moving to another Levelrail? Download a project archive to import there. It carries no secret values or volume data.",
+    "download": "Download .lrx"
   },
   "cli": {
-    "summary": "CLIを使う",
-    "hint": "同じファイルをフォルダーに書き出します。",
-    "show": "CLI コマンドを表示"
+    "summary": "Use the CLI",
+    "hint": "Writes the same files to a folder.",
+    "show": "Show CLI command"
   },
   "errors": {
-    "stepUpExhausted": "確認ではエクスポートのロックを解除できませんでした。もう一度お試しください。"
+    "stepUpExhausted": "Confirmation did not unlock the export. Try again."
   }
 }
