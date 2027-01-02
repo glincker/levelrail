@@ -1,149 +1,149 @@
 {
-  "title": "ハブ",
-  "description": "実行中のもの、待機中のものとその理由、最近の変更を表示します。",
+  "title": "Hub",
+  "description": "What is running, what is waiting and why, and what changed recently.",
   "filters": {
-    "label": "ハブを絞り込む",
-    "app": "アプリ",
-    "allApps": "すべてのアプリ",
-    "status": "状態",
-    "allStatuses": "すべて",
-    "kind": "種類",
-    "allKinds": "すべて",
-    "clear": "絞り込みを解除",
-    "statusGroup": "ステータスで絞り込み"
+    "label": "Filter the hub",
+    "app": "App",
+    "allApps": "All apps",
+    "status": "Status",
+    "allStatuses": "Any",
+    "kind": "Kind",
+    "allKinds": "All",
+    "clear": "Clear filters",
+    "statusGroup": "Filter by status"
   },
   "status": {
-    "running": "実行中",
-    "succeeded": "準備完了",
-    "failed": "失敗",
-    "cancelled": "キャンセル済み",
-    "canceled": "キャンセル済み",
-    "ready": "準備完了",
-    "queued": "待機中",
-    "building": "ビルド中",
-    "held": "保留中",
-    "superseded": "置き換え済み",
-    "rolled_back": "ロールバック済み",
-    "pending": "保留",
-    "skipped": "スキップ"
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "canceled": "Cancelled",
+    "ready": "Ready",
+    "queued": "Queued",
+    "building": "Building",
+    "held": "Held",
+    "superseded": "Superseded",
+    "rolled_back": "Rolled back",
+    "pending": "Pending",
+    "skipped": "Skipped"
   },
   "kind": {
-    "deploy": "デプロイ",
-    "pipeline": "パイプライン"
+    "deploy": "Deploy",
+    "pipeline": "Pipeline"
   },
   "cache": {
-    "hit": "キャッシュヒット {{count}}",
-    "partial": "キャッシュ一部 {{count}}",
-    "miss": "キャッシュミス {{count}}",
-    "unknown": "キャッシュ不明 {{count}}"
+    "hit": "Cache hit {{count}}",
+    "partial": "Cache partial {{count}}",
+    "miss": "Cache miss {{count}}",
+    "unknown": "Cache unknown {{count}}"
   },
   "runs": {
-    "title": "最近の実行"
+    "title": "Recent runs"
   },
-  "openRun": "実行を開く",
-  "ranOn": "{{node}} で実行",
-  "stageProgress": "{{total}} 段階中 {{done}} 完了",
-  "noStages": "段階はまだありません",
+  "openRun": "Open run",
+  "ranOn": "Ran on {{node}}",
+  "stageProgress": "{{done}} of {{total}} stages done",
+  "noStages": "No stages yet",
   "nodes": {
-    "title": "ビルドノード",
-    "none": "ビルドノードはまだありません。",
-    "slots": "{{total}} スロット中 {{used}} 使用",
-    "waiting": "{{count}} 件待機中",
-    "elastic": "エラスティック",
-    "picked": "次の選択"
+    "title": "Build nodes",
+    "none": "No build nodes yet.",
+    "slots": "{{used}} of {{total}} slots",
+    "waiting": "{{count}} waiting",
+    "elastic": "Elastic",
+    "picked": "Next pick"
   },
-  "loadMore": "さらに読み込む",
-  "retry": "再試行",
+  "loadMore": "Load more",
+  "retry": "Retry",
   "error": {
-    "title": "ハブを読み込めませんでした"
+    "title": "Could not load the hub"
   },
   "empty": {
-    "title": "まだ何も実行されていません",
-    "description": "デプロイとパイプライン実行は開始されるとここに表示されます。",
-    "noMatch": "この条件に一致する実行はありません",
-    "noMatchHint": "別のステータスを選ぶか、絞り込みを解除してください。"
+    "title": "Nothing has run yet",
+    "description": "Deploys and pipeline runs show up here as they start.",
+    "noMatch": "No runs match these filters",
+    "noMatchHint": "Try another status or clear the filters."
   },
   "bucket": {
-    "running": "実行中",
-    "succeeded": "完了",
-    "failed": "失敗",
-    "cancelled": "キャンセル",
-    "other": "その他"
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "other": "Other"
   },
   "jobs": {
-    "toggle": "ジョブ ({{count}})",
-    "label": "{{app}} のジョブ"
+    "toggle": "Jobs ({{count}})",
+    "label": "Jobs of {{app}}"
   },
   "views": {
-    "label": "ハブの表示",
-    "queue": "キュー",
-    "recent": "実行",
-    "runners": "ランナー"
+    "label": "Hub view",
+    "queue": "Queue",
+    "recent": "Runs",
+    "runners": "Runners"
   },
   "queue": {
-    "title": "キュー",
-    "summary": "実行中 {{running}}、待機中 {{waiting}}、ビルドスロット {{total}} 中 {{used}} 使用中。",
-    "held": "ビルドキューは保留されています。",
-    "truncated": "未完了の作業の一部のみを表示しています。",
-    "empty": "実行中または待機中の作業はありません",
-    "emptyDescription": "ビルド、デプロイ、パイプラインジョブは完了するまでここに表示されます。",
-    "noMatch": "条件に一致する作業はありません",
-    "cancel": "キャンセル",
-    "until": "{{time}} まで",
+    "title": "Queue",
+    "summary": "{{running}} running, {{waiting}} waiting, {{used}} of {{total}} build slots in use.",
+    "held": "The build queue is held.",
+    "truncated": "Only part of the unfinished work is listed.",
+    "empty": "Nothing is running or waiting",
+    "emptyDescription": "Builds, deploys and pipeline jobs show up here while they are unfinished.",
+    "noMatch": "No work matches these filters",
+    "cancel": "Cancel",
+    "until": "until {{time}}",
     "type": {
-      "build": "ビルド",
-      "deploy": "デプロイ",
-      "pipeline_run": "パイプライン実行",
-      "pipeline_job": "パイプラインジョブ"
+      "build": "Build",
+      "deploy": "Deploy",
+      "pipeline_run": "Pipeline run",
+      "pipeline_job": "Pipeline job"
     },
     "state": {
-      "running": "実行中",
-      "waiting": "待機中"
+      "running": "Running",
+      "waiting": "Waiting"
     },
     "blocker": {
-      "node_offline": "オフラインのサーバーを待機中",
-      "slot": "ビルドスロット待ち",
-      "project_slot": "プロジェクトのビルドスロット待ち",
-      "memory_pressure": "メモリ逼迫のため保留",
-      "queue_paused": "ビルドキューが保留中",
-      "freeze": "凍結期間",
-      "approval": "承認待ち",
-      "runner": "ランナー待ち",
-      "app_busy": "このアプリの現在のデプロイ待ち",
-      "concurrency": "同じ同時実行グループの別の実行待ち",
-      "dependency": "先行ジョブ待ち",
-      "held": "保留中",
-      "starting": "開始中"
+      "node_offline": "Waiting for an offline server",
+      "slot": "Waiting for a build slot",
+      "project_slot": "Waiting for a project build slot",
+      "memory_pressure": "Held by memory pressure",
+      "queue_paused": "Build queue is held",
+      "freeze": "Freeze window",
+      "approval": "Waiting for approval",
+      "runner": "Waiting for a runner",
+      "app_busy": "Behind this app's current deploy",
+      "concurrency": "Behind another run in its concurrency group",
+      "dependency": "Waiting for earlier jobs",
+      "held": "Held",
+      "starting": "Starting"
     },
     "filters": {
-      "blocker": "待機理由",
-      "project": "プロジェクト",
-      "all": "すべて"
+      "blocker": "Blocker",
+      "project": "Project",
+      "all": "All"
     },
     "confirm": {
-      "title": "{{app}} の作業をキャンセルしますか?",
-      "deploy": "デプロイを停止します。すでにトラフィックを受けたデプロイはキャンセルできません。",
-      "pipeline": "実行またはジョブを、依存するジョブとともにキャンセルします。",
-      "confirm": "キャンセルする",
-      "keep": "実行を続ける"
+      "title": "Cancel work on {{app}}?",
+      "deploy": "The deploy stops. One that already took traffic cannot be canceled.",
+      "pipeline": "The run or job is canceled, along with jobs that depend on it.",
+      "confirm": "Cancel it",
+      "keep": "Keep running"
     }
   },
   "runners": {
     "status": {
-      "ready": "準備完了",
-      "busy": "使用中",
-      "offline": "オフライン",
-      "draining": "ドレイン中",
-      "pressure": "高負荷"
+      "ready": "Ready",
+      "busy": "Busy",
+      "offline": "Offline",
+      "draining": "Draining",
+      "pressure": "Under pressure"
     },
-    "jobs_other": "パイプラインジョブ {{count}} 件",
-    "pressure": "負荷: {{level}}",
-    "work": "{{name}} で実行中"
+    "pressure": "Pressure: {{level}}",
+    "work": "Running on {{name}}",
+    "jobs_other": "{{count}} pipeline jobs"
   },
   "actions": {
-    "logs": "ログ",
-    "retryStarted": "{{app}} の再試行を開始しました。",
-    "retryPending": "{{app}} の再試行は承認待ちです。",
-    "retryTooOld": "この実行は古すぎるため、ここでは再試行できません。アプリのデプロイ履歴を開いてください。"
+    "logs": "Logs",
+    "retryStarted": "Retry started for {{app}}.",
+    "retryPending": "Retry of {{app}} is waiting for approval.",
+    "retryTooOld": "This run is too old to retry here. Open the app's deploy history."
   }
 }
