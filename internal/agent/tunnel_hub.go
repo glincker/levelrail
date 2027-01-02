@@ -214,6 +214,10 @@ func (h *tunnelHub) reserve(node, service string) error {
 func (h *tunnelHub) release(node, service string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	h.releaseLocked(node, service)
+}
+
+func (h *tunnelHub) releaseLocked(node, service string) {
 	if h.perNode[node]--; h.perNode[node] <= 0 {
 		delete(h.perNode, node)
 	}
@@ -314,6 +318,11 @@ func (c *TunnelConn) touch() { c.lastNanos.Store(time.Now().UnixNano()) }
 func (c *TunnelConn) armTimers(idle time.Duration, lifetime time.Time) {
 	c.timerMu.Lock()
 	defer c.timerMu.Unlock()
+	select {
+	case <-c.done:
+		return
+	default:
+	}
 	var check func()
 	check = func() {
 		sinceLast := time.Since(time.Unix(0, c.lastNanos.Load()))
@@ -425,8 +434,8 @@ func (c *TunnelConn) closeWith(err error) {
 		c.timerMu.Unlock()
 		c.hub.mu.Lock()
 		delete(c.hub.conns, c)
+		c.hub.releaseLocked(c.node, c.service)
 		c.hub.mu.Unlock()
-		c.hub.release(c.node, c.service)
 		c.hub.logger.Debug("agent: tunnel closed", slog.String("node_id", c.node), slog.String("service", c.service), slog.String("cause", err.Error()))
 	})
 }
