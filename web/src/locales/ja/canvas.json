@@ -1,725 +1,724 @@
 {
   "viewSwitch": {
-    "label": "表示",
-    "dashboard": "ダッシュボード",
-    "canvas": "キャンバス"
+    "label": "View",
+    "dashboard": "Dashboard",
+    "canvas": "Canvas"
   },
-  "title": "{{name}}: キャンバス",
-  "description": "アプリとデータベースを追加し、つなぎ合わせます。すべての変更は下書きとなり、保存する前に計画として確認します。",
-  "beta": "ベータ",
-  "link": "キャンバス",
-  "loadError": "キャンバス用にこのプロジェクトを読み込めませんでした。接続を確認して再読み込みしてください。",
-  "asideLabel": "接続",
+  "title": "{{name}}: Canvas",
+  "description": "Add apps and databases and wire them together. Every change is a draft you review as a plan before anything is saved.",
+  "beta": "Beta",
+  "link": "Canvas",
+  "loadError": "Could not load this project for the canvas. Check your connection and reload.",
+  "asideLabel": "Connections",
   "iacOff": {
-    "title": "プラットフォームのコード化がオフです",
-    "description": "キャンバスは、プラットフォームのコード化APIを使って下書きを計画に変換します。確認や適用を行うには、その機能をオンにする必要があります。",
-    "action": "ベータ機能を開く"
+    "title": "Platform as code is switched off",
+    "description": "Canvas turns your draft into a plan with the platform-as-code API, so that feature has to be on before you can review or apply.",
+    "action": "Open beta features"
   },
   "empty": {
-    "title": "このプロジェクトにはまだ何もありません",
-    "description": "上のボタンでアプリかデータベースを追加するか、ここへドラッグしてください。適用するまで何も作成されません。"
+    "title": "Nothing in this project yet",
+    "description": "Add an app or a database with the buttons above, or drag one onto this area. Nothing is created until you apply."
   },
   "draft": {
-    "title": "下書き",
-    "count_other": "保留中の変更{{count}}件",
-    "remove": "下書きから削除: {{label}}",
-    "review": "変更を確認",
-    "discard": "下書きを破棄",
-    "restored": "保存されていない下書きを復元しました",
-    "details": "詳細",
-    "conflict": "この下書きは別の場所で変更されました。最新版を表示しています。",
-    "saveFailed": "保存されませんでした: {{reason}}。変更はこのデバイスに保持されています。",
-    "noteLabel": "デプロイのメモ",
-    "notePlaceholder": "このデプロイのメモ(任意)",
-    "becomes": "変更後",
+    "title": "Draft",
+    "remove": "Remove from draft: {{label}}",
+    "review": "Review changes",
+    "discard": "Discard draft",
+    "restored": "Restored your unsaved draft",
+    "details": "Details",
+    "conflict": "This draft changed elsewhere, showing the latest version.",
+    "saveFailed": "Not saved: {{reason}}. Your changes are kept on this device.",
+    "noteLabel": "Deploy note",
+    "notePlaceholder": "Note for this deploy (optional)",
+    "becomes": "becomes",
     "state": {
-      "absent": "なし",
-      "added": "追加",
-      "running": "稼働中",
-      "removed": "削除",
-      "connected": "接続済み",
-      "disconnected": "未接続",
-      "unlinked": "未リンク",
-      "linked": "リンク済み",
-      "unrouted": "ルートなし",
-      "routedElsewhere": "別のアプリへルーティング",
-      "routed": "ここへルーティング",
-      "restarted": "再起動済み",
-      "redeployed": "再デプロイ済み"
-    }
+      "absent": "Not there",
+      "added": "Added",
+      "running": "Running",
+      "removed": "Removed",
+      "connected": "Connected",
+      "disconnected": "Not connected",
+      "unlinked": "Not linked",
+      "linked": "Linked",
+      "unrouted": "No route",
+      "routedElsewhere": "Routed to another app",
+      "routed": "Routed here",
+      "restarted": "Restarted",
+      "redeployed": "Redeployed"
+    },
+    "count_other": "{{count}} pending changes"
   },
   "appForm": {
-    "title": "アプリを追加",
-    "description": "ビルド済みのイメージを実行する新しいアプリです。適用すると、このプロジェクトに加わります。",
-    "name": "名前",
-    "image": "イメージ",
-    "imageHint": "例: ghcr.io/acme/web:1.2.3",
-    "port": "ポート",
-    "submit": "下書きに追加"
+    "title": "Add an app",
+    "description": "A new app that runs a prebuilt image. It joins this project when you apply.",
+    "name": "Name",
+    "image": "Image",
+    "imageHint": "For example ghcr.io/acme/web:1.2.3",
+    "port": "Port",
+    "submit": "Add to draft"
   },
   "databaseForm": {
-    "title": "データベースを追加",
-    "description": "このプロジェクト内のマネージドデータベースです。適用すると作成されます。",
-    "name": "名前",
-    "engine": "エンジン",
-    "version": "バージョン(任意)",
-    "versionHint": "空欄にするとエンジンの既定値を使います。",
-    "submit": "下書きに追加"
+    "title": "Add a database",
+    "description": "A managed database in this project. It is created when you apply.",
+    "name": "Name",
+    "engine": "Engine",
+    "version": "Version (optional)",
+    "versionHint": "Leave blank to use the engine default.",
+    "submit": "Add to draft"
   },
   "connect": {
-    "title": "アプリをデータベースに接続",
-    "app": "アプリ",
-    "database": "データベース",
-    "envVar": "環境変数(任意)",
-    "envVarHint": "空欄にすると、サーバーが選びます。",
-    "submit": "接続を追加",
-    "choose": "選択",
-    "needBoth": "接続するには、キャンバス上にアプリとデータベースが1つ以上ずつ必要です。",
-    "exists": "この2つはすでに接続されています。"
+    "title": "Connect an app to a database",
+    "app": "App",
+    "database": "Database",
+    "envVar": "Environment variable (optional)",
+    "envVarHint": "Leave blank and the server picks one.",
+    "submit": "Add connection",
+    "choose": "Choose",
+    "needBoth": "You need at least one app and one database on the canvas to connect them.",
+    "exists": "These two are already connected."
   },
   "connections": {
-    "title": "接続",
-    "none": "データベースに接続されているアプリはまだありません。",
-    "remove": "{{app}}から{{database}}への接続を削除",
-    "more": "{{total}}件の接続のうち{{shown}}件を表示しています。"
+    "title": "Connections",
+    "none": "No app is connected to a database yet.",
+    "remove": "Remove connection from {{app}} to {{database}}",
+    "more": "Showing {{shown}} of {{total}} connections."
   },
   "limits": {
-    "title": "ここではまだ編集できません",
-    "body": "ボリューム、ドメイン、ロードバランサー、依存関係です。これらはアプリ自体から変更してください。"
+    "title": "Not editable here yet",
+    "body": "Volumes, domains, load balancers and dependencies. Change those from the app itself."
   },
   "errors": {
-    "required": "この項目は必須です。",
-    "format": "小文字、数字、ハイフンを使い、先頭と末尾は英字か数字にしてください。",
-    "taken": "この名前のものが、すでにキャンバス上にあります。",
-    "port": "1から65535のポートを入力してください。",
-    "envVar": "英字、数字、アンダースコアを使い、数字で始めないでください。"
+    "required": "This field is required.",
+    "format": "Use lowercase letters, numbers and hyphens, starting and ending with a letter or number.",
+    "taken": "Something with this name already exists on the canvas.",
+    "port": "Enter a port between 1 and 65535.",
+    "envVar": "Use letters, numbers and underscores, not starting with a number."
   },
   "ops": {
-    "addApp": "アプリ{{name}}({{image}})を追加",
-    "addDatabase": "{{engine}}データベース{{name}}を追加",
-    "connect": "{{app}}を{{database}}に接続",
-    "disconnect": "{{app}}と{{database}}の接続を解除",
-    "removeApp": "アプリ {{name}} を削除",
-    "removeDatabase": "データベース {{name}} を削除",
-    "addTemplate": "テンプレート {{template}} から {{name}} を追加",
-    "addServiceRef": "{{app}} を {{target}} に接続",
-    "routeDomain": "{{host}} を {{app}} にルーティング",
-    "restartApp": "アプリ {{name}} を再起動",
-    "redeployApp": "アプリ {{name}} を再デプロイ"
+    "addApp": "Add app {{name}} ({{image}})",
+    "addDatabase": "Add {{engine}} database {{name}}",
+    "connect": "Connect {{app}} to {{database}}",
+    "disconnect": "Disconnect {{app}} from {{database}}",
+    "removeApp": "Remove app {{name}}",
+    "removeDatabase": "Remove database {{name}}",
+    "addTemplate": "Add {{name}} from template {{template}}",
+    "addServiceRef": "Wire {{app}} to {{target}}",
+    "routeDomain": "Route {{host}} to {{app}}",
+    "restartApp": "Restart app {{name}}",
+    "redeployApp": "Redeploy app {{name}}"
   },
   "review": {
-    "title": "変更を確認",
-    "description": "適用すると行われる内容です。まだ何も変更されていません。",
-    "descriptionApplied": "この下書きを適用した結果です。",
-    "planning": "計画を作成中...",
+    "title": "Review changes",
+    "description": "This is what applying would do. Nothing has been changed yet.",
+    "descriptionApplied": "The result of applying this draft.",
+    "planning": "Building the plan...",
     "planError": {
-      "title": "計画を作成できませんでした",
-      "retry": "再試行",
-      "issuesNext": "戻って、上に示した項目を修正または削除し、もう一度確認してください。",
-      "generic": "サーバーに接続できることと、このプロジェクトへの書き込み権限があることを確認して、もう一度お試しください。"
+      "title": "The plan could not be built",
+      "retry": "Try again",
+      "issuesNext": "Go back, fix or remove the item named above, then review again.",
+      "generic": "Check that the server is reachable and that you can write to this project, then try again."
     },
-    "serverChanges": "サーバーからの計画",
+    "serverChanges": "Plan from the server",
     "steps": {
-      "title": "接続の変更",
-      "note": "上の計画を適用した後、この順番で実行されます。サーバーはこれらをプレビューしません。",
-      "connect": "{{app}}を{{database}}に{{envVar}}として接続",
-      "connectAuto": "{{app}}を{{database}}に接続",
-      "disconnect": "{{app}}と{{database}}({{envVar}})の接続を解除",
-      "unsupported": "{{app}}は、接続ではなくapp.yamlを通して{{database}}に到達しているため、キャンバスでは削除できません。代わりにapp.yamlを編集してください。",
-      "loading": "現在の接続を確認中...",
-      "template": "テンプレート {{templateId}} を {{name}} としてインストール",
-      "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定",
-      "domain": "{{host}} を {{app}} にルーティング",
-      "domainMove": "{{host}} を {{fromApp}} から {{app}} に移動",
-      "restart": "{{app}} を再起動します。再起動中は一時的に利用できません。",
-      "redeploy": "{{app}} を現在のイメージで再デプロイします。保護された環境では承認が必要な場合があります。",
-      "noAbility": "このアカウントにはこの操作の権限がありません。"
+      "title": "Connection changes",
+      "note": "These run after the plan above is applied, in this order. The server does not preview them.",
+      "connect": "Connect {{app}} to {{database}} as {{envVar}}",
+      "connectAuto": "Connect {{app}} to {{database}}",
+      "disconnect": "Disconnect {{app}} from {{database}} ({{envVar}})",
+      "unsupported": "{{app}} reaches {{database}} through its app.yaml, not a connection, so Canvas cannot remove it. Edit app.yaml instead.",
+      "loading": "Looking up current connections...",
+      "template": "Install template {{templateId}} as {{name}}",
+      "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}",
+      "domain": "Route {{host}} to {{app}}",
+      "domainMove": "Move {{host}} from {{fromApp}} to {{app}}",
+      "restart": "Restart {{app}}. It is briefly unavailable while it restarts.",
+      "redeploy": "Redeploy {{app}} with its current image. A protected environment may ask for approval.",
+      "noAbility": "Your account is not allowed to do this."
     },
-    "nothing": "適用するものはありません。",
-    "apply": "適用",
-    "applying": "適用中...",
-    "back": "編集に戻る",
+    "nothing": "Nothing to apply.",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "back": "Back to editing",
     "applied": {
-      "title": "適用しました",
-      "failed": "適用されなかった変更があります",
-      "failedNext": "失敗したステップ以降は実行されていません。下に示した原因を修正し、残りの変更をもう一度確認してください。",
-      "done": "完了"
+      "title": "Applied",
+      "failed": "Some changes did not apply",
+      "failedNext": "Nothing after the failed step ran. Fix the cause named below, then review the remaining changes again.",
+      "done": "Done"
     },
     "stepStatus": {
-      "applied": "適用済み",
-      "failed": "失敗: {{error}}",
-      "skipped": "スキップ",
-      "pending": "承認待ち"
+      "applied": "Applied",
+      "failed": "Failed: {{error}}",
+      "skipped": "Skipped",
+      "pending": "Waiting for approval"
     },
     "removals": {
-      "title": "削除",
-      "note": "他の変更の後に1件ずつ削除されます。アプリが先、データベースが後です。データボリュームは消去されず保持されます。",
-      "app": "アプリ {{name}} を削除",
-      "database": "データベース {{name}} を削除",
-      "impact": "ボリューム {{volumes}} 件、ドメイン {{domains}} 件",
-      "type": "確認のため {{name}} を入力",
-      "dataKept": "データは保持されます。削除した項目は「最近削除した項目」から復元できます。"
+      "title": "Removals",
+      "note": "These are deleted one by one after the other changes, apps before databases. Data volumes are kept, not erased.",
+      "app": "Remove app {{name}}",
+      "database": "Remove database {{name}}",
+      "impact": "Has {{volumes}} volume(s), {{domains}} domain(s)",
+      "type": "Type {{name}} to confirm",
+      "dataKept": "Data is kept: a removed item can be restored from Recently deleted."
     },
     "guard": {
-      "title": "適用を停止しました",
-      "body": "確認後にプランまたは削除リストが変わりました: {{items}}。このダイアログを閉じてもう一度確認してください。"
+      "title": "Apply stopped",
+      "body": "The plan or removal list changed since you reviewed it: {{items}}. Close this dialog and review again."
     }
   },
   "toast": {
-    "applied": "キャンバスの変更を適用しました。",
-    "failed": "適用されなかったキャンバスの変更があります。"
+    "applied": "Canvas changes applied.",
+    "failed": "Some Canvas changes did not apply."
   },
   "palette": {
-    "label": "下書きに追加",
-    "hint": "キャンバスにドラッグするかクリックします。アプリのプラスをデータベースにドラッグすると接続できます。",
+    "label": "Add to draft",
+    "hint": "Drag onto the canvas, or click. Drag the plus on an app to a database to connect them.",
     "item": {
-      "app": "アプリ",
+      "app": "App",
       "postgres": "Postgres",
       "redis": "Redis",
       "mysql": "MySQL"
     },
     "add": {
-      "app": "アプリを追加",
-      "postgres": "Postgres データベースを追加",
-      "redis": "Redis データベースを追加",
-      "mysql": "MySQL データベースを追加"
+      "app": "Add app",
+      "postgres": "Add Postgres database",
+      "redis": "Add Redis database",
+      "mysql": "Add MySQL database"
     },
-    "fromTemplate": "テンプレートから",
-    "projectsInGroup": "グループのプロジェクト"
+    "fromTemplate": "From template",
+    "projectsInGroup": "Projects in group"
   },
   "removed": {
-    "status": "削除予定",
-    "remove": "削除",
-    "undo": "削除を元に戻す",
-    "removeLabel": "{{name}} の削除を予約",
-    "undoLabel": "{{name}} の削除を取り消す"
+    "status": "Removing",
+    "remove": "Remove",
+    "undo": "Undo remove",
+    "removeLabel": "Queue removal of {{name}}",
+    "undoLabel": "Undo removal of {{name}}"
   },
   "focus": {
-    "selected": "{{kind}} {{name}} を選択中",
-    "openTab": "{{tab}} を開く",
-    "open": "開く"
+    "selected": "Selected {{kind}} {{name}}",
+    "openTab": "Open {{tab}}",
+    "open": "Open"
   },
   "pending": {
-    "label": "保留中のキャンバス下書き",
-    "open": "開く",
-    "apply": "適用",
-    "discardTitle": "この下書きを破棄しますか?",
-    "discardBody": "保留中の変更は削除されます。何も適用されていません。",
-    "discardFailed": "下書きを破棄できませんでした。もう一度お試しください。"
+    "label": "Pending canvas draft",
+    "open": "Open",
+    "apply": "Apply",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "The pending changes are removed for everyone using your account. Nothing has been applied.",
+    "discardFailed": "Could not discard the draft. Try again."
   },
   "templatePicker": {
-    "title": "テンプレートから追加",
-    "description": "カタログのテンプレートを選びます。アプリとして下書きに追加され、適用時にインストールされます。",
-    "search": "テンプレートを検索",
-    "loadError": "テンプレートカタログを読み込めませんでした。",
-    "list": "テンプレート",
-    "empty": "一致するテンプレートはありません。",
-    "name": "名前",
-    "submit": "下書きに追加"
+    "title": "Add from a template",
+    "description": "Pick a catalog template. It is added to the draft as an app and installs when you apply.",
+    "search": "Search templates",
+    "loadError": "Could not load the template catalog.",
+    "list": "Templates",
+    "empty": "No template matches.",
+    "name": "Name",
+    "submit": "Add to draft"
   },
   "shell": {
-    "switchToCanvas": "Canvasモードに切り替え",
-    "switchToClassic": "クラシックモードに切り替え",
+    "switchToCanvas": "Switch to Canvas mode",
+    "switchToClassic": "Switch to Classic mode",
     "dock": {
-      "label": "クイックナビゲーション",
-      "projects": "プロジェクト",
-      "servers": "サーバー",
-      "domains": "ドメイン",
-      "account": "アカウント",
-      "classic": "クラシックモード",
-      "dashboards": "ダッシュボード"
+      "label": "Quick navigation",
+      "projects": "Projects",
+      "servers": "Servers",
+      "domains": "Domains",
+      "account": "Account",
+      "classic": "Classic mode",
+      "dashboards": "Dashboards"
     },
     "top": {
-      "projects": "プロジェクト",
-      "home": "ホーム",
-      "search": "検索",
-      "switchProject": "プロジェクトを切り替え",
-      "tabs": "プロジェクトのセクション"
+      "projects": "Projects",
+      "home": "Home",
+      "search": "Search",
+      "switchProject": "Switch project",
+      "tabs": "Project sections"
     },
     "tabs": {
-      "architecture": "アーキテクチャ",
-      "observability": "オブザーバビリティ",
-      "logs": "ログ",
-      "settings": "設定"
+      "architecture": "Architecture",
+      "observability": "Observability",
+      "logs": "Logs",
+      "settings": "Settings"
     },
     "offer": {
-      "title": "Canvasモードを試す",
-      "body": "サイドバーの代わりに、プロジェクト一覧とライブマップを表示します。いつでもドックから戻せます。",
-      "try": "Canvasを試す",
-      "dismiss": "閉じる"
+      "title": "Try Canvas mode",
+      "body": "A project wall and a live map instead of the sidebar. Switch back any time from the dock.",
+      "try": "Try Canvas",
+      "dismiss": "Dismiss"
     },
     "panel": {
-      "app": "アプリ",
-      "noApps": "このプロジェクトにはまだアプリがありません",
-      "noAppsBody": "アーキテクチャタブでアプリを追加すると、ログとメトリクスがここに表示されます。",
-      "team": "チーム:",
-      "noTeam": "なし",
-      "appSettings": "アプリの設定"
+      "app": "App",
+      "noApps": "No apps in this project yet",
+      "noAppsBody": "Add an app from the Architecture tab and its logs and metrics show up here.",
+      "team": "Team:",
+      "noTeam": "None",
+      "appSettings": "App settings"
     },
     "hud": {
-      "menu": "キャンバスメニュー"
+      "menu": "Canvas menu"
     }
   },
   "wall": {
-    "title": "プロジェクト",
-    "search": "プロジェクト、アプリ、データベースを検索",
-    "sort": "プロジェクトを並べ替え",
+    "title": "Projects",
+    "search": "Search projects, apps, databases",
+    "sort": "Sort projects",
     "sorts": {
-      "name": "名前",
-      "newest": "新しい順",
-      "oldest": "古い順"
+      "name": "Name",
+      "newest": "Newest",
+      "oldest": "Oldest"
     },
-    "layoutGrid": "グリッド",
-    "layoutList": "リスト",
-    "mapLabel": "レベル別のプロジェクトマップ: エッジ、サービス、データ",
-    "mapError": "マップを表示できません",
-    "loading": "読み込み中",
-    "online": "{{total}} 件中 {{online}} 件オンライン",
+    "layoutGrid": "Grid",
+    "layoutList": "List",
+    "mapLabel": "Project map by level: edge, services, data",
+    "mapError": "Map unavailable",
+    "loading": "Loading",
+    "online": "{{online}} of {{total}} online",
     "empty": {
-      "title": "プロジェクトがありません",
-      "description": "最初のプロジェクトを作成すると、アプリとデータベースがここに表示されます。",
-      "templates": "テンプレートから始める"
+      "title": "No projects yet",
+      "description": "Create your first project to see its apps and databases on the wall.",
+      "templates": "Start from a template"
     },
     "noMatch": {
-      "title": "一致するプロジェクトがありません",
-      "description": "別の名前を試してください。",
-      "clear": "検索をクリア"
+      "title": "No project matches",
+      "description": "Try another name.",
+      "clear": "Clear search"
     },
-    "lastDeploy": "最終デプロイ {{when}}",
-    "noDeploys": "デプロイはまだありません",
+    "lastDeploy": "Last deploy {{when}}",
+    "noDeploys": "No deploys yet",
     "groups": {
-      "title": "{{name}} のグループ",
-      "description": "このプロジェクトのアプリとデータベースをまとめるフォルダです。グループを削除しても中身は残ります。",
-      "manage": "{{name}} のグループを管理",
-      "nameLabel": "グループ名",
-      "namePlaceholder": "新しいグループ名",
-      "create": "グループを追加",
-      "save": "保存",
-      "rename": "{{name}} の名前を変更",
-      "delete": "{{name}} を削除",
-      "deleteTitle": "グループ {{name}} を削除しますか?",
-      "deleteBody": "中のアプリとデータベースは残り、グループなしになります。",
-      "deleteConfirm": "グループを削除",
-      "assign": "{{name}} のグループ",
-      "ungrouped": "グループなし",
-      "filter": "グループで絞り込む",
-      "all": "すべてのグループ",
-      "listLabel": "グループ",
-      "resourcesLabel": "アプリとデータベース",
+      "title": "Groups in {{name}}",
+      "description": "Folders for apps and databases in this project. Deleting a group keeps what is inside it.",
+      "manage": "Manage groups for {{name}}",
+      "nameLabel": "Group name",
+      "namePlaceholder": "New group name",
+      "create": "Add group",
+      "save": "Save",
+      "rename": "Rename {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete group {{name}}?",
+      "deleteBody": "Apps and databases in it are kept and become ungrouped.",
+      "deleteConfirm": "Delete group",
+      "assign": "Group for {{name}}",
+      "ungrouped": "No group",
+      "filter": "Filter by group",
+      "all": "All groups",
+      "listLabel": "Groups",
+      "resourcesLabel": "Apps and databases",
       "empty": {
-        "title": "グループはまだありません",
-        "description": "上でグループを追加し、アプリとデータベースを振り分けます。"
+        "title": "No groups yet",
+        "description": "Add a group above, then file apps and databases into it."
       },
       "kind": {
-        "app": "アプリ",
-        "database": "データベース"
+        "app": "App",
+        "database": "Database"
       },
-      "count_other": "{{count}} 件",
-      "more_other": "ほか {{count}} 件"
+      "count_other": "{{count}} items",
+      "more_other": "+{{count}} more"
     }
   },
   "sheet": {
-    "label": "{{name}} の詳細",
-    "resize": "パネルのサイズを変更",
-    "pin": "パネルを固定",
-    "unpin": "パネルの固定を解除",
-    "pinFull": "固定できる数の上限に達しました",
-    "close": "パネルを閉じる",
-    "closeTab": "{{name}} のタブを閉じる",
-    "stack": "固定したパネル",
-    "tabsLabel": "リソースのタブ",
-    "openClassic": "クラシックページで開く",
+    "label": "{{name}} details",
+    "resize": "Resize sheet",
+    "pin": "Pin sheet",
+    "unpin": "Unpin sheet",
+    "pinFull": "Pin limit reached",
+    "close": "Close sheet",
+    "closeTab": "Close {{name}} tab",
+    "stack": "Pinned sheets",
+    "tabsLabel": "Resource tabs",
+    "openClassic": "Open in classic page",
     "tab": {
-      "overview": "概要",
-      "deployments": "デプロイ",
-      "variables": "変数",
-      "domains": "ドメイン",
-      "metrics": "メトリクス",
-      "console": "コンソール",
-      "settings": "設定",
-      "data": "データ",
-      "credentials": "認証情報",
-      "backups": "バックアップ",
-      "extensions": "拡張機能",
-      "apps": "アプリ"
+      "overview": "Overview",
+      "deployments": "Deployments",
+      "variables": "Variables",
+      "domains": "Domains",
+      "metrics": "Metrics",
+      "console": "Console",
+      "settings": "Settings",
+      "data": "Data",
+      "credentials": "Credentials",
+      "backups": "Backups",
+      "extensions": "Extensions",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
-        "data": "データエクスプローラーはまだシートにありません。クラシックページで開いてください。",
-        "credentials": "認証情報はまだシートにありません。クラシックページで開いてください。",
-        "backups": "バックアップはデータベース設定にあります。クラシックページで開いてください。",
-        "metrics": "データベースのメトリクスはまだシートにありません。クラシックページで開いてください。",
-        "settings": "データベース設定はまだシートにありません。クラシックページで開いてください。"
+        "data": "The data explorer is not in the sheet yet. Open it on the classic page.",
+        "credentials": "Credentials are not in the sheet yet. Open them on the classic page.",
+        "backups": "Backups live in the database settings. Open them on the classic page.",
+        "metrics": "Database metrics are not in the sheet yet. Open them on the classic page.",
+        "settings": "Database settings are not in the sheet yet. Open them on the classic page."
       }
     },
-    "allTabs": "すべてのタブ",
+    "allTabs": "All tabs",
     "server": {
-      "noApps": "このサーバーで動いているアプリはありません。",
-      "settingsHint": "サーバーの設定、ラベル、メンテナンスはサーバーのページにあります。",
-      "openSettings": "サーバー設定を開く",
-      "notFound": "このサーバーはノード一覧にありません。"
+      "noApps": "No apps run on this server.",
+      "settingsHint": "Server settings, labels and maintenance live on the server page.",
+      "openSettings": "Open server settings",
+      "notFound": "This server is not in the node list."
     }
   },
   "snapshot": {
-    "svg": "マップを SVG で保存",
-    "png": "マップを PNG で保存",
-    "failed": "マップを書き出せませんでした。"
+    "svg": "Save map as SVG",
+    "png": "Save map as PNG",
+    "failed": "Could not export the map."
   },
   "health": {
-    "title": "ヘルス(過去24時間)",
+    "title": "Health, last 24 hours",
     "bucket": "{{time}}: {{state}}",
-    "uptime": "稼働率 {{percent}}%",
-    "noData": "プローブデータはまだありません",
-    "summary_other": "過去24時間の稼働率は {{percent}} パーセント、インシデント {{count}} 件",
-    "summaryDown_other": "インシデント {{count}} 件、24時間で {{minutes}} 分停止",
-    "noIncidents": "過去24時間のインシデントはありません",
-    "summaryNone": "過去24時間のヘルスデータはありません",
+    "uptime": "{{percent}}% up",
+    "noData": "No probe data yet",
+    "noIncidents": "No incidents in 24 h",
+    "summaryNone": "No health data in the last 24 hours",
     "state": {
-      "up": "稼働中",
-      "degraded": "低下",
-      "down": "停止",
-      "deploying": "デプロイ中",
-      "unknown": "不明"
-    }
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "deploying": "Deploying",
+      "unknown": "Unknown"
+    },
+    "summary_other": "Up {{percent}} percent in the last 24 hours, {{count}} incidents",
+    "summaryDown_other": "{{count}} incidents, {{minutes}} min down in 24 h"
   },
   "compose": {
-    "open": "composeを貼り付け",
-    "title": "composeファイルを貼り付け",
-    "description": "まず地図上の各サービスを確認してください。作成ボタンを押すまで何も作成されません。",
-    "name": "スタック名",
-    "yaml": "Composeファイル",
+    "open": "Paste compose",
+    "title": "Paste a compose file",
+    "description": "See every service on the map first. Nothing is created until you press Create.",
+    "name": "Stack name",
+    "yaml": "Compose file",
     "placeholder": "services:\n  web:\n    image: nginx",
-    "file": "Composeファイルのアップロード",
-    "chooseFile": "ファイルを選択",
-    "dropHint": "または .yml / .yaml ファイルをこの枠にドロップ",
-    "fileType": ".yml と .yaml のファイルのみ受け付けます。",
-    "fileTooLarge": "そのファイルは {{kb}} KB を超えています。Compose ファイルだけを貼り付けてください。",
-    "noServices": "このファイルには作成するサービスがありません。",
-    "preview": "地図でプレビュー",
-    "previewing": "読み込み中...",
-    "cancel": "キャンセル",
-    "reviewLabel": "Compose の確認",
-    "reviewTitle_other": "composeファイルの {{count}} 件のサービス",
-    "notCreated": "まだ作成されていません",
-    "create": "作成",
-    "creating": "作成中...",
-    "build": "ソースからビルド",
-    "port": "ポート {{port}}",
-    "dependsOn": "{{list}} の後",
-    "created": "スタックを作成しました",
-    "nameTaken": "{{name}} という名前のスタックが既にあります。別の名前を選んでください。",
-    "newName": "新しいスタック名",
-    "fileFailed": "作成しましたが、一部のサービスをこのプロジェクトに整理できませんでした。"
+    "file": "Compose file upload",
+    "chooseFile": "Choose file",
+    "dropHint": "or drop a .yml or .yaml file on the box",
+    "fileType": "Only .yml and .yaml files are accepted.",
+    "fileTooLarge": "That file is over {{kb}} KB. Paste only the compose file.",
+    "noServices": "This file has no services to create.",
+    "preview": "Preview on map",
+    "previewing": "Reading...",
+    "cancel": "Cancel",
+    "reviewLabel": "Compose review",
+    "notCreated": "Not created yet",
+    "create": "Create",
+    "creating": "Creating...",
+    "build": "built from source",
+    "port": "port {{port}}",
+    "dependsOn": "after {{list}}",
+    "created": "Stack created",
+    "nameTaken": "A stack named {{name}} exists. Pick a new name.",
+    "newName": "New stack name",
+    "fileFailed": "Created, but some services could not be filed under this project.",
+    "reviewTitle_other": "{{count}} services from your compose file"
   },
   "template": {
-    "open": "テンプレートから",
-    "title": "テンプレートから始める",
-    "description": "まずマップ上でサービスを確認します。確認してデプロイを押すまで何もデプロイされません。",
-    "pick": "テンプレート",
-    "placeholder": "テンプレートを選択",
-    "noServices": "このテンプレートには配置するサービスがありません。",
-    "failed": "テンプレートを読み取れませんでした。",
-    "reviewLabel": "テンプレートの確認",
-    "reviewTitle_one": "{{name}}: {{count}} 件のサービス",
-    "reviewTitle_other": "{{name}}: {{count}} 件のサービス"
+    "open": "From a template",
+    "title": "Start from a template",
+    "description": "See its services on the map first. Nothing is deployed until you review and press Deploy.",
+    "pick": "Template",
+    "placeholder": "Choose a template",
+    "noServices": "This template has no services to place.",
+    "failed": "Could not read the template.",
+    "reviewLabel": "Template review",
+    "reviewTitle_other": "{{name}}: {{count}} services"
   },
   "zones": {
     "meshLines": {
-      "group": "プライベートネットワークの接続",
-      "label": "{{a}} から {{b}}: {{status}}",
+      "group": "Private network links",
+      "label": "{{a}} to {{b}}: {{status}}",
       "status": {
-        "ok": "接続中",
-        "degraded": "低下",
-        "down": "切断",
-        "unknown": "不明"
+        "ok": "connected",
+        "degraded": "degraded",
+        "down": "down",
+        "unknown": "unknown"
       }
     },
-    "viewLabel": "キャンバス表示",
-    "viewMap": "マップ",
-    "viewServers": "サーバー",
-    "thisServer": "このサーバー",
-    "controlPlane": "コントロールプレーン",
-    "gpus": "GPU: {{total}}",
+    "viewLabel": "Canvas view",
+    "viewMap": "Map",
+    "viewServers": "Servers",
+    "thisServer": "This server",
+    "controlPlane": "Control plane",
+    "gpus": "GPUs: {{total}}",
     "health": {
-      "healthy": "正常",
-      "attention": "要確認",
-      "cordoned": "隔離中",
-      "offline": "オフライン",
-      "pending": "保留中",
-      "unknown": "不明"
+      "healthy": "Healthy",
+      "attention": "Needs attention",
+      "cordoned": "Cordoned",
+      "offline": "Offline",
+      "pending": "Pending",
+      "unknown": "Unknown"
     },
     "reserved": {
-      "cpu": "予約済み CPU",
-      "memory": "予約済みメモリ"
+      "cpu": "CPU reserved",
+      "memory": "Memory reserved"
     },
-    "dropHere": "アプリまたはデータベースをここにドロップ",
-    "empty": "このプロジェクトのものはここで動いていません",
-    "moveNamed": "{{name}} を別のサーバーに移動",
-    "moveToServer": "サーバーに移動",
-    "otherProjects": "他のプロジェクト: {{total}}",
-    "links": "メッシュ接続",
+    "dropHere": "Drop an app or database here",
+    "empty": "Nothing from this project runs here",
+    "moveNamed": "Move {{name}} to another server",
+    "moveToServer": "Move to server",
+    "otherProjects": "From other projects: {{total}}",
+    "links": "Mesh links",
     "link": {
-      "ok": "{{name}}: 接続中",
-      "degraded": "{{name}}: 低下",
-      "down": "{{name}}: 切断",
-      "unknown": "{{name}}: 不明"
+      "ok": "{{name}}: connected",
+      "degraded": "{{name}}: degraded",
+      "down": "{{name}}: down",
+      "unknown": "{{name}}: unknown"
     },
-    "whatIf": "停止したらどうなる?",
-    "loading": "サーバーを読み込み中...",
-    "loadError": "サーバー表示を読み込めませんでした: {{reason}}",
+    "whatIf": "What if it dies?",
+    "loading": "Loading servers...",
+    "loadError": "Could not load the servers view: {{reason}}",
     "stats": {
-      "servers": "サーバー",
-      "clouds": "クラウド",
-      "regions": "リージョン",
-      "workloads": "ワークロード"
+      "servers": "Servers",
+      "clouds": "Clouds",
+      "regions": "Regions",
+      "workloads": "Workloads"
     },
     "risk": {
-      "replicas_one_zone": "{{name}} のレプリカ {{replicas}} 個がすべて 1 つのゾーンにあります。",
-      "replicas_one_provider": "{{name}} のレプリカ {{replicas}} 個がすべて 1 つのプロバイダーにあります。",
-      "noBackups": "{{name}} にバックアップがありません",
-      "backupFailing": "{{name}} のバックアップが失敗しています",
-      "workload": "{{name}} は対応が必要です",
-      "server": "{{name}} は正常ではありません",
-      "disk": "{{name}}: ディスク使用率 {{percent}}%",
-      "memory": "{{name}}: メモリ使用率 {{percent}}%",
-      "deployFailed": "{{name}} の直近のデプロイに失敗しました",
-      "volumeNoBackups": "{{name}} にバックアップがありません",
-      "volumeBackupFailing": "{{name}} のバックアップが失敗しています",
-      "domain": "ドメイン {{name}} の対応が必要です"
+      "replicas_one_zone": "All {{replicas}} replicas of {{name}} are in one zone.",
+      "replicas_one_provider": "All {{replicas}} replicas of {{name}} are with one provider.",
+      "noBackups": "{{name}} has no backups",
+      "backupFailing": "Backups of {{name}} are failing",
+      "workload": "{{name}} needs attention",
+      "server": "{{name}} is not healthy",
+      "disk": "{{name}}: disk {{percent}}% full",
+      "memory": "{{name}}: memory {{percent}}% used",
+      "deployFailed": "The last deploy of {{name}} failed",
+      "volumeNoBackups": "{{name}} has no backups",
+      "volumeBackupFailing": "Backups of {{name}} are failing",
+      "domain": "Domain {{name}} needs attention"
     },
-    "unlabeledCloud": "自己管理",
-    "singleServer": "すべて1台のサーバーで動作しています。2台目を追加すると、アプリやデータベースを移動できます。",
-    "addServer": "サーバーを追加",
+    "unlabeledCloud": "Self-managed",
+    "singleServer": "Everything runs on one server. A second server lets you move apps and databases.",
+    "addServer": "Add a server",
     "move": {
-      "from": "移動元: {{name}}。",
-      "checking": "移動できるか確認しています...",
-      "noCheck": "移動を確認できませんでした: {{reason}}",
-      "cannot": "そこには移動できません。",
-      "retryable": "自然に解消する場合があります。少ししてから再確認してください。",
-      "again": "再確認",
-      "offline": "データの移動中はオフラインになります。",
-      "online": "オンラインのままです。古いコピーを停止する前に新しいコピーを確認します。",
+      "from": "From {{name}}.",
+      "checking": "Checking whether this can move...",
+      "noCheck": "Could not check this move: {{reason}}",
+      "cannot": "This cannot be moved there.",
+      "retryable": "This may clear up by itself. Check again in a moment.",
+      "again": "Check again",
+      "offline": "It will be offline while its data moves.",
+      "online": "It stays online: the new copy is checked before the old one stops.",
       "data": {
-        "volume_copy": "保存データを新しいサーバーにコピーします。",
-        "logical_dump_restore": "データをエクスポートし、新しいサーバーの新しいコピーに読み込みます。"
+        "volume_copy": "Its stored data is copied to the new server.",
+        "logical_dump_restore": "Its data is exported, then loaded into a fresh copy on the new server."
       },
       "image_stream": {
-        "app": "このアプリはここでビルドされたため、新しいサーバーへ送ります。",
-        "database": "データベースソフトウェアを新しいサーバーへ送ります。"
+        "app": "The app was built here, so it is sent across to the new server.",
+        "database": "The database software is sent across to the new server."
       },
       "image_pull": {
-        "app": "新しいサーバーが先にアプリをダウンロードします。",
-        "database": "新しいサーバーが先にデータベースソフトウェアをダウンロードします。"
+        "app": "The new server downloads the app first.",
+        "database": "The new server downloads the database software first."
       },
-      "size": "コピーするデータ: 約{{size}}。",
-      "sizeUnknown": "データ量はまだ分かりません。"
+      "size": "Data to copy: about {{size}}.",
+      "sizeUnknown": "The amount of data is not known yet."
     },
     "failure": {
-      "title": "{{name}} が停止したら?",
-      "subtitle": "試行のみです。何も移動しません。",
-      "running": "シミュレーション中...",
-      "summary": "影響を受ける数: {{displaced}}。行き先がない数: {{unplaced}}。",
-      "stays": "移動できません: {{reason}}",
-      "movesTo": "{{name}} に移動します",
-      "close": "閉じる"
+      "title": "What if {{name}} dies?",
+      "subtitle": "A dry run. Nothing is moved.",
+      "running": "Simulating...",
+      "summary": "Displaced: {{displaced}}. With nowhere to go: {{unplaced}}.",
+      "stays": "Cannot move: {{reason}}",
+      "movesTo": "Would move to {{name}}",
+      "close": "Close"
     },
     "headline": {
-      "ok": "すべて正常です",
-      "attention": "リスクのある項目: {{total}}",
-      "risks": "対応が必要な項目"
+      "ok": "Everything is healthy",
+      "attention": "Things at risk: {{total}}",
+      "risks": "What needs attention"
     },
     "meter": {
       "cpu": "CPU",
-      "memory": "メモリ",
-      "disk": "ディスク",
-      "of": "{{total}} 中 {{used}}"
+      "memory": "Memory",
+      "disk": "Disk",
+      "of": "{{used}} of {{total}}"
     },
-    "serverCount": "サーバー: {{total}}",
-    "addHint": "アプリをより多くのクラウドとリージョンに分散できます。",
-    "stage": "サーバーキャンバス。ドラッグで移動します。",
+    "serverCount": "Servers: {{total}}",
+    "addHint": "Spread your apps across more clouds and regions.",
+    "stage": "Servers canvas. Drag to pan.",
     "zoom": {
-      "in": "拡大",
-      "out": "縮小",
-      "fit": "画面に合わせる"
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "fit": "Fit to screen"
     },
     "drag": {
-      "checking": "確認中...",
-      "accepts": "ここに移動できます",
-      "refuses": "ここには移動できません",
-      "unknown": "確認できません"
+      "checking": "Checking...",
+      "accepts": "Can move here",
+      "refuses": "Cannot move here",
+      "unknown": "Could not check"
     },
-    "openNamed": "{{name}}を開く",
-    "moveShort": "移動",
+    "openNamed": "Open {{name}}",
+    "moveShort": "Move",
     "action": {
-      "setUpBackups": "バックアップを設定",
-      "fixBackups": "バックアップを修正",
-      "freeSpace": "空き容量を増やす",
-      "open": "表示",
-      "seeDeploy": "デプロイを見る"
+      "setUpBackups": "Set up backups",
+      "fixBackups": "Fix backups",
+      "freeSpace": "Free up space",
+      "open": "View",
+      "seeDeploy": "View deploy"
     },
-    "viewOverview": "概要",
+    "viewOverview": "Overview",
     "follow": {
-      "cancel": "移動をキャンセル",
-      "cancelNamed": "{{name}} の移動をキャンセル",
-      "cancelling": "キャンセル中...",
-      "cancelNote": "新しいコピーが引き継ぎを始めるまでキャンセルできます。",
-      "cancelled": "移動をキャンセルしました",
-      "cancelledHint": "{{name}} は元のサーバーに残っています。",
-      "steps": "手順",
-      "history": "移動履歴",
-      "historyTitle": "移動履歴",
-      "historyHint": "サーバー間の最近の移動を新しい順に表示します。",
-      "historyLoading": "移動を読み込み中...",
-      "historyEmpty": "まだ何も移動していません。",
-      "route": "{{from}} から {{to}}",
-      "toastCancelled": "{{name}} の移動をキャンセルしました。",
+      "cancel": "Cancel move",
+      "cancelNamed": "Cancel the move of {{name}}",
+      "cancelling": "Cancelling...",
+      "cancelNote": "You can cancel until the new copy starts to take over.",
+      "cancelled": "Move cancelled",
+      "cancelledHint": "{{name}} stayed on its original server.",
+      "steps": "Steps",
+      "history": "Move history",
+      "historyTitle": "Move history",
+      "historyHint": "Recent moves between your servers, newest first.",
+      "historyLoading": "Loading moves...",
+      "historyEmpty": "Nothing has been moved yet.",
+      "route": "{{from}} to {{to}}",
+      "toastCancelled": "Move of {{name}} cancelled.",
       "toast": {
-        "rolled_back": "{{name}} の移動はロールバックされました。",
-        "failed": "{{name}} の移動に失敗しました。"
+        "rolled_back": "Move of {{name}} was rolled back.",
+        "failed": "Move of {{name}} failed."
       }
     },
-    "arrived": "追加されたばかり",
+    "arrived": "Just added",
     "area": {
-      "ask": "停止した場合は？ {{name}}",
-      "lost": "失われるサーバー: {{names}}",
-      "controlPlane": "コントロールプレーンがここで動作しています。停止中は自動で移動されません。",
-      "summary": "停止したまま: {{down}}。移動できる: {{moves}}。",
-      "nothing": "これらのサーバーでは何も実行されていません。",
-      "goesToo": "移動先は {{name}} のみですが、そこも失われます",
-      "approximate": "サーバーは個別にシミュレーションされるため、他のサーバーの空き容量が重複して数えられる場合があります。"
+      "ask": "What if it dies? {{name}}",
+      "lost": "Servers lost: {{names}}",
+      "controlPlane": "The control plane runs here. While it is down, nothing moves by itself.",
+      "summary": "Stays down: {{down}}. Would move: {{moves}}.",
+      "nothing": "Nothing runs on these servers.",
+      "goesToo": "Would only move to {{name}}, which is lost too",
+      "approximate": "Each server is simulated on its own, so free room on the others may be counted twice."
     },
     "trend": {
-      "cpu": "コンテナ CPU",
-      "memory": "コンテナメモリ",
-      "label": "{{name}} の推移、現在 {{value}}"
+      "cpu": "Container CPU",
+      "memory": "Container memory",
+      "label": "{{name}} trend, now {{value}}"
     },
-    "rtt": "コントロールプレーンからの往復時間: {{ms}} ms",
-    "drain": "ドレイン",
-    "saving": "保存中...",
+    "rtt": "Round trip from control plane: {{ms}} ms",
+    "drain": "Drain",
+    "saving": "Saving...",
     "pause": {
-      "trigger": "一時停止",
-      "title": "{{name}} への新規配置を停止しますか？",
-      "preview": "ここで稼働を続けるアプリとデータベース: {{total}}。何も移動せず、新規配置もされません。"
+      "trigger": "Pause",
+      "title": "Pause new placements on {{name}}?",
+      "preview": "Apps and databases here that keep running: {{total}}. Nothing is moved and nothing new is placed."
     },
     "resume": {
-      "trigger": "再開",
-      "title": "{{name}} への配置を再開しますか？",
-      "preview": "現在ここにあるアプリとデータベース: {{total}}。新規配置が再び可能になります。元に戻す移動はありません。"
+      "trigger": "Resume",
+      "title": "Resume placements on {{name}}?",
+      "preview": "Apps and databases here now: {{total}}. New ones can be placed again. Nothing is moved back."
     },
     "many": {
-      "select": "{{name}} をまとめて移動の対象にする",
-      "selected": "選択中: {{total}}",
-      "move": "まとめて移動",
-      "clear": "選択を解除",
-      "view": "まとめての移動を表示",
-      "title": "複数をまとめて移動",
-      "subtitle": "データベースを先に、1 件ずつ移動します。最初に拒否された時点で残りは中止します。",
-      "target": "移動先",
-      "already": "すでに移動先にあります",
-      "blocked": "移動しません: 前の項目が拒否されています。",
-      "queued": "順番待ち",
-      "moving": "移動中...",
-      "moved": "移動しました",
-      "stopped": "ここで停止しました: {{reason}}",
-      "cancelled": "キャンセルされたため、残りは開始していません。",
-      "notMoved": "未移動",
-      "start": "{{total}} 件を移動",
-      "keepOpen": "このウィンドウは閉じてもかまいません。サーバー表示を離れると、待機中の項目は開始されません。"
+      "select": "Select {{name}} to move together",
+      "selected": "Selected: {{total}}",
+      "move": "Move together",
+      "clear": "Clear selection",
+      "view": "See the group move",
+      "title": "Move several at once",
+      "subtitle": "Databases move first, one at a time. The first refusal stops the rest.",
+      "target": "Move to",
+      "already": "Already there",
+      "blocked": "Will not be moved: an earlier one is refused.",
+      "queued": "Waiting its turn",
+      "moving": "Moving...",
+      "moved": "Moved",
+      "stopped": "Stopped here: {{reason}}",
+      "cancelled": "Cancelled, so the rest were not started.",
+      "notMoved": "Not moved",
+      "start": "Move {{total}}",
+      "keepOpen": "You can close this window. Leaving the servers view stops the ones still waiting."
     }
   },
   "board": {
     "summary": {
-      "projects_other": "{{count}} 件のプロジェクト",
-      "today_other": "今日のデプロイ {{shown}} 件"
+      "projects_other": "{{count}} projects",
+      "today_other": "{{shown}} deploys today"
     },
-    "chart_other": "過去 {{days}} 日間のデプロイ {{count}} 件、失敗 {{failed}} 件",
-    "chartDay_other": "{{date}}: デプロイ {{count}} 件、失敗 {{failed}} 件",
-    "chartSummary_other": "{{days}} 日間のデプロイ {{count}} 件",
-    "openMap": "マップを開く",
-    "mapEmpty": "アプリはまだありません",
+    "openMap": "Open map",
+    "mapEmpty": "No apps yet",
     "view": {
-      "label": "表示をカスタマイズ",
-      "summary": "サマリー行",
-      "maps": "カードのマップ",
-      "unassigned": "プロジェクト未所属",
-      "newTile": "新規プロジェクトのタイル",
-      "activity": "最近のアクティビティ"
+      "label": "Customize view",
+      "summary": "Summary line",
+      "maps": "Card maps",
+      "unassigned": "Not in a project",
+      "newTile": "New project tile",
+      "activity": "Recent activity"
     },
     "unassigned": {
-      "title_other": "プロジェクト未所属のリソース {{count}} 件",
-      "more_other": "他 {{count}} 件"
+      "title_other": "{{count}} resources not in a project",
+      "more_other": "{{count}} more"
     },
     "tile": {
-      "text": "別のアプリとデータをまとめる",
-      "repo": "リポジトリからデプロイ",
-      "template": "テンプレートから始める"
+      "text": "Group another app and its data",
+      "repo": "Deploy from a repository",
+      "template": "Start from a template"
     },
     "recent": {
-      "title": "最近のアクティビティ"
+      "title": "Recent activity"
     },
     "status": {
-      "building": "ビルド中",
-      "queued": "待機中",
-      "ready": "公開中",
-      "failed": "失敗",
-      "canceled": "キャンセル",
-      "held": "保留中",
-      "awaiting_approval": "承認待ち",
-      "rolled_back": "ロールバック済み",
-      "superseded": "置き換え済み",
-      "refused": "拒否"
-    }
+      "building": "Building",
+      "queued": "Queued",
+      "ready": "Live",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "rolled_back": "Rolled back",
+      "superseded": "Superseded",
+      "refused": "Refused"
+    },
+    "chart_other": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
+    "chartDay_other": "{{date}}: {{count}} deploys, {{failed}} failed",
+    "chartSummary_other": "{{count}} deploys in {{days}} days"
   },
   "overview": {
     "headline": {
-      "empty": "まだ何もデプロイされていません",
-      "ok": "すべて正常です",
-      "attention": "対応が必要な項目: {{total}}",
-      "unknown": "一部のチェックを利用できません"
+      "empty": "Nothing is deployed yet",
+      "ok": "Everything looks healthy",
+      "attention": "Things that need attention: {{total}}",
+      "unknown": "Some checks are unavailable"
     },
-    "running": "稼働中: アプリとデータベース {{total}} 件のうち {{running}} 件",
-    "loading": "概要を読み込んでいます...",
-    "loadError": "一部の情報を読み込めませんでした: {{reason}}",
-    "present": "発表表示",
-    "exitPresent": "発表表示を終了",
-    "attention": "対応が必要",
-    "seeMap": "マップで見る",
-    "seeServers": "サーバーを見る",
+    "running": "Running: {{running}} of {{total}} apps and databases",
+    "loading": "Loading the overview...",
+    "loadError": "Some facts could not load: {{reason}}",
+    "present": "Present",
+    "exitPresent": "Exit presentation",
+    "attention": "Needs attention",
+    "seeMap": "See on map",
+    "seeServers": "See servers",
     "backups": {
-      "title": "バックアップ",
-      "open": "バックアップを開く",
-      "nothing": "バックアップ対象のデータはありません。",
-      "summary": "バックアップ済み: {{total}} 件中 {{covered}} 件",
-      "verified": "復元テスト済み",
-      "unverified": "復元テスト未実施",
-      "failing": "失敗",
-      "missing": "未バックアップ"
+      "title": "Backups",
+      "open": "Open backups",
+      "nothing": "Nothing here stores data to back up.",
+      "summary": "Backed up: {{covered}} of {{total}}",
+      "verified": "Restore tested",
+      "unverified": "Not yet restore tested",
+      "failing": "Failing",
+      "missing": "Not backed up"
     },
     "deploys": {
-      "title": "デプロイ",
-      "none": "直近 {{days}} 日間のデプロイはありません。",
-      "summary": "直近 {{days}} 日間のデプロイ {{total}} 件、失敗 {{failed}} 件。",
+      "title": "Deploys",
+      "none": "No deploys in the last {{days}} days.",
+      "summary": "{{total}} deploys in the last {{days}} days, {{failed}} failed.",
       "status": {
-        "building": "ビルド中",
-        "queued": "待機中",
-        "ready": "公開中",
-        "failed": "失敗",
-        "canceled": "キャンセル済み",
-        "held": "保留",
-        "awaiting_approval": "承認待ち",
-        "rolled_back": "ロールバック済み",
-        "superseded": "置き換え済み",
-        "refused": "拒否"
+        "building": "Building",
+        "queued": "Queued",
+        "ready": "Live",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "held": "Held",
+        "awaiting_approval": "Waiting for approval",
+        "rolled_back": "Rolled back",
+        "superseded": "Replaced",
+        "refused": "Refused"
       }
     },
     "places": {
-      "title": "稼働場所",
-      "counts": "サーバー: {{servers}}。ここのアプリとデータベース: {{workloads}}。",
-      "cpu": "予約済み CPU",
-      "memory": "メモリ",
-      "disk": "ディスク",
-      "hint": "割合は各場所で最も使用率の高いサーバーの値です。"
+      "title": "Where it runs",
+      "counts": "Servers: {{servers}}. Apps and databases here: {{workloads}}.",
+      "cpu": "CPU reserved",
+      "memory": "Memory",
+      "disk": "Disk",
+      "hint": "Percentages show the fullest server in each place."
     },
-    "retry": "再試行"
+    "retry": "Retry"
   }
 }
