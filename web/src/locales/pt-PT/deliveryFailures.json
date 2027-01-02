@@ -1,0 +1,7 @@
+{
+  "title": "Why deploys fail",
+  "total": "{{count}} failed deploys in this window.",
+  "truncated": "Only the newest failures are counted.",
+  "other": "Other",
+  "loadError": "Failure reasons could not be loaded."
+}
