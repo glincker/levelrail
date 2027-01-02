@@ -491,11 +491,11 @@
     "invalid": "signature invalid",
     "feed": "{{count}} advisories, {{signature}}",
     "none": "No running image matches a known advisory.",
-    "summary_one": "{{count}} running image matches a known advisory",
-    "summary_other": "{{count}} running images match a known advisory",
     "fixedIn": "Fixed in {{version}}",
     "reference": "Reference",
-    "loadError": "Could not load advisories."
+    "loadError": "Could not load advisories.",
+    "summary_one": "{{count}} running image matches a known advisory",
+    "summary_other": "{{count}} running images match a known advisory"
   },
   "imageScanning": {
     "page": {
