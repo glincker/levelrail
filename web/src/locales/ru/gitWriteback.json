@@ -1,106 +1,106 @@
 {
-  "title": "Запись в Git",
-  "description": "Измените файл в подключенном репозитории и зафиксируйте его в ветке, при необходимости с pull request.",
+  "title": "Git write-back",
+  "description": "Edit a file in a connected repository and commit it to a branch, with a pull request if you want one.",
   "repo": {
-    "label": "Репозиторий",
-    "change": "Изменить",
-    "pick": "Выберите репозиторий",
-    "host": "Git-хостинг"
+    "label": "Repository",
+    "change": "Change",
+    "pick": "Pick a repository",
+    "host": "Git host"
   },
   "tree": {
-    "title": "Файлы",
-    "root": "Корень репозитория",
-    "up": "Наверх на одну папку",
-    "empty": "Эта папка пуста.",
-    "loading": "Загрузка файлов",
-    "label": "Файлы репозитория",
-    "open": "Открыть {{name}}"
+    "title": "Files",
+    "root": "Repository root",
+    "up": "Up one folder",
+    "empty": "This folder is empty.",
+    "loading": "Loading files",
+    "label": "Repository files",
+    "open": "Open {{name}}"
   },
   "file": {
-    "none": "Выберите файл для редактирования.",
-    "notFound": "Этого файла больше нет в этой ветке.",
-    "loadFailed": "Не удалось загрузить файл.",
-    "loading": "Загрузка файла",
-    "contentLabel": "Содержимое файла",
-    "unchanged": "Изменений пока нет.",
-    "changed": "Изменён"
+    "none": "Pick a file to edit.",
+    "notFound": "That file is no longer on this branch.",
+    "loadFailed": "The file could not be loaded.",
+    "loading": "Loading file",
+    "contentLabel": "File content",
+    "unchanged": "No changes yet.",
+    "changed": "Edited"
   },
   "form": {
-    "message": "Сообщение коммита",
-    "branch": "Ветка",
-    "base": "Базовая ветка",
-    "basePlaceholder": "Ветка по умолчанию",
-    "baseHint": "Оставьте пустым, чтобы использовать ветку репозитория по умолчанию.",
-    "prTitle": "Заголовок pull request",
-    "author": "Коммиты от имени {{name}} <{{email}}>",
-    "limits": "До {{files}} файлов, до {{bytes}} байт каждый.",
-    "commitPr": "Зафиксировать и открыть PR",
-    "commitOnly": "Только зафиксировать",
-    "committing": "Фиксация"
+    "message": "Commit message",
+    "branch": "Branch",
+    "base": "Base branch",
+    "basePlaceholder": "Default branch",
+    "baseHint": "Leave empty to use the repository default.",
+    "prTitle": "Pull request title",
+    "author": "Commits as {{name}} <{{email}}>",
+    "limits": "Up to {{files}} files, {{bytes}} bytes each.",
+    "commitPr": "Commit and open PR",
+    "commitOnly": "Commit only",
+    "committing": "Committing"
   },
   "result": {
-    "title": "Зафиксировано в {{branch}}",
-    "commit": "Открыть коммит",
-    "pr": "Открыть pull request #{{number}}",
-    "another": "Изменить другой файл"
+    "title": "Committed to {{branch}}",
+    "commit": "View commit",
+    "pr": "Open pull request #{{number}}",
+    "another": "Edit another file"
   },
   "held": {
-    "title": "Ожидание одобрения",
-    "body": "Перед применением этого коммита его должен одобрить согласующий. Пока ничего не записано.",
-    "link": "Открыть одобрения"
+    "title": "Waiting for approval",
+    "body": "An approver has to sign off before this commit lands. Nothing was written yet.",
+    "link": "Open approvals"
   },
   "needsApp": {
-    "title": "GitHub App нужен доступ на запись",
-    "body": "Коммитам и pull request нужны права на запись в содержимое и pull request. Примите обновление прав на GitHub и попробуйте снова.",
-    "settings": "Открыть настройки GitHub App",
-    "docs": "Читать руководство",
-    "deployKey": "Вместо App также подойдёт deploy key с правом записи.",
-    "connectionTitle": "У подключённой учётной записи нет права на запись",
-    "connections": "Открыть Git-подключения",
+    "title": "The GitHub App needs write access",
+    "body": "Commits and pull requests need contents and pull request write permission. Accept the permission update on GitHub, then try again.",
+    "settings": "Open GitHub App settings",
+    "docs": "Read the guide",
+    "deployKey": "A deploy key with write access also works instead of the App.",
+    "connectionTitle": "The connected account cannot write",
+    "connections": "Open git connections",
     "scopes": {
-      "bitbucket": "Токену нужен доступ на запись в репозитории и pull request.",
-      "azureDevops": "Токену нужна область доступа Code (read and write)."
+      "bitbucket": "The token needs write access to repositories and pull requests.",
+      "azureDevops": "The token needs the Code (read and write) scope."
     }
   },
   "refused": {
-    "title": "Коммит отклонён",
-    "findings": "Найдены возможные учётные данные",
-    "findingLine": "{{path}}, строка {{line}} ({{rule}})",
-    "findingsNote": "Совпавшие значения никогда не показываются. Удалите секрет и попробуйте снова.",
+    "title": "Commit refused",
+    "findings": "Possible credentials found",
+    "findingLine": "{{path}} line {{line}} ({{rule}})",
+    "findingsNote": "Matched values are never shown. Remove the secret and try again.",
     "codes": {
-      "no_changes": "Файл не изменён.",
-      "too_many_files": "Слишком много файлов в одном коммите.",
-      "file_too_large": "Файл слишком большой.",
-      "bad_path": "Этот путь не разрешён.",
-      "duplicate_path": "Один и тот же путь указан дважды.",
-      "binary_content": "Двоичное содержимое здесь нельзя зафиксировать.",
-      "bad_branch": "Недопустимое имя ветки.",
-      "default_branch": "Коммиты в ветку по умолчанию не разрешены. Используйте новую ветку.",
-      "no_message": "Нужно сообщение коммита.",
-      "secret_found": "В файле найдены учётные данные."
+      "no_changes": "Nothing changed in the file.",
+      "too_many_files": "Too many files in one commit.",
+      "file_too_large": "The file is too large.",
+      "bad_path": "That path is not allowed.",
+      "duplicate_path": "The same path appears twice.",
+      "binary_content": "Binary content cannot be committed here.",
+      "bad_branch": "That branch name is not valid.",
+      "default_branch": "Commits to the default branch are not allowed. Use a new branch.",
+      "no_message": "A commit message is required.",
+      "secret_found": "A credential was found in the file."
     }
   },
   "error": {
-    "title": "Не удалось выполнить запрос"
+    "title": "Could not complete the request"
   },
   "export": {
-    "action": "Экспорт в git...",
-    "title": "Экспорт {{name}} в git",
-    "description": "Записывает приложение файлом в новую ветку от имени бота. Значения окружения остаются заполнителями.",
-    "repo": "Репозиторий (owner/name)",
-    "path": "Файл",
-    "driftOnly": "Только сравнить, ничего не записывать",
-    "openPr": "Открыть pull request",
-    "run": "Экспортировать",
-    "compare": "Сравнить",
+    "action": "Export to git...",
+    "title": "Export {{name}} to git",
+    "description": "Writes the app as a file on a new branch as the bot. Env values stay placeholders.",
+    "repo": "Repository (owner/name)",
+    "path": "File",
+    "driftOnly": "Compare only, write nothing",
+    "openPr": "Open a pull request",
+    "run": "Export",
+    "compare": "Compare",
     "state": {
-      "missing": "Файла ещё нет.",
-      "same": "Файл уже совпадает с запущенным приложением.",
-      "differs": "Файл отличается от запущенного приложения.",
-      "unreadable": "Не удалось прочитать существующий файл."
+      "missing": "The file does not exist yet.",
+      "same": "The file already matches the running app.",
+      "differs": "The file differs from the running app.",
+      "unreadable": "The existing file could not be read."
     },
-    "committed": "Коммит {{sha}} в {{branch}}.",
-    "nothing": "Коммитить нечего, файл уже совпадает.",
-    "held": "Ожидает одобрения."
+    "committed": "Committed {{sha}} to {{branch}}.",
+    "nothing": "Nothing to commit, the file already matches.",
+    "held": "Held for approval."
   }
 }
