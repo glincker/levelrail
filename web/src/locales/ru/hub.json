@@ -1,152 +1,152 @@
 {
-  "title": "Хаб",
-  "description": "Что выполняется, что ждет и почему, и что недавно изменилось.",
+  "title": "Hub",
+  "description": "What is running, what is waiting and why, and what changed recently.",
   "filters": {
-    "label": "Фильтры хаба",
-    "app": "Приложение",
-    "allApps": "Все приложения",
-    "status": "Статус",
-    "allStatuses": "Любой",
-    "kind": "Тип",
-    "allKinds": "Все",
-    "clear": "Сбросить фильтры",
-    "statusGroup": "Фильтр по статусу"
+    "label": "Filter the hub",
+    "app": "App",
+    "allApps": "All apps",
+    "status": "Status",
+    "allStatuses": "Any",
+    "kind": "Kind",
+    "allKinds": "All",
+    "clear": "Clear filters",
+    "statusGroup": "Filter by status"
   },
   "status": {
-    "running": "Выполняется",
-    "succeeded": "Готово",
-    "failed": "Сбой",
-    "cancelled": "Отменено",
-    "canceled": "Отменено",
-    "ready": "Готово",
-    "queued": "В очереди",
-    "building": "Сборка",
-    "held": "Удержано",
-    "superseded": "Заменено",
-    "rolled_back": "Откат выполнен",
-    "pending": "Ожидает",
-    "skipped": "Пропущено"
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "canceled": "Cancelled",
+    "ready": "Ready",
+    "queued": "Queued",
+    "building": "Building",
+    "held": "Held",
+    "superseded": "Superseded",
+    "rolled_back": "Rolled back",
+    "pending": "Pending",
+    "skipped": "Skipped"
   },
   "kind": {
-    "deploy": "Деплой",
-    "pipeline": "Пайплайн"
+    "deploy": "Deploy",
+    "pipeline": "Pipeline"
   },
   "cache": {
-    "hit": "Кэш попадание {{count}}",
-    "partial": "Кэш частично {{count}}",
-    "miss": "Кэш промах {{count}}",
-    "unknown": "Кэш неизвестно {{count}}"
+    "hit": "Cache hit {{count}}",
+    "partial": "Cache partial {{count}}",
+    "miss": "Cache miss {{count}}",
+    "unknown": "Cache unknown {{count}}"
   },
   "runs": {
-    "title": "Недавние запуски"
+    "title": "Recent runs"
   },
-  "openRun": "Открыть запуск",
-  "ranOn": "Выполнено на {{node}}",
-  "stageProgress": "Готово этапов: {{done}} из {{total}}",
-  "noStages": "Этапов пока нет",
+  "openRun": "Open run",
+  "ranOn": "Ran on {{node}}",
+  "stageProgress": "{{done}} of {{total}} stages done",
+  "noStages": "No stages yet",
   "nodes": {
-    "title": "Узлы сборки",
-    "none": "Узлов сборки пока нет.",
-    "slots": "Слотов занято: {{used}} из {{total}}",
-    "waiting": "Ожидает: {{count}}",
-    "elastic": "Эластичный",
-    "picked": "Следующий выбор"
+    "title": "Build nodes",
+    "none": "No build nodes yet.",
+    "slots": "{{used}} of {{total}} slots",
+    "waiting": "{{count}} waiting",
+    "elastic": "Elastic",
+    "picked": "Next pick"
   },
-  "loadMore": "Загрузить ещё",
-  "retry": "Повторить",
+  "loadMore": "Load more",
+  "retry": "Retry",
   "error": {
-    "title": "Не удалось загрузить хаб"
+    "title": "Could not load the hub"
   },
   "empty": {
-    "title": "Ничего ещё не запускалось",
-    "description": "Деплои и запуски пайплайнов появятся здесь после старта.",
-    "noMatch": "Нет запусков, подходящих под фильтры",
-    "noMatchHint": "Выберите другой статус или сбросьте фильтры."
+    "title": "Nothing has run yet",
+    "description": "Deploys and pipeline runs show up here as they start.",
+    "noMatch": "No runs match these filters",
+    "noMatchHint": "Try another status or clear the filters."
   },
   "bucket": {
-    "running": "Выполняется",
-    "succeeded": "Готово",
-    "failed": "Ошибка",
-    "cancelled": "Отменено",
-    "other": "Другое"
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "other": "Other"
   },
   "jobs": {
-    "toggle": "Задания ({{count}})",
-    "label": "Задания {{app}}"
+    "toggle": "Jobs ({{count}})",
+    "label": "Jobs of {{app}}"
   },
   "views": {
-    "label": "Вид хаба",
-    "queue": "Очередь",
-    "recent": "Запуски",
-    "runners": "Исполнители"
+    "label": "Hub view",
+    "queue": "Queue",
+    "recent": "Runs",
+    "runners": "Runners"
   },
   "queue": {
-    "title": "Очередь",
-    "summary": "Выполняется: {{running}}, ожидает: {{waiting}}, занято слотов сборки: {{used}} из {{total}}.",
-    "held": "Очередь сборки приостановлена.",
-    "truncated": "Показана только часть незавершенной работы.",
-    "empty": "Ничего не выполняется и не ждет",
-    "emptyDescription": "Сборки, деплои и задачи пайплайнов видны здесь, пока не завершатся.",
-    "noMatch": "Нет работы по этим фильтрам",
-    "cancel": "Отменить",
-    "until": "до {{time}}",
+    "title": "Queue",
+    "summary": "{{running}} running, {{waiting}} waiting, {{used}} of {{total}} build slots in use.",
+    "held": "The build queue is held.",
+    "truncated": "Only part of the unfinished work is listed.",
+    "empty": "Nothing is running or waiting",
+    "emptyDescription": "Builds, deploys and pipeline jobs show up here while they are unfinished.",
+    "noMatch": "No work matches these filters",
+    "cancel": "Cancel",
+    "until": "until {{time}}",
     "type": {
-      "build": "Сборка",
-      "deploy": "Деплой",
-      "pipeline_run": "Запуск пайплайна",
-      "pipeline_job": "Задача пайплайна"
+      "build": "Build",
+      "deploy": "Deploy",
+      "pipeline_run": "Pipeline run",
+      "pipeline_job": "Pipeline job"
     },
     "state": {
-      "running": "Выполняется",
-      "waiting": "Ожидает"
+      "running": "Running",
+      "waiting": "Waiting"
     },
     "blocker": {
-      "node_offline": "Ожидание сервера, который не в сети",
-      "slot": "Ждет слот сборки",
-      "project_slot": "Ждет слот сборки проекта",
-      "memory_pressure": "Задержано из-за нехватки памяти",
-      "queue_paused": "Очередь сборки приостановлена",
-      "freeze": "Период заморозки",
-      "approval": "Ждет одобрения",
-      "runner": "Ждет исполнителя",
-      "app_busy": "За текущим деплоем этого приложения",
-      "concurrency": "За другим запуском той же группы параллельности",
-      "dependency": "Ждет предыдущие задачи",
-      "held": "Удержано",
-      "starting": "Запускается"
+      "node_offline": "Waiting for an offline server",
+      "slot": "Waiting for a build slot",
+      "project_slot": "Waiting for a project build slot",
+      "memory_pressure": "Held by memory pressure",
+      "queue_paused": "Build queue is held",
+      "freeze": "Freeze window",
+      "approval": "Waiting for approval",
+      "runner": "Waiting for a runner",
+      "app_busy": "Behind this app's current deploy",
+      "concurrency": "Behind another run in its concurrency group",
+      "dependency": "Waiting for earlier jobs",
+      "held": "Held",
+      "starting": "Starting"
     },
     "filters": {
-      "blocker": "Причина",
-      "project": "Проект",
-      "all": "Все"
+      "blocker": "Blocker",
+      "project": "Project",
+      "all": "All"
     },
     "confirm": {
-      "title": "Отменить работу для {{app}}?",
-      "deploy": "Деплой остановится. Деплой, уже принявший трафик, отменить нельзя.",
-      "pipeline": "Запуск или задача отменяется вместе с зависящими задачами.",
-      "confirm": "Отменить",
-      "keep": "Не отменять"
+      "title": "Cancel work on {{app}}?",
+      "deploy": "The deploy stops. One that already took traffic cannot be canceled.",
+      "pipeline": "The run or job is canceled, along with jobs that depend on it.",
+      "confirm": "Cancel it",
+      "keep": "Keep running"
     }
   },
   "runners": {
     "status": {
-      "ready": "Готов",
-      "busy": "Занят",
-      "offline": "Не в сети",
-      "draining": "Освобождается",
-      "pressure": "Под нагрузкой"
+      "ready": "Ready",
+      "busy": "Busy",
+      "offline": "Offline",
+      "draining": "Draining",
+      "pressure": "Under pressure"
     },
-    "jobs_one": "Задач пайплайна: {{count}}",
-    "jobs_few": "Задач пайплайна: {{count}}",
-    "jobs_many": "Задач пайплайна: {{count}}",
-    "jobs_other": "Задач пайплайна: {{count}}",
-    "pressure": "Нагрузка: {{level}}",
-    "work": "Выполняется на {{name}}"
+    "pressure": "Pressure: {{level}}",
+    "work": "Running on {{name}}",
+    "jobs_one": "{{count}} pipeline job",
+    "jobs_few": "{{count}} pipeline jobs",
+    "jobs_many": "{{count}} pipeline jobs",
+    "jobs_other": "{{count}} pipeline jobs"
   },
   "actions": {
-    "logs": "Логи",
-    "retryStarted": "Повтор запущен для {{app}}.",
-    "retryPending": "Повтор для {{app}} ожидает подтверждения.",
-    "retryTooOld": "Этот запуск слишком старый, чтобы повторить его здесь. Откройте историю деплоев приложения."
+    "logs": "Logs",
+    "retryStarted": "Retry started for {{app}}.",
+    "retryPending": "Retry of {{app}} is waiting for approval.",
+    "retryTooOld": "This run is too old to retry here. Open the app's deploy history."
   }
 }
