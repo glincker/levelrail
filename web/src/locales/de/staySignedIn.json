@@ -1,15 +1,15 @@
 {
-  "title": "Angemeldet bleiben",
-  "toggle": "Auf diesem Gerät angemeldet bleiben",
-  "askAgain": "Sie werden am {{date}} erneut zur Anmeldung aufgefordert.",
-  "askAgainIdle": "Sie werden am {{date}} erneut zur Anmeldung aufgefordert, oder früher nach {{idle}} ohne Nutzung.",
-  "teamIdle": "Die Richtlinie Ihres Teams meldet Sie nach {{idle}} ohne Nutzung ab.",
-  "teamLifetime": "Die Richtlinie Ihres Teams meldet Sie {{time}} nach der Anmeldung ab.",
-  "host": "Diese Anmeldung gilt nur für {{host}}.",
+  "title": "Staying signed in",
+  "toggle": "Keep me signed in on this device",
+  "askAgain": "You will be asked to sign in again on {{date}}.",
+  "askAgainIdle": "You will be asked to sign in again on {{date}}, or sooner after {{idle}} without use.",
+  "teamIdle": "Your team's policy signs you out after {{idle}} without use.",
+  "teamLifetime": "Your team's policy signs you out {{time}} after sign-in.",
+  "host": "This sign-in works only at {{host}}.",
   "confirm": {
-    "title": "Nicht länger angemeldet bleiben?",
-    "body": "Diese Sitzung ist möglicherweise älter als das normale Limit. Das Deaktivieren kann Sie sofort abmelden.",
-    "action": "Deaktivieren"
+    "title": "Stop keeping this device signed in?",
+    "body": "This session may be older than the normal limit, so turning this off may sign you out now.",
+    "action": "Turn off"
   },
-  "stepUp": "Bestätigen Sie Ihre Identität, um auf diesem Gerät angemeldet zu bleiben."
+  "stepUp": "Confirm it is you to keep this device signed in."
 }
