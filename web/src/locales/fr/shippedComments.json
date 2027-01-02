@@ -1,6 +1,6 @@
 {
-  "title": "Signaler la mise en production sur les pull requests fusionnées",
-  "help": "Après un déploiement en production réussi, commente la pull request fusionnée et les issues qu'elle ferme, puis de nouveau en cas de rollback. Les commentaires sont publics sur votre dépôt.",
-  "label": "Commenter lorsque les changements sont en production",
-  "error": "Impossible de modifier le paramètre."
+  "title": "Say it is live on merged pull requests",
+  "help": "After a healthy production deploy, comments on the merged pull request and the issues it closes, and again on rollback. Comments are public on your repository.",
+  "label": "Comment when changes go live",
+  "error": "Could not change the setting."
 }
