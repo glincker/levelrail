@@ -1,25 +1,25 @@
 {
   "memory": {
-    "button": "Auf {{size}} MiB erhöhen und neu bereitstellen",
-    "title": "Speicher für {{app}} erhöhen?",
-    "description": "Das Speicherlimit steigt von {{from}} MiB auf {{to}} MiB und die App wird neu bereitgestellt.",
-    "confirm": "Erhöhen und neu bereitstellen",
-    "pending": "Wird erhöht",
-    "done": "Speicher auf {{size}} MiB erhöht, Bereitstellung läuft"
+    "button": "Raise to {{size}} MiB and redeploy",
+    "title": "Raise memory for {{app}}?",
+    "description": "The memory limit goes from {{from}} MiB to {{to}} MiB and the app redeploys.",
+    "confirm": "Raise and redeploy",
+    "pending": "Raising",
+    "done": "Memory raised to {{size}} MiB, redeploying"
   },
   "watch": {
-    "button_one": "{{count}} Domain überwachen",
-    "button_other": "{{count}} Domains überwachen",
-    "title_one": "{{count}} Domain überwachen?",
-    "title_other": "{{count}} Domains überwachen?",
-    "description": "Für jede wird ein HTTPS-Monitor angelegt:",
-    "confirm": "Monitore anlegen",
-    "pending": "Wird angelegt",
-    "done_one": "{{count}} Monitor angelegt",
-    "done_other": "{{count}} Monitore angelegt",
-    "auto": "Neue Domains überwachen",
-    "autoFailed": "Monitore angelegt, aber die Überwachung neuer Domains konnte nicht aktiviert werden: {{message}}",
-    "failed": "Abgebrochen bei {{name}}: {{message}}",
-    "previews": "Übersprungen (Vorschau): {{names}}"
+    "description": "An HTTPS monitor is added for each:",
+    "confirm": "Add monitors",
+    "pending": "Adding",
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}",
+    "button_one": "Watch {{count}} domain",
+    "button_other": "Watch {{count}} domains",
+    "title_one": "Watch {{count}} domain?",
+    "title_other": "Watch {{count}} domains?",
+    "done_one": "{{count}} monitor added",
+    "done_other": "{{count}} monitors added"
   }
 }
