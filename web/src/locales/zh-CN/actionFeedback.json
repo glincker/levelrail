@@ -1,13 +1,13 @@
 {
-  "gitIdentitySaved": "Git 作者已保存。",
-  "settingSaved": "{{name}} 已保存。",
-  "retentionSaved": "构建产物限制已保存。",
-  "retentionCleared": "现在使用默认的构建产物限制。",
-  "signingSaved": "镜像签名设置已保存。",
-  "mailScheduleSaved": "邮件备份计划已保存。",
-  "agentBudgetSaved": "代理额度已保存。",
-  "ctRunDone": "证书日志检查已完成。",
-  "marketplaceRechecked": "已重新检查应用市场列表。",
-  "databaseStarting": "正在启动 {{name}}。",
-  "sessionDeleted": "聊天会话已删除。"
+  "gitIdentitySaved": "Git author saved.",
+  "settingSaved": "{{name}} saved.",
+  "retentionSaved": "Artifact limits saved.",
+  "retentionCleared": "Now using the default artifact limits.",
+  "signingSaved": "Image signing settings saved.",
+  "mailScheduleSaved": "Mail backup schedule saved.",
+  "agentBudgetSaved": "Agent budget saved.",
+  "ctRunDone": "Certificate log check finished.",
+  "marketplaceRechecked": "Marketplace list checked again.",
+  "databaseStarting": "Starting {{name}}.",
+  "sessionDeleted": "Chat session deleted."
 }
