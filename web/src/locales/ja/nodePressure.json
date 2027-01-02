@@ -1,34 +1,34 @@
 {
   "pressure": {
     "cpu": "CPU",
-    "disk": "ディスク",
-    "memory": "メモリ",
-    "heartbeat": "ハートビート",
-    "never": "未受信",
-    "unknown": "不明",
-    "secondsAgo_other": "{{count}} 秒前",
-    "minutesAgo_other": "{{count}} 分前",
-    "hoursAgo_other": "{{count}} 時間前",
-    "alertMe": "通知する",
-    "alertOn": "ディスクアラート有効",
-    "alertEnabled": "ディスクアラートを有効にしました",
-    "alertBannerNoPct": "ノードのディスクがほぼ満杯になったら通知する",
-    "alertError": "ディスクアラートを有効にできませんでした",
-    "alertRootOnly": "これらのアラートを変更できるのはルートアカウントのみです。"
+    "disk": "Disk",
+    "memory": "Memory",
+    "heartbeat": "Heartbeat",
+    "never": "never",
+    "unknown": "unknown",
+    "alertMe": "Alert me",
+    "alertOn": "Disk alert on",
+    "alertEnabled": "Disk alert turned on",
+    "alertBannerNoPct": "Alert me when a node disk is nearly full",
+    "alertError": "Could not turn on the disk alert",
+    "alertRootOnly": "Only a root account can change these alerts.",
+    "secondsAgo_other": "{{count}} s ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_other": "{{count}} h ago"
   },
   "processes": {
-    "title": "このサーバーでメモリを使っているもの",
-    "description": "メモリ使用量の大きいプロセスと Docker のディスク使用量です。",
-    "retry": "再試行",
-    "unsupported": "このシステムではプロセス一覧に対応していません。",
-    "shown": "{{total}} 件中 {{shown}} 件のプロセス",
-    "disk": "Docker のディスク使用量",
+    "title": "What uses memory on this server",
+    "description": "Largest processes by memory, with Docker disk use.",
+    "retry": "Retry",
+    "unsupported": "Listing processes is not supported on this system.",
+    "shown": "Showing {{shown}} of {{total}} processes",
+    "disk": "Docker disk use",
     "parts": {
-      "images": "イメージ",
-      "containers": "コンテナ",
-      "volumes": "ボリューム",
-      "build_cache": "ビルドキャッシュ",
-      "reclaimable": "解放可能"
+      "images": "Images",
+      "containers": "Containers",
+      "volumes": "Volumes",
+      "build_cache": "Build cache",
+      "reclaimable": "Reclaimable"
     }
   }
 }
