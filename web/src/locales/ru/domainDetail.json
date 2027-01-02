@@ -1,217 +1,217 @@
 {
-  "loading": "Загрузка домена",
-  "loadFailed": "Не удалось загрузить этот домен.",
-  "pendingChip": "Загрузка данных Cloudflare",
+  "loading": "Loading domain",
+  "loadFailed": "Could not load this domain.",
+  "pendingChip": "Loading Cloudflare data",
   "notFound": {
-    "title": "{{hostname}} не найден",
-    "back": "Назад к доменам"
+    "title": "{{hostname}} was not found",
+    "back": "Back to domains"
   },
   "source": {
     "levelrail": "Levelrail"
   },
   "overall": {
-    "ok": "Всё в порядке",
-    "warn": "Требует внимания",
-    "fail": "Найдены проблемы",
-    "checking": "Проверка"
+    "ok": "Healthy",
+    "warn": "Needs attention",
+    "fail": "Issues found",
+    "checking": "Checking"
   },
   "state": {
     "ok": "OK",
-    "warn": "Предупреждение",
-    "fail": "Сбой",
-    "checking": "Проверка"
+    "warn": "Warning",
+    "fail": "Failing",
+    "checking": "Checking"
   },
-  "on": "Вкл",
-  "off": "Выкл",
+  "on": "On",
+  "off": "Off",
   "actions": {
-    "open": "Открыть сайт",
-    "attach": "Привязать приложение",
-    "sync": "Синхронизировать",
-    "hub": "Управлять в хабе Cloudflare",
-    "more": "Другие действия",
-    "detach": "Отсоединить"
+    "open": "Open site",
+    "attach": "Attach app",
+    "sync": "Sync",
+    "hub": "Manage in Cloudflare hub",
+    "more": "More actions",
+    "detach": "Detach"
   },
   "health": {
-    "title": "Проверки состояния",
-    "dns": "DNS разрешается",
+    "title": "Health checks",
+    "dns": "DNS resolves",
     "https": "HTTPS",
-    "cert": "Сертификат",
-    "reachable": "Доступность",
-    "tunnel": "Туннель",
-    "drift": "Расхождение DNS",
-    "proxy": "Прокси",
-    "days": "осталось дней: {{n}}",
-    "latency": "{{ms}} мс",
-    "checking": "Проверка"
+    "cert": "Certificate",
+    "reachable": "Reachable",
+    "tunnel": "Tunnel",
+    "drift": "DNS drift",
+    "proxy": "Proxy",
+    "days": "{{n}} days left",
+    "latency": "{{ms}} ms",
+    "checking": "Checking"
   },
   "fix": {
-    "cert_expired": "Продлить сертификат",
-    "cert_expiring": "Продлить сертификат",
-    "dns_drift": "Проверить расхождение",
-    "dns_not_proxied": "Включить прокси",
-    "tunnel_unhealthy": "Открыть туннели",
-    "no_always_https": "Включить Always HTTPS",
-    "dns_not_resolving": "Исправить DNS-записи",
-    "unreachable": "Открыть приложение"
+    "cert_expired": "Renew certificate",
+    "cert_expiring": "Renew certificate",
+    "dns_drift": "Review drift",
+    "dns_not_proxied": "Turn on proxy",
+    "tunnel_unhealthy": "Open tunnels",
+    "no_always_https": "Enable Always HTTPS",
+    "dns_not_resolving": "Fix DNS records",
+    "unreachable": "Open app"
   },
   "routing": {
-    "title": "Маршрутизация",
-    "app": "Приложение",
-    "target": "Цель",
-    "proxied": "Прокси",
-    "none": "Не привязан",
-    "detach": "Отвязать",
-    "editDns": "Изменить в редакторе DNS"
+    "title": "Routing",
+    "app": "App",
+    "target": "Target",
+    "proxied": "Proxied",
+    "none": "Not attached",
+    "detach": "Detach",
+    "editDns": "Edit in DNS editor"
   },
   "dns": {
-    "title": "DNS-записи",
-    "empty": "Для этого домена нет DNS-записей.",
-    "type": "Тип",
-    "name": "Имя",
-    "content": "Значение",
-    "flags": "Флаги",
-    "proxied": "Прокси",
-    "drift": "Расхождение",
-    "managedBy": "Управляется: {{by}}",
-    "search": "Поиск по имени или значению",
-    "filter": "Тип записи",
-    "all": "Все",
-    "other": "Другие",
-    "noMatch": "Нет записей по этому фильтру.",
+    "title": "DNS records",
+    "empty": "No DNS records for this domain.",
+    "type": "Type",
+    "name": "Name",
+    "content": "Content",
+    "flags": "Flags",
+    "proxied": "Proxied",
+    "drift": "Drift",
+    "managedBy": "Managed by {{by}}",
+    "search": "Search name or content",
+    "filter": "Record type",
+    "all": "All",
+    "other": "Other",
+    "noMatch": "No record matches this filter.",
     "ttl": "TTL",
-    "auto": "Авто",
-    "proxy": "Прокси",
-    "dnsOnly": "Только DNS",
-    "records": "{{count}} записей",
-    "expand": "Показать записи {{name}}",
-    "collapse": "Скрыть записи {{name}}",
-    "copy": "Копировать {{value}}",
-    "copied": "Скопировано",
-    "editRow": "Изменить {{name}}",
-    "deleteRow": "Удалить {{name}}",
-    "actions": "Действия",
+    "auto": "Auto",
+    "proxy": "Proxy",
+    "dnsOnly": "DNS only",
+    "records": "{{count}} records",
+    "expand": "Show records for {{name}}",
+    "collapse": "Hide records for {{name}}",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "editRow": "Edit {{name}}",
+    "deleteRow": "Delete {{name}}",
+    "actions": "Actions",
     "inline": {
-      "review": "Проверить изменение",
-      "apply": "Применить",
-      "fullEditor": "Открыть полный редактор",
-      "noGrant": "Нет права записи DNS для этой зоны.",
-      "notEditable": "Эту запись здесь нельзя изменить.",
-      "form": "Изменить {{name}} на месте"
+      "review": "Review change",
+      "apply": "Apply",
+      "fullEditor": "Open full editor",
+      "noGrant": "You lack the DNS write grant for this zone.",
+      "notEditable": "This record is not editable here.",
+      "form": "Edit {{name}} inline"
     }
   },
   "cert": {
-    "title": "Сертификат",
-    "issuer": "Издатель",
-    "kind": "Вид",
-    "expires": "Истекает",
-    "autoRenew": "Автопродление",
-    "validity": "Срок действия сертификата"
+    "title": "Certificate",
+    "issuer": "Issuer",
+    "kind": "Kind",
+    "expires": "Expires",
+    "autoRenew": "Auto renew",
+    "validity": "Certificate validity"
   },
   "security": {
-    "title": "Безопасность",
-    "change": "Изменить в хабе Cloudflare",
-    "ssl": "Режим SSL",
+    "title": "Security",
+    "change": "Change in Cloudflare hub",
+    "ssl": "SSL mode",
     "alwaysHttps": "Always HTTPS",
-    "minTls": "Минимальный TLS",
+    "minTls": "Minimum TLS",
     "hsts": "HSTS"
   },
   "traffic": {
-    "title": "Трафик зоны",
-    "requests": "Запросы (24 ч)",
-    "cached": "Из кэша",
-    "errors": "Ошибки 5xx (24 ч)",
-    "chart": "Запросов в час по всей зоне"
+    "title": "Zone traffic",
+    "requests": "Requests (24h)",
+    "cached": "Cached",
+    "errors": "5xx errors (24h)",
+    "chart": "Requests per hour for the whole zone"
   },
   "activity": {
-    "title": "Недавняя активность",
-    "all": "Вся активность",
-    "empty": "Нет недавней активности для этого домена."
+    "title": "Recent activity",
+    "all": "All activity",
+    "empty": "No recent activity for this domain."
   },
   "connect": {
-    "title": "Подключить этот домен к Cloudflare",
-    "cta": "Открыть хаб Cloudflare",
-    "step1": "Добавьте сайт в Cloudflare и скопируйте два показанных сервера имён.",
-    "step2": "Укажите эти серверы имён у регистратора.",
-    "step3": "Подключите токен в хабе, чтобы Levelrail синхронизировал зону."
+    "title": "Connect this domain to Cloudflare",
+    "cta": "Open Cloudflare hub",
+    "step1": "Add the site in Cloudflare and copy the two nameservers it shows.",
+    "step2": "Set those nameservers at your registrar.",
+    "step3": "Connect a token in the hub so Levelrail can sync the zone."
   },
   "tabs": {
-    "label": "Разделы домена",
-    "overview": "Обзор",
-    "dns": "DNS-записи",
-    "activity": "Активность",
-    "settings": "Настройки"
+    "label": "Domain sections",
+    "overview": "Overview",
+    "dns": "DNS records",
+    "activity": "Activity",
+    "settings": "Settings"
   },
   "attention": {
-    "title": "Требует внимания ({{count}})"
+    "title": "Needs attention ({{count}})"
   },
   "tunnel": {
-    "title": "Туннель",
-    "name": "Имя",
-    "status": "Статус",
-    "route": "Маршрут",
-    "healthy": "Работает",
-    "unhealthy": "Неисправен",
-    "open": "Открыть туннели"
+    "title": "Tunnel",
+    "name": "Name",
+    "status": "Status",
+    "route": "Route",
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "open": "Open tunnels"
   },
   "zone": {
-    "title": "Серверы имён и тариф",
-    "status": "Статус зоны",
-    "plan": "Тариф",
-    "nameserver": "Сервер имён"
+    "title": "Nameservers and plan",
+    "status": "Zone status",
+    "plan": "Plan",
+    "nameserver": "Nameserver"
   },
   "settings": {
-    "title": "Привязка",
-    "attachBody": "Привяжите домен к приложению, и Levelrail направит трафик и выпустит сертификат.",
-    "detachBody": "После отсоединения трафик не идёт к приложению. DNS-записи остаются."
+    "title": "Attachment",
+    "attachBody": "Attach this domain to an app so Levelrail routes traffic and issues its certificate.",
+    "detachBody": "Detaching stops routing traffic to the app. DNS records stay in place."
   },
   "urlSource": {
-    "label": "URL приложения",
-    "base": "Базовый домен *.{{base}}",
-    "own": "Свой домен",
-    "keep": "Смена базового домена не переименовывает существующие приложения.",
-    "change": "Изменить базовый домен"
+    "label": "App URL",
+    "base": "Base domain *.{{base}}",
+    "own": "Own domain",
+    "keep": "Changing the base domain does not rename existing apps.",
+    "change": "Change base domain"
   },
-  "pendingFailed": "Данные Cloudflare не загрузились",
-  "retry": "Повторить",
+  "pendingFailed": "Cloudflare data did not load",
+  "retry": "Retry",
   "authority": {
-    "title": "Кто отвечает на DNS",
-    "loading": "Поиск серверов имён...",
-    "failed": "Не удалось проверить DNS: {{message}}",
-    "noRisks": "Проверка не нашла рисков при переключении. Это не доказывает, что переключение работает.",
-    "ttlUnknown": "TTL записи неизвестен."
+    "title": "Who answers DNS",
+    "loading": "Looking up name servers...",
+    "failed": "Could not check DNS: {{message}}",
+    "noRisks": "This check found no failover risks. It does not prove failover works.",
+    "ttlUnknown": "The record TTL is not known."
   },
   "issue": {
     "dns_not_resolving": {
-      "title": "{{host}} пока не разрешается",
-      "hint": "Посетители не смогут открыть сайт, пока запись DNS не укажет на этот сервер."
+      "title": "{{host}} does not resolve yet",
+      "hint": "Visitors cannot reach it until a DNS record points to this server."
     },
     "unreachable": {
-      "title": "{{host}} не отвечает",
-      "hint": "Имя разрешается, но по HTTPS ответа не было."
+      "title": "{{host}} is not answering",
+      "hint": "The name resolves, but nothing answered over HTTPS."
     },
     "dns_drift": {
-      "title": "Записи DNS изменились",
-      "hint": "Опубликованное отличается от того, что ожидает Levelrail."
+      "title": "DNS records have changed",
+      "hint": "What is published differs from what Levelrail expects."
     },
     "dns_not_proxied": {
-      "title": "Трафик идёт не через прокси",
-      "hint": "Запросы приходят напрямую на ваш сервер."
+      "title": "Traffic is not proxied",
+      "hint": "Requests reach your server directly."
     },
     "tunnel_unhealthy": {
-      "title": "Туннель неисправен",
-      "hint": "Трафик через туннель может не проходить."
+      "title": "The tunnel is unhealthy",
+      "hint": "Traffic through the tunnel may fail."
     },
     "no_always_https": {
-      "title": "HTTP не перенаправляется на HTTPS",
-      "hint": "Посетители всё ещё могут открыть сайт без шифрования."
+      "title": "HTTP is not redirected to HTTPS",
+      "hint": "Visitors can still load the site without encryption."
     },
     "cert_expired": {
-      "title": "Срок действия сертификата истёк",
-      "hint": "Браузеры будут предупреждать посетителей, пока его не обновят."
+      "title": "The certificate has expired",
+      "hint": "Browsers will warn visitors until it is renewed."
     },
     "cert_expiring": {
-      "title": "Срок действия сертификата скоро истечёт",
-      "hint": "Обновите его, пока браузеры не начали предупреждать."
+      "title": "The certificate expires soon",
+      "hint": "Renew it before browsers start warning visitors."
     }
   }
 }
