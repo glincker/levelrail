@@ -1,81 +1,81 @@
 {
-  "title": "サンドボックス",
-  "description": "git ref 上のアプリまたは環境の短命なコピーです。自動で期限切れになり、作成したものを削除します。",
-  "noUrls": "なし",
-  "logs": "ログ",
-  "logsFor": "{{name}} のログ",
-  "connectFor": "{{name}} のシェルコマンドをコピー",
-  "expired": "期限切れ",
+  "title": "Sandboxes",
+  "description": "Short-lived copies of an app or environment on a git ref. They expire on their own and remove what they created.",
+  "noUrls": "None",
+  "logs": "Logs",
+  "logsFor": "Logs for {{name}}",
+  "connectFor": "Copy shell command for {{name}}",
+  "expired": "Expired",
   "left": {
-    "days": "残り {{days}}日 {{hours}}時間",
-    "hours": "残り {{hours}}時間 {{minutes}}分",
-    "minutes": "残り {{minutes}}分"
+    "days": "{{days}}d {{hours}}h left",
+    "hours": "{{hours}}h {{minutes}}m left",
+    "minutes": "{{minutes}}m left"
   },
   "col": {
-    "name": "名前",
-    "source": "ソース",
+    "name": "Name",
+    "source": "Source",
     "ref": "Ref",
-    "status": "ステータス",
-    "expires": "期限",
-    "urls": "URL"
+    "status": "Status",
+    "expires": "Expires",
+    "urls": "URLs"
   },
   "status": {
-    "building": "ビルド中",
-    "ready": "準備完了",
-    "failed": "失敗",
-    "expired": "期限切れ"
+    "building": "Building",
+    "ready": "Ready",
+    "failed": "Failed",
+    "expired": "Expired"
   },
   "empty": {
-    "title": "サンドボックスはありません",
-    "description": "プルリクエストを開かずにブランチやコミットを試すには、作成してください。"
+    "title": "No sandboxes",
+    "description": "Create one to try a branch or commit without opening a pull request."
   },
   "extend": {
-    "action": "延長",
-    "title": "「{{name}}」を延長",
-    "description": "追加した時間は現在の期限に加算されます。上限はサーバーの最大値です。",
-    "hours": "追加する時間",
-    "confirm": "延長",
-    "pending": "延長中..."
+    "action": "Extend",
+    "title": "Extend \"{{name}}\"",
+    "description": "The hours are added to the current expiry, up to the server maximum.",
+    "hours": "Hours to add",
+    "confirm": "Extend",
+    "pending": "Extending..."
   },
   "delete": {
-    "action": "削除",
-    "title": "「{{name}}」を削除しますか？",
-    "consequence": "アプリ、環境、URL をすぐに削除します。",
-    "confirm": "サンドボックスを削除",
-    "pending": "削除中..."
+    "action": "Delete",
+    "title": "Delete \"{{name}}\"?",
+    "consequence": "Its apps, environment and URLs are removed now.",
+    "confirm": "Delete sandbox",
+    "pending": "Deleting..."
   },
   "create": {
-    "trigger": "新規サンドボックス",
-    "title": "新規サンドボックス",
-    "description": "アプリまたは環境を git ref にクローンします。自動で期限切れになります。",
-    "formLabel": "新規サンドボックス",
-    "source": "ソース",
-    "sourcePlaceholder": "ソースを選択",
-    "sourceApp": "アプリ {{name}}",
-    "sourceEnvironment": "環境 {{name}}",
+    "trigger": "New sandbox",
+    "title": "New sandbox",
+    "description": "Clone an app or environment onto a git ref. It expires on its own.",
+    "formLabel": "New sandbox",
+    "source": "Source",
+    "sourcePlaceholder": "Choose a source",
+    "sourceApp": "App {{name}}",
+    "sourceEnvironment": "Environment {{name}}",
     "ref": "Git ref",
-    "name": "名前（任意）",
-    "namePlaceholder": "自動生成",
-    "ttlHours": "有効時間（時間）",
-    "ttlPlaceholder": "サーバーの既定値",
-    "hint": "ref にはブランチ、タグ、コミットを指定します。シークレット値はコピーされません。",
-    "errSource": "ソースを選択してください。",
-    "errRef": "git ref を入力してください。",
-    "errTtl": "有効時間は正の時間数にしてください。",
-    "creating": "作成中...",
-    "submit": "サンドボックスを作成",
-    "retry": "もう一度試す"
+    "name": "Name (optional)",
+    "namePlaceholder": "Generated",
+    "ttlHours": "Lifetime in hours",
+    "ttlPlaceholder": "Server default",
+    "hint": "The ref is a branch, tag or commit. Secret values are never copied.",
+    "errSource": "Choose a source.",
+    "errRef": "Enter a git ref.",
+    "errTtl": "Lifetime must be a positive number of hours.",
+    "creating": "Creating...",
+    "submit": "Create sandbox",
+    "retry": "Try again"
   },
   "filter": {
-    "label": "名前で絞り込む",
-    "noMatch": "一致するサンドボックスはありません。"
+    "label": "Filter by name",
+    "noMatch": "No sandboxes match."
   },
   "bulk": {
-    "action": "終了分を削除 ({{count}})",
-    "title": "失敗または期限切れのサンドボックスを削除しますか？ ({{count}})",
-    "consequence": "それらのアプリ、環境、URL をすぐに削除します。",
-    "confirm": "サンドボックスを削除",
-    "pending": "削除中...",
-    "result": "削除 {{deleted}} 件、失敗 {{failed}} 件"
+    "action": "Delete finished ({{count}})",
+    "title": "Delete failed and expired sandboxes ({{count}})?",
+    "consequence": "Their apps, environments and URLs are removed now.",
+    "confirm": "Delete sandboxes",
+    "pending": "Deleting...",
+    "result": "{{deleted}} deleted, {{failed}} failed"
   }
 }
