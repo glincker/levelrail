@@ -1,25 +1,22 @@
 {
-  "open": "Parcourir la dernière journée",
-  "title": "Historique de la carte",
-  "live": "En direct",
-  "now": "Maintenant",
-  "close": "Fermer l'historique",
-  "slider": "Heure dans les {{hours}} dernières heures",
-  "loading": "Chargement de l'historique",
-  "error": "Impossible de charger l'historique",
-  "partial": "Les événements plus anciens ne sont pas affichés.",
+  "open": "Scrub the last day",
+  "title": "Map history",
+  "live": "Live",
+  "now": "Now",
+  "close": "Close history",
+  "slider": "Time in the last {{hours}} hours",
+  "loading": "Loading history",
+  "error": "Could not load history",
+  "partial": "Older events are not shown.",
   "event": {
-    "deploy": "Déploiement de {{app}} : {{detail}}",
-    "failed": "Échec du déploiement de {{app}} : {{detail}}",
-    "alert": "Alerte {{app}} : {{detail}}"
+    "deploy": "{{app}} deploy: {{detail}}",
+    "failed": "{{app}} deploy failed: {{detail}}",
+    "alert": "{{app}} alert: {{detail}}"
   },
-  "inWindow_one": "{{count}} événement sur cette période",
-  "inWindow_many": "{{count}} d'événements sur cette période",
-  "inWindow_other": "{{count}} événements sur cette période",
-  "deploys_one": "{{count}} déploiement",
-  "deploys_many": "{{count}} de déploiements",
-  "deploys_other": "{{count}} déploiements",
-  "failures_one": "{{count}} échec",
-  "failures_many": "{{count}} d'échecs",
-  "failures_other": "{{count}} échecs"
+  "inWindow_one": "{{count}} event in this window",
+  "inWindow_other": "{{count}} events in this window",
+  "deploys_one": "{{count}} deploy",
+  "deploys_other": "{{count}} deploys",
+  "failures_one": "{{count}} failure",
+  "failures_other": "{{count}} failures"
 }
