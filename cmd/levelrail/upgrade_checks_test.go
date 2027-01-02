@@ -17,6 +17,9 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// The wait also bounds the database integrity check, which is slow on a busy runner.
+const verifyWait = 2 * time.Second
+
 func TestVerifyReleaseTellsMissingAgentsFromAnUnhealthyRelease(t *testing.T) {
 	ctx := context.Background()
 	live := filepath.Join(t.TempDir(), storeFilename)
@@ -34,24 +37,24 @@ func TestVerifyReleaseTellsMissingAgentsFromAnUnhealthyRelease(t *testing.T) {
 	}
 	listener := func(ctx context.Context) error { return dialAgentListener(ctx, ln.Addr().String()) }
 	healthy := func(context.Context, time.Duration) error { return nil }
-	detail, err := verifyReleaseWith(ctx, healthy, listener, live, 200*time.Millisecond, want)
+	detail, err := verifyReleaseWith(ctx, healthy, listener, live, verifyWait, want)
 	if !errors.Is(err, selfupgrade.ErrAgentsMissing) || !strings.Contains(detail, "readyz ok") {
 		t.Fatalf("detail = %q err = %v, want ErrAgentsMissing with what passed", detail, err)
 	}
 	down := errors.New("readyz 503")
-	_, err = verifyReleaseWith(ctx, func(context.Context, time.Duration) error { return down }, listener, live, 200*time.Millisecond, want)
+	_, err = verifyReleaseWith(ctx, func(context.Context, time.Duration) error { return down }, listener, live, verifyWait, want)
 	if !errors.Is(err, down) || errors.Is(err, selfupgrade.ErrAgentsMissing) {
 		t.Fatalf("err = %v, want the health failure", err)
 	}
 	want = selfupgrade.VerifyExpect{Schema: 1, AgentsOnline: 2}
-	if _, err = verifyReleaseWith(ctx, healthy, listener, live, 200*time.Millisecond, want); err == nil || errors.Is(err, selfupgrade.ErrAgentsMissing) {
+	if _, err = verifyReleaseWith(ctx, healthy, listener, live, verifyWait, want); err == nil || errors.Is(err, selfupgrade.ErrAgentsMissing) {
 		t.Fatalf("err = %v, want a schema failure that is not a warning", err)
 	}
 	if err := ln.Close(); err != nil {
 		t.Fatal(err)
 	}
 	want = selfupgrade.VerifyExpect{AgentsOnline: 2}
-	if _, err = verifyReleaseWith(ctx, healthy, listener, live, 200*time.Millisecond, want); err == nil || errors.Is(err, selfupgrade.ErrAgentsMissing) {
+	if _, err = verifyReleaseWith(ctx, healthy, listener, live, verifyWait, want); err == nil || errors.Is(err, selfupgrade.ErrAgentsMissing) {
 		t.Fatalf("err = %v, want a failure that rolls back when nothing listens for agents", err)
 	}
 	// One agent that did come back proves the listener works.
@@ -65,7 +68,7 @@ func TestVerifyReleaseTellsMissingAgentsFromAnUnhealthyRelease(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = verifyReleaseWith(ctx, healthy, listener, live, 200*time.Millisecond, want); !errors.Is(err, selfupgrade.ErrAgentsMissing) {
+	if _, err = verifyReleaseWith(ctx, healthy, listener, live, verifyWait, want); !errors.Is(err, selfupgrade.ErrAgentsMissing) {
 		t.Fatalf("err = %v, want only a warning", err)
 	}
 }

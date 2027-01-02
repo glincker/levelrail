@@ -90,7 +90,9 @@ selects that package alone, not its dependents. Lanes:
   lane, every other test, including any new one, in the first.
 - Up to `CI_SMALL_LANE_MAX` (default 8) other affected packages share one
   `rest` lane. Above that, Docker-backed packages get their own `docker`
-  lane with bounded `-p` and the rest share `rest`.
+  lane with bounded `-p`. The rest, when over that limit too, split by package
+  into `CI_REST_SHARDS` (default 3) lanes, `rest`, `rest-2`, `rest-3`, with
+  the `scripts/ci-heavy-packages.txt` packages dealt out first.
 - No lane at all when nothing Go-related is affected.
 
 The lanes and the checks that gate them:
@@ -103,7 +105,7 @@ The lanes and the checks that gate them:
 | `e2e-reconcile` | `test/e2e/reconcile`, minus the three catalog batch tests on a full live run | package affected and a fleet path changed | `Test (e2e-reconcile)` |
 | `e2e-reconcile-2` | the three catalog batch tests of `test/e2e/reconcile` | as above, full live run only (smoke mode runs one lane) | `Test (e2e-reconcile-2)` |
 | `docker` | other Docker-backed packages, `-p 2` | many packages affected | `Test (docker)` |
-| `rest` | everything else (and the Docker ones on a small diff) | any other package affected | `Test (rest)` |
+| `rest`, `rest-2`, `rest-3` | everything else (and the Docker ones on a small diff, in `rest` alone) | any other package affected | `Test (rest)`, `Test (rest-N)` |
 
 Every planned lane is listed in `rest_checks` or `api_checks`, which the
 `Test (everything else)` and `Test (internal/api)` aggregators wait on, and
@@ -237,6 +239,13 @@ reruns a failed test twice on the `docker` and `e2e*` lanes only, where the
 failure can be infrastructure; every other lane (`api-*`, `rest`) has zero
 reruns, so a real failure is red the first time and a test that passes only on
 retry cannot hide there.
+
+### Slowest tests
+
+Each Go test lane (including race and quarantined) writes its 20 slowest tests
+and packages to the job summary, read from `test-results/<lane>/junit.xml` by
+`scripts/ci-slow-tests.sh`. Set the repo variable `CI_SLOW_TESTS_COUNT` to
+change the count.
 
 ## The kit module
 
@@ -497,6 +506,8 @@ interfaces, moving shared types to leaf packages) is the lasting fix for
   and tsc caches (Caching explains the default).
 - `CI_SMALL_LANE_MAX`: the package count at or under which non-api
   packages share one lane (default 8), read by `scripts/ci-go-plan.sh`.
+- `CI_REST_SHARDS`: how many lanes the non-API, non-Docker packages split into
+  (default 3), read by `scripts/ci-go-plan.sh`.
 - To force the full suite on a PR, change `.github/workflows/ci.yml` or one
   of the pipeline scripts, or run the nightly workflow on the branch with
   `workflow_dispatch`.

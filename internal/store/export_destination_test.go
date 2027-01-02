@@ -3,23 +3,12 @@ package store
 import (
 	"context"
 	"errors"
-	"path/filepath"
 	"testing"
 	"time"
 )
 
-func openExportTestDB(t *testing.T) *DB {
-	t.Helper()
-	db, err := Open(context.Background(), filepath.Join(t.TempDir(), "t.db"))
-	if err != nil {
-		t.Fatalf("Open: %v", err)
-	}
-	t.Cleanup(func() { _ = db.Close() })
-	return db
-}
-
 func TestExportDestinationLifecycle(t *testing.T) {
-	db := openExportTestDB(t)
+	db := openTestDB(t)
 	ctx := context.Background()
 	d := ExportDestination{
 		ID: "exp_1", Name: "loki", Kind: ExportKindLogsLoki, Endpoint: "https://loki.example.com", Enabled: true,
@@ -78,7 +67,7 @@ func TestExportDestinationLifecycle(t *testing.T) {
 }
 
 func TestListAuditEntriesAfterCursorOrderAndBounds(t *testing.T) {
-	db := openExportTestDB(t)
+	db := openTestDB(t)
 	ctx := context.Background()
 	base := time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC)
 	rows := []struct {

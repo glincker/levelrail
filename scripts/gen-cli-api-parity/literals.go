@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -38,7 +39,9 @@ type resolver struct {
 	owner   map[*ast.FuncDecl]*source
 	called  map[*ast.FuncDecl]bool
 	// done keeps the shallowest depth each binding was walked at.
-	done  map[string]int
+	done map[string]int
+	// memo caches returns, which otherwise re-walks callees exponentially.
+	memo  map[string][]string
 	paths map[string]bool
 }
 
@@ -67,7 +70,7 @@ func cliPathLiterals(dir string) ([]string, error) {
 	}
 	r := &resolver{
 		shared: shared, client: client, methods: map[string][]*ast.FuncDecl{}, owner: map[*ast.FuncDecl]*source{},
-		called: map[*ast.FuncDecl]bool{}, done: map[string]int{}, paths: map[string]bool{},
+		called: map[*ast.FuncDecl]bool{}, done: map[string]int{}, memo: map[string][]string{}, paths: map[string]bool{},
 	}
 	for _, src := range []*source{cli, client} {
 		for _, fn := range src.decls {
@@ -348,6 +351,10 @@ func (r *resolver) returns(fn *ast.FuncDecl, vars map[string][]string, rest [][]
 	if id, ok := res.List[0].Type.(*ast.Ident); !ok || id.Name != "string" {
 		return nil
 	}
+	key := fmt.Sprintf("%d %s %q", depth, bindingKey(fn, vars), rest)
+	if out, ok := r.memo[key]; ok {
+		return out
+	}
 	sc := &scope{src: r.owner[fn], vars: map[string][]string{}, depth: depth}
 	for k, v := range vars {
 		sc.vars[k] = v
@@ -370,6 +377,7 @@ func (r *resolver) returns(fn *ast.FuncDecl, vars map[string][]string, rest [][]
 		}
 		return true
 	})
+	r.memo[key] = out
 	return out
 }
 
@@ -561,7 +569,7 @@ func bindingKey(fn *ast.FuncDecl, vars map[string][]string) string {
 	var b strings.Builder
 	b.WriteString(strconv.Itoa(int(fn.Pos())) + fn.Name.Name)
 	for _, n := range names {
-		b.WriteString("|" + n + "=" + strings.Join(vars[n], ","))
+		b.WriteString("|" + n + "=" + strings.Join(vars[n], "\x01"))
 	}
 	return b.String()
 }

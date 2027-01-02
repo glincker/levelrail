@@ -42,9 +42,17 @@ var (
 	tsNoteRe   = regexp.MustCompile(`(?m)^\s*(?://|\*|/\*|\{/\*).*$`)
 )
 
+var noScreenRes = func() []*regexp.Regexp {
+	out := make([]*regexp.Regexp, len(noScreen))
+	for i, a := range noScreen {
+		out[i] = regexp.MustCompile(a.pattern)
+	}
+	return out
+}()
+
 func allowedWithoutScreen(path string) bool {
-	for _, a := range noScreen {
-		if regexp.MustCompile(a.pattern).MatchString(path) {
+	for _, re := range noScreenRes {
+		if re.MatchString(path) {
 			return true
 		}
 	}
