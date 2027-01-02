@@ -1,30 +1,30 @@
 {
-  "title": "Сведения о сервере",
-  "description": "Только этот сервер, без других серверов.",
-  "unsupported": "Недоступно на этом сервере.",
+  "title": "Server facts",
+  "description": "This server only, not other servers.",
+  "unsupported": "Not available on this server.",
   "services": {
-    "title": "Сбойные службы",
-    "none": "Сбойных служб нет."
+    "title": "Failed services",
+    "none": "No failed services."
   },
   "conntrack": {
-    "title": "Отслеживание соединений",
-    "use": "Занято {{used}} из {{limit}} записей ({{percent}} %)."
+    "title": "Connection tracking",
+    "use": "{{used}} of {{limit}} entries used ({{percent}}%)."
   },
   "zombies": {
-    "title": "Процессы-зомби",
-    "none": "Процессов-зомби нет.",
-    "parent": "{{name}} (PID {{pid}}): не собрано {{count}}"
+    "title": "Zombie processes",
+    "none": "No zombie processes.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} not collected"
   },
   "folders": {
-    "title": "Самые большие папки",
-    "path": "Папка для сканирования",
-    "scan": "Сканировать",
-    "scanning": "Сканирование...",
-    "total": "{{path}} занимает {{size}}.",
-    "partial": "Сканирование остановилось раньше времени, поэтому размеры указаны как минимальные.",
-    "unreadable_one": "Не удалось открыть {{count}} папку.",
-    "unreadable_few": "Не удалось открыть {{count}} папки.",
-    "unreadable_many": "Не удалось открыть {{count}} папок.",
-    "unreadable_other": "Не удалось открыть {{count}} папки."
+    "title": "Biggest folders",
+    "path": "Folder to scan",
+    "scan": "Scan",
+    "scanning": "Scanning...",
+    "total": "{{path}} uses {{size}}.",
+    "partial": "The scan stopped early, so these sizes are lower bounds.",
+    "unreadable_one": "{{count}} folder could not be opened.",
+    "unreadable_few": "{{count}} folders could not be opened.",
+    "unreadable_many": "{{count}} folders could not be opened.",
+    "unreadable_other": "{{count}} folders could not be opened."
   }
 }
