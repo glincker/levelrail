@@ -1,12 +1,12 @@
 {
-  "interrupted": "Die Leerung der Zone {{zone}} wurde nicht abgeschlossen. Nicht als geleert bestätigt: {{names}}. Starten Sie die Zonenleerung erneut, um sie abzuschließen.",
-  "dismiss": "Ausblenden",
+  "interrupted": "The drain of zone {{zone}} did not finish. Not confirmed drained: {{names}}. Start the zone drain again to finish.",
+  "dismiss": "Dismiss",
   "reboot": {
-    "loading": "Prüfe, was auf diesem Server läuft",
-    "failed": "Die Liste der Dienste auf diesem Server konnte nicht geladen werden.",
-    "empty": "Auf diesem Server laufen keine Apps oder Datenbanken.",
-    "title": "Ein Neustart legt diese still",
-    "hint": "Das Update wird abgelehnt, bis dieser Server geleert ist.",
-    "openDrains": "Leerungen öffnen"
+    "loading": "Checking what runs on this server",
+    "failed": "Could not list what runs on this server.",
+    "empty": "No apps or databases run on this server.",
+    "title": "A reboot takes these down",
+    "hint": "The update is refused until this server is drained.",
+    "openDrains": "Open Drains"
   }
 }
