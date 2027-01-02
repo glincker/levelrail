@@ -35,8 +35,6 @@
     "noReason": "Reason unknown",
     "meta": "Attempts: {{attempts}}, failed: {{when}}"
   },
-  "failedKept_one": "{{count}} failed job kept",
-  "failedKept_other": "{{count}} failed jobs kept",
   "picker": {
     "label": "Queue",
     "choose": "Choose a queue",
@@ -102,5 +100,7 @@
     "active": "Active",
     "failed": "Failed",
     "age": "Oldest waiting (seconds)"
-  }
+  },
+  "failedKept_one": "{{count}} failed job kept",
+  "failedKept_other": "{{count}} failed jobs kept"
 }
