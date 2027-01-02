@@ -1,111 +1,111 @@
 {
-  "title": "容量",
+  "title": "Capacity",
   "sections": {
-    "label": "本页分区",
-    "placement": "调度",
-    "drains": "排空",
-    "maintenance": "维护",
-    "updates": "更新",
-    "history": "历史",
-    "metrics": "指标"
+    "label": "Sections on this page",
+    "placement": "Placement",
+    "drains": "Drains",
+    "maintenance": "Maintenance",
+    "updates": "Updates",
+    "history": "History",
+    "metrics": "Metrics"
   },
-  "freeSpace": "可用空间",
-  "waiting": "正在等待此节点的第一次主机读数。",
-  "noReading": "无读数",
-  "freePct": "{{pct}}% 空闲",
-  "usedPct": "已用 {{pct}}%",
+  "freeSpace": "Free space",
+  "waiting": "Waiting for the first host reading from this node.",
+  "noReading": "No reading",
+  "freePct": "{{pct}}% free",
+  "usedPct": "{{pct}}% used",
   "metrics": {
-    "disk": "磁盘",
-    "inodes": "Inode",
-    "memory": "内存",
+    "disk": "Disk",
+    "inodes": "Inodes",
+    "memory": "Memory",
     "swap": "Swap"
   },
   "levels": {
-    "warn": "偏低",
-    "critical": "严重"
+    "warn": "Low",
+    "critical": "Critical"
   },
-  "blocked": "此节点上新的构建和部署已被阻止：{{reason}}。运行中的版本继续提供服务。释放空间即可解除阻止。",
-  "cleanupUnsupported": "清理目前只在控制平面节点上运行。请直接在此节点上释放空间。",
-  "dialogTitle": "释放空间",
-  "dialogBody": "请查看将被删除的内容。回滚镜像和卷绝不会被删除。",
-  "scanning": "正在扫描节点...",
-  "neverRemoved": "绝不删除",
-  "more": "以及另外 {{count}} 项",
-  "cancel": "取消",
-  "confirm": "释放 {{size}}",
-  "freeing": "释放中...",
-  "freed": "已释放 {{size}}",
+  "blocked": "New builds and deploys on this node are blocked: {{reason}}. The running version keeps serving. Free up space to unblock.",
+  "cleanupUnsupported": "Cleanup runs on the control plane node only for now. Free up space on this node directly.",
+  "dialogTitle": "Free space",
+  "dialogBody": "Review what would be removed. Rollback images and volumes are never deleted.",
+  "scanning": "Scanning the node...",
+  "neverRemoved": "Never removed",
+  "more": "and {{count}} more",
+  "cancel": "Cancel",
+  "confirm": "Free {{size}}",
+  "freeing": "Freeing...",
+  "freed": "Freed {{size}}",
   "classes": {
     "dangling_images": {
-      "title": "悬空镜像",
-      "hint": "没有任何容器使用的无标签镜像层。"
+      "title": "Dangling images",
+      "hint": "Untagged image layers no container uses."
     },
     "build_cache": {
-      "title": "构建缓存",
-      "hint": "超出保留时长或超出预算的闲置构建缓存。"
+      "title": "Build cache",
+      "hint": "Idle build cache past its age limit or over budget."
     },
     "stopped_containers": {
-      "title": "已停止的容器",
-      "hint": "没有任何应用还需要的已退出容器。"
+      "title": "Stopped containers",
+      "hint": "Exited containers no app still wants."
     },
     "rollback_images": {
-      "title": "为回滚保留的镜像",
-      "hint": "回滚可能需要的带标签镜像。"
+      "title": "Images kept for rollback",
+      "hint": "Tagged images that a rollback may need."
     },
     "orphaned_volumes": {
-      "title": "孤立的卷",
-      "hint": "仅供查看。绝不会从这里删除卷。"
+      "title": "Orphaned volumes",
+      "hint": "Shown for review only. Volumes are never deleted from here."
     }
   },
-  "settings": "阈值与自动清理",
-  "settingsHint": "留空的字段使用控制平面默认值。磁盘、inode 和内存的值是空闲百分比，swap 是已用百分比。",
-  "useDefault": "默认",
+  "settings": "Thresholds and auto-clean",
+  "settingsHint": "Leave a field empty to use the control plane default. Disk, inode and memory values are percent free, swap is percent used.",
+  "useDefault": "Default",
   "fields": {
-    "diskWarn": "磁盘警告（空闲 %）",
-    "diskCrit": "磁盘严重（空闲 %）",
-    "inodeWarn": "Inode 警告（空闲 %）",
-    "inodeCrit": "Inode 严重（空闲 %）",
-    "memWarn": "内存警告（可用 %）",
-    "memCrit": "内存严重（可用 %）",
-    "swapWarn": "Swap 警告（已用 %）",
-    "swapCrit": "Swap 严重（已用 %）"
+    "diskWarn": "Disk warn (free %)",
+    "diskCrit": "Disk critical (free %)",
+    "inodeWarn": "Inodes warn (free %)",
+    "inodeCrit": "Inodes critical (free %)",
+    "memWarn": "Memory warn (available %)",
+    "memCrit": "Memory critical (available %)",
+    "swapWarn": "Swap warn (used %)",
+    "swapCrit": "Swap critical (used %)"
   },
-  "autoClean": "自动清理",
-  "autoCleanHint": "当此节点空间不足时，自动删除悬空镜像、闲置的构建缓存和已停止的容器。默认关闭。",
-  "save": "保存",
-  "saving": "保存中...",
-  "saved": "容量设置已保存",
-  "history": "清理历史",
-  "noRuns": "还没有清理记录。",
+  "autoClean": "Auto-clean",
+  "autoCleanHint": "When this node is low on space, remove dangling images, idle build cache and stopped containers automatically. Off by default.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Capacity settings saved",
+  "history": "Cleanup history",
+  "noRuns": "No cleanups yet.",
   "triggers": {
-    "manual": "手动",
-    "auto": "自动"
+    "manual": "manual",
+    "auto": "auto"
   },
   "problems": {
-    "runFailed": "失败:{{error}}",
-    "partial": "已释放 {{size}},但清理未完成:{{error}}",
-    "certsLoadFailed": "无法加载节点证书",
-    "certsWhy_other": "失败 {{count}} 次,查看原因"
+    "runFailed": "Failed: {{error}}",
+    "partial": "Freed {{size}}, but the cleanup did not finish: {{error}}",
+    "certsLoadFailed": "Could not load node certificates",
+    "certsWhy_other": "{{count}} failed attempts, see why"
   },
   "scaleIn": {
-    "title": "空闲节点(缩容预览)",
-    "description": "缩容时会移除的云节点。此处不会销毁任何内容。",
-    "none": "没有节点空闲达到 {{minutes}} 分钟。",
-    "row": "节点池 {{pool}},空闲 {{minutes}} 分钟",
-    "price": "每月 {{price}}",
-    "priceUnknown": "价格未知",
-    "saving": "每月可节省:{{amount}}",
-    "unpriced": "({{number}} 个无价格)",
-    "on": "缩容已开启:发现结果会记录到审计日志。",
-    "off": "缩容已关闭:这里显示当前会发现的内容。",
-    "settings": "缩容设置",
-    "retry": "重试"
+    "title": "Idle nodes (scale-in preview)",
+    "description": "Cloud nodes a scale-in would remove. Nothing is destroyed from here.",
+    "none": "No node has been idle for {{minutes}} minutes.",
+    "row": "Pool {{pool}}, idle {{minutes}} min",
+    "price": "{{price}} per month",
+    "priceUnknown": "Price unknown",
+    "saving": "Monthly saving: {{amount}}",
+    "unpriced": "({{number}} without a price)",
+    "on": "Scale-in is on: findings are recorded in the audit log.",
+    "off": "Scale-in is off: this shows what it would find now.",
+    "settings": "Scale-in settings",
+    "retry": "Retry"
   },
-  "limitsState": "磁盘剩余 {{warn}}% 时警告，{{crit}}% 时严重。",
-  "autoCleanOn": "自动清理已开启。",
-  "autoCleanOff": "自动清理已关闭。",
-  "editLimits": "编辑阈值",
-  "hideLimits": "收起阈值",
-  "showHistory": "查看历史",
-  "hideHistory": "收起历史"
+  "limitsState": "Disk warns at {{warn}}% free, critical at {{crit}}%.",
+  "autoCleanOn": "Auto-clean is on.",
+  "autoCleanOff": "Auto-clean is off.",
+  "editLimits": "Edit limits",
+  "hideLimits": "Hide limits",
+  "showHistory": "Show history",
+  "hideHistory": "Hide history"
 }
