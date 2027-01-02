@@ -1,148 +1,148 @@
 {
-  "cronValues": "cron式に範囲外の値または無効なステップがあります",
+  "cronValues": "Cron expression has a value out of range or a bad step",
   "dbName": {
-    "format": "1〜63文字の英小文字、数字、ハイフンを使用し、英字で始めてください。",
-    "canary": "--canaryで終わる名前は予約されています。",
-    "same": "元のデータベースとは異なる名前を指定してください。",
-    "taken": "この名前のデータベースはすでに存在します。"
+    "format": "Use 1 to 63 lowercase letters, digits and hyphens, starting with a letter.",
+    "canary": "Names ending in --canary are reserved.",
+    "same": "Choose a name different from the source database.",
+    "taken": "A database with this name already exists."
   },
   "role": {
-    "length": "3〜40文字で指定してください。",
-    "format": "英小文字、数字、アンダースコアを使用し、英字で始めてください。",
-    "prefix": "pg_とtmp_の接頭辞は予約されています。",
-    "reserved": "この名前は予約されています。",
-    "taken": "この名前のロールはすでに存在します。"
+    "length": "Use 3 to 40 characters.",
+    "format": "Use lowercase letters, digits and underscores, starting with a letter.",
+    "prefix": "The pg_ and tmp_ prefixes are reserved.",
+    "reserved": "This name is reserved.",
+    "taken": "A role with this name already exists."
   },
   "form": {
-    "format": "1〜63文字の英小文字、数字、ハイフン、アンダースコアを使用し、英字か数字で始めてください。",
-    "taken": "この名前のフォームはすでに存在します。"
+    "format": "Use 1 to 63 lowercase letters, digits, dashes or underscores, starting with a letter or digit.",
+    "taken": "A form with that name already exists."
   },
   "tag": {
-    "format": "keyまたはkey:valueの形式で、英数字と . _ - （値では / も可）を使用してください。キーは32文字まで、値は64文字までです。"
+    "format": "Use key or key:value with letters, digits, . _ - (and / in the value). Key up to 32, value up to 64 characters."
   },
   "bucket": {
-    "format": "2〜63文字の英小文字、数字、ハイフンを使用し、英字か数字で始めてください。"
+    "format": "Use 2 to 63 lowercase letters, digits or dashes, starting with a letter or digit."
   },
   "pipeline": {
-    "format": "1〜64文字の英数字、ハイフン、アンダースコアを使用し、英字か数字で始めてください。"
+    "format": "Use 1 to 64 letters, digits, dashes or underscores, starting with a letter or digit."
   },
   "modelKey": {
-    "format": "1〜48文字の英数字、ドット、ハイフン、アンダースコアを使用し、英字か数字で始めてください。"
+    "format": "Use 1 to 48 letters, digits, dots, dashes or underscores, starting with a letter or digit."
   },
   "source": {
-    "format": "1〜40文字の英小文字、数字、ハイフンを使用し、先頭と末尾にハイフンは使えません。"
+    "format": "Use 1 to 40 lowercase letters, digits or dashes, not starting or ending with a dash."
   },
   "image": {
-    "format": "name[:tag] または name@sha256:digest の形式で、リポジトリ名は小文字にしてください (例: nginx:1.27)。"
+    "format": "Use name[:tag] or name@sha256:digest, with a lowercase repository name, for example nginx:1.27."
   },
   "branch": {
-    "format": "ブランチ名が正しくありません。空白、\"..\"、先頭の \"-\"、文字 ~ ^ : ? * [ \\ を取り除いてください。"
+    "format": "Not a valid branch name. Remove spaces, \"..\", a leading \"-\" and the characters ~ ^ : ? * [ \\"
   },
   "envKey": {
-    "equals": "ここには \"=\" を含まない名前だけを入力し、値は値の欄に入力してください。"
+    "equals": "Put only the name here, without \"=\". The value goes in the value field."
   },
   "repoUrl": {
-    "scheme": "https:// で始めてください (SSH の場合は git@host:owner/repo)。"
+    "scheme": "Start with https:// (or use git@host:owner/repo for SSH)."
   },
   "host": {
-    "url": "ホスト名または IP アドレスのみを入力してください（http:// やパスは不要です）。",
-    "user": "user@ の部分を削除し、ユーザー名はユーザー名欄に入力してください。",
-    "port": ":port を削除し、ポート欄を使用してください。",
-    "space": "ホストから空白を削除してください。"
+    "url": "Enter only a host name or IP address, without http:// or a path.",
+    "user": "Remove the user@ part and put the user in the username field.",
+    "port": "Remove :port here and use the port field.",
+    "space": "Remove the spaces from the host."
   },
   "sshUser": {
-    "format": "ユーザー名に空白、\":\"、\"/\" は使用できません。"
+    "format": "Usernames cannot contain spaces, \":\" or \"/\"."
   },
   "s3": {
-    "endpoint": "エンドポイントは https:// または http:// で始めてください。",
-    "bucket": "バケット名のみを入力してください（s3://、スラッシュ、空白は不要）。"
+    "endpoint": "Start the endpoint with https:// or http://.",
+    "bucket": "Enter only the bucket name, without s3://, slashes or spaces."
   },
   "cidr": {
-    "format": "203.0.113.0/24 のような範囲で指定してください（単一アドレスは /32）。"
+    "format": "Use a range such as 203.0.113.0/24 (add /32 for one address)."
   },
   "dav": {
-    "pem": "CA バンドルは 1 つ以上の PEM 証明書である必要があります"
+    "pem": "The CA bundle must be one or more PEM certificates"
   },
   "paste": {
-    "status": "認識しました: {{what}}。入力した項目: {{fields}}。",
-    "undo": "元に戻す",
-    "fill": "入力",
-    "failed": "認識できません。対応している形式: {{accepts}}。",
-    "undone": "元に戻しました。フォームは以前の状態です。",
+    "status": "Recognized: {{what}}. Filled {{fields}}.",
+    "undo": "Undo",
+    "fill": "Fill",
+    "failed": "Not recognized. Accepts {{accepts}}.",
+    "undone": "Undone. The form is as it was.",
     "field": {
-      "engine": "エンジン",
-      "host": "ホスト",
-      "port": "ポート",
-      "user": "ユーザー",
-      "password": "パスワード",
-      "database": "データベース",
-      "tls": "TLS モード",
-      "name": "名前",
+      "engine": "engine",
+      "host": "host",
+      "port": "port",
+      "user": "user",
+      "password": "password",
+      "database": "database",
+      "tls": "TLS mode",
+      "name": "name",
       "url": "URL",
-      "kind": "種類",
-      "bucket": "バケット",
-      "region": "リージョン",
-      "endpoint": "エンドポイント",
-      "provider": "プロバイダー",
-      "accessKey": "アクセスキー",
-      "secretKey": "シークレットキー",
-      "accountId": "アカウント ID",
-      "type": "タイプ",
+      "kind": "kind",
+      "bucket": "bucket",
+      "region": "region",
+      "endpoint": "endpoint",
+      "provider": "provider",
+      "accessKey": "access key",
+      "secretKey": "secret key",
+      "accountId": "account ID",
+      "type": "type",
       "ttl": "TTL",
-      "values": "値",
-      "destination": "送信先"
+      "values": "values",
+      "destination": "destination"
     },
     "db": {
-      "label": "接続文字列を貼り付け",
-      "accepts": "postgres、mysql、mariadb、mongodb、mongodb+srv、redis、rediss の URL",
-      "what": "{{engine}} の接続文字列",
-      "firstHost": "一覧の最初のホストのみを使用しました。",
+      "label": "Paste a connection string",
+      "accepts": "postgres, mysql, mariadb, mongodb, mongodb+srv, redis and rediss URLs",
+      "what": "{{engine}} connection string",
+      "firstHost": "Only the first host of the list was used.",
       "why": {
-        "scheme": "対応していないデータベースのスキームです。",
-        "host": "ホストを読み取れませんでした。",
-        "malformed": "URL が正しくありません。パスワードの特殊文字はパーセントエンコードしてください。"
+        "scheme": "The scheme is not a supported database.",
+        "host": "The host could not be read.",
+        "malformed": "The URL is not valid. Percent-encode special characters in the password."
       }
     },
     "bucket": {
-      "label": "バケット URL を貼り付け",
-      "accepts": "s3:// アドレス、または AWS、R2、B2、Wasabi、Google Cloud Storage、DigitalOcean、Hetzner、Scaleway、OVHcloud、Vultr、MinIO のバケット URL",
-      "what": "{{provider}} のバケット URL",
-      "preview": "プロバイダー {{provider}}、エンドポイント {{endpoint}}、バケット {{bucket}}、リージョン {{region}}",
-      "split": "項目に分割"
+      "label": "Paste a bucket URL",
+      "accepts": "s3:// addresses and bucket URLs from AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr or MinIO",
+      "what": "{{provider}} bucket URL",
+      "preview": "Provider {{provider}}, endpoint {{endpoint}}, bucket {{bucket}}, region {{region}}",
+      "split": "Split into fields"
     },
     "storage": {
-      "label": "バケット URL または認証情報を貼り付け",
-      "accepts": "AWS_ACCESS_KEY_ID 形式の行、AWS 認証情報ブロック、または一覧にあるプロバイダーのバケット URL",
-      "what": "ストレージの認証情報"
+      "label": "Paste a bucket URL or credentials",
+      "accepts": "AWS_ACCESS_KEY_ID style lines, an AWS credentials block or a bucket URL from a provider listed here",
+      "what": "storage credentials"
     },
     "monitor": {
-      "label": "アドレスを貼り付け",
-      "accepts": "http と https の URL、host:port、tcp:// と tls:// のアドレス、ホスト名または IP アドレス",
-      "what": "{{kind}} の監視対象",
-      "offer": "{{kind}} の監視対象のようです。",
-      "apply": "使用する"
+      "label": "Paste an address",
+      "accepts": "http and https URLs, host:port, tcp:// and tls:// addresses, and host names or IP addresses",
+      "what": "{{kind}} target",
+      "offer": "This looks like a {{kind}} target.",
+      "apply": "Use it"
     },
     "channel": {
-      "label": "Webhook URL を貼り付け",
-      "accepts": "Slack、Discord、Telegram、ntfy などの Webhook URL",
-      "what": "{{kind}} の Webhook",
-      "whatUrl": "Webhook URL"
+      "label": "Paste a webhook URL",
+      "accepts": "Slack, Discord, Telegram, ntfy and other webhook URLs",
+      "what": "{{kind}} webhook",
+      "whatUrl": "webhook URL"
     },
     "dns": {
-      "label": "レコードを貼り付け",
-      "accepts": "ゾーンファイルの 1 行、コピーした表の行、IP アドレス、または SPF、DKIM、サイト確認の値",
-      "what": "{{type}} レコード",
+      "label": "Paste a record",
+      "accepts": "a zone file line, a copied table row, an IP address, or an SPF, DKIM or site verification value",
+      "what": "{{type}} record",
       "refused": {
-        "ttl": "このプロバイダーではその TTL を指定できないため、変更していません。",
-        "apexCname": "このプロバイダーはゾーン頂点の CNAME に対応していません。",
-        "apexNs": "ゾーン頂点の NS レコードは編集できません。"
+        "ttl": "The TTL is not allowed by this provider and was left as it was.",
+        "apexCname": "This provider does not allow a CNAME on the zone root.",
+        "apexNs": "NS records on the zone root cannot be edited."
       }
     }
   },
-  "cronFields": "cron 式には 5 つのフィールドが必要です: 分 時 日 月 曜日",
-  "time": "有効な時刻を入力してください",
-  "backupTarget": "バックアップ先を選択してください",
-  "retention": "保持数は 0 以上の整数にしてください",
-  "keyRequired": "キーは必須です",
-  "duplicateKey": "キーが重複しています"
+  "cronFields": "Cron expression needs 5 fields: minute hour day-of-month month day-of-week",
+  "time": "Enter a valid time",
+  "backupTarget": "Choose a backup target",
+  "retention": "Retention must be a whole number, 0 or more",
+  "keyRequired": "Key is required",
+  "duplicateKey": "Duplicate key"
 }
