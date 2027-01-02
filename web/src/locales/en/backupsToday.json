@@ -29,8 +29,6 @@
     "proven": "A restore test passed recently."
   },
   "verdict": {
-    "heading_one": "{{proven}} of {{count}} has a proven restore.",
-    "heading_other": "{{proven}} of {{count}} have a proven restore.",
     "allGood": "Nothing needs you today.",
     "worst": {
       "failing_one": "{{count}} is failing.",
@@ -45,7 +43,9 @@
       "stale_other": "{{count}} need a fresh restore test.",
       "localOnly_one": "{{count}} has only a local copy.",
       "localOnly_other": "{{count}} have only a local copy."
-    }
+    },
+    "heading_one": "{{proven}} of {{count}} has a proven restore.",
+    "heading_other": "{{proven}} of {{count}} have a proven restore."
   },
   "next": {
     "title": "Do next",
@@ -53,17 +53,17 @@
     "failing": "{{name}} is failing. Run a new backup.",
     "protect": "{{name}} has no schedule.",
     "backupNow": "{{name}} has never been backed up.",
-    "test_one": "{{count}} backup has not been restore tested.",
-    "test_other": "{{count}} backups have not been restore tested.",
     "testNow": "Test restores",
-    "testStarted_one": "{{count}} restore test started",
-    "testStarted_other": "{{count}} restore tests started",
     "testPartial": "Started {{started}} of {{total}} restore tests",
     "controlPlane": "The Levelrail database itself is not backed up.",
     "sameDisk": "Every copy is on this server's disk.",
     "key": "The encryption key is not stored off this server.",
     "addDestination": "Add destination",
     "openSettings": "Open settings",
+    "test_one": "{{count}} backup has not been restore tested.",
+    "test_other": "{{count}} backups have not been restore tested.",
+    "testStarted_one": "{{count}} restore test started",
+    "testStarted_other": "{{count}} restore tests started",
     "more_one": "{{count}} more job in the list",
     "more_other": "{{count}} more jobs in the list"
   },
@@ -75,9 +75,9 @@
       "locked": "Locked",
       "versioned": "Versioned"
     },
+    "manage": "Manage and test",
     "holds_one": "{{count}} resource",
-    "holds_other": "{{count}} resources",
-    "manage": "Manage and test"
+    "holds_other": "{{count}} resources"
   },
   "panel": {
     "encrypted": "Encrypted",
