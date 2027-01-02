@@ -1,18 +1,18 @@
 {
   "card": {
-    "title": "イメージファイル",
-    "hint": "docker save アーカイブ、レジストリ不要"
+    "title": "Image file",
+    "hint": "A docker save archive, no registry"
   },
-  "hint": "\"docker save\" の .tar または .tar.gz をアップロードします。このサーバーに読み込まれます。",
-  "choose": "ファイルを選択またはドロップ",
-  "upload": "イメージをアップロード",
-  "uploading": "アップロード中...",
-  "replace": "既存のタグを置き換える",
-  "loaded": "{{ref}} を読み込みました",
-  "name": "アプリ名",
-  "port": "コンテナポート",
-  "create": "アプリを作成",
-  "progress": "アップロード中: {{percent}}%",
-  "processing": "処理中...",
-  "cancel": "キャンセル"
+  "hint": "Upload a \"docker save\" .tar or .tar.gz. It is loaded onto this server.",
+  "choose": "Choose or drop a file",
+  "upload": "Upload image",
+  "uploading": "Uploading...",
+  "replace": "Replace existing tags",
+  "loaded": "Loaded {{ref}}",
+  "name": "App name",
+  "port": "Container port",
+  "create": "Create app",
+  "progress": "Uploading: {{percent}}%",
+  "processing": "Processing...",
+  "cancel": "Cancel"
 }
