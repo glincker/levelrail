@@ -1,32 +1,32 @@
 {
-  "setUpPooling": "接続プーリングを設定",
-  "title": "アドバイザーの検出結果",
-  "openConsole": "コンソールで開く",
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
   "maintenance": {
     "action": {
-      "vacuum_analyze": "Vacuum と Analyze",
+      "vacuum_analyze": "Vacuum and analyze",
       "analyze": "Analyze",
-      "reindex": "再インデックス",
-      "vacuum_full": "Vacuum Full"
+      "reindex": "Reindex",
+      "vacuum_full": "Vacuum full"
     },
     "state": {
-      "running": "実行中",
-      "succeeded": "完了",
-      "failed": "失敗",
-      "cancelled": "キャンセル済み"
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     },
-    "cancel": "キャンセル",
-    "failed": "メンテナンス要求に失敗しました",
-    "fullTitle": "{{table}} に Vacuum Full を実行しますか？",
-    "fullWarning": "完了するまでテーブルの読み書きがロックされ、コピー用の空き容量が必要です。"
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
   },
-  "empty": "検出結果はありません。変更すべき点は見つかりませんでした。",
-  "noAccess": "検出結果を表示するには、このデータベースへのクエリ権限が必要です。",
-  "error": "アドバイザーを実行できませんでした: {{message}}",
-  "truncated": "設定された上限より多くの検出結果があります。",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
   "severity": {
-    "info": "情報",
-    "warn": "警告",
-    "critical": "重大"
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
   }
 }
