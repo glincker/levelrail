@@ -1,0 +1,37 @@
+{
+  "runBothBody": "Files older than {{days}} days and files matched by the saved expiry rules are deleted for good.",
+  "find": "Find unfinished uploads",
+  "checking": "Asking the storage provider.",
+  "failed": "Could not check: {{error}}",
+  "unsupported": "Listing unfinished uploads is not supported here.",
+  "none": "The provider listed none. Some S3 compatible servers, such as MinIO, only list them for an exact file name, so this does not prove there are none.",
+  "truncated": "There are more uploads than shown.",
+  "removed": "Removed {{removed}} of {{total}} uploads.",
+  "sizeUnknown": "size unknown",
+  "confirm": {
+    "lead": "Their parts are deleted at the storage provider and cannot be restored. Finished files are not touched. An upload that is still running is stopped and must start again.",
+    "action": "Remove uploads",
+    "title_one": "Remove {{count}} unfinished upload",
+    "title_few": "Remove {{count}} unfinished uploads",
+    "title_other": "Remove {{count}} unfinished uploads"
+  },
+  "reason": {
+    "too_young": "An upload received data recently.",
+    "gone": "An upload had already finished or been removed.",
+    "unsafe_key": "A file name is not safe to remove.",
+    "permission": "The storage credential may not remove uploads.",
+    "unsupported": "The provider does not support removal.",
+    "error": "The provider returned an error.",
+    "stopped": "The run stopped early.",
+    "activity_unknown": "The last activity of an upload could not be read."
+  },
+  "summary_one": "{{count}} upload that never finished holds {{size}}, started {{when}}.",
+  "summary_few": "{{count}} uploads that never finished hold {{size}}, the oldest from {{when}}.",
+  "summary_other": "{{count}} uploads that never finished hold {{size}}, the oldest from {{when}}.",
+  "remove_one": "Remove {{count}} older than {{days}} days",
+  "remove_few": "Remove {{count}} older than {{days}} days",
+  "remove_other": "Remove {{count}} older than {{days}} days",
+  "summaryAtLeast_one": "{{count}} upload that never finished holds at least {{size}}, started {{when}}.",
+  "summaryAtLeast_few": "{{count}} uploads that never finished hold at least {{size}}, the oldest from {{when}}.",
+  "summaryAtLeast_other": "{{count}} uploads that never finished hold at least {{size}}, the oldest from {{when}}."
+}
