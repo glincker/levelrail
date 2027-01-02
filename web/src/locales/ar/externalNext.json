@@ -1,0 +1,17 @@
+{
+  "title": "Next steps",
+  "domain": {
+    "why": "Give it an address people can reach, with HTTPS.",
+    "action": "Add a domain"
+  },
+  "backup": {
+    "why": "Its volumes have no copy yet.",
+    "action": "Take the first backup"
+  },
+  "wontTitle": "What Levelrail will not do",
+  "wont": {
+    "containers": "Create, recreate or remove its containers.",
+    "deploys": "Deploy new versions or roll them back.",
+    "data": "Move or change its data."
+  }
+}
