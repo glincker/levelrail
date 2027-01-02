@@ -1,467 +1,467 @@
 {
-  "title": "{{name}}: инфраструктура",
-  "description": "Перетаскивайте, сдвигайте и масштабируйте схему связей приложений, баз данных, доменов, балансировщиков, томов и узлов проекта. Позиции запоминаются в этом браузере.",
-  "canvasLabel": "Холст инфраструктуры, ресурсов: {{count}}. Выберите ресурс и перемещайте его стрелками.",
+  "title": "{{name}}: Infrastructure",
+  "description": "Drag, pan and zoom how this project's apps, databases, domains, load balancers, volumes and nodes connect. Positions are remembered in this browser.",
+  "canvasLabel": "Infrastructure canvas with {{count}} resources. Focus a resource and use arrow keys to move it.",
   "empty": {
-    "title": "В этом проекте пока ничего нет",
-    "description": "Добавьте приложение или базу данных в этот проект, чтобы увидеть их связи.",
-    "action": "Назад к проекту"
+    "title": "Nothing filed under this project yet",
+    "description": "Assign an app or database to this project to see how they relate here.",
+    "action": "Back to project"
   },
   "error": {
-    "title": "Не удалось загрузить граф инфраструктуры"
+    "title": "Could not load the infrastructure graph"
   },
   "kind": {
-    "app": "Приложение",
-    "database": "База данных",
-    "volume": "Том",
-    "domain": "Домен",
-    "load_balancer": "Балансировщик",
-    "node": "Узел",
+    "app": "App",
+    "database": "Database",
+    "volume": "Volume",
+    "domain": "Domain",
+    "load_balancer": "Load balancer",
+    "node": "Node",
     "ingress": "Ingress",
     "cron": "Cron",
-    "pipeline": "Пайплайн"
+    "pipeline": "Pipeline"
   },
   "edge": {
-    "database_binding": "Подключение к базе данных",
-    "depends_on": "Зависит от",
-    "volume_attachment": "Подключение тома",
-    "egress_allow": "Правило разрешения исходящего трафика",
-    "routing": "Маршрутизация",
-    "load_balances": "Распределяет трафик на",
-    "placed_on": "Работает на",
-    "runs_for": "Работает для"
+    "database_binding": "Database connection",
+    "depends_on": "Depends on",
+    "volume_attachment": "Volume attachment",
+    "egress_allow": "Egress allow-rule",
+    "routing": "Routing",
+    "load_balances": "Balances traffic to",
+    "placed_on": "Runs on",
+    "runs_for": "Runs for"
   },
   "status": {
-    "healthy": "Работает",
-    "deploying": "Разворачивается",
-    "failed": "Ошибка",
-    "idle": "Нет статуса",
-    "asleep": "Спит",
-    "draft": "Черновик, еще не применен",
+    "healthy": "Healthy",
+    "deploying": "Deploying",
+    "failed": "Failed",
+    "idle": "No status",
+    "asleep": "Asleep",
+    "draft": "Draft, not applied yet",
+    "ghost": "Not created yet",
     "cert": {
-      "healthy": "Сертификат действителен",
-      "expiring_soon": "Сертификат скоро истечёт",
-      "expired": "Сертификат истёк",
-      "no_certificate": "Нет сертификата"
+      "healthy": "Certificate valid",
+      "expiring_soon": "Certificate expiring",
+      "expired": "Certificate expired",
+      "no_certificate": "No certificate"
     },
-    "lastRun": "Последний запуск: {{result}}",
-    "ghost": "Еще не создано"
+    "lastRun": "Last run: {{result}}"
   },
   "toolbar": {
-    "label": "Управление холстом",
-    "zoomIn": "Увеличить",
-    "zoomOut": "Уменьшить",
-    "fit": "Вписать в окно",
-    "resetLayout": "Сбросить расположение",
-    "infra": "Инфра",
-    "hidden_one": "Ещё {{count}} за пределами экрана",
-    "hidden_few": "Ещё {{count}} за пределами экрана",
-    "hidden_many": "Ещё {{count}} за пределами экрана",
-    "hidden_other": "Ещё {{count}} за пределами экрана",
-    "zoomBar": "Масштаб",
-    "zoomReset": "Сбросить масштаб до 100 процентов",
-    "zoomPercent": "{{percent}} %",
-    "fullscreen": "Во весь экран",
-    "exitFullscreen": "Выйти из полноэкранного режима",
-    "layoutLocalOnly": "Сохранение схемы отключено для этой учётной записи. Позиции остаются в этом браузере.",
-    "layoutSaveFailed": "Схема не сохранена в учётной записи. Сбросьте схему и повторите."
+    "label": "Canvas controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to view",
+    "resetLayout": "Reset layout",
+    "infra": "Infra",
+    "zoomBar": "Zoom",
+    "zoomReset": "Reset zoom to 100 percent",
+    "zoomPercent": "{{percent}}%",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again.",
+    "hidden_one": "{{count}} more outside the view",
+    "hidden_few": "{{count}} more outside the view",
+    "hidden_many": "{{count}} more outside the view",
+    "hidden_other": "{{count}} more outside the view"
   },
   "tray": {
-    "label": "Тома, подключенные через {{name}}",
-    "more": "+ещё {{count}}"
+    "label": "Volumes mounted by {{name}}",
+    "more": "+{{count}} more"
   },
   "copy": {
-    "url": "Копировать URL для {{name}}",
-    "done": "URL для {{name}} скопирован"
+    "url": "Copy URL for {{name}}",
+    "done": "Copied URL for {{name}}"
   },
   "badge": {
-    "list": "Домены этого сервиса",
-    "label": "{{name}}, сертификат: {{cert}}{{port}}. Открыть сведения",
+    "list": "Domains on this service",
+    "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
     "cert": {
-      "valid": "Действителен",
-      "expiring": "Скоро истекает",
-      "failed": "Истёк или с ошибкой",
-      "none": "Нет сертификата"
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "failed": "Expired or failed",
+      "none": "No certificate"
     },
-    "more": "+ещё {{count}}",
-    "popOut": "Вынести",
-    "dockBack": "Вернуть"
+    "more": "+{{count}} more",
+    "popOut": "Pop out",
+    "dockBack": "Dock back"
   },
   "dock": {
-    "label": "{{name}}, база данных под {{app}}, {{status}}"
+    "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
   "dependents": {
-    "title": "Что перестанет работать",
-    "none": "Из видимого вам ничто от этого не зависит.",
-    "scope": "Только то, что вам видно.",
-    "direct": "Зависит напрямую",
-    "indirect": "Зависит через другое приложение"
+    "title": "What goes down with this",
+    "none": "Nothing you can see depends on this.",
+    "scope": "Only what you can see.",
+    "direct": "Needs it directly",
+    "indirect": "Needs it through another app"
   },
   "panel": {
-    "label": "Сведения: {{name}}",
-    "close": "Закрыть сведения",
-    "connections": "Связи",
-    "noConnections": "К этому ресурсу пока ничего не подключено.",
-    "actions": "Быстрые действия",
-    "manage": "Масштаб и перезапуск",
-    "overview": "Открыть обзор",
-    "logs": "Смотреть логи",
-    "deploys": "Деплои и откат",
-    "domains": "Управление доменами",
-    "metrics": "Смотреть метрики"
+    "label": "Details for {{name}}",
+    "close": "Close details",
+    "connections": "Connections",
+    "noConnections": "Nothing is connected to this resource yet.",
+    "actions": "Quick actions",
+    "manage": "Scale and restart",
+    "overview": "Open overview",
+    "logs": "View logs",
+    "deploys": "Deploys and rollback",
+    "domains": "Manage domains",
+    "metrics": "View metrics"
   },
-  "legend": "Легенда",
+  "legend": "Legend",
   "export": {
-    "trigger": "Экспорт",
-    "copy": "Копировать {{format}}",
-    "download": "Скачать {{format}}",
-    "copyAll": "Копировать {{format}}, все проекты",
-    "downloadAll": "Скачать {{format}}, все проекты",
-    "copied": "Топология скопирована.",
-    "failed": "Не удалось экспортировать топологию."
+    "trigger": "Export",
+    "copy": "Copy {{format}}",
+    "download": "Download {{format}}",
+    "copyAll": "Copy {{format}}, all projects",
+    "downloadAll": "Download {{format}}, all projects",
+    "copied": "Topology copied.",
+    "failed": "Could not export the topology."
   },
-  "connectHandle": "Перетащите на базу данных, чтобы подключить {{name}}",
+  "connectHandle": "Drag to a database to connect {{name}}",
   "band": {
-    "edge": "Периметр",
-    "service": "Сервисы",
-    "data": "Данные",
-    "host": "Хосты"
+    "edge": "Edge",
+    "service": "Services",
+    "data": "Data",
+    "host": "Hosts"
   },
   "facts": {
     "appKind": {
-      "web": "Веб",
+      "web": "Web",
       "api": "API",
-      "worker": "Воркер",
+      "worker": "Worker",
       "cron": "Cron",
-      "database": "База данных",
-      "static": "Статика"
+      "database": "Database",
+      "static": "Static"
     },
-    "replicas": "Реплик: {{count}}",
-    "build": "Сборка {{time}}",
-    "noBackups": "Нет резервных копий",
-    "backups": "Копии {{schedule}}",
-    "volume": "Том {{name}}",
-    "routesTo": "Ведёт на {{name}}",
-    "rate": "{{rate}} запр./с",
-    "backupsDaily": "Копии ежедневно {{time}}",
-    "backupsDays": "Копии {{days}} {{time}}",
+    "replicas": "Replicas: {{count}}",
+    "build": "Build {{time}}",
+    "noBackups": "No backups",
+    "backups": "Backups {{schedule}}",
+    "volume": "Volume {{name}}",
+    "routesTo": "Routes to {{name}}",
+    "rate": "{{rate}} req/s",
+    "backupsDaily": "Backups daily {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}",
     "certSource": {
-      "own": "Свой сертификат",
+      "own": "Own certificate",
       "acme": "ACME",
-      "internal": "Внутренний УЦ",
-      "proxy": "Прокси"
+      "internal": "Internal CA",
+      "proxy": "Proxy"
     },
-    "daysLeft_one": "Остался {{count}} день",
-    "daysLeft_few": "Осталось {{count}} дня",
-    "daysLeft_many": "Осталось {{count}} дней",
-    "daysLeft_other": "Осталось {{count}} дн.",
-    "nextRun": "Следующий {{time}}",
-    "lastRunAt": "Последний запуск {{time}}"
+    "nextRun": "Next {{time}}",
+    "lastRunAt": "Last run {{time}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_few": "{{count}} days left",
+    "daysLeft_many": "{{count}} days left",
+    "daysLeft_other": "{{count}} days left"
   },
   "menu": {
-    "label": "Действия для {{name}}",
-    "open": "Открыть",
-    "logs": "Логи",
-    "deploy": "Развернуть",
-    "restart": "Перезапустить",
-    "settings": "Настройки",
-    "restarted": "{{name}} перезапускается",
-    "restartFailed": "Не удалось перезапустить",
-    "logsAtFailure": "Логи на момент сбоя",
-    "peekLogs": "Быстрый просмотр логов",
-    "quick": "Быстрые действия"
+    "label": "Actions for {{name}}",
+    "open": "Open",
+    "logs": "Logs",
+    "deploy": "Deploy",
+    "restart": "Restart",
+    "settings": "Settings",
+    "restarted": "Restarting {{name}}",
+    "restartFailed": "Restart failed",
+    "logsAtFailure": "Open logs at failure",
+    "peekLogs": "Peek logs",
+    "quick": "Quick actions"
   },
   "minimap": {
-    "label": "Обзор холста",
-    "toggle": "Показать карту"
+    "label": "Canvas overview",
+    "toggle": "Show overview map"
   },
   "inspector": {
-    "move": "Переместить панель",
-    "moveHint": "Перетащите заголовок или используйте стрелки",
-    "pin": "Закрепить панель",
-    "dock": "Прикрепить справа",
-    "expand": "Расширить панель",
-    "narrow": "Сузить панель"
+    "move": "Move panel",
+    "moveHint": "Drag the header or use the arrow keys",
+    "pin": "Pin panel",
+    "dock": "Dock to the right",
+    "expand": "Widen panel",
+    "narrow": "Narrow panel"
   },
   "create": {
-    "button": "Создать",
-    "add": "Добавить на холст",
-    "domain": "Направить домен",
-    "domainDrag": "Перетащите на приложение",
-    "domainFor": "Или выберите приложение"
+    "button": "Create",
+    "add": "Add to the canvas",
+    "domain": "Route a domain",
+    "domainDrag": "Drag onto an app",
+    "domainFor": "Or pick an app"
   },
   "mini": {
-    "label": "Быстрая навигация",
-    "dashboard": "Панель",
-    "projects": "Проекты",
-    "apps": "Приложения",
-    "databases": "Базы данных"
+    "label": "Quick navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "apps": "Apps",
+    "databases": "Databases"
   },
-  "hint": "Нажмите на блок для подробностей. Правый клик для действий. Удерживайте Ctrl или Cmd и прокручивайте для масштаба.",
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom.",
   "stages": {
-    "label": "Шаги деплоя",
-    "build": "Сборка",
-    "health": "Проверка",
-    "live": "В работе",
+    "label": "Deploy steps",
+    "build": "Build",
+    "health": "Health check",
+    "live": "Live",
     "status": {
-      "pending": "ожидает",
-      "running": "идёт",
-      "done": "готово",
-      "failed": "ошибка",
-      "skipped": "пропущено"
+      "pending": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "failed": "failed",
+      "skipped": "skipped"
     },
-    "failed": "Последний деплой не удался",
-    "rollback": "Откатить",
-    "confirmRollback": "Подтвердить откат",
-    "rolledBack": "Откат {{name}}",
-    "rollbackFailed": "Откат не удался",
-    "pendingApproval": "Ожидает одобрения",
-    "viewApproval": "Открыть одобрение",
-    "noPermission": "Нет прав на деплой",
-    "rollingBack": "Откат выполняется",
-    "retryRollback": "Повторить откат",
-    "lastGood": "Последний успешный деплой {{time}}"
+    "failed": "Last deploy failed",
+    "rollback": "Roll back",
+    "confirmRollback": "Confirm roll back",
+    "rolledBack": "Rolling back {{name}}",
+    "rollbackFailed": "Roll back failed",
+    "pendingApproval": "Pending approval",
+    "viewApproval": "View approval",
+    "noPermission": "You do not have permission to deploy",
+    "rollingBack": "Rolling back",
+    "retryRollback": "Retry roll back",
+    "lastGood": "Last good deploy {{time}}"
   },
   "flows": {
-    "cancel": "Отмена",
-    "connectTitle": "Подключить {{app}} к {{target}}",
-    "envAdded": "Переменная для {{app}}",
-    "masked": "Значение скрыто",
-    "envInvalid": "Буквы, цифры и подчёркивания, не с цифры.",
-    "connectReview": "Применить откроет проверку с планом.",
-    "connectDraft": "Добавляет подключение в черновик.",
-    "apply": "Применить",
-    "addToDraft": "В черновик",
-    "domainTitle": "Направить домен на {{app}}",
-    "moveDomainTitle": "Перенести домен на {{app}}",
-    "host": "Имя хоста",
-    "hostInvalid": "Введите полное имя хоста, например app.example.com.",
-    "moveHint": "Снимает его с {{from}} и направляет на {{to}}.",
-    "route": "Направить",
-    "domainAdded": "{{host}} теперь ведёт на {{app}}",
-    "domainFailed": "Не удалось направить домен"
+    "cancel": "Cancel",
+    "connectTitle": "Connect {{app}} to {{target}}",
+    "envAdded": "Variable added to {{app}}",
+    "masked": "Value hidden",
+    "envInvalid": "Use letters, numbers and underscores, not starting with a number.",
+    "connectReview": "Apply opens the review with the plan.",
+    "connectDraft": "Adds the connection to the draft.",
+    "apply": "Apply",
+    "addToDraft": "Add to draft",
+    "domainTitle": "Route a domain to {{app}}",
+    "moveDomainTitle": "Move domain to {{app}}",
+    "host": "Hostname",
+    "hostInvalid": "Enter a full hostname, like app.example.com.",
+    "moveHint": "Removes it from {{from}}, then routes it to {{to}}.",
+    "route": "Route",
+    "domainAdded": "{{host}} now routes to {{app}}",
+    "domainFailed": "Could not route the domain"
   },
   "mapMode": {
-    "label": "Режим карты",
-    "edit": "Правка",
-    "locked": "Заблокировано",
-    "wall": "Экран",
-    "editHint": "Правка: изменять карту",
-    "lockedHint": "Заблокировано: только просмотр",
-    "wallHint": "Экран: полноэкранный показ",
-    "readOnly": "Ваша роль не может редактировать эту карту"
+    "label": "Map mode",
+    "edit": "Edit",
+    "locked": "Locked",
+    "wall": "Wall",
+    "editHint": "Edit: change the map",
+    "lockedHint": "Locked: view only",
+    "wallHint": "Wall: full screen display",
+    "readOnly": "Your role cannot edit this map"
   },
   "wall": {
-    "healthy": "{{healthy}} из {{total}} исправны",
-    "failing": "Сбой: {{names}}",
-    "exit": "Выйти из режима экрана"
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "failing": "Failing: {{names}}",
+    "exit": "Exit wall"
   },
   "group": {
-    "members_one": "{{count}} участник",
-    "members_few": "{{count}} участника",
-    "members_many": "{{count}} участников",
-    "members_other": "{{count}} участника",
-    "collapse": "Свернуть группу {{name}}",
-    "expand": "Развернуть группу {{name}}, {{members}}, {{status}}"
+    "collapse": "Collapse group {{name}}",
+    "expand": "Expand group {{name}}, {{members}}, {{status}}",
+    "members_one": "{{count}} member",
+    "members_few": "{{count}} members",
+    "members_many": "{{count}} members",
+    "members_other": "{{count}} members"
   },
   "focus": {
-    "open": "Открыть",
-    "panel": "{{name}} в фокусе",
-    "popover": "Краткий обзор {{name}}"
+    "open": "Open",
+    "panel": "Focused {{name}}",
+    "popover": "Quick view of {{name}}"
   },
   "usage": {
-    "title": "Раскрасить по",
+    "title": "Tint by",
     "mode": {
-      "off": "Выкл.",
+      "off": "Off",
       "cpu": "CPU",
-      "memory": "Память",
-      "cost": "Расходы",
-      "errors": "Ошибки",
-      "backups": "Копии"
+      "memory": "Memory",
+      "cost": "Cost",
+      "errors": "Errors",
+      "backups": "Backups"
     },
     "legend": {
-      "warn": "{{percent}}% и выше",
-      "critical": "{{percent}}% и выше, критично"
+      "warn": "{{percent}}% or more",
+      "critical": "{{percent}}% or more, critical"
     },
     "level": {
-      "warn": "высокая нагрузка",
-      "critical": "критическая нагрузка"
+      "warn": "high usage",
+      "critical": "critical usage"
     },
     "lensLevel": {
       "cost": {
-        "warn": "высокие расходы",
-        "critical": "очень высокие расходы"
+        "warn": "high cost",
+        "critical": "very high cost"
       },
       "errors": {
-        "warn": "есть ошибки сервера",
-        "critical": "много ошибок сервера"
+        "warn": "some server errors",
+        "critical": "many server errors"
       },
       "backups": {
-        "ok": "копия актуальна",
-        "warn": "копии нет или она опаздывает",
-        "critical": "сбой резервной копии"
+        "ok": "backup is current",
+        "warn": "backup missing or late",
+        "critical": "backup failed"
       }
     },
     "lensLegend": {
       "cost": {
-        "warn": "{{percent}}% расходов за месяц или больше",
-        "critical": "{{percent}}% расходов за месяц или больше"
+        "warn": "{{percent}}% or more of spend this month",
+        "critical": "{{percent}}% or more of spend this month"
       },
       "errors": {
-        "warn": "ошибками завершаются {{percent}}% запросов или больше",
-        "critical": "ошибками завершаются {{percent}}% запросов или больше"
+        "warn": "{{percent}}% or more requests fail",
+        "critical": "{{percent}}% or more requests fail"
       },
       "backups": {
-        "ok": "Копия актуальна",
-        "warn": "Копии нет или она опаздывает",
-        "critical": "Сбой резервной копии"
+        "ok": "Backup is current",
+        "warn": "Backup missing or late",
+        "critical": "Backup failed"
       }
     },
-    "untinted": "Без цвета: ниже порога или нет данных"
+    "untinted": "Untinted: below the threshold or no data"
   },
   "layers": {
-    "title": "Слои",
+    "title": "Layers",
     "kind": {
-      "data": "Базы данных и тома",
-      "domains": "Домены и сертификаты",
-      "network": "Сеть",
-      "jobs": "Задания",
-      "pipelines": "Пайплайны",
-      "hosts": "Хосты"
+      "data": "Databases and volumes",
+      "domains": "Domains and certificates",
+      "network": "Network",
+      "jobs": "Jobs",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
     },
-    "showEmpty": "Показать пустые",
-    "latency": "Задержка запросов",
-    "chip_one": "{{count}} скрыт",
-    "chip_few": "{{count}} скрыты",
-    "chip_many": "{{count}} скрыто",
-    "chip_other": "{{count}} скрыто",
-    "chipFailing_one": "{{count}} скрыт, сбоев: {{failing}}",
-    "chipFailing_few": "{{count}} скрыты, сбоев: {{failing}}",
-    "chipFailing_many": "{{count}} скрыто, сбоев: {{failing}}",
-    "chipFailing_other": "{{count}} скрыто, сбоев: {{failing}}",
-    "chipAction": "{{label}}. Показать",
-    "buttonHidden": "Слои, скрыто: {{hidden}}",
-    "buttonHiddenFailing": "Слои, скрыто: {{hidden}}, сбоев: {{failing}}",
-    "showAll": "Показать все"
+    "showEmpty": "Show empty",
+    "latency": "Request latency",
+    "chipAction": "{{label}}. Show them",
+    "buttonHidden": "Layers, {{hidden}} hidden",
+    "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
+    "showAll": "Show all",
+    "chip_one": "{{count}} hidden",
+    "chip_few": "{{count}} hidden",
+    "chip_many": "{{count}} hidden",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_one": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_few": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_many": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing"
   },
   "latency": {
-    "pill": "p95 {{ms}} мс",
-    "pillErr": "p95 {{ms}} мс, {{percent}}% ошибок",
-    "pillMedian": "p50 {{p50}} мс / p95 {{ms}} мс",
-    "pillMedianErr": "p50 {{p50}} мс / p95 {{ms}} мс, {{percent}}% ошибок",
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% err",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% err",
     "level": {
-      "warn": "медленно",
-      "critical": "очень медленно"
+      "warn": "slow",
+      "critical": "very slow"
     }
   },
   "announce": {
-    "failed": "Сбой: {{names}}",
-    "recovered": "Восстановлено: {{names}}",
-    "more_one": "{{names}} и еще {{count}}",
-    "more_few": "{{names}} и еще {{count}}",
-    "more_many": "{{names}} и еще {{count}}",
-    "more_other": "{{names}} и еще {{count}}"
+    "failed": "Failed: {{names}}",
+    "recovered": "Recovered: {{names}}",
+    "more_one": "{{names}} and {{count}} more",
+    "more_few": "{{names}} and {{count}} more",
+    "more_many": "{{names}} and {{count}} more",
+    "more_other": "{{names}} and {{count}} more"
   },
   "find": {
-    "label": "Найти узел",
-    "placeholder": "Найти узел",
-    "count": "{{current}} из {{total}}",
-    "none": "Нет совпадений"
+    "label": "Find a node",
+    "placeholder": "Find a node",
+    "count": "{{current}} of {{total}}",
+    "none": "No match"
   },
   "alerts": {
-    "firing_one": "{{count}} активный алерт у {{name}}, открыть алерты",
-    "firing_few": "{{count}} активных алерта у {{name}}, открыть алерты",
-    "firing_many": "{{count}} активных алертов у {{name}}, открыть алерты",
-    "firing_other": "{{count}} активного алерта у {{name}}, открыть алерты"
+    "firing_one": "{{count}} firing alert on {{name}}, open alerts",
+    "firing_few": "{{count}} firing alerts on {{name}}, open alerts",
+    "firing_many": "{{count}} firing alerts on {{name}}, open alerts",
+    "firing_other": "{{count}} firing alerts on {{name}}, open alerts"
   },
   "pressure": {
-    "label": "Нагрузка на ресурсы {{name}}",
-    "disk": "Диск {{value}}",
-    "memory": "Память {{value}}",
-    "heartbeat": "Замечен {{value}}",
-    "diskTip": "Диск заполнен на {{value}}.",
-    "memoryTip": "Память занята на {{value}}.",
-    "heartbeatTip": "Нет сигнала с {{at}} ({{age}}).",
-    "setup": "{{label}}, настроить оповещение",
-    "setupHint": "Выберите, чтобы настроить оповещение."
+    "label": "Resource pressure on {{name}}",
+    "disk": "Disk {{value}}",
+    "memory": "Memory {{value}}",
+    "heartbeat": "Seen {{value}}",
+    "diskTip": "Disk is {{value}} full.",
+    "memoryTip": "Memory is {{value}} used.",
+    "heartbeatTip": "No heartbeat since {{at}} ({{age}}).",
+    "setup": "{{label}}, set up an alert",
+    "setupHint": "Select to set up an alert."
   },
   "backup": {
-    "age": "Бэкап {{age}}",
-    "none": "Нет бэкапов",
-    "failed": "Бэкап не удался",
-    "open": "{{name}}: {{detail}}, открыть бэкапы",
-    "tipLast": "Последний бэкап {{time}}",
-    "tipSchedule": "Расписание {{schedule}}",
-    "tipNoSchedule": "Нет расписания",
-    "tipResult": "Последний результат: {{result}}",
-    "resultOk": "успешно",
-    "resultFailed": "ошибка",
-    "tipVerified": "Восстановление проверено {{time}}",
-    "tipNotVerified": "Восстановление не проверено"
+    "age": "Backup {{age}}",
+    "none": "No backups",
+    "failed": "Backup failed",
+    "open": "{{name}}: {{detail}}, open backups",
+    "tipLast": "Last backup {{time}}",
+    "tipSchedule": "Schedule {{schedule}}",
+    "tipNoSchedule": "No schedule",
+    "tipResult": "Last result: {{result}}",
+    "resultOk": "succeeded",
+    "resultFailed": "failed",
+    "tipVerified": "Restore verified {{time}}",
+    "tipNotVerified": "Restore not verified"
   },
   "peek": {
-    "title": "Логи: {{name}}",
-    "label": "Живые логи {{name}}",
-    "follow": "Следить",
-    "close": "Закрыть просмотр логов",
-    "lines": "Последние строки лога",
-    "waiting": "Ожидание вывода",
-    "openFull": "Открыть все логи",
-    "failed": "Не удалось открыть поток логов"
+    "title": "Logs: {{name}}",
+    "label": "Live logs for {{name}}",
+    "follow": "Follow",
+    "close": "Close log peek",
+    "lines": "Last log lines",
+    "waiting": "Waiting for output",
+    "openFull": "Open full logs",
+    "failed": "Could not open the log stream"
   },
   "saveTemplate": {
-    "trigger": "Сохранить как шаблон",
-    "title": "Сохранить этот проект как шаблон",
-    "description": "Сохраняются приложения, образы, порты, имена томов и обычные переменные окружения. Секретные значения, домены и данные никогда не копируются.",
-    "name": "Название шаблона",
-    "nameRequired": "Введите название",
-    "submit": "Сохранить шаблон",
-    "saving": "Сохранение...",
-    "cancel": "Отмена",
-    "saved": "\"{{name}}\" сохранён как шаблон.",
-    "view": "Открыть шаблоны"
+    "trigger": "Save as template",
+    "title": "Save this project as a template",
+    "description": "Apps, images, ports, volume names and plain env vars are kept. Secret values, domains and data are never copied.",
+    "name": "Template name",
+    "nameRequired": "Enter a name",
+    "submit": "Save template",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Saved \"{{name}}\" as a template.",
+    "view": "Open templates"
   },
   "views": {
-    "title": "Виды",
-    "list": "Сохранённые виды",
-    "empty": "Сохранённых видов пока нет. Сохраните текущую камеру и слои, чтобы вернуться к ним.",
-    "emptyReadOnly": "Сохранённых видов пока нет.",
-    "nameLabel": "Название вида",
-    "save": "Сохранить вид",
-    "defaultName": "Вид {{n}}",
-    "switchTo": "Переключиться на вид {{name}}",
-    "rename": "Переименовать вид {{name}}",
-    "delete": "Удалить вид {{name}}",
-    "renameLabel": "Новое название вида {{name}}",
-    "renameSave": "Сохранить название",
-    "applied": "Выбран вид {{name}}",
-    "failed": "Не удалось обновить сохранённые виды.",
-    "deleted": "Вид удалён"
+    "title": "Views",
+    "list": "Saved views",
+    "empty": "No saved views yet. Save the current camera and layers to jump back to it.",
+    "emptyReadOnly": "No saved views yet.",
+    "nameLabel": "View name",
+    "save": "Save view",
+    "defaultName": "View {{n}}",
+    "switchTo": "Switch to view {{name}}",
+    "rename": "Rename view {{name}}",
+    "delete": "Delete view {{name}}",
+    "renameLabel": "New name for view {{name}}",
+    "renameSave": "Save name",
+    "applied": "Switched to view {{name}}",
+    "failed": "Could not update saved views.",
+    "deleted": "View deleted"
   },
   "quick": {
-    "title": "Быстрые действия для {{name}}",
-    "description": "Логи, перезапуск, откат или копирование URL.",
-    "logs": "Логи",
-    "scale": "Масштабировать",
-    "restart": "Перезапустить",
-    "rollback": "Откатить",
-    "noRollback": "Нет предыдущего релиза для отката",
-    "copyUrl": "Копировать URL",
-    "copied": "URL скопирован",
-    "copyFailed": "Не удалось скопировать URL",
-    "restartTitle": "Перезапустить {{name}}?",
-    "restartDescription": "Приложение перезапустится с текущим релизом.",
-    "restartPending": "Перезапуск",
-    "restartConsequence": "Во время перезапуска приложение ненадолго недоступно.",
-    "redeploy": "Повторно развернуть",
-    "queueRestart": "Перезапустить (добавляется в черновик на проверку)",
-    "queueRedeploy": "Повторно развернуть (добавляется в черновик на проверку)",
-    "queued": "{{action}}: в очереди черновика"
+    "title": "Quick actions for {{name}}",
+    "description": "Logs, restart, roll back or copy the URL.",
+    "logs": "Logs",
+    "scale": "Scale",
+    "restart": "Restart",
+    "rollback": "Roll back",
+    "noRollback": "No earlier release to roll back to",
+    "copyUrl": "Copy URL",
+    "copied": "URL copied",
+    "copyFailed": "Could not copy the URL",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The app restarts with its current release.",
+    "restartPending": "Restarting",
+    "restartConsequence": "The app is briefly unavailable while it restarts.",
+    "redeploy": "Redeploy",
+    "queueRestart": "Restart (adds to the draft for review)",
+    "queueRedeploy": "Redeploy (adds to the draft for review)",
+    "queued": "{{action}}: queued in the draft"
   },
   "incident": {
-    "open_one": "{{count}} открытый инцидент у {{name}}, открыть инцидент",
-    "open_few": "{{count}} открытых инцидента у {{name}}, открыть последний",
-    "open_many": "{{count}} открытых инцидентов у {{name}}, открыть последний",
-    "open_other": "{{count}} открытого инцидента у {{name}}, открыть последний"
+    "open_one": "{{count}} open incident on {{name}}, open the incident",
+    "open_few": "{{count}} open incidents on {{name}}, open the latest",
+    "open_many": "{{count}} open incidents on {{name}}, open the latest",
+    "open_other": "{{count}} open incidents on {{name}}, open the latest"
   }
 }
