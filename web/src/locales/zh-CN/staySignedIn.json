@@ -1,15 +1,15 @@
 {
-  "title": "保持登录状态",
-  "toggle": "在此设备上保持登录",
-  "askAgain": "将在 {{date}} 要求您重新登录。",
-  "askAgainIdle": "将在 {{date}} 要求您重新登录；若闲置 {{idle}}，则会更早。",
-  "teamIdle": "您团队的策略会在闲置 {{idle}} 后将您退出登录。",
-  "teamLifetime": "您团队的策略会在登录 {{time}} 后将您退出登录。",
-  "host": "本次登录仅适用于 {{host}}。",
+  "title": "Staying signed in",
+  "toggle": "Keep me signed in on this device",
+  "askAgain": "You will be asked to sign in again on {{date}}.",
+  "askAgainIdle": "You will be asked to sign in again on {{date}}, or sooner after {{idle}} without use.",
+  "teamIdle": "Your team's policy signs you out after {{idle}} without use.",
+  "teamLifetime": "Your team's policy signs you out {{time}} after sign-in.",
+  "host": "This sign-in works only at {{host}}.",
   "confirm": {
-    "title": "不再在此设备上保持登录？",
-    "body": "此会话可能已超过常规时限，关闭后可能会立即退出登录。",
-    "action": "关闭"
+    "title": "Stop keeping this device signed in?",
+    "body": "This session may be older than the normal limit, so turning this off may sign you out now.",
+    "action": "Turn off"
   },
-  "stepUp": "请确认身份，以便在此设备上保持登录。"
+  "stepUp": "Confirm it is you to keep this device signed in."
 }
