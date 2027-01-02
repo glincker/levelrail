@@ -1,11 +1,11 @@
 {
-  "title": "このビルドはメモリ不足になりました",
-  "peak": "ビルドのピークは{{peak}} MiBで、上限は{{limit}} MiBでした。",
-  "capOnly": "ビルドが上限の{{limit}} MiBに達しました。",
-  "setCap": "このアプリのビルドメモリを{{value}} MiBに設定",
-  "setCapHint": "このアプリの次回のビルドにのみ適用されます。",
-  "routeHint": "{{value}} MiBはこのホストがビルドに割ける量を超えています。代わりにメモリの多いノードでビルドを実行してください。",
-  "routeToNode": "ビルドノードを選択",
-  "saved": "ビルドメモリを{{value}} MiBに設定しました。使用するには再度デプロイしてください。",
-  "rootOnly": "ビルドの上限を変更できるのは管理者のみです。"
+  "title": "This build ran out of memory",
+  "peak": "The build peaked at {{peak}} MiB against a cap of {{limit}} MiB.",
+  "capOnly": "The build hit its cap of {{limit}} MiB.",
+  "setCap": "Set this app's build memory to {{value}} MiB",
+  "setCapHint": "Applies to the next build of this app only.",
+  "routeHint": "{{value}} MiB is more than this host can spare for a build. Run builds on a node with more memory instead.",
+  "routeToNode": "Choose a build node",
+  "saved": "Build memory set to {{value}} MiB. Deploy again to use it.",
+  "rootOnly": "Only an admin can change build limits."
 }
