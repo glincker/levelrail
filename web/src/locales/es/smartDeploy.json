@@ -1,249 +1,249 @@
 {
   "waiting": {
-    "title": "El despliegue espera a {{node}}.",
-    "body": "Se ejecuta cuando vuelva el servidor. Puedes cancelarlo en el historial de despliegues.",
-    "offline": "El servidor de esta app está desconectado. El despliegue espera y se ejecuta cuando vuelva."
+    "title": "Deploy is waiting for {{node}}.",
+    "body": "It runs when the server is back. You can cancel it from the deploy history.",
+    "offline": "The server of this app is offline. The deploy waits and runs when the server is back."
   },
-  "title": "Despliegue",
-  "description": "Despliega una versión nueva de esta app.",
+  "title": "Deploy",
+  "description": "Deploy a new version of this app.",
   "git": {
-    "headTitle": "Desplegar el último commit de {{branch}}",
-    "deployHead": "Desplegar el último commit",
-    "deployBranch": "Desplegar el head de {{branch}}",
-    "starting": "Iniciando la compilación",
-    "loading": "Cargando commits",
-    "useImage": "Desplegar una imagen en su lugar",
-    "statusUpToDate": "Al día, {{sha}} está en vivo",
-    "statusAhead_one": "{{count}} commit por delante de lo que está en vivo",
-    "statusAhead_other": "{{count}} commits por delante de lo que está en vivo",
-    "statusAheadUnknown": "Más reciente que lo que está en vivo, o en vivo desde otra rama",
-    "statusNeverDeployed": "Aún no hay ningún despliegue registrado de este origen",
-    "recent": "Commits recientes",
-    "deploy": "Desplegar",
-    "deployCommit": "Desplegar el commit {{sha}}",
-    "redeploy": "Volver a desplegar",
-    "branch": "Rama",
-    "message": "Motivo de este despliegue (opcional)",
-    "branchOther": "No es la rama conectada. Los despliegues por push siguen a {{branch}}.",
-    "noMessage": "Sin mensaje de commit",
-    "refresh": "Actualizar los commits",
-    "noCommits": "Esta rama aún no tiene commits.",
-    "degraded": "Este host no expone una lista de commits, así que solo se muestra el head de {{branch}}.",
-    "loadFailed": "No se pudieron cargar los commits",
-    "retry": "Reintentar",
-    "connectedTo": "Repositorio conectado",
-    "buildWith": "Compila con",
+    "headTitle": "Deploy latest commit on {{branch}}",
+    "deployHead": "Deploy latest commit",
+    "deployBranch": "Deploy head of {{branch}}",
+    "starting": "Starting build",
+    "loading": "Loading commits",
+    "useImage": "Deploy an image instead",
+    "statusUpToDate": "Up to date, {{sha}} is live",
+    "statusAheadUnknown": "Newer than what is live, or live from another branch",
+    "statusNeverDeployed": "No deploy of this source recorded yet",
+    "recent": "Recent commits",
+    "deploy": "Deploy",
+    "deployCommit": "Deploy commit {{sha}}",
+    "redeploy": "Redeploy",
+    "branch": "Branch",
+    "message": "Reason for this deploy (optional)",
+    "branchOther": "Not the connected branch. Push deploys still follow {{branch}}.",
+    "noMessage": "No commit message",
+    "refresh": "Refresh commits",
+    "noCommits": "This branch has no commits yet.",
+    "degraded": "This host doesn't expose a commit list, so only the head of {{branch}} is shown.",
+    "loadFailed": "Could not load commits",
+    "retry": "Try again",
+    "connectedTo": "Connected repository",
+    "buildWith": "Builds with",
     "dockerfile": "Dockerfile {{path}}",
-    "contextDir": "desde {{dir}}",
+    "contextDir": "from {{dir}}",
     "buildTypes": {
       "dockerfile": "Dockerfile",
-      "railpack": "Detección automática (Railpack)",
-      "static": "Sitio estático",
-      "image": "Imagen precompilada"
+      "railpack": "Auto-detect (Railpack)",
+      "static": "Static site",
+      "image": "Prebuilt image"
     },
     "status": {
-      "deployed": "En vivo",
-      "failed": "Fallido",
-      "running": "Compilando",
-      "queued": "En cola",
-      "held": "Retenido",
-      "succeeded": "Compilado",
-      "canceled": "Cancelado",
-      "superseded": "Reemplazado"
+      "deployed": "Live",
+      "failed": "Failed",
+      "running": "Building",
+      "queued": "Queued",
+      "held": "Held",
+      "succeeded": "Built",
+      "canceled": "Canceled",
+      "superseded": "Superseded"
     },
     "shortcuts": {
-      "title": "Atajos",
-      "redeployLast": "Volver a desplegar el último correcto",
-      "redeployLastHint": "Vuelve a ejecutar {{image}} sin compilar.",
-      "rollbackTo": "Revertir al anterior",
-      "rollbackToHint": "Volver a {{image}}.",
-      "rollbackTitle": "¿Revertir a {{image}}?",
-      "rollbackDescription": "La app volverá a ejecutar la imagen correcta anterior.",
-      "rollbackConsequence": "La versión actual deja de servir cuando la anterior esté saludable.",
-      "rollbackConfirm": "Revertir",
-      "rollbackPending": "Revirtiendo"
+      "title": "Shortcuts",
+      "redeployLast": "Redeploy last successful",
+      "redeployLastHint": "Re-run {{image}} without building.",
+      "rollbackTo": "Roll back to previous",
+      "rollbackToHint": "Go back to {{image}}.",
+      "rollbackTitle": "Roll back to {{image}}?",
+      "rollbackDescription": "The app will run the previous successful image again.",
+      "rollbackConsequence": "The current release stops serving once the previous one is healthy.",
+      "rollbackConfirm": "Roll back",
+      "rollbackPending": "Rolling back"
     },
     "toast": {
-      "started": "Despliegue iniciado.",
-      "startedFor": "Compilando {{sha}}.",
-      "approval": "El despliegue está esperando aprobación.",
-      "failed": "No se pudo iniciar el despliegue."
+      "started": "Deploy started.",
+      "startedFor": "Building {{sha}}.",
+      "approval": "Deploy is waiting for approval.",
+      "failed": "Could not start the deploy."
     },
-    "viewLogs": "Ver los logs de compilación"
+    "viewLogs": "View build logs",
+    "statusAhead_one": "{{count}} commit ahead of what is live",
+    "statusAhead_other": "{{count}} commits ahead of what is live"
   },
   "suggestions": {
-    "title": "Sugerencias",
-    "dismiss": "Descartar la sugerencia",
+    "title": "Suggestions",
+    "dismiss": "Dismiss suggestion",
     "head_failed_to_build": {
-      "title": "El commit {{sha}} falló al compilar",
-      "detail": "Revisa el log de compilación antes de volver a desplegar.",
-      "action": "Abrir el log de compilación"
+      "title": "Commit {{sha}} failed to build",
+      "detail": "Check the build log before deploying again.",
+      "action": "Open build log"
     },
     "webhook_signature_failing": {
-      "title": "Se están rechazando los webhooks de push",
-      "detail": "La última entrega del webhook tenía una firma no válida, así que los push no se están desplegando.",
-      "action": "Abrir los ajustes del origen"
+      "title": "Push webhooks are being rejected",
+      "detail": "The last webhook delivery had an invalid signature, so pushes are not deploying.",
+      "action": "Open source settings"
     },
     "fix_build_settings": {
-      "title": "Revisa la configuración de compilación",
-      "detail": "Esto parece un monorepo, o la última compilación falló por la configuración de compilación.",
-      "action": "Abrir la configuración de compilación"
+      "title": "Check the build settings",
+      "detail": "This looks like a monorepo, or the last build failed on build configuration.",
+      "action": "Open build settings"
     },
     "webhook_not_received": {
-      "title": "Activa el despliegue con push",
-      "detail": "Aún no ha llegado ninguna entrega de webhook a esta app, así que los push no se desplegarán por sí solos.",
-      "action": "Configurar el webhook"
+      "title": "Turn on deploy on push",
+      "detail": "No webhook delivery has reached this app yet, so pushes won't deploy on their own.",
+      "action": "Set up the webhook"
     },
     "release_trigger_only": {
-      "title": "Los despliegues solo se hacen con versiones",
-      "detail": "Los commits nuevos no se desplegarán automáticamente. Despliega uno de esta lista cuando estés listo.",
-      "action": "Abrir los ajustes del origen"
+      "title": "Deploys happen on releases only",
+      "detail": "New commits won't deploy automatically. Deploy one from this list when you are ready.",
+      "action": "Open source settings"
     },
     "enable_previews": {
-      "title": "Previsualiza cada pull request",
-      "detail": "Están llegando eventos de pull request. Las vistas previas dan a cada uno una URL en vivo.",
-      "action": "Activar las vistas previas",
-      "done": "Entornos de vista previa activados."
+      "title": "Preview every pull request",
+      "detail": "Pull request events are arriving. Previews give each one a live URL.",
+      "action": "Enable previews",
+      "done": "Preview environments enabled."
     },
     "add_health_check": {
-      "title": "Añade una comprobación de salud",
-      "detail": "Sin ella, un contenedor que arranca pero no sirve sigue contando como saludable.",
-      "action": "Abrir los ajustes de salud"
+      "title": "Add a health check",
+      "detail": "Without one, a container that starts but doesn't serve still counts as healthy.",
+      "action": "Open health settings"
     },
     "add_deploy_notifications": {
-      "title": "Recibe avisos cuando terminen los despliegues",
-      "detail": "Nadie recibe un aviso cuando esta app se despliega o falla.",
-      "action": "Configurar las notificaciones"
+      "title": "Get notified when deploys finish",
+      "detail": "Nobody is notified when this app deploys or fails.",
+      "action": "Set up notifications"
     }
   },
   "approval": {
-    "protected": "{{environment}} es un entorno protegido. Los redespliegues y rollbacks de imágenes aquí esperan la aprobación de otro usuario con permisos de despliegue.",
-    "ack": "Lo entiendo y quiero continuar."
+    "protected": "{{environment}} is a protected environment. Redeploys and rollbacks of images here wait for approval from another user with deploy rights.",
+    "ack": "I understand and want to proceed."
   },
   "image": {
-    "current": "Imagen actual",
-    "imageLabel": "Imagen",
+    "current": "Current image",
+    "imageLabel": "Image",
     "placeholder": "registry.example.com/app:tag",
-    "suggestionsLabel": "Etiquetas recientes",
-    "deploy": "Desplegar la imagen",
-    "deploying": "Desplegando",
-    "advanced": "Avanzado",
-    "connectInstead": "Desplegar desde un repositorio git en su lugar",
-    "required": "Introduce una referencia de imagen.",
+    "suggestionsLabel": "Recent tags",
+    "deploy": "Deploy image",
+    "deploying": "Deploying",
+    "advanced": "Advanced",
+    "connectInstead": "Deploy from a git repository instead",
+    "required": "Enter an image reference.",
     "toast": {
-      "started": "Despliegue iniciado.",
-      "approval": "El despliegue está esperando aprobación."
+      "started": "Deploy started.",
+      "approval": "Deploy is waiting for approval."
     }
   },
   "connect": {
-    "title": "Elige desde dónde se despliega esta app",
-    "repoTitle": "Conectar un repositorio",
-    "repoDescription": "Cada push puede compilar y desplegar. Elige un repositorio de un proveedor conectado o pega una URL.",
-    "connect": "Conectar el repositorio",
-    "connecting": "Conectando",
-    "connected": "Repositorio conectado.",
-    "failed": "No se pudo conectar el repositorio.",
-    "orImage": "O despliega una imagen de contenedor",
-    "imageDescription": "Apunta a una imagen que ya esté compilada y subida."
+    "title": "Choose where this app deploys from",
+    "repoTitle": "Connect a repository",
+    "repoDescription": "Every push can build and deploy. Pick a repository from a connected provider or paste a URL.",
+    "connect": "Connect repository",
+    "connecting": "Connecting",
+    "connected": "Repository connected.",
+    "failed": "Could not connect the repository.",
+    "orImage": "Or deploy a container image",
+    "imageDescription": "Point at an image that is already built and pushed."
   },
   "pending": {
-    "title": "Cambios desde el despliegue en vivo",
-    "none": "Nada difiere del despliegue en vivo.",
-    "empty": "ninguno",
-    "loadFailed": "No se pudieron cargar los cambios pendientes.",
+    "title": "Changes since the live deploy",
+    "none": "Nothing differs from the live deploy.",
+    "empty": "none",
+    "loadFailed": "Could not load the pending changes.",
     "env": {
-      "added": "Env añadida",
-      "removed": "Env quitada",
-      "changed": "Env cambiada"
+      "added": "Env added",
+      "removed": "Env removed",
+      "changed": "Env changed"
     },
     "field": {
-      "image": "Imagen",
-      "image_digest": "Digest de la imagen",
+      "image": "Image",
+      "image_digest": "Image digest",
       "commit_sha": "Commit",
-      "port": "Puerto",
-      "host_port": "Puerto del host",
-      "bind_address": "Interfaz de red",
-      "domains": "Dominios",
-      "strategy": "Estrategia de despliegue",
-      "replicas": "Réplicas",
-      "volumes": "Volúmenes",
-      "bind_mounts": "Directorios del host",
-      "published_ports": "Puertos publicados",
-      "labels": "Etiquetas"
+      "port": "Port",
+      "host_port": "Host port",
+      "bind_address": "Network interface",
+      "domains": "Domains",
+      "strategy": "Deploy strategy",
+      "replicas": "Replicas",
+      "volumes": "Volumes",
+      "bind_mounts": "Host directories",
+      "published_ports": "Published ports",
+      "labels": "Labels"
     }
   },
   "schedule": {
-    "toggle": "Programar para más tarde",
-    "whenLabel": "Desplegar el",
-    "zone": "Las horas están en tu zona horaria: {{zone}}",
-    "required": "Elige una fecha y una hora.",
-    "invalid": "Esa fecha y hora no es válida.",
-    "past": "Elige una hora futura.",
-    "submit": "Programar el despliegue",
-    "submitting": "Programando",
+    "toggle": "Schedule for later",
+    "whenLabel": "Deploy at",
+    "zone": "Times are in your timezone: {{zone}}",
+    "required": "Pick a date and time.",
+    "invalid": "That date and time is not valid.",
+    "past": "Pick a time in the future.",
+    "submit": "Schedule deploy",
+    "submitting": "Scheduling",
     "toast": {
-      "created": "Despliegue programado.",
-      "failed": "No se pudo programar el despliegue.",
-      "canceled": "Despliegue programado cancelado.",
-      "cancelFailed": "No se pudo cancelar el despliegue programado.",
-      "retried": "Programado de nuevo. Se ejecuta en unos minutos.",
-      "updated": "Despliegue programado actualizado."
+      "created": "Deploy scheduled.",
+      "failed": "Could not schedule the deploy.",
+      "canceled": "Scheduled deploy canceled.",
+      "cancelFailed": "Could not cancel the scheduled deploy.",
+      "retried": "Scheduled again. It runs in a few minutes.",
+      "updated": "Scheduled deploy updated."
     },
     "list": {
-      "title": "Despliegues programados",
-      "description": "Despliegues únicos a la espera de ejecutarse. Como cualquier despliegue, respetan las congelaciones de despliegue, las puertas y las aprobaciones.",
-      "empty": "No hay nada programado.",
-      "image": "Imagen {{image}}",
-      "ref": "Último commit de {{ref}}",
-      "promote": "Promoción de {{image}}",
-      "promoteFrom": "Promoción de {{image}} desde {{app}}",
-      "runsAt": "Se ejecuta {{when}}",
-      "cancel": "Cancelar",
-      "canceling": "Cancelando",
-      "confirmTitle": "¿Cancelar este despliegue programado?",
-      "confirmBody": "No se ejecutará. Puedes programarlo de nuevo.",
-      "confirmAction": "Cancelar despliegue",
-      "confirmKeep": "Conservar",
-      "freezeSkip": "Hay una congelación de despliegues activa hasta {{until}}. Este despliegue vence antes y se omitirá.",
-      "loadFailed": "No se pudieron cargar los despliegues programados.",
+      "title": "Scheduled deploys",
+      "description": "One-time deploys waiting to run. Like any deploy, they respect deploy freezes, gates and approvals.",
+      "empty": "Nothing scheduled.",
+      "image": "Image {{image}}",
+      "ref": "Latest commit on {{ref}}",
+      "promote": "Promotion of {{image}}",
+      "promoteFrom": "Promotion of {{image}} from {{app}}",
+      "runsAt": "Runs {{when}}",
+      "cancel": "Cancel",
+      "canceling": "Canceling",
+      "confirmTitle": "Cancel this scheduled deploy?",
+      "confirmBody": "It will not run. You can schedule it again.",
+      "confirmAction": "Cancel deploy",
+      "confirmKeep": "Keep it",
+      "freezeSkip": "A deploy freeze is active until {{until}}. This deploy is due before then and will be skipped.",
+      "loadFailed": "Could not load scheduled deploys.",
       "status": {
-        "pending": "Pendiente",
-        "running": "Iniciando",
-        "fired": "Iniciado",
-        "pending_approval": "Esperando aprobación",
-        "skipped_freeze": "Omitido, congelación de despliegues",
-        "missed": "Perdido",
-        "canceled": "Cancelado",
-        "failed": "Fallido"
+        "pending": "Pending",
+        "running": "Starting",
+        "fired": "Started",
+        "pending_approval": "Waiting for approval",
+        "skipped_freeze": "Skipped, deploy freeze",
+        "missed": "Missed",
+        "canceled": "Canceled",
+        "failed": "Failed"
       },
-      "retry": "Ejecutar de nuevo",
-      "edit": "Editar"
+      "retry": "Run again",
+      "edit": "Edit"
     },
     "edit": {
-      "title": "Editar despliegue programado",
-      "image": "Imagen",
-      "ref": "Rama, etiqueta o commit",
-      "note": "Se ejecutará con tus permisos. Si los despliegues necesitan aprobación, solo quien lo programó puede cambiar la hora. Para lo demás, cancélalo y prográmalo de nuevo.",
-      "confirmTarget": "Otra persona programó este despliegue. Revisa qué despliega y guarda de nuevo para asumirlo.",
-      "save": "Guardar",
-      "saving": "Guardando",
-      "close": "Cerrar"
+      "title": "Edit scheduled deploy",
+      "image": "Image",
+      "ref": "Branch, tag or commit",
+      "note": "It will run with your permissions. If deploys need approval, only the time can change, by whoever scheduled it. Otherwise cancel it and schedule it again.",
+      "confirmTarget": "Someone else scheduled this deploy. Check what it deploys, then save again to take it over.",
+      "save": "Save",
+      "saving": "Saving",
+      "close": "Close"
     }
   },
   "pause": {
-    "volume": "Pausa breve: la versión en ejecución se detiene primero porque esta app escribe en almacenamiento persistente.",
-    "port": "Pausa breve: la versión en ejecución se detiene primero porque esta app ocupa un puerto fijo del host.",
-    "recreate": "Pausa breve: la versión en ejecución se detiene primero porque esta app usa la estrategia recreate.",
-    "lastStart": "El último arranque tardó unos {{seconds}} s.",
-    "held": "Mientras tanto, las peticiones a su dominio esperan hasta {{seconds}} s."
+    "volume": "Short pause: the running release stops first because this app writes to persistent storage.",
+    "port": "Short pause: the running release stops first because this app holds a fixed host port.",
+    "recreate": "Short pause: the running release stops first because this app uses the recreate strategy.",
+    "lastStart": "Last start took about {{seconds}} s.",
+    "held": "Requests to its domain wait up to {{seconds}} s meanwhile."
   },
   "policyOverride": {
-    "blocked": "Bloqueado por una política de despliegue",
-    "offer": "Omitir con un motivo",
-    "title": "Omitir la política de despliegue",
-    "reason": "Motivo",
-    "hint": "Se registra en la cronología de la aplicación. Omitir requiere acceso root.",
-    "confirm": "Omitir y desplegar",
-    "cancel": "Cancelar"
+    "blocked": "Blocked by a deploy policy",
+    "offer": "Override with a reason",
+    "title": "Override deploy policy",
+    "reason": "Reason",
+    "hint": "Recorded on the app timeline. Overriding needs root access.",
+    "confirm": "Override and deploy",
+    "cancel": "Cancel"
   }
 }
