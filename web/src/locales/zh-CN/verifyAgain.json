@@ -1,5 +1,5 @@
 {
-  "button": "重新验证",
-  "label": "重新验证 {{name}} 的备份",
-  "started": "已开始验证"
+  "button": "Verify again",
+  "label": "Verify the backup of {{name}} again",
+  "started": "Verification started"
 }
