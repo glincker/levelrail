@@ -35,12 +35,12 @@
     },
     "optionsTitle": "Options",
     "optionsDescription": "Control how the apply treats apps it already knows about.",
-    "filesChosen_one": "{{count}} file ready",
-    "filesChosen_other": "{{count}} files ready",
     "noFiles": "Paste YAML below or upload files to plan.",
     "planAgain": "Plan again",
     "planFailed": "The plan could not be built. Fix the files and plan again.",
-    "applyFailed": "The apply did not finish. Plan again to review the current state."
+    "applyFailed": "The apply did not finish. Plan again to review the current state.",
+    "filesChosen_one": "{{count}} file ready",
+    "filesChosen_other": "{{count}} files ready"
   },
   "iacExport": {
     "title": "Export",
