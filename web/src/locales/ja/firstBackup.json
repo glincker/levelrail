@@ -1,9 +1,9 @@
 {
-  "intro": "スケジュールを設定しました。最初のバックアップはスケジュールどおりに実行されます。今すぐ開始することもできます。",
-  "runNow": "今すぐバックアップ",
-  "starting": "開始しています...",
-  "started": "バックアップを開始しました",
-  "waiting": "未開始",
-  "retry": "失敗分を再試行",
-  "close": "完了"
+  "intro": "Scheduled. The first backup runs on the schedule, or start it now.",
+  "runNow": "Back up now",
+  "starting": "Starting...",
+  "started": "Backup started",
+  "waiting": "Not started yet",
+  "retry": "Retry failed",
+  "close": "Done"
 }
