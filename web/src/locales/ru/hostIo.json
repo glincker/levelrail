@@ -1,17 +1,17 @@
 {
-  "title": "Диск и сеть",
+  "title": "Disk and network",
   "metric": {
-    "host_disk_busy_percent": "Занятость диска (%)",
-    "host_disk_latency_ms": "Задержка диска (мс)",
-    "host_net_link_mbps": "Скорость соединения (Мбит/с)",
-    "host_net_errors_per_sec": "Ошибки интерфейса в секунду",
-    "host_net_drops_per_sec": "Отброшенные пакеты в секунду"
+    "host_disk_busy_percent": "Disk busy (%)",
+    "host_disk_latency_ms": "Disk latency (ms)",
+    "host_net_link_mbps": "Link speed (Mbit/s)",
+    "host_net_errors_per_sec": "Interface errors per second",
+    "host_net_drops_per_sec": "Dropped packets per second"
   },
   "warn": {
-    "host_disk_busy_percent": "Не ниже {{threshold}}% в течение 15 минут",
-    "host_disk_latency_ms": "Не ниже {{threshold}} мс в течение 15 минут",
-    "host_net_link_mbps": "Ниже {{threshold}} Мбит/с, проверьте кабель и порт коммутатора",
-    "host_net_errors_per_sec": "Не менее {{threshold}} в секунду",
-    "host_net_drops_per_sec": "Не менее {{threshold}} в секунду"
+    "host_disk_busy_percent": "At or above {{threshold}}% for 15 minutes",
+    "host_disk_latency_ms": "At or above {{threshold}} ms for 15 minutes",
+    "host_net_link_mbps": "Below {{threshold}} Mbit/s, check the cable and switch port",
+    "host_net_errors_per_sec": "At or above {{threshold}} per second",
+    "host_net_drops_per_sec": "At or above {{threshold}} per second"
   }
 }
