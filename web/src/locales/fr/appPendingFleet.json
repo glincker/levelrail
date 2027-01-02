@@ -1,11 +1,11 @@
 {
   "action": {
-    "apply-pending": "Appliquer les changements en attente"
+    "apply-pending": "Apply pending changes"
   },
   "banner": {
-    "title_one": "{{count}} application attend un redémarrage pour utiliser vos changements.",
-    "title_other": "{{count}} applications attendent un redémarrage pour utiliser vos changements.",
-    "action": "Tout appliquer",
-    "needsWrite": "Tout appliquer nécessite un accès en écriture. Utilisez Appliquer sur la page de chaque application."
+    "action": "Apply all",
+    "needsWrite": "Applying them all needs write access. Use Apply on each app page.",
+    "title_one": "{{count}} app waits for a restart to use your changes.",
+    "title_other": "{{count}} apps wait for a restart to use your changes."
   }
 }
