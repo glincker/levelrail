@@ -1,286 +1,286 @@
 {
   "redeploy": {
-    "button": "Развернуть снова",
-    "label": "Развернуть {{name}} снова"
+    "button": "Deploy again",
+    "label": "Deploy {{name}} again"
   },
   "queue": {
-    "button": "Возобновить",
-    "by": "Приостановил(а) {{actor}}",
-    "byWithReason": "Приостановил(а) {{actor}}: {{reason}}"
+    "button": "Resume",
+    "by": "Paused by {{actor}}",
+    "byWithReason": "Paused by {{actor}}: {{reason}}"
   },
   "task": {
-    "button": "Запустить снова",
-    "label": "Запустить задачу {{name}} снова",
-    "lastError": "Последняя ошибка: {{error}}",
-    "started": "Запуск начат"
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "lastError": "Last error: {{error}}",
+    "started": "Run started"
   },
   "plugin": {
-    "button": "Перезапустить",
-    "label": "Перезапустить плагин {{name}}"
+    "button": "Restart",
+    "label": "Restart plugin {{name}}"
   },
   "rebuild": {
-    "button": "Пересобрать все"
+    "button": "Rebuild all"
   },
   "channel": {
-    "button": "Отправить тест",
-    "label": "Отправить тест в {{name}}",
-    "sent": "Тест отправлен"
+    "button": "Send test",
+    "label": "Send a test to {{name}}",
+    "sent": "Test sent"
   },
   "protect": {
-    "button": "Защитить всё"
+    "button": "Protect all"
   },
   "webhook": {
-    "button": "Отправить неудачные",
-    "label": "Повторно отправить неудачные события {{name}}"
+    "button": "Resend failed",
+    "label": "Resend the failed events of {{name}}"
   },
   "backup": {
-    "button": "Создать копию",
-    "label": "Создать резервную копию {{name}} сейчас",
-    "started": "Резервное копирование запущено"
+    "button": "Back up now",
+    "label": "Back up {{name}} now",
+    "started": "Backup started"
   },
   "agent": {
-    "button": "Обновить агент",
-    "queued": "Обновление поставлено в очередь",
-    "confirmTitle": "Обновить этот агент?",
-    "confirmBody": "Ставит в очередь одно обновление для этого сервера, даже если обновления для него приостановлены. Настройки автообновления не меняются."
+    "button": "Update agent",
+    "queued": "Update queued",
+    "confirmTitle": "Update this agent?",
+    "confirmBody": "Queues one update for this server, even if updates are held for it. Automatic updates stay as they are."
   },
   "maintenance": {
-    "button": "Завершить обслуживание",
-    "label": "Завершить обслуживание {{domain}}",
-    "confirmTitle": "Завершить обслуживание {{domain}}?",
-    "confirmBody": "Посетители снова будут видеть приложение вместо страницы обслуживания."
+    "button": "End maintenance",
+    "label": "End maintenance on {{domain}}",
+    "confirmTitle": "End maintenance on {{domain}}?",
+    "confirmBody": "Visitors reach the app again instead of the maintenance page."
   },
   "pipeline": {
-    "button": "Запустить снова",
-    "label": "Запустить конвейер {{name}} снова",
-    "started": "Запуск начат"
+    "button": "Run again",
+    "label": "Run pipeline {{name}} again",
+    "started": "Run started"
   },
   "sqlSchedule": {
-    "button": "Возобновить",
-    "label": "Возобновить приостановленное расписание SQL на {{name}}"
+    "button": "Resume",
+    "label": "Resume the paused SQL schedule on {{name}}"
   },
   "statusWebhook": {
-    "button": "Возобновить",
-    "label": "Возобновить вебхук статуса {{name}}"
+    "button": "Resume",
+    "label": "Resume the status webhook {{name}}"
   },
   "patches": {
-    "button": "Установить исправления",
-    "confirmTitle": "Установить исправления безопасности баз данных?",
-    "confirmBody": "Для каждой базы с новой версией создаётся резервная копия, выполняется обновление и перезапуск.",
-    "reading": "{{name}}: чтение версий",
-    "unreadable": "{{name}}: пропущена, не удалось прочитать обновления: {{error}}",
-    "line": "{{name}}: {{from}} на {{to}}",
+    "button": "Apply patches",
+    "confirmTitle": "Apply database security patches?",
+    "confirmBody": "Each database listed with a new version is backed up, upgraded and restarted.",
+    "reading": "{{name}}: reading versions",
+    "unreadable": "{{name}}: skipped, could not read upgrades: {{error}}",
+    "line": "{{name}}: {{from}} to {{to}}",
     "skip": {
-      "active": "{{name}}: пропущена, обновление уже выполняется",
-      "blocked": "{{name}}: пропущена, заблокирована: {{detail}}",
-      "none": "{{name}}: пропущена, нет исправления безопасности для текущей основной версии"
+      "active": "{{name}}: skipped, an upgrade is already running",
+      "blocked": "{{name}}: skipped, blocked: {{detail}}",
+      "none": "{{name}}: skipped, no security patch on the current major version"
     },
-    "failed": "Запущено обновлений: {{started}}. Не запущены: {{names}}",
-    "started_one": "Запущено обновлений: {{count}}",
-    "started_other": "Запущено обновлений: {{count}}",
-    "started_few": "Запущено обновлений: {{count}}",
-    "started_many": "Запущено обновлений: {{count}}"
+    "failed": "Upgrades started: {{started}}. Not started: {{names}}",
+    "started_one": "{{count}} upgrade started",
+    "started_few": "{{count}} upgrades started",
+    "started_many": "{{count}} upgrades started",
+    "started_other": "{{count}} upgrades started"
   },
   "address": {
-    "button": "Исправить адрес",
-    "label": "Исправить адрес {{name}}"
+    "button": "Fix address",
+    "label": "Fix the address of {{name}}"
   },
   "drain": {
-    "uncordon": "Снять изоляцию",
-    "uncordonLabel": "Снять изоляцию {{name}}",
-    "again": "Освободить снова",
-    "againLabel": "Освободить {{name}} снова",
-    "confirmTitle": "Снять изоляцию {{name}}?",
-    "confirmBody": "Сервер снова принимает приложения и базы данных. Уже перенесённое остаётся на месте."
+    "uncordon": "Uncordon",
+    "uncordonLabel": "Uncordon {{name}}",
+    "again": "Drain again",
+    "againLabel": "Drain {{name}} again",
+    "confirmTitle": "Uncordon {{name}}?",
+    "confirmBody": "The server accepts new apps and databases again. What already moved stays where it is."
   },
   "upgrade": {
-    "button": "Повторить",
-    "label": "Повторить обновление до {{version}}",
-    "confirmTitle": "Повторить обновление до {{version}}?",
-    "confirmBody": "Панель управления снова выполнит обновление и перезапустится.",
-    "started": "Обновление запущено",
-    "openUpdates": "Открыть обновления"
+    "button": "Retry",
+    "label": "Retry the upgrade to {{version}}",
+    "confirmTitle": "Retry the upgrade to {{version}}?",
+    "confirmBody": "The control plane runs the upgrade again and restarts.",
+    "started": "Upgrade started",
+    "openUpdates": "Open Updates"
   },
   "indexes": {
-    "button": "Перестроить индексы",
-    "label": "Перестроить индексы {{name}}"
+    "button": "Rebuild indexes",
+    "label": "Rebuild the indexes of {{name}}"
   },
   "copy": {
-    "button": "Пересоздать копию",
-    "label": "Пересоздать копию для чтения {{name}}",
-    "working": "Пересоздание копии",
-    "confirmTitle": "Пересоздать копию для чтения {{name}}?",
-    "confirmBody": "Копия удаляется и добавляется заново на том же сервере. Пока новая копия не догонит основную, избыточности нет.",
-    "started": "Копия для чтения {{name}} добавляется",
-    "notRemoved": "Копия не была удалена"
+    "button": "Recreate copy",
+    "label": "Recreate the read copy of {{name}}",
+    "working": "Recreating copy",
+    "confirmTitle": "Recreate the read copy of {{name}}?",
+    "confirmBody": "The copy is removed and added again on the same server. There is no redundancy until the new copy catches up.",
+    "started": "Read copy of {{name}} is being added",
+    "notRemoved": "The copy was not removed"
   },
   "tokens": {
-    "button": "Удалить истёкшие",
-    "confirmTitle": "Удалить истёкшие API-токены?",
-    "confirmBody": "Эти токены будут отозваны. Запросы с ними уже отклоняются.",
-    "failed": "Удалено: {{removed}}. Не удалено: {{names}}",
-    "removed_one": "Удалено токенов: {{count}}",
-    "removed_other": "Удалено токенов: {{count}}",
-    "removed_few": "Удалено токенов: {{count}}",
-    "removed_many": "Удалено токенов: {{count}}"
+    "button": "Remove expired",
+    "confirmTitle": "Remove expired API tokens?",
+    "confirmBody": "These tokens are revoked. Requests with them are already rejected.",
+    "failed": "Removed: {{removed}}. Not removed: {{names}}",
+    "removed_one": "{{count}} token removed",
+    "removed_few": "{{count}} tokens removed",
+    "removed_many": "{{count}} tokens removed",
+    "removed_other": "{{count}} tokens removed"
   },
   "retryCert": {
-    "button": "Запросить снова",
-    "pending": "Запрашивается...",
-    "requested": "Сертификат запрошен."
+    "button": "Request again",
+    "pending": "Requesting...",
+    "requested": "Certificate requested."
   },
   "restoreTests": {
-    "button": "Запустить проверки восстановления",
-    "started": "Проверки восстановления запущены",
-    "running": "Проверка восстановления уже выполняется",
-    "skipped": "Хранятся на этом сервере, проверить нельзя: {{names}}",
-    "partial": "Запущено {{started}} из {{total}}. {{error}}"
+    "button": "Run restore tests",
+    "started": "Restore tests started",
+    "running": "A restore test is already running",
+    "skipped": "Stored on this server, not testable: {{names}}",
+    "partial": "Started {{started}} of {{total}}. {{error}}"
   },
   "securityTxt": {
-    "button": "Продлить на год",
-    "title": "Продлить security.txt домена {{domain}}?",
-    "description": "Строка Expires изменится на {{date}}. Остальное в файле не меняется.",
-    "confirm": "Сохранить новую дату",
-    "signed": "Этот файл подписан PGP, изменение нарушит подпись. Подпишите новую копию и сохраните её на странице домена.",
-    "open": "Открыть домен"
+    "button": "Extend one year",
+    "title": "Extend security.txt of {{domain}}?",
+    "description": "The Expires line changes to {{date}}. Nothing else in the file changes.",
+    "confirm": "Save new date",
+    "signed": "This file is PGP signed, so an edit would break the signature. Sign a new copy and save it on the domain page.",
+    "open": "Open the domain"
   },
   "stackSync": {
-    "button": "Проверить Git снова",
-    "label": "Проверить Git стека {{name}} снова",
-    "confirmTitle": "Проверить и применить стек {{name}}?",
-    "confirmBody": "Применение сейчас включено, поэтому проверка Git также применит последний коммит к стеку.",
-    "confirm": "Проверить и применить"
+    "button": "Check Git again",
+    "label": "Check Git again for stack {{name}}",
+    "confirmTitle": "Check and apply stack {{name}}?",
+    "confirmBody": "Apply is now on, so checking Git also applies the latest commit to the stack.",
+    "confirm": "Check and apply"
   },
   "pluginSource": {
-    "button": "Проверить источник снова",
-    "label": "Проверить источник плагинов {{name}} снова"
+    "button": "Check source again",
+    "label": "Check plugin source {{name}} again"
   },
   "rollback": {
-    "button": "Откатить",
-    "label": "Откатить {{name}}",
-    "confirmTitle": "Откатить {{name}} до {{release}}?",
-    "confirmBody": "Приложение будет развернуто заново с образом {{image}}, впервые развернутым {{date}}. Сохраненная конфигурация тоже восстанавливается, а не только образ.",
-    "started": "Откат запущен",
-    "pending": "Ожидает одобрения"
+    "button": "Roll back",
+    "label": "Roll back {{name}}",
+    "confirmTitle": "Roll back {{name}} to {{release}}?",
+    "confirmBody": "The app is redeployed with {{image}}, first deployed {{date}}. Its saved config is restored too, not only the image.",
+    "started": "Rollback started",
+    "pending": "Waiting for approval"
   },
   "rotateWebhook": {
-    "button": "Сменить секрет",
-    "label": "Сменить секрет вебхука для {{name}}"
+    "button": "Rotate secret",
+    "label": "Rotate the webhook secret for {{name}}"
   },
   "capacity": {
-    "open": "Открыть сервер",
-    "label": "Открыть сервер {{name}}"
+    "open": "Open server",
+    "label": "Open server {{name}}"
   },
   "restartPending": {
-    "button": "Перезапустить и применить",
-    "label": "Перезапустить {{name}}, чтобы применить сохранённые изменения",
-    "started": "Перезапуск начат"
+    "button": "Restart to apply",
+    "label": "Restart {{name}} to apply its saved changes",
+    "started": "Restart started"
   },
   "rehearsal": {
-    "button": "Запустить репетицию",
-    "started": "Репетиция запущена",
-    "running": "Репетиция уже выполняется"
+    "button": "Run rehearsal",
+    "started": "Rehearsal started",
+    "running": "A rehearsal is already running"
   },
   "unusedToken": {
-    "button": "Отозвать",
-    "label": "Отозвать неиспользуемый токен {{name}}",
-    "confirmTitle": "Отозвать токен {{name}}?",
-    "confirmBody": "Токен {{id}} сразу перестанет работать. Запросы с ним будут отклонены."
+    "button": "Revoke",
+    "label": "Revoke the unused token {{name}}",
+    "confirmTitle": "Revoke token {{name}}?",
+    "confirmBody": "Token {{id}} stops working at once. Anything still using it is rejected."
   },
   "pausedBackup": {
-    "button": "Возобновить копирование",
-    "label": "Возобновить копирование {{name}}"
+    "button": "Resume backups",
+    "label": "Resume backups of {{name}}"
   },
   "pausedMonitor": {
-    "button": "Возобновить монитор",
-    "label": "Возобновить монитор {{name}}"
+    "button": "Resume monitor",
+    "label": "Resume monitor {{name}}"
   },
   "disabledTask": {
-    "button": "Включить задачу",
-    "label": "Включить задачу приложения {{name}}"
+    "button": "Enable task",
+    "label": "Enable the task of {{name}}"
   },
   "sleepRun": {
-    "button": "Запустить снова",
-    "label": "Запустить {{name}} снова",
-    "title": "Запустить {{name}} снова?",
-    "description": "Приложения из расписания будут остановлены сейчас и останутся остановленными, пока их не разбудят."
+    "button": "Run again",
+    "label": "Run {{name}} again",
+    "title": "Run {{name}} again?",
+    "description": "This stops the apps in the schedule now. They stay stopped until they are woken."
   },
   "bucketResend": {
-    "button": "Отправить неудачные снова",
-    "label": "Повторно отправить неудачные доставки: {{name}}"
+    "button": "Resend failed",
+    "label": "Resend failed deliveries to {{name}}"
   },
   "logBudget": {
-    "button": "Удвоить лимит",
-    "label": "Удвоить лимит логов {{name}}",
-    "title": "Удвоить лимит логов {{name}}?",
-    "description": "Лимит изменится с {{from}} МиБ на {{to}} МиБ. Логи не обрезаются."
+    "button": "Double the budget",
+    "label": "Double the log budget of {{name}}",
+    "title": "Double the log budget of {{name}}?",
+    "description": "The budget changes from {{from}} MiB to {{to}} MiB. No logs are trimmed."
   },
   "swap": {
-    "button": "Добавить swap"
+    "button": "Add swap"
   },
   "missedLogs": {
-    "button": "Отправить пропущенные строки",
-    "label": "Отправить пропущенные строки {{name}}",
-    "title": "Отправить пропущенные строки {{name}}?",
-    "description_one": "{{count}} строка будет отправлена на {{host}}. Некоторые строки могут прийти дважды.",
-    "description_few": "{{count}} строки будут отправлены на {{host}}. Некоторые строки могут прийти дважды.",
-    "description_many": "{{count}} строк будет отправлено на {{host}}. Некоторые строки могут прийти дважды.",
-    "description_other": "{{count}} строк будет отправлено на {{host}}. Некоторые строки могут прийти дважды.",
-    "descriptionNoHost_one": "{{count}} строка будет отправлена в приёмник логов. Некоторые строки могут прийти дважды.",
-    "descriptionNoHost_few": "{{count}} строки будут отправлены в приёмник логов. Некоторые строки могут прийти дважды.",
-    "descriptionNoHost_many": "{{count}} строк будет отправлено в приёмник логов. Некоторые строки могут прийти дважды.",
-    "descriptionNoHost_other": "{{count}} строк будет отправлено в приёмник логов. Некоторые строки могут прийти дважды."
+    "button": "Send missed lines",
+    "label": "Send the missed lines of {{name}}",
+    "title": "Send the missed lines of {{name}}?",
+    "description_one": "{{count}} line will be sent to {{host}}. Some lines may arrive twice.",
+    "description_few": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
+    "description_many": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
+    "description_other": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
+    "descriptionNoHost_one": "{{count}} line will be sent to the drain. Some lines may arrive twice.",
+    "descriptionNoHost_few": "{{count}} lines will be sent to the drain. Some lines may arrive twice.",
+    "descriptionNoHost_many": "{{count}} lines will be sent to the drain. Some lines may arrive twice.",
+    "descriptionNoHost_other": "{{count}} lines will be sent to the drain. Some lines may arrive twice."
   },
   "pipelineSync": {
-    "button": "Синхронизировать снова",
-    "label": "Снова синхронизировать пайплайны {{name}}"
+    "button": "Sync again",
+    "label": "Sync the pipelines of {{name}} again"
   },
   "bucketExpiry": {
-    "button": "Запустить удаление по сроку",
-    "label": "Запустить удаление по сроку для {{name}}",
-    "title": "Запустить удаление по сроку для {{name}} сейчас?",
-    "description": "Объекты старше правила срока хранения будут удалены. Это нельзя отменить."
+    "button": "Run expiry now",
+    "label": "Run expiry now for {{name}}",
+    "title": "Run expiry for {{name}} now?",
+    "description": "Objects older than the expiry rule will be deleted. This cannot be undone."
   },
   "functionQueue": {
-    "button": "Повторить",
-    "label": "Повторить неудачные вызовы {{name}}",
-    "queued_one": "{{count}} вызов снова в очереди",
-    "queued_few": "{{count}} вызова снова в очереди",
-    "queued_many": "{{count}} вызовов снова в очереди",
-    "queued_other": "{{count}} вызова снова в очереди"
+    "button": "Retry",
+    "label": "Retry the failed calls of {{name}}",
+    "queued_one": "{{count}} call queued again",
+    "queued_few": "{{count}} calls queued again",
+    "queued_many": "{{count}} calls queued again",
+    "queued_other": "{{count}} calls queued again"
   },
   "approval": {
-    "approve": "Одобрить",
-    "reject": "Отклонить",
-    "approveLabel": "Одобрить запуск {{number}} для {{name}}",
-    "rejectLabel": "Отклонить запуск {{number}} для {{name}}",
-    "approveTitle": "Одобрить запуск {{number}} конвейера {{pipeline}}?",
-    "rejectTitle": "Отклонить запуск {{number}} конвейера {{pipeline}}?",
-    "approveBody": "Запуск для {{name}} продолжится после этой проверки.",
-    "rejectBody": "Запуск для {{name}} остановится на этой проверке.",
-    "approved": "Одобрено",
-    "rejected": "Отклонено"
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveLabel": "Approve run {{number}} of {{name}}",
+    "rejectLabel": "Reject run {{number}} of {{name}}",
+    "approveTitle": "Approve run {{number}} of {{pipeline}}?",
+    "rejectTitle": "Reject run {{number}} of {{pipeline}}?",
+    "approveBody": "The run of {{name}} continues past this gate.",
+    "rejectBody": "The run of {{name}} stops at this gate.",
+    "approved": "Approved",
+    "rejected": "Rejected"
   },
   "mail": {
-    "button": "Повторить",
-    "label": "Повторить отправку застрявших писем {{name}}",
-    "sent_one": "{{count}} письмо отправлено повторно",
-    "sent_few": "{{count}} письма отправлены повторно",
-    "sent_many": "{{count}} писем отправлено повторно",
-    "sent_other": "{{count}} письма отправлено повторно"
+    "button": "Retry",
+    "label": "Retry the stuck mail of {{name}}",
+    "sent_one": "{{count}} message sent again",
+    "sent_few": "{{count}} messages sent again",
+    "sent_many": "{{count}} messages sent again",
+    "sent_other": "{{count}} messages sent again"
   },
   "drainCredential": {
-    "button": "Обновить учетные данные",
-    "label": "Обновить учетные данные стока логов {{name}}",
-    "title": "Обновить учетные данные стока логов {{name}}",
-    "destination": "Тип {{type}}, адрес {{target}}",
-    "header": "Заголовок {{name}}",
-    "user": "Пользователь {{name}}",
-    "replaces": "Сохраненные учетные данные будут заменены, показать их нельзя. Остальные настройки сохранятся.",
-    "field": "Новые учетные данные",
-    "none": "У этого стока нет сохраненных учетных данных. Измените настройки на вкладке «Интеграции» приложения.",
-    "changed": "Настройки стока изменились после открытия окна. Проверьте их и сохраните снова.",
-    "save": "Сохранить учетные данные",
-    "saved": "Учетные данные сохранены"
+    "button": "Update credential",
+    "label": "Update the log drain credential of {{name}}",
+    "title": "Update the log drain credential of {{name}}",
+    "destination": "Sink {{type}}, destination {{target}}",
+    "header": "Header {{name}}",
+    "user": "User {{name}}",
+    "replaces": "The stored credential is replaced and cannot be shown. All other settings stay.",
+    "field": "New credential",
+    "none": "This drain has no stored credential. Change its settings on the Integrations tab of the app.",
+    "changed": "The drain settings changed since you opened this. Check them and save again.",
+    "save": "Save credential",
+    "saved": "Credential saved"
   }
 }
