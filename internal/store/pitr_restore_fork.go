@@ -9,9 +9,11 @@ import (
 // Fork states of an in-place point-in-time restore. Promotion forks the WAL, and a fork that was
 // rolled back still exists in the archive. Empty means the database never started on the new data.
 const (
-	PITRForkOpen   = "open"
-	PITRForkKept   = "kept"
-	PITRForkUndone = "undone"
+	PITRForkOpen = "open"
+	// PITRForkStopping is a fork being stopped by recovery: it may still promote until the database is gone.
+	PITRForkStopping = "stopping"
+	PITRForkKept     = "kept"
+	PITRForkUndone   = "undone"
 )
 
 // HoldPITRRestore records, before the data volume is wiped, that its contents may be incomplete and
@@ -30,14 +32,20 @@ func (db *DB) OpenPITRFork(ctx context.Context, id, databaseName, at string) err
 		`UPDATE pitr_restore_history SET fork_state = ?, forked_at = ? WHERE id = ?`, PITRForkOpen, at, id)
 }
 
+// StopPITRFork stops a database on an open fork without deciding yet whether it took writes.
+func (db *DB) StopPITRFork(ctx context.Context, id, databaseName string) error {
+	return db.startOrStopPITRFork(ctx, databaseName, true, id,
+		`UPDATE pitr_restore_history SET fork_state = ? WHERE id = ?`, PITRForkStopping, id)
+}
+
 // UndoPITRFork stops the database before its previous data is put back. An attempt that never
 // started on the new data left no fork and keeps its state.
 func (db *DB) UndoPITRFork(ctx context.Context, id, databaseName, at string) error {
 	return db.startOrStopPITRFork(ctx, databaseName, true, id, `
 		UPDATE pitr_restore_history SET
-			forked_at = CASE WHEN fork_state = ? THEN ? ELSE forked_at END,
-			fork_state = CASE WHEN fork_state = ? THEN ? ELSE fork_state END
-		WHERE id = ?`, PITRForkOpen, at, PITRForkOpen, PITRForkUndone, id)
+			forked_at = CASE WHEN fork_state IN (?, ?) THEN ? ELSE forked_at END,
+			fork_state = CASE WHEN fork_state IN (?, ?) THEN ? ELSE fork_state END
+		WHERE id = ?`, PITRForkOpen, PITRForkStopping, at, PITRForkOpen, PITRForkStopping, PITRForkUndone, id)
 }
 
 func (db *DB) startOrStopPITRFork(ctx context.Context, databaseName string, suspended bool, id, query string, args ...any) error {
@@ -68,6 +76,34 @@ func (db *DB) SettlePITRRestore(ctx context.Context, id string) error {
 			fork_state = CASE WHEN fork_state = ? THEN ? ELSE fork_state END
 		WHERE id = ?`, PITRForkOpen, PITRForkKept, id)
 	return pitrRowChanged(res, err, "settle", id)
+}
+
+// FinishHeldPITRRestore ends the hold, records the outcome and, with resume, starts the database in one write:
+// a partial one would either drop the restore from the held list or let a retry overwrite a running database.
+func (db *DB) FinishHeldPITRRestore(ctx context.Context, id, databaseName string, resume bool, status, errMsg, finishedAt string) error {
+	tx, passed, err := db.beginGuarded(ctx)
+	if err != nil {
+		return fmt.Errorf("store: finish held pitr restore %q: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `
+		UPDATE pitr_restore_history SET held_volume = '', safety_volume = '',
+			fork_state = CASE WHEN fork_state = ? THEN ? ELSE fork_state END,
+			status = ?, error = ?, finished_at = ?
+		WHERE id = ?`, PITRForkOpen, PITRForkKept, status, errMsg, finishedAt, id)
+	if err := pitrRowChanged(res, err, "finish held", id); err != nil {
+		return err
+	}
+	if resume {
+		if err := setDatabaseSuspended(ctx, tx, databaseName, false); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: finish held pitr restore %q: commit: %w", id, err)
+	}
+	passed()
+	return nil
 }
 
 // databaseDataHeld is true while a restore may have left the data volume incomplete. With an open fork

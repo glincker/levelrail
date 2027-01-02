@@ -17,6 +17,8 @@ import (
 type heldRestoreJournal interface {
 	ListHeldPITRRestores(ctx context.Context) ([]store.PITRRestoreHistory, error)
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
+	StopPITRFork(ctx context.Context, id, databaseName string) error
+	FinishHeldPITRRestore(ctx context.Context, id, databaseName string, resume bool, status, errMsg, finishedAt string) error
 }
 
 // errHoldStays marks a state that trying again cannot settle.
@@ -94,7 +96,7 @@ func (r *PITRRunner) settleHeld(ctx context.Context, journal heldRestoreJournal,
 			return err
 		}
 		if promoted {
-			return r.finishHeld(ctx, vols, h, store.BackupStatusSucceeded, "")
+			return r.finishHeld(ctx, journal, vols, h, store.BackupStatusSucceeded, "")
 		}
 	}
 	copies, err := r.heldCopy(ctx, vols, h)
@@ -102,18 +104,41 @@ func (r *PITRRunner) settleHeld(ctx context.Context, journal heldRestoreJournal,
 		return err
 	}
 	if open {
-		if err := r.Store.UndoPITRFork(ctx, h.ID, h.DatabaseName, r.stamp()); err != nil {
+		if err := journal.StopPITRFork(ctx, h.ID, h.DatabaseName); err != nil {
 			return fmt.Errorf("stop database %q: %w", h.DatabaseName, err)
 		}
+		h.ForkState = store.PITRForkStopping
 		r.nudge()
 	}
 	if err := r.waitContainerGone(ctx, container); err != nil {
 		return err
 	}
+	if h.ForkState == store.PITRForkStopping {
+		if err := r.undoStoppedFork(ctx, h); err != nil {
+			return err
+		}
+	}
 	if err := PutSafetyCopyBack(ctx, r.Runtime, h.HeldVolume, copies[0], copies, nil); err != nil {
 		return err
 	}
-	return r.finishHeld(ctx, vols, h, store.BackupStatusFailed, "interrupted by a control plane restart (the data from before the restore was put back)")
+	return r.finishHeld(ctx, journal, vols, h, store.BackupStatusFailed, "interrupted by a control plane restart (the data from before the restore was put back)")
+}
+
+// undoStoppedFork looks again now that nothing runs: Postgres may have promoted while it was being stopped. Then it
+// is started again on the restored data and both volumes stay, so its writes are not overwritten.
+func (r *PITRRunner) undoStoppedFork(ctx context.Context, h store.PITRRestoreHistory) error {
+	recovering, err := r.stillRecovering(ctx, h.HeldVolume)
+	if err != nil {
+		return err
+	}
+	if recovering {
+		return r.Store.UndoPITRFork(ctx, h.ID, h.DatabaseName, r.stamp())
+	}
+	if err := r.Store.OpenPITRFork(ctx, h.ID, h.DatabaseName, h.ForkedAt); err != nil {
+		return fmt.Errorf("start database %q again: %w", h.DatabaseName, err)
+	}
+	r.nudge()
+	return fmt.Errorf("the database may have taken new writes and runs on the restored data: %w", errHoldStays)
 }
 
 func (r *PITRRunner) heldRow(ctx context.Context, journal heldRestoreJournal, h store.PITRRestoreHistory) (store.PITRRestoreHistory, error) {
@@ -142,6 +167,18 @@ func (r *PITRRunner) heldPromoted(ctx context.Context, volume, container string)
 	if ctx.Err() != nil {
 		return false, ctx.Err()
 	}
+	recovering, err := r.stillRecovering(ctx, volume)
+	if err != nil {
+		return false, err
+	}
+	if !recovering {
+		return false, fmt.Errorf("%w, the database may have taken new writes: %w", waitErr, errHoldStays)
+	}
+	return false, nil
+}
+
+// stillRecovering reports whether recovery.signal is on the volume, the proof that Postgres has not promoted.
+func (r *PITRRunner) stillRecovering(ctx context.Context, volume string) (bool, error) {
 	id, err := createVolumeHelper(ctx, r.Runtime, volume, "pitrlook", true)
 	if err != nil {
 		return false, fmt.Errorf("look at the restored data: %w", err)
@@ -151,10 +188,7 @@ func (r *PITRRunner) heldPromoted(ctx context.Context, volume, container string)
 	if err != nil {
 		return false, fmt.Errorf("look at the restored data: %w", err)
 	}
-	if strings.TrimSpace(out) != "recovering" {
-		return false, fmt.Errorf("%w, the database may have taken new writes: %w", waitErr, errHoldStays)
-	}
-	return false, nil
+	return strings.TrimSpace(out) == "recovering", nil
 }
 
 func (r *PITRRunner) heldCopy(ctx context.Context, vols cloneVolumes, h store.PITRRestoreHistory) ([]SafetyCopy, error) {
@@ -175,20 +209,18 @@ func (r *PITRRunner) heldCopy(ctx context.Context, vols cloneVolumes, h store.PI
 	return copies, nil
 }
 
-// finishHeld ends the hold first. Only after that the copy is removed and a database that was put back started.
-func (r *PITRRunner) finishHeld(ctx context.Context, vols cloneVolumes, h store.PITRRestoreHistory, status, msg string) error {
+// finishHeld records the outcome and ends the hold in one write. Only after that the copy is removed.
+func (r *PITRRunner) finishHeld(ctx context.Context, journal heldRestoreJournal, vols cloneVolumes, h store.PITRRestoreHistory, status, msg string) error {
 	ctx = context.WithoutCancel(ctx)
-	if err := r.Store.SettlePITRRestore(ctx, h.ID); err != nil {
+	resume := status == store.BackupStatusFailed
+	if err := journal.FinishHeldPITRRestore(ctx, h.ID, h.DatabaseName, resume, status, msg, r.stamp()); err != nil {
 		return err
 	}
-	var errs []error
-	if status == store.BackupStatusFailed {
-		errs = append(errs, r.Store.UpdateDatabaseSuspended(ctx, h.DatabaseName, false))
+	if resume {
 		r.nudge()
 	}
-	errs = append(errs, r.Store.FinishPITRRestoreHistory(ctx, h.ID, status, msg, r.stamp()))
 	if err := EndVolumeWriters(ctx, r.Runtime, []string{h.HeldVolume}); err != nil {
-		return errors.Join(append(errs, err)...)
+		return err
 	}
-	return errors.Join(append(errs, vols.RemoveVolume(ctx, h.SafetyVolume))...)
+	return vols.RemoveVolume(ctx, h.SafetyVolume)
 }
